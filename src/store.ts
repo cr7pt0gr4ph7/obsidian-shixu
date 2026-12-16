@@ -367,9 +367,7 @@ export interface ShixuSettings {
   fieldNames: FieldNames;
   quickAddLanguages: QuickAddLang[];
   collapsedRailGroups: Record<RailGroupKey, boolean>;
-  /** 固定到侧边栏「我的收藏」的清单名（按固定顺序） */
   pinnedLists: string[];
-  /** 固定到侧边栏「我的收藏」的标签（按固定顺序） */
   pinnedTags: string[];
 }
 
