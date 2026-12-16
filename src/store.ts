@@ -367,9 +367,13 @@ export interface ShixuSettings {
   fieldNames: FieldNames;
   quickAddLanguages: QuickAddLang[];
   collapsedRailGroups: Record<RailGroupKey, boolean>;
+  /** 固定到侧边栏「我的收藏」的清单名（按固定顺序） */
+  pinnedLists: string[];
+  /** 固定到侧边栏「我的收藏」的标签（按固定顺序） */
+  pinnedTags: string[];
 }
 
-export type RailGroupKey = "lists" | "tags";
+export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** 默认文件夹、字段名与快捷输入解析语言按当前界面语言本地化；首次启动时写入设置并保存，之后切换语言不会改变它们 */
@@ -395,7 +399,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listTreeView: false,
   tagTreeView: false,
   daySpan: 3,
-  collapsedRailGroups: { lists: false, tags: false },
+  collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  pinnedLists: [],
+  pinnedTags: [],
 };
 
 /** 判断任务是否覆盖指定日期（支持单日任务与 🛫 开始 ~ 📅 结束 的持续多天任务） */
@@ -615,6 +621,32 @@ export class TaskStore extends Events {
     if (!s.listIcons) s.listIcons = {};
     s.listColors[name] = color;
     s.listIcons[name] = icon;
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
+  isListPinned(name: string): boolean {
+    return (this.getSettings().pinnedLists || []).includes(name);
+  }
+
+  isTagPinned(tag: string): boolean {
+    return (this.getSettings().pinnedTags || []).includes(tag);
+  }
+
+  /** 固定 / 取消固定清单到侧边栏「我的收藏」 */
+  async setListPinned(name: string, pinned: boolean) {
+    const s = this.getSettings();
+    const rest = (s.pinnedLists || []).filter((n) => n !== name);
+    s.pinnedLists = pinned ? [...rest, name] : rest;
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
+  /** 固定 / 取消固定标签到侧边栏「我的收藏」 */
+  async setTagPinned(tag: string, pinned: boolean) {
+    const s = this.getSettings();
+    const rest = (s.pinnedTags || []).filter((t) => t !== tag);
+    s.pinnedTags = pinned ? [...rest, tag] : rest;
     await this.saveSettings();
     this.trigger("update");
   }
@@ -890,6 +922,7 @@ export class TaskStore extends Events {
     }
     const s = this.getSettings();
     s.listOrder = (s.listOrder || []).filter((n) => n !== name);
+    s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
     if (s.listColors?.[name]) delete s.listColors[name];
     if (s.listIcons?.[name]) delete s.listIcons[name];
     await this.saveSettings();
@@ -917,6 +950,7 @@ export class TaskStore extends Events {
       delete s.listIcons[oldName];
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
+    s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
     await this.saveSettings();
     this.markSelfWrite(list.path);
     this.markSelfWrite(targetPath);

@@ -434,6 +434,7 @@
     "movedToList": "Moved to \"{{name}}\"",
     "movedToListDetail": "Moved to \"{{targetName}}\"",
     "movedToQuadrant": "Moved to \"{{title}}\"",
+    "myFavorites": "My favorites",
     "myLists": "My lists",
     "neitherImportantNorUrgent": "Neither important nor urgent",
     "newCategory": "+ New category",
@@ -446,6 +447,7 @@
     "nextMonthMenu": "Next month",
     "nextWeek": "Next week",
     "nextWeekMenu": "Next week",
+    "noFavoritesYet": "Nothing pinned yet (right-click a list or tag → Pin to favorites)",
     "noMemos": "No memos",
     "noTagsYetTypeTagIn": "No tags yet (type #tag in a task)",
     "noTasksOnThisDay": "No tasks on this day",
@@ -453,6 +455,7 @@
     "note": "Note",
     "notes": "Notes",
     "openNote": "Open note",
+    "pinToFavorites": "Pin to favorites",
     "postponeOneWeek": "Postpone one week",
     "postponedBadge_one": "Postponed {{count}} day",
     "postponedBadge_other": "Postponed {{count}} days",
@@ -489,6 +492,7 @@
     "undo": "Undo",
     "undoLabel": "Undo: {{lastUndoLabel}}",
     "undone": "Undone: {{label}}",
+    "unpinFromFavorites": "Unpin from favorites",
     "urgentNotImportant": "Urgent, not important",
     "weekend": "Weekend"
   }

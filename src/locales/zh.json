@@ -420,6 +420,7 @@
     "movedToList": "已移动到「{{name}}」",
     "movedToListDetail": "已移动到「{{targetName}}」",
     "movedToQuadrant": "已移入「{{title}}」",
+    "myFavorites": "我的收藏",
     "myLists": "我的清单",
     "neitherImportantNorUrgent": "不重要不紧急",
     "newCategory": "＋ 新建分类",
@@ -432,6 +433,7 @@
     "nextMonthMenu": "下一个月",
     "nextWeek": "下周",
     "nextWeekMenu": "下一周",
+    "noFavoritesYet": "暂无收藏（右键清单或标签 →「固定到收藏」）",
     "noMemos": "暂无备忘录",
     "noTagsYetTypeTagIn": "暂无标签（在事项中输入 #标签）",
     "noTasksOnThisDay": "当日无事项",
@@ -439,6 +441,7 @@
     "note": "备注",
     "notes": "记录",
     "openNote": "打开笔记",
+    "pinToFavorites": "固定到收藏",
     "postponeOneWeek": "顺延一周",
     "postponedBadge_other": "顺延 {{count}} 天",
     "postponedDays_other": "已顺延{{count}}天",
@@ -473,6 +476,7 @@
     "undo": "撤销",
     "undoLabel": "撤销：{{lastUndoLabel}}",
     "undone": "已撤销：{{label}}",
+    "unpinFromFavorites": "从收藏中取消固定",
     "urgentNotImportant": "紧急不重要",
     "weekend": "周末"
   }

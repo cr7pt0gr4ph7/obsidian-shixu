@@ -668,6 +668,9 @@ export class ShixuView extends ItemView {
     });
     }
 
+    // 我的收藏：固定的清单（在前）与固定的标签（在后）
+    this.buildRailFavorites(el);
+
     // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
@@ -733,6 +736,36 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** 侧边栏「我的收藏」：先列出固定的清单，再列出固定的标签，均按固定的先后顺序 */
+  private buildRailFavorites(el: HTMLElement) {
+    this.buildRailGroupHead(el, "favorites", tr("view.myFavorites"));
+    if (this.isRailGroupCollapsed("favorites")) return;
+    const st = this.store.getSettings();
+    const lists = (st.pinnedLists || [])
+      .map((name) => this.store.lists.find((l) => l.name === name))
+      .filter((l): l is ListInfo => !!l);
+    const tagCounts = new Map(this.store.allTags().map((t) => [t.tag, t.count]));
+    const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag));
+    if (!lists.length && !tags.length) {
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noFavoritesYet"));
+      return;
+    }
+    for (const l of lists) this.renderRailListItem(el, l, l.name, 0);
+    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0);
+  }
+
+  private openTagMenu(ev: MouseEvent, tag: string) {
+    const menu = new Menu();
+    const pinned = this.store.isTagPinned(tag);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => void this.store.setTagPinned(tag, !pinned))
+    );
+    menu.showAtMouseEvent(ev);
+  }
+
   private isRailGroupCollapsed(key: RailGroupKey): boolean {
     return !!this.store.getSettings().collapsedRailGroups?.[key];
   }
@@ -786,6 +819,12 @@ export class ShixuView extends ItemView {
     }
     left.createSpan("sx-rail-label").setText(label);
     if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
+    if (tag) {
+      row.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        this.openTagMenu(ev, tag);
+      });
+    }
     row.addEventListener("click", () => {
       void (async () => {
         if (this.pendingMemoFlush) {
@@ -1013,6 +1052,13 @@ export class ShixuView extends ItemView {
     menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
     menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
     menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => this.store.moveList(l.name, 1)));
+    const pinned = this.store.isListPinned(l.name);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => void this.store.setListPinned(l.name, !pinned))
+    );
     menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => this.openFile(l.path)));
     menu.addSeparator();
     menu.addItem((m) =>
