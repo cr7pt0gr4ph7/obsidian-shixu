@@ -754,6 +754,24 @@ export class ShixuView extends ItemView {
     for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0);
   }
 
+  /**
+   * 侧边栏清单 / 标签行尾的固定按钮：已固定的条目常驻显示「固定」图标，
+   * 未固定的条目仅在悬停时显示「取消固定」图标；点击即切换是否固定到「我的收藏」
+   */
+  private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
+    if (pinned) row.addClass("is-pinned");
+    const btn = trail.createEl("button", {
+      cls: "sx-rail-pin clickable-icon",
+      title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
+      attr: { "aria-pressed": String(pinned) },
+    });
+    setIcon(btn, pinned ? "pin" : "pin-off");
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      void toggle();
+    });
+  }
+
   private openTagMenu(ev: MouseEvent, tag: string) {
     const menu = new Menu();
     const pinned = this.store.isTagPinned(tag);
@@ -822,6 +840,8 @@ export class ShixuView extends ItemView {
       // 悬停时以「更多」按钮（⋯）替换未完成数徽标，与清单一致
       row.addClass("sx-rail-has-more");
       const trail = row.createSpan("sx-rail-trail");
+      const tagPinned = this.store.isTagPinned(tag);
+      this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
       if (count > 0) trail.createSpan("sx-rail-badge").setText(String(count));
       const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
       setIcon(moreBtn, "ellipsis");
@@ -969,6 +989,8 @@ export class ShixuView extends ItemView {
     left.createSpan("sx-rail-label").setText(label);
     const openCnt = l.tasks.filter((t) => t.status === " ").length;
     const trail = item.createSpan("sx-rail-trail");
+    const listPinned = this.store.isListPinned(l.name);
+    this.renderRailPinButton(item, trail, listPinned, () => this.store.setListPinned(l.name, !listPinned));
     if (openCnt > 0) trail.createSpan("sx-rail-badge").setText(String(openCnt));
     const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
     setIcon(moreBtn, "ellipsis");
