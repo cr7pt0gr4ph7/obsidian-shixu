@@ -90,7 +90,7 @@ color: "#2563eb"
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled | 
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants) | 
 | `🛫 YYYY-MM-DD` | Start Date (pair with `📅` for multi-day tasks) | 
-| `📅 YYYY-MM-DD` | Due Date | 
+| `📅 YYYY-MM-DD` | Due Date (choose `⏳` instead under **Settings → Markdown fields → Date emoji**; both are always recognized) | 
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) | 
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) | 
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) | 

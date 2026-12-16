@@ -96,6 +96,21 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
+/** 写入任务所属日期时使用的 emoji：📅（默认）或 Tasks 插件“计划日期”风格的 ⏳ */
+export type DayEmoji = "📅" | "⏳";
+export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
+
+let dayEmoji: DayEmoji = "📅";
+
+/** 设置写入文件时使用的日期 emoji（解析时两者均识别，所选的一个优先） */
+export function setDayEmoji(e: DayEmoji) {
+  dayEmoji = DAY_EMOJIS.includes(e) ? e : "📅";
+}
+
+export function getDayEmoji(): DayEmoji {
+  return dayEmoji;
+}
+
 let _uidSeq = 1;
 export function nextUid(): string {
   return `sx_${_uidSeq++}`;
@@ -157,7 +172,10 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(sm[0], "");
   }
 
-  const dm = /📅\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
+  // 优先识别所选的日期 emoji，没有时再识别另一个；两者同时出现时，另一个原样保留在标题中，避免写回时丢失
+  const dateRe = (e: string) => new RegExp(`${e}\\s*(\\d{4}-\\d{1,2}-\\d{1,2})`, "u");
+  const otherEmoji = DAY_EMOJIS.find((e) => e !== dayEmoji)!;
+  const dm = dateRe(dayEmoji).exec(rest) || dateRe(otherEmoji).exec(rest);
   if (dm) {
     const p = dm[1].split("-");
     node.due = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
@@ -175,7 +193,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.repeat = rmStd[1].trim().toLowerCase();
     rest = rest.replace(rmStd[0], "");
   } else {
-    const rmFallback = /🔁\s*([^📅⏰✅❌[]+)/u.exec(rest);
+    const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌[]+)/u.exec(rest);
     if (rmFallback) {
       node.repeat = rmFallback[1].trim();
       rest = rest.replace(rmFallback[0], "");
@@ -215,7 +233,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
     for (const tag of t.tags) s += ` #${tag}`;
   }
   if (t.startDate) s += ` 🛫 ${t.startDate}`;
-  if (t.due) s += ` 📅 ${t.due}`;
+  if (t.due) s += ` ${dayEmoji} ${t.due}`;
   if (t.time) s += ` ⏰ ${t.time}`;
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
   if (t.important) s += ` [${fieldNames.important}::${fieldNames.yes}]`;
@@ -333,6 +351,7 @@ export interface ShixuSettings {
   daySpan: 1 | 3 | 7;
   fieldNames: FieldNames;
   quickAddLanguages: QuickAddLang[];
+  dayEmoji: DayEmoji;
 }
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
@@ -347,6 +366,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
     yes: tr("defaults.fields.yes"),
   },
   quickAddLanguages: [...QUICK_ADD_LANGS],
+  dayEmoji: "📅",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },
@@ -774,6 +794,13 @@ export class TaskStore extends Events {
    * 修改字段名：不重写现有文件，只按新设置重新读取清单。
    * 文件在插件下次保存该清单时才使用新字段名。
    */
+  /** 切换日期 emoji 后重新解析清单（文件在下次保存时才以新 emoji 写入） */
+  async applyDayEmoji(next: DayEmoji) {
+    setDayEmoji(next);
+    await this.load(false);
+    this.trigger("update");
+  }
+
   async applyFieldNames(next: FieldNames) {
     setFieldNames(next);
     await this.load(false);

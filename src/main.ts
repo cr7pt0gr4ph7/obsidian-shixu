@@ -4,7 +4,9 @@ import { resources, tr } from "./i18n";
 import { AddTaskModal } from "./modals";
 import { buildDailyMarkdownReport } from "./stats";
 import {
+  DAY_EMOJIS,
   DEFAULT_SETTINGS,
+  DayEmoji,
   FieldNames,
   ShixuSettings,
   SortMode,
@@ -12,6 +14,7 @@ import {
   getFieldNames,
   isValidFieldName,
   resolveInitialSettings,
+  setDayEmoji,
   setFieldNames,
 } from "./store";
 import { Section, ShixuView, VIEW_TYPE_SHIXU } from "./view";
@@ -46,7 +49,9 @@ export default class ShixuPlugin extends Plugin {
       Object.assign(this.settings, initial);
       await this.saveSettings();
     }
+    if (!DAY_EMOJIS.includes(this.settings.dayEmoji)) this.settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
     setFieldNames(this.settings.fieldNames);
+    setDayEmoji(this.settings.dayEmoji);
     setQuickAddLanguages(this.settings.quickAddLanguages);
 
     this.store = new TaskStore(this.app, () => this.settings);
@@ -279,6 +284,21 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
     }
+
+    new Setting(containerEl)
+      .setName(tr("settings.dayEmoji"))
+      .setDesc(tr("settings.dayEmojiDesc"))
+      .addDropdown((d) => {
+        for (const e of DAY_EMOJIS) d.addOption(e, tr(e === "📅" ? "settings.dayEmojiDue" : "settings.dayEmojiScheduled"));
+        d.setValue(this.plugin.settings.dayEmoji);
+        d.onChange((v) => {
+          this.plugin.settings.dayEmoji = v as DayEmoji;
+          void (async () => {
+            await this.plugin.saveSettings();
+            await this.plugin.store.applyDayEmoji(v as DayEmoji);
+          })();
+        });
+      });
   }
 
   private async commitFieldName(key: keyof FieldNames, input: HTMLInputElement) {
