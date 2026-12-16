@@ -234,6 +234,19 @@ Useful techniques:
 - **Suggestion popups** (`AbstractInputSuggest`) render in `document.body`, outside
   the view (look for `.suggestion-item` elements). Check that Enter and Escape act on the
   popup and don't also submit or close the surrounding dialog.
+- **Obsidian's keymap** handles keys on `window` in the capture phase, before any
+  element listener. When the active `Scope` handler (e.g. a suggestion popup's
+  Enter) returns `false`, Obsidian calls `preventDefault()` *and*
+  `stopPropagation()`, so the input's own `keydown` listener never sees the key.
+  A handler that returns `undefined` lets the key through.
+- **Reading Obsidian's own code:** to see how an internal class behaves (e.g. what
+  `AbstractInputSuggest` does with an empty result list), unpack the app bundle
+  and search the minified `app.js`:
+  ```bash
+  npx -y asar extract /tmp/obs/app/obsidian-1.15.1/resources/obsidian.asar /tmp/obs/asar
+  grep -o 'showSuggestions(e){.\{0,300\}' /tmp/obs/asar/app.js
+  ```
+  Treat anything not in `obsidian.d.ts` as internal: guard against it missing.
 - **Modals** are `.modal-container .modal`. The "New task" dialog is
   `.sx-addmodal`.
 
