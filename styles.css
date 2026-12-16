@@ -2239,6 +2239,18 @@
 .sx-root .sx-rail-item.is-pinned .sx-rail-pin {
   color: var(--sx-primary);
 }
+.sx-rail-pin > span {
+  display: inline-flex;
+}
+.sx-root .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-idle,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-idle {
+  display: none;
+}
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-hover {
+  display: inline-flex;
+}
 
 /* 顶栏分段切换（仅今天 / 近3天 / 近7天） */
 .sx-seg-group {

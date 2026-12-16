@@ -755,8 +755,8 @@ export class ShixuView extends ItemView {
   }
 
   /**
-   * 侧边栏清单 / 标签行尾的固定按钮：已固定的条目常驻显示「固定」图标，
-   * 未固定的条目仅在悬停时显示「取消固定」图标；点击即切换是否固定到「我的收藏」
+   * 侧边栏清单 / 标签行尾的固定按钮：已固定的条目常驻显示，悬停时显示「取消固定」图标；
+   * 未固定的条目仅在悬停时显示「固定」图标；点击即切换是否固定到「我的收藏」
    */
   private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
     if (pinned) row.addClass("is-pinned");
@@ -765,7 +765,9 @@ export class ShixuView extends ItemView {
       title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
       attr: { "aria-pressed": String(pinned) },
     });
-    setIcon(btn, pinned ? "pin" : "pin-off");
+    // 已固定：平时显示「固定」图标，悬停时换成「取消固定」图标；未固定：悬停时显示「固定」图标
+    setIcon(btn.createSpan("sx-rail-pin-idle"), "pin");
+    if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       void toggle();
