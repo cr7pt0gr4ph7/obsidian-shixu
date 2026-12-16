@@ -5563,3 +5563,52 @@
   line-height: 1.48;
   padding: 6px 4px 12px;
 }
+
+/* ---------- 侧边栏右下角「设置」齿轮：贴底悬浮，随侧边栏滚动始终可见 ---------- */
+/* 底部 padding 区域也由页脚铺满底色（负 bottom/margin 抵消侧边栏自身的 padding-bottom），避免滚动内容从齿轮下方透出 */
+.sx-rail-foot {
+  position: sticky;
+  bottom: -12px;
+  margin-bottom: -12px;
+  padding: 6px 0 12px;
+  display: flex;
+  justify-content: flex-end;
+  background: inherit;
+  z-index: 1;
+}
+.sx-root button.sx-rail-settings {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sx-root button.sx-rail-settings svg {
+  width: 16px;
+  height: 16px;
+}
+.sx-root button.sx-rail-settings:hover {
+  background: var(--sx-hover);
+  color: var(--sx-primary);
+}
+@media (max-width: 760px) {
+  .sx-rail .sx-rail-spacer {
+    display: block !important;
+  }
+  /* 手机抽屉的 padding-bottom 为 96px（避让 Obsidian 悬浮工具栏），齿轮停在其上方 */
+  .sx-rail .sx-rail-foot {
+    bottom: -96px;
+    margin-bottom: -96px;
+    padding-bottom: 96px;
+  }
+}

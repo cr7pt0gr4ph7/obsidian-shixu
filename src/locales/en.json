@@ -451,6 +451,7 @@
     "note": "Note",
     "notes": "Notes",
     "openNote": "Open note",
+    "openSettings": "Open settings",
     "postponeOneWeek": "Postpone one week",
     "postponedBadge_one": "Postponed {{count}} day",
     "postponedBadge_other": "Postponed {{count}} days",

@@ -52,7 +52,7 @@ export default class ShixuPlugin extends Plugin {
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
 
-    this.registerView(VIEW_TYPE_SHIXU, (leaf) => new ShixuView(leaf, this.store, () => this.saveSettings()));
+    this.registerView(VIEW_TYPE_SHIXU, (leaf) => new ShixuView(leaf, this.store, () => this.saveSettings(), () => this.openSettings()));
 
     this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
@@ -127,6 +127,14 @@ export default class ShixuPlugin extends Plugin {
         this.store.trigger("update");
       })();
     }, 250);
+  }
+
+  /** Open Obsidian's settings window on this plugin's tab. `app.setting` is not part of the public API. */
+  openSettings() {
+    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown } }).setting;
+    if (!setting) return;
+    setting.open();
+    setting.openTabById(this.manifest.id);
   }
 
   private async activate(section?: Section) {
