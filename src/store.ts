@@ -633,9 +633,27 @@ export class TaskStore extends Events {
     return (this.getSettings().pinnedTags || []).includes(tag);
   }
 
+  /** 「我的收藏」中实际显示的条目数：仍存在的固定清单与仍在使用的固定标签 */
+  favoritesCount(): number {
+    const s = this.getSettings();
+    const tags = new Set(this.allTags().map((t) => t.tag));
+    return (
+      (s.pinnedLists || []).filter((n) => this.lists.some((l) => l.name === n)).length +
+      (s.pinnedTags || []).filter((t) => tags.has(t)).length
+    );
+  }
+
+  /** 固定第一个条目时，若「我的收藏」已折叠且为空，则自动展开，让新固定的条目可见 */
+  private expandEmptyFavorites() {
+    const s = this.getSettings();
+    if (!s.collapsedRailGroups?.favorites || this.favoritesCount() > 0) return;
+    s.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...s.collapsedRailGroups, favorites: false };
+  }
+
   /** 固定 / 取消固定清单到侧边栏「我的收藏」 */
   async setListPinned(name: string, pinned: boolean) {
     const s = this.getSettings();
+    if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedLists || []).filter((n) => n !== name);
     s.pinnedLists = pinned ? [...rest, name] : rest;
     await this.saveSettings();
@@ -645,6 +663,7 @@ export class TaskStore extends Events {
   /** 固定 / 取消固定标签到侧边栏「我的收藏」 */
   async setTagPinned(tag: string, pinned: boolean) {
     const s = this.getSettings();
+    if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedTags || []).filter((t) => t !== tag);
     s.pinnedTags = pinned ? [...rest, tag] : rest;
     await this.saveSettings();
