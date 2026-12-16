@@ -818,12 +818,23 @@ export class ShixuView extends ItemView {
       left.createSpan("sx-rail-hash").setText("#");
     }
     left.createSpan("sx-rail-label").setText(label);
-    if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
     if (tag) {
+      // 悬停时以「更多」按钮（⋯）替换未完成数徽标，与清单一致
+      row.addClass("sx-rail-has-more");
+      const trail = row.createSpan("sx-rail-trail");
+      if (count > 0) trail.createSpan("sx-rail-badge").setText(String(count));
+      const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
+      setIcon(moreBtn, "ellipsis");
+      moreBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.openTagMenu(ev, tag);
+      });
       row.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
         this.openTagMenu(ev, tag);
       });
+    } else if (count > 0) {
+      row.createSpan("sx-rail-badge").setText(String(count));
     }
     row.addEventListener("click", () => {
       void (async () => {
