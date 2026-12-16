@@ -1,0 +1,254 @@
+# Testing the plugin in a real Obsidian instance (guide for agents)
+
+This guide is for coding agents (e.g. Claude Code in a cloud container) that need
+to check a change in the actual Obsidian app, not only against a stub. A stand-in
+DOM is fine for quick layout checks, but several bugs only showed up in real
+Obsidian, for example:
+
+- `AbstractInputSuggest` popups and Obsidian's own keymap (Escape, Enter) handling.
+- Chromium's `<input type="date">` firing `change` for every typed segment, while
+  `document.activeElement` reports `<body>`.
+- Focus and scroll behaviour after the view re-renders.
+
+The setup below runs Obsidian headless under Xvfb with the Chrome DevTools
+Protocol enabled, and drives it with Playwright's `connectOverCDP`.
+
+## 1. Prerequisites
+
+- Linux container with `xvfb-run` (Xvfb) available.
+- Playwright with Chromium is usually pre-installed: `require('playwright')` must
+  work. Don't run `playwright install`.
+- Network access to `github.com` for the Obsidian download.
+
+## 2. Build the plugin
+
+```bash
+npm ci
+npm run build
+```
+
+`package-lock.json` resolves packages from `registry.npmmirror.com`, which a
+restricted network can block (`npm ci` then hangs). In that case, install the
+`devDependencies` from `package.json` in a scratch directory with
+`--registry=https://registry.npmjs.org`, and copy its `node_modules` into the
+checkout (a symlink breaks module resolution). Don't commit a changed lockfile.
+
+Type check (`tsc` isn't wired into `npm run build`):
+
+```bash
+npx -y -p typescript@5 tsc --noEmit -p .
+```
+
+Use TypeScript 5: TypeScript 6 rejects `baseUrl` in `tsconfig.json`. Compare the
+output with the base branch: there are known errors that predate your change.
+
+## 3. Download Obsidian
+
+```bash
+mkdir -p /tmp/obs/app && cd /tmp/obs/app
+curl -L -o obsidian.tar.gz https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/obsidian-1.15.1.tar.gz
+tar xzf obsidian.tar.gz && rm obsidian.tar.gz
+```
+
+The binary is then `/tmp/obs/app/obsidian-1.15.1/obsidian`. Pick the newest
+version from the releases page if you need one, and check it against
+`minAppVersion` in `manifest.json`.
+
+## 4. Create a test vault
+
+Use a throwaway vault, never a vault of the user's.
+
+```bash
+V=/tmp/obs/vault
+mkdir -p "$V/.obsidian/plugins/shixu" "$V/时序/事项"
+echo '["shixu"]' > "$V/.obsidian/community-plugins.json"
+cp main.js styles.css manifest.json "$V/.obsidian/plugins/shixu/"
+```
+
+- `时序/事项` is the plugin's default task folder (`folder` in its settings). The
+  plugin works without it, but test data is easier to create when it exists.
+- Register the vault, so that Obsidian opens it directly instead of the vault
+  picker. On Linux, Obsidian keeps its config in `~/.config/obsidian`:
+
+```bash
+mkdir -p ~/.config/obsidian
+cat > ~/.config/obsidian/obsidian.json <<'EOF'
+{"vaults":{"testvault0001":{"path":"/tmp/obs/vault","ts":1700000000000,"open":true}}}
+EOF
+```
+
+Don't overwrite an existing `obsidian.json` on a machine you don't own.
+
+## 5. Launch Obsidian with remote debugging
+
+```bash
+xvfb-run -a -s "-screen 0 1400x900x24" \
+  /tmp/obs/app/obsidian-1.15.1/obsidian --no-sandbox --disable-gpu --remote-debugging-port=9222 \
+  > /tmp/obs/obs.log 2>&1
+```
+
+Run it as a background command (the Bash tool's `run_in_background`), so it keeps
+running between test scripts. `DevTools listening on ws://127.0.0.1:9222/...` in
+`obs.log` means it is ready. The dbus and `XGetWindowAttributes` errors in the log
+are harmless.
+
+Stop it later by the process id you started, e.g.
+`pkill -f 'remote-debugging-port=9222'`, and only that process.
+
+## 6. Run scripts in Obsidian's window
+
+Save this as `/tmp/obs/cdp.cjs`. It connects to the running app and runs the body
+of a script file as an async function, with `w` as Playwright's `Page` for
+Obsidian's main window:
+
+```js
+// Usage: node cdp.cjs <script.js>
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+  const w = browser.contexts()[0].pages().find(p => p.url().startsWith('app://obsidian.md'));
+  const body = require('fs').readFileSync(process.argv[2], 'utf8');
+  const fn = new Function('w', 'require', `return (async () => { ${body} })();`);
+  try { await fn(w, require); } catch (e) { console.error('ERR', e.message); }
+  await browser.close(); // disconnects only; Obsidian keeps running
+})();
+```
+
+Run it from a directory where `require('playwright')` resolves (put it in
+`/tmp/obs`, not in the repository).
+
+Inside `w.evaluate(...)`, Obsidian's `app` global is available, e.g.
+`app.plugins.plugins.shixu` is the plugin instance and `.store` its task store.
+
+### Enable community plugins
+
+On first start Obsidian runs in restricted mode. Enable the plugin:
+
+```js
+// s-enable.js
+console.log(await w.evaluate(async () => {
+  app.plugins.setEnable(true);
+  await app.plugins.enablePluginAndSave('shixu');
+  await new Promise(r => setTimeout(r, 1500));
+  return [...app.plugins.enabledPlugins].join(',');
+}));
+```
+
+Obsidian may show a "Do you trust the author of this vault?" dialog
+(`.mod-trust-folder`). Clicking "Trust author and enable plugins" is a
+permission decision, and a permission check may block it. **Ask the user** before
+clicking it, then:
+
+```js
+await w.click('.mod-trust-folder button:has-text("Trust author and enable plugins")');
+```
+
+### Create test data and open the view
+
+```js
+// s-setup.js
+console.log(await w.evaluate(async () => {
+  const store = app.plugins.plugins.shixu.store;
+  if (!store.lists.length) await store.addList('Inbox');
+  const name = store.lists[0].name;
+  if (!store.lists[0].tasks.length) {
+    await store.addTask(name, 'Write report', undefined, {
+      due: new Date().toISOString().slice(0, 10), tags: ['work'],
+      note: Array.from({ length: 6 }, (_, i) => 'Note line ' + (i + 1)),
+    });
+    await store.addTask(name, 'Other task', undefined, { tags: ['urgent', 'workout'] });
+  }
+  app.commands.executeCommandById('shixu:open-list');
+  await new Promise(r => setTimeout(r, 1200));
+  return store.lists.map(l => `${l.name}:${l.tasks.length}`).join(', ');
+}));
+await w.click('.sx-task[data-id] >> nth=0'); // opens the task details panel
+```
+
+The command ids are in `src/main.ts` (`shixu:open`, `shixu:open-list`,
+`shixu:quick-add`, ...).
+
+## 7. Load a new build
+
+After `npm run build`, copy the files and reload the whole window:
+
+```bash
+cp main.js styles.css manifest.json /tmp/obs/vault/.obsidian/plugins/shixu/
+```
+
+```js
+// s-winreload.js
+await w.evaluate(() => app.commands.executeCommandById('app:reload')).catch(() => {});
+await w.waitForTimeout(6000);
+```
+
+Disabling and re-enabling the plugin (`app.plugins.disablePlugin` /
+`enablePlugin`) is **not** enough: Obsidian kept running the cached old code.
+To confirm the new code is live, check for something that only it has, e.g.
+`typeof app.workspace.getLeavesOfType('shixu-view')[0].view.someNewMethod`.
+
+## 8. Writing checks
+
+Prefer real input events over calling handlers: `w.keyboard.press(...)`,
+`w.keyboard.type(...)`, `w.click(...)`, `w.focus(...)`. Then read the result back
+from the DOM and the store:
+
+```js
+const state = async (label) => {
+  await w.waitForTimeout(700);
+  console.log(label.padEnd(36), await w.evaluate(() => {
+    const a = document.activeElement;
+    return `focus=${a.dataset.focusKey || a.tagName}`;
+  }));
+};
+await w.focus('.sx-detail .sx-detail-quick button[tabindex="0"]');
+await w.keyboard.press('ArrowRight');
+await w.keyboard.press('Enter');
+await state('quick date via keyboard');
+console.log(await w.evaluate(() => {
+  const t = app.plugins.plugins.shixu.store.lists.flatMap(l => l.tasks)[0];
+  return JSON.stringify({ title: t.title, due: t.due, time: t.time, tags: t.tags });
+}));
+```
+
+Useful techniques:
+
+- **Count re-renders** by wrapping the view's `render`:
+  ```js
+  await w.evaluate(() => {
+    const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+    window.__renders = 0;
+    const orig = view.render.bind(view);
+    view.render = function () { window.__renders++; return orig(); };
+  });
+  ```
+  A window reload removes the wrapper again.
+- **Screenshots:** `await w.screenshot({ path: '/tmp/obs/shot.png' })`, then look at
+  it with the Read tool. To show one to the user, take it at device scale factor 2
+  and send it with `SendUserFile`.
+- **Dark theme:** `w.evaluate(() => app.changeTheme('obsidian'))`; light is
+  `'moonstone'` (an internal API, checked in 1.15.1).
+- **Date inputs:** Obsidian draws the calendar icon on the left side of
+  `<input type="date">`. Click with `{ position: { x: 45, y: 15 } }` to land on the
+  text, and type the digits segment by segment as a user would.
+- **Suggestion popups** (`AbstractInputSuggest`) render in `document.body`, outside
+  the view (look for `.suggestion-item` elements). Check that Enter and Escape act on the
+  popup and don't also submit or close the surrounding dialog.
+- **Modals** are `.modal-container .modal`. The "New task" dialog is
+  `.sx-addmodal`.
+
+## 9. Clean up
+
+- Stop the Obsidian process you started.
+- Keep `/tmp/obs` out of the repository. Don't commit test scripts, screenshots or
+  the vault unless the user asks for them.
+- Tell the user what you checked in real Obsidian, and what you only checked in a
+  stub.
+
+## Limits
+
+- This is Obsidian for Linux under Xvfb. Platform differences remain: on macOS,
+  clicking a button doesn't focus it, and the mobile app (iOS, Android) isn't
+  covered at all. Name the platform in reports.
+- Fonts differ from a desktop install: measure layout shifts in pixels, don't
+  rely on them looking identical.
