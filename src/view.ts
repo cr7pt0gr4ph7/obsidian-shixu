@@ -476,10 +476,15 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 记录侧边栏中某条目的当前屏幕位置（随后的重绘会保持它停留在原处） */
+  /**
+   * 记录侧边栏中某条目的当前屏幕位置（随后的重绘会保持它停留在原处）。
+   * 仅在侧边栏当前可滚动（出现滚动条）时记录；否则条目随内容自然移动。
+   */
   private anchorRailRow(row: HTMLElement | null) {
     const key = row?.dataset.railKey;
-    this.railAnchor = row && key ? { key, top: row.getBoundingClientRect().top } : null;
+    const rail = row?.closest<HTMLElement>(".sx-rail");
+    const scrollable = !!rail && rail.scrollHeight > rail.clientHeight;
+    this.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
   }
 
   /** 「我的收藏」高度变化后调整侧边栏滚动，使记录的条目保持原有屏幕位置；条目已不存在时保持原滚动位置 */
