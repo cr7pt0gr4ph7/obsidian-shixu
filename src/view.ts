@@ -4,7 +4,7 @@ import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMon
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
-import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isInFolder, isRootFolder, smartSort, taskCoversDate } from "./store";
+import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, taskCoversDate } from "./store";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -136,6 +136,8 @@ export class ShixuView extends ItemView {
   private store: TaskStore;
   private section: Section = "day";
   private activeListName: string | null = null;
+  private collapsedListFolders = new Set<string>();
+  private collapsedTagGroups = new Set<string>();
   private query = "";
   private quickFilter: QuickFilter = "all";
   private activeTag: string | null = null;
@@ -669,95 +671,49 @@ export class ShixuView extends ItemView {
     // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
-    const addListIcon = listGroupHead.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
+    const listActions = listGroupHead.createDiv("sx-rail-group-actions");
+    const treeOn = this.store.getSettings().listTreeView === true;
+    const treeToggle = listActions.createEl("button", {
+      cls: "sx-rail-plus sx-rail-tree-toggle" + (treeOn ? " is-active" : ""),
+      title: treeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
+      attr: { "aria-pressed": String(treeOn) },
+    });
+    setIcon(treeToggle, "folder-tree");
+    treeToggle.addEventListener("click", () => {
+      void (async () => {
+        this.store.getSettings().listTreeView = !treeOn;
+        await this.saveSettings();
+        this.render();
+      })();
+    });
+    const addListIcon = listActions.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
     setIcon(addListIcon, "plus");
     addListIcon.addEventListener("click", () => this.promptNewList());
 
-    for (const l of listsCollapsed ? [] : this.store.lists) {
-      const isAct = this.section === "single-list" && this.activeListName === l.name;
-      const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
-      item.draggable = true;
-
-      // 侧边栏拖拽重排清单顺序
-      item.addEventListener("dragstart", (ev) => {
-        ev.dataTransfer?.setData("text/shixu-col", l.name);
-        if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
-        item.classList.add("is-dragging");
-      });
-      item.addEventListener("dragend", () => {
-        item.classList.remove("is-dragging");
-        el.querySelectorAll(".is-drop-before, .is-drag-over").forEach((x) => x.classList.remove("is-drop-before", "is-drag-over"));
-      });
-      item.addEventListener("dragover", (ev) => {
-        if (ev.dataTransfer?.types.includes("text/shixu-col")) {
-          ev.preventDefault();
-          item.classList.add("is-drop-before");
-        } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-          ev.preventDefault();
-          item.classList.add("is-drag-over");
-        }
-      });
-      item.addEventListener("dragleave", () => {
-        item.classList.remove("is-drop-before");
-        item.classList.remove("is-drag-over");
-      });
-      item.addEventListener("drop", (ev) => {
-      void (async () => {
-        item.classList.remove("is-drop-before");
-        item.classList.remove("is-drag-over");
-        const fromList = ev.dataTransfer?.getData("text/shixu-col");
-        if (fromList && fromList !== l.name) {
-          ev.preventDefault();
-          await this.store.reorderList(fromList, l.name);
-          return;
-        }
-        const taskId = ev.dataTransfer?.getData("text/shixu-task");
-        if (taskId) {
-          ev.preventDefault();
-          await this.store.moveTask(taskId, l.name);
-          new Notice(tr("view.movedToList", { name: l.name }));
-        }
-
-      })();
-    });
-
-      const left = item.createDiv("sx-rail-left");
-      const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + this.store.colorOf(l.name));
-      setIcon(ic, this.store.iconOf(l.name));
-      ic.title = tr("common.iconColor");
-      ic.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        new ListAppearanceModal(this.app, this.store, l.name).open();
-      });
-      left.createSpan("sx-rail-label").setText(l.name);
-      const openCnt = l.tasks.filter((t) => t.status === " ").length;
-      if (openCnt > 0) item.createSpan("sx-rail-badge").setText(String(openCnt));
-
-      item.addEventListener("click", () => {
-      void (async () => {
-        if (this.pendingMemoFlush) {
-          await this.pendingMemoFlush();
-          this.pendingMemoFlush = null;
-        }
-        this.mobileNavOpen = false;
-        this.activeListName = l.name;
-        this.section = "single-list";
-        this.render();
-
-      })();
-    });
-      item.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        this.openListMenu(ev, l);
-      });
-    }
+    if (!listsCollapsed) this.renderRailLists(el);
 
     // 标签总览入口（常驻显示，PC 左侧栏 & 手机 ☰ 抽屉均可一键按 #标签 筛选全部事项）
     const allTags = this.store.allTags();
     const tagsCollapsed = this.isRailGroupCollapsed("tags");
     const tagHead = this.buildRailGroupHead(el, "tags", tr("common.tags"));
+    const tagActions = tagHead.createDiv("sx-rail-group-actions");
+    const tagTreeOn = this.store.getSettings().tagTreeView === true;
+    const tagTreeToggle = tagActions.createEl("button", {
+      cls: "sx-rail-plus sx-rail-tree-toggle" + (tagTreeOn ? " is-active" : ""),
+      title: tagTreeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
+      attr: { "aria-pressed": String(tagTreeOn) },
+    });
+    setIcon(tagTreeToggle, "folder-tree");
+    tagTreeToggle.addEventListener("click", () => {
+      void (async () => {
+        this.store.getSettings().tagTreeView = !tagTreeOn;
+        await this.saveSettings();
+        this.render();
+      })();
+    });
+
     if (this.activeTag) {
-      const clr = tagHead.createEl("button", { cls: "sx-rail-tag-clear", text: tr("common.clear") });
+      const clr = tagActions.createEl("button", { cls: "sx-rail-tag-clear", text: tr("common.clear") });
       clr.addEventListener("click", () => {
         this.activeTag = null;
         this.mobileNavOpen = false;
@@ -768,29 +724,11 @@ export class ShixuView extends ItemView {
     const tagWrap = el.createDiv("sx-rail-tags");
     if (!allTags.length) {
       tagWrap.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
+    } else if (tagTreeOn) {
+      this.renderRailTagTree(tagWrap, allTags);
     } else {
       for (const item of allTags) {
-        const isOn = this.activeTag === item.tag;
-        const row = tagWrap.createDiv("sx-rail-item sx-rail-tag-item" + (isOn ? " is-active" : ""));
-        const left = row.createDiv("sx-rail-left");
-        left.createSpan("sx-rail-hash").setText("#");
-        left.createSpan("sx-rail-label").setText(item.tag);
-        if (item.count > 0) row.createSpan("sx-rail-badge").setText(String(item.count));
-        row.addEventListener("click", () => {
-      void (async () => {
-          if (this.pendingMemoFlush) {
-            await this.pendingMemoFlush();
-            this.pendingMemoFlush = null;
-          }
-          this.activeTag = this.activeTag === item.tag ? null : item.tag;
-          if (this.activeTag && (this.section === "memo" || this.section === "stats")) {
-            this.section = "list";
-          }
-          this.mobileNavOpen = false;
-          this.render();
-
-      })();
-    });
+        this.renderRailTagItem(tagWrap, item.tag, item.tag, item.count, 0);
       }
     }
   }
@@ -819,6 +757,247 @@ export class ShixuView extends ItemView {
       })();
     });
     return head;
+  }
+
+  /** 侧边栏中的一个标签条目：点击按该 #标签 筛选，再次点击取消；可带折叠箭头（树状显示中含子标签时） */
+  private renderRailTagItem(
+    el: HTMLElement,
+    tag: string,
+    label: string,
+    count: number,
+    depth: number,
+    /** 树状显示时传入：有子标签则带折叠箭头，否则为 null（留出同宽空位以对齐） */
+    toggle?: { collapsed: boolean; onToggle: () => void } | null
+  ) {
+    const isOn = tag && this.activeTag === tag;
+    const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
+    if (label !== tag) row.title = `#${tag}`;
+    const left = row.createDiv("sx-rail-left");
+    left.style.setProperty("--sx-depth", String(depth));
+    if (toggle) {
+      const chev = left.createSpan("sx-rail-tag-chevron");
+      setIcon(chev, toggle.collapsed ? "chevron-right" : "chevron-down");
+      chev.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggle.onToggle();
+      });
+    } else {
+      left.createSpan("sx-rail-hash").setText("#");
+    }
+    left.createSpan("sx-rail-label").setText(label);
+    if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
+    row.addEventListener("click", () => {
+      void (async () => {
+        if (this.pendingMemoFlush) {
+          await this.pendingMemoFlush();
+          this.pendingMemoFlush = null;
+        }
+        this.activeTag = this.activeTag === tag ? null : tag;
+        if (this.activeTag && (this.section === "memo" || this.section === "stats")) {
+          this.section = "list";
+        }
+        this.mobileNavOpen = false;
+        this.render();
+      })();
+    });
+  }
+
+  /**
+   * 「标签」树状显示：按 #父/子 路径分层。
+   * 同一层级中无子标签的标签排在前，含子标签的分组排在后（与清单树一致），各自保持标签的原有顺序。
+   * 仅作为路径出现、本身未被使用的父级显示为分组行，点击即折叠 / 展开。
+   */
+  private renderRailTagTree(el: HTMLElement, allTags: { tag: string; count: number }[]) {
+    interface TagNode {
+      path: string;
+      name: string;
+      /** 该路径本身作为标签被使用时的原始标签与未完成数，否则为 null（纯分组） */
+      tag: string | null;
+      count: number | null;
+      children: Map<string, TagNode>;
+    }
+    const root: TagNode = { path: "", name: "", tag: null, count: null, children: new Map() };
+    for (const { tag, count } of allTags) {
+      let node = root;
+      for (const seg of tag.split("/")) {
+        if (!seg) continue;
+        let child = node.children.get(seg);
+        if (!child) {
+          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, tag: null, count: null, children: new Map() };
+          node.children.set(seg, child);
+        }
+        node = child;
+      }
+      // 「a/」「a//b」等写法与规范路径相同时，保留先出现（未完成数更多）的原始标签
+      if (node !== root && node.tag === null) {
+        node.tag = tag;
+        node.count = count;
+      }
+    }
+
+    const renderNode = (node: TagNode, depth: number) => {
+      const kids = [...node.children.values()];
+      const leaves = kids.filter((c) => !c.children.size);
+      const groups = kids.filter((c) => c.children.size);
+      for (const child of [...leaves, ...groups]) {
+        if (!child.children.size) {
+          this.renderRailTagItem(el, child.tag!, child.name, child.count || 0, depth, null);
+          continue;
+        }
+        const collapsed = this.collapsedTagGroups.has(child.path);
+        const onToggle = () => {
+          if (collapsed) this.collapsedTagGroups.delete(child.path);
+          else this.collapsedTagGroups.add(child.path);
+          this.render();
+        };
+        this.renderRailTagItem(el, child.tag, child.name, child.count || 0, depth, { collapsed, onToggle });
+        if (!collapsed) renderNode(child, depth + 1);
+      }
+    };
+    renderNode(root, 0);
+  }
+
+  /** 侧边栏中的一个清单条目：点击打开、右键菜单、拖拽排序及接收拖入的任务 */
+  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number) {
+    const isAct = this.section === "single-list" && this.activeListName === l.name;
+    const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
+    item.draggable = true;
+
+    // 侧边栏拖拽重排清单顺序
+    item.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer?.setData("text/shixu-col", l.name);
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      item.classList.add("is-dragging");
+    });
+    item.addEventListener("dragend", () => {
+      item.classList.remove("is-dragging");
+      el.querySelectorAll(".is-drop-before, .is-drag-over").forEach((x) => x.classList.remove("is-drop-before", "is-drag-over"));
+    });
+    item.addEventListener("dragover", (ev) => {
+      if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+        ev.preventDefault();
+        item.classList.add("is-drop-before");
+      } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
+        ev.preventDefault();
+        item.classList.add("is-drag-over");
+      }
+    });
+    item.addEventListener("dragleave", () => {
+      item.classList.remove("is-drop-before");
+      item.classList.remove("is-drag-over");
+    });
+    item.addEventListener("drop", (ev) => {
+    void (async () => {
+      item.classList.remove("is-drop-before");
+      item.classList.remove("is-drag-over");
+      const fromList = ev.dataTransfer?.getData("text/shixu-col");
+      if (fromList && fromList !== l.name) {
+        ev.preventDefault();
+        await this.store.reorderList(fromList, l.name);
+        return;
+      }
+      const taskId = ev.dataTransfer?.getData("text/shixu-task");
+      if (taskId) {
+        ev.preventDefault();
+        await this.store.moveTask(taskId, l.name);
+        new Notice(tr("view.movedToList", { name: l.name }));
+      }
+
+    })();
+  });
+
+    const left = item.createDiv("sx-rail-left");
+    left.style.setProperty("--sx-depth", String(depth));
+    if (depth > 0) item.title = l.name;
+    const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + this.store.colorOf(l.name));
+    setIcon(ic, this.store.iconOf(l.name));
+    ic.title = tr("common.iconColor");
+    ic.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      new ListAppearanceModal(this.app, this.store, l.name).open();
+    });
+    left.createSpan("sx-rail-label").setText(label);
+    const openCnt = l.tasks.filter((t) => t.status === " ").length;
+    if (openCnt > 0) item.createSpan("sx-rail-badge").setText(String(openCnt));
+
+    item.addEventListener("click", () => {
+    void (async () => {
+      if (this.pendingMemoFlush) {
+        await this.pendingMemoFlush();
+        this.pendingMemoFlush = null;
+      }
+      this.mobileNavOpen = false;
+      this.activeListName = l.name;
+      this.section = "single-list";
+      this.render();
+
+    })();
+  });
+    item.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      this.openListMenu(ev, l);
+    });
+  }
+
+  /** 「我的清单」：平铺显示全部清单，或按清单名中的子文件夹路径以树状显示 */
+  private renderRailLists(el: HTMLElement) {
+    if (!this.store.getSettings().listTreeView) {
+      for (const l of this.store.lists) this.renderRailListItem(el, l, l.name, 0);
+      return;
+    }
+
+    // 按清单顺序建树；同一层级中清单排在文件夹之前，文件夹按其中第一个清单的顺序排列
+    interface FolderNode {
+      path: string;
+      name: string;
+      children: (FolderNode | ListInfo)[];
+      folders: Map<string, FolderNode>;
+    }
+    const root: FolderNode = { path: "", name: "", children: [], folders: new Map() };
+    for (const l of this.store.lists) {
+      const segments = l.name.split("/");
+      let node = root;
+      for (const seg of segments.slice(0, -1)) {
+        let child = node.folders.get(seg);
+        if (!child) {
+          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, children: [], folders: new Map() };
+          node.folders.set(seg, child);
+          node.children.push(child);
+        }
+        node = child;
+      }
+      node.children.push(l);
+    }
+
+    const openCount = (node: FolderNode): number =>
+      node.children.reduce((n, c) => n + ("folders" in c ? openCount(c) : c.tasks.filter((t) => t.status === " ").length), 0);
+
+    const renderNode = (node: FolderNode, depth: number) => {
+      const lists = node.children.filter((c): c is ListInfo => !("folders" in c));
+      const folders = node.children.filter((c): c is FolderNode => "folders" in c);
+      for (const child of [...lists, ...folders]) {
+        if (!("folders" in child)) {
+          this.renderRailListItem(el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
+          continue;
+        }
+        const collapsed = this.collapsedListFolders.has(child.path);
+        const row = el.createDiv("sx-rail-item sx-rail-folder-item");
+        row.title = child.path;
+        const left = row.createDiv("sx-rail-left");
+        left.style.setProperty("--sx-depth", String(depth));
+        setIcon(left.createSpan("sx-rail-icon"), collapsed ? "chevron-right" : "chevron-down");
+        left.createSpan("sx-rail-label").setText(child.name);
+        const cnt = openCount(child);
+        if (cnt > 0) row.createSpan("sx-rail-badge").setText(String(cnt));
+        row.addEventListener("click", () => {
+          if (collapsed) this.collapsedListFolders.delete(child.path);
+          else this.collapsedListFolders.add(child.path);
+          this.render();
+        });
+        if (!collapsed) renderNode(child, depth + 1);
+      }
+    };
+    renderNode(root, 0);
   }
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
@@ -878,7 +1057,7 @@ export class ShixuView extends ItemView {
       return n;
     }
     if (key === "memo") {
-      return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, this.store.memoFolder)).length;
+      return this.store.memoFiles().length;
     }
     return null;
   }
@@ -2265,7 +2444,7 @@ export class ShixuView extends ItemView {
     const names = new Set<string>();
     if (rootFolder) {
       for (const ch of rootFolder.children) {
-        if (ch instanceof TFolder) names.add(ch.name);
+        if (ch instanceof TFolder && ch.path !== this.store.folder) names.add(ch.name);
       }
     }
     return [...names];
@@ -2275,7 +2454,7 @@ export class ShixuView extends ItemView {
     const token = ++this.memoRenderToken;
     board.empty();
     const folder = this.store.memoFolder;
-    const files = this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, folder));
+    const files = this.store.memoFiles();
     const catSet = new Set<string>([...files.map((f) => this.memoCategory(f)), ...this.getMemoSubfolders()]);
     const categories = [...catSet].sort((a, b) => (a === UNCATEGORIZED ? 1 : b === UNCATEGORIZED ? -1 : a.localeCompare(b, "zh")));
 
