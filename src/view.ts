@@ -138,6 +138,8 @@ export class ShixuView extends ItemView {
   private activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
+  /** 固定 / 取消固定前记录的侧边栏条目（data-rail-key）及其屏幕位置，重绘后据此调整滚动，使该条目停留在原处 */
+  private railAnchor: { key: string; top: number } | null = null;
   private query = "";
   private quickFilter: QuickFilter = "all";
   private activeTag: string | null = null;
@@ -470,7 +472,30 @@ export class ShixuView extends ItemView {
     if (rail) {
       rail.scrollTop = snap.railTop;
       rail.scrollLeft = snap.railLeft;
+      this.applyRailAnchor(rail);
     }
+  }
+
+  /** 记录侧边栏中某条目的当前屏幕位置（随后的重绘会保持它停留在原处） */
+  private anchorRailRow(row: HTMLElement | null) {
+    const key = row?.dataset.railKey;
+    this.railAnchor = row && key ? { key, top: row.getBoundingClientRect().top } : null;
+  }
+
+  /** 「我的收藏」高度变化后调整侧边栏滚动，使记录的条目保持原有屏幕位置；条目已不存在时保持原滚动位置 */
+  private applyRailAnchor(rail: HTMLElement) {
+    const anchor = this.railAnchor;
+    if (!anchor) return;
+    this.railAnchor = null;
+    const row = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).find((r) => r.dataset.railKey === anchor.key);
+    if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
+  }
+
+  /** 菜单由侧边栏条目触发时返回该条目，否则（如看板列标题的菜单）返回 null */
+  private railRowOf(ev: MouseEvent): HTMLElement | null {
+    const target = ev.target instanceof HTMLElement ? ev.target : null;
+    const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
+    return row && row.closest(".sx-rail") ? row : null;
   }
 
   // ---------- 主渲染 ----------
@@ -750,8 +775,8 @@ export class ShixuView extends ItemView {
       el.createDiv("sx-rail-empty-tag").setText(tr("view.noFavoritesYet"));
       return;
     }
-    for (const l of lists) this.renderRailListItem(el, l, l.name, 0);
-    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0);
+    for (const l of lists) this.renderRailListItem(el, l, l.name, 0, "favorites");
+    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0, undefined, "favorites");
   }
 
   /**
@@ -770,18 +795,23 @@ export class ShixuView extends ItemView {
     if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      this.anchorRailRow(row);
       void toggle();
     });
   }
 
   private openTagMenu(ev: MouseEvent, tag: string) {
     const menu = new Menu();
+    const railRow = this.railRowOf(ev);
     const pinned = this.store.isTagPinned(tag);
     menu.addItem((m) =>
       m
         .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
         .setIcon(pinned ? "pin-off" : "pin")
-        .onClick(() => void this.store.setTagPinned(tag, !pinned))
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setTagPinned(tag, !pinned);
+        })
     );
     menu.showAtMouseEvent(ev);
   }
@@ -820,10 +850,13 @@ export class ShixuView extends ItemView {
     count: number,
     depth: number,
     /** 树状显示时传入：有子标签则带折叠箭头，否则为 null（留出同宽空位以对齐） */
-    toggle?: { collapsed: boolean; onToggle: () => void } | null
+    toggle?: { collapsed: boolean; onToggle: () => void } | null,
+    /** 所在的侧边栏分组：同一标签可能同时出现在「我的收藏」与「标签」中 */
+    group: RailGroupKey = "tags"
   ) {
     const isOn = tag && this.activeTag === tag;
     const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
+    if (tag) row.dataset.railKey = `${group}:tag:${tag}`;
     if (label !== tag) row.title = `#${tag}`;
     const left = row.createDiv("sx-rail-left");
     left.style.setProperty("--sx-depth", String(depth));
@@ -930,9 +963,10 @@ export class ShixuView extends ItemView {
   }
 
   /** 侧边栏中的一个清单条目：点击打开、右键菜单、拖拽排序及接收拖入的任务 */
-  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number) {
+  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
     const isAct = this.section === "single-list" && this.activeListName === l.name;
     const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
+    item.dataset.railKey = `${group}:list:${l.name}`;
     item.draggable = true;
 
     // 侧边栏拖拽重排清单顺序
@@ -1083,6 +1117,7 @@ export class ShixuView extends ItemView {
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
     const menu = new Menu();
+    const railRow = this.railRowOf(ev);
     menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(this.app, this.store, l.name).open()));
     menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
     menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
@@ -1092,7 +1127,10 @@ export class ShixuView extends ItemView {
       m
         .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
         .setIcon(pinned ? "pin-off" : "pin")
-        .onClick(() => void this.store.setListPinned(l.name, !pinned))
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setListPinned(l.name, !pinned);
+        })
     );
     menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => this.openFile(l.path)));
     menu.addSeparator();
