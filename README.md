@@ -114,7 +114,7 @@ color: "#2563eb"
 | `↑` / `↓` | Navigate through visible tasks | 
 | `Ctrl/Cmd + Z` | Undo last task action | 
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos | 
-| `Esc` | Close detail drawer, exit batch/zoom mode, or clear search & tag filter | 
+| `Esc` | Close detail drawer, exit batch/zoom mode, clear search & tag filter, or close the view (can be turned off in settings) | 
 
 ## 📦 Installation
 

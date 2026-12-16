@@ -309,6 +309,11 @@ export class ShixuView extends ItemView {
         this.query = "";
         this.activeTag = null;
         this.render();
+      } else {
+        // 无可关闭或清空的内容：按设置关闭视图，否则吞掉该按键
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (this.store.getSettings().closeOnEscape !== false) this.leaf.detach();
       }
       return;
     }

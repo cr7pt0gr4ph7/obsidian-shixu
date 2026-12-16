@@ -242,6 +242,17 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
 
+    new Setting(containerEl)
+      .setName(tr("settings.closeOnEscape"))
+      .setDesc(tr("settings.closeOnEscapeDesc"))
+      .addToggle((t) => {
+        t.setValue(this.plugin.settings.closeOnEscape !== false);
+        t.onChange((v) => {
+          this.plugin.settings.closeOnEscape = v;
+          void this.plugin.saveSettings();
+        });
+      });
+
     this.displayFieldSettings(containerEl);
     this.displayKeywordSettings(containerEl);
 

@@ -158,7 +158,7 @@
         "items": [
           "Click the circle: complete / reopen. Right-click or long-press a task: mark failed, reschedule, move to list, delete. Double-click the title: rename in place",
           "Click a list icon or open the list menu to pick one of 16 icons and 12 colors; on desktop, drag lists in the sidebar to reorder them",
-          "N new task | / search | ↑/↓ select task | Space complete/reopen | Ctrl/Cmd + Z undo (multi-step) | Esc close drawer or clear search"
+          "N new task | / search | ↑/↓ select task | Space complete/reopen | Ctrl/Cmd + Z undo (multi-step) | Esc close drawer, clear search or close view"
         ]
       }
     ]
@@ -218,6 +218,8 @@
   "settings": {
     "autoPostponeDesc": "On open and at midnight, move overdue open tasks to today and count how many days they were postponed",
     "autoPostponeOverdueTasks": "Auto-postpone overdue tasks",
+    "closeOnEscape": "Close with Esc",
+    "closeOnEscapeDesc": "Press Esc to close the Shixu view when there is no open drawer, batch or zoom mode, search or tag filter to dismiss first",
     "defaultSortOrder": "Default sort order",
     "defaultView": "Default view",
     "defaultViewDesc": "The view shown when the plugin opens (\"My day\" recommended)",

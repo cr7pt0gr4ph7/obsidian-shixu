@@ -326,6 +326,7 @@ export interface ShixuSettings {
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
   sortMode: SortMode;
   autoPostpone: boolean;
+  closeOnEscape: boolean;
   listOrder: string[];
   listColors: Record<string, string>;
   listIcons: Record<string, string>;
@@ -352,6 +353,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   hideDoneByView: { tasks: true, plan: true, month: false },
   sortMode: "smart",
   autoPostpone: true,
+  closeOnEscape: true,
   listOrder: DEFAULT_LIST_ORDER,
   listColors: {},
   listIcons: {},
