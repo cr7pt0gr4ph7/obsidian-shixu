@@ -138,6 +138,11 @@ export class ShixuView extends ItemView {
   private activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
+  /** 侧边栏「我的清单」/「标签」的按名称筛选：搜索框是否展开及当前输入 */
+  private railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
+    lists: { open: false, query: "" },
+    tags: { open: false, query: "" },
+  };
   private query = "";
   private quickFilter: QuickFilter = "all";
   private activeTag: string | null = null;
@@ -473,10 +478,27 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** 侧边栏搜索框在整体重绘前若有焦点，记下其位置，以便重绘后继续输入 */
+  private captureRailSearchFocus(): { key: string; start: number | null; end: number | null } | null {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLInputElement) || !this.contentEl.contains(active)) return null;
+    const key = active.closest<HTMLElement>(".sx-rail-search")?.dataset.railSearch;
+    return key ? { key, start: active.selectionStart, end: active.selectionEnd } : null;
+  }
+
+  private restoreRailSearchFocus(snap: ReturnType<ShixuView["captureRailSearchFocus"]>) {
+    if (!snap) return;
+    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${snap.key}"] input`);
+    if (!input) return;
+    input.focus();
+    if (snap.start !== null && snap.end !== null) input.setSelectionRange(snap.start, snap.end);
+  }
+
   // ---------- 主渲染 ----------
 
   private render() {
     const scrollSnap = this.captureScroll();
+    const focusedRailSearch = this.captureRailSearchFocus();
     const root = this.contentEl;
     root.empty();
     root.classList.add("sx-root");
@@ -495,6 +517,7 @@ export class ShixuView extends ItemView {
       });
     }
     this.buildRail(railEl);
+    this.restoreRailSearchFocus(focusedRailSearch);
 
     const main = root.createDiv("sx-main");
     this.buildHeader(main.createDiv("sx-header"));
@@ -672,6 +695,7 @@ export class ShixuView extends ItemView {
     const listGroupHead = el.createDiv("sx-rail-group sx-rail-group-row");
     listGroupHead.createSpan().setText(tr("view.myLists"));
     const listActions = listGroupHead.createDiv("sx-rail-group-actions");
+    this.buildRailSearchToggle(listActions, "lists");
     const treeOn = this.store.getSettings().listTreeView === true;
     const treeToggle = listActions.createEl("button", {
       cls: "sx-rail-plus sx-rail-tree-toggle" + (treeOn ? " is-active" : ""),
@@ -690,13 +714,16 @@ export class ShixuView extends ItemView {
     setIcon(addListIcon, "plus");
     addListIcon.addEventListener("click", () => this.promptNewList());
 
-    this.renderRailLists(el);
+    this.buildRailSearchBox(el, "lists", () => listWrap);
+    const listWrap = el.createDiv("sx-rail-lists");
+    this.renderRailLists(listWrap);
 
     // 标签总览入口（常驻显示，PC 左侧栏 & 手机 ☰ 抽屉均可一键按 #标签 筛选全部事项）
     const allTags = this.store.allTags();
     const tagHead = el.createDiv("sx-rail-group sx-rail-group-row");
     tagHead.createSpan().setText(tr("common.tags"));
     const tagActions = tagHead.createDiv("sx-rail-group-actions");
+    this.buildRailSearchToggle(tagActions, "tags");
     const tagTreeOn = this.store.getSettings().tagTreeView === true;
     const tagTreeToggle = tagActions.createEl("button", {
       cls: "sx-rail-plus sx-rail-tree-toggle" + (tagTreeOn ? " is-active" : ""),
@@ -721,14 +748,84 @@ export class ShixuView extends ItemView {
       });
     }
 
+    this.buildRailSearchBox(el, "tags", () => tagWrap);
     const tagWrap = el.createDiv("sx-rail-tags");
+    this.renderRailTags(tagWrap, allTags);
+  }
+
+  /** 「我的清单」/「标签」标题栏中的搜索按钮：展开或收起其下方的搜索框（收起时清空筛选） */
+  private buildRailSearchToggle(parent: HTMLElement, key: "lists" | "tags") {
+    const state = this.railSearch[key];
+    const btn = parent.createEl("button", {
+      cls: "sx-rail-plus sx-rail-search-toggle" + (state.open ? " is-active" : ""),
+      title: tr("view.search"),
+      attr: { "aria-pressed": String(state.open) },
+    });
+    setIcon(btn, "search");
+    btn.addEventListener("click", () => {
+      state.open = !state.open;
+      state.query = "";
+      this.render();
+      if (state.open) {
+        this.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${key}"] input`)?.focus();
+      }
+    });
+  }
+
+  /** 侧边栏搜索框：输入时只重绘对应的清单 / 标签区域，保持输入框焦点 */
+  private buildRailSearchBox(parent: HTMLElement, key: "lists" | "tags", target: () => HTMLElement) {
+    const state = this.railSearch[key];
+    if (!state.open) return;
+    const rerender = () => {
+      const wrap = target();
+      wrap.empty();
+      if (key === "lists") this.renderRailLists(wrap);
+      else this.renderRailTags(wrap, this.store.allTags());
+    };
+    const { wrap, input } = this.buildSearchBox(parent, state.query, (val) => {
+      state.query = val;
+      rerender();
+    });
+    wrap.addClass("sx-rail-search");
+    wrap.dataset.railSearch = key;
+    input.placeholder = key === "lists" ? tr("view.searchLists") : tr("view.searchTags");
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      state.open = false;
+      state.query = "";
+      this.render();
+    });
+  }
+
+  /** 按侧边栏搜索框中的输入（不区分大小写）匹配名称 */
+  private railSearchMatches(key: "lists" | "tags", name: string): boolean {
+    const q = this.railSearch[key].query.toLowerCase();
+    return !q || name.toLowerCase().includes(q);
+  }
+
+  /** 「标签」：平铺或树状显示，并按搜索框中的输入筛选 */
+  private renderRailTags(el: HTMLElement, allTags: { tag: string; count: number }[]) {
     if (!allTags.length) {
-      tagWrap.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
-    } else if (tagTreeOn) {
-      this.renderRailTagTree(tagWrap, allTags);
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
+      return;
+    }
+    const treeOn = this.store.getSettings().tagTreeView === true;
+    const matched = allTags.filter((t) => this.railSearchMatches("tags", t.tag));
+    if (!matched.length) {
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingTags"));
+      return;
+    }
+    if (treeOn) {
+      // 树状显示时保留匹配项的父级标签，使其仍出现在原有层级中
+      const tags = this.railSearch.tags.query
+        ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
+        : allTags;
+      this.renderRailTagTree(el, tags);
     } else {
-      for (const item of allTags) {
-        this.renderRailTagItem(tagWrap, item.tag, item.tag, item.count, 0);
+      for (const item of matched) {
+        this.renderRailTagItem(el, item.tag, item.tag, item.count, 0);
       }
     }
   }
@@ -818,7 +915,7 @@ export class ShixuView extends ItemView {
           this.renderRailTagItem(el, child.tag!, child.name, child.count || 0, depth, null);
           continue;
         }
-        const collapsed = this.collapsedTagGroups.has(child.path);
+        const collapsed = !this.railSearch.tags.query && this.collapsedTagGroups.has(child.path);
         const onToggle = () => {
           if (collapsed) this.collapsedTagGroups.delete(child.path);
           else this.collapsedTagGroups.add(child.path);
@@ -913,10 +1010,15 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 「我的清单」：平铺显示全部清单，或按清单名中的子文件夹路径以树状显示 */
+  /** 「我的清单」：平铺显示全部清单，或按清单名中的子文件夹路径以树状显示；按搜索框中的输入筛选 */
   private renderRailLists(el: HTMLElement) {
+    const lists = this.store.lists.filter((l) => this.railSearchMatches("lists", l.name));
+    if (!lists.length && this.railSearch.lists.query) {
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingLists"));
+      return;
+    }
     if (!this.store.getSettings().listTreeView) {
-      for (const l of this.store.lists) this.renderRailListItem(el, l, l.name, 0);
+      for (const l of lists) this.renderRailListItem(el, l, l.name, 0);
       return;
     }
 
@@ -928,7 +1030,7 @@ export class ShixuView extends ItemView {
       folders: Map<string, FolderNode>;
     }
     const root: FolderNode = { path: "", name: "", children: [], folders: new Map() };
-    for (const l of this.store.lists) {
+    for (const l of lists) {
       const segments = l.name.split("/");
       let node = root;
       for (const seg of segments.slice(0, -1)) {
@@ -954,7 +1056,7 @@ export class ShixuView extends ItemView {
           this.renderRailListItem(el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
           continue;
         }
-        const collapsed = this.collapsedListFolders.has(child.path);
+        const collapsed = !this.railSearch.lists.query && this.collapsedListFolders.has(child.path);
         const row = el.createDiv("sx-rail-item sx-rail-folder-item");
         row.title = child.path;
         const left = row.createDiv("sx-rail-left");
@@ -1395,7 +1497,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  private buildSearchBox(parent: HTMLElement, initial: string, onChange: (v: string) => void) {
+  private buildSearchBox(parent: HTMLElement, initial: string, onChange: (v: string) => void): { wrap: HTMLElement; input: HTMLInputElement } {
     const wrap = parent.createDiv("sx-search-wrap" + (this.mobileSearchOpen || initial ? " is-mobile-open" : ""));
     setIcon(wrap.createSpan("sx-search-ic"), "search");
     const input = wrap.createEl("input", { cls: "sx-search", type: "text", placeholder: "" });
@@ -1420,6 +1522,7 @@ export class ShixuView extends ItemView {
         input.focus();
       }
     });
+    return { wrap, input };
   }
 
   private buildFilterBar(el: HTMLElement) {

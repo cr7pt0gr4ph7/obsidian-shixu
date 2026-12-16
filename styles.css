@@ -2077,9 +2077,21 @@
   align-items: center;
   gap: 2px;
 }
+.sx-root button.sx-rail-search-toggle.is-active,
 .sx-root button.sx-rail-tree-toggle.is-active {
   background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
   color: var(--sx-primary);
+}
+/* 「我的清单」/「标签」标题下方的搜索框：占满侧边栏宽度，按名称筛选 */
+.sx-root .sx-rail .sx-rail-search,
+.sx-root .sx-rail .sx-rail-search:focus-within {
+  width: auto;
+  margin: 2px 4px 4px;
+}
+.sx-rail-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 /* 树状显示「我的清单」：按层级缩进，文件夹行可折叠 */
 .sx-rail-list-item .sx-rail-left,
