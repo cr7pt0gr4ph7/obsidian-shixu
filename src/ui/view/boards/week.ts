@@ -1,0 +1,45 @@
+// Week board: the days of the week in a single column
+import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
+import { tr } from "../../../i18n";
+import type { ShixuView } from "../../view";
+import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./day";
+
+export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
+  board.classList.add("sx-single-col-board");
+  const wrap = board.createDiv("sx-stream-wrap");
+  wrap.dataset.scrollKey = "week:stream";
+
+  const todayStr = today();
+  const base = addDays(parseDateOrToday(todayStr), view.planOffset);
+  const monday = addDays(base, -((base.getDay() + 6) % 7));
+  const hideDone = view.hideDone();
+
+  for (let i = 0; i < 7; i++) {
+    const dateObj = addDays(monday, i);
+    const d = fmtDate(dateObj);
+    const isToday = d === todayStr;
+
+    const rows = rowsForDay(view, d, isToday).filter((r) => view.matchesQuery(r.task) && (!hideDone || r.task.status === " "));
+    const sorted = sortDayRows(view, rows);
+    const dayIds = dayOrderIds(view, d, isToday);
+    const openCount = sorted.filter((r) => r.task.status === " ").length;
+
+    const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
+    view.bindDateDropTarget(card, d, dayIds);
+
+    const head = card.createDiv("sx-day-card-head");
+    const md = fmtMonthDay(dateObj);
+    head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
+    view.colCount(head, openCount);
+    view.addSectionAddButton(
+      head,
+      tr("common.newTaskOn", { d }),
+      () => view.openContextAddModal({ dateStr: d }),
+      dayResetOrder(view, d, isToday)
+    );
+
+    const body = card.createDiv("sx-day-card-body");
+    if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
+    else for (const r of sorted) view.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
+  }
+}

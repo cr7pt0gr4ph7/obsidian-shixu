@@ -1,6 +1,6 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
+import { WEEKDAYS, addDays, diffDays, fmtDate, fmtMonth, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
@@ -13,7 +13,7 @@ import { isImeEvent } from "./utils";
 import { TextPromptModal } from "./modals/prompt";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
 import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "../settings";
-import { ListInfo, TaskNode, TaskStore, smartSort, sortByDayOrder, taskCoversDate } from "../store";
+import { ListInfo, TaskNode, TaskStore, smartSort, taskCoversDate } from "../store";
 import { TagSuggest } from "../suggest";
 import { isValidTag } from "../tags";
 import { Section, SECTIONS } from "./view/sections";
@@ -24,6 +24,8 @@ import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 import { renderMonthHeatmap } from "./view/boards/month";
 import { renderHourlySchedule } from "./view/boards/schedule";
 import { renderRepeatBoard } from "./view/boards/repeat";
+import { renderMultiDayStack } from "./view/boards/day";
+import { renderWeekSingleColumn } from "./view/boards/week";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -50,8 +52,8 @@ export class ShixuView extends ItemView {
   private detailQuickIndex = 0;
   private expanded = new Set<string>();
   private expandedDoneSubs = new Set<string>();
-  private collapsedGroups = new Set<string>();
-  private dayProgressExpanded = false;
+  collapsedGroups = new Set<string>();
+  dayProgressExpanded = false;
   private expandedDoneCols = new Set<string>();
   private donePageLimits = new Map<string, number>();
   private statsTrendDays: 14 | 30 = 14;
@@ -70,7 +72,7 @@ export class ShixuView extends ItemView {
   needScrollMonthToSelected = false;
   private needScrollWeekToToday = false;
   private needScrollScheduleToNow = false;
-  private planOffset = 0;
+  planOffset = 0;
   scheduleOffset = 0;
   lastAddList: string | null = null;
   private saveSettings: () => Promise<void>;
@@ -654,10 +656,10 @@ export class ShixuView extends ItemView {
         renderMonthHeatmap(this, board);
         break;
       case "day":
-        this.renderMultiDayStack(board);
+        renderMultiDayStack(this, board);
         break;
       case "week":
-        this.renderWeekSingleColumn(board);
+        renderWeekSingleColumn(this, board);
         break;
       case "stats":
         renderStatsView(board, this.store, {
@@ -1358,14 +1360,6 @@ export class ShixuView extends ItemView {
     renderNode(root, 0);
   }
 
-  /** Reset-order options for the header of the day card of `d` */
-  private dayResetOrder(d: string, isToday: boolean): { enabled: boolean; onReset: () => void } {
-    const ids = this.rowsForDay(d, isToday)
-      .filter((r) => r.task.order !== null && r.task.order !== undefined)
-      .map((r) => r.task.id);
-    return { enabled: ids.length > 0, onReset: () => void this.store.clearOrder(ids) };
-  }
-
   private openListMenu(ev: MouseEvent, l: ListInfo) {
     const railRow = this.railRowOf(ev);
     const menu = new Menu();
@@ -1454,7 +1448,7 @@ export class ShixuView extends ItemView {
     return !v || v[this.hideKey()] !== false;
   }
 
-  private sortMode(): SortMode {
+  sortMode(): SortMode {
     const m = this.store.getSettings().sortMode;
     return m === "time" || m === "manual" ? m : "smart";
   }
@@ -1463,7 +1457,7 @@ export class ShixuView extends ItemView {
     return this.store.getSettings().boardLayout === "kanban" ? "kanban" : "list";
   }
 
-  private daySpan(): 1 | 3 | 7 {
+  daySpan(): 1 | 3 | 7 {
     const s = this.store.getSettings().daySpan;
     return s === 1 || s === 7 ? s : 3;
   }
@@ -2165,142 +2159,6 @@ export class ShixuView extends ItemView {
 
   // ---------- 3. "My day": Shiguangxu-style stacked focus feed of upcoming days ----------
 
-  private renderMultiDayStack(board: HTMLElement) {
-    board.classList.add("sx-single-col-board");
-    const wrap = board.createDiv("sx-stream-wrap");
-    wrap.dataset.scrollKey = "day:stack";
-
-    const todayStr = today();
-    const base = addDays(parseDateOrToday(todayStr), this.planOffset);
-    const span = this.daySpan();
-    const hideDone = this.hideDone();
-
-    for (let i = 0; i < span; i++) {
-      const dateObj = addDays(base, i);
-      const d = fmtDate(dateObj);
-      const isToday = d === todayStr;
-
-      const allForDay = this.rowsForDay(d, isToday).filter((r) => this.matchesQuery(r.task));
-      const dayIds = this.dayOrderIds(d, isToday);
-
-      const openCount = allForDay.filter((r) => r.task.status === " ").length;
-      const doneCount = allForDay.filter((r) => r.task.status === "x").length;
-      const totalCount = allForDay.length;
-      const visibleRows = this.sortDayRows(allForDay.filter((r) => !hideDone || r.task.status === " "));
-
-      const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : "") + (i === 0 ? " is-primary-day" : ""));
-      this.bindDateDropTarget(card, d, dayIds);
-
-      const collapsed = i > 0 && this.collapsedGroups.has(`day:${d}`);
-      const head = card.createDiv("sx-day-card-head");
-      if (i > 0) {
-        const chev = head.createSpan("sx-agenda-chev");
-        setIcon(chev, collapsed ? "chevron-right" : "chevron-down");
-        head.addClass("is-clickable");
-        head.addEventListener("click", () => {
-          if (this.collapsedGroups.has(`day:${d}`)) this.collapsedGroups.delete(`day:${d}`);
-          else this.collapsedGroups.add(`day:${d}`);
-          this.render();
-        });
-      }
-
-      const md = fmtMonthDay(dateObj);
-      const rel =
-        d === todayStr
-          ? tr("common.today")
-          : diffDays(todayStr, d) === 1
-            ? tr("common.tomorrow")
-            : diffDays(todayStr, d) === 2
-              ? tr("common.in2Days")
-              : "";
-      const dayDate = `${md} ${WEEKDAYS[dateObj.getDay()]}`;
-      const dayTitle = rel ? `${rel} · ${dayDate}` : `${dayDate}`;
-      head.createSpan("sx-day-card-title").setText(dayTitle);
-      this.colCount(head, openCount);
-      this.addSectionAddButton(
-        head,
-        tr("common.newTaskOn", { d }),
-        () => this.openContextAddModal({ dateStr: d }),
-        this.dayResetOrder(d, isToday)
-      );
-
-      if (i === 0 && totalCount > 0) {
-        const pct = Math.round((doneCount / totalCount) * 100);
-        const prog = card.createDiv("sx-day-progress");
-        const bar = prog.createDiv("sx-day-progress-bar");
-        bar.createDiv("sx-day-progress-fill").style.width = `${pct}%`;
-        prog.createSpan("sx-day-progress-text").setText(`${doneCount}/${totalCount} (${pct}%)`);
-
-        const doneRows = this.sortRows(allForDay.filter((r) => r.task.status === "x" || r.task.status === "-"));
-        const doneList = card.createDiv("sx-day-done-list");
-        if (!doneRows.length) doneList.createDiv("sx-day-done-empty").setText(tr("common.noCompletedTasks"));
-        for (const r of doneRows) {
-          const failed = r.task.status === "-";
-          const item = doneList.createDiv("sx-day-done-item" + (failed ? " is-fail" : ""));
-          setIcon(item.createSpan("sx-day-done-ic"), failed ? "x" : "check");
-          item.createSpan("sx-day-done-title").setText(r.task.title);
-          item.createSpan("sx-day-done-list-name").setText(r.list.name);
-          if (r.task.id === this.selectedId) item.addClass("is-selected");
-          item.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            this.selectedId = r.task.id;
-            this.render();
-          });
-        }
-
-        prog.addClass("is-clickable");
-        prog.setAttr("role", "button");
-        prog.setAttr("tabindex", "0");
-        prog.setAttr("title", `${dayTitle} · ${tr("common.tasksCompleted", { done: doneCount, count: totalCount, pct })}`);
-        const applyExpanded = () => {
-          prog.toggleClass("is-expanded", this.dayProgressExpanded);
-          prog.setAttr("aria-expanded", String(this.dayProgressExpanded));
-          doneList.toggleClass("is-hidden", !this.dayProgressExpanded);
-        };
-        applyExpanded();
-        const toggle = () => {
-          this.dayProgressExpanded = !this.dayProgressExpanded;
-          applyExpanded();
-        };
-        prog.addEventListener("click", toggle);
-        prog.addEventListener("keydown", (ev) => {
-          if (ev.key === "Enter" || ev.key === " ") {
-            ev.preventDefault();
-            toggle();
-          }
-        });
-      }
-
-      if (!collapsed) {
-        const body = card.createDiv("sx-day-card-body");
-        if (!visibleRows.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-        else for (const r of visibleRows) this.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
-      }
-    }
-  }
-
-  /** All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed" */
-  private rowsForDay(d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
-    const rows: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of this.store.lists) {
-      for (const t of l.tasks) {
-        if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
-        else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
-      }
-    }
-    return rows;
-  }
-
-  /** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
-  private sortDayRows<T extends { task: TaskNode }>(rows: T[]): T[] {
-    return this.sortMode() === "manual" ? sortByDayOrder(rows) : this.sortRows(rows);
-  }
-
-  /** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
-  private dayOrderIds(d: string, isToday: boolean): string[] {
-    return this.sortDayRows(this.rowsForDay(d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
-  }
-
   /** Drag to sort within a day: switch to manual sort and rewrite the `[order::n]` indices of that day's tasks */
   private async reorderWithinDay(dayIds: string[], draggedId: string, beforeId: string | null) {
     const st = this.store.getSettings();
@@ -2333,46 +2191,6 @@ export class ShixuView extends ItemView {
   }
 
   // ---------- 4. "My week": clean single-column vertical layout (no more 7 columns of empty space) ----------
-
-  private renderWeekSingleColumn(board: HTMLElement) {
-    board.classList.add("sx-single-col-board");
-    const wrap = board.createDiv("sx-stream-wrap");
-    wrap.dataset.scrollKey = "week:stream";
-
-    const todayStr = today();
-    const base = addDays(parseDateOrToday(todayStr), this.planOffset);
-    const monday = addDays(base, -((base.getDay() + 6) % 7));
-    const hideDone = this.hideDone();
-
-    for (let i = 0; i < 7; i++) {
-      const dateObj = addDays(monday, i);
-      const d = fmtDate(dateObj);
-      const isToday = d === todayStr;
-
-      const rows = this.rowsForDay(d, isToday).filter((r) => this.matchesQuery(r.task) && (!hideDone || r.task.status === " "));
-      const sorted = this.sortDayRows(rows);
-      const dayIds = this.dayOrderIds(d, isToday);
-      const openCount = sorted.filter((r) => r.task.status === " ").length;
-
-      const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
-      this.bindDateDropTarget(card, d, dayIds);
-
-      const head = card.createDiv("sx-day-card-head");
-      const md = fmtMonthDay(dateObj);
-      head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
-      this.colCount(head, openCount);
-      this.addSectionAddButton(
-        head,
-        tr("common.newTaskOn", { d }),
-        () => this.openContextAddModal({ dateStr: d }),
-        this.dayResetOrder(d, isToday)
-      );
-
-      const body = card.createDiv("sx-day-card-body");
-      if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-      else for (const r of sorted) this.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
-    }
-  }
 
   // ---------- 5. "My month": compact green completion heatmap calendar on the left (no lunar calendar/solar terms) + continuously scrolling detail feed on the right ----------
 
