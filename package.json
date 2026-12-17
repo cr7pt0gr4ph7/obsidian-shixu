@@ -13,5 +13,8 @@
     "obsidian": "latest",
     "tslib": "^2",
     "typescript": "^5"
+  },
+  "dependencies": {
+    "i18next": "^27.2.13"
   }
 }
