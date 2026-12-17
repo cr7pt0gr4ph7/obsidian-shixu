@@ -20,6 +20,7 @@ import { Section, SECTIONS } from "./view/sections";
 import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
 import { renderLinkedText } from "./markdown";
 import { renderMemo } from "./view/boards/memo";
+import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -37,9 +38,9 @@ export class ShixuView extends ItemView {
     lists: { open: false, query: "" },
     tags: { open: false, query: "" },
   };
-  private query = "";
+  query = "";
   private quickFilter: QuickFilter = "all";
-  private activeTag: string | null = null;
+  activeTag: string | null = null;
   private selectedId: string | null = null;
   private focusList: string | null = null;
   private focusSubtaskInput = false;
@@ -56,10 +57,10 @@ export class ShixuView extends ItemView {
   private pendingDetailFlush: (() => Promise<void>) | null = null;
   private mobileNavOpen = false;
   private mobileSearchOpen = false;
-  private expandedQuad: string | null = null;
-  private quadListFilter: string = ""; // "" = 全部清单
-  private quadDateFilter: QuadDateFilter = "all";
-  private quadCustomDate: string = "";
+  expandedQuad: string | null = null;
+  quadListFilter: string = ""; // "" = 全部清单
+  quadDateFilter: QuadDateFilter = "all";
+  quadCustomDate: string = "";
   private monthCursor = new Date();
   private monthSelectedDate: string = today();
   private monthOnlyDone = false;
@@ -322,7 +323,7 @@ export class ShixuView extends ItemView {
     if (label) new Notice(tr("view.undone", { label }));
   }
 
-  private openContextAddModal(overrides?: {
+  openContextAddModal(overrides?: {
     dateStr?: string;
     timeStr?: string;
     repeat?: string;
@@ -502,7 +503,7 @@ export class ShixuView extends ItemView {
     if (this.section === "list" || this.section === "single-list") {
       this.buildFilterBar(main.createDiv("sx-filterbar"));
     } else if (this.section === "quadrant") {
-      this.buildQuadFilterBar(main.createDiv("sx-filterbar sx-quad-filterbar"));
+      buildQuadFilterBar(this, main.createDiv("sx-filterbar sx-quad-filterbar"));
     } else if (this.section !== "memo" && this.section !== "stats" && (this.query || this.activeTag)) {
       this.buildActiveFilterBanner(main.createDiv("sx-filterbar"));
     }
@@ -638,7 +639,7 @@ export class ShixuView extends ItemView {
         this.renderRepeatBoard(board);
         break;
       case "quadrant":
-        this.renderQuadrant(board);
+        renderQuadrant(this, board);
         break;
       case "schedule":
         this.renderHourlySchedule(board);
@@ -1031,7 +1032,7 @@ export class ShixuView extends ItemView {
    * disabled when no task of the day has an order field, and an icon button for it
    * is shown left of "+" while there are manually ordered tasks.
    */
-  private addSectionAddButton(
+  addSectionAddButton(
     head: HTMLElement,
     title: string,
     onAdd: () => void,
@@ -1445,7 +1446,7 @@ export class ShixuView extends ItemView {
     return "tasks";
   }
 
-  private hideDone(): boolean {
+  hideDone(): boolean {
     const v = this.store.getSettings().hideDoneByView;
     return !v || v[this.hideKey()] !== false;
   }
@@ -1464,7 +1465,7 @@ export class ShixuView extends ItemView {
     return s === 1 || s === 7 ? s : 3;
   }
 
-  private sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {
+  sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {
     return smartSort(rows, this.sortMode());
   }
 
@@ -1856,139 +1857,6 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
-  private buildQuadFilterBar(el: HTMLElement) {
-    // 1. List dropdown filter
-    const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
-    const allOpt = sel.createEl("option", { text: tr("view.allLists") });
-    allOpt.value = "";
-    for (const l of this.store.lists) {
-      const opt = sel.createEl("option", { text: l.name });
-      opt.value = l.name;
-    }
-    sel.value = this.quadListFilter && this.store.list(this.quadListFilter) ? this.quadListFilter : "";
-    sel.addEventListener("change", () => {
-      this.quadListFilter = sel.value;
-      this.render();
-    });
-
-    const quadTags = this.store.allTags();
-    if (quadTags.length) {
-      const tagSel = el.createEl("select", { cls: "sx-quad-filter-sel" });
-      const allTagOpt = tagSel.createEl("option", { text: tr("view.allTags") });
-      allTagOpt.value = "";
-      for (const tg of quadTags) {
-        const opt = tagSel.createEl("option", { text: `#${tg.tag} (${tg.count})` });
-        opt.value = tg.tag;
-      }
-      tagSel.value = this.activeTag || "";
-      tagSel.addEventListener("change", () => {
-        this.activeTag = tagSel.value || null;
-        this.render();
-      });
-    }
-
-    el.createSpan("sx-filter-sep");
-
-    // 2. Date and scheduling status pills
-    const dateOpts: { key: QuadDateFilter; label: string }[] = [
-      { key: "all", label: tr("common.all") },
-      { key: "today", label: tr("common.today") },
-      { key: "week", label: tr("common.thisWeek") },
-      { key: "month", label: tr("common.thisMonth") },
-      { key: "overdue", label: tr("common.postponed") },
-      { key: "dated", label: tr("view.dated") },
-      { key: "undated", label: tr("common.noDate") },
-    ];
-    for (const o of dateOpts) {
-      const p = el.createEl("button", {
-        cls: "sx-filter-pill" + (this.quadDateFilter === o.key ? " is-active" : ""),
-        text: o.label,
-      });
-      p.addEventListener("click", () => {
-        this.quadDateFilter = o.key;
-        this.quadCustomDate = "";
-        this.render();
-      });
-    }
-
-    el.createSpan("sx-filter-sep");
-
-    // 3. Specific date picker
-    const dateInp = el.createEl("input", {
-      cls: "sx-quad-date-input" + (this.quadDateFilter === "custom" ? " is-active" : ""),
-      type: "date",
-      value: this.quadCustomDate,
-      title: tr("view.filterByDate"),
-    });
-    dateInp.addEventListener("change", () => {
-      if (dateInp.value) {
-        this.quadCustomDate = dateInp.value;
-        this.quadDateFilter = "custom";
-      } else {
-        this.quadCustomDate = "";
-        this.quadDateFilter = "all";
-      }
-      this.render();
-    });
-
-    // When any filter is active, show one-click reset + match count
-    if (this.quadListFilter || this.quadDateFilter !== "all" || this.activeTag) {
-      const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: tr("view.reset") });
-      reset.addEventListener("click", () => {
-        this.quadListFilter = "";
-        this.quadDateFilter = "all";
-        this.quadCustomDate = "";
-        this.activeTag = null;
-        this.render();
-      });
-      const hideDone = !this.query && this.hideDone();
-      let matched = 0;
-      for (const l of this.store.lists) {
-        if (this.quadListFilter && l.name !== this.quadListFilter) continue;
-        for (const t of l.tasks) {
-          if ((!hideDone || t.status === " ") && this.matchesQuadDateFilter(t) && this.matchesQuery(t, l.name)) matched++;
-        }
-      }
-      el.createSpan("sx-quad-match-cnt").setText(tr("view.matchedTasks", { count: matched }));
-    }
-  }
-
-  private matchesQuadDateFilter(t: TaskNode): boolean {
-    if (this.quadDateFilter === "all") return true;
-    const now = today();
-    const nowObj = parseDateOrToday(now);
-    switch (this.quadDateFilter) {
-      case "today":
-        return taskCoversDate(t, now) || !!(t.due && t.due < now && t.status === " ");
-      case "week": {
-        const mon = fmtDate(addDays(nowObj, -((nowObj.getDay() + 6) % 7)));
-        const sun = fmtDate(addDays(parseDateOrToday(mon), 6));
-        const s = t.startDate || t.due;
-        const e = t.due || t.startDate;
-        return !!(s && e && ((s <= sun && e >= mon) || (e < mon && t.status === " ")));
-      }
-      case "month": {
-        const prefix = now.slice(0, 7);
-        const mStart = `${prefix}-01`;
-        const mEnd = `${prefix}-31`;
-        const s = t.startDate || t.due;
-        const e = t.due || t.startDate;
-        return !!(s && e && s <= mEnd && e >= mStart);
-      }
-      case "overdue":
-        return t.status === " " && (t.postponed > 0 || overdueDays(t.due, now) > 0);
-      case "dated":
-        return !!(t.due || t.startDate);
-      case "undated":
-        return !t.due && !t.startDate;
-      case "custom":
-        return !!this.quadCustomDate && taskCoversDate(t, this.quadCustomDate);
-      default:
-        return true;
-    }
-  }
-
   private buildActiveFilterBanner(el: HTMLElement) {
     if (this.activeTag) {
       const p = el.createEl("button", { cls: "sx-filter-pill sx-filter-tag is-active", text: `#${this.activeTag} ×` });
@@ -2065,7 +1933,7 @@ export class ShixuView extends ItemView {
     return t.children.some((c) => this.hasTagDeep(c, tag));
   }
 
-  private matchesQuery(t: TaskNode, listName?: string): boolean {
+  matchesQuery(t: TaskNode, listName?: string): boolean {
     if (this.activeTag && !this.hasTagDeep(t, this.activeTag)) return false;
     if (!this.query) return true;
     const q = this.query.toLowerCase();
@@ -2782,80 +2650,6 @@ export class ShixuView extends ItemView {
 
   // ---------- 7. "Quadrants" (supports enlarging a single quadrant to full screen for focus) ----------
 
-  private renderQuadrant(board: HTMLElement) {
-    const hideDone = !this.query && this.hideDone();
-    const quads: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
-      { title: tr("common.importantUrgent"), idx: "Ⅰ", cls: "q1", imp: true, urg: true, test: (t) => t.important && t.urgent },
-      { title: tr("view.importantNotUrgent"), idx: "Ⅱ", cls: "q2", imp: true, urg: false, test: (t) => t.important && !t.urgent },
-      { title: tr("view.urgentNotImportant"), idx: "Ⅲ", cls: "q3", imp: false, urg: true, test: (t) => !t.important && t.urgent },
-      { title: tr("view.neitherImportantNorUrgent"), idx: "Ⅳ", cls: "q4", imp: false, urg: false, test: (t) => !t.important && !t.urgent },
-    ];
-    const grid = board.createDiv("sx-quad-grid" + (this.expandedQuad ? " is-zoomed" : ""));
-    for (const q of quads) {
-      if (this.expandedQuad && this.expandedQuad !== q.cls) continue;
-      const card = grid.createDiv("sx-quad-card " + q.cls);
-      card.addEventListener("dragover", (ev) => {
-        if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-          ev.preventDefault();
-          card.classList.add("is-drag-over");
-        }
-      });
-      card.addEventListener("dragleave", (ev) => {
-        if (!card.contains(ev.relatedTarget as Node)) card.classList.remove("is-drag-over");
-      });
-      card.addEventListener("drop", (ev) => {
-      void (async () => {
-        card.classList.remove("is-drag-over");
-        const taskId = ev.dataTransfer?.getData("text/shixu-task");
-        if (taskId) {
-          ev.preventDefault();
-          await this.store.update(taskId, { important: q.imp, urgent: q.urg });
-          new Notice(tr("view.movedToQuadrant", { title: q.title }));
-        }
-
-      })();
-    });
-
-      const head = card.createDiv("sx-quad-head");
-      head.createSpan("sx-quad-idx").setText(q.idx);
-      head.createSpan("sx-quad-title").setText(q.title);
-
-      const rows: { list: ListInfo; task: TaskNode }[] = [];
-      for (const l of this.store.lists) {
-        if (this.quadListFilter && l.name !== this.quadListFilter) continue;
-        for (const t of l.tasks) {
-          if ((!hideDone || t.status === " ") && q.test(t) && this.matchesQuadDateFilter(t) && this.matchesQuery(t)) {
-            rows.push({ list: l, task: t });
-          }
-        }
-      }
-      const sorted = this.sortRows(rows);
-      this.colCount(head, sorted.filter((r) => r.task.status === " ").length);
-
-      const addDefaultDate = this.quadDateFilter === "today" ? today() : this.quadDateFilter === "custom" ? this.quadCustomDate : undefined;
-      this.addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
-        this.openContextAddModal({
-          dateStr: addDefaultDate,
-          important: q.imp,
-          urgent: q.urg,
-          defaultList: this.quadListFilter || null,
-        })
-      );
-
-      const zoomBtn = head.createEl("button", { cls: "sx-icon-btn sx-quad-zoom", title: this.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant") });
-      setIcon(zoomBtn, this.expandedQuad ? "minimize-2" : "maximize-2");
-      zoomBtn.addEventListener("click", () => {
-        this.expandedQuad = this.expandedQuad === q.cls ? null : q.cls;
-        this.render();
-      });
-
-      const body = card.createDiv("sx-quad-body");
-      body.dataset.scrollKey = `quad:${q.cls}`;
-      if (!sorted.length) this.renderEmpty(body, tr("common.noTasks"));
-      else for (const r of sorted) this.buildTask(body, r.list, r.task, 0);
-    }
-  }
-
   // ---------- 8. "Repeat" view ----------
 
   private renderRepeatBoard(board: HTMLElement) {
@@ -3057,7 +2851,7 @@ export class ShixuView extends ItemView {
   }
 
   /** Append a `.sx-col-count` badge showing `text` (default: `n`), with an "<n> tasks" tooltip. */
-  private colCount(parent: HTMLElement, n: number, text: string = String(n)) {
+  colCount(parent: HTMLElement, n: number, text: string = String(n)) {
     parent.createSpan({ cls: "sx-col-count", text, attr: { title: tr("view.numTasks", { count: n }) } });
   }
 
@@ -3201,7 +2995,7 @@ export class ShixuView extends ItemView {
     void this.app.workspace.openLinkText(link, "");
   }
 
-  private buildTask(parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
+  buildTask(parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
     const pr = (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
     const isBatchChecked = this.batchMode && this.batchIds.has(t.id);
     const depthCls = depth > 0 ? ` sx-is-subtask sx-depth-${Math.min(depth, 4)}` : "";
