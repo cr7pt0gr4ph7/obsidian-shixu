@@ -1,5 +1,5 @@
 import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
-import { KEYWORD_GROUPS, KeywordKey, QUICK_ADD_EXAMPLES, QUICK_ADD_KEYWORDS, QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "./parser/quickAdd";
+import { QUICK_ADD_LANGS, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { resources, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal } from "./modals";
 import { buildDailyMarkdownReport } from "./stats";
@@ -418,7 +418,7 @@ class ShixuSettingTab extends PluginSettingTab {
     for (const l of QUICK_ADD_LANGS) {
       new Setting(containerEl)
         .setName(tr(`settings.quickAddLang.${l}`))
-        .setDesc(this.quickAddLanguageDesc(l))
+        .setDesc(quickAddLanguageDesc(l))
         .addToggle((toggle) => {
           toggle.setValue(this.plugin.settings.quickAddLanguages.includes(l));
           toggle.onChange((on) => {
@@ -431,26 +431,6 @@ class ShixuSettingTab extends PluginSettingTab {
           });
         });
     }
-  }
-
-  /** Generate the description from the built-in keyword table, so it matches the keywords actually recognized */
-  private quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
-    const kw = QUICK_ADD_KEYWORDS[l];
-    const sep = tr("common.listSeparator");
-    // "下/本/每" and unit words are only part of combined forms, shown as examples
-    const structural = new Set<KeywordKey>(["next", "this", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
-    const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
-      const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);
-      const examples = group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [];
-      return tr("settings.quickAddLine", {
-        label: tr(`settings.quickAddGroup.${group}`),
-        items: words.join(sep) + (examples.length ? tr("settings.quickAddExampleSuffix", { examples: examples.join(sep) }) : ""),
-      });
-    });
-    lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
-    return createFragment((frag) => {
-      for (const line of lines) frag.createDiv({ text: line });
-    });
   }
 
 }

@@ -1,4 +1,5 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
+import { tr } from "../i18n";
 import { extractTags } from "../tags";
 import { addDays, fmtDate, pad, parseDate, today } from "./dates";
 
@@ -6,7 +7,7 @@ import { addDays, fmtDate, pad, parseDate, today } from "./dates";
 export type QuickAddLang = "zh" | "en";
 export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 
-export interface ParsedInput {
+interface ParsedInput {
   title: string;
   due: string | null;
   time: string | null;
@@ -17,7 +18,7 @@ export interface ParsedInput {
 }
 
 /** Keyword categories recognized by quick add (each category has several synonyms) */
-export type KeywordKey =
+type KeywordKey =
   | "today" | "tomorrow" | "dayAfterTomorrow" | "inThreeDays" | "weekend" | "endOfMonth"
   | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
   | "next" | "this"
@@ -25,19 +26,19 @@ export type KeywordKey =
   | "every" | "unitDay" | "unitWeek" | "unitMonth" | "unitYear"
   | "important" | "urgent" | "importantAndUrgent";
 
-export type QuickAddKeywords = Record<KeywordKey, string[]>;
+type QuickAddKeywords = Record<KeywordKey, string[]>;
 
 /** Keyword groups (used to list each language's recognized keywords in the settings description) */
-export const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [
+const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [
   { group: "dates", keys: ["today", "tomorrow", "dayAfterTomorrow", "inThreeDays", "weekend", "endOfMonth"] },
   { group: "weekdays", keys: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next", "this"] },
   { group: "repeat", keys: ["daily", "weekdays", "weekly", "monthly", "yearly", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"] },
   { group: "priority", keys: ["important", "urgent", "importantAndUrgent"] },
 ];
-export const KEYWORD_KEYS: KeywordKey[] = KEYWORD_GROUPS.flatMap((g) => g.keys);
+const KEYWORD_KEYS: KeywordKey[] = KEYWORD_GROUPS.flatMap((g) => g.keys);
 
 /** Keywords per language (Chinese matches the previously hard-coded parsing rules exactly) */
-export const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
+const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
   zh: {
     today: ["今天"],
     tomorrow: ["明天"],
@@ -101,7 +102,7 @@ export const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
 };
 
 /** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
-export const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
+const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
   zh: { weekdays: ["下周五", "本周五"], repeat: ["每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
   en: { weekdays: ["next friday", "this friday"], repeat: ["every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
 };
@@ -123,6 +124,26 @@ export function setQuickAddLanguages(langs: QuickAddLang[]) {
 
 export function getQuickAddLanguages(): QuickAddLang[] {
   return [...quickAddLangs];
+}
+
+/** Settings description for a quick-add language, generated from the built-in keyword table so it matches the keywords actually recognized */
+export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
+  const kw = QUICK_ADD_KEYWORDS[l];
+  const sep = tr("common.listSeparator");
+  // "下/本/每" and unit words are only part of combined forms, shown as examples
+  const structural = new Set<KeywordKey>(["next", "this", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
+  const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
+    const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);
+    const examples = group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [];
+    return tr("settings.quickAddLine", {
+      label: tr(`settings.quickAddGroup.${group}`),
+      items: words.join(sep) + (examples.length ? tr("settings.quickAddExampleSuffix", { examples: examples.join(sep) }) : ""),
+    });
+  });
+  lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
+  return createFragment((frag) => {
+    for (const line of lines) frag.createDiv({ text: line });
+  });
 }
 
 const WEEKDAY_KEYS: KeywordKey[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
