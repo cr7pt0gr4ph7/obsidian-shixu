@@ -4,7 +4,8 @@ export function isCoarsePointer(): boolean {
 }
 
 /** Bind a swipe-to-close gesture to the mobile drawer (strictly requires horizontal movement to exceed vertical, never interfering with normal vertical scrolling) */
-export function bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onClose: () => void) {
+export function bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onClose: () => void): () => void {
+  const ac = new AbortController();
   let sx = 0;
   let sy = 0;
   let tracking = false;
@@ -13,7 +14,7 @@ export function bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onC
     sx = ev.touches[0].clientX;
     sy = ev.touches[0].clientY;
     tracking = true;
-  }, { passive: true });
+  }, { passive: true, signal: ac.signal });
   el.addEventListener("touchend", (ev) => {
     if (!tracking || !ev.changedTouches.length) return;
     tracking = false;
@@ -24,5 +25,6 @@ export function bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onC
         onClose();
       }
     }
-  }, { passive: true });
+  }, { passive: true, signal: ac.signal });
+  return () => ac.abort();
 }

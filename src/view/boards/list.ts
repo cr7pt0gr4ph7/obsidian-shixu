@@ -7,7 +7,7 @@ import type { ShixuViewContext } from "../context.svelte";
 import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { TaskGroup } from "../task/group";
-import { RailLists } from "../rail/lists";
+import { openListMenu, promptNewList } from "../rail/menus";
 import { matchesQuery, matchesQuickFilter } from "../filters";
 
 export class ListBoard {
@@ -49,13 +49,13 @@ export class ListBoard {
       setIcon(more, "ellipsis");
       more.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        RailLists.openMenu(ctx, ev, l);
+        openListMenu(ctx, ev, l);
       });
 
       head.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        RailLists.openMenu(ctx, ev, l);
+        openListMenu(ctx, ev, l);
       });
 
       head.addEventListener("click", () => {
@@ -140,7 +140,7 @@ export class KanbanBoard {
       setIcon(more, "ellipsis");
       more.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        RailLists.openMenu(ctx, ev, l);
+        openListMenu(ctx, ev, l);
       });
 
       const listEl = col.createDiv("sx-col-body");
@@ -151,7 +151,7 @@ export class KanbanBoard {
     const addCol = board.createDiv("sx-col sx-col-add");
     setIcon(addCol.createSpan("sx-add-ic"), "plus");
     addCol.createSpan().setText(tr("common.newList"));
-    addCol.addEventListener("click", () => RailLists.promptNew(ctx));
+    addCol.addEventListener("click", () => promptNewList(ctx));
   }
 }
 

@@ -1,11 +1,9 @@
-// Main render: rebuilds the whole view (sidebar, header, filter bar, board, detail drawer and batch bar),
+// Main render: rebuilds the main area (header, filter bar, board, detail drawer and batch bar),
 // preserving scroll positions and focus across the rebuild
 import { tr } from "../i18n";
 import { QuadFilterBar } from "./boards/quadrant";
 import { CurrentBoard } from "./boards/boards";
 import { TaskDetail } from "./task/detail";
-import { Rail, RailResizer } from "./rail/rail";
-import { RailSearchBox } from "./rail/search";
 import { Header } from "./header/header";
 import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
 import { BatchBar } from "./header/batchBar";
@@ -13,17 +11,10 @@ import { captureScroll, restoreScroll } from "./scroll";
 import { bindDrawerSwipeClose } from "./mobile";
 import type { ShixuViewContext } from "./context.svelte";
 
-export function renderView(ctx: ShixuViewContext) {
+export function renderView(ctx: ShixuViewContext, main: HTMLElement) {
   const scrollSnap = captureScroll(ctx);
   const focusSnap = TaskDetail.captureFocus(ctx);
-  const focusedRailSearch = RailSearchBox.captureFocus(ctx);
-  const root = ctx.contentEl;
-  root.empty();
-  root.classList.add("sx-root");
-  renderRail(ctx, root);
-  RailSearchBox.restoreFocus(ctx, focusedRailSearch);
-
-  const main = root.createDiv("sx-main");
+  main.empty();
   Header.build(ctx, main.createDiv("sx-header"));
   renderFilterBar(ctx, main);
 
@@ -40,27 +31,6 @@ export function renderView(ctx: ShixuViewContext) {
   scrollToPendingTarget(ctx, board);
   focusPendingInput(ctx, body);
   TaskDetail.restoreFocus(ctx, focusSnap);
-}
-
-/** Sidebar with its resize handle; on mobile, a drawer with a backdrop */
-function renderRail(ctx: ShixuViewContext, root: HTMLElement) {
-  if (ctx.mobileNavOpen) {
-    const mBack = root.createDiv("sx-mobile-backdrop");
-    mBack.addEventListener("click", () => {
-      ctx.mobileNavOpen = false;
-      ctx.render();
-    });
-  }
-  const railEl = root.createDiv("sx-rail" + (ctx.mobileNavOpen ? " is-mobile-open" : ""));
-  if (ctx.mobileNavOpen) {
-    bindDrawerSwipeClose(railEl, "left", () => {
-      ctx.mobileNavOpen = false;
-      ctx.render();
-    });
-  }
-  Rail.build(ctx, railEl);
-  root.style.setProperty("--sx-rail-width", `${Rail.clampWidth(ctx.store.getSettings().railWidth)}px`);
-  RailResizer.build(ctx, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
 }
 
 /** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */

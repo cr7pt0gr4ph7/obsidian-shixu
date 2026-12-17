@@ -1,0 +1,100 @@
+// Context menus and prompts of lists and tags (sidebar, list sections and kanban columns)
+import { Menu, Notice } from "obsidian";
+import { tr } from "../../i18n";
+import { ListAppearanceModal } from "../modals/appearance";
+import { ConfirmModal } from "../modals/confirm";
+import { TextPromptModal } from "../modals/prompt";
+import type { ListInfo } from "../../store";
+import type { ShixuViewContext } from "../context.svelte";
+import { anchorRailRow, railRowOf } from "./rail";
+
+export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo) {
+  const railRow = railRowOf(ev);
+  const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
+  menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
+  menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
+  menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
+  const pinned = ctx.store.isListPinned(l.name);
+  menu.addItem((m) =>
+    m
+      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+      .setIcon(pinned ? "pin-off" : "pin")
+      .onClick(() => {
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setListPinned(l.name, !pinned);
+      })
+  );
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
+  menu.addSeparator();
+  menu.addItem((m) =>
+    m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {
+      new ConfirmModal(ctx.app, {
+        title: tr("common.deleteList"),
+        message: tr("view.deleteTheListAndItsTasks", { count: l.tasks.length, name: l.name }),
+        confirmText: tr("common.delete"),
+        danger: true,
+        onConfirm: async () => {
+          await ctx.store.deleteList(l.name);
+          if (ctx.activeListName === l.name) {
+            ctx.activeListName = null;
+            ctx.section = "list";
+          }
+          new Notice(tr("view.deletedList", { name: l.name }));
+        },
+      }).open();
+    })
+  );
+  menu.showAtMouseEvent(ev);
+}
+
+export function promptNewList(ctx: ShixuViewContext) {
+  new TextPromptModal(ctx.app, {
+    title: tr("common.newList"),
+    onSubmit: async (name) => {
+      if (ctx.store.list(name)) {
+        new Notice(tr("common.aListNamedAlreadyExists", { name }));
+        return;
+      }
+      await ctx.store.addList(name);
+      new Notice(tr("view.createdList", { name }));
+    },
+  }).open();
+}
+
+function promptRenameList(ctx: ShixuViewContext, oldName: string) {
+  new TextPromptModal(ctx.app, {
+    title: tr("view.renameTitle", { oldName }),
+    initial: oldName,
+    onSubmit: async (name) => {
+      if (name === oldName) return;
+      if (ctx.store.list(name)) {
+        new Notice(tr("common.aListNamedAlreadyExists", { name }));
+        return;
+      }
+      await ctx.store.renameList(oldName, name);
+      if (ctx.activeListName === oldName) ctx.activeListName = name;
+      if (ctx.quadListFilter === oldName) ctx.quadListFilter = name;
+      if (ctx.lastAddList === oldName) ctx.lastAddList = name;
+      new Notice(tr("view.renamedTo", { name }));
+    },
+  }).open();
+}
+
+export function openTagMenu(ctx: ShixuViewContext, ev: MouseEvent, tag: string) {
+  const menu = new Menu();
+  const railRow = railRowOf(ev);
+  const pinned = ctx.store.isTagPinned(tag);
+  menu.addItem((m) =>
+    m
+      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+      .setIcon(pinned ? "pin-off" : "pin")
+      .onClick(() => {
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setTagPinned(tag, !pinned);
+      })
+  );
+  menu.showAtMouseEvent(ev);
+}

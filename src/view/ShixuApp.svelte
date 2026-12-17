@@ -1,14 +1,31 @@
 <script lang="ts">
   // Root component of the main view, mounted into the view's content element
+  import type { Attachment } from "svelte/attachments";
   import { untrack } from "svelte";
   import type { ShixuViewContext } from "./context.svelte";
   import { renderView } from "./render";
+  import Rail from "./rail/Rail.svelte";
+  import RailResizer from "./rail/RailResizer.svelte";
+  import { clampRailWidth } from "./rail/rail";
 
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
-  // Parts not yet converted to Svelte are rebuilt imperatively on every refresh
   $effect(() => {
     void ctx.rev;
-    untrack(() => renderView(ctx));
+    ctx.contentEl.style.setProperty("--sx-rail-width", `${clampRailWidth(ctx.store.getSettings().railWidth)}px`);
   });
+
+  // Parts not yet converted to Svelte are rebuilt imperatively on every refresh
+  const legacyMain: Attachment<HTMLElement> = (el) => {
+    void ctx.rev;
+    untrack(() => renderView(ctx, el));
+  };
 </script>
+
+{#if ctx.mobileNavOpen}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
+{/if}
+<Rail {ctx} />
+<RailResizer {ctx} />
+<div class="sx-main" {@attach legacyMain}></div>

@@ -4,7 +4,7 @@ import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context.svelte";
 import { colCount, renderEmpty } from "../widgets";
 import { TaskGroup } from "../task/group";
-import { RailLists } from "../rail/lists";
+import { openListMenu } from "../rail/menus";
 import { matchesQuery } from "../filters";
 
 export class UndatedBoard {
@@ -33,7 +33,7 @@ export class UndatedBoard {
       head.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        RailLists.openMenu(ctx, ev, l);
+        openListMenu(ctx, ev, l);
       });
 
       const body = sec.createDiv("sx-list-sec-body");
