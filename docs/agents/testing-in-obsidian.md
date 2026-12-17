@@ -265,6 +265,17 @@ Useful techniques:
   Enter) returns `false`, Obsidian calls `preventDefault()` *and*
   `stopPropagation()`, so the input's own `keydown` listener never sees the key.
   A handler that returns `undefined` lets the key through.
+- **Keys bound to Obsidian commands never reach the plugin's DOM.** Default
+  hotkeys (e.g. `Mod+Enter` = "Open link in new tab", `Alt+Enter`,
+  `Mod+Alt+Enter`) are handled by the app scope on `window` and stopped, even when
+  focus is in a plain `<input>`. List them with
+  `Object.entries(app.hotkeyManager.defaultKeys)` (internal API). To handle such a
+  key, register it in the view's own `Scope` (`this.scope = new Scope(this.app.scope)`
+  in the view constructor), which Obsidian checks first while the view is active.
+  An open `AbstractInputSuggest` has its own `scope` that is active instead, so
+  register there too if the key should work while the list is open. To check
+  whether a key reaches an element, add capture and bubble `keydown` listeners on
+  it and on `document` and log what arrives.
 - **Reading Obsidian's own code:** to see how an internal class behaves (e.g. what
   `AbstractInputSuggest` does with an empty result list), unpack the app bundle
   and search the minified `app.js`:
@@ -277,6 +288,17 @@ Useful techniques:
   while it is open times out ("subtree intercepts pointer events"). Check for
   `.sx-detail` first and skip the click when the panel is already open, e.g. when
   re-running a script.
+- **Task ids (`sx_1`, `sx_2`, ...) are assigned when the files are parsed.** After a
+  reload, adding a subtask shifts the ids of later tasks. Find tasks by title in
+  scripts, not by a hard-coded id.
+- **Mouse clicks can go astray after restarting Obsidian.** In one session, after
+  Obsidian was stopped and started again, the window came back at 1024 px and
+  `w.click(...)` on a task row hit the right element (per `elementFromPoint`) but
+  never fired its `click` handler, and clicks on inputs didn't focus them. Use
+  `w.focus(...)` for inputs, and `el.click()` inside `w.evaluate` for rows; note in
+  your report that the mouse path was not covered.
+- **`<input type="time">`** uses a 12-hour clock with an AM/PM segment in this
+  setup: type `0930A`, not `0930`, or the value stays empty.
 - **`document` and `app` exist only inside `w.evaluate(...)`.** In the script body
   itself (Node), wrap DOM reads: `await w.evaluate(() => !!document.querySelector('.sx-detail'))`.
 - **Merge conflicts in `staging`:** a bug can come from a conflict resolution in a
