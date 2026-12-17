@@ -175,6 +175,7 @@ export class ShixuView extends ItemView {
   private scheduleOffset = 0;
   private lastAddList: string | null = null;
   private saveSettings: () => Promise<void>;
+  private openSettings: () => void;
 
   // 批量管理状态
   private batchMode = false;
@@ -190,10 +191,11 @@ export class ShixuView extends ItemView {
 
   private keyHandler = (ev: KeyboardEvent) => this.onGlobalKey(ev);
 
-  constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>) {
+  constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>, openSettings: () => void) {
     super(leaf);
     this.store = store;
     this.saveSettings = saveSettings;
+    this.openSettings = openSettings;
   }
 
   getViewType() {
@@ -808,6 +810,19 @@ export class ShixuView extends ItemView {
       const tagWrap = el.createDiv("sx-rail-tags");
       this.renderRailTags(tagWrap, allTags);
     }
+
+    // 侧边栏右下角齿轮：打开本插件的设置页（贴底悬浮，列表再长也始终可见）
+    el.createDiv("sx-rail-spacer");
+    const foot = el.createDiv("sx-rail-foot");
+    const settingsBtn = foot.createEl("button", { cls: "sx-rail-settings", title: tr("view.openSettings") });
+    setIcon(settingsBtn, "settings");
+    settingsBtn.addEventListener("click", () => {
+      if (this.mobileNavOpen) {
+        this.mobileNavOpen = false;
+        this.render();
+      }
+      this.openSettings();
+    });
   }
 
   /** 「我的清单」/「标签」标题栏中的搜索按钮：展开或收起其下方的搜索框（收起时清空筛选） */
