@@ -1,5 +1,5 @@
 import { beforeEach } from "vitest";
-import { setQuickAddLanguages } from "../src/dates";
+import { setQuickAddLanguages } from "../src/parser/dates";
 import { setLang } from "../src/i18n";
 import { LEGACY_FIELD_NAMES } from "../src/settings";
 import { setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/store";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRepeat, humanDate, humanRepeat, nextOccurrence, overdueDays, parseSmartInput, setQuickAddLanguages } from "../src/dates";
-import { setLang } from "../src/i18n";
+import { canonicalRepeat, humanDate, humanRepeat, nextOccurrence, overdueDays, parseSmartInput, setQuickAddLanguages } from "../../src/parser/dates";
+import { setLang } from "../../src/i18n";
 
 const NOW = "2026-12-05"; // Saturday
 

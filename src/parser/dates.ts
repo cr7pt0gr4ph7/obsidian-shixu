@@ -1,7 +1,7 @@
 // Dates and smart natural-language parsing (mixed Chinese/English, prefix date/time/repeat without spaces, #tags, end-of-month clamping, timezone-safe)
-import { tr } from "./i18n";
-import { QUICK_ADD_LANGS, QuickAddLang } from "./settings";
-import { extractTags } from "./tags";
+import { tr } from "../i18n";
+import { QUICK_ADD_LANGS, QuickAddLang } from "../settings";
+import { extractTags } from "../tags";
 
 export function pad(n: number): string {
   return n < 10 ? "0" + n : String(n);

@@ -1,6 +1,6 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
-import { diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./dates";
+import { diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./parser/dates";
 import { tr } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, ShixuSettings, SortMode } from "./settings";
 import { extractTags } from "./tags";
