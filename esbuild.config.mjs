@@ -3,6 +3,7 @@ import process from "process";
 import fs from "fs";
 import { builtinModules } from "module";
 import * as sass from "sass";
+import sveltePlugin from "esbuild-svelte";
 
 const prod = process.argv[2] === "production";
 
@@ -22,6 +23,10 @@ function buildStyles() {
 const ctx = await esbuild.context({
   entryPoints: ["src/main.ts"],
   bundle: true,
+  // Svelte components of the main view; their styles stay in src/styles (no <style> blocks)
+  plugins: [sveltePlugin({ compilerOptions: { css: "external", dev: !prod } })],
+  conditions: ["svelte", "browser"],
+  mainFields: ["svelte", "browser", "module", "main"],
   external: [
     "obsidian",
     "electron",
