@@ -1,13 +1,13 @@
 // Main render: rebuilds the whole view (sidebar, header, filter bar, board, detail drawer and batch bar),
 // preserving scroll positions and focus across the rebuild
 import { tr } from "../i18n";
-import { buildQuadFilterBar } from "./boards/quadrant";
+import { QuadFilterBar } from "./boards/quadrant";
 import { renderCurrentBoard } from "./boards/boards";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./task/detail";
 import { buildRail, buildRailResizer, clampRailWidth } from "./rail/rail";
 import { captureRailSearchFocus, restoreRailSearchFocus } from "./rail/search";
 import { buildHeader } from "./header/header";
-import { buildActiveFilterBanner, buildFilterBar } from "./header/filterBar";
+import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
 import { buildBatchBar } from "./header/batchBar";
 import { captureScroll, restoreScroll } from "./scroll";
 import { bindDrawerSwipeClose } from "./mobile";
@@ -66,11 +66,11 @@ function renderRail(ctx: ShixuViewContext, root: HTMLElement) {
 /** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */
 function renderFilterBar(ctx: ShixuViewContext, main: HTMLElement) {
   if (ctx.section === "list" || ctx.section === "single-list") {
-    buildFilterBar(ctx, main.createDiv("sx-filterbar"));
+    FilterBar.build(ctx, main.createDiv("sx-filterbar"));
   } else if (ctx.section === "quadrant") {
-    buildQuadFilterBar(ctx, main.createDiv("sx-filterbar sx-quad-filterbar"));
+    QuadFilterBar.build(ctx, main.createDiv("sx-filterbar sx-quad-filterbar"));
   } else if (ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.activeTag)) {
-    buildActiveFilterBanner(ctx, main.createDiv("sx-filterbar"));
+    ActiveFilterBanner.build(ctx, main.createDiv("sx-filterbar"));
   }
 }
 

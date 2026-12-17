@@ -9,100 +9,102 @@ import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 
 /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
-export function buildQuadFilterBar(ctx: ShixuViewContext, el: HTMLElement) {
-  // 1. List dropdown filter
-  const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
-  const allOpt = sel.createEl("option", { text: tr("view.allLists") });
-  allOpt.value = "";
-  for (const l of ctx.store.lists) {
-    const opt = sel.createEl("option", { text: l.name });
-    opt.value = l.name;
-  }
-  sel.value = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
-  sel.addEventListener("change", () => {
-    ctx.quadListFilter = sel.value;
-    ctx.render();
-  });
-
-  const quadTags = ctx.store.allTags();
-  if (quadTags.length) {
-    const tagSel = el.createEl("select", { cls: "sx-quad-filter-sel" });
-    const allTagOpt = tagSel.createEl("option", { text: tr("view.allTags") });
-    allTagOpt.value = "";
-    for (const tg of quadTags) {
-      const opt = tagSel.createEl("option", { text: `#${tg.tag} (${tg.count})` });
-      opt.value = tg.tag;
-    }
-    tagSel.value = ctx.activeTag || "";
-    tagSel.addEventListener("change", () => {
-      ctx.activeTag = tagSel.value || null;
-      ctx.render();
-    });
-  }
-
-  el.createSpan("sx-filter-sep");
-
-  // 2. Date and scheduling status pills
-  const dateOpts: { key: QuadDateFilter; label: string }[] = [
-    { key: "all", label: tr("common.all") },
-    { key: "today", label: tr("common.today") },
-    { key: "week", label: tr("common.thisWeek") },
-    { key: "month", label: tr("common.thisMonth") },
-    { key: "overdue", label: tr("common.postponed") },
-    { key: "dated", label: tr("view.dated") },
-    { key: "undated", label: tr("common.noDate") },
-  ];
-  for (const o of dateOpts) {
-    const p = el.createEl("button", {
-      cls: "sx-filter-pill" + (ctx.quadDateFilter === o.key ? " is-active" : ""),
-      text: o.label,
-    });
-    p.addEventListener("click", () => {
-      ctx.quadDateFilter = o.key;
-      ctx.quadCustomDate = "";
-      ctx.render();
-    });
-  }
-
-  el.createSpan("sx-filter-sep");
-
-  // 3. Specific date picker
-  const dateInp = el.createEl("input", {
-    cls: "sx-quad-date-input" + (ctx.quadDateFilter === "custom" ? " is-active" : ""),
-    type: "date",
-    value: ctx.quadCustomDate,
-    title: tr("view.filterByDate"),
-  });
-  dateInp.addEventListener("change", () => {
-    if (dateInp.value) {
-      ctx.quadCustomDate = dateInp.value;
-      ctx.quadDateFilter = "custom";
-    } else {
-      ctx.quadCustomDate = "";
-      ctx.quadDateFilter = "all";
-    }
-    ctx.render();
-  });
-
-  // When any filter is active, show one-click reset + match count
-  if (ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.activeTag) {
-    const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: tr("view.reset") });
-    reset.addEventListener("click", () => {
-      ctx.quadListFilter = "";
-      ctx.quadDateFilter = "all";
-      ctx.quadCustomDate = "";
-      ctx.activeTag = null;
-      ctx.render();
-    });
-    const hideDone = !ctx.query && ctx.hideDone();
-    let matched = 0;
+export class QuadFilterBar {
+  static build(ctx: ShixuViewContext, el: HTMLElement) {
+    // 1. List dropdown filter
+    const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
+    const allOpt = sel.createEl("option", { text: tr("view.allLists") });
+    allOpt.value = "";
     for (const l of ctx.store.lists) {
-      if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
-      for (const t of l.tasks) {
-        if ((!hideDone || t.status === " ") && matchesQuadDateFilter(ctx, t) && matchesQuery(ctx, t, l.name)) matched++;
-      }
+      const opt = sel.createEl("option", { text: l.name });
+      opt.value = l.name;
     }
-    el.createSpan("sx-quad-match-cnt").setText(tr("view.matchedTasks", { count: matched }));
+    sel.value = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
+    sel.addEventListener("change", () => {
+      ctx.quadListFilter = sel.value;
+      ctx.render();
+    });
+
+    const quadTags = ctx.store.allTags();
+    if (quadTags.length) {
+      const tagSel = el.createEl("select", { cls: "sx-quad-filter-sel" });
+      const allTagOpt = tagSel.createEl("option", { text: tr("view.allTags") });
+      allTagOpt.value = "";
+      for (const tg of quadTags) {
+        const opt = tagSel.createEl("option", { text: `#${tg.tag} (${tg.count})` });
+        opt.value = tg.tag;
+      }
+      tagSel.value = ctx.activeTag || "";
+      tagSel.addEventListener("change", () => {
+        ctx.activeTag = tagSel.value || null;
+        ctx.render();
+      });
+    }
+
+    el.createSpan("sx-filter-sep");
+
+    // 2. Date and scheduling status pills
+    const dateOpts: { key: QuadDateFilter; label: string }[] = [
+      { key: "all", label: tr("common.all") },
+      { key: "today", label: tr("common.today") },
+      { key: "week", label: tr("common.thisWeek") },
+      { key: "month", label: tr("common.thisMonth") },
+      { key: "overdue", label: tr("common.postponed") },
+      { key: "dated", label: tr("view.dated") },
+      { key: "undated", label: tr("common.noDate") },
+    ];
+    for (const o of dateOpts) {
+      const p = el.createEl("button", {
+        cls: "sx-filter-pill" + (ctx.quadDateFilter === o.key ? " is-active" : ""),
+        text: o.label,
+      });
+      p.addEventListener("click", () => {
+        ctx.quadDateFilter = o.key;
+        ctx.quadCustomDate = "";
+        ctx.render();
+      });
+    }
+
+    el.createSpan("sx-filter-sep");
+
+    // 3. Specific date picker
+    const dateInp = el.createEl("input", {
+      cls: "sx-quad-date-input" + (ctx.quadDateFilter === "custom" ? " is-active" : ""),
+      type: "date",
+      value: ctx.quadCustomDate,
+      title: tr("view.filterByDate"),
+    });
+    dateInp.addEventListener("change", () => {
+      if (dateInp.value) {
+        ctx.quadCustomDate = dateInp.value;
+        ctx.quadDateFilter = "custom";
+      } else {
+        ctx.quadCustomDate = "";
+        ctx.quadDateFilter = "all";
+      }
+      ctx.render();
+    });
+
+    // When any filter is active, show one-click reset + match count
+    if (ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.activeTag) {
+      const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: tr("view.reset") });
+      reset.addEventListener("click", () => {
+        ctx.quadListFilter = "";
+        ctx.quadDateFilter = "all";
+        ctx.quadCustomDate = "";
+        ctx.activeTag = null;
+        ctx.render();
+      });
+      const hideDone = !ctx.query && ctx.hideDone();
+      let matched = 0;
+      for (const l of ctx.store.lists) {
+        if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
+        for (const t of l.tasks) {
+          if ((!hideDone || t.status === " ") && matchesQuadDateFilter(ctx, t) && matchesQuery(ctx, t, l.name)) matched++;
+        }
+      }
+      el.createSpan("sx-quad-match-cnt").setText(tr("view.matchedTasks", { count: matched }));
+    }
   }
 }
 
