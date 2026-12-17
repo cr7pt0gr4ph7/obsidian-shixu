@@ -1,5 +1,5 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { ItemView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
+import { ItemView, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
@@ -485,7 +485,7 @@ export class ShixuView extends ItemView {
     }
     this.buildRail(railEl);
     root.style.setProperty("--sx-rail-width", `${this.clampRailWidth(this.store.getSettings().railWidth)}px`);
-    this.buildRailResizer(root.createDiv({ cls: "sx-rail-resizer", attr: { title: "拖动调整侧栏宽度（双击恢复默认）" } }), railEl);
+    this.buildRailResizer(root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
 
     const main = root.createDiv("sx-main");
     this.buildHeader(main.createDiv("sx-header"));
@@ -838,8 +838,30 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /**
+   * Adds the "+" button of a section header and a right-click menu on the header
+   * with a single "New task" item, both running `onAdd`.
+   */
+  private addSectionAddButton(head: HTMLElement, title: string, onAdd: () => void) {
+    const btn = head.createEl("button", { cls: "sx-sec-add-btn", title });
+    setIcon(btn, "plus");
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onAdd();
+    });
+    head.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const menu = new Menu();
+      menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(onAdd));
+      menu.showAtMouseEvent(ev);
+    });
+  }
+
   private openListMenu(ev: MouseEvent, l: ListInfo) {
     const menu = new Menu();
+    menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => this.openContextAddModal({ defaultList: l.name })));
+    menu.addSeparator();
     menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(this.app, this.store, l.name).open()));
     menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
     menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
@@ -1589,18 +1611,21 @@ export class ShixuView extends ItemView {
       });
 
       head.createSpan("sx-col-name").setText(l.name);
-      head.createSpan("sx-col-count").setText(String(openCount));
+      this.colCount(head, openCount);
 
-      const addSecBtn = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("common.newTaskIn", { name: l.name }) });
-      setIcon(addSecBtn, "plus");
-      addSecBtn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openContextAddModal({ defaultList: l.name });
-      });
+      this.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
+        this.openContextAddModal({ defaultList: l.name })
+      );
 
       const more = head.createSpan("sx-col-more");
       setIcon(more, "ellipsis");
       more.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.openListMenu(ev, l);
+      });
+
+      head.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
         ev.stopPropagation();
         this.openListMenu(ev, l);
       });
@@ -1648,7 +1673,7 @@ export class ShixuView extends ItemView {
     const allHead = allCol.createDiv("sx-col-head");
     setIcon(allHead.createSpan("sx-col-head-ic"), "layers");
     allHead.createSpan("sx-col-name").setText(tr("common.all"));
-    allHead.createSpan("sx-col-count").setText(String(sortedAll.filter((it) => it.task.status === " ").length));
+    this.colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
     const allBody = allCol.createDiv("sx-col-body");
     allBody.dataset.scrollKey = "col:__all__";
     this.renderTaskGroup(allBody, sortedAll, "col:__all__");
@@ -1671,14 +1696,11 @@ export class ShixuView extends ItemView {
 
       head.createSpan("sx-col-name").setText(l.name);
       const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task));
-      head.createSpan("sx-col-count").setText(String(ordered.filter((r) => r.task.status === " ").length));
+      this.colCount(head, ordered.filter((r) => r.task.status === " ").length);
 
-      const addColBtn = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("common.newTaskIn", { name: l.name }) });
-      setIcon(addColBtn, "plus");
-      addColBtn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openContextAddModal({ defaultList: l.name });
-      });
+      this.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
+        this.openContextAddModal({ defaultList: l.name })
+      );
 
       const more = head.createSpan("sx-col-more");
       setIcon(more, "ellipsis");
@@ -1721,7 +1743,12 @@ export class ShixuView extends ItemView {
       const ic = head.createSpan("sx-list-ic c-" + this.store.colorOf(l.name));
       setIcon(ic, this.store.iconOf(l.name));
       head.createSpan("sx-col-name").setText(l.name);
-      head.createSpan("sx-col-count").setText(String(rows.filter((r) => r.task.status === " ").length));
+      this.colCount(head, rows.filter((r) => r.task.status === " ").length);
+      head.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.openListMenu(ev, l);
+      });
 
       const body = sec.createDiv("sx-list-sec-body");
       this.renderTaskGroup(body, rows, `undated:${l.name}`, l.name);
@@ -1786,13 +1813,10 @@ export class ShixuView extends ItemView {
               ? tr("common.in2Days")
               : "";
       head.createSpan("sx-day-card-title").setText(rel ? `${rel} · ${md} ${WEEKDAYS[dateObj.getDay()]}` : `${md} ${WEEKDAYS[dateObj.getDay()]}`);
-      head.createSpan("sx-col-count").setText(String(openCount));
-      const dayAdd = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("common.newTaskOn", { d }) });
-      setIcon(dayAdd, "plus");
-      dayAdd.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openContextAddModal({ dateStr: d });
-      });
+      this.colCount(head, openCount);
+      this.addSectionAddButton(head, tr("common.newTaskOn", { d }), () =>
+        this.openContextAddModal({ dateStr: d })
+      );
 
       if (i === 0 && totalCount > 0) {
         const pct = Math.round((doneCount / totalCount) * 100);
@@ -1845,13 +1869,10 @@ export class ShixuView extends ItemView {
       const head = card.createDiv("sx-day-card-head");
       const md = fmtMonthDay(dateObj);
       head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
-      head.createSpan("sx-col-count").setText(String(openCount));
-      const wkAdd = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("common.newTaskOn", { d }) });
-      setIcon(wkAdd, "plus");
-      wkAdd.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openContextAddModal({ dateStr: d });
-      });
+      this.colCount(head, openCount);
+      this.addSectionAddButton(head, tr("common.newTaskOn", { d }), () =>
+        this.openContextAddModal({ dateStr: d })
+      );
 
       const body = card.createDiv("sx-day-card-body");
       if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
@@ -2006,13 +2027,10 @@ export class ShixuView extends ItemView {
           : openN > 0
             ? tr("view.badgeOpen", { openN })
             : tr("view.free");
-      head.createSpan("sx-col-count").setText(badgeText);
-      const mAdd = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("view.newTaskOn", { ds }) });
-      setIcon(mAdd, "plus");
-      mAdd.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openContextAddModal({ dateStr: ds });
-      });
+      this.colCount(head, rows.length, badgeText);
+      this.addSectionAddButton(head, tr("view.newTaskOn", { ds }), () =>
+        this.openContextAddModal({ dateStr: ds })
+      );
 
       const body = card.createDiv("sx-day-card-body");
       if (!rows.length) {
@@ -2062,7 +2080,7 @@ export class ShixuView extends ItemView {
     const allDayCard = wrap.createDiv("sx-timeline-allday");
     const adHead = allDayCard.createDiv("sx-timeline-allday-head");
     adHead.createSpan().setText(tr("view.allDayNoTime"));
-    adHead.createSpan("sx-col-count").setText(String(allDayRows.length));
+    this.colCount(adHead, allDayRows.length);
     if (allDayRows.length) {
       const adBody = allDayCard.createDiv("sx-timeline-allday-body");
       for (const r of this.sortRows(allDayRows)) this.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
@@ -2189,19 +2207,17 @@ export class ShixuView extends ItemView {
         }
       }
       const sorted = this.sortRows(rows);
-      head.createSpan("sx-col-count").setText(String(sorted.filter((r) => r.task.status === " ").length));
+      this.colCount(head, sorted.filter((r) => r.task.status === " ").length);
 
       const addDefaultDate = this.quadDateFilter === "today" ? today() : this.quadDateFilter === "custom" ? this.quadCustomDate : undefined;
-      const qAddBtn = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("view.newTaskInQuadrant", { title: q.title }) });
-      setIcon(qAddBtn, "plus");
-      qAddBtn.addEventListener("click", () => {
+      this.addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
         this.openContextAddModal({
           dateStr: addDefaultDate,
           important: q.imp,
           urgent: q.urg,
           defaultList: this.quadListFilter || null,
-        });
-      });
+        })
+      );
 
       const zoomBtn = head.createEl("button", { cls: "sx-icon-btn sx-quad-zoom", title: this.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant") });
       setIcon(zoomBtn, this.expandedQuad ? "minimize-2" : "maximize-2");
@@ -2248,14 +2264,12 @@ export class ShixuView extends ItemView {
       const head = col.createDiv("sx-col-head");
       setIcon(head.createSpan("sx-col-head-ic"), b.icon);
       head.createSpan("sx-col-name").setText(b.label);
-      head.createSpan("sx-col-count").setText(String(b.items.filter((x) => x.task.status === " ").length));
+      this.colCount(head, b.items.filter((x) => x.task.status === " ").length);
 
       if (b.key !== "custom") {
-        const repAdd = head.createEl("button", { cls: "sx-sec-add-btn", title: tr("view.newRecurringTask", { label: b.label }) });
-        setIcon(repAdd, "plus");
-        repAdd.addEventListener("click", () => {
-          this.openContextAddModal({ dateStr: today(), repeat: b.key });
-        });
+        this.addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
+          this.openContextAddModal({ dateStr: today(), repeat: b.key })
+        );
       }
 
       const body = col.createDiv("sx-col-body");
@@ -2687,6 +2701,11 @@ export class ShixuView extends ItemView {
     });
   }
 
+  /** Append a `.sx-col-count` badge showing `text` (default: `n`), with an "<n> tasks" tooltip. */
+  private colCount(parent: HTMLElement, n: number, text: string = String(n)) {
+    parent.createSpan({ cls: "sx-col-count", text, attr: { title: tr("view.numTasks", { count: n }) } });
+  }
+
   private bindDateDropTarget(el: HTMLElement, dateStr: string) {
     el.addEventListener("dragover", (ev) => {
       if (ev.dataTransfer?.types.includes("text/shixu-task")) {
@@ -3071,6 +3090,7 @@ export class ShixuView extends ItemView {
         this.render();
       })
     );
+    menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void this.openTaskInFile(t.id)));
     menu.addItem((m) =>
       m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
         await this.store.remove(t.id);
@@ -3199,7 +3219,7 @@ export class ShixuView extends ItemView {
     subHead.createDiv("sx-detail-label").setText(tr("view.subtasks"));
     if (t.children.length) {
       const done = t.children.filter((c) => c.status !== " ").length;
-      subHead.createSpan("sx-col-count").setText(`${done}/${t.children.length}`);
+      this.colCount(subHead, t.children.length, `${done}/${t.children.length}`);
     }
 
     const renderDetailSub = (c: TaskNode) => {
@@ -3358,7 +3378,9 @@ export class ShixuView extends ItemView {
     const btns = el.createDiv("sx-detail-btns");
     btns.createEl("button", { cls: "sx-btn-primary", text: t.status === " " ? tr("common.complete") : tr("common.reopen") }).addEventListener("click", () => void this.store.toggle(t.id));
     if (t.status === " ") btns.createEl("button", { cls: "sx-btn", text: tr("view.failed") }).addEventListener("click", () => void this.store.toggle(t.id, true));
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile") }).addEventListener("click", () => this.openFile(list.path));
+    btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile") }).addEventListener("click", () => {
+      void this.flushPendingEdits().then(() => this.openTaskInFile(t.id));
+    });
     btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () => {
       void (async () => {
       await this.store.remove(t.id);
@@ -3374,6 +3396,25 @@ export class ShixuView extends ItemView {
     if (!path) return;
     const f = this.app.vault.getAbstractFileByPath(path);
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
+  }
+
+  /** Open the task's list file, placing the cursor on and scrolling to the task's line */
+  private async openTaskInFile(id: string) {
+    const loc = await this.store.locateTask(id);
+    if (!loc) return;
+    const f = this.app.vault.getAbstractFileByPath(loc.path);
+    if (!(f instanceof TFile)) return;
+    const line = loc.line;
+    const leaf = this.app.workspace.getLeaf(false);
+    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
+    if (line === null) return;
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.getMode() === "source") {
+      const pos = { line, ch: 0 };
+      view.editor.setCursor(pos);
+      view.editor.scrollIntoView({ from: pos, to: pos }, true);
+      view.editor.focus();
+    }
   }
 
   private promptNewList() {

@@ -127,6 +127,22 @@ export function splitFrontmatter(text: string): { frontmatter: string; body: str
   return { frontmatter: m[1], body: text.slice(m[1].length) };
 }
 
+/**
+ * Split a list file into frontmatter, the descriptive text before the first task, and the task section;
+ * taskLineOffset is the line number (0-based) of the task section's first line within the whole file.
+ */
+export function splitListFile(text: string): { frontmatter: string; preamble: string; taskText: string; taskLineOffset: number } {
+  const { frontmatter, body: afterFm } = splitFrontmatter(text);
+  const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
+  // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
+  const bodyLines = body.split(/\r?\n/);
+  const firstTaskIdx = bodyLines.findIndex((ln) => /^\s*-\s?(?:\[[ xX-]\]\s?)?/.test(ln));
+  const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
+  const taskText = firstTaskIdx >= 0 ? bodyLines.slice(firstTaskIdx).join("\n") : "";
+  const bodyStartLine = (text.slice(0, text.length - body.length).match(/\n/g) || []).length;
+  return { frontmatter, preamble, taskText, taskLineOffset: bodyStartLine + Math.max(firstTaskIdx, 0) };
+}
+
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
 export function parseTaskLine(line: string): TaskNode | null {
   const m = /^(\s*)-\s?(?:\[([ xX-])\]\s?)?(.*)$/.exec(line);
@@ -228,12 +244,14 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   return lines.join("\n");
 }
 
-export function parseMarkdown(text: string, idPrefix?: string): TaskNode[] {
+export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
   const roots: TaskNode[] = [];
   const stack: { node: TaskNode; indent: number }[] = [];
   let last: { node: TaskNode; indent: number } | null = null;
 
-  for (const rawLine of text.split(/\r?\n/)) {
+  const lines = text.split(/\r?\n/);
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+    const rawLine = lines[lineIdx];
     if (!rawLine.trim()) {
       last = null;
       continue;
@@ -254,6 +272,7 @@ export function parseMarkdown(text: string, idPrefix?: string): TaskNode[] {
     else roots.push(node);
     stack.push({ node, indent });
     last = { node, indent };
+    onTask?.(node, lineIdx);
   }
 
   if (idPrefix !== undefined) {
@@ -675,13 +694,8 @@ export class TaskStore extends Events {
       } catch {
         continue;
       }
-      const { frontmatter, body: afterFm } = splitFrontmatter(text);
-      const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
-      // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
-      const bodyLines = body.split(/\r?\n/);
-      const firstTaskIdx = bodyLines.findIndex((ln) => /^\s*-\s?(?:\[[ xX-]\]\s?)?/.test(ln));
-      const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
-      const tasks = parseMarkdown(firstTaskIdx >= 0 ? bodyLines.slice(firstTaskIdx).join("\n") : "");
+      const { frontmatter, preamble, taskText } = splitListFile(text);
+      const tasks = parseMarkdown(taskText);
       walkTasks(tasks, (t) => {
         const sig = `${f.basename}|${t.title}|${t.due || ""}|${t.status}`;
         const prev = oldIdBySig.get(sig);
@@ -770,6 +784,38 @@ export class TaskStore extends Events {
       if (t) return { list: l, task: t };
     }
     return null;
+  }
+
+  /**
+   * Locate a task's line number (0-based) in its list file.
+   * Maps the task's pre-order position in the tree to the re-parsed file content; if the file was changed externally and no longer matches,
+   * falls back to matching by title, returning null if still not found.
+   */
+  async locateTask(id: string): Promise<{ path: string; line: number | null } | null> {
+    const hit = this.find(id);
+    if (!hit) return null;
+    const { list, task } = hit;
+    let index = -1;
+    let i = 0;
+    walkTasks(list.tasks, (t) => {
+      if (t === task) index = i;
+      i++;
+    });
+    const file = this.app.vault.getAbstractFileByPath(list.path);
+    if (!(file instanceof TFile)) return { path: list.path, line: null };
+    let text = "";
+    try {
+      text = await this.app.vault.read(file);
+    } catch {
+      return { path: list.path, line: null };
+    }
+    const { taskText, taskLineOffset } = splitListFile(text);
+    const parsed: { node: TaskNode; line: number }[] = [];
+    parseMarkdown(taskText, undefined, (node, lineIdx) => parsed.push({ node, line: taskLineOffset + lineIdx }));
+    const atIndex = parsed[index];
+    if (atIndex && atIndex.node.title === task.title) return { path: list.path, line: atIndex.line };
+    const byTitle = parsed.find((p) => p.node.title === task.title);
+    return { path: list.path, line: byTitle ? byTitle.line : null };
   }
 
   /**
