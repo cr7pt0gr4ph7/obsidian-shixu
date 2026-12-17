@@ -3,6 +3,7 @@ import { setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
 import { colCount, renderEmpty } from "../widgets";
+import { renderTaskGroup } from "../task/group";
 
 export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -33,7 +34,7 @@ export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
     });
 
     const body = sec.createDiv("sx-list-sec-body");
-    view.renderTaskGroup(body, rows, `undated:${l.name}`, l.name);
+    renderTaskGroup(view, body, rows, `undated:${l.name}`, l.name);
   }
   if (!totalShown) renderEmpty(wrap, tr("view.noUnscheduledTasks"));
 }

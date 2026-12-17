@@ -6,6 +6,7 @@ import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../../sto
 import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount } from "../widgets";
+import { buildTask } from "../task/row";
 
 export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -116,7 +117,7 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     if (!collapsed) {
       const body = card.createDiv("sx-day-card-body");
       if (!visibleRows.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-      else for (const r of visibleRows) view.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
+      else for (const r of visibleRows) buildTask(view, body, r.list, r.task, 0, undefined, d, dayIds);
     }
   }
 }

@@ -1,6 +1,6 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, diffDays, fmtDate, fmtMonth, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
+import { ItemView, Scope, MarkdownView, Menu, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { addDays, diffDays, fmtDate, fmtMonth, humanRepeat, overdueDays, parseDateOrToday, today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
@@ -18,7 +18,6 @@ import { TagSuggest } from "../suggest";
 import { isValidTag } from "../tags";
 import { Section, SECTIONS } from "./view/sections";
 import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
-import { renderLinkedText } from "./markdown";
 import { renderMemo } from "./view/boards/memo";
 import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 import { renderMonthHeatmap } from "./view/boards/month";
@@ -28,12 +27,9 @@ import { renderMultiDayStack } from "./view/boards/day";
 import { renderWeekSingleColumn } from "./view/boards/week";
 import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
 import { renderUndatedInbox } from "./view/boards/undated";
-import { bindDayReorderTarget, bindTaskDrag, bindTaskDropEnd } from "./view/task/dragDrop";
-import { colCount, renderEmpty } from "./view/widgets";
+import { colCount } from "./view/widgets";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
-
-interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export class ShixuView extends ItemView {
   store: TaskStore;
@@ -51,15 +47,15 @@ export class ShixuView extends ItemView {
   quickFilter: QuickFilter = "all";
   activeTag: string | null = null;
   selectedId: string | null = null;
-  private focusList: string | null = null;
+  focusList: string | null = null;
   private focusSubtaskInput = false;
   private detailQuickIndex = 0;
-  private expanded = new Set<string>();
-  private expandedDoneSubs = new Set<string>();
+  expanded = new Set<string>();
+  expandedDoneSubs = new Set<string>();
   collapsedGroups = new Set<string>();
   dayProgressExpanded = false;
-  private expandedDoneCols = new Set<string>();
-  private donePageLimits = new Map<string, number>();
+  expandedDoneCols = new Set<string>();
+  donePageLimits = new Map<string, number>();
   private statsTrendDays: 14 | 30 = 14;
   private lastRenderedDay: string = today();
   private dayTickTimer: number | null = null;
@@ -83,8 +79,8 @@ export class ShixuView extends ItemView {
   private openSettings: () => void;
 
   // Batch management state
-  private batchMode = false;
-  private batchIds = new Set<string>();
+  batchMode = false;
+  batchIds = new Set<string>();
 
   // Memo state
   memoFolder: string | null = null;
@@ -1875,7 +1871,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  private syncBatchDom() {
+  syncBatchDom() {
     this.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]").forEach((el) => {
       const id = el.dataset.id || "";
       const on = this.batchIds.has(id);
@@ -1984,79 +1980,6 @@ export class ShixuView extends ItemView {
 
   // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
 
-  renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
-    const openRows = rows.filter((r) => r.task.status === " ");
-    const doneRows = rows.filter((r) => r.task.status !== " ");
-
-    if (!openRows.length && !doneRows.length) {
-      renderEmpty(container, tr("common.noTasks"));
-      return;
-    }
-
-    for (const r of openRows) this.buildTask(container, r.list, r.task, 0, allowInlineDropList);
-    if (allowInlineDropList && openRows.length) bindTaskDropEnd(this, container.createDiv("sx-task-drop-end"), allowInlineDropList);
-
-    if (doneRows.length) {
-      const expanded = !!this.query || this.expandedDoneCols.has(colKey);
-      const sec = container.createDiv("sx-done-group");
-      const head = sec.createDiv("sx-done-head");
-      setIcon(head.createSpan("sx-done-chev"), expanded ? "chevron-down" : "chevron-right");
-      head.createSpan().setText(tr("view.completedCount", { n: doneRows.length }));
-      head.addEventListener("click", () => {
-        if (this.expandedDoneCols.has(colKey)) this.expandedDoneCols.delete(colKey);
-        else this.expandedDoneCols.add(colKey);
-        this.render();
-      });
-      if (expanded) {
-        const sortedDone = [...doneRows].sort((a, b) => (b.task.completedAt || b.task.due || "").localeCompare(a.task.completedAt || a.task.due || ""));
-        const limit = this.donePageLimits.get(colKey) || 20;
-        const slice = sortedDone.slice(0, limit);
-        for (const r of slice) this.buildTask(sec, r.list, r.task, 0);
-        if (sortedDone.length > limit) {
-          const remain = sortedDone.length - limit;
-          const moreBtn = sec.createEl("button", { cls: "sx-load-more-btn", text: tr("view.loadMoreLeft", { remain }) });
-          moreBtn.addEventListener("click", () => {
-            this.donePageLimits.set(colKey, limit + 30);
-            this.render();
-          });
-        }
-      }
-    }
-  }
-
-  private buildQuickAdd(col: HTMLElement, listName: string) {
-    const wrap = col.createDiv("sx-quickadd");
-    const box = wrap.createDiv("sx-quickadd-box");
-    setIcon(box.createSpan("sx-quickadd-ic"), "plus");
-    const input = box.createEl("input", { type: "text", placeholder: "" });
-    const preview = wrap.createDiv("sx-smart-preview");
-    preview.addClass("sx-hidden");
-
-    box.addEventListener("mousedown", (ev) => {
-      if (ev.target === box) {
-        ev.preventDefault();
-        input.focus();
-      }
-    });
-    input.addEventListener("input", () => renderSmartPreview(preview, input.value));
-    input.addEventListener("keydown", (ev) => {
-      void (async () => {
-      if (isImeEvent(ev)) return;
-      if (ev.key === "Enter") {
-        const v = input.value.trim();
-        if (!v) return;
-        this.focusList = listName;
-        await this.store.addTask(listName, v, undefined, this.activeTag ? { tags: [this.activeTag] } : undefined);
-        input.value = "";
-        preview.addClass("sx-hidden");
-      } else if (ev.key === "Escape") {
-        input.blur();
-      }
-
-      })();
-    });
-  }
-
   private async smartAdd(
     raw: string,
     opts: { date?: string; listName?: string; repeat?: string; flags?: { important?: boolean; urgent?: boolean } }
@@ -2125,273 +2048,8 @@ export class ShixuView extends ItemView {
     return { input, sel };
   }
 
-  private openWikiLink(link: string) {
+  openWikiLink(link: string) {
     void this.app.workspace.openLinkText(link, "");
-  }
-
-  buildTask(parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
-    const pr = (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
-    const isBatchChecked = this.batchMode && this.batchIds.has(t.id);
-    const depthCls = depth > 0 ? ` sx-is-subtask sx-depth-${Math.min(depth, 4)}` : "";
-    const row = parent.createDiv(
-      "sx-task" +
-        depthCls +
-        (t.status !== " " ? " is-done" : "") +
-        (t.status === "-" ? " is-fail" : "") +
-        (pr && t.status === " " ? ` sx-p${pr}` : "") +
-        (t.id === this.selectedId || isBatchChecked ? " is-selected" : "")
-    );
-    row.dataset.id = t.id;
-    if (!this.batchMode) bindTaskDrag(this, row, t.id, depth === 0 ? inlineDropList : undefined);
-    if (!this.batchMode && depth === 0 && dayIds?.includes(t.id) && !this.isCoarsePointer()) bindDayReorderTarget(this, row, t.id, dayIds);
-
-    const line = row.createDiv("sx-task-line");
-
-    if (this.batchMode && depth === 0) {
-      const chk = line.createEl("input", { cls: "sx-batch-chk", type: "checkbox" });
-      chk.checked = isBatchChecked;
-      chk.addEventListener("click", (ev) => ev.stopPropagation());
-      chk.addEventListener("change", () => {
-        if (chk.checked) this.batchIds.add(t.id);
-        else this.batchIds.delete(t.id);
-        this.syncBatchDom();
-      });
-    } else {
-      const circle = line.createEl("button", { cls: "sx-circle c-" + this.store.colorOf(list.name) });
-      circle.setText(t.status === "x" ? "✓" : t.status === "-" ? "✕" : "");
-      circle.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        void this.store.toggle(t.id);
-      });
-      circle.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        this.taskMenu(ev, t, list);
-      });
-    }
-
-    const text = line.createDiv("sx-task-text");
-    const title = text.createDiv("sx-task-title");
-    const titleSpan = title.createSpan("sx-title-text");
-    renderLinkedText(titleSpan, t.title, (link) => this.openWikiLink(link));
-
-    titleSpan.addEventListener("dblclick", (ev) => {
-      if (this.batchMode) return;
-      ev.stopPropagation();
-      const inp = title.createEl("input", { cls: "sx-inline-edit", type: "text", value: t.title });
-      titleSpan.replaceWith(inp);
-      inp.focus();
-      inp.select();
-      inp.addEventListener("click", (cev) => cev.stopPropagation());
-      let done = false;
-      const commit = async (save: boolean) => {
-        if (done) return;
-        done = true;
-        const v = inp.value.trim();
-        if (save && v && v !== t.title) await this.store.update(t.id, { title: v });
-        else this.render();
-      };
-      inp.addEventListener("keydown", (kev) => {
-        if (isImeEvent(kev)) return;
-        if (kev.key === "Enter") void commit(true);
-        else if (kev.key === "Escape") void commit(false);
-      });
-      inp.addEventListener("blur", () => void commit(true));
-    });
-
-    if (t.children.length) {
-      const done = t.children.filter((c) => c.status !== " ").length;
-      title.createSpan("sx-task-prog").setText(`${done}/${t.children.length}`);
-    }
-
-    // Symmetric single-row layout: all secondary info (note icon, tags, repeat, date, postponed) is right-aligned, so all task rows have exactly the same height
-    const meta = line.createDiv("sx-task-meta");
-    if (t.note.length) {
-      const noteIc = meta.createSpan("sx-meta-note-ic");
-      setIcon(noteIc, "sticky-note");
-      noteIc.title = t.note.join("\n");
-    }
-    if (t.status === " ") {
-      for (const tg of t.tags || []) {
-        const chip = meta.createSpan("sx-task-tag");
-        chip.setText("#" + tg);
-        chip.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          this.activeTag = this.activeTag === tg ? null : tg;
-          this.render();
-        });
-      }
-      if (t.repeat) meta.createSpan("sx-meta-rep").setText("↻ " + humanRepeat(t.repeat));
-      const od = t.postponed || overdueDays(t.due);
-      const isOverdue = overdueDays(t.due) > 0;
-      if (t.startDate && t.due && t.startDate < t.due) {
-        const totalDays = diffDays(t.startDate, t.due) + 1;
-        const sObj = parseDate(t.startDate);
-        const eObj = parseDate(t.due);
-        const rangeTxt = sObj && eObj
-          ? `${sObj.getMonth() + 1}/${sObj.getDate()}~${eObj.getMonth() + 1}/${eObj.getDate()}`
-          : `${t.startDate}~${t.due}`;
-        const dayIdx = contextDate && contextDate >= t.startDate && contextDate <= t.due
-          ? diffDays(t.startDate, contextDate) + 1
-          : 0;
-        const spanTxt =
-          dayIdx > 0
-            ? tr("view.spanDayOf", { rangeTxt, dayIdx, totalDays })
-            : tr("view.spanTotalDays", { rangeTxt, totalDays });
-        meta.createSpan("sx-meta-span" + (isOverdue ? " is-overdue" : "")).setText(spanTxt + (t.time ? ` ${t.time}` : ""));
-      } else if (t.due) {
-        meta
-          .createSpan("sx-meta-due" + (isOverdue ? " is-overdue" : ""))
-          .setText(humanDate(t.due) + (t.time ? ` ${t.time}` : ""));
-      } else if (t.startDate) {
-        meta.createSpan("sx-meta-span").setText(tr("view.from", { date: humanDate(t.startDate) }) + (t.time ? ` ${t.time}` : ""));
-      } else if (t.time) {
-        meta.createSpan("sx-meta-due").setText(t.time);
-      }
-      if (od > 0) meta.createSpan("sx-meta-od").setText(tr("view.postponedDays", { count: od }));
-    } else {
-      const d = parseDate(t.completedAt);
-      const wd = d ? " " + WEEKDAYS[d.getDay()] : "";
-      meta.createSpan().setText((t.status === "x" ? tr("view.completedPrefix") : tr("view.failedPrefix")) + (t.completedAt ? `${t.completedAt}${wd}` : ""));
-    }
-    if (!meta.childElementCount && !meta.textContent) meta.remove();
-
-    if (t.children.length) {
-      const open = this.expanded.has(t.id);
-      const chev = line.createEl("button", { cls: "sx-chevron" + (open ? " is-open" : "") });
-      setIcon(chev, open ? "chevron-down" : "chevron-right");
-      chev.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        if (this.expanded.has(t.id)) this.expanded.delete(t.id);
-        else this.expanded.add(t.id);
-        this.render();
-      });
-    }
-
-    line.addEventListener("click", () => {
-      if (this.batchMode && depth === 0) {
-        if (this.batchIds.has(t.id)) this.batchIds.delete(t.id);
-        else this.batchIds.add(t.id);
-        this.syncBatchDom();
-        return;
-      }
-      this.selectedId = t.id;
-      this.render();
-    });
-    line.addEventListener("contextmenu", (ev) => {
-      ev.preventDefault();
-      this.taskMenu(ev, t, list);
-    });
-
-    // Mobile long-press (500ms) opens a quick menu (replacing right-click; cancelled automatically if the finger moves more than 10px, never interfering with vertical swiping)
-    let lpTimer: number | null = null;
-    let lpX = 0;
-    let lpY = 0;
-    let lpFired = false;
-    line.addEventListener("touchstart", (ev) => {
-      if (ev.touches.length !== 1) return;
-      lpFired = false;
-      lpX = ev.touches[0].clientX;
-      lpY = ev.touches[0].clientY;
-      lpTimer = window.setTimeout(() => {
-        lpTimer = null;
-        lpFired = true;
-        try {
-          if ("vibrate" in navigator && typeof navigator.vibrate === "function") {
-            navigator.vibrate(15);
-          }
-        } catch (e) {
-          console.debug(e);
-        }
-        this.taskMenu({ x: lpX, y: lpY }, t, list);
-      }, 500);
-    }, { passive: true });
-    line.addEventListener("touchmove", (ev) => {
-      if (lpTimer === null || !ev.touches.length) return;
-      if (Math.hypot(ev.touches[0].clientX - lpX, ev.touches[0].clientY - lpY) > 10) {
-        window.clearTimeout(lpTimer);
-        lpTimer = null;
-      }
-    }, { passive: true });
-    const cancelLp = () => {
-      if (lpTimer !== null) {
-        window.clearTimeout(lpTimer);
-        lpTimer = null;
-      }
-    };
-    line.addEventListener("touchend", (ev) => {
-      cancelLp();
-      if (lpFired) ev.preventDefault();
-    });
-    line.addEventListener("touchcancel", cancelLp, { passive: true });
-
-    if (this.expanded.has(t.id)) {
-      const openSubs = t.children.filter((c) => c.status === " ");
-      const doneSubs = t.children.filter((c) => c.status !== " ");
-      for (const c of openSubs) this.buildTask(row, list, c, depth + 1, undefined, contextDate);
-      if (doneSubs.length) {
-        const showDoneSubs = !!this.query || this.expandedDoneSubs.has(t.id);
-        const subToggle = row.createDiv(`sx-sub-done-toggle sx-depth-${Math.min(depth + 1, 4)}`);
-        setIcon(subToggle.createSpan("sx-done-chev"), showDoneSubs ? "chevron-down" : "chevron-right");
-        subToggle.createSpan().setText(tr("common.completedSubtasks", { n: doneSubs.length }));
-        subToggle.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          if (this.expandedDoneSubs.has(t.id)) this.expandedDoneSubs.delete(t.id);
-          else this.expandedDoneSubs.add(t.id);
-          this.render();
-        });
-        if (showDoneSubs) {
-          for (const c of doneSubs) this.buildTask(row, list, c, depth + 1, undefined, contextDate);
-        }
-      }
-    }
-  }
-
-  private taskMenu(ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
-    const menu = new Menu();
-    menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => this.store.toggle(t.id)));
-    if (t.status === " ") {
-      menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => this.store.toggle(t.id, true)));
-    }
-    menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => this.store.postpone(t.id, today())));
-    menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => this.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
-    menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => this.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 7)))));
-
-    const others = this.store.lists.filter((l) => l.name !== list.name);
-    if (others.length) {
-      menu.addSeparator();
-      menu.addItem((m) => {
-        m.setTitle(tr("view.moveToList")).setIcon("folder-input");
-        const sub = (m as SubmenuCapableItem).setSubmenu?.();
-        if (sub) {
-          for (const l of others) {
-            sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void this.store.moveTask(t.id, l.name)));
-          }
-        }
-      });
-    }
-
-    menu.addSeparator();
-    menu.addItem((m) =>
-      m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => {
-        this.selectedId = t.id;
-        this.render();
-      })
-    );
-    menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void this.openTaskInFile(t.id)));
-    menu.addItem((m) =>
-      m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
-        await this.store.remove(t.id);
-        if (this.selectedId === t.id) this.selectedId = null;
-        new Notice(tr("common.deleted"));
-      })
-    );
-    if ("pageX" in ev) {
-      menu.showAtMouseEvent(ev);
-    } else {
-      menu.showAtPosition(ev);
-    }
   }
 
   // ---------- Floating detail drawer ----------
@@ -2797,7 +2455,7 @@ export class ShixuView extends ItemView {
   }
 
   /** Open the task's list file, placing the cursor on and scrolling to the task's line */
-  private async openTaskInFile(id: string) {
+  async openTaskInFile(id: string) {
     const loc = await this.store.locateTask(id);
     if (!loc) return;
     const f = this.app.vault.getAbstractFileByPath(loc.path);

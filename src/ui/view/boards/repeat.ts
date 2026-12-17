@@ -5,6 +5,7 @@ import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { colCount } from "../widgets";
+import { renderTaskGroup } from "../task/group";
 
 export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
   const hideDone = view.hideDone();
@@ -45,6 +46,6 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
 
     const body = col.createDiv("sx-col-body");
     body.dataset.scrollKey = `repeat:${b.key}`;
-    view.renderTaskGroup(body, view.sortRows(b.items), `repeat:${b.key}`);
+    renderTaskGroup(view, body, view.sortRows(b.items), `repeat:${b.key}`);
   }
 }

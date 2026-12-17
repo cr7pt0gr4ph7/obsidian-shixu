@@ -7,6 +7,7 @@ import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindTaskDrag } from "../task/dragDrop";
 import { colCount } from "../widgets";
+import { buildTask } from "../task/row";
 
 export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -48,7 +49,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   colCount(adHead, allDayRows.length);
   if (allDayRows.length) {
     const adBody = allDayCard.createDiv("sx-timeline-allday-body");
-    for (const r of view.sortRows(allDayRows)) view.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
+    for (const r of view.sortRows(allDayRows)) buildTask(view, adBody, r.list, r.task, 0, undefined, dStr);
   }
 
   // 07:00 - 23:00 hourly timeline

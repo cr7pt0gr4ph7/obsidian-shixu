@@ -6,6 +6,7 @@ import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
 import { colCount, renderEmpty } from "../widgets";
+import { renderTaskGroup } from "../task/group";
 
 export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
   if (renderNoPinnedLists(view, board)) return;
@@ -62,7 +63,7 @@ export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
 
     if (!collapsed) {
       const body = sec.createDiv("sx-list-sec-body");
-      view.renderTaskGroup(body, ordered, `all:${l.name}`, l.name);
+      renderTaskGroup(view, body, ordered, `all:${l.name}`, l.name);
     }
   }
 }
@@ -81,7 +82,7 @@ export function renderSingleList(view: ShixuView, board: HTMLElement) {
 
   const ordered = view.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => visibleInBoard(view, r.task, l.name));
   const body = card.createDiv("sx-list-sec-body");
-  view.renderTaskGroup(body, ordered, `single:${l.name}`, l.name);
+  renderTaskGroup(view, body, ordered, `single:${l.name}`, l.name);
 }
 
 export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
@@ -102,7 +103,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
   colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
   const allBody = allCol.createDiv("sx-col-body");
   allBody.dataset.scrollKey = "col:__all__";
-  view.renderTaskGroup(allBody, sortedAll, "col:__all__");
+  renderTaskGroup(view, allBody, sortedAll, "col:__all__");
 
   for (const l of lists) {
     const col = board.createDiv("sx-col");
@@ -137,7 +138,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
 
     const listEl = col.createDiv("sx-col-body");
     listEl.dataset.scrollKey = `col:${l.name}`;
-    view.renderTaskGroup(listEl, ordered, `col:${l.name}`, l.name);
+    renderTaskGroup(view, listEl, ordered, `col:${l.name}`, l.name);
   }
 
   const addCol = board.createDiv("sx-col sx-col-add");

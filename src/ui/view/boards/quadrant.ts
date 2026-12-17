@@ -6,6 +6,7 @@ import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { QuadDateFilter } from "../filters";
 import type { ShixuView } from "../../view";
 import { colCount, renderEmpty } from "../widgets";
+import { buildTask } from "../task/row";
 
 /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
 export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
@@ -210,6 +211,6 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
     const body = card.createDiv("sx-quad-body");
     body.dataset.scrollKey = `quad:${q.cls}`;
     if (!sorted.length) renderEmpty(body, tr("common.noTasks"));
-    else for (const r of sorted) view.buildTask(body, r.list, r.task, 0);
+    else for (const r of sorted) buildTask(view, body, r.list, r.task, 0);
   }
 }

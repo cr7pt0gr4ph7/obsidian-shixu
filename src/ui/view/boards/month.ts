@@ -5,6 +5,7 @@ import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount } from "../widgets";
+import { buildTask } from "../task/row";
 
 export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-month-board");
@@ -160,7 +161,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
     if (!rows.length) {
       body.createDiv("sx-empty sx-empty-compact").setText(tr("view.noTasksOnThisDay"));
     } else {
-      for (const r of rows) view.buildTask(body, r.list, r.task, 0, undefined, ds);
+      for (const r of rows) buildTask(view, body, r.list, r.task, 0, undefined, ds);
     }
   }
 }
