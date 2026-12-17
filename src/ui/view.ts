@@ -1,16 +1,15 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { ItemView, Scope, MarkdownView, Menu, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { addDays, fmtDate, fmtMonth, parseDateOrToday, today } from "../parser/dates";
+import { ItemView, Scope, MarkdownView, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
-import { ListAppearanceModal } from "./modals/appearance";
 import { renderSmartPreview } from "./controls/smartPreview";
 import { isImeEvent } from "./utils";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
+import { renderStatsView } from "../stats";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { Section, SECTIONS } from "./view/sections";
-import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
+import type { QuadDateFilter, QuickFilter } from "./view/filters";
 import { renderMemo } from "./view/boards/memo";
 import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 import { renderMonthHeatmap } from "./view/boards/month";
@@ -23,6 +22,9 @@ import { renderUndatedInbox } from "./view/boards/undated";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./view/task/detail";
 import { applyRailAnchor, buildRail, buildRailResizer, clampRailWidth } from "./view/rail/rail";
 import { captureRailSearchFocus, restoreRailSearchFocus } from "./view/rail/search";
+import { buildHeader } from "./view/header/header";
+import { buildActiveFilterBanner, buildFilterBar } from "./view/header/filterBar";
+import { buildBatchBar } from "./view/header/batchBar";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -56,7 +58,7 @@ export class ShixuView extends ItemView {
   private dayTickTimer: number | null = null;
   pendingDetailFlush: (() => Promise<void>) | null = null;
   mobileNavOpen = false;
-  private mobileSearchOpen = false;
+  mobileSearchOpen = false;
   expandedQuad: string | null = null;
   quadListFilter: string = ""; // "" = 全部清单
   quadDateFilter: QuadDateFilter = "all";
@@ -318,7 +320,7 @@ export class ShixuView extends ItemView {
     }, { passive: true });
   }
 
-  private async doUndo() {
+  async doUndo() {
     const label = await this.store.undo();
     if (label) new Notice(tr("view.undone", { label }));
   }
@@ -455,14 +457,14 @@ export class ShixuView extends ItemView {
     restoreRailSearchFocus(this, focusedRailSearch);
 
     const main = root.createDiv("sx-main");
-    this.buildHeader(main.createDiv("sx-header"));
+    buildHeader(this, main.createDiv("sx-header"));
 
     if (this.section === "list" || this.section === "single-list") {
-      this.buildFilterBar(main.createDiv("sx-filterbar"));
+      buildFilterBar(this, main.createDiv("sx-filterbar"));
     } else if (this.section === "quadrant") {
       buildQuadFilterBar(this, main.createDiv("sx-filterbar sx-quad-filterbar"));
     } else if (this.section !== "memo" && this.section !== "stats" && (this.query || this.activeTag)) {
-      this.buildActiveFilterBanner(main.createDiv("sx-filterbar"));
+      buildActiveFilterBanner(this, main.createDiv("sx-filterbar"));
     }
 
     const body = main.createDiv("sx-body");
@@ -495,7 +497,7 @@ export class ShixuView extends ItemView {
     }
 
     if (this.batchMode && this.section !== "memo" && this.section !== "stats") {
-      this.buildBatchBar(main.createDiv("sx-batchbar"));
+      buildBatchBar(this, main.createDiv("sx-batchbar"));
     }
 
     this.restoreScroll(scrollSnap);
@@ -540,7 +542,7 @@ export class ShixuView extends ItemView {
 
   // ---------- Saving and restoring focus in the detail drawer (the drawer is fully redrawn on data updates; afterwards focus returns to the same control) ----------
 
-  private renderCurrentBoard(board: HTMLElement) {
+  renderCurrentBoard(board: HTMLElement) {
     board.empty();
     board.className = "sx-board";
     switch (this.section) {
@@ -589,7 +591,7 @@ export class ShixuView extends ItemView {
 
   // ---------- Reading view preferences ----------
 
-  private hideKey(): "tasks" | "plan" | "month" {
+  hideKey(): "tasks" | "plan" | "month" {
     if (this.section === "month") return "month";
     if (this.section === "day" || this.section === "week") return "plan";
     return "tasks";
@@ -605,7 +607,7 @@ export class ShixuView extends ItemView {
     return m === "time" || m === "manual" ? m : "smart";
   }
 
-  private boardLayout(): BoardLayout {
+  boardLayout(): BoardLayout {
     return this.store.getSettings().boardLayout === "kanban" ? "kanban" : "list";
   }
 
@@ -618,462 +620,7 @@ export class ShixuView extends ItemView {
     return smartSort(rows, this.sortMode());
   }
 
-  private sortLabel(): string {
-    const m = this.sortMode();
-    return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
-  }
-
   // ---------- Top bar ----------
-
-  /** Mobile "···" overflow menu: tuck rarely used secondary actions neatly into a native menu, so the mobile top bar is always a single clean row! */
-  private openMobileMoreMenu(ev: MouseEvent) {
-    const menu = new Menu();
-
-    if (this.section === "day") {
-      menu.addItem((m) => m.setTitle(tr("common.previousDay")).setIcon("chevron-left").onClick(() => { this.planOffset -= 1; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("common.backToToday")).setIcon("sun").onClick(() => { this.planOffset = 0; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("common.nextDay")).setIcon("chevron-right").onClick(() => { this.planOffset += 1; this.render(); }));
-      menu.addSeparator();
-      for (const sp of [1, 3, 7] as const) {
-        const lbl = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp });
-        menu.addItem((m) =>
-          m.setTitle((this.daySpan() === sp ? "✓ " : "") + lbl).onClick(async () => {
-            this.store.getSettings().daySpan = sp;
-            await this.saveSettings();
-            this.render();
-          })
-        );
-      }
-      menu.addSeparator();
-      menu.addItem((m) => m.setTitle(tr("common.copyDailyReport")).setIcon("copy").onClick(async () => {
-        try { await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store)); new Notice(tr("view.dailyReportCopied")); } catch (e) { console.debug(e); }
-      }));
-    } else if (this.section === "week") {
-      menu.addItem((m) => m.setTitle(tr("view.previousWeek")).setIcon("chevron-left").onClick(() => { this.planOffset -= 7; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("view.backToThisWeek")).setIcon("calendar-days").onClick(() => { this.planOffset = 0; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("view.nextWeekMenu")).setIcon("chevron-right").onClick(() => { this.planOffset += 7; this.render(); }));
-    } else if (this.section === "month") {
-      const y = this.monthCursor.getFullYear();
-      const mIdx = this.monthCursor.getMonth();
-      menu.addItem((m) => m.setTitle(tr("view.previousMonth")).setIcon("chevron-left").onClick(() => {
-        this.monthCursor = new Date(y, mIdx - 1, 1); this.monthSelectedDate = fmtDate(this.monthCursor); this.needScrollMonthToSelected = true; this.render();
-      }));
-      menu.addItem((m) => m.setTitle(tr("view.backToThisMonth")).setIcon("calendar").onClick(() => {
-        const d = new Date(); this.monthCursor = new Date(d.getFullYear(), d.getMonth(), 1); this.monthSelectedDate = today(); this.needScrollMonthToSelected = true; this.render();
-      }));
-      menu.addItem((m) => m.setTitle(tr("view.nextMonthMenu")).setIcon("chevron-right").onClick(() => {
-        this.monthCursor = new Date(y, mIdx + 1, 1); this.monthSelectedDate = fmtDate(this.monthCursor); this.needScrollMonthToSelected = true; this.render();
-      }));
-      menu.addSeparator();
-      menu.addItem((m) => m.setTitle(this.monthOnlyDone ? tr("view.completedOnlyChecked") : tr("view.completedOnlyMenu")).onClick(() => {
-        this.monthOnlyDone = !this.monthOnlyDone; this.render();
-      }));
-      menu.addItem((m) => m.setTitle(tr("view.copyMonthlyReport")).setIcon("copy").onClick(async () => {
-        try { await navigator.clipboard.writeText(buildMonthlyMarkdownReport(this.store, y, mIdx)); new Notice(tr("view.monthlyReportCopied")); } catch (e) { console.debug(e); }
-      }));
-    } else if (this.section === "schedule") {
-      menu.addItem((m) => m.setTitle(tr("common.previousDay")).setIcon("chevron-left").onClick(() => { this.scheduleOffset -= 1; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("common.backToToday")).setIcon("clock").onClick(() => { this.scheduleOffset = 0; this.render(); }));
-      menu.addItem((m) => m.setTitle(tr("common.nextDay")).setIcon("chevron-right").onClick(() => { this.scheduleOffset += 1; this.render(); }));
-    }
-
-    if (this.section !== "month" && this.section !== "memo" && this.section !== "stats") {
-      menu.addSeparator();
-      menu.addItem((m) => m.setTitle(this.hideDone() ? tr("view.showCompleted") : tr("common.hideCompleted")).setIcon("eye").onClick(async () => {
-        const st = this.store.getSettings();
-        st.hideDoneByView = st.hideDoneByView || { tasks: true, plan: true, month: false };
-        st.hideDoneByView[this.hideKey()] = !this.hideDone();
-        await this.saveSettings();
-        this.render();
-      }));
-      if (this.section !== "schedule") {
-        menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: this.sortLabel() })).setIcon("arrow-up-down").onClick(async () => {
-          const st = this.store.getSettings();
-          const cur = this.sortMode();
-          st.sortMode = cur === "smart" ? "time" : cur === "time" ? "manual" : "smart";
-          await this.saveSettings();
-          this.render();
-        }));
-        menu.addItem((m) => m.setTitle(this.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => {
-          this.batchMode = !this.batchMode;
-          this.batchIds.clear();
-          this.render();
-        }));
-      }
-    }
-
-    if (this.store.canUndo) {
-      menu.addSeparator();
-      menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: this.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void this.doUndo()));
-    }
-    menu.showAtMouseEvent(ev);
-  }
-
-  private buildHeader(el: HTMLElement) {
-    const titleWrap = el.createDiv("sx-title-wrap");
-    const menuBtn = titleWrap.createEl("button", { cls: "sx-mobile-menu-btn", title: tr("view.menu") });
-    setIcon(menuBtn, "menu");
-    menuBtn.addEventListener("click", () => {
-      this.mobileNavOpen = !this.mobileNavOpen;
-      this.render();
-    });
-    if (this.section === "single-list" && this.activeListName) {
-      const l = this.store.list(this.activeListName);
-      if (l) {
-        const ic = titleWrap.createSpan("sx-list-ic c-" + this.store.colorOf(l.name));
-        setIcon(ic, this.store.iconOf(l.name));
-        ic.title = tr("view.changeIconColor");
-        ic.addEventListener("click", () => new ListAppearanceModal(this.app, this.store, l.name).open());
-        titleWrap.createDiv("sx-title").setText(l.name);
-      } else {
-        titleWrap.createDiv("sx-title").setText(tr("view.listTitle"));
-      }
-    } else {
-      const s = SECTIONS.find((x) => x.key === this.section);
-      titleWrap.createDiv("sx-title").setText(s ? s.label : tr("common.shixu"));
-    }
-
-    const nav = el.createDiv("sx-nav");
-    const navBtn = (label: string, fn: () => void, titleTip?: string) => {
-      const b = nav.createEl("button", { cls: "sx-btn", text: label });
-      if (titleTip) b.title = titleTip;
-      b.addEventListener("click", () => {
-        fn();
-        this.render();
-      });
-    };
-
-    if (this.section === "list") {
-      const layout = this.boardLayout();
-      const sw = nav.createEl("button", { cls: "sx-btn", title: tr("view.switchBetweenListAndBoard") });
-      setIcon(sw.createSpan("sx-btn-ic"), layout === "list" ? "columns" : "list");
-      sw.createSpan().setText(layout === "list" ? tr("view.board") : tr("view.listLayout"));
-      sw.addEventListener("click", () => {
-      void (async () => {
-        this.store.getSettings().boardLayout = layout === "list" ? "kanban" : "list";
-        await this.saveSettings();
-        this.render();
-
-      })();
-    });
-    }
-
-    if (this.section === "month") {
-      const y = this.monthCursor.getFullYear();
-      const m = this.monthCursor.getMonth();
-      titleWrap.querySelector(".sx-title")?.setText(fmtMonth(y, m));
-      navBtn("‹", () => {
-        this.monthCursor = new Date(y, m - 1, 1);
-        this.monthSelectedDate = fmtDate(this.monthCursor);
-        this.needScrollMonthToSelected = true;
-      });
-      navBtn(tr("common.thisMonth"), () => {
-        const d = new Date();
-        this.monthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
-        this.monthSelectedDate = today();
-        this.needScrollMonthToSelected = true;
-      });
-      navBtn("›", () => {
-        this.monthCursor = new Date(y, m + 1, 1);
-        this.monthSelectedDate = fmtDate(this.monthCursor);
-        this.needScrollMonthToSelected = true;
-      });
-      const mRep = nav.createEl("button", { cls: "sx-btn", title: tr("view.copyMonthlyReportMarkdown") });
-      setIcon(mRep.createSpan("sx-btn-ic"), "copy");
-      mRep.createSpan().setText(tr("view.monthlyReportButton"));
-      mRep.addEventListener("click", () => {
-      void (async () => {
-        try {
-          await navigator.clipboard.writeText(buildMonthlyMarkdownReport(this.store, y, m));
-          new Notice(tr("view.reportForCopiedToClipboard", { month: fmtMonth(y, m) }));
-        } catch {
-          new Notice(tr("view.monthlyReportGenerated"));
-        }
-
-      })();
-    });
-    }
-
-    if (this.section === "day") {
-      navBtn("‹", () => (this.planOffset -= 1));
-      navBtn(tr("common.today"), () => (this.planOffset = 0));
-      navBtn("›", () => (this.planOffset += 1));
-
-      const spanWrap = nav.createDiv("sx-seg-group");
-      for (const sp of [1, 3, 7] as const) {
-        const b = spanWrap.createEl("button", {
-          cls: "sx-seg-btn" + (this.daySpan() === sp ? " is-on" : ""),
-          text: sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp }),
-        });
-        b.addEventListener("click", () => {
-      void (async () => {
-          this.store.getSettings().daySpan = sp;
-          await this.saveSettings();
-          this.render();
-
-      })();
-    });
-      }
-
-      const repBtn = nav.createEl("button", { cls: "sx-btn", title: tr("common.copyDailyReport") });
-      setIcon(repBtn.createSpan("sx-btn-ic"), "copy");
-      repBtn.createSpan().setText(tr("view.dailyReportButton"));
-      repBtn.addEventListener("click", () => {
-      void (async () => {
-        try {
-          await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
-          new Notice(tr("common.dailyReportCopiedToClipboard"));
-        } catch {
-          new Notice(tr("common.dailyReportGenerated"));
-        }
-
-      })();
-    });
-    }
-
-    if (this.section === "week") {
-      navBtn("‹", () => (this.planOffset -= 7));
-      navBtn(tr("common.thisWeek"), () => (this.planOffset = 0));
-      navBtn("›", () => (this.planOffset += 7));
-    }
-
-    if (this.section === "schedule") {
-      navBtn("‹", () => (this.scheduleOffset -= 1));
-      navBtn(tr("common.today"), () => (this.scheduleOffset = 0));
-      navBtn("›", () => (this.scheduleOffset += 1));
-    }
-
-    const isTaskView = this.section !== "memo" && this.section !== "stats";
-
-    if (isTaskView) {
-      if (this.section !== "schedule") {
-        const sb = nav.createEl("button", { cls: "sx-btn sx-sort" });
-        setIcon(sb.createSpan("sx-btn-ic"), "arrow-up-down");
-        sb.createSpan().setText(this.sortLabel());
-        sb.addEventListener("click", () => {
-      void (async () => {
-          const st = this.store.getSettings();
-          const cur = this.sortMode();
-          st.sortMode = cur === "smart" ? "time" : cur === "time" ? "manual" : "smart";
-          await this.saveSettings();
-          this.render();
-
-      })();
-    });
-      }
-
-      if (this.section !== "month" && this.section !== "schedule") {
-        const batchBtn = nav.createEl("button", { cls: "sx-btn" + (this.batchMode ? " is-active-btn" : "") });
-        setIcon(batchBtn.createSpan("sx-btn-ic"), "check-square");
-        batchBtn.createSpan().setText(this.batchMode ? tr("view.exitBatch") : tr("view.batch"));
-        batchBtn.addEventListener("click", () => {
-          this.batchMode = !this.batchMode;
-          this.batchIds.clear();
-          this.render();
-        });
-      }
-
-      if (this.store.canUndo) {
-        const undoBtn = nav.createEl("button", { cls: "sx-btn sx-undo-btn", title: this.store.lastUndoLabel });
-        setIcon(undoBtn.createSpan("sx-btn-ic"), "undo-2");
-        undoBtn.createSpan().setText(tr("view.undo"));
-        undoBtn.addEventListener("click", () => void this.doUndo());
-      }
-    }
-
-    const right = el.createDiv("sx-header-right");
-
-    if (isTaskView) {
-      const mSearchBtn = right.createEl("button", {
-        cls: "sx-mobile-search-btn" + (this.mobileSearchOpen || this.query ? " is-on" : ""),
-        title: tr("view.search"),
-      });
-      setIcon(mSearchBtn, "search");
-      mSearchBtn.addEventListener("click", () => {
-        this.mobileSearchOpen = !this.mobileSearchOpen;
-        this.render();
-        if (this.mobileSearchOpen) {
-          const inp = this.contentEl.querySelector<HTMLInputElement>(".sx-search");
-          inp?.focus();
-        }
-      });
-
-      this.buildSearchBox(right, this.query, (val) => {
-        this.query = val;
-        const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
-        if (board) this.renderCurrentBoard(board);
-      });
-
-      if (this.section === "month") {
-        const onlyDone = right.createEl("label", { cls: "sx-toggle" });
-        const cb = onlyDone.createEl("input", { type: "checkbox" });
-        cb.checked = this.monthOnlyDone;
-        cb.addEventListener("change", () => {
-          this.monthOnlyDone = cb.checked;
-          this.render();
-        });
-        onlyDone.createSpan().setText(tr("view.completedOnly"));
-      } else {
-        const hide = right.createEl("label", { cls: "sx-toggle" });
-        const cb = hide.createEl("input", { type: "checkbox" });
-        cb.checked = this.hideDone();
-        cb.addEventListener("change", () => {
-      void (async () => {
-          const st = this.store.getSettings();
-          st.hideDoneByView = st.hideDoneByView || { tasks: true, plan: true, month: false };
-          st.hideDoneByView[this.hideKey()] = cb.checked;
-          await this.saveSettings();
-          this.render();
-
-      })();
-    });
-        hide.createSpan().setText(tr("common.hideCompleted"));
-      }
-
-      const mMoreBtn = right.createEl("button", { cls: "sx-mobile-more-btn", title: tr("view.moreOptions") });
-      setIcon(mMoreBtn, "ellipsis");
-      mMoreBtn.addEventListener("click", (ev) => this.openMobileMoreMenu(ev as MouseEvent));
-
-      const hdrAdd = right.createEl("button", { cls: "sx-header-add", title: tr("view.newTaskN") });
-      setIcon(hdrAdd, "plus");
-      hdrAdd.addEventListener("click", () => this.openContextAddModal());
-    } else if (this.section === "memo") {
-      this.buildSearchBox(right, this.memoQuery, (val) => {
-        this.memoQuery = val;
-        const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
-        if (board) void renderMemo(this, board);
-      });
-    }
-  }
-
-  buildSearchBox(parent: HTMLElement, initial: string, onChange: (v: string) => void): { wrap: HTMLElement; input: HTMLInputElement } {
-    const wrap = parent.createDiv("sx-search-wrap" + (this.mobileSearchOpen || initial ? " is-mobile-open" : ""));
-    setIcon(wrap.createSpan("sx-search-ic"), "search");
-    const input = wrap.createEl("input", { cls: "sx-search", type: "text", placeholder: "" });
-    input.value = initial;
-    const clearBtn = wrap.createEl("button", { cls: "sx-search-clear", text: "×", title: tr("view.clear") });
-    clearBtn.toggleClass("sx-hidden", !initial);
-
-    input.addEventListener("input", () => {
-      const v = input.value.trim();
-      clearBtn.toggleClass("sx-hidden", !v);
-      onChange(v);
-    });
-    clearBtn.addEventListener("click", () => {
-      input.value = "";
-      clearBtn.addClass("sx-hidden");
-      onChange("");
-      input.focus();
-    });
-    wrap.addEventListener("mousedown", (ev) => {
-      if (ev.target === wrap) {
-        ev.preventDefault();
-        input.focus();
-      }
-    });
-    return { wrap, input };
-  }
-
-  private buildFilterBar(el: HTMLElement) {
-    const current: QuickFilter = this.quickFilter === "favorites" && this.section !== "list" ? "all" : this.quickFilter;
-    for (const f of QUICK_FILTERS) {
-      // The "Favorites" list filter only makes sense in the "All" view
-      if (f.key === "favorites" && this.section !== "list") continue;
-      const pill = el.createEl("button", {
-        cls: "sx-filter-pill" + (current === f.key && !this.activeTag ? " is-active" : ""),
-        text: f.label,
-      });
-      pill.addEventListener("click", () => {
-        this.quickFilter = f.key;
-        this.activeTag = null;
-        this.render();
-      });
-    }
-
-    const tags = this.store.allTags().slice(0, 8);
-    if (tags.length) {
-      el.createSpan("sx-filter-sep");
-      for (const item of tags) {
-        const pill = el.createEl("button", {
-          cls: "sx-filter-pill sx-filter-tag" + (this.activeTag === item.tag ? " is-active" : ""),
-          text: `#${item.tag}`,
-        });
-        pill.addEventListener("click", () => {
-          this.activeTag = this.activeTag === item.tag ? null : item.tag;
-          this.render();
-        });
-      }
-    }
-  }
-
-  private buildActiveFilterBanner(el: HTMLElement) {
-    if (this.activeTag) {
-      const p = el.createEl("button", { cls: "sx-filter-pill sx-filter-tag is-active", text: `#${this.activeTag} ×` });
-      p.addEventListener("click", () => {
-        this.activeTag = null;
-        this.render();
-      });
-    }
-    if (this.query) {
-      const p = el.createEl("button", { cls: "sx-filter-pill is-active", text: tr("view.queryPill", { query: this.query }) });
-      p.addEventListener("click", () => {
-        this.query = "";
-        this.render();
-      });
-    }
-  }
-
-  syncBatchDom() {
-    this.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]").forEach((el) => {
-      const id = el.dataset.id || "";
-      const on = this.batchIds.has(id);
-      el.classList.toggle("is-selected", on);
-      const cb = el.querySelector<HTMLInputElement>(".sx-batch-chk");
-      if (cb) cb.checked = on;
-    });
-    const bar = this.contentEl.querySelector<HTMLElement>(".sx-batchbar");
-    if (bar) {
-      bar.empty();
-      this.buildBatchBar(bar);
-    }
-  }
-
-  private buildBatchBar(el: HTMLElement) {
-    const ids = [...this.batchIds];
-    el.createSpan("sx-batch-count").setText(tr("view.selectedCount", { n: ids.length }));
-
-    const acts = el.createDiv("sx-batch-acts");
-    const run = async (fn: () => Promise<number>, msg: (n: number) => string) => {
-      if (!ids.length) return;
-      const n = await fn();
-      this.batchIds.clear();
-      this.batchMode = false;
-      if (n > 0) new Notice(msg(n));
-    };
-
-    acts.createEl("button", { cls: "sx-btn-primary sx-btn-xs", text: tr("common.complete") }).addEventListener("click", () =>
-      void run(() => this.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }))
-    );
-    acts.createEl("button", { cls: "sx-btn sx-btn-xs", text: tr("common.today") }).addEventListener("click", () =>
-      void run(() => this.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }))
-    );
-    acts.createEl("button", { cls: "sx-btn sx-btn-xs", text: tr("common.tomorrow") }).addEventListener("click", () =>
-      void run(() => this.store.batchPostpone(ids, fmtDate(addDays(parseDateOrToday(today()), 1))), (n) => tr("view.movedTasksToTomorrow", { count: n }))
-    );
-
-    const moveSel = acts.createEl("select", { cls: "sx-btn sx-btn-xs" });
-    moveSel.createEl("option", { value: "", text: tr("view.moveTo") });
-    for (const l of this.store.lists) moveSel.createEl("option", { value: l.name, text: l.name });
-    moveSel.addEventListener("change", () => {
-      if (!moveSel.value) return;
-      const target = moveSel.value;
-      void run(() => this.store.batchMove(ids, target), (n) => tr("view.movedTasksTo", { count: n, target }));
-    });
-
-    acts.createEl("button", { cls: "sx-btn sx-btn-xs sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () =>
-      void run(() => this.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }))
-    );
-  }
 
   // ---------- Filter logic ----------
 

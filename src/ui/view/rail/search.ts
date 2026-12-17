@@ -6,6 +6,7 @@ import type { ShixuView } from "../../view";
 import { isRailGroupCollapsed } from "./rail";
 import { renderRailLists } from "./lists";
 import { renderRailTags } from "./tags";
+import { buildSearchBox } from "../header/header";
 
 /** Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter) */
 export function buildRailSearchToggle(view: ShixuView, parent: HTMLElement, key: "lists" | "tags") {
@@ -47,7 +48,7 @@ export function buildRailSearchBox(view: ShixuView, parent: HTMLElement, key: "l
     if (key === "lists") renderRailLists(view, wrap);
     else renderRailTags(view, wrap, view.store.allTags());
   };
-  const { wrap, input } = view.buildSearchBox(parent, state.query, (val) => {
+  const { wrap, input } = buildSearchBox(view, parent, state.query, (val) => {
     state.query = val;
     rerender();
   });
