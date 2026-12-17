@@ -807,11 +807,13 @@ export class ShixuView extends ItemView {
 
   /**
    * 侧边栏搜索无结果时的占位行：与普通条目同样的行结构与高度，
-   * 这样最后一个条目被它替换时，下方内容不会上下跳动
+   * 这样最后一个条目被它替换时，下方内容不会上下跳动。
+   * 空的 .sx-rail-trail 与普通条目右侧按钮区同高（若该区域有最小高度，占位行随之同高）
    */
   private renderRailNoMatch(el: HTMLElement, text: string) {
     const row = el.createDiv("sx-rail-item sx-rail-no-match");
     row.createDiv("sx-rail-left").createSpan("sx-rail-label").setText(text);
+    row.createSpan("sx-rail-trail");
   }
 
   /** 「标签」：平铺或树状显示，并按搜索框中的输入筛选 */
