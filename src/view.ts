@@ -882,8 +882,10 @@ export class ShixuView extends ItemView {
       const trail = row.createSpan("sx-rail-trail");
       const tagPinned = this.store.isTagPinned(tag);
       this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
-      if (count > 0) trail.createSpan("sx-rail-badge").setText(String(count));
-      const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
+      // 徽标与「更多」按钮叠放在同一格内，悬停切换时宽度不变，避免布局跳动
+      const slot = trail.createSpan("sx-rail-slot");
+      if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
+      const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
       setIcon(moreBtn, "ellipsis");
       moreBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -1032,8 +1034,9 @@ export class ShixuView extends ItemView {
     const trail = item.createSpan("sx-rail-trail");
     const listPinned = this.store.isListPinned(l.name);
     this.renderRailPinButton(item, trail, listPinned, () => this.store.setListPinned(l.name, !listPinned));
-    if (openCnt > 0) trail.createSpan("sx-rail-badge").setText(String(openCnt));
-    const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
+    const slot = trail.createSpan("sx-rail-slot");
+    if (openCnt > 0) slot.createSpan("sx-rail-badge").setText(String(openCnt));
+    const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
     setIcon(moreBtn, "ellipsis");
     moreBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();

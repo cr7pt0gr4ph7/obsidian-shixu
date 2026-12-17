@@ -2190,6 +2190,19 @@
   gap: 2px;
   min-height: 20px;
 }
+/* 徽标与「更多」按钮叠放于同一网格单元：宽度取两者较大值，悬停时只切换可见性，不引起布局跳动 */
+.sx-rail-slot {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+.sx-rail-slot > * {
+  grid-area: 1 / 1;
+}
+.sx-root .sx-rail-slot .sx-rail-more {
+  display: inline-flex;
+  visibility: hidden;
+}
 .sx-root .sx-rail-more,
 .sx-root .sx-rail-pin {
   display: none;
@@ -2220,13 +2233,13 @@
 .sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge,
 .sx-rail-has-more:hover .sx-rail-trail .sx-rail-badge,
 .sx-rail-has-more:focus-within .sx-rail-trail .sx-rail-badge {
-  display: none;
+  visibility: hidden;
 }
-.sx-root .sx-rail-list-item:hover .sx-rail-more,
-.sx-root .sx-rail-list-item:focus-within .sx-rail-more,
-.sx-root .sx-rail-has-more:hover .sx-rail-more,
-.sx-root .sx-rail-has-more:focus-within .sx-rail-more {
-  display: inline-flex;
+.sx-root .sx-rail-list-item:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:focus-within .sx-rail-slot .sx-rail-more {
+  visibility: visible;
 }
 /* 固定按钮：已固定的条目常驻显示，未固定的条目仅在悬停 / 聚焦时显示 */
 .sx-root .sx-rail-item.is-pinned .sx-rail-pin,
