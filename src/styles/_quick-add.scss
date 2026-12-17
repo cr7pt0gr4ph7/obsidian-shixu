@@ -74,36 +74,33 @@
   }
 }
 
-.sx-root .sx-addbar input {
-  flex: 1;
+.sx-root .sx-addbar input,
+.sx-root select.sx-addbar-list {
   min-width: 0;
   height: 26px;
   min-height: 26px;
   border: none;
   background: transparent;
+  margin: 0;
+  box-shadow: none;
+}
+
+.sx-root .sx-addbar input {
+  flex: 1;
   color: var(--sx-title-ink);
   font-size: 12.5px;
   padding: 0;
-  margin: 0;
-  box-shadow: none;
   outline: none;
 }
 
 .sx-root select.sx-addbar-list {
   max-width: 108px;
-  min-width: 0;
-  height: 26px;
-  min-height: 26px;
   flex: 0 1 auto;
-  border: none;
-  background: transparent;
   color: var(--sx-primary);
   font-size: 12px;
   font-weight: 600;
   padding: 0 4px 0 6px;
-  margin: 0;
   cursor: pointer;
-  box-shadow: none;
   &:hover {
     background: color-mix(in srgb, var(--sx-primary) 10%, transparent);
     border-radius: 6px;

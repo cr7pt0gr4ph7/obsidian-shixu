@@ -3,30 +3,7 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-modal button.sx-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0 10px;
-  margin: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  border: 1px solid var(--sx-border);
-  background: var(--sx-card);
-  color: var(--text-normal);
-  font-size: 12px;
-  line-height: 1;
-  box-shadow: none;
-  transition: all 0.14s ease;
-  white-space: nowrap;
-  &:hover {
-    background: var(--sx-hover);
-  }
-}
-
+.sx-modal button.sx-btn,
 .sx-modal button.sx-btn-primary {
   display: inline-flex;
   align-items: center;
@@ -44,6 +21,17 @@
   box-shadow: none;
   transition: all 0.14s ease;
   white-space: nowrap;
+}
+
+.sx-modal button.sx-btn {
+  background: var(--sx-card);
+  color: var(--text-normal);
+  &:hover {
+    background: var(--sx-hover);
+  }
+}
+
+.sx-modal button.sx-btn-primary {
   background: var(--sx-primary);
   border-color: var(--sx-primary);
   color: #fff;
@@ -149,17 +137,18 @@
   }
 }
 
-.sx-appear-sub {
+.sx-appear-sub,
+.sx-appear-sec-title {
   margin-top: 2px;
   font-size: 11px;
   color: #9ca3af;
 }
 
+.sx-appear-sub {
+}
+
 .sx-appear-sec-title {
-  margin-top: 2px;
-  font-size: 11px;
   font-weight: 500;
-  color: #9ca3af;
 }
 
 .sx-appear-colors {

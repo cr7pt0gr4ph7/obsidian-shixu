@@ -746,14 +746,7 @@
 .sx-root .sx-task-prog,
 .sx-root .sx-task-tag,
 .sx-root .sx-meta-rep,
-.sx-root .sx-meta-due {
-  font-size: 10.5px;
-  font-weight: 400;
-  color: #b4bcc8;
-  opacity: 0.78;
-  transition: opacity 0.14s ease, color 0.14s ease;
-}
-
+.sx-root .sx-meta-due,
 .sx-root .sx-done-head,
 .sx-root .sx-sub-done-toggle {
   font-size: 10.5px;
