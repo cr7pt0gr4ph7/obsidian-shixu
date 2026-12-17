@@ -111,6 +111,8 @@
   padding: 12px 10px;
   gap: 2px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: calc(12px - var(--scrollbar-width));
 }
 
 .sx-logo {
@@ -2180,6 +2182,45 @@
 .sx-rail-list-item.is-drag-over {
   background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
   color: var(--sx-primary);
+}
+
+/* Sidebar lists: on hover the "More" button (⋯) replaces the incomplete count badge */
+.sx-rail-trail {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 20px;
+}
+.sx-root .sx-rail-more {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+.sx-root .sx-rail-more svg {
+  width: 14px;
+  height: 14px;
+}
+.sx-root .sx-rail-more:hover {
+  background: color-mix(in srgb, var(--sx-muted) 16%, transparent);
+  color: var(--text-normal);
+}
+.sx-rail-list-item:hover .sx-rail-trail .sx-rail-badge,
+.sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge {
+  display: none;
+}
+.sx-root .sx-rail-list-item:hover .sx-rail-more,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-more {
+  display: inline-flex;
 }
 
 /* Top bar segmented toggle (today only / next 3 days / next 7 days) */
