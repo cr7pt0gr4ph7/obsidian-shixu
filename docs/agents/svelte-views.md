@@ -1,0 +1,132 @@
+# Working on the Svelte view (guide for agents)
+
+This guide is for coding agents that change the plugin's main view on branches
+where it is written in Svelte 5 (`v2` after `claude/v2-svelte-rewrite`; check
+for `src/view/ShixuApp.svelte`). On older branches the view is built with
+Obsidian's DOM helpers (`createDiv`, `setText`, ...) and re-rendered from scratch
+by `render()`; none of this applies there.
+
+What is Svelte and what isn't:
+
+| Part | How it is built |
+| --- | --- |
+| The `ItemView` (`src/view/view.ts`) | Plain TypeScript. Mounts `ShixuApp.svelte` into `contentEl` and unmounts it on close. |
+| Sidebar, header, filter bars, batch bar, all boards, task rows, detail drawer, memo board | Svelte components under `src/view/**`. |
+| Modals (`src/view/modals/*`), the statistics board (`src/stats.ts`), controls in `src/view/controls/*`, suggestions in `src/view/suggest/*` | Still imperative. The statistics board is mounted through an attachment in `Body.svelte`. |
+| Styles | Separate SCSS in `src/styles/`, built to `styles.css`. Components have no `<style>` blocks (the compiler runs with `css: "external"`). |
+
+## 1. Build and type check
+
+```bash
+npm run build
+```
+
+runs `npm run check` (`svelte-check --fail-on-warnings`) and then esbuild with
+`esbuild-svelte`. svelte-check replaces `tsc`: it type checks `.ts` and
+`.svelte` files and fails on **any** warning, including accessibility warnings
+(`a11y_*`) and `state_referenced_locally`. Fix warnings rather than silencing
+them; where a `<div>` really is clickable without being a button (rows, cards),
+the code uses
+`<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->`
+on the line before, as elsewhere in the code.
+
+Icon-only buttons need an `aria-label` or `title`. Use booleans for `aria-*`
+attributes (`aria-pressed={on}`), not `String(on)`.
+
+## 2. State: `ShixuViewContext` and `rev`
+
+`src/view/context.svelte.ts` holds the view's state (section, selection,
+filters, per-board state). Every component gets it as the `ctx` prop. Its fields
+are `$state`, `SvelteSet` or `SvelteMap`, so components update when they change:
+assign to them, don't call a render function.
+
+The **task store is not reactive**: `TaskStore` mutates `TaskNode`s in place and
+emits `"update"`. The view bumps `ctx.rev` on every update (`ctx.refresh()`).
+So anything a component reads from the store or from settings must depend on
+`rev`, and must copy what it shows, otherwise Svelte sees the same object and
+skips the update:
+
+```svelte
+const t = $derived.by(() => {
+  void ctx.rev;
+  return { ...task, tags: [...(task.tags || [])], children: [...task.children] };
+});
+```
+
+Settings read through `ctx` helpers (`ctx.hideDone()`, `ctx.sortMode()`, ...)
+need the same `void ctx.rev`. After changing settings, call
+`ctx.saveSettings()` and `ctx.refresh()`.
+
+`ctx.render()` is `refresh()` plus `flushSync()`: use it only where code right
+after it needs the updated DOM (e.g. to focus a new element). `view.render()`
+just calls `ctx.refresh()`.
+
+Fields that are deliberately **not** state: `draggingTaskId`, `railAnchor`,
+`pendingDetailFlush`, `pendingMemoFlush`, `detailSaveAndClose` (callbacks and
+values only read in event handlers).
+
+## 3. Events: Svelte's delegation and the view's key handler
+
+Svelte 5 delegates `onclick`, `onkeydown` and similar handlers to the mount
+target, which is the view's `contentEl`. The view's own `keydown` listener
+(`src/view/keyboard.ts`) is on the same element. Two consequences:
+
+- `ev.stopPropagation()` in a component handler does **not** keep the event
+  from the view's listener. The listener is added after mounting (so it runs
+  after the component handlers) and returns early when `ev.cancelBubble` is set.
+  Keep both when you touch `view.ts` or `keyboard.ts`; otherwise e.g. Escape in an
+  inline title edit saves instead of cancelling.
+- Listeners added with `addEventListener` inside attachments are real
+  listeners on that element and run before the delegated ones.
+
+## 4. Attachments instead of DOM code
+
+Behavior that needs the element uses `{@attach ...}` (see `src/view/attach.ts`,
+`src/view/task/dragDrop.ts`):
+
+- `icon(name)`: Obsidian's `setIcon`.
+- `swipeClose(dir, onClose)`: mobile drawers.
+- `taskDrag`, `listDropTarget`, `dateDropTarget`, `dayReorderTarget`, ...: drag
+  and drop.
+
+An attachment re-runs when state it reads changes, and its returned function
+cleans up. A falsy value (`{@attach cond && fn}`) attaches nothing. Wrap reads
+that shouldn't re-run it in `untrack(...)`.
+
+## 5. Focus, scroll and keyed blocks
+
+- The detail drawer is wrapped in `{#key task.id}`, the memo editor in
+  `{#key file.path}`: switching tasks or memos mounts a fresh component, which
+  flushes the old one's pending edits on destroy.
+- Inside the drawer, focus survives updates by itself because elements are
+  reused. Where an element is replaced (a subtask moving between the open and
+  done lists, the quick-date row changing), `TaskDetail.svelte` restores focus
+  via `data-focus-key` / `data-focus-group` in a `$effect.pre` + `$effect` pair.
+  Give new focusable controls a `data-focus-key`.
+- Scroll positions are kept because elements are no longer rebuilt. Scrolling
+  to "today" / "now" / the selected month day is driven by the
+  `ctx.needScroll*` flags in `Body.svelte`.
+- Text inputs whose value comes from state (search boxes) sync external changes
+  in `$effect.pre` and don't overwrite the value while the user types; see
+  `src/view/header/SearchBox.svelte`.
+
+## 6. Tests
+
+Component smoke tests live in `test/view/` and run in jsdom; see
+[`unit-tests.md`](unit-tests.md#component-tests). Check UI changes in real
+Obsidian as well ([`testing-in-obsidian.md`](testing-in-obsidian.md)).
+
+## 7. Pitfalls seen so far
+
+- **`state_referenced_locally`** when a component assigns a prop-derived value
+  to `ctx` at the top level of `<script>`. Do it in `$effect.pre(...)`.
+- **Writing state in `$derived`** is an error. Derive a value, then write back
+  in `$effect.pre` if other code needs it (e.g. `ctx.monthSelectedDate` in
+  `MonthBoard.svelte`, `ctx.selectedMemo` in `MemoBoard.svelte`).
+- **`{#each}` keys** must be unique: use task ids, list names or file paths, not
+  titles.
+- **Ctrl/Cmd+E** (memo preview) is caught by Obsidian's own hotkey before the
+  view sees it, on `v2` before the rewrite too. Use the button in tests.
+- esbuild sometimes exited with "all goroutines are asleep - deadlock" after a
+  build; `esbuild.config.mjs` now disposes the context before exiting. Re-run
+  the build if it happens anyway.

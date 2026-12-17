@@ -143,6 +143,9 @@ view.store.getSettings().listTreeView = true;
 view.render();
 ```
 
+On branches with the Svelte view, `view.render()` only bumps `ctx.rev`, which
+makes the components re-read the store and settings; the same call works.
+
 ### Enable community plugins
 
 On first start Obsidian runs in restricted mode. Enable the plugin:
@@ -248,7 +251,11 @@ Useful techniques:
     view.render = function () { window.__renders++; return orig(); };
   });
   ```
-  A window reload removes the wrapper again.
+  A window reload removes the wrapper again. With the Svelte view
+  ([`svelte-views.md`](svelte-views.md)) nothing is rebuilt on `render()`, so
+  counting it says little. Check instead that elements survive an update: keep
+  a reference (`window.__row = document.querySelector(...)`) and later test
+  `window.__row.isConnected`, or check focus and scroll positions directly.
 - **Viewport width:** below 760 px the stylesheet switches to the mobile layout,
   where the sidebar is an off-screen drawer and clicks on it time out. The
   default `1400x900` Xvfb screen gives a desktop-width window; keep stub pages

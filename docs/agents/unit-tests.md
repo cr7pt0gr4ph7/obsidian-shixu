@@ -16,7 +16,7 @@ There are two setups, depending on the branch:
   script in `package.json` is `vitest run`.
 - **The old assert script** (`main`, `staging`, `new-staging` and older
   branches): `test/run.ts` is a single script, bundled with esbuild and run with
-  Node. See [section 6](#6-the-old-assert-script-testrunts).
+  Node. See [section 7](#7-the-old-assert-script-testrunts).
 
 Check with:
 
@@ -74,7 +74,8 @@ npm run test:watch
 ```
 
 `-t` matches against the `describe` and `it` names. Run `npm run build` as well
-when you change `src/`: Vitest doesn't type check, `tsc` in the build does.
+when you change `src/`: Vitest doesn't type check, the build does (`tsc`, or
+`svelte-check` on branches with the Svelte view).
 
 Compare failures with the base branch before blaming your change.
 
@@ -90,6 +91,7 @@ Compare failures with the base branch before blaming your change.
 | `test/settings.test.ts` | `resolveInitialSettings`: defaults on first launch and migration of saved settings. |
 | `test/i18n.test.ts` | `src/i18n.ts` and `src/locales/*.json`: language resolution, matching keys in both locales, plurals, interpolation. |
 | `test/lunar.test.ts` | `src/lunar.ts`: lunar dates and day labels (holidays, solar terms, 除夕). |
+| `test/view/*.test.ts` | Svelte component smoke tests in jsdom (branches with the Svelte view only, see [section 6](#component-tests)). |
 
 ## 5. Writing tests
 
@@ -133,7 +135,46 @@ Compare failures with the base branch before blaming your change.
   (section 2), ask the user whether to switch the whole lockfile first, so it
   doesn't mix both hosts.
 
-## 6. The old assert script (`test/run.ts`)
+<a id="component-tests"></a>
+## 6. Component tests
+
+On branches where the main view is written in Svelte (see
+[`svelte-views.md`](svelte-views.md)), `test/view/` holds smoke tests that mount
+components with `@testing-library/svelte`:
+
+| File | What it covers |
+| --- | --- |
+| `test/view/context.ts` | `makeContext({ ListName: "- [ ] task lines" })`: a real `ShixuViewContext` over a `TaskStore` with in-memory lists and a fake `app`. Returns `{ ctx, store, app, written, settings }`. |
+| `test/view/dom.ts` | Obsidian's DOM helpers (`createDiv`, `createEl`, `setText`, `empty`, `addClass`, `toggleClass`, `setAttr`) for jsdom; installed by `test/setup.ts` when `document` exists. |
+| `test/view/TaskRow.test.ts` | Title and tags, following in-place store changes, selection, batch checkbox, completion, inline edit cancelled by Escape. |
+| `test/view/FilterBar.test.ts` | Quick filter and tag pills, the favorites filter only on the All board, removable tag and search pills. |
+| `test/view/TaskDetail.test.ts` | Fields shown, title saved or restored, priority pills, adding a subtask. |
+
+How they work:
+
+- **Environment.** Each component test file starts with
+  `// @vitest-environment jsdom`; the other tests keep running in Node.
+  `vitest.config.mts` compiles `.svelte` files with `@sveltejs/vite-plugin-svelte`
+  and adds `svelteTesting()`, which resolves Svelte's browser build and unmounts
+  components after each test. It also aliases `src/...` imports (tsconfig's
+  `baseUrl`).
+- **The Obsidian stub** has runtime stand-ins for what the view imports:
+  `Menu` and `MenuItem` (chainable no-ops), `Modal`, `Notice` (records messages
+  in `Notice.shown`), `Scope`, `AbstractInputSuggest` and `setIcon` (sets
+  `data-icon`). Add to it when a component under test imports something new.
+- **Store calls.** Replace the store method a check is about, e.g.
+  `store.toggle = async (id) => void calls.push(id)`. To check that a component
+  follows an update, change the task in place and call `ctx.refresh()`, like the
+  real store does, then `flushSync()` (from `svelte`) before reading the DOM.
+- **Events.** Use `fireEvent` from `@testing-library/svelte`; it awaits the
+  update. Changing `ctx` state directly needs `flushSync()`.
+- **Labels** follow `setLang("zh")` from `test/setup.ts`, and some are computed
+  when a module loads. Query by class or `data-*` attribute rather than by
+  label text.
+- These are smoke tests. Focus handling, drag and drop, scrolling and Obsidian's
+  keymap need real Obsidian ([`testing-in-obsidian.md`](testing-in-obsidian.md)).
+
+## 7. The old assert script (`test/run.ts`)
 
 On branches without Vitest, `npm test` bundles `test/run.ts` with esbuild (with
 `obsidian` aliased to `test/obsidian-stub.ts`) into `.test-build/run.cjs` and

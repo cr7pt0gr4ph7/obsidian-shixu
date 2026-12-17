@@ -7,6 +7,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | --- | --- |
 | [`unit-tests.md`](unit-tests.md) | You need to run, fix or add unit tests (`npm test`). |
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
+| [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
 | [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
@@ -65,6 +66,25 @@ What it covers:
 - **Cleanup and limits:** stop only the process you started, keep test files
   out of the repository, and tell the user which checks ran in real Obsidian.
   macOS and mobile aren't covered.
+
+## Working on the Svelte view
+
+[`svelte-views.md`](svelte-views.md) explains the main view after its rewrite in
+Svelte 5 (`v2` and later): which parts are components and which are still
+imperative (modals, statistics board), and how to change them.
+
+What it covers:
+
+- **Build:** `npm run build` type checks with `svelte-check --fail-on-warnings`,
+  so accessibility and `state_referenced_locally` warnings fail it.
+- **State:** `ShixuViewContext` fields are Svelte state. The task store mutates
+  tasks in place, so components read `ctx.rev` and copy the task fields they
+  show. `ctx.refresh()` versus `ctx.render()`.
+- **Events:** Svelte delegates handlers to `contentEl`, where the view's key
+  handler also listens; why it is added after mounting and checks
+  `ev.cancelBubble`.
+- **Attachments** for icons, swipe gestures and drag and drop; keyed blocks,
+  focus restoring with `data-focus-key`, scrolling, and pitfalls seen so far.
 
 ## Translating code comments on the `translated` branch
 
