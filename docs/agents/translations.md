@@ -369,12 +369,15 @@ the checks:
 npm run build && npm test
 ```
 
-`package-lock.json` points to `registry.npmmirror.com`. If that host is blocked,
-install with:
+On branches whose `package-lock.json` still points to `registry.npmmirror.com`
+(`translated` and other branches not based on `claude/v2-split-files`), install
+with the following if that host is blocked; it leaves the lockfile unchanged:
 
 ```bash
-npm ci --registry=https://registry.npmjs.org --replace-registry-host=always
+npm ci --registry=https://registry.npmjs.org --replace-registry-host=registry.npmmirror.com
 ```
+
+See [`unit-tests.md`](unit-tests.md#2-install-dependencies) for details.
 
 ### 5.5 Save the map
 

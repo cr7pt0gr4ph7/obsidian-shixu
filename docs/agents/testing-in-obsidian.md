@@ -27,15 +27,19 @@ npm ci
 npm run build
 ```
 
-`package-lock.json` resolves packages from `registry.npmmirror.com`, which a
-restricted network can block (`npm ci` then hangs). In that case, point npm at the
+`package-lock.json` should resolve packages from `registry.npmjs.org`; branches
+based on `claude/v2-split-files` already do. Older branches (`main`, `staging`,
+`v2` and branches made from them) still point at `registry.npmmirror.com`, which
+a restricted network can block (`npm ci` then hangs). On those, point npm at the
 default registry for this install only; it leaves the lockfile unchanged:
 
 ```bash
-npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+npm ci --registry=https://registry.npmjs.org --replace-registry-host=registry.npmmirror.com --no-audit --no-fund
 ```
 
-Don't commit a changed lockfile.
+Don't commit a lockfile changed by this install. See
+[`unit-tests.md`](unit-tests.md#2-install-dependencies) for how to check which
+registry a branch uses.
 
 Type check. On some branches (e.g. `staging`) `npm run build` already runs
 `tsc -noEmit -skipLibCheck` first; check the `build` script in `package.json`.

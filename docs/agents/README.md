@@ -44,8 +44,9 @@ date inputs, focus and scrolling after a re-render.
 
 What it covers:
 
-- **Setup:** build the plugin (with a workaround when `registry.npmmirror.com` is
-  blocked, and a TypeScript 5 type check), download Obsidian, create a throwaway
+- **Setup:** build the plugin (with a workaround for older branches whose
+  lockfile still uses a blocked `registry.npmmirror.com`, and a TypeScript 5
+  type check), download Obsidian, create a throwaway
   vault and register it, then launch Obsidian in the background.
 - **Driving the app:** a small `cdp.cjs` runner that runs a script against the
   main window, enabling community plugins (ask the user before clicking "Trust
