@@ -2109,6 +2109,51 @@
   background: var(--sx-hover);
   color: var(--sx-primary);
 }
+.sx-rail-group-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sx-root button.sx-rail-tree-toggle.is-active {
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--sx-primary);
+}
+/* "My lists" in tree mode: indented by level, folder rows are collapsible */
+.sx-rail-list-item .sx-rail-left,
+.sx-rail-folder-item .sx-rail-left,
+.sx-rail-tag-item .sx-rail-left {
+  padding-left: calc(var(--sx-depth, 0) * 14px);
+}
+.sx-rail-folder-item {
+  color: var(--sx-meta-ink);
+}
+.sx-rail-folder-item .sx-rail-icon {
+  width: 17px;
+  justify-content: center;
+}
+.sx-rail-folder-item .sx-rail-icon svg {
+  width: 14px;
+  height: 14px;
+}
+/* Tree display of "Tags": collapse arrow placeholder for alignment, pure group rows (parent not used as a tag itself) de-emphasized */
+.sx-rail-tag-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-right: -4px;
+  color: var(--sx-meta-ink);
+}
+.sx-rail-tag-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+.sx-rail-tag-group,
+.sx-rail-tag-group .sx-rail-hash {
+  color: var(--sx-meta-ink);
+}
 .sx-list-ic-xs {
   width: 17px;
   height: 17px;

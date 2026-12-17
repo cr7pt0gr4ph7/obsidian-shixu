@@ -4,7 +4,7 @@ import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMon
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
-import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isInFolder, isRootFolder, smartSort, taskCoversDate } from "./store";
+import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, taskCoversDate } from "./store";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -136,6 +136,8 @@ export class ShixuView extends ItemView {
   private store: TaskStore;
   private section: Section = "day";
   private activeListName: string | null = null;
+  private collapsedListFolders = new Set<string>();
+  private collapsedTagGroups = new Set<string>();
   private query = "";
   private quickFilter: QuickFilter = "all";
   private activeTag: string | null = null;
@@ -722,95 +724,51 @@ export class ShixuView extends ItemView {
     // My lists (shown directly in the sidebar, freely reorderable by dragging up and down!)
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
-    const addListIcon = listGroupHead.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
+    const listActions = listGroupHead.createDiv("sx-rail-group-actions");
+    const treeOn = this.store.getSettings().listTreeView === true;
+    const treeToggle = listActions.createEl("button", {
+      cls: "sx-rail-plus sx-rail-tree-toggle" + (treeOn ? " is-active" : ""),
+      title: treeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
+      attr: { "aria-pressed": String(treeOn) },
+    });
+    setIcon(treeToggle, "folder-tree");
+    treeToggle.addEventListener("click", () => {
+      void (async () => {
+        this.store.getSettings().listTreeView = !treeOn;
+        await this.saveSettings();
+        this.render();
+      })();
+    });
+    const addListIcon = listActions.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
     setIcon(addListIcon, "plus");
     addListIcon.addEventListener("click", () => this.promptNewList());
 
-    for (const l of listsCollapsed ? [] : this.store.lists) {
-      const isAct = this.section === "single-list" && this.activeListName === l.name;
-      const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
-      item.draggable = true;
-
-      // Drag to reorder lists in the sidebar
-      item.addEventListener("dragstart", (ev) => {
-        ev.dataTransfer?.setData("text/shixu-col", l.name);
-        if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
-        item.classList.add("is-dragging");
-      });
-      item.addEventListener("dragend", () => {
-        item.classList.remove("is-dragging");
-        el.querySelectorAll(".is-drop-before, .is-drag-over").forEach((x) => x.classList.remove("is-drop-before", "is-drag-over"));
-      });
-      item.addEventListener("dragover", (ev) => {
-        if (ev.dataTransfer?.types.includes("text/shixu-col")) {
-          ev.preventDefault();
-          item.classList.add("is-drop-before");
-        } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-          ev.preventDefault();
-          item.classList.add("is-drag-over");
-        }
-      });
-      item.addEventListener("dragleave", () => {
-        item.classList.remove("is-drop-before");
-        item.classList.remove("is-drag-over");
-      });
-      item.addEventListener("drop", (ev) => {
-      void (async () => {
-        item.classList.remove("is-drop-before");
-        item.classList.remove("is-drag-over");
-        const fromList = ev.dataTransfer?.getData("text/shixu-col");
-        if (fromList && fromList !== l.name) {
-          ev.preventDefault();
-          await this.store.reorderList(fromList, l.name);
-          return;
-        }
-        const taskId = ev.dataTransfer?.getData("text/shixu-task");
-        if (taskId) {
-          ev.preventDefault();
-          await this.store.moveTask(taskId, l.name);
-          new Notice(tr("view.movedToList", { name: l.name }));
-        }
-
-      })();
-    });
-
-      const left = item.createDiv("sx-rail-left");
-      const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + this.store.colorOf(l.name));
-      setIcon(ic, this.store.iconOf(l.name));
-      ic.title = tr("common.iconColor");
-      ic.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        new ListAppearanceModal(this.app, this.store, l.name).open();
-      });
-      left.createSpan("sx-rail-label").setText(l.name);
-      const openCnt = l.tasks.filter((t) => t.status === " ").length;
-      if (openCnt > 0) item.createSpan("sx-rail-badge").setText(String(openCnt));
-
-      item.addEventListener("click", () => {
-      void (async () => {
-        if (this.pendingMemoFlush) {
-          await this.pendingMemoFlush();
-          this.pendingMemoFlush = null;
-        }
-        this.mobileNavOpen = false;
-        this.activeListName = l.name;
-        this.section = "single-list";
-        this.render();
-
-      })();
-    });
-      item.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        this.openListMenu(ev, l);
-      });
+    if (!listsCollapsed) {
+      this.renderRailLists(el);
     }
 
     // Tags overview entry (always shown; both the desktop sidebar & mobile ☰ drawer can filter all tasks by #tag in one click)
     const allTags = this.store.allTags();
     const tagsCollapsed = this.isRailGroupCollapsed("tags");
     const tagHead = this.buildRailGroupHead(el, "tags", tr("common.tags"));
+    const tagActions = tagHead.createDiv("sx-rail-group-actions");
+    const tagTreeOn = this.store.getSettings().tagTreeView === true;
+    const tagTreeToggle = tagActions.createEl("button", {
+      cls: "sx-rail-plus sx-rail-tree-toggle" + (tagTreeOn ? " is-active" : ""),
+      title: tagTreeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
+      attr: { "aria-pressed": String(tagTreeOn) },
+    });
+    setIcon(tagTreeToggle, "folder-tree");
+    tagTreeToggle.addEventListener("click", () => {
+      void (async () => {
+        this.store.getSettings().tagTreeView = !tagTreeOn;
+        await this.saveSettings();
+        this.render();
+      })();
+    });
+
     if (this.activeTag) {
-      const clr = tagHead.createEl("button", { cls: "sx-rail-tag-clear", text: tr("common.clear") });
+      const clr = tagActions.createEl("button", { cls: "sx-rail-tag-clear", text: tr("common.clear") });
       clr.addEventListener("click", () => {
         this.activeTag = null;
         this.mobileNavOpen = false;
@@ -821,29 +779,11 @@ export class ShixuView extends ItemView {
     const tagWrap = el.createDiv("sx-rail-tags");
     if (!allTags.length) {
       tagWrap.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
+    } else if (tagTreeOn) {
+      this.renderRailTagTree(tagWrap, allTags);
     } else {
       for (const item of allTags) {
-        const isOn = this.activeTag === item.tag;
-        const row = tagWrap.createDiv("sx-rail-item sx-rail-tag-item" + (isOn ? " is-active" : ""));
-        const left = row.createDiv("sx-rail-left");
-        left.createSpan("sx-rail-hash").setText("#");
-        left.createSpan("sx-rail-label").setText(item.tag);
-        if (item.count > 0) row.createSpan("sx-rail-badge").setText(String(item.count));
-        row.addEventListener("click", () => {
-      void (async () => {
-          if (this.pendingMemoFlush) {
-            await this.pendingMemoFlush();
-            this.pendingMemoFlush = null;
-          }
-          this.activeTag = this.activeTag === item.tag ? null : item.tag;
-          if (this.activeTag && (this.section === "memo" || this.section === "stats")) {
-            this.section = "list";
-          }
-          this.mobileNavOpen = false;
-          this.render();
-
-      })();
-    });
+        this.renderRailTagItem(tagWrap, item.tag, item.tag, item.count, 0);
       }
     }
   }
@@ -892,6 +832,247 @@ export class ShixuView extends ItemView {
       menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(onAdd));
       menu.showAtMouseEvent(ev);
     });
+  }
+
+  /** A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags) */
+  private renderRailTagItem(
+    el: HTMLElement,
+    tag: string,
+    label: string,
+    count: number,
+    depth: number,
+    /** Passed in tree mode: a collapse arrow if there are child tags, otherwise null (leaving an equal-width gap for alignment) */
+    toggle?: { collapsed: boolean; onToggle: () => void } | null
+  ) {
+    const isOn = tag && this.activeTag === tag;
+    const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
+    if (label !== tag) row.title = `#${tag}`;
+    const left = row.createDiv("sx-rail-left");
+    left.style.setProperty("--sx-depth", String(depth));
+    if (toggle) {
+      const chev = left.createSpan("sx-rail-tag-chevron");
+      setIcon(chev, toggle.collapsed ? "chevron-right" : "chevron-down");
+      chev.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        toggle.onToggle();
+      });
+    } else {
+      left.createSpan("sx-rail-hash").setText("#");
+    }
+    left.createSpan("sx-rail-label").setText(label);
+    if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
+    row.addEventListener("click", () => {
+      void (async () => {
+        if (this.pendingMemoFlush) {
+          await this.pendingMemoFlush();
+          this.pendingMemoFlush = null;
+        }
+        this.activeTag = this.activeTag === tag ? null : tag;
+        if (this.activeTag && (this.section === "memo" || this.section === "stats")) {
+          this.section = "list";
+        }
+        this.mobileNavOpen = false;
+        this.render();
+      })();
+    });
+  }
+
+  /**
+   * Tree display of "Tags": layered by #parent/child path.
+   * Within one level, tags without children come first and groups with children after (consistent with the list tree), each keeping the tags' original order.
+   * Parents that only appear as a path and aren't used themselves are shown as group rows; clicking collapses / expands them.
+   */
+  private renderRailTagTree(el: HTMLElement, allTags: { tag: string; count: number }[]) {
+    interface TagNode {
+      path: string;
+      name: string;
+      /** The original tag and incomplete count when this path itself is used as a tag, otherwise null (pure group) */
+      tag: string | null;
+      count: number | null;
+      children: Map<string, TagNode>;
+    }
+    const root: TagNode = { path: "", name: "", tag: null, count: null, children: new Map() };
+    for (const { tag, count } of allTags) {
+      let node = root;
+      for (const seg of tag.split("/")) {
+        if (!seg) continue;
+        let child = node.children.get(seg);
+        if (!child) {
+          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, tag: null, count: null, children: new Map() };
+          node.children.set(seg, child);
+        }
+        node = child;
+      }
+      // When forms like "a/" or "a//b" equal the normalized path, keep the original tag that appeared first (with more incomplete tasks)
+      if (node !== root && node.tag === null) {
+        node.tag = tag;
+        node.count = count;
+      }
+    }
+
+    const renderNode = (node: TagNode, depth: number) => {
+      const kids = [...node.children.values()];
+      const leaves = kids.filter((c) => !c.children.size);
+      const groups = kids.filter((c) => c.children.size);
+      for (const child of [...leaves, ...groups]) {
+        if (!child.children.size) {
+          this.renderRailTagItem(el, child.tag!, child.name, child.count || 0, depth, null);
+          continue;
+        }
+        const collapsed = this.collapsedTagGroups.has(child.path);
+        const onToggle = () => {
+          if (collapsed) this.collapsedTagGroups.delete(child.path);
+          else this.collapsedTagGroups.add(child.path);
+          this.render();
+        };
+        this.renderRailTagItem(el, child.tag, child.name, child.count || 0, depth, { collapsed, onToggle });
+        if (!collapsed) renderNode(child, depth + 1);
+      }
+    };
+    renderNode(root, 0);
+  }
+
+  /** A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks */
+  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number) {
+    const isAct = this.section === "single-list" && this.activeListName === l.name;
+    const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
+    item.draggable = true;
+
+    // Drag to reorder lists in the sidebar
+    item.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer?.setData("text/shixu-col", l.name);
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      item.classList.add("is-dragging");
+    });
+    item.addEventListener("dragend", () => {
+      item.classList.remove("is-dragging");
+      el.querySelectorAll(".is-drop-before, .is-drag-over").forEach((x) => x.classList.remove("is-drop-before", "is-drag-over"));
+    });
+    item.addEventListener("dragover", (ev) => {
+      if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+        ev.preventDefault();
+        item.classList.add("is-drop-before");
+      } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
+        ev.preventDefault();
+        item.classList.add("is-drag-over");
+      }
+    });
+    item.addEventListener("dragleave", () => {
+      item.classList.remove("is-drop-before");
+      item.classList.remove("is-drag-over");
+    });
+    item.addEventListener("drop", (ev) => {
+    void (async () => {
+      item.classList.remove("is-drop-before");
+      item.classList.remove("is-drag-over");
+      const fromList = ev.dataTransfer?.getData("text/shixu-col");
+      if (fromList && fromList !== l.name) {
+        ev.preventDefault();
+        await this.store.reorderList(fromList, l.name);
+        return;
+      }
+      const taskId = ev.dataTransfer?.getData("text/shixu-task");
+      if (taskId) {
+        ev.preventDefault();
+        await this.store.moveTask(taskId, l.name);
+        new Notice(tr("view.movedToList", { name: l.name }));
+      }
+
+    })();
+  });
+
+    const left = item.createDiv("sx-rail-left");
+    left.style.setProperty("--sx-depth", String(depth));
+    if (depth > 0) item.title = l.name;
+    const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + this.store.colorOf(l.name));
+    setIcon(ic, this.store.iconOf(l.name));
+    ic.title = tr("common.iconColor");
+    ic.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      new ListAppearanceModal(this.app, this.store, l.name).open();
+    });
+    left.createSpan("sx-rail-label").setText(label);
+    const openCnt = l.tasks.filter((t) => t.status === " ").length;
+    if (openCnt > 0) item.createSpan("sx-rail-badge").setText(String(openCnt));
+
+    item.addEventListener("click", () => {
+    void (async () => {
+      if (this.pendingMemoFlush) {
+        await this.pendingMemoFlush();
+        this.pendingMemoFlush = null;
+      }
+      this.mobileNavOpen = false;
+      this.activeListName = l.name;
+      this.section = "single-list";
+      this.render();
+
+    })();
+  });
+    item.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      this.openListMenu(ev, l);
+    });
+  }
+
+  /** "My lists": show all lists flat, or as a tree by the subfolder path in the list name */
+  private renderRailLists(el: HTMLElement) {
+    if (!this.store.getSettings().listTreeView) {
+      for (const l of this.store.lists) this.renderRailListItem(el, l, l.name, 0);
+      return;
+    }
+
+    // Build the tree in list order; within one level lists come before folders, and folders are ordered by their first list
+    interface FolderNode {
+      path: string;
+      name: string;
+      children: (FolderNode | ListInfo)[];
+      folders: Map<string, FolderNode>;
+    }
+    const root: FolderNode = { path: "", name: "", children: [], folders: new Map() };
+    for (const l of this.store.lists) {
+      const segments = l.name.split("/");
+      let node = root;
+      for (const seg of segments.slice(0, -1)) {
+        let child = node.folders.get(seg);
+        if (!child) {
+          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, children: [], folders: new Map() };
+          node.folders.set(seg, child);
+          node.children.push(child);
+        }
+        node = child;
+      }
+      node.children.push(l);
+    }
+
+    const openCount = (node: FolderNode): number =>
+      node.children.reduce((n, c) => n + ("folders" in c ? openCount(c) : c.tasks.filter((t) => t.status === " ").length), 0);
+
+    const renderNode = (node: FolderNode, depth: number) => {
+      const lists = node.children.filter((c): c is ListInfo => !("folders" in c));
+      const folders = node.children.filter((c): c is FolderNode => "folders" in c);
+      for (const child of [...lists, ...folders]) {
+        if (!("folders" in child)) {
+          this.renderRailListItem(el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
+          continue;
+        }
+        const collapsed = this.collapsedListFolders.has(child.path);
+        const row = el.createDiv("sx-rail-item sx-rail-folder-item");
+        row.title = child.path;
+        const left = row.createDiv("sx-rail-left");
+        left.style.setProperty("--sx-depth", String(depth));
+        setIcon(left.createSpan("sx-rail-icon"), collapsed ? "chevron-right" : "chevron-down");
+        left.createSpan("sx-rail-label").setText(child.name);
+        const cnt = openCount(child);
+        if (cnt > 0) row.createSpan("sx-rail-badge").setText(String(cnt));
+        row.addEventListener("click", () => {
+          if (collapsed) this.collapsedListFolders.delete(child.path);
+          else this.collapsedListFolders.add(child.path);
+          this.render();
+        });
+        if (!collapsed) renderNode(child, depth + 1);
+      }
+    };
+    renderNode(root, 0);
   }
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
@@ -953,7 +1134,7 @@ export class ShixuView extends ItemView {
       return n;
     }
     if (key === "memo") {
-      return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, this.store.memoFolder)).length;
+      return this.store.memoFiles().length;
     }
     return null;
   }
@@ -2332,7 +2513,7 @@ export class ShixuView extends ItemView {
     const names = new Set<string>();
     if (rootFolder) {
       for (const ch of rootFolder.children) {
-        if (ch instanceof TFolder) names.add(ch.name);
+        if (ch instanceof TFolder && ch.path !== this.store.folder) names.add(ch.name);
       }
     }
     return [...names];
@@ -2342,7 +2523,7 @@ export class ShixuView extends ItemView {
     const token = ++this.memoRenderToken;
     board.empty();
     const folder = this.store.memoFolder;
-    const files = this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, folder));
+    const files = this.store.memoFiles();
     const catSet = new Set<string>([...files.map((f) => this.memoCategory(f)), ...this.getMemoSubfolders()]);
     const categories = [...catSet].sort((a, b) => (a === UNCATEGORIZED ? 1 : b === UNCATEGORIZED ? -1 : a.localeCompare(b, "zh")));
 

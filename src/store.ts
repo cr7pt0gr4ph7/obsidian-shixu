@@ -376,6 +376,16 @@ export function getFolder(vault: Vault, folder: string): TFolder | null {
   return f instanceof TFolder ? f : null;
 }
 
+/** Level-1 heading in a list file: the last segment of the list name (without the subfolder path) */
+function listTitle(name: string): string {
+  return name.slice(name.lastIndexOf("/") + 1);
+}
+
+interface ListFile {
+  file: TFile;
+  name: string;
+}
+
 export interface ShixuSettings {
   folder: string;
   memoFolder: string;
@@ -388,6 +398,8 @@ export interface ShixuSettings {
   listColors: Record<string, string>;
   listIcons: Record<string, string>;
   boardLayout: BoardLayout;
+  listTreeView: boolean;
+  tagTreeView: boolean;
   daySpan: 1 | 3 | 7;
   railWidth: number;
   fieldNames: FieldNames;
@@ -420,6 +432,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listColors: {},
   listIcons: {},
   boardLayout: "list",
+  listTreeView: false,
+  tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
   collapsedRailGroups: { lists: false, tags: false },
@@ -583,7 +597,7 @@ export class TaskStore extends Events {
 
   private formatListFile(list: ListInfo): string {
     const pre = list.preamble ? list.preamble.trimEnd() + "\n\n" : "";
-    return `${list.frontmatter}# ${list.name}\n\n${pre}` + serializeTasks(list.tasks);
+    return `${list.frontmatter}# ${listTitle(list.name)}\n\n${pre}` + serializeTasks(list.tasks);
   }
 
   private pushUndo(label: string, lists: ListInfo[]) {
@@ -654,20 +668,53 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
-  private sortLists(files: TFile[]): TFile[] {
+  private sortLists(entries: ListFile[]): ListFile[] {
     const order = this.getSettings().listOrder || [];
     const idx = (n: string) => {
       const i = order.indexOf(n);
       return i < 0 ? 1000 : i;
     };
-    return [...files].sort((a, b) => idx(a.basename) - idx(b.basename) || a.basename.localeCompare(b.basename, "zh"));
+    return [...entries].sort((a, b) => idx(a.name) - idx(b.name) || a.name.localeCompare(b.name, "zh"));
+  }
+
+  /**
+   * List files: Markdown files under the list folder; with recursion enabled this includes all subfolders (but skips memo folders nested inside).
+   * The list name is the path relative to the list folder (without .md), so lists in subfolders carry the path, e.g. "Work/Projects".
+   */
+  private listFiles(): ListFile[] {
+    const folder = this.folder;
+    const memo = this.memoFolder;
+    const skipMemo = memo !== folder && isInFolder(memo, folder);
+    const files = this.app.vault.getMarkdownFiles().filter((f) => {
+      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo));
+    });
+    const prefix = isRootFolder(folder) ? "" : folder + "/";
+    return files.map((file) => ({ file, name: file.path.slice(prefix.length).replace(/\.md$/i, "") }));
+  }
+
+  /**
+   * Normalize a user-entered list name into a valid list name and its file path.
+   * With recursion enabled, "/" can specify subfolders (e.g. "Work/Projects"); otherwise "/" is replaced with "_" like other illegal characters.
+   */
+  private listTarget(input: string): { name: string; path: string } | null {
+    const clean = (seg: string) => seg.trim().replace(/[\\/:*?"<>|]/g, "_");
+    const segments = input.split("/").map(clean).filter((seg) => seg && seg !== "." && seg !== "..")
+    if (!segments.length) return null;
+    const name = segments.join("/");
+    return { name, path: normalizePath(`${this.folder}/${name}.md`) };
+  }
+
+  /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
+  memoFiles(): TFile[] {
+    const memo = this.memoFolder;
+    const tasks = this.folder;
+    const skipTasks = tasks !== memo && isInFolder(tasks, memo);
+    return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)));
   }
 
   async moveList(name: string, delta: number) {
     const s = this.getSettings();
-    const names = this.sortLists(
-      this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === this.folder)
-    ).map((f) => f.basename);
+    const names = this.sortLists(this.listFiles()).map((e) => e.name);
     const orig = names.indexOf(name);
     if (orig < 0) return;
     const target = Math.max(0, Math.min(names.length - 1, orig + delta));
@@ -683,9 +730,7 @@ export class TaskStore extends Events {
   async reorderList(fromName: string, toName: string) {
     if (fromName === toName) return;
     const s = this.getSettings();
-    const names = this.sortLists(
-      this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === this.folder)
-    ).map((f) => f.basename);
+    const names = this.sortLists(this.listFiles()).map((e) => e.name);
     const fromIdx = names.indexOf(fromName);
     const toIdx = names.indexOf(toName);
     if (fromIdx < 0 || toIdx < 0) return;
@@ -707,18 +752,22 @@ export class TaskStore extends Events {
     return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
-  /** Create a new file; create its folder (e.g. the list folder) first if missing, so folders only appear once content is actually written */
-  private async createFile(path: string, content: string): Promise<TFile> {
+  /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
+  private async ensureParentFolder(path: string) {
     const slash = path.lastIndexOf("/");
     const dir = slash < 0 ? "" : path.slice(0, slash);
     if (dir && !this.app.vault.getAbstractFileByPath(dir)) {
       await this.app.vault.createFolder(dir).catch(() => {});
     }
+  }
+
+  private async createFile(path: string, content: string): Promise<TFile> {
+    await this.ensureParentFolder(path);
     return this.app.vault.create(path, content);
   }
 
   async load(runAutoPostpone = true) {
-    const files = this.sortLists(this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === this.folder));
+    const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
       walkTasks(l.tasks, (t) => {
@@ -728,7 +777,7 @@ export class TaskStore extends Events {
     }
 
     const lists: ListInfo[] = [];
-    for (const f of files) {
+    for (const { file: f, name } of files) {
       let text = "";
       try {
         text = await this.app.vault.read(f);
@@ -738,14 +787,14 @@ export class TaskStore extends Events {
       const { frontmatter, preamble, taskText } = splitListFile(text);
       const tasks = parseMarkdown(taskText);
       walkTasks(tasks, (t) => {
-        const sig = `${f.basename}|${t.title}|${t.due || ""}|${t.status}`;
+        const sig = `${name}|${t.title}|${t.due || ""}|${t.status}`;
         const prev = oldIdBySig.get(sig);
         if (prev) {
           t.id = prev;
           oldIdBySig.delete(sig);
         }
       });
-      lists.push({ name: f.basename, path: f.path, frontmatter, preamble, tasks });
+      lists.push({ name, path: f.path, frontmatter, preamble, tasks });
     }
     if (lists.length === 0) {
       // No lists yet: offer an "Inbox" not yet written to disk; the file (and list folder) is created when the first task is added
@@ -885,12 +934,12 @@ export class TaskStore extends Events {
   }
 
   async addList(name: string): Promise<boolean> {
-    const safe = name.trim().replace(/[\\/:*?"<>|]/g, "_");
-    if (!safe) return false;
-    const path = normalizePath(`${this.folder}/${safe}.md`);
+    const target = this.listTarget(name);
+    if (!target) return false;
+    const { name: safe, path } = target;
     if (this.app.vault.getAbstractFileByPath(path)) return false;
     this.markSelfWrite(path);
-    await this.createFile(path, `# ${safe}\n\n`);
+    await this.createFile(path, `# ${listTitle(safe)}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
@@ -919,14 +968,14 @@ export class TaskStore extends Events {
   }
 
   async renameList(oldName: string, newName: string): Promise<boolean> {
-    const safe = newName.trim().replace(/[\\/:*?"<>|]/g, "_");
-    if (!safe || safe === oldName) return false;
+    const target = this.listTarget(newName);
+    if (!target || target.name === oldName) return false;
+    const { name: safe, path: targetPath } = target;
     const list = this.list(oldName);
     if (!list) return false;
-    const targetPath = normalizePath(`${this.folder}/${safe}.md`);
-    if (this.app.vault.getAbstractFileByPath(targetPath)) return false;
     const file = this.app.vault.getAbstractFileByPath(list.path);
     if (!file) return false;
+    if (this.app.vault.getAbstractFileByPath(targetPath)) return false;
     const s = this.getSettings();
     if (s.listColors?.[oldName]) {
       s.listColors[safe] = s.listColors[oldName];
@@ -940,11 +989,12 @@ export class TaskStore extends Events {
     await this.saveSettings();
     this.markSelfWrite(list.path);
     this.markSelfWrite(targetPath);
+    await this.ensureParentFolder(targetPath);
     await this.app.fileManager.renameFile(file, targetPath);
     const f = this.app.vault.getAbstractFileByPath(targetPath);
     if (f instanceof TFile) {
       const content = await this.app.vault.read(f);
-      await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${safe}`));
+      await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
     }
     await this.load(false);
     this.trigger("update");
