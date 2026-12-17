@@ -4,7 +4,7 @@ import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import { TaskDragDrop } from "./dragDrop";
 import { renderEmpty } from "../widgets";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { TaskRow } from "./row";
 
 export class TaskGroup {

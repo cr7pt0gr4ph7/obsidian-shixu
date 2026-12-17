@@ -2,7 +2,7 @@
 import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 
 export class BatchBar {
   static build(ctx: ShixuViewContext, el: HTMLElement) {

@@ -1,6 +1,11 @@
 // View context: state of the main view (current section, selection, filters, per-board state) plus the
-// helpers shared by the sidebar, header, boards and task widgets, which all receive it instead of the view
+// helpers shared by the sidebar, header, boards and task widgets, which all receive it instead of the view.
+// The fields are Svelte state: components that read them update when they change. The task store is
+// not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
+// store data or settings read `rev` to recompute.
 import { App, MarkdownView, Notice, TFile } from "obsidian";
+import { flushSync } from "svelte";
+import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
@@ -8,69 +13,71 @@ import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter } from "./filters";
-import { renderView } from "./render";
 
 export class ShixuViewContext {
   readonly app: App;
   /** Root element of the view; everything is rendered into it */
   readonly contentEl: HTMLElement;
   readonly store: TaskStore;
-  section: Section = "day";
+  section: Section = $state("day");
   draggingTaskId: string | null = null;
-  activeListName: string | null = null;
-  collapsedListFolders = new Set<string>();
-  collapsedTagGroups = new Set<string>();
+  activeListName: string | null = $state(null);
+  readonly collapsedListFolders = new SvelteSet<string>();
+  readonly collapsedTagGroups = new SvelteSet<string>();
   railAnchor: { key: string; top: number } | null = null;
-  railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
+  railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = $state({
     lists: { open: false, query: "" },
     tags: { open: false, query: "" },
-  };
-  query = "";
-  quickFilter: QuickFilter = "all";
-  activeTag: string | null = null;
-  selectedId: string | null = null;
-  focusSubtaskInput = false;
-  detailQuickIndex = 0;
-  expanded = new Set<string>();
-  expandedDoneSubs = new Set<string>();
-  collapsedGroups = new Set<string>();
-  dayProgressExpanded = false;
-  expandedDoneCols = new Set<string>();
-  donePageLimits = new Map<string, number>();
-  statsTrendDays: 14 | 30 = 14;
+  });
+  query = $state("");
+  quickFilter: QuickFilter = $state("all");
+  activeTag: string | null = $state(null);
+  selectedId: string | null = $state(null);
+  focusSubtaskInput = $state(false);
+  detailQuickIndex = $state(0);
+  readonly expanded = new SvelteSet<string>();
+  readonly expandedDoneSubs = new SvelteSet<string>();
+  readonly collapsedGroups = new SvelteSet<string>();
+  dayProgressExpanded = $state(false);
+  readonly expandedDoneCols = new SvelteSet<string>();
+  readonly donePageLimits = new SvelteMap<string, number>();
+  statsTrendDays: 14 | 30 = $state(14);
   pendingDetailFlush: (() => Promise<void>) | null = null;
-  mobileNavOpen = false;
-  mobileSearchOpen = false;
-  expandedQuad: string | null = null;
-  quadListFilter: string = ""; // "" = 全部清单
-  quadDateFilter: QuadDateFilter = "all";
-  quadCustomDate: string = "";
-  monthCursor = new Date();
-  monthSelectedDate: string = today();
-  monthOnlyDone = false;
-  needScrollMonthToSelected = false;
-  needScrollWeekToToday = false;
-  needScrollScheduleToNow = false;
-  planOffset = 0;
-  scheduleOffset = 0;
-  lastAddList: string | null = null;
+  mobileNavOpen = $state(false);
+  mobileSearchOpen = $state(false);
+  expandedQuad: string | null = $state(null);
+  quadListFilter: string = $state(""); // "" = 全部清单
+  quadDateFilter: QuadDateFilter = $state("all");
+  quadCustomDate: string = $state("");
+  monthCursor = $state.raw(new Date());
+  monthSelectedDate: string = $state(today());
+  monthOnlyDone = $state(false);
+  needScrollMonthToSelected = $state(false);
+  needScrollWeekToToday = $state(false);
+  needScrollScheduleToNow = $state(false);
+  planOffset = $state(0);
+  scheduleOffset = $state(0);
+  lastAddList: string | null = $state(null);
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
   // Batch management state
-  batchMode = false;
-  batchIds = new Set<string>();
+  batchMode = $state(false);
+  readonly batchIds = new SvelteSet<string>();
 
   // Memo state
-  memoFolder: string | null = null;
-  selectedMemo: string | null = null;
-  memoQuery = "";
-  memoPreview = false;
+  memoFolder: string | null = $state(null);
+  selectedMemo: string | null = $state(null);
+  memoQuery = $state("");
+  memoPreview = $state(false);
   memoRenderToken = 0;
   pendingMemoFlush: (() => Promise<void>) | null = null;
 
   /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
   detailSaveAndClose: ((markDone: boolean) => void) | null = null;
+
+  /** Bumped on every store update and by refresh(): components showing store data or settings recompute */
+  rev = $state(0);
 
   constructor(
     app: App,
@@ -91,7 +98,7 @@ export class ShixuViewContext {
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "week") this.needScrollWeekToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
-    this.render();
+    this.refresh();
   }
 
   async flushPendingEdits() {
@@ -147,9 +154,15 @@ export class ShixuViewContext {
     }).open();
   }
 
-  /** Rebuild the whole view */
+  /** Show changes to the store or the settings (state fields update the view by themselves) */
+  refresh() {
+    this.rev++;
+  }
+
+  /** refresh() and update the DOM right away, for the parts not yet converted to Svelte */
   render() {
-    renderView(this);
+    this.refresh();
+    flushSync();
   }
 
   // ---------- Reading view preferences ----------

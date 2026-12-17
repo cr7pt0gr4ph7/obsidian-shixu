@@ -4,7 +4,7 @@ import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../pa
 import { tr } from "../../i18n";
 import { ListInfo, taskCoversDate, TaskNode } from "../../store";
 import { QuadDateFilter, matchesQuery } from "../filters";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { TaskRow } from "../task/row";
 

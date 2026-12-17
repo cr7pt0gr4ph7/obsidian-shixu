@@ -2,7 +2,7 @@
 import { Notice } from "obsidian";
 import { humanDate } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
 
 export class TaskDragDrop {

@@ -3,7 +3,7 @@ import { setIcon } from "obsidian";
 import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { colCount, addSectionAddButton } from "../widgets";
 import { TaskGroup } from "../task/group";
 import { matchesQuery } from "../filters";

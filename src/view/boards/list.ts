@@ -3,7 +3,7 @@ import { setIcon } from "obsidian";
 import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import type { ListInfo, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { TaskGroup } from "../task/group";

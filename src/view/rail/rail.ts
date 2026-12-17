@@ -6,7 +6,7 @@ import { AddTaskModal } from "../modals/addTask";
 import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
 import { taskCoversDate } from "../../store";
 import { Section, SECTIONS } from "../sections";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { RailSearchBox, RailSearchToggle } from "./search";
 import { RailFavorites } from "./favorites";
 import { RailLists } from "./lists";

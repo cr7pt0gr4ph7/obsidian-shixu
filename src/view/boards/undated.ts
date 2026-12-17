@@ -1,7 +1,7 @@
 // Unscheduled board (inbox): tasks without a date, grouped by list
 import { setIcon } from "obsidian";
 import { tr } from "../../i18n";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { colCount, renderEmpty } from "../widgets";
 import { TaskGroup } from "../task/group";
 import { RailLists } from "../rail/lists";

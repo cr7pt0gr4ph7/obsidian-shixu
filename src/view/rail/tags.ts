@@ -2,7 +2,7 @@
 import { Menu, setIcon } from "obsidian";
 import { tr } from "../../i18n";
 import type { RailGroupKey } from "../../settings";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { Rail } from "./rail";
 import { RailSearchBox } from "./search";
 import { RailFavorites } from "./favorites";

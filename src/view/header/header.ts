@@ -7,7 +7,7 @@ import { buildDailyMarkdownReport, buildMonthlyMarkdownReport } from "../../stat
 import { SECTIONS } from "../sections";
 import { MemoBoard } from "../boards/memo";
 import { CurrentBoard } from "../boards/boards";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 
 export class Header {
   static build(ctx: ShixuViewContext, el: HTMLElement) {

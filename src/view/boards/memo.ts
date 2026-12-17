@@ -6,7 +6,7 @@ import { ConfirmModal } from "../modals/confirm";
 import { TextPromptModal } from "../modals/prompt";
 import { getFolder, isRootFolder } from "../../store";
 import { renderMarkdownPreview } from "../markdown";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { renderEmpty } from "../widgets";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */

@@ -2,7 +2,7 @@
 import { setIcon } from "obsidian";
 import { tr } from "../../i18n";
 import type { ListInfo } from "../../store";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { Rail, RailGroupHead } from "./rail";
 import { RailLists } from "./lists";
 import { RailTags } from "./tags";

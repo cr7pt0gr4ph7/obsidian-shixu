@@ -1,7 +1,7 @@
 // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
 import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { DayBoard } from "./day";
 import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";

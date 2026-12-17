@@ -11,7 +11,7 @@ import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
 import { BatchBar } from "./header/batchBar";
 import { captureScroll, restoreScroll } from "./scroll";
 import { bindDrawerSwipeClose } from "./mobile";
-import type { ShixuViewContext } from "./context";
+import type { ShixuViewContext } from "./context.svelte";
 
 export function renderView(ctx: ShixuViewContext) {
   const scrollSnap = captureScroll(ctx);

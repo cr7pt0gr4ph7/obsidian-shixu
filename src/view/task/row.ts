@@ -6,7 +6,7 @@ import { isImeEvent } from "../ime";
 import type { ListInfo, TaskNode } from "../../store";
 import { renderLinkedText } from "../markdown";
 import { TaskDragDrop } from "./dragDrop";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { BatchBar } from "../header/batchBar";
 import { isCoarsePointer } from "../mobile";
 

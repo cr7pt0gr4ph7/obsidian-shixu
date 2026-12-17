@@ -3,7 +3,7 @@ import { setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { TaskRow } from "../task/row";

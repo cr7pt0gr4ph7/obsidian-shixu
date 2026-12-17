@@ -1,7 +1,7 @@
 // Filter bar below the header: quick filters, and removable pills for the active tag and search query
 import { tr } from "../../i18n";
 import { QUICK_FILTERS, QuickFilter } from "../filters";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 
 /** Quick filter pills of the list boards, followed by pills for the most used tags */
 export class FilterBar {

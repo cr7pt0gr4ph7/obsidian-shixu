@@ -1,6 +1,6 @@
 // Keeping scroll positions across re-renders (scroll containers are identified by data-scroll-key)
 import { Rail } from "./rail/rail";
-import type { ShixuViewContext } from "./context";
+import type { ShixuViewContext } from "./context.svelte";
 
 export function captureScroll(ctx: ShixuViewContext): {
   boardLeft: number;

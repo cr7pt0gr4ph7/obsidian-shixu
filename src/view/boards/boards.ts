@@ -9,7 +9,7 @@ import { DayBoard } from "./day";
 import { WeekBoard } from "./week";
 import { ListBoard, KanbanBoard, SingleListBoard } from "./list";
 import { UndatedBoard } from "./undated";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 
 export class CurrentBoard {
   static render(ctx: ShixuViewContext, board: HTMLElement) {

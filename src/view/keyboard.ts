@@ -1,5 +1,5 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
-import type { ShixuViewContext } from "./context";
+import type { ShixuViewContext } from "./context.svelte";
 
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   const target = ev.target as HTMLElement | null;

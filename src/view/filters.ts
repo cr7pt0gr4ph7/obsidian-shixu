@@ -2,7 +2,7 @@
 import { tr } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
 import { taskCoversDate, TaskNode } from "../store";
-import type { ShixuViewContext } from "./context";
+import type { ShixuViewContext } from "./context.svelte";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 

@@ -4,7 +4,7 @@ import { addDays, fmtDate, pad, parseDateOrToday, today, WEEKDAYS } from "../../
 import { tr } from "../../i18n";
 import { AddTaskModal } from "../modals/addTask";
 import { ListInfo, taskCoversDate, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 import { TaskDragDrop } from "../task/dragDrop";
 import { colCount } from "../widgets";
 import { TaskRow } from "../task/row";

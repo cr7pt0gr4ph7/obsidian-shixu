@@ -10,7 +10,7 @@ import type { ListInfo, TaskNode } from "../../store";
 import { TagSuggest } from "../suggest/tag";
 import { isValidTag } from "../../tags";
 import { colCount } from "../widgets";
-import type { ShixuViewContext } from "../context";
+import type { ShixuViewContext } from "../context.svelte";
 
 export class TaskDetail {
   static build(ctx: ShixuViewContext, el: HTMLElement, list: ListInfo, t: TaskNode) {
