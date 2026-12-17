@@ -92,7 +92,7 @@ color: "#2563eb"
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[postponed::N]` | Number of days the task was auto-postponed |
 | `🛫 YYYY-MM-DD` | Start Date (pair with `📅` for multi-day tasks) |
-| `📅 YYYY-MM-DD` | Due Date |
+| `📅 YYYY-MM-DD` | Due Date (choose `⏳` instead under **Settings → Markdown fields → Date emoji**; both are always recognized) |
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |

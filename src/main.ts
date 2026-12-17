@@ -4,7 +4,9 @@ import { resources, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal } from "./modals";
 import { buildDailyMarkdownReport } from "./stats";
 import {
+  DAY_EMOJIS,
   DEFAULT_SETTINGS,
+  DayEmoji,
   FieldNames,
   ShixuSettings,
   SortMode,
@@ -14,6 +16,7 @@ import {
   NAMED_FIELDS,
   isValidFieldName,
   resolveInitialSettings,
+  setDayEmoji,
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
@@ -55,9 +58,11 @@ export default class ShixuPlugin extends Plugin {
       Object.assign(this.settings, initial);
       await this.saveSettings();
     }
+    if (!DAY_EMOJIS.includes(this.settings.dayEmoji)) this.settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
     setFieldNames(this.settings.fieldNames);
     setEmojiShorthands(this.settings.emojiShorthands);
     setInsertSpaceAfterDateEmoji(this.settings.insertSpaceAfterDateEmoji);
+    setDayEmoji(this.settings.dayEmoji);
     setQuickAddLanguages(this.settings.quickAddLanguages);
 
     this.store = new TaskStore(this.app, () => this.settings);
@@ -352,6 +357,21 @@ class ShixuSettingTab extends PluginSettingTab {
           this.plugin.settings.insertSpaceAfterDateEmoji = v;
           setInsertSpaceAfterDateEmoji(v);
           void this.plugin.saveSettings();
+        });
+      });
+
+    new Setting(containerEl)
+      .setName(tr("settings.dayEmoji"))
+      .setDesc(tr("settings.dayEmojiDesc"))
+      .addDropdown((d) => {
+        for (const e of DAY_EMOJIS) d.addOption(e, tr(e === "📅" ? "settings.dayEmojiDue" : "settings.dayEmojiScheduled"));
+        d.setValue(this.plugin.settings.dayEmoji);
+        d.onChange((v) => {
+          this.plugin.settings.dayEmoji = v as DayEmoji;
+          void (async () => {
+            await this.plugin.saveSettings();
+            await this.plugin.store.applyDayEmoji(v as DayEmoji);
+          })();
         });
       });
   }
