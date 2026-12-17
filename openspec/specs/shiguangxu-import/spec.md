@@ -1,0 +1,51 @@
+# shiguangxu-import Specification
+
+## Purpose
+
+Defines the command-line tool `tools/import-shiguangxu.cjs`, which converts a JSON export of the
+Shiguangxu (时光序) app into Shixu list and memo files.
+
+## Requirements
+
+### Requirement: Invocation
+
+The tool SHALL be run as `node tools/import-shiguangxu.cjs <exportDir> <vaultPath>` and SHALL read
+`records_all.json`, `classify.json`, `memos.json` and `folders.json` from the export directory. Without
+both arguments it SHALL print its usage and exit with status 1.
+
+#### Scenario: Missing argument
+- **WHEN** the tool is run without arguments
+- **THEN** it prints the usage and exits with status 1
+
+### Requirement: Lists
+
+The tool SHALL write one list file per category to `<vaultPath>/时序/事项/<category>.md` (illegal
+file name characters replaced by `_`), in the categories' order, followed by categories that only
+appear in records. Each file SHALL contain `# <category>`, the open tasks ordered by their date, and
+then the completed and failed tasks, newest first.
+
+#### Scenario: Category file
+- **WHEN** the export has a category `工作` with two records
+- **THEN** `时序/事项/工作.md` is written with both tasks
+
+### Requirement: Task conversion
+
+Each record SHALL become a task line in Shixu's format: status from the finish state (open, `[x]`,
+`[-]`), `📅` date (the postponed date if present) and `⏰` time unless the record is undated, `🔁`
+rule for repeating records (day, week, month, year), `[重要::是]` / `[紧急::是]` from the importance,
+`✅` / `❌` with the finish date, its remark as `  > ` note lines and its non-deleted subtasks as
+indented subtasks.
+
+#### Scenario: Important completed task
+- **WHEN** a record is finished, has importance 2 and a finish date of 2026-12-05
+- **THEN** it is written as `- [x] <title> … [重要::是] ✅ 2026-12-05`
+
+### Requirement: Memos
+
+The tool SHALL write each memo to `<vaultPath>/时序/备忘录/<folder>/<title>.md` (folder "未分类" if
+it has none; title sanitized, at most 80 characters, "无标题" if empty) and print a summary of the
+numbers of tasks and memos written.
+
+#### Scenario: Memo without a folder
+- **WHEN** a memo has no folder
+- **THEN** it is written to `时序/备忘录/未分类/`
