@@ -1024,6 +1024,26 @@
   z-index: 5;
 }
 
+/* Drop zone at the end of a list: dropping after the last task puts it at the end */
+.sx-task-drop-end {
+  position: relative;
+  min-height: 14px;
+}
+.sx-col-body > .sx-task-drop-end {
+  min-height: 40px;
+}
+.sx-task-drop-end.is-drop-before::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--sx-primary);
+  z-index: 5;
+}
+
 .sx-root button.sx-chevron {
   background: none;
   border: 0;

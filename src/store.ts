@@ -1106,13 +1106,23 @@ export class TaskStore extends Events {
     await this.persist(hit.list);
   }
 
-  async moveTask(id: string, targetName: string, beforeTaskId?: string | null): Promise<string | null> {
+  /**
+   * Move a task to the target list.
+   * - beforeTaskId: insert before that task;
+   * - toEnd: move to the end even within the same list (used for dragging to the end of a list).
+   */
+  async moveTask(id: string, targetName: string, beforeTaskId?: string | null, toEnd = false): Promise<string | null> {
     if (beforeTaskId === id) return id;
     const hit = this.find(id);
     if (hit && beforeTaskId && findTask(hit.task.children, beforeTaskId)) return id;
     const target = this.list(targetName);
     if (!hit || !target) return null;
-    if (target === hit.list && !beforeTaskId) return id;
+    if (target === hit.list && !beforeTaskId) {
+      if (!toEnd) return id;
+      // No move needed if it is already the last top-level task
+      const last = target.tasks[target.tasks.length - 1];
+      if (last && last.id === id) return id;
+    }
 
     this.pushUndo(
       target === hit.list
