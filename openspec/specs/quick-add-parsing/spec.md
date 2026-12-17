@@ -1,0 +1,160 @@
+# quick-add-parsing Specification
+
+## Purpose
+
+Defines the natural-language parsing of a new task's text: tags, dates, times, repeat rules and
+priority are recognized in English and/or Chinese, removed from the title and applied to the
+task. The same parser drives the live preview in the "New task" dialog.
+
+## Requirements
+
+### Requirement: Recognized languages
+
+The plugin SHALL recognize the keywords of the languages enabled under Settings → "Quick add
+parsing" (English, Chinese, or both; both by default). `#tags`, times such as `15:30` and dates such
+as `12/9` and `2026-12-09` SHALL always be recognized, even with no language enabled. Keywords SHALL
+be matched case-insensitively.
+
+#### Scenario: English only
+- **GIVEN** only English is enabled and today is Saturday 2026-12-05
+- **WHEN** the user enters `Report tomorrow 3pm important #work`
+- **THEN** the task is titled `Report`, dated 2026-12-06, timed 15:00, important and tagged `work`
+
+#### Scenario: Chinese keywords ignored when Chinese is disabled
+- **GIVEN** only English is enabled
+- **WHEN** the user enters `周报 明天`
+- **THEN** the title is `周报 明天` and no date is set
+
+#### Scenario: No language enabled
+- **GIVEN** no language is enabled
+- **WHEN** the user enters `Plan 12/9 15:30 tomorrow`
+- **THEN** the date is December 9 and the time 15:30, and `tomorrow` stays in the title
+
+### Requirement: Whole-word keywords
+
+Keywords SHALL only be recognized as whole, whitespace-separated words (multi-word keywords may
+contain any whitespace). A keyword ending in a Chinese character at the very start of the text MAY
+be directly followed by more text. Repeat keywords SHALL only be split off in that way when they
+start with `每`, and a keyword SHALL NOT be split off if it is the start of a longer date word.
+
+#### Scenario: Chinese prefix without spaces
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters `明天下午3点评审`
+- **THEN** the title is `评审`, the date 2026-12-06 and the time 15:00
+
+#### Scenario: Keyword inside a word
+- **WHEN** the user enters `工作日志`
+- **THEN** no repeat rule is set and the title is unchanged
+
+#### Scenario: English keyword inside a word
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Todays plan`
+- **THEN** no date is set
+
+### Requirement: Dates
+
+The plugin SHALL recognize these dates relative to today:
+
+| English | Chinese | Date |
+| --- | --- | --- |
+| `today` | `今天` | today |
+| `tomorrow`, `tmr` | `明天` | +1 day |
+| `day after tomorrow` | `后天` | +2 days |
+| `in 3 days` | `大后天` | +3 days |
+| `weekend`, `this weekend` | `周末` | the coming Saturday (today if Saturday) |
+| `end of month`, `eom` | `月底` | last day of the month |
+
+#### Scenario: End of month
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters `Pay bills eom`
+- **THEN** the date is 2026-12-31
+
+### Requirement: Weekday dates
+
+The plugin SHALL recognize these weekday dates:
+
+| English | Chinese | Date |
+| --- | --- | --- |
+| `monday` … `sunday`, `this friday` | `周一`/`星期一` … `周日`/`周天`/`星期日`/`星期天`, `本周五` | the next such weekday (today if it is that weekday) |
+| `next monday` … | `下周一` … | that weekday in the following week (always 7–13 days ahead) |
+
+#### Scenario: Weekdays
+- **GIVEN** today is Saturday 2026-12-05
+- **THEN** `周五` gives 2026-12-11, `下周一` gives 2026-12-14 and `monday` gives 2026-12-07
+
+### Requirement: Numeric dates
+
+The plugin SHALL also recognize `YYYY-MM-DD`, `M/D` and (Chinese) `M月D日` / `M月D号`. `M/D` and `M月D日`
+SHALL mean the current year, or the next year if that date is more than 180 days in the past.
+Invalid dates (e.g. `2/30`) SHALL be left in the title.
+
+#### Scenario: Month/day in the past
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters `Plan 1/10`
+- **THEN** the date is 2027-01-10
+
+### Requirement: Times
+
+The plugin SHALL recognize `H:MM` / `HH:MM` (24-hour), with English enabled `3pm`, `9:30am`,
+`12 pm`, `3 p.m.`, and with Chinese enabled `9点`, `9点半`, `9点15分` with an optional period word:
+`下午`, `傍晚` and `晚上` add 12 hours to hours 1–11, `中午` adds 12 hours to hours 1–5, and `凌晨`,
+`早上`, `上午` keep the hour. Out-of-range values SHALL be left in the title, and version-like text
+such as `1.2.3` SHALL NOT be read as a time.
+
+#### Scenario: Chinese evening time
+- **WHEN** the user enters `跑步 晚上8点15分`
+- **THEN** the time is 20:15
+
+#### Scenario: Noon and midnight in English
+- **WHEN** the user enters `12 pm` or `12am`
+- **THEN** `12 pm` gives 12:00 and `12am` gives 00:00
+
+### Requirement: Repeat rules
+
+The plugin SHALL recognize `daily` / `every day` / `每天`, `every weekday` / `weekdays` /
+`每个工作日` / `工作日`, `weekly` / `every week` / `每周`, `monthly` / `every month` / `每月`,
+`yearly` / `every year` / `每年`, and intervals `every N days|weeks|months|years` / `每N天|周|个月|年`.
+An interval of 1 SHALL give the single-period rule (`every week`); larger intervals SHALL give
+`every N <unit>s`.
+
+#### Scenario: Interval
+- **WHEN** the user enters `每2周 复盘`
+- **THEN** the title is `复盘` and the repeat rule is `every 2 weeks`
+
+### Requirement: Priority
+
+The plugin SHALL recognize `important` / `重要` (important), `urgent` / `紧急` (urgent), and
+`important and urgent`, `urgent and important`, `重要且紧急`, `紧急且重要` and `!!` (both). Priority
+keywords SHALL only be recognized as separate words.
+
+#### Scenario: Both flags
+- **WHEN** the user enters `Fix outage !!`
+- **THEN** the task is important and urgent and titled `Fix outage`
+
+### Requirement: Title fallback
+
+If nothing but keywords was entered, the whole input SHALL be used as the title.
+
+#### Scenario: Only a keyword
+- **WHEN** the user enters `tomorrow`
+- **THEN** the task is titled `tomorrow` and dated tomorrow
+
+### Requirement: Live preview
+
+While the user types a title in the "New task" dialog, the plugin SHALL show chips for the
+recognized date (with the selected date emoji and a relative date), time, repeat rule, priority and
+tags. The preview SHALL be hidden when nothing is recognized.
+
+#### Scenario: Preview chips
+- **WHEN** the user types `Report tomorrow 3pm #work`
+- **THEN** chips for tomorrow's date, ⏰ 15:00 and `#work` are shown below the title
+
+### Requirement: Keyword help in the settings
+
+Each language's toggle under "Quick add parsing" SHALL list the dates, weekdays, repeat and
+priority keywords that language recognizes and examples of combined forms and times, generated from
+the same keyword table the parser uses.
+
+#### Scenario: English description
+- **WHEN** the user opens the settings
+- **THEN** the English toggle's description lists e.g. `tomorrow`, `tmr`, `next friday`, `every 2 weeks`, `important` and `3pm`
