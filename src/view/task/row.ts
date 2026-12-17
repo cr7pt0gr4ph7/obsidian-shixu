@@ -7,7 +7,7 @@ import type { ListInfo, TaskNode } from "../../store";
 import { renderLinkedText } from "../markdown";
 import { bindDayReorderTarget, bindTaskDrag } from "./dragDrop";
 import type { ShixuViewContext } from "../context";
-import { syncBatchDom } from "../header/batchBar";
+import { BatchBar } from "../header/batchBar";
 import { isCoarsePointer } from "../mobile";
 
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
@@ -37,7 +37,7 @@ export function buildTask(ctx: ShixuViewContext, parent: HTMLElement, list: List
     chk.addEventListener("change", () => {
       if (chk.checked) ctx.batchIds.add(t.id);
       else ctx.batchIds.delete(t.id);
-      syncBatchDom(ctx);
+      BatchBar.syncDom(ctx);
     });
   } else {
     const circle = line.createEl("button", { cls: "sx-circle c-" + ctx.store.colorOf(list.name) });
@@ -155,7 +155,7 @@ export function buildTask(ctx: ShixuViewContext, parent: HTMLElement, list: List
     if (ctx.batchMode && depth === 0) {
       if (ctx.batchIds.has(t.id)) ctx.batchIds.delete(t.id);
       else ctx.batchIds.add(t.id);
-      syncBatchDom(ctx);
+      BatchBar.syncDom(ctx);
       return;
     }
     ctx.selectedId = t.id;

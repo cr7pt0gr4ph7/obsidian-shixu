@@ -6,9 +6,9 @@ import { renderCurrentBoard } from "./boards/boards";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./task/detail";
 import { buildRail, buildRailResizer, clampRailWidth } from "./rail/rail";
 import { captureRailSearchFocus, restoreRailSearchFocus } from "./rail/search";
-import { buildHeader } from "./header/header";
+import { Header } from "./header/header";
 import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
-import { buildBatchBar } from "./header/batchBar";
+import { BatchBar } from "./header/batchBar";
 import { captureScroll, restoreScroll } from "./scroll";
 import { bindDrawerSwipeClose } from "./mobile";
 import type { ShixuViewContext } from "./context";
@@ -24,7 +24,7 @@ export function renderView(ctx: ShixuViewContext) {
   restoreRailSearchFocus(ctx, focusedRailSearch);
 
   const main = root.createDiv("sx-main");
-  buildHeader(ctx, main.createDiv("sx-header"));
+  Header.build(ctx, main.createDiv("sx-header"));
   renderFilterBar(ctx, main);
 
   const body = main.createDiv("sx-body");
@@ -33,7 +33,7 @@ export function renderView(ctx: ShixuViewContext) {
   renderDetailDrawer(ctx, body);
 
   if (ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats") {
-    buildBatchBar(ctx, main.createDiv("sx-batchbar"));
+    BatchBar.build(ctx, main.createDiv("sx-batchbar"));
   }
 
   restoreScroll(ctx, scrollSnap);
