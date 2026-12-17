@@ -3,7 +3,7 @@ import { Notice, setIcon } from "obsidian";
 import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
-import type { QuadDateFilter } from "../filters";
+import { QuadDateFilter, matchesQuery } from "../filters";
 import type { ShixuView } from "../../view";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
@@ -99,7 +99,7 @@ export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
     for (const l of view.store.lists) {
       if (view.quadListFilter && l.name !== view.quadListFilter) continue;
       for (const t of l.tasks) {
-        if ((!hideDone || t.status === " ") && matchesQuadDateFilter(view, t) && view.matchesQuery(t, l.name)) matched++;
+        if ((!hideDone || t.status === " ") && matchesQuadDateFilter(view, t) && matchesQuery(view, t, l.name)) matched++;
       }
     }
     el.createSpan("sx-quad-match-cnt").setText(tr("view.matchedTasks", { count: matched }));
@@ -183,7 +183,7 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
     for (const l of view.store.lists) {
       if (view.quadListFilter && l.name !== view.quadListFilter) continue;
       for (const t of l.tasks) {
-        if ((!hideDone || t.status === " ") && q.test(t) && matchesQuadDateFilter(view, t) && view.matchesQuery(t)) {
+        if ((!hideDone || t.status === " ") && q.test(t) && matchesQuadDateFilter(view, t) && matchesQuery(view, t)) {
           rows.push({ list: l, task: t });
         }
       }

@@ -6,6 +6,7 @@ import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
+import { matchesQuery } from "../filters";
 
 export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-month-board");
@@ -30,7 +31,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
 
   for (const l of view.store.lists) {
     for (const t of l.tasks) {
-      if (!view.matchesQuery(t)) continue;
+      if (!matchesQuery(view, t)) continue;
       if (t.status === "x") {
         const bucketDate = t.completedAt || t.due;
         if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;

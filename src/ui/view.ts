@@ -1,6 +1,6 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { addDays, fmtDate, fmtMonth, overdueDays, parseDateOrToday, today } from "../parser/dates";
+import { addDays, fmtDate, fmtMonth, parseDateOrToday, today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
@@ -8,7 +8,7 @@ import { renderSmartPreview } from "./controls/smartPreview";
 import { isImeEvent } from "./utils";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
 import type { BoardLayout, SortMode } from "../settings";
-import { TaskNode, TaskStore, smartSort, taskCoversDate } from "../store";
+import { TaskNode, TaskStore, smartSort } from "../store";
 import { Section, SECTIONS } from "./view/sections";
 import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
 import { renderMemo } from "./view/boards/memo";
@@ -1076,41 +1076,6 @@ export class ShixuView extends ItemView {
   }
 
   // ---------- Filter logic ----------
-
-  private hasTagDeep(t: TaskNode, tag: string): boolean {
-    if ((t.tags || []).includes(tag)) return true;
-    return t.children.some((c) => this.hasTagDeep(c, tag));
-  }
-
-  matchesQuery(t: TaskNode, listName?: string): boolean {
-    if (this.activeTag && !this.hasTagDeep(t, this.activeTag)) return false;
-    if (!this.query) return true;
-    const q = this.query.toLowerCase();
-    if (listName && listName.toLowerCase().includes(q)) return true;
-    if (t.title.toLowerCase().includes(q)) return true;
-    if ((t.tags || []).some((tag) => ("#" + tag).toLowerCase().includes(q))) return true;
-    if (t.note.some((n) => n.toLowerCase().includes(q))) return true;
-    return t.children.some((c) => this.matchesQuery(c, listName));
-  }
-
-  matchesQuickFilter(t: TaskNode): boolean {
-    if ((this.section !== "list" && this.section !== "single-list") || this.quickFilter === "all") return true;
-    const now = today();
-    switch (this.quickFilter) {
-      case "important":
-        return t.important;
-      case "urgent":
-        return t.urgent;
-      case "today":
-        return taskCoversDate(t, now);
-      case "overdue":
-        return (t.postponed > 0 || overdueDays(t.due, now) > 0) && t.status === " ";
-      case "repeat":
-        return !!t.repeat;
-      default:
-        return true;
-    }
-  }
 
   // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
 

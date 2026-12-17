@@ -6,6 +6,7 @@ import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { colCount, addSectionAddButton } from "../widgets";
 import { renderTaskGroup } from "../task/group";
+import { matchesQuery } from "../filters";
 
 export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
   const hideDone = view.hideDone();
@@ -23,7 +24,7 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
     for (const t of l.tasks) {
       if (!t.repeat) continue;
       if (hideDone && t.status !== " ") continue;
-      if (!view.matchesQuery(t)) continue;
+      if (!matchesQuery(view, t)) continue;
       const r = canonicalRepeat(t.repeat);
       const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
       bucket.items.push({ list: l, task: t });

@@ -6,6 +6,7 @@ import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./day";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
+import { matchesQuery } from "../filters";
 
 export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -22,7 +23,7 @@ export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
     const d = fmtDate(dateObj);
     const isToday = d === todayStr;
 
-    const rows = rowsForDay(view, d, isToday).filter((r) => view.matchesQuery(r.task) && (!hideDone || r.task.status === " "));
+    const rows = rowsForDay(view, d, isToday).filter((r) => matchesQuery(view, r.task) && (!hideDone || r.task.status === " "));
     const sorted = sortDayRows(view, rows);
     const dayIds = dayOrderIds(view, d, isToday);
     const openCount = sorted.filter((r) => r.task.status === " ").length;

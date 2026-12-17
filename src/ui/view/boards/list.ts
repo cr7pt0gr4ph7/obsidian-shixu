@@ -8,6 +8,7 @@ import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { renderTaskGroup } from "../task/group";
 import { openListMenu, promptNewList } from "../rail/lists";
+import { matchesQuery, matchesQuickFilter } from "../filters";
 
 export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
   if (renderNoPinnedLists(view, board)) return;
@@ -164,6 +165,6 @@ export function renderNoPinnedLists(view: ShixuView, board: HTMLElement): boolea
 
 export function visibleInBoard(view: ShixuView, t: TaskNode, listName?: string): boolean {
   if (!view.query && view.hideDone() && t.status !== " ") return false;
-  if (!view.matchesQuickFilter(t)) return false;
-  return view.matchesQuery(t, listName);
+  if (!matchesQuickFilter(view, t)) return false;
+  return matchesQuery(view, t, listName);
 }

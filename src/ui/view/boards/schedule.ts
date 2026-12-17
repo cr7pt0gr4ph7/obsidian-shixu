@@ -8,6 +8,7 @@ import type { ShixuView } from "../../view";
 import { bindTaskDrag } from "../task/dragDrop";
 import { colCount } from "../widgets";
 import { buildTask } from "../task/row";
+import { matchesQuery } from "../filters";
 
 export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -29,7 +30,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   for (const l of view.store.lists) {
     for (const t of l.tasks) {
       if (hideDone && t.status !== " ") continue;
-      if (!view.matchesQuery(t)) continue;
+      if (!matchesQuery(view, t)) continue;
       const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
       if (!matchDay) continue;
       if (t.time) {

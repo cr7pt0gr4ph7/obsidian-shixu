@@ -7,6 +7,7 @@ import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
+import { matchesQuery } from "../filters";
 
 export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -23,7 +24,7 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     const d = fmtDate(dateObj);
     const isToday = d === todayStr;
 
-    const allForDay = rowsForDay(view, d, isToday).filter((r) => view.matchesQuery(r.task));
+    const allForDay = rowsForDay(view, d, isToday).filter((r) => matchesQuery(view, r.task));
     const dayIds = dayOrderIds(view, d, isToday);
 
     const openCount = allForDay.filter((r) => r.task.status === " ").length;

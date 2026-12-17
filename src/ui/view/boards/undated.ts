@@ -5,6 +5,7 @@ import type { ShixuView } from "../../view";
 import { colCount, renderEmpty } from "../widgets";
 import { renderTaskGroup } from "../task/group";
 import { openListMenu } from "../rail/lists";
+import { matchesQuery } from "../filters";
 
 export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -16,7 +17,7 @@ export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
   for (const l of view.store.lists) {
     const rows = view.sortRows(
       l.tasks
-        .filter((t) => !t.due && (!hideDone || t.status === " ") && view.matchesQuery(t, l.name))
+        .filter((t) => !t.due && (!hideDone || t.status === " ") && matchesQuery(view, t, l.name))
         .map((task) => ({ list: l, task }))
     );
     if (!rows.length) continue;
