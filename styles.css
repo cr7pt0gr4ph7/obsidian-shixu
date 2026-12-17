@@ -1,4 +1,4 @@
-/* 时序 v2.1 · 极简专注视觉系统（Obsidian 浅色/深色主题高优先级隔离，主标题绝对视觉焦点） */
+/* Shixu v2.1 · minimal focused visual system (high-priority isolation from Obsidian light/dark themes, main title as the absolute visual focus) */
 
 .sx-root {
   --sx-primary: #3b71f6;
@@ -36,7 +36,7 @@
   box-sizing: border-box;
 }
 
-/* 优雅细滚动条 */
+/* Elegant thin scrollbars */
 .sx-root ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -52,7 +52,7 @@
   background: color-mix(in srgb, var(--sx-muted) 44%, transparent);
 }
 
-/* 12 色精致清单主题调色板（兼容旧版 cyan） */
+/* Refined 12-color list theme palette (compatible with legacy cyan) */
 .c-blue { --sx-c: #3b82f6; }
 .c-green { --sx-c: #22a958; }
 .c-purple { --sx-c: #8b5cf6; }
@@ -67,7 +67,7 @@
 .c-slate,
 .c-cyan { --sx-c: #64748b; }
 
-/* 清单自定义彩色图标徽章 */
+/* Custom colored list icon badges */
 .sx-list-ic {
   width: 22px;
   height: 22px;
@@ -100,7 +100,7 @@
   height: 11px;
 }
 
-/* ---------- 左侧导航栏 ---------- */
+/* ---------- Left navigation sidebar ---------- */
 .sx-rail {
   width: var(--sx-rail-width, 196px);
   flex: 0 0 var(--sx-rail-width, 196px);
@@ -251,7 +251,7 @@
   background: color-mix(in srgb, var(--sx-muted) 9%, transparent);
 }
 
-/* ---------- 主区域与顶栏 ---------- */
+/* ---------- Main area and top bar ---------- */
 .sx-main {
   flex: 1;
   display: flex;
@@ -292,7 +292,7 @@
   gap: 12px;
 }
 
-/* 按钮体系（高优先级防止被 Obsidian 主题拉伸变形） */
+/* Button system (high priority to prevent being stretched/distorted by Obsidian themes) */
 .sx-root button.sx-btn,
 .sx-root button.sx-btn-primary,
 .sx-modal button.sx-btn,
@@ -399,7 +399,7 @@
   color: var(--text-normal);
 }
 
-/* Flexbox 零重叠搜索框（在任何 Obsidian 主题下图标与文字绝对分离） */
+/* Flexbox zero-overlap search box (icon and text strictly separated under any Obsidian theme) */
 .sx-root .sx-search-wrap {
   display: flex;
   align-items: center;
@@ -474,7 +474,7 @@
   color: var(--text-normal);
 }
 
-/* 开关 */
+/* Toggle */
 .sx-toggle {
   display: inline-flex;
   align-items: center;
@@ -518,7 +518,7 @@
   transform: translateX(14px);
 }
 
-/* 轻量化筛选条（安静低噪，不抢占视觉） */
+/* Lightweight filter bar (quiet and low-noise, not visually dominant) */
 .sx-filterbar {
   display: flex;
   align-items: center;
@@ -559,7 +559,7 @@
   color: var(--sx-meta-ink);
 }
 
-/* ---------- 看板主体 ---------- */
+/* ---------- Kanban body ---------- */
 .sx-body {
   flex: 1;
   display: flex;
@@ -592,7 +592,7 @@
   justify-content: center;
 }
 
-/* ---------- 分栏卡片 ---------- */
+/* ---------- Column cards ---------- */
 .sx-col {
   width: 300px;
   flex: 0 0 300px;
@@ -717,7 +717,7 @@
   height: 20px;
 }
 
-/* ---------- 极简添加框（仅淡色 + 图标，零文字噪音） ---------- */
+/* ---------- Minimal add box (light color + icon only, zero text noise) ---------- */
 .sx-quickadd {
   padding: 6px 8px 8px;
   border-top: 1px solid color-mix(in srgb, var(--sx-border) 55%, transparent);
@@ -839,7 +839,7 @@
 .sx-chip-q3 { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
 .sx-chip-tag { background: color-mix(in srgb, #6366f1 14%, transparent); color: #6366f1; }
 
-/* ---------- 任务行（主标题醒目深黑，辅助信息极浅弱化，一眼聚焦任务本身） ---------- */
+/* ---------- Task rows (main title prominent dark black, secondary info very faint, focus on the task itself at a glance) ---------- */
 .sx-task {
   border-radius: 8px;
   margin-bottom: 2px;
@@ -865,7 +865,7 @@
   transition: background 0.12s ease;
 }
 
-/* 优先级极轻底色提示 */
+/* Very light background tint hinting priority */
 .sx-task.sx-p1 > .sx-task-line {
   background: color-mix(in srgb, var(--sx-red) 3.5%, transparent);
 }
@@ -927,7 +927,7 @@
   flex-wrap: wrap;
   gap: 5px;
 }
-/* 主任务描述：醒目高对比纯黑（深色模式为高亮白） */
+/* Main task description: prominent high-contrast pure black (bright white in dark mode) */
 .sx-title-text {
   color: var(--sx-title-ink);
   font-weight: 500;
@@ -954,7 +954,7 @@
   text-decoration: line-through;
 }
 
-/* 辅助信息全部极浅弱化 */
+/* All secondary info very faint */
 .sx-task-prog {
   font-size: 10.5px;
   color: var(--sx-meta-ink);
@@ -1024,7 +1024,7 @@
   z-index: 5;
 }
 
-/* 列表末尾放置区：拖到最后一个事项之后即排到末尾 */
+/* Drop zone at the end of a list: dropping after the last task puts it at the end */
 .sx-task-drop-end {
   position: relative;
   min-height: 14px;
@@ -1069,7 +1069,7 @@
   height: 14px;
 }
 
-/* 可折叠已完成分区 */
+/* Collapsible completed section */
 .sx-done-group {
   margin-top: 8px;
   padding-top: 6px;
@@ -1097,7 +1097,7 @@
   height: 13px;
 }
 
-/* 批量操作 */
+/* Batch operations */
 .sx-batch-chk {
   width: 16px;
   height: 16px;
@@ -1129,7 +1129,7 @@
   flex-wrap: wrap;
 }
 
-/* ---------- 日程时间线视图 ---------- */
+/* ---------- Schedule timeline view ---------- */
 .sx-schedule {
   width: 100%;
   max-width: 780px;
@@ -1193,7 +1193,7 @@
   padding: 6px;
 }
 
-/* ---------- 四象限 2×2 ---------- */
+/* ---------- Quadrants 2×2 ---------- */
 .sx-quad-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1251,7 +1251,7 @@
 .sx-quad-card.q3 .sx-quad-idx, .sx-quad-card.q3 .sx-quad-title { color: #2563eb; }
 .sx-quad-card.q4 .sx-quad-idx, .sx-quad-card.q4 .sx-quad-title { color: #64748b; }
 
-/* ---------- 我的一天 / 我的一周 ---------- */
+/* ---------- My day / My week ---------- */
 .sx-day-single {
   width: 100%;
   max-width: 680px;
@@ -1380,7 +1380,7 @@
   opacity: 0.8;
 }
 
-/* ---------- 我的一月 ---------- */
+/* ---------- My month ---------- */
 .sx-month {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1544,7 +1544,7 @@
   color: #fff;
 }
 
-/* ---------- 备忘录三栏 ---------- */
+/* ---------- Memos three-pane layout ---------- */
 .sx-memo {
   display: flex;
   flex: 1;
@@ -1684,7 +1684,7 @@
   color: var(--sx-meta-ink);
 }
 
-/* ---------- 右侧详情面板 ---------- */
+/* ---------- Right detail panel ---------- */
 .sx-detail {
   width: 368px;
   flex: 0 0 368px;
@@ -1845,7 +1845,7 @@
   flex-wrap: wrap;
 }
 
-/* ---------- 仿时光序：清单外观（图标+主题色）弹窗 ---------- */
+/* ---------- Shiguangxu-style: list appearance (icon + theme color) modal ---------- */
 .sx-modal {
   --sx-primary: #3b71f6;
   --sx-primary-hover: #295de0;
@@ -1999,7 +1999,7 @@
   border-color: var(--sx-c, #3b82f6);
 }
 
-/* ---------- 统计复盘仪表盘 ---------- */
+/* ---------- Stats & review dashboard ---------- */
 .sx-stats {
   width: 100%;
   max-width: 1040px;
@@ -2078,7 +2078,7 @@
 .sx-list-stat-fill { height: 100%; border-radius: 999px; background: var(--sx-c, var(--sx-primary)); }
 .sx-list-stat-meta { width: 155px; flex: 0 0 155px; text-align: right; font-size: 12px; color: var(--sx-meta-ink); }
 
-/* 设置页帮助文档区块 */
+/* Help documentation block in the settings page */
 .sx-help-box {
   margin-top: 8px;
   padding: 14px 18px;
@@ -2104,7 +2104,7 @@
   color: var(--text-muted);
 }
 
-/* ---------- 移动端 / 窄屏适配 ---------- */
+/* ---------- Mobile / narrow screen adaptation ---------- */
 @media (max-width: 760px) {
   .sx-root { flex-direction: column-reverse; }
   .sx-rail { width: 100%; flex: 0 0 auto; flex-direction: row; align-items: center; border-right: none; border-top: 1px solid var(--sx-border); padding: 6px 8px; overflow-x: auto; overflow-y: hidden; gap: 4px; }
@@ -2133,15 +2133,15 @@
 }
 
 
-/* ---------- v3.0 架构级扩展样式 ---------- */
+/* ---------- v3.0 architecture-level extension styles ---------- */
 
-/* 侧边栏「我的清单」与拖拽排序 */
+/* Sidebar "My lists" and drag-and-drop sorting */
 .sx-rail-group-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-/* 侧边栏可折叠分组标题（我的清单 / 标签） */
+/* Collapsible sidebar group headings (My lists / Tags) */
 .sx-root button.sx-rail-group-toggle {
   display: flex;
   align-items: center;
@@ -2212,7 +2212,7 @@
   background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
   color: var(--sx-primary);
 }
-/* 「我的清单」/「标签」标题下方的搜索框：占满侧边栏宽度，按名称筛选 */
+/* Search box below the "My lists" / "Tags" header: spans the sidebar width, filters by name */
 .sx-root .sx-rail .sx-rail-search,
 .sx-root .sx-rail .sx-rail-search:focus-within {
   width: auto;
@@ -2223,7 +2223,7 @@
   flex-direction: column;
   gap: 2px;
 }
-/* 侧边栏搜索无结果的占位行：沿用 .sx-rail-item 的内边距与字号，保持与普通条目同高，但不可点击 */
+/* Placeholder row for sidebar searches without results: reuses the padding and font size of .sx-rail-item, keeping the same height as regular entries, but is not clickable */
 .sx-root .sx-rail-item.sx-rail-no-match,
 .sx-root .sx-rail-item.sx-rail-no-match:hover {
   cursor: default;
@@ -2233,11 +2233,11 @@
 .theme-dark .sx-root .sx-rail-item.sx-rail-no-match {
   color: #64748b;
 }
-/* 清单条目的高度由 17px 的清单图标（.sx-list-ic-xs）决定，占位行保持同样的内容高度 */
+/* The height of list entries is determined by the 17px list icon (.sx-list-ic-xs); the placeholder row keeps the same content height */
 .sx-rail-lists .sx-rail-no-match .sx-rail-left {
   min-height: 17px;
 }
-/* 树状显示「我的清单」：按层级缩进，文件夹行可折叠 */
+/* "My lists" in tree mode: indented by level, folder rows are collapsible */
 .sx-rail-list-item .sx-rail-left,
 .sx-rail-folder-item .sx-rail-left,
 .sx-rail-tag-item .sx-rail-left {
@@ -2254,7 +2254,7 @@
   width: 14px;
   height: 14px;
 }
-/* 树状显示「标签」：折叠箭头占位对齐，纯分组行（父级本身未作为标签使用）弱化显示 */
+/* Tree display of "Tags": collapse arrow placeholder for alignment, pure group rows (parent not used as a tag itself) de-emphasized */
 .sx-rail-tag-chevron {
   display: inline-flex;
   align-items: center;
@@ -2301,7 +2301,7 @@
   color: var(--sx-primary);
 }
 
-/* 侧边栏清单与标签：悬停时以「更多」按钮（⋯）替换未完成数徽标 */
+/* Sidebar lists and tags: on hover the "More" button (⋯) replaces the incomplete count badge */
 .sx-rail-trail {
   display: flex;
   align-items: center;
@@ -2309,7 +2309,7 @@
   gap: 2px;
   min-height: 20px;
 }
-/* 徽标与「更多」按钮叠放于同一网格单元：宽度取两者较大值，悬停时只切换可见性，不引起布局跳动 */
+/* The badge and the "More" button are stacked in the same grid cell: the width is the larger of the two, and hovering only toggles visibility without causing layout jumps */
 .sx-rail-slot {
   display: grid;
   align-items: center;
@@ -2360,7 +2360,7 @@
 .sx-root .sx-rail-has-more:focus-within .sx-rail-slot .sx-rail-more {
   visibility: visible;
 }
-/* 固定按钮：已固定的条目常驻显示，未固定的条目仅在悬停 / 聚焦时显示 */
+/* Pin button: always shown for pinned entries, shown only on hover / focus for unpinned entries */
 .sx-root .sx-rail-item.is-pinned .sx-rail-pin,
 .sx-root .sx-rail-list-item:hover .sx-rail-pin,
 .sx-root .sx-rail-list-item:focus-within .sx-rail-pin,
@@ -2384,7 +2384,7 @@
   display: inline-flex;
 }
 
-/* 顶栏分段切换（仅今天 / 近3天 / 近7天） */
+/* Top bar segmented toggle (today only / next 3 days / next 7 days) */
 .sx-seg-group {
   display: inline-flex;
   padding: 2px;
@@ -2416,7 +2416,7 @@
   box-shadow: var(--sx-shadow-sm);
 }
 
-/* 单列宽敞滚动流（全部列表模式 / 单清单 / 待排期 / 我的一天 / 我的一周） */
+/* Spacious single-column scrolling feed (All list mode / single list / Unscheduled / My day / My week) */
 .sx-board.sx-single-col-board {
   align-items: flex-start;
   overflow-y: auto;
@@ -2484,7 +2484,7 @@
   color: var(--sx-primary);
 }
 
-/* ---------- 「我的一月」：左侧紧凑绿色热力月历 + 右侧整月连续滚动明细流 ---------- */
+/* ---------- "My month": compact green heatmap calendar on the left + whole-month continuously scrolling detail feed on the right ---------- */
 .sx-board.sx-month-board {
   align-items: stretch;
   overflow: hidden;
@@ -2557,7 +2557,7 @@
   cursor: default;
 }
 
-/* 5 级绿色完成度热力阶梯 */
+/* 5-level green completion heatmap scale */
 .hm-0 {
   background: var(--sx-bg);
   color: var(--sx-title-ink);
@@ -2634,7 +2634,7 @@
   box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.16), var(--sx-shadow-sm);
 }
 
-/* ---------- 「日程」方案 B：小时级时间轴（07:00–23:00） ---------- */
+/* ---------- "Schedule" option B: hourly timeline (07:00–23:00) ---------- */
 .sx-timeline-wrap {
   width: 100%;
   max-width: 820px;
@@ -2764,7 +2764,7 @@
   min-width: 0;
 }
 
-/* ---------- 四象限单象限聚焦放大 ---------- */
+/* ---------- Quadrants: single quadrant focus enlarge ---------- */
 .sx-quad-grid.is-zoomed {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
@@ -2773,7 +2773,7 @@
   margin-left: 2px;
 }
 
-/* ---------- 悬浮抽屉式详情面板（绝不挤压主视图） ---------- */
+/* ---------- Floating drawer-style detail panel (never squeezes the main view) ---------- */
 .sx-drawer-backdrop {
   position: absolute;
   inset: 0;
@@ -2791,7 +2791,7 @@
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.14);
 }
 
-/* ---------- 统计页动作条与本周已完成流水 ---------- */
+/* ---------- Stats page action bar and this week's completed log ---------- */
 .sx-stats-actions {
   display: flex;
   align-items: center;
@@ -2849,11 +2849,11 @@
     width: 100%;
     flex: 0 0 auto;
   }
-  /* v5.3: 保留「我的清单」与分组标题在移动端抽屉中的完整展示 */
+  /* v5.3: keep "My lists" and group headings fully shown in the mobile drawer */
 }
 
 
-/* ---------- v3.1 四象限多维筛选条 & Obsidian 按钮防覆盖加固 ---------- */
+/* ---------- v3.1 quadrant multi-dimensional filter bar & hardening against Obsidian button overrides ---------- */
 .sx-quad-filterbar {
   padding: 7px 20px 3px;
   gap: 6px;
@@ -2904,7 +2904,7 @@
 }
 
 
-/* ========== v3.2 长期使用增强与 Obsidian 全局按钮权重防护 ========== */
+/* ========== v3.2 long-term usage enhancements and protection against Obsidian global button specificity ========== */
 .sx-root button.sx-btn:not(.clickable-icon),
 .sx-root button.sx-filter-pill:not(.clickable-icon),
 .sx-root button.sx-seg-btn:not(.clickable-icon),
@@ -2999,10 +2999,10 @@
 
 
 /* ==========================================================================
-   v4.1 Apple / Google / Linear 风格：性冷淡高级极简 · 纯净中性画布 · 多层物理阴影立体感 · 局部磨砂透明
+   v4.1 Apple / Google / Linear style: understated premium minimalism · clean neutral canvas · layered physical shadows for depth · partial frosted translucency
    ========================================================================== */
 
-/* 1. 极致克制的纯中性画布（零花哨彩色渐变，长年使用零审美疲劳） */
+/* 1. Extremely restrained pure neutral canvas (no flashy colored gradients, no aesthetic fatigue over years of use) */
 .sx-root {
   --sx-primary: #0071e3;
   --sx-primary-soft: rgba(0, 113, 227, 0.09);
@@ -3019,7 +3019,7 @@
   background: transparent !important;
 }
 
-/* 2. Apple 式柔和层次侧边栏与半透明磨砂吸顶栏（滚动经过时呈现细腻透明感，静止时极致纯粹） */
+/* 2. Apple-style softly layered sidebar and translucent frosted sticky top bar (subtle translucency while scrolling, perfectly clean at rest) */
 .sx-rail {
   background: #f0f1f4;
   border-right: 1px solid rgba(0, 0, 0, 0.055);
@@ -3041,7 +3041,7 @@
 .theme-dark .sx-rail-item:hover {
   background: rgba(255, 255, 255, 0.05);
 }
-/* Apple Finder / Things 3 风格悬浮纯白激活胶囊 */
+/* Apple Finder / Things 3 style floating pure white active pill */
 .sx-rail-item.is-active {
   background: #ffffff;
   color: #111827;
@@ -3076,7 +3076,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* 3. 纯净无彩色描边白面板 + 清晰鲜明的多层立体悬浮阴影（Apple / Google Material 3 强层次） */
+/* 3. Clean white panels without colored borders + crisp, distinct layered floating shadows (Apple / Google Material 3 strong hierarchy) */
 .sx-stream-wrap {
   gap: 18px;
 }
@@ -3105,7 +3105,7 @@
     0 16px 36px -6px rgba(15, 23, 42, 0.11);
   transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
-/* 彻底去除今日卡片、选中日卡片、四象限卡片的一切彩色描边，仅靠更深一层中性阴影区分焦点 */
+/* Completely remove all colored borders from today's card, the selected day card and quadrant cards; focus is distinguished only by a deeper neutral shadow */
 .sx-day-card.is-today,
 .sx-month-day-card.is-active-day,
 .sx-month-day-card.is-today {
@@ -3151,7 +3151,7 @@
     0 24px 52px -6px rgba(0, 0, 0, 0.68);
 }
 
-/* 4. 悬浮详情抽屉与弹窗：高阶半透明磨砂 + Apple 深度空间投影 */
+/* 4. Floating detail drawer and modals: premium translucent frosting + Apple deep spatial shadows */
 .sx-detail {
   background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(24px) saturate(160%);
@@ -3182,7 +3182,7 @@
     0 28px 72px -12px rgba(0, 0, 0, 0.65);
 }
 
-/* 5. 任务行：保留低饱和优雅优先级底色（无左侧竖条），干净耐看 */
+/* 5. Task rows: keep low-saturation elegant priority tints (no left bar), clean and easy on the eyes */
 .sx-task {
   position: relative;
   border-radius: 9px;
@@ -3222,7 +3222,7 @@
   background: rgba(16, 185, 129, 0.13);
 }
 
-/* 搜索框：Google/Apple 极简内嵌胶囊 */
+/* Search box: Google/Apple minimal inset pill */
 .sx-search-wrap {
   background: rgba(0, 0, 0, 0.045);
   border: 1px solid transparent;
@@ -3242,7 +3242,7 @@
   border-color: rgba(41, 151, 255, 0.45);
 }
 
-/* 6. 表头右侧「+」与卡片标题「+」：极简克制立体按钮 */
+/* 6. "+" at the right of headers and "+" in card titles: minimal, restrained raised buttons */
 .sx-root button.sx-header-add,
 .sx-root button.sx-header-add:not(.clickable-icon) {
   width: 28px;
@@ -3320,7 +3320,7 @@
   margin-left: 2px;
 }
 
-/* 7. 子任务「已完成子任务」紧凑折叠条 */
+/* 7. Compact collapse bar for "Completed subtasks" */
 .sx-sub-done-toggle {
   display: flex;
   align-items: center;
@@ -3342,7 +3342,7 @@
   margin-top: 4px;
 }
 
-/* 8. 新建事项弹窗（AddTaskModal）性冷淡极简排版 */
+/* 8. New task modal (AddTaskModal) understated minimal layout */
 .sx-addmodal {
   display: flex;
   flex-direction: column;
@@ -3464,10 +3464,10 @@
 
 
 /* ==========================================================================
-   v4.1.2 强差异化视觉层级（主体任务绝对醒目 · 一切非任务辅助信息极致退隐）
+   v4.1.2 strongly differentiated visual hierarchy (main task text absolutely prominent · all non-task secondary info recedes to the extreme)
    ========================================================================== */
 
-/* Tier 1：任务主体文字 —— 绝对主角，更大、更实、更锐利 */
+/* Tier 1: task text — the absolute protagonist, larger, more solid, sharper */
 .sx-root .sx-task-title,
 .sx-root .sx-title-text {
   font-size: 15px;
@@ -3480,7 +3480,7 @@
 .theme-dark .sx-root .sx-title-text {
   color: #ffffff;
 }
-/* 子任务略小于父任务，依然清晰突出 */
+/* Subtasks slightly smaller than parent tasks, still clearly prominent */
 .sx-root .sx-task .sx-task .sx-task-title,
 .sx-root .sx-task .sx-task .sx-title-text {
   font-size: 13.5px;
@@ -3491,7 +3491,7 @@
 .theme-dark .sx-root .sx-task .sx-task .sx-title-text {
   color: #f1f5f9;
 }
-/* 已完成任务大幅退隐，绝不抢未完成主体的视觉权重 */
+/* Completed tasks recede heavily, never competing with incomplete tasks for visual weight */
 .sx-root .sx-task.is-done .sx-task-title,
 .sx-root .sx-task.is-done .sx-title-text {
   font-size: 13.5px;
@@ -3502,7 +3502,7 @@
 .theme-dark .sx-root .sx-task.is-done .sx-title-text {
   color: #525866;
 }
-/* 时间轴任务标题同样突出 */
+/* Timeline task titles are equally prominent */
 .sx-root .sx-tl-title {
   font-size: 14px;
   font-weight: 600;
@@ -3512,7 +3512,7 @@
   color: #ffffff;
 }
 
-/* Tier 2：卡片表头、侧边栏、工具栏按钮 —— 退后半步，安静退居二线 */
+/* Tier 2: card headers, sidebar, toolbar buttons — half a step back, quietly in the second row */
 .sx-root .sx-day-card-title,
 .sx-root .sx-col-name {
   font-size: 12.5px;
@@ -3596,7 +3596,7 @@
   color: #e2e8f0;
 }
 
-/* Tier 3：任务辅助信息（日期 / 时间 / 重复 / #标签 / 进度 / 备注）—— 极致弱化不抢眼，悬停才微亮 */
+/* Tier 3: task secondary info (date / time / repeat / #tags / progress / note) — de-emphasized to the extreme, only brightening slightly on hover */
 .sx-root .sx-task-meta,
 .sx-root .sx-task-note,
 .sx-root .sx-task-prog,
@@ -3648,7 +3648,7 @@
   opacity: 1;
   color: #8c96aa;
 }
-/* 可点击的 #标签：悬停时文字变为主题色，提示可点击筛选 */
+/* Clickable #tags: on hover the text turns the theme color, hinting that clicking filters by the tag */
 .sx-root .sx-task .sx-task-tag:hover,
 .theme-dark .sx-root .sx-task .sx-task-tag:hover {
   opacity: 1;
@@ -3661,10 +3661,10 @@
 
 
 /* ==========================================================================
-   v4.2 黄金左右对称单行布局 · 取消粗体还原清秀字重 · 100% 等高对齐
+   v4.2 golden symmetric single-row layout · drop bold to restore a clean font weight · 100% equal-height alignment
    ========================================================================== */
 
-/* 1. 任务标题：取消加粗（400 常规清秀体，彻底消除微软雅黑发粗笨重感），靠纯黑高对比 + 舒展字号自然突出 */
+/* 1. Task title: no bold (400 regular, eliminating the heavy look of Microsoft YaHei), standing out naturally through pure black high contrast + a generous font size */
 .sx-root .sx-task-title,
 .sx-root .sx-title-text {
   font-size: 14.5px;
@@ -3696,7 +3696,7 @@
   color: #f8fafc;
 }
 
-/* 2. 统一等高、严格垂直居中的对称任务行（所有任务行高与间距完全一致） */
+/* 2. Symmetric task rows of uniform height, strictly vertically centered (all task row heights and spacing exactly the same) */
 .sx-root .sx-task {
   margin-bottom: 6px;
 }
@@ -3725,7 +3725,7 @@
   gap: 7px;
 }
 
-/* 3. 右侧辅助信息区：水平单行右对齐，彻底脱离左侧主阅读轴线，平衡左右视觉 */
+/* 3. Right-hand secondary info area: horizontal single row right-aligned, fully off the main left reading axis, balancing left and right */
 .sx-root .sx-task-meta {
   margin-top: 0;
   margin-left: auto;
@@ -3739,7 +3739,7 @@
   font-weight: 400;
   color: #b4bcc8;
   opacity: 0.82;
-  /* 撑满任务行内容区高度，使 #标签的可点击区域上下贯通（视觉位置不变） */
+  /* Stretch to the full height of the task row's content area, so the #tag's clickable area spans top to bottom (its visual position is unchanged) */
   align-self: stretch;
 }
 .sx-root .sx-task-meta > .sx-task-tag {
@@ -3767,7 +3767,7 @@
   color: #b8c0cc;
 }
 
-/* 4. 卡片内边距与头部左右基准线对齐 */
+/* 4. Align card padding with the header's left/right baselines */
 .sx-list-sec-head,
 .sx-day-card-head {
   padding: 13px 16px 10px;
@@ -3779,10 +3779,10 @@
 
 
 /* ==========================================================================
-   v4.2.1 科学语义配色体系（红→琥珀→蓝→灰，绿色 100% 专属于「已完成」与「月度热力图」）
+   v4.2.1 scientific semantic color system (red → amber → blue → gray; green 100% reserved for "completed" and the "monthly heatmap")
    ========================================================================== */
 
-/* 任务行低饱和精致语义底色（浅色 & 深色） */
+/* Low-saturation refined semantic task row tints (light & dark) */
 .sx-root .sx-task.sx-p3 > .sx-task-line {
   background: rgba(225, 29, 72, 0.056);
   border-radius: 9px;
@@ -3799,7 +3799,7 @@
   background: rgba(217, 119, 6, 0.14);
 }
 
-/* 紧急不重要：改为冷静晴空蓝，彻底告别“绿色=已完成”的认知错觉 */
+/* Urgent but not important: changed to calm clear-sky blue, ending the "green = completed" confusion for good */
 .sx-root .sx-task.sx-p1 > .sx-task-line {
   background: rgba(37, 99, 235, 0.058);
   border-radius: 9px;
@@ -3808,7 +3808,7 @@
   background: rgba(59, 130, 246, 0.15);
 }
 
-/* 新建弹窗优先级圆点与选中态同步更新 */
+/* Keep priority dots and selected state in the new task modal in sync */
 .sx-pri-pill.is-q1 .sx-pri-dot { background: #e11d48; }
 .sx-pri-pill.is-q2 .sx-pri-dot { background: #d97706; }
 .sx-pri-pill.is-q3 .sx-pri-dot { background: #2563eb; }
@@ -3821,10 +3821,10 @@
 
 
 /* ==========================================================================
-   v4.3 弹出窗口与悬浮详情抽屉全面极简美学重构（与主界面一脉相承：纯净白底 + 柔和投影 + 无框微填充控件）
+   v4.3 complete minimalist aesthetic overhaul of modals and the floating detail drawer (consistent with the main UI: clean white background + soft shadows + borderless lightly filled controls)
    ========================================================================== */
 
-/* 1. 弹窗遮罩与纯白立体外壳 */
+/* 1. Modal backdrop and pure white raised shell */
 .modal-container:has(.sx-modal) {
   background: rgba(15, 23, 42, 0.28);
   backdrop-filter: blur(6px);
@@ -3859,7 +3859,7 @@
   color: #f8fafc;
 }
 
-/* 2. 弹窗与抽屉统一按钮体系（彻底屏蔽 Obsidian app.css 默认按钮边框与阴影） */
+/* 2. Unified button system for modals and drawer (fully suppressing Obsidian app.css default button borders and shadows) */
 .modal .sx-modal button:not(.clickable-icon),
 .sx-detail button:not(.clickable-icon) {
   box-shadow: none;
@@ -3947,7 +3947,7 @@
   color: #cbd5e1;
 }
 
-/* 3. 无硬边框微填充输入控件（弹窗 & 详情抽屉通用） */
+/* 3. Lightly filled input controls without hard borders (shared by modals & detail drawer) */
 .sx-modal-input,
 .sx-add-field,
 .sx-detail-row input[type="date"],
@@ -3999,7 +3999,7 @@
   font-size: 14px;
 }
 
-/* 4. 新建事项弹窗（AddTaskModal）极简精修 */
+/* 4. New task modal (AddTaskModal) minimal refinement */
 .sx-add-editor-card {
   background: #f5f6f8;
   border: none;
@@ -4047,7 +4047,7 @@
   color: #60a5fa !important;
 }
 
-/* 5. 清单外观弹窗（ListAppearanceModal）极简精修 */
+/* 5. List appearance modal (ListAppearanceModal) minimal refinement */
 .sx-appear-preview {
   background: #f5f6f8 !important;
   border: none !important;
@@ -4109,7 +4109,7 @@
   color: #94a3b8 !important;
 }
 
-/* 6. 右侧悬浮详情抽屉（.sx-detail）同步纯白立体极简 */
+/* 6. Right floating detail drawer (.sx-detail) matching pure white raised minimalism */
 .sx-detail {
   background: #ffffff !important;
   backdrop-filter: none !important;
@@ -4187,10 +4187,10 @@
 
 
 /* ==========================================================================
-   v4.4 移动端深度适配（严密隔离在 max-width: 760px 内，PC 端 100% 零改动）
+   v4.4 in-depth mobile adaptation (strictly isolated within max-width: 760px, 100% unchanged on desktop)
    ========================================================================== */
 
-/* PC 端彻底隐藏移动端专属元素 */
+/* Fully hide mobile-only elements on desktop */
 .sx-mobile-menu-btn,
 .sx-mobile-search-btn,
 .sx-mobile-tabs,
@@ -4199,13 +4199,13 @@
 }
 
 @media (max-width: 760px) {
-  /* 1. 恢复正常纵向流，彻底告别底部导航栏被 Obsidian Mobile 悬浮工具栏遮挡的问题 */
+  /* 1. Restore normal vertical flow, finally fixing the bottom nav bar being covered by the Obsidian Mobile floating toolbar */
   .sx-root {
     flex-direction: row !important;
     position: relative;
   }
 
-  /* 2. 侧边栏变为原生左滑抽屉（点击左上角 ☰ 滑出，底部避让 Obsidian 悬浮栏） */
+  /* 2. Sidebar becomes a native slide-in drawer from the left (tap ☰ at the top left to slide out; bottom avoids the Obsidian floating bar) */
   .sx-mobile-backdrop {
     display: block !important;
     position: fixed;
@@ -4251,7 +4251,7 @@
     font-size: 14px !important;
   }
 
-  /* 3. 顶部工具栏精简紧凑：第一行 [☰ 标题 ... 🔍 +]，第二行工具条横向顺滑滚动绝不截断 */
+  /* 3. Compact top toolbar: first row [☰ title ... 🔍 +], second row toolbar scrolls smoothly horizontally, never truncated */
   .sx-header {
     padding: 8px 12px 6px !important;
     gap: 6px !important;
@@ -4324,7 +4324,7 @@
     background-color: rgba(255, 255, 255, 0.08) !important;
     color: #cbd5e1 !important;
   }
-  /* 手机端搜索框默认收起，点 🔍 才优雅展开占满整行 */
+  /* On phones the search box is collapsed by default and expands gracefully to the full row only after tapping 🔍 */
   .sx-header-right .sx-search-wrap {
     display: none !important;
   }
@@ -4343,7 +4343,7 @@
   .theme-dark .sx-header-right .sx-search-wrap.is-mobile-open {
     background: #23262e !important;
   }
-  /* 手机端隐藏已完成开关收紧文字节省顶栏空间 */
+  /* On phones tighten the hide-completed toggle's text to save top bar space */
   .sx-header-right .sx-toggle {
     font-size: 11px !important;
     gap: 4px !important;
@@ -4354,7 +4354,7 @@
     height: 32px !important;
   }
 
-  /* 第二行操作条：单行横向流畅滚动，绝不截断换行 */
+  /* Second row action bar: single row with smooth horizontal scrolling, never truncated or wrapped */
   .sx-nav {
     order: 3;
     width: 100%;
@@ -4373,7 +4373,7 @@
     flex-shrink: 0;
   }
 
-  /* 4. 移动端专属顶部快捷视图胶囊栏（1 秒切换高频视图，0% 被底部栏遮挡） */
+  /* 4. Mobile-only top quick view pill bar (switch frequently used views in 1 second, 0% covered by the bottom bar) */
   .sx-mobile-tabs {
     display: flex !important;
     align-items: center;
@@ -4422,7 +4422,7 @@
     color: #ffffff !important;
   }
 
-  /* 筛选栏同样支持单行顺滑横向滚动 */
+  /* The filter bar likewise supports smooth single-row horizontal scrolling */
   .sx-filterbar {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -4436,7 +4436,7 @@
     flex-shrink: 0;
   }
 
-  /* 5. 主画布与卡片全宽铺展 + 底部预留 96px 彻底避让 Obsidian Mobile 悬浮工具栏 */
+  /* 5. Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile floating toolbar */
   .sx-board {
     padding: 10px 10px 96px !important;
   }
@@ -4464,7 +4464,7 @@
     padding: 4px 8px 10px !important;
   }
 
-  /* 6. 移动端任务行重构：标题占满整行宽度（绝不被日期挤成 5 字折行），辅助信息优雅落在下方 */
+  /* 6. Mobile task row redesign: title takes the full row width (never squeezed by the date into 5-character wraps), secondary info placed neatly below */
   .sx-root .sx-task-line {
     display: grid !important;
     grid-template-columns: 22px 1fr auto;
@@ -4505,7 +4505,7 @@
     line-height: 1.42 !important;
   }
 
-  /* 7. 我的一月：移动端改为上下排布（上方热力图 + 下方滚动明细流） */
+  /* 7. My month: stacked vertically on mobile (heatmap above + scrolling detail feed below) */
   .sx-month-split {
     flex-direction: column !important;
     gap: 14px !important;
@@ -4522,7 +4522,7 @@
     padding-right: 0 !important;
   }
 
-  /* 8. 四象限与统计复盘：单列流畅排布 + 底部安全留白 */
+  /* 8. Quadrants and stats review: smooth single-column layout + safe bottom padding */
   .sx-quad-grid {
     grid-template-columns: 1fr !important;
     padding: 10px 10px 96px !important;
@@ -4535,7 +4535,7 @@
     padding-bottom: 92px !important;
   }
 
-  /* 9. 详情抽屉与弹窗：移动端全宽/大触控区适配 */
+  /* 9. Detail drawer and modals: full width / large touch targets on mobile */
   .sx-detail {
     position: fixed !important;
     inset: 0 !important;
@@ -4565,14 +4565,14 @@
 
 
 /* ==========================================================================
-   v4.5 移动端手势防冲突、虚拟键盘防遮挡、iOS防自动缩放与 40px 拇指触控热区
+   v4.5 mobile gesture conflict prevention, virtual keyboard overlap prevention, iOS auto-zoom prevention and 40px thumb touch targets
    ========================================================================== */
 .sx-mobile-back-btn {
   display: none !important;
 }
 
 @media (max-width: 760px) {
-  /* 1. 消除安卓/iOS 点击灰块与误选文本，提升原生 App 触控手感 */
+  /* 1. Remove Android/iOS tap highlight and accidental text selection for a more native app touch feel */
   .sx-root,
   .sx-root button,
   .sx-task-line,
@@ -4590,7 +4590,7 @@
     -webkit-user-select: none;
   }
 
-  /* 2. 防误触 Obsidian 上下滑 / 左右侧滑：横向滚动条锁定水平手势，主内容区隔离回弹 */
+  /* 2. Prevent accidentally triggering Obsidian vertical / horizontal swipes: horizontal scrollbars lock horizontal gestures, main content area isolates overscroll */
   .sx-nav,
   .sx-mobile-tabs,
   .sx-filterbar {
@@ -4604,7 +4604,7 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* 3. 扩大勾选圆圈隐形触控热区至 40x40px（视觉仍精巧为 20px，大拇指一戳必中绝不误点详情） */
+  /* 3. Enlarge the invisible touch target of the checkbox circle to 40x40px (visually still a neat 20px, a thumb tap always hits without accidentally opening details) */
   .sx-root .sx-task-line > button.sx-circle {
     position: relative;
   }
@@ -4614,7 +4614,7 @@
     inset: -10px;
   }
 
-  /* 4. 详情抽屉左上角原生「‹ 返回」按钮 */
+  /* 4. Native "‹ Back" button at the top left of the detail drawer */
   .sx-detail button.sx-mobile-back-btn,
   .sx-detail button.sx-mobile-back-btn:not(.clickable-icon) {
     display: inline-flex !important;
@@ -4633,7 +4633,7 @@
     color: #f8fafc !important;
   }
 
-  /* 5. 防 iOS 软键盘聚焦自动放大页面（输入控件强制 16px）+ 弹窗靠顶展示绝不被虚拟键盘遮挡 */
+  /* 5. Prevent iOS from auto-zooming the page when the soft keyboard focuses (inputs forced to 16px) + modals shown near the top, never covered by the virtual keyboard */
   .sx-root input[type="text"],
   .sx-root input[type="date"],
   .sx-root input[type="time"],
@@ -4658,7 +4658,7 @@
 
 
 /* ==========================================================================
-   v5.0 Things 3 级极简单顶栏移动端架构 + 全视图逐页精修（严密隔离 <= 760px，PC 端 100% 零改动）
+   v5.0 Things 3-level minimal single top bar mobile architecture + page-by-page refinement of all views (strictly isolated <= 760px, 100% unchanged on desktop)
    ========================================================================== */
 .sx-mobile-more-btn,
 .sx-hm-mobile-nav {
@@ -4666,7 +4666,7 @@
 }
 
 @media (max-width: 760px) {
-  /* 1. 极致精简的唯一单行顶栏（仅 48px 高，把 85%+ 屏幕还给任务！） */
+  /* 1. Ultra-compact single top bar (only 48px high, giving 85%+ of the screen back to tasks!) */
   .sx-header {
     height: 48px !important;
     min-height: 48px !important;
@@ -4674,7 +4674,7 @@
     flex-wrap: nowrap !important;
     gap: 8px !important;
   }
-  /* 次级操作全部收纳进右上角「···」原生菜单，彻底消除 3~4 层顶部叠罗汉 */
+  /* All secondary actions tucked into the native "···" menu at the top right, eliminating 3–4 stacked layers at the top */
   .sx-nav,
   .sx-header-right .sx-toggle {
     display: none !important;
@@ -4701,7 +4701,7 @@
     top: 52px !important;
   }
 
-  /* 2. 彻底修好「我的一月」：上方固定紧凑绿色热力月历（永不被滚走）+ 下方独立滚动明细流 */
+  /* 2. Properly fix "My month": compact green heatmap calendar fixed at the top (never scrolled away) + independently scrolling detail feed below */
   .sx-board.sx-month-board {
     display: flex !important;
     flex-direction: column !important;
@@ -4786,7 +4786,7 @@
     position: relative;
   }
 
-  /* 3. 彻底修好「四象限」：取消每张卡片内部固定高度与嵌套滚动，整页唯一顺滑单滚动条！ */
+  /* 3. Properly fix "Quadrants": remove fixed heights and nested scrolling inside each card, leaving a single smooth scrollbar for the whole page! */
   .sx-board:has(.sx-quad-grid) {
     display: block !important;
     overflow-y: auto !important;
@@ -4813,7 +4813,7 @@
     padding: 4px 8px 10px !important;
   }
 
-  /* 4. 「重复」与看板列在手机端自然纵向单列铺满，告别左右硬拖窄列 */
+  /* 4. "Repeat" and kanban columns naturally fill a single vertical column on phones, no more dragging narrow columns sideways */
   .sx-board:has(> .sx-col) {
     flex-direction: column !important;
     overflow-x: hidden !important;
@@ -4832,7 +4832,7 @@
     max-height: none !important;
   }
 
-  /* 5. 「日程」时间轴窄屏适配 */
+  /* 5. "Schedule" timeline narrow screen adaptation */
   .sx-tl-label {
     width: 44px !important;
     flex: 0 0 44px !important;
@@ -4843,7 +4843,7 @@
     width: 100% !important;
   }
 
-  /* 6. 「统计复盘」严格锁定单列 100% 宽度，杜绝柱状图撑宽溢出右边缘 */
+  /* 6. "Stats review" strictly locked to a single 100%-wide column, preventing bar charts from overflowing the right edge */
   .sx-stats {
     width: 100% !important;
     max-width: 100% !important;
@@ -4885,7 +4885,7 @@
 
 
 /* ==========================================================================
-   v5.1 侧边栏「标签」总览入口 & 无静态内联样式工具类
+   v5.1 sidebar "Tags" overview entry & utility classes without static inline styles
    ========================================================================== */
 .sx-hidden {
   display: none !important;
@@ -4945,10 +4945,10 @@
 
 
 /* ==========================================================================
-   v5.2 手机端详情页、新建弹窗、抽屉安全区与统一控件比例精修（严密隔离 <= 760px，PC 端 100% 零改动）
+   v5.2 refinement of mobile detail page, new task modal, drawer safe area and unified control proportions (strictly isolated <= 760px, 100% unchanged on desktop)
    ========================================================================== */
 @media (max-width: 760px) {
-  /* 1. 彻底解决抽屉/详情页顶部与手机状态栏重叠：改为相对于 .sx-root 定位（自动停在 Obsidian 顶栏正下方！） */
+  /* 1. Fully fix the drawer/detail page top overlapping the phone status bar: position relative to .sx-root instead (automatically sits right below the Obsidian top bar!) */
   .sx-root {
     overflow: hidden;
   }
@@ -4974,7 +4974,7 @@
     z-index: 480 !important;
   }
 
-  /* 2. 详情页顶部栏：放大「‹ 返回」大触控按钮，清清楚楚一按就回，绝不顶状态栏 */
+  /* 2. Detail page top bar: enlarged "‹ Back" touch button, clearly goes back in one tap, never pushing into the status bar */
   .sx-detail .sx-detail-head {
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(15, 23, 42, 0.06);
@@ -5001,12 +5001,12 @@
     font-size: 13.5px;
     color: #6b7280;
   }
-  /* 手机端已有显眼「‹ 返回」，隐藏右上角多余小 × 按钮减少拥挤 */
+  /* Phones already have a prominent "‹ Back", so hide the redundant small × button at the top right to reduce clutter */
   .sx-detail .sx-detail-head > .sx-icon-btn {
     display: none !important;
   }
 
-  /* 3. 统一手机端全部表单字阶与高度（告别“不重复”、清单、日期、胶囊字体大小参差不齐！） */
+  /* 3. Unify all form font sizes and heights on phones (no more mismatched font sizes between "No repeat", list, date and pills!) */
   .sx-root input[type="text"],
   .sx-root input[type="date"],
   .sx-root input[type="time"],
@@ -5019,7 +5019,7 @@
     font-weight: 400 !important;
   }
 
-  /* 标题输入框保持 16px 清爽突出 */
+  /* Title input stays a clean, prominent 16px */
   .sx-detail .sx-detail-title,
   .modal:has(.sx-modal) .sx-add-title-inp {
     font-size: 16px !important;
@@ -5028,7 +5028,7 @@
     padding: 6px 2px 10px !important;
   }
 
-  /* 日期/时间、重复/清单 严格 2 列等宽网格（40px 统一高度、10px 圆角，像素级整齐！） */
+  /* Date/time and repeat/list in a strict 2-column equal-width grid (uniform 40px height, 10px radius, pixel-perfect!) */
   .sx-detail .sx-detail-row:not(.sx-detail-quick) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -5044,7 +5044,7 @@
     border-radius: 10px !important;
   }
 
-  /* 快捷日期胶囊与重要/紧急胶囊：统一 13px 字号、34px 舒适高度 */
+  /* Quick date pills and important/urgent pills: uniform 13px font size, comfortable 34px height */
   .sx-detail .sx-detail-quick {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -5084,7 +5084,7 @@
     padding: 0 12px;
   }
 
-  /* 详情页底部操作区：整齐网格大按钮（40px 高，单手好点不挤压） */
+  /* Detail page bottom action area: neat grid of large buttons (40px high, easy to tap one-handed without crowding) */
   .sx-detail .sx-detail-btns {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -5098,7 +5098,7 @@
     border-radius: 11px !important;
   }
 
-  /* 4. 新建事项弹窗（AddTaskModal）手机端 2 列严格等宽对齐 + 统一字阶 */
+  /* 4. New task modal (AddTaskModal) on phones: strict 2-column equal-width alignment + unified font sizes */
   .modal-container:has(.sx-modal) {
     align-items: flex-start !important;
     padding: 58px 12px 24px !important;
@@ -5161,7 +5161,7 @@
     border-radius: 11px !important;
   }
 
-  /* 5. 清单外观弹窗：大触控格 4x4 图标 */
+  /* 5. List appearance modal: large 4x4 touch grid of icons */
   .sx-appear-icons {
     grid-template-columns: repeat(4, 1fr) !important;
     gap: 10px !important;
@@ -5175,10 +5175,10 @@
 
 
 /* ==========================================================================
-   v5.3 子任务层级区分（PC+手机）、持续多天徽章、创建并完成按钮、常驻标签与手机清单可见性
+   v5.3 subtask hierarchy distinction (desktop + phone), multi-day badge, create-and-complete button, always-visible tags and list visibility on phones
    ========================================================================== */
 
-/* 1. 侧边栏防止 flex 压缩，确保「我的清单」与「标签」完整可滚 */
+/* 1. Prevent flex shrinking in the sidebar, ensuring "My lists" and "Tags" are fully scrollable */
 .sx-rail > * {
   flex-shrink: 0;
 }
@@ -5192,7 +5192,7 @@
   color: #64748b;
 }
 
-/* 2. 子任务层级视觉区分（PC 端：清晰缩进 + 极细树状引导线 + 略小字号与柔和色阶） */
+/* 2. Visual distinction of subtask hierarchy (desktop: clear indentation + very thin tree guide lines + slightly smaller font and softer color) */
 .sx-root .sx-task.sx-is-subtask {
   position: relative;
   border-left: 1.5px solid rgba(15, 23, 42, 0.09);
@@ -5230,7 +5230,7 @@
 .sx-sub-done-toggle.sx-depth-3 { padding-left: 68px; }
 .sx-sub-done-toggle.sx-depth-4 { padding-left: 82px; }
 
-/* 3. 多天持续任务徽章 & 弹窗/详情起止日期布局 */
+/* 3. Multi-day task badge & start/end date layout in modal/details */
 .sx-meta-span {
   display: inline-flex;
   align-items: center;
@@ -5284,13 +5284,13 @@
 .sx-add-field-col {
   display: flex;
   flex-direction: column;
-  /* 标签换行时：同一行内各输入框顶部对齐，标签底部紧贴输入框 */
+  /* When labels wrap: inputs in the same row are top-aligned, and labels sit right on top of their inputs */
   justify-content: flex-end;
   align-self: stretch;
   gap: 4px;
   min-width: 0;
 }
-/* 纵向标签列中输入框保持自身高度（.sx-add-field 的 flex: 1 只用于横向行） */
+/* In a vertical label column inputs keep their own height (.sx-add-field's flex: 1 is only for horizontal rows) */
 .sx-add-field-col > .sx-add-field {
   flex: 0 0 auto;
 }
@@ -5303,7 +5303,7 @@
   color: #64748b;
 }
 
-/* 4. 「✓ 创建并完成」绿色补录按钮 */
+/* 4. Green "✓ Create and complete" button for back-filling */
 .modal .sx-modal button.sx-btn-done-add,
 .sx-modal button.sx-btn-done-add {
   background-color: rgba(22, 163, 74, 0.11) !important;
@@ -5321,9 +5321,9 @@
   color: #4ade80 !important;
 }
 
-/* 5. 移动端专属（<= 760px，严格隔离不影响 PC）：子任务清晰缩进+小字号、抽屉首屏直达「我的清单」与「标签」、3 按钮不折行 */
+/* 5. Mobile only (<= 760px, strictly isolated from desktop): clearly indented subtasks + smaller font, drawer shows "My lists" and "Tags" on the first screen, 3 buttons without wrapping */
 @media (max-width: 760px) {
-  /* 抽屉紧凑化：让「我的清单」直接在抽屉首屏露出，下滑即见「标签」 */
+  /* Compact drawer: show "My lists" directly on the drawer's first screen, with "Tags" just a scroll away */
   .sx-rail {
     padding: 10px 10px 96px !important;
   }
@@ -5345,7 +5345,7 @@
     min-height: 32px !important;
   }
 
-  /* 移动端展开子任务：清晰缩进 + 竖向引导线 + 更小字号 + 更小圆圈（精准覆盖普通任务规则） */
+  /* Expanded subtasks on mobile: clear indentation + vertical guide line + smaller font + smaller circle (precisely overriding regular task rules) */
   .sx-root .sx-task.sx-is-subtask {
     padding-left: 6px !important;
     margin-top: 2px !important;
@@ -5380,7 +5380,7 @@
   .sx-sub-done-toggle.sx-depth-2 { padding-left: 40px !important; }
   .sx-sub-done-toggle.sx-depth-3 { padding-left: 52px !important; }
 
-  /* 移动端新建事项弹窗：起止日期 2 列等宽 + 时间独立一行 + 底部 3 按钮整齐单行 */
+  /* Mobile new task modal: start/end dates in 2 equal-width columns + time on its own row + 3 bottom buttons neatly on one row */
   .sx-add-date-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -5406,10 +5406,10 @@
 
 
 /* ==========================================================================
-   v5.4 任务输入弹窗 & 详情抽屉美学升级：自动伸缩备注框 + 浅色属性区分 + 左上角一键切换清单
+   v5.4 aesthetic upgrade of the task input modal & detail drawer: auto-growing note box + light-tinted attribute groups + one-click list switching at the top left
    ========================================================================== */
 
-/* 1. 备注输入框按文字内容自动调节高度（无手动拖拽角标，超长才平滑滚动） */
+/* 1. Note textarea auto-adjusts its height to the text (no manual resize handle, scrolls smoothly only when very long) */
 .sx-auto-ta,
 .modal .sx-modal textarea.sx-auto-ta,
 .sx-detail textarea.sx-detail-note.sx-auto-ta {
@@ -5450,7 +5450,7 @@
   color: #e5e7eb !important;
 }
 
-/* 2. 柔和浅色属性分组与控件（高雅低饱和度，一眼区分日期/清单/重复/标签） */
+/* 2. Soft light-tinted attribute groups and controls (elegant low saturation, telling date/list/repeat/tags apart at a glance) */
 .sx-prop-group.sx-prop-date {
   background: rgba(37, 99, 235, 0.032);
   border: 1px solid rgba(37, 99, 235, 0.08);
@@ -5468,7 +5468,7 @@
   margin: 2px 0;
 }
 
-/* 日期 & 时间控件：浅天蓝 */
+/* Date & time controls: light sky blue */
 .sx-root input.sx-field-date,
 .modal .sx-modal input.sx-field-date,
 .sx-detail input.sx-field-date {
@@ -5492,7 +5492,7 @@
   color: #dbeafe !important;
 }
 
-/* 清单选择器（新建弹窗）：跟随所选清单主题色 */
+/* List picker (new task modal): follows the selected list's theme color */
 .modal .sx-modal select.sx-field-list {
   background-color: color-mix(in srgb, var(--sx-c, #0071e3) 10%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 22%, transparent) !important;
@@ -5501,7 +5501,7 @@
   border-radius: 10px !important;
 }
 
-/* 重复选择器：浅薰衣草紫 */
+/* Repeat picker: light lavender */
 .sx-root select.sx-field-repeat,
 .modal .sx-modal select.sx-field-repeat,
 .sx-detail select.sx-field-repeat {
@@ -5518,7 +5518,7 @@
   color: #ddd6fe !important;
 }
 
-/* 标签输入与标签容器：浅薄荷青 */
+/* Tag input and tag container: light mint cyan */
 .modal .sx-modal input.sx-field-tag {
   background-color: rgba(13, 148, 136, 0.068) !important;
   border: 1px solid rgba(13, 148, 136, 0.13) !important;
@@ -5565,7 +5565,7 @@
   flex: 1;
 }
 
-/* 3. 任务详情页左上角：可直接点击切换的彩色清单胶囊 */
+/* 3. Top left of the task detail page: colored list pill that can be clicked to switch lists directly */
 .sx-detail .sx-detail-listpill.sx-detail-list-picker {
   position: relative;
   display: inline-flex;
@@ -5613,7 +5613,7 @@
   height: 13px;
 }
 
-/* 4. 详情页整齐 2 列属性行 & 统一四象限优先级胶囊 */
+/* 4. Neat 2-column attribute rows in the detail page & unified quadrant priority pills */
 .sx-detail .sx-detail-row.sx-detail-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5678,7 +5678,7 @@
 .theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q3.is-on { color: #60a5fa !important; }
 .theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q4.is-on { color: #e2e8f0 !important; }
 
-/* 5. 新建事项弹窗编辑卡片柔和精致润色 */
+/* 5. Soft, refined polish of the new task modal's edit card */
 .modal .sx-addmodal .sx-add-editor-card {
   background: #faf9f6 !important;
   border: 1px solid rgba(15, 23, 42, 0.06) !important;
@@ -5690,7 +5690,7 @@
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
-/* 6. 移动端专属（<= 760px，严格隔离不影响 PC）：左上角大触控清单胶囊 + 等高舒适控件 */
+/* 6. Mobile only (<= 760px, strictly isolated from desktop): large touch list pill at the top left + comfortable equal-height controls */
 @media (max-width: 760px) {
   .sx-detail .sx-detail-listpill.sx-detail-list-picker {
     height: 36px !important;
@@ -5723,7 +5723,7 @@
 
 
 /* ==========================================================================
-   v5.4.2 任务详情抽屉三段式布局：顶栏固定 + 中间独立滚动 + 底部「完成/失败/打开文件/删除」固定不随滚动
+   v5.4.2 three-part layout for the task detail drawer: fixed top bar + independently scrolling middle + fixed bottom "Complete/Fail/Open file/Delete" that doesn't scroll
    ========================================================================== */
 .sx-detail {
   display: flex !important;
@@ -5790,7 +5790,7 @@
     padding: 12px 16px 20px !important;
     gap: 12px !important;
   }
-  /* 手机端底部操作栏固定在 Obsidian 悬浮底栏正上方，永不随内容滚走且永不被遮挡 */
+  /* On phones the bottom action bar is fixed right above the Obsidian floating bottom bar, never scrolling away with the content and never covered */
   .sx-detail .sx-detail-btns {
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -5806,7 +5806,7 @@
 }
 
 /* ==========================================================================
-   v5.4.4 任务详情页标题多行自动换行与精致排版（PC + 移动端）
+   v5.4.4 multi-line auto-wrapping and refined typography for the task detail title (desktop + mobile)
    ========================================================================== */
 .sx-root .sx-detail textarea.sx-detail-title.sx-auto-ta {
   display: block;
@@ -5877,7 +5877,7 @@
   padding: 6px 4px 12px;
 }
 
-/* ---------- 侧栏拖动调整宽度 ---------- */
+/* ---------- Sidebar drag-to-resize ---------- */
 .sx-rail-resizer {
   flex: 0 0 8px;
   width: 8px;
@@ -5913,18 +5913,18 @@
     display: none !important;
   }
 }
-/* 日卡片「重置手动排序」按钮位于「+」左侧 */
+/* Day card "Reset manual sort" button sits to the left of "+" */
 .sx-root button.sx-reset-order-btn + button.sx-sec-add-btn,
 .sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon) {
   margin-left: 2px;
 }
-/* 禁用的菜单项仍需响应悬停，才能显示说明原因的提示 */
+/* Disabled menu items still need to respond to hover to show the tooltip explaining why */
 .menu-item.is-disabled.sx-menu-item-hint {
   pointer-events: auto;
   cursor: default;
 }
-/* ---------- 侧边栏右下角「设置」齿轮：贴底悬浮，随侧边栏滚动始终可见 ---------- */
-/* 底部 padding 区域也由页脚铺满底色（负 bottom/margin 抵消侧边栏自身的 padding-bottom），避免滚动内容从齿轮下方透出 */
+/* ---------- "Settings" gear at the bottom right of the sidebar: sticky at the bottom, always visible as the sidebar scrolls ---------- */
+/* The bottom padding area is also filled with the footer's background (negative bottom/margin offsets the sidebar's own padding-bottom), so scrolling content doesn't show through below the gear */
 .sx-rail-foot {
   position: sticky;
   bottom: -12px;
@@ -5964,7 +5964,7 @@
   .sx-rail .sx-rail-spacer {
     display: block !important;
   }
-  /* 手机抽屉的 padding-bottom 为 96px（避让 Obsidian 悬浮工具栏），齿轮停在其上方 */
+  /* The phone drawer's padding-bottom is 96px (avoiding the Obsidian floating toolbar); the gear sits above it */
   .sx-rail .sx-rail-foot {
     bottom: -96px;
     margin-bottom: -96px;
@@ -5972,7 +5972,7 @@
   }
 }
 
-/* 新建事项弹窗 & 任务详情抽屉：统一的柔和光晕焦点指示（胶囊组 · 下拉框 · 日期/时间 · 文本输入） */
+/* New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns · date/time · text inputs) */
 .sx-addmodal,
 .sx-detail {
   --sx-focus-ring: rgba(0, 113, 227, 0.38);
@@ -6018,14 +6018,14 @@
   padding-inline: 6px;
 }
 
-/* 胶囊文字按加粗宽度预留空间：选中（加粗）与未选中宽度一致，切换时布局不抖动 */
+/* Reserve space for pill text at bold width: selected (bold) and unselected widths match, so the layout doesn't jitter when switching */
 .sx-add-pill .sx-pill-label {
   display: inline-grid;
 }
 .sx-add-pill .sx-pill-label::after {
   content: attr(data-text);
   content: attr(data-text) / "";
-  font-weight: 500; /* 与 .is-on 选中态字重一致 */
+  font-weight: 500; /* Matches the font weight of the selected .is-on state */
   height: 0;
   overflow: hidden;
   visibility: hidden;
@@ -6037,7 +6037,7 @@
   box-shadow: var(--sx-focus-glow-filled) !important;
 }
 
-/* 深色主题下拉框：原生下拉列表使用深色配色，选项沿用下拉框的主题色文字 */
+/* Dark-theme dropdowns: the native dropdown list uses a dark color scheme, and options keep the dropdown's theme-colored text */
 .theme-dark .modal .sx-modal select,
 .theme-dark .sx-detail select {
   color-scheme: dark;
@@ -6052,7 +6052,7 @@
   color: #a78bfa;
 }
 
-/* 标题行徽标（顺延 N 天 / 持续 N 天）：标签上下留出与徽标内边距相同的空间，徽标出现或消失时标题行高度不变，下方内容不跳动 */
+/* Title-row badges (postponed N days / lasts N days): the label keeps the same vertical space as the badge padding, so the title row height stays the same whether a badge appears or not, and the content below doesn't jump */
 .sx-detail-date-head > .sx-detail-label,
 .sx-add-sec-head > .sx-add-sec-lbl {
   padding-block: 1px;

@@ -2,7 +2,7 @@ import { parseSmartInput, nextOccurrence, humanRepeat, humanDate, overdueDays, c
 import { resolveLang, setLang } from "../src/i18n";
 import { parseMarkdown, serializeTasks, isTaskLine } from "../src/store";
 
-const NOW = "2026-12-05"; // 周六
+const NOW = "2026-12-05"; // Saturday
 setLang("zh");
 const assert = (cond: boolean, msg: string) => {
   if (!cond) {
@@ -53,7 +53,7 @@ const again = parseMarkdown(out);
 assert(JSON.stringify(again.map((x: any) => [x.title, x.due, x.children.length])) === JSON.stringify([["TTA溶解方案", "2026-12-03", 2], ["月度汇报", "2026-12-05", 0]]), "序列化往返");
 console.log(out);
 
-// ---- v0.2 新增：时间解析、跨清单唯一 id ----
+// ---- New in v0.2: time parsing, ids unique across lists ----
 p = parseSmartInput("写周报 明天 9:30 每月 重要", NOW);
 assert(p.title === "写周报" && p.time === "09:30" && p.repeat === "every month" && p.due === "2026-12-06", "时间 9:30 解析");
 p = parseSmartInput("站会 今天 9点", NOW);
@@ -66,7 +66,7 @@ const a = parseMarkdown("- [ ] A\n  - [ ] A1", "3:");
 const b = parseMarkdown("- [ ] B", "7:");
 assert(a[0].id === "3:0" && a[0].children[0].id === "3:1" && b[0].id === "7:0", "跨清单 id 唯一");
 
-// ---- 界面语言：中文界面仅用于 zh*，其余语言回退英文 ----
+// ---- UI language: Chinese UI only for zh*, all other languages fall back to English ----
 assert(resolveLang("zh") === "zh" && resolveLang("zh-TW") === "zh", "zh / zh-TW → 中文");
 assert(resolveLang(null) === "en" && resolveLang("en") === "en", "未设置 / en → 英文");
 assert(resolveLang("de") === "en" && resolveLang("ja") === "en" && resolveLang("fr") === "en", "不支持的语言 → 英文");
@@ -78,7 +78,7 @@ assert(humanDate("2026-12-06", NOW) === "Tomorrow" && humanDate("2026-12-19", NO
 setLang("zh");
 assert(humanDate("2026-12-06", NOW) === "明天", "中文 humanDate");
 
-// ---- i18next 资源：中英文键一致、插值与复数 ----
+// ---- i18next resources: matching Chinese/English keys, interpolation and plurals ----
 import en from "../src/locales/en.json";
 import zh from "../src/locales/zh.json";
 import { tr } from "../src/i18n";
@@ -96,7 +96,7 @@ setLang("zh");
 assert(tr("view.matchedTasks", { count: 3 }) === "共 3 项", tr("view.matchedTasks", { count: 3 }));
 assert(humanRepeat("every 2 weeks") === "每2周" && humanRepeat("every year") === "每年", "中文重复规则");
 
-// ---- 首次启动的默认文件夹（模块加载时语言为英文：node 环境无 localStorage） ----
+// ---- Default folders on first launch (language is English at module load: no localStorage in node) ----
 import { resolveInitialSettings, setEmojiShorthands, setFieldNames, parseTaskLine, serializeTask, LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES, TaskStore, sortByDayOrder, DEFAULT_SETTINGS } from "../src/store";
 void (async () => {
   const none = async () => false;
@@ -113,7 +113,7 @@ void (async () => {
   r = await resolveInitialSettings({ folder: "Work" }, none);
   assert(!("folder" in r) && r.memoFolder === "Shixu/Memos", "只补全缺失的字段");
   assert(r.fieldNames?.important === "重要" && r.fieldNames?.order === "排序", "已有 data.json 的老用户沿用中文字段名");
-  // 新增 order 字段前已保存的字段名：按“是”的写法补全对应语言的 order 字段名
+  // Field names saved before the order field existed: fill in the order field name in the language matching the saved "yes" form
   const old = (names: object) => resolveInitialSettings({ folder: "Work", memoFolder: "Notes", fieldNames: names as never, quickAddLanguages: [] }, none);
   r = await old({ important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" });
   assert(JSON.stringify(r.fieldNames) === JSON.stringify({ ...ENGLISH_FIELD_NAMES }), `英文字段名补全 order ${JSON.stringify(r.fieldNames)}`);
@@ -125,7 +125,7 @@ void (async () => {
   assert(r.fieldNames?.order === "排序" && r.fieldNames?.important === "order", `补全的名称不与已有名称重复 ${JSON.stringify(r.fieldNames)}`);
 })();
 
-// ---- Markdown 字段名可配置；内置中英文字段名始终可识别 ----
+// ---- Configurable Markdown field names; built-in Chinese/English field names are always recognized ----
 setFieldNames(ENGLISH_FIELD_NAMES);
 let line = parseTaskLine("- [ ] 写周报 [重要::是] [紧急::是] [顺延::3]")!;
 assert(line.important && line.urgent && line.postponed === 3 && line.title === "写周报", "英文设置下仍识别中文字段");
@@ -137,7 +137,7 @@ assert(serializeTask(line) === "- [ ] A [prio::ja] [rush::ja] [delay::2]", seria
 line = parseTaskLine("- [ ] B [prio::nein]")!;
 assert(!line.important && line.title === "B [prio::nein]", "非“是”值不视为标记");
 
-// ---- 日视图手动排序字段 [order::n] ----
+// ---- Day view manual sort field [order::n] ----
 line = parseTaskLine("- [ ] C 📅 2026-12-05 [pos:: 2] [排序::9]")!;
 assert(line.order === 2 && line.title === "C [排序::9]", `自定义 order 字段名 ${JSON.stringify(line)}`);
 line = parseTaskLine("- [ ] D [order::3] #work")!;
@@ -157,7 +157,7 @@ void (async () => {
   const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
   const mk = (name: string, md: string) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") });
   store.lists = [mk("A", "- [ ] a1 [排序::1]\n- [ ] a2\n"), mk("B", "- [ ] b1 [排序::3]\n")];
-  // 当前显示顺序 a1, b1, a2：把 a2 拖到 a1 之前
+  // Current display order a1, b1, a2: drag a2 before a1
   assert(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0"), "拖拽排序成功");
   assert(written.get("T/A.md") === "# A\n\n- [ ] a1 [排序::2]\n- [ ] a2 [排序::1]\n", JSON.stringify(written.get("T/A.md")));
   assert(!written.has("T/B.md"), "序号未变的清单不重写");
@@ -173,7 +173,7 @@ void (async () => {
   assert((await store.clearOrder(["A:0", "B:0"])) === 0 && !written.size, "没有序号时不写入");
 })();
 
-// ---- 表情简写 ⏫ / 🔺 ----
+// ---- Emoji shorthand ⏫ / 🔺 ----
 line = parseTaskLine("- [ ] 评审 ⏫ 🔺 📅 2026-12-10")!;
 assert(line.important && line.urgent && line.title === "评审", `关闭时也识别表情 ${JSON.stringify(line)}`);
 assert(serializeTask(line) === "- [ ] 评审 📅 2026-12-10 [重要::是] [紧急::是]", serializeTask(line));
@@ -185,7 +185,7 @@ line = parseTaskLine("- [ ] 旧 [重要::是]")!;
 assert(line.important && serializeTask(line) === "- [ ] 旧 ⏫", "开启时字段写法仍可读取并转为表情");
 setEmojiShorthands(false);
 assert(serializeTask(line) === "- [ ] 旧 [重要::是]", "关闭后表情转回字段");
-// ---- 日期 emoji：📅 / ⏳ 均可识别，所选者优先，写入时使用所选者 ----
+// ---- Date emoji: both 📅 / ⏳ are recognized, the selected one takes precedence and is used when writing ----
 import { setDayEmoji } from "../src/store";
 line = parseTaskLine("- [ ] C ⏳ 2026-12-9 🔁 every week")!;
 assert(line.due === "2026-12-09" && line.repeat === "every week" && line.title === "C", `默认设置下识别 ⏳ ${JSON.stringify(line)}`);
@@ -201,7 +201,7 @@ line = parseTaskLine("- [ ] F 🔁 every other day ⏳ 2026-12-10")!;
 assert(line.repeat === "every other day" && line.due === "2026-12-10", `非标准重复规则止于 ⏳ ${JSON.stringify(line)}`);
 setDayEmoji("📅");
 
-// ---- 快捷输入解析语言：英文 / 中文 / 同时启用 / 全部关闭 ----
+// ---- Quick-add parsing languages: English / Chinese / both / none ----
 import { setQuickAddLanguages } from "../src/dates";
 setQuickAddLanguages(["en"]);
 const en1 = parseSmartInput("Report tomorrow 3pm important #work", NOW);
@@ -228,13 +228,13 @@ const none2 = parseSmartInput("明天 tomorrow 15:30 12/9 #tag", NOW);
 assert(none2.title === "明天 tomorrow" && none2.time === "15:30" && none2.due === "2026-12-09" && none2.tags[0] === "tag", `全部关闭时仅识别通用格式 ${JSON.stringify(none2)}`);
 setQuickAddLanguages(["zh"]);
 
-// ---- 创建日期 ➕ ----
+// ---- Created date ➕ ----
 const created = parseTaskLine("- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10");
 assert(created!.createdAt === "2026-02-08" && created!.startDate === "2026-02-09" && created!.title === "C", `解析创建日期 ${JSON.stringify(created)}`);
 assert(serializeTask(created!) === "- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10", `创建日期写在其他日期之前 ${serializeTask(created!)}`);
 assert(parseTaskLine("- [ ] D ➕2026-02-08")!.createdAt === "2026-02-08", "识别不带空格的 ➕ 日期");
 
-// ---- 日期与时间 emoji 后的空格：写入可配置，解析两种写法都识别 ----
+// ---- Space after date and time emojis: configurable when writing, both forms recognized when parsing ----
 import { setInsertSpaceAfterDateEmoji } from "../src/store";
 const spaced = "- [x] E ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10 ⏰ 09:30 ✅ 2026-02-11";
 const compact = "- [x] E ➕2026-02-08 🛫2026-02-09 📅2026-02-10 ⏰09:30 ✅2026-02-11";
@@ -249,7 +249,7 @@ assert(serializeTask(parseTaskLine("- [-] F ❌ 2026-02-11")!) === "- [-] F ❌2
 setInsertSpaceAfterDateEmoji(true);
 assert(serializeTask(parseTaskLine(compact)!) === spaced, `加空格写入 ${serializeTask(parseTaskLine(compact)!)}`);
 
-// ---- 水平分隔线不应解析为任务 ----
+// ---- Horizontal rules must not be parsed as tasks ----
 const hr = parseMarkdown("- [ ] A\n---\n- [ ] B\n***\n- - -\n___\n  ---\n-----");
 assert(hr.length === 2 && hr[0].title === "A" && hr[1].title === "B", `水平分隔线不是任务 (${hr.map((x: any) => x.title).join("|")})`);
 const hr2 = parseMarkdown("- [ ] A\n  - [ ] A1\n---\n- B\n-[x] C");
@@ -257,7 +257,7 @@ assert(hr2.length === 3 && hr2[0].children.length === 1 && hr2[1].title === "B" 
 assert(parseMarkdown("-foo").length === 0, "-foo 不是列表项");
 assert(!isTaskLine("---") && !isTaskLine("- - -") && isTaskLine("- [ ] x") && isTaskLine("- x"), "isTaskLine");
 
-// ---- #标签：与 Obsidian 规则一致 ----
+// ---- #tags: consistent with Obsidian's rules ----
 p = parseSmartInput("Einkaufen #Küche #Bücher/Größe #straße", NOW);
 assert(JSON.stringify(p.tags) === JSON.stringify(["Küche", "Bücher/Größe", "straße"]) && p.title === "Einkaufen", `变音符标签 ${JSON.stringify(p.tags)}`);
 p = parseSmartInput("任务 #工作, #café. #日本語 #tag-a_b #🎉", NOW);

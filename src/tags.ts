@@ -1,31 +1,31 @@
 /**
- * #标签识别规则，与 Obsidian 本体保持一致。
+ * #tag recognition rules, consistent with Obsidian itself.
  *
- * Obsidian (app.js) 的规则：
- *   - `#` 必须位于行首或空白字符之后；
- *   - 标签体为最长的一段「非禁用字符」，禁用字符为：空白、
- *     U+2000–U+206F（常规标点）、U+2E00–U+2E7F（补充标点）以及
+ * Obsidian's (app.js) rules:
+ *   - `#` must be at the start of the line or after a whitespace character;
+ *   - the tag body is the longest run of "non-forbidden characters"; the forbidden characters are: whitespace,
+ *     U+2000–U+206F (General Punctuation), U+2E00–U+2E7F (Supplemental Punctuation) and
  *     ' ! " # $ % & ( ) * + , . : ; < = > ? @ ^ ` { | } ~ [ ] \
- *     因此中文、日文、带变音符的字母（ä ö ü ß é …）、emoji、`_`、`-`、`/` 都允许；
- *   - 遇到禁用字符即结束（如 `#tag,` 识别为 `tag`），无长度限制；
- *   - 纯数字（如 `#123`）不是标签。
+ *     so Chinese, Japanese, letters with diacritics (ä ö ü ß é …), emoji, `_`, `-`, `/` are all allowed;
+ *   - the tag ends at the first forbidden character (e.g. `#tag,` is recognized as `tag`), with no length limit;
+ *   - purely numeric ones (e.g. `#123`) are not tags.
  */
 const TAG_CHAR = "[^\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#$%&()*+,.:;<=>?@^`{|}~\\[\\]\\\\\\s]";
 
-/** 匹配文本中的 #标签：捕获组 1 为前导空白（或空），捕获组 2 为标签名（不含 #）。 */
+/** Matches #tags in text: capture group 1 is the leading whitespace (or empty), capture group 2 is the tag name (without #). */
 export const TAG_IN_TEXT_RE = new RegExp(`(^|\\s)#(${TAG_CHAR}+)`, "g");
 
 const TAG_NAME_RE = new RegExp(`^${TAG_CHAR}+$`);
 const NUMERIC_RE = /^\d+$/;
 
-/** 标签名（不含 #）是否为 Obsidian 认可的合法标签。 */
+/** Whether a tag name (without #) is a valid tag as recognized by Obsidian. */
 export function isValidTag(tag: string): boolean {
   return TAG_NAME_RE.test(tag) && !NUMERIC_RE.test(tag);
 }
 
 /**
- * 从文本中提取并移除 #标签，返回剩余文本（未压缩空白）。
- * 不合法的（如纯数字的 `#123`）保持原样。
+ * Extract and remove #tags from the text, returning the remaining text (whitespace not collapsed).
+ * Invalid ones (e.g. purely numeric `#123`) are left as is.
  */
 export function extractTags(text: string, tags: string[]): string {
   return text.replace(TAG_IN_TEXT_RE, (whole: string, lead: string, tag: string) => {

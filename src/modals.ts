@@ -1,4 +1,4 @@
-// 统一弹窗组件 v5.4：时光序风格精致「新建事项」弹窗（自动伸缩备注框+浅色属性区分+多天起止日期+四象限胶囊+创建并完成）、文本输入、删除确认、清单外观选择器
+// Unified modal components v5.4: polished Shiguangxu-style "New task" modal (auto-growing note box + light-tinted attribute groups + multi-day start/end dates + quadrant pills + create-and-complete), text input, delete confirmation, list appearance picker
 import { App, Modal, Notice, setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, humanDate, humanRepeat, parseDate, parseDateOrToday, parseSmartInput, today } from "./dates";
 import { tr } from "./i18n";
@@ -9,7 +9,7 @@ export function isImeEvent(ev: KeyboardEvent): boolean {
   return ev.isComposing || ev.key === "Process";
 }
 
-/** 备注输入框按文字内容自动伸缩高度（零内联 style 赋值，完全合规 Obsidian 审核规范） */
+/** Auto-resize the note textarea to its content (no inline style assignments, fully compliant with Obsidian review guidelines) */
 export function autoSizeTextarea(el: HTMLTextAreaElement, minPx = 56, maxPx = 280) {
   const apply = (val: string) => {
     const maybe = el as HTMLTextAreaElement & { setCssProps?: (props: Record<string, string>) => void };
@@ -26,7 +26,7 @@ export function autoSizeTextarea(el: HTMLTextAreaElement, minPx = 56, maxPx = 28
   el.toggleClass("is-overflow", sh > maxPx);
 }
 
-/** 渲染智能解析实时预览标签（仅在用户输入了可识别关键词时浮现） */
+/** Render the live smart-parse preview tags (only appear once the user has typed recognizable keywords) */
 export function renderSmartPreview(container: HTMLElement, raw: string) {
   container.empty();
   const v = raw.trim();
@@ -54,7 +54,7 @@ export function renderSmartPreview(container: HTMLElement, raw: string) {
   }
 }
 
-/** 将一组胶囊按钮变为单选组：方向键 / Home / End / 数字键切换选中项，仅选中项可通过 Tab 聚焦（roving tabindex） */
+/** Turn a group of pill buttons into a single-choice group: arrow keys / Home / End / number keys change the selection, only the selected pill is reachable with Tab (roving tabindex) */
 export function initPillGroup(group: HTMLElement) {
   group.setAttr("role", "radiogroup");
   group.addEventListener("keydown", (ev) => {
@@ -78,7 +78,7 @@ export function initPillGroup(group: HTMLElement) {
         next = pills.length - 1;
         break;
       default:
-        // 数字键：1-9 按从左到右的序号选中；0 选中默认项（目前默认项总是最后一个：「无日期」/「普通」）
+        // Number keys: 1-9 select by position from left to right; 0 selects the default (currently always the last one: "No date" / "Normal")
         if (/^[0-9]$/.test(ev.key)) {
           const n = Number(ev.key);
           next = n === 0 ? pills.length - 1 : n - 1;
@@ -89,14 +89,14 @@ export function initPillGroup(group: HTMLElement) {
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
     ev.preventDefault();
-    // 避免外层视图把方向键当作任务列表上下切换
+    // Keep the outer view from treating arrow keys as moving up/down in the task list
     ev.stopPropagation();
     pills[next].click();
     pills[next].focus();
   });
 }
 
-/** 将一组操作按钮变为工具栏：方向键 / Home / End 只移动焦点（不触发按钮），整组只占一个 Tab 位（roving tabindex） */
+/** Turn a group of action buttons into a toolbar: arrow keys / Home / End only move focus (without triggering the button), the whole group takes a single Tab stop (roving tabindex) */
 export function initToolbarGroup(group: HTMLElement, buttons: HTMLButtonElement[], tabStop = 0, onFocusIndex?: (index: number) => void) {
   group.setAttr("role", "toolbar");
   const setTabStop = (index: number) => buttons.forEach((b, i) => (b.tabIndex = i === index ? 0 : -1));
@@ -130,13 +130,13 @@ export function initToolbarGroup(group: HTMLElement, buttons: HTMLButtonElement[
         return;
     }
     ev.preventDefault();
-    // 避免外层视图把方向键当作任务列表上下切换
+    // Keep the outer view from treating arrow keys as moving up/down in the task list
     ev.stopPropagation();
     buttons[next].focus();
   });
 }
 
-/** 胶囊文字：附带不可见的加粗副本（见 .sx-pill-label::after），按加粗宽度预留空间，切换选中时不抖动 */
+/** Pill text: carries an invisible bold copy (see .sx-pill-label::after) to reserve space at bold width, so it doesn't jitter when the selection changes */
 export function createPillLabel(pill: HTMLElement, text: string) {
   const label = pill.createSpan("sx-pill-label");
   label.setText(text);
@@ -144,7 +144,7 @@ export function createPillLabel(pill: HTMLElement, text: string) {
   return label;
 }
 
-/** 同步胶囊组选中状态（样式 + ARIA + tabindex）；无选中项时首个胶囊可聚焦 */
+/** Sync the pill group's selected state (style + ARIA + tabindex); with no selection the first pill is focusable */
 export function syncPillGroup(pills: HTMLButtonElement[], isOn: (i: number) => boolean) {
   const states = pills.map((_, i) => isOn(i));
   const tabIdx = Math.max(0, states.indexOf(true));
@@ -255,7 +255,7 @@ export class ConfirmModal extends Modal {
 
 const colorName = (c: string): string => tr(`color.${c}`, { defaultValue: c });
 
-/** 仿时光序：清单图标与主题色自定义弹窗（含实时预览、16 图标、12 主题色） */
+/** Shiguangxu-style: list icon and theme color customization modal (with live preview, 16 icons, 12 theme colors) */
 export class ListAppearanceModal extends Modal {
   constructor(app: App, private store: TaskStore, private listName: string) {
     super(app);
@@ -336,7 +336,7 @@ export class ListAppearanceModal extends Modal {
   }
 }
 
-/** 仿时光序旗舰级「新建事项」弹窗：自动伸缩备注框 + 柔和浅色属性区分 + 起止多天日期 + 四象限 + 创建并完成 */
+/** Shiguangxu-style flagship "New task" modal: auto-growing note box + soft light-tinted attribute groups + multi-day start/end dates + quadrants + create-and-complete */
 export class AddTaskModal extends Modal {
   private tagSuggest: TagSuggest | null = null;
   constructor(
@@ -362,7 +362,7 @@ export class AddTaskModal extends Modal {
     this.contentEl.classList.add("sx-modal", "sx-addmodal");
     this.titleEl.setText(tr("common.newTask"));
 
-    // 1. 标题与自适应高度备注输入卡片（无干扰极简输入）
+    // 1. Title and auto-height note input card (distraction-free minimal input)
     const editorCard = this.contentEl.createDiv("sx-add-editor-card");
     const input = editorCard.createEl("input", {
       cls: "sx-add-title-inp",
@@ -381,7 +381,7 @@ export class AddTaskModal extends Modal {
     noteArea.addEventListener("input", () => autoSizeTextarea(noteArea, 34, 220));
     window.requestAnimationFrame(() => autoSizeTextarea(noteArea, 34, 220));
 
-    // 2. 快捷日期胶囊 + 精准起止日期/时间（浅天蓝柔和区分）
+    // 2. Quick date pills + precise start/end date/time (soft light sky blue)
     const nowStr = today();
     const nowDate = parseDateOrToday(nowStr);
     const tmrStr = fmtDate(addDays(nowDate, 1));
@@ -462,7 +462,7 @@ export class AddTaskModal extends Modal {
     });
     syncDateUi();
 
-    // 3. 四象限优先级一键胶囊
+    // 3. One-click quadrant priority pills
     let important = !!this.opts.important;
     let urgent = !!this.opts.urgent;
 
@@ -496,7 +496,7 @@ export class AddTaskModal extends Modal {
     }
     syncPri();
 
-    // 4. 清单（跟随清单主题色）· 重复（浅紫）· 标签（浅青）
+    // 4. List (follows list theme color) · Repeat (light purple) · Tags (light cyan)
     const metaSection = this.contentEl.createDiv("sx-add-sec");
     metaSection.createDiv("sx-add-sec-lbl").setText(tr("modal.listRepeatTags"));
     const metaRow = metaSection.createDiv("sx-add-row");
@@ -574,7 +574,7 @@ export class AddTaskModal extends Modal {
       this.opts.onDone?.(listName);
     };
 
-    // 键盘提交：单行输入框中按 Enter，或弹窗内任意位置按 Ctrl/Cmd+Enter；Ctrl/Cmd+Shift+Enter 创建并完成
+    // Keyboard submit: Enter in a single-line input, or Ctrl/Cmd+Enter anywhere in the modal; Ctrl/Cmd+Shift+Enter creates and completes
     this.modalEl.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" || isImeEvent(ev)) return;
       const withMod = ev.ctrlKey || ev.metaKey;

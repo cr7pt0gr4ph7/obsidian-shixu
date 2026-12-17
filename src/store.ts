@@ -1,4 +1,4 @@
-// 数据层：Markdown ↔ 任务树，稳定运行时 UID、YAML Frontmatter 无损保留、#标签、清单图标与主题色、手动拖拽排序、批量操作与撤销栈
+// Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./dates";
 import { tr } from "./i18n";
@@ -20,7 +20,7 @@ export interface TaskNode {
   urgent: boolean;
   completedAt: string | null;
   postponed: number;
-  /** 日视图中的手动排序序号（`[order::3]`），未拖拽排序过的事项为 null */
+  /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
   order: number | null;
   tags: string[];
   note: string[];
@@ -54,7 +54,7 @@ interface UndoEntry {
   snapshots: { path: string; name: string; content: string }[];
 }
 
-/** Markdown 行内字段的名称与“是”的写法，如 `[重要::是]` / `[important::yes]` */
+/** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
 export interface FieldNames {
   important: string;
   urgent: string;
@@ -63,13 +63,13 @@ export interface FieldNames {
   yes: string;
 }
 
-/** 旧版本固定使用的中文字段名 */
+/** Chinese field names hard-coded by older versions */
 export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
-/** 内置的英文字段名 */
+/** Built-in English field names */
 export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
-/** 以名称命名任务属性的字段（不含“是”的写法），名称不得互相重复 */
+/** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
 export const NAMED_FIELDS = ["important", "urgent", "postponed", "order"] as const;
-/** 内置的中英文字段名：无论当前设置为何，解析时始终识别，避免改名或切换语言后丢失已有标记 */
+/** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 
@@ -91,15 +91,15 @@ function buildFieldRegexes() {
 }
 buildFieldRegexes();
 
-/** 表情简写：⏫ 表示重要，🔺 表示紧急（可带变体选择符 U+FE0F） */
+/** Emoji shorthand: ⏫ means important, 🔺 means urgent (optionally with variation selector U+FE0F) */
 export const EMOJI_IMPORTANT = "⏫";
 export const EMOJI_URGENT = "🔺";
 const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu };
 let emojiShorthands = false;
 
 /**
- * 启用后，“重要”“紧急”写为 ⏫ / 🔺，否则写为字段。两种写法读取时始终都能识别，
- * 因此切换设置后无需重写现有文件。“顺延天数”始终写为字段。
+ * When enabled, "important" and "urgent" are written as ⏫ / 🔺, otherwise as fields. Both forms are always recognized when reading,
+ * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
  */
 export function setEmojiShorthands(on: boolean) {
   emojiShorthands = on;
@@ -109,7 +109,7 @@ export function getEmojiShorthands(): boolean {
   return emojiShorthands;
 }
 
-/** 设置写入文件时使用的字段名（解析时同时识别内置的中英文字段名） */
+/** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names) */
 export function setFieldNames(names: FieldNames) {
   fieldNames = { ...names };
   buildFieldRegexes();
@@ -119,18 +119,18 @@ export function getFieldNames(): FieldNames {
   return { ...fieldNames };
 }
 
-/** 字段名不能为空，且不能包含会破坏 `[名称::值]` 语法的字符 */
+/** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
 export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
-/** 写入任务所属日期时使用的 emoji：📅（默认）或 Tasks 插件“计划日期”风格的 ⏳ */
+/** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
 export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
 
 let dayEmoji: DayEmoji = "📅";
 
-/** 设置写入文件时使用的日期 emoji（解析时两者均识别，所选的一个优先） */
+/** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */
 export function setDayEmoji(e: DayEmoji) {
   dayEmoji = DAY_EMOJIS.includes(e) ? e : "📅";
 }
@@ -139,7 +139,7 @@ export function getDayEmoji(): DayEmoji {
   return dayEmoji;
 }
 
-/** 写入日期时 emoji 与日期之间是否加空格（`📅 2026-12-05` / `📅2026-12-05`）；解析时两种写法始终都识别 */
+/** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
 let insertSpaceAfterDateEmoji = true;
 
 export function setInsertSpaceAfterDateEmoji(space: boolean) {
@@ -176,7 +176,7 @@ export function blankNode(): TaskNode {
   };
 }
 
-/** 从文本顶部拆分 YAML Frontmatter 与正文 */
+/** Split YAML frontmatter and body from the top of the text */
 export function splitFrontmatter(text: string): { frontmatter: string; body: string } {
   const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
   if (!m) return { frontmatter: "", body: text };
@@ -184,22 +184,22 @@ export function splitFrontmatter(text: string): { frontmatter: string; body: str
 }
 
 const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
-/** Markdown 水平分隔线（`---`、`- - -`、`***`、`___` 等），不应解析为任务 */
+/** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */
 const THEMATIC_BREAK_RE = /^\s*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 
-/** 该行是否为任务/列表项（排除水平分隔线） */
+/** Whether the line is a task/list item (excluding horizontal rules) */
 export function isTaskLine(line: string): boolean {
   return !THEMATIC_BREAK_RE.test(line) && TASK_LINE_RE.test(line);
 }
 
 /**
- * 将清单文件拆分为 Frontmatter、首个任务前的说明文字和任务区文本；
- * taskLineOffset 为任务区第一行在整个文件中的行号（从 0 开始）。
+ * Split a list file into frontmatter, the descriptive text before the first task, and the task section;
+ * taskLineOffset is the line number (0-based) of the task section's first line within the whole file.
  */
 export function splitListFile(text: string): { frontmatter: string; preamble: string; taskText: string; taskLineOffset: number } {
   const { frontmatter, body: afterFm } = splitFrontmatter(text);
   const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
-  // 保留首个任务行之前的普通说明/二级标题，避免插件写入时误删用户笔记
+  // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
   const bodyLines = body.split(/\r?\n/);
   const firstTaskIdx = bodyLines.findIndex(isTaskLine);
   const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
@@ -209,7 +209,7 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 }
 
 
-/** 解析 `- [ ] 标题 #标签 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
+/** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -256,7 +256,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(sm[0], "");
   }
 
-  // 优先识别所选的日期 emoji，没有时再识别另一个；两者同时出现时，另一个原样保留在标题中，避免写回时丢失
+  // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
   const dateRe = (e: string) => new RegExp(`${e}\\s*(\\d{4}-\\d{1,2}-\\d{1,2})`, "u");
   const otherEmoji = DAY_EMOJIS.find((e) => e !== dayEmoji)!;
   const dm = dateRe(dayEmoji).exec(rest) || dateRe(otherEmoji).exec(rest);
@@ -298,7 +298,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(fm2[0], "");
   }
 
-  // 解析原生 Obsidian #标签（空格或行首触发，不影响 [[笔记#章节]]）
+  // Parse native Obsidian #tags (triggered by a space or line start; doesn't affect [[note#section]])
   const tags: string[] = [];
   rest = extractTags(rest, tags);
   node.tags = tags;
@@ -423,26 +423,26 @@ export function findSiblingsOf(tasks: TaskNode[], target: TaskNode): TaskNode[] 
   return null;
 }
 
-/** 库根目录在设置中写作 "/"（Obsidian 中根文件夹的路径） */
+/** The vault root is written as "/" in settings (the path of the root folder in Obsidian) */
 export const ROOT_FOLDER = "/";
 
 export function isRootFolder(folder: string): boolean {
   return folder === ROOT_FOLDER || folder === "";
 }
 
-/** 判断路径是否位于（或就是）指定文件夹之内；根目录包含一切 */
+/** Whether a path lies within (or is) the given folder; the root contains everything */
 export function isInFolder(path: string, folder: string): boolean {
   return isRootFolder(folder) || path === folder || path.startsWith(folder + "/");
 }
 
-/** 按路径取文件夹；根目录用 getRoot()，不存在时返回 null */
+/** Get a folder by path; the root uses getRoot(); returns null if it doesn't exist */
 export function getFolder(vault: Vault, folder: string): TFolder | null {
   if (isRootFolder(folder)) return vault.getRoot();
   const f = vault.getAbstractFileByPath(folder);
   return f instanceof TFolder ? f : null;
 }
 
-/** 清单文件中的一级标题：清单名的最后一段（不含子文件夹路径） */
+/** Level-1 heading in a list file: the last segment of the list name (without the subfolder path) */
 function listTitle(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);
 }
@@ -482,7 +482,7 @@ export interface ShixuSettings {
 export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
-/** 默认文件夹、字段名与快捷输入解析语言按当前界面语言本地化；首次启动时写入设置并保存，之后切换语言不会改变它们 */
+/** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
 export const DEFAULT_SETTINGS: ShixuSettings = {
   folder: tr("defaults.taskFolder"),
   memoFolder: tr("defaults.memoFolder"),
@@ -516,7 +516,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   pinnedTags: [],
 };
 
-/** 判断任务是否覆盖指定日期（支持单日任务与 🛫 开始 ~ 📅 结束 的持续多天任务） */
+/** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.startDate && t.due && t.startDate <= t.due) {
     return dateStr >= t.startDate && dateStr <= t.due;
@@ -556,8 +556,8 @@ export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMod
 }
 
 /**
- * 日视图的手动排序：未完成在前；其中带 `[order::n]` 的事项按序号排列，
- * 没有序号的事项排在其后并保持原有顺序（清单顺序与文件内顺序）。
+ * Manual sort for the day view: incomplete first; among them, tasks with `[order::n]` are ordered by index,
+ * tasks without an index come after them in their original order (list order and order within the file).
  */
 export function sortByDayOrder<T extends { task: TaskNode }>(rows: T[]): T[] {
   const key = (t: TaskNode) => (t.order === null || t.order === undefined ? Infinity : t.order);
@@ -573,10 +573,10 @@ export function sortByDayOrder<T extends { task: TaskNode }>(rows: T[]): T[] {
     .map((x) => x.r);
 }
 
-/** 12 色精致清单主题调色板（仿时光序） */
+/** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
 
-/** 16 个精选清单图标（仿时光序分类图标） */
+/** 16 curated list icons (Shiguangxu-style category icons) */
 export const LIST_ICONS: { id: string; label: string }[] = [
   { id: "folder", label: tr("icon.folder") },
   { id: "briefcase", label: tr("icon.briefcase") },
@@ -598,17 +598,17 @@ export const LIST_ICONS: { id: string; label: string }[] = [
 
 const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
 
-/** 旧版本固定使用的中文默认文件夹：从未保存过设置、但库中已有这些文件夹的老用户继续沿用 */
+/** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
 export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
 
 type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames" | "quickAddLanguages">;
 
 /**
- * 为尚未保存的设置确定初始值（首次启动时调用，结果随即保存）：
- * - 文件夹：库中已有旧版中文默认文件夹则沿用，否则使用当前语言的默认文件夹
- * - 字段名：已有旧版数据（data.json 或旧文件夹）则沿用中文，否则使用当前语言
- * - 快捷输入解析语言：默认同时启用中文与英文
- * 返回需要补全的字段（已完整保存的字段不返回）。
+ * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
+ * - Folders: keep the legacy Chinese default folders if they exist in the vault, otherwise use the current language's default folders
+ * - Field names: keep Chinese if legacy data exists (data.json or legacy folders), otherwise use the current language
+ * - Quick-add parsing languages: Chinese and English both enabled by default
+ * Returns the fields that need filling in (fields already fully saved are not returned).
  */
 export async function resolveInitialSettings(
   saved: Partial<ShixuSettings>,
@@ -626,7 +626,7 @@ export async function resolveInitialSettings(
   const savedNames: Partial<FieldNames> = saved.fieldNames || {};
   const complete = ([...NAMED_FIELDS, "yes"] as const).every((k) => savedNames[k] && isValidFieldName(savedNames[k]));
   if (!complete) {
-    // 已保存过字段名（如新增 order 字段前的版本）：缺失的字段按已保存的“是”的写法选择内置的中文或英文名称
+    // Field names already saved (e.g. by versions before the order field was added): pick the built-in Chinese or English name for missing fields based on the saved "yes" form
     const savedBuiltin = BUILTIN_FIELD_NAMES.find((f) => savedNames.yes === f.yes);
     const base = savedBuiltin
       ? savedBuiltin
@@ -638,7 +638,7 @@ export async function resolveInitialSettings(
       const v = savedNames[k];
       if (v && isValidFieldName(v)) merged[k] = v;
     }
-    // 补全的名称与已保存的名称重复时退回另一套内置名称
+    // If a filled-in name duplicates a saved name, fall back to the other built-in set
     for (const k of NAMED_FIELDS) {
       if (savedNames[k]) continue;
       const taken = NAMED_FIELDS.filter((o) => o !== k).map((o) => merged[o].toLowerCase());
@@ -649,7 +649,7 @@ export async function resolveInitialSettings(
     }
     out.fieldNames = merged;
   }
-  // 快捷输入解析语言：已保存（含全部关闭的空列表）则保留，只过滤掉不支持的值
+  // Quick-add parsing languages: keep if saved (including an empty list with all disabled), only filtering out unsupported values
   if (Array.isArray(saved.quickAddLanguages)) {
     const valid = QUICK_ADD_LANGS.filter((l) => saved.quickAddLanguages!.includes(l));
     if (valid.length !== saved.quickAddLanguages.length) out.quickAddLanguages = valid;
@@ -749,7 +749,7 @@ export class TaskStore extends Events {
   iconOf(name: string): string {
     const s = this.getSettings();
     if (s.listIcons && s.listIcons[name]) return s.listIcons[name];
-    // 根据常见中英文清单名给出自然默认图标
+    // Pick a natural default icon from common Chinese/English list names
     if (/项目|工程|调试|project/i.test(name)) return "rocket";
     if (/事业|工作|办公|work|job|career|office/i.test(name)) return "briefcase";
     if (/学习|精进|阅读|书|study|learn|read|book/i.test(name)) return "book-open";
@@ -778,7 +778,7 @@ export class TaskStore extends Events {
     return (this.getSettings().pinnedTags || []).includes(tag);
   }
 
-  /** 「我的收藏」中实际显示的条目数：仍存在的固定清单与仍在使用的固定标签 */
+  /** Number of entries actually shown in "My favorites": pinned lists that still exist and pinned tags still in use */
   favoritesCount(): number {
     const s = this.getSettings();
     const tags = new Set(this.allTags().map((t) => t.tag));
@@ -788,14 +788,14 @@ export class TaskStore extends Events {
     );
   }
 
-  /** 固定第一个条目时，若「我的收藏」已折叠且为空，则自动展开，让新固定的条目可见 */
+  /** When pinning the first entry, automatically expand "My favorites" if it is collapsed and empty, so the newly pinned entry is visible */
   private expandEmptyFavorites() {
     const s = this.getSettings();
     if (!s.collapsedRailGroups?.favorites || this.favoritesCount() > 0) return;
     s.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...s.collapsedRailGroups, favorites: false };
   }
 
-  /** 固定 / 取消固定清单到侧边栏「我的收藏」 */
+  /** Pin / unpin a list to the sidebar's "My favorites" */
   async setListPinned(name: string, pinned: boolean) {
     const s = this.getSettings();
     if (pinned) this.expandEmptyFavorites();
@@ -805,7 +805,7 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
-  /** 固定 / 取消固定标签到侧边栏「我的收藏」 */
+  /** Pin / unpin a tag to the sidebar's "My favorites" */
   async setTagPinned(tag: string, pinned: boolean) {
     const s = this.getSettings();
     if (pinned) this.expandEmptyFavorites();
@@ -833,8 +833,8 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 清单文件：清单目录下的 Markdown 文件；开启递归时包括所有子文件夹（但跳过嵌套在其中的备忘录目录）。
-   * 清单名取相对清单目录的路径（不含 .md），子文件夹中的清单名因此带有路径，如「工作/项目」。
+   * List files: Markdown files under the list folder; with recursion enabled this includes all subfolders (but skips memo folders nested inside).
+   * The list name is the path relative to the list folder (without .md), so lists in subfolders carry the path, e.g. "Work/Projects".
    */
   private listFiles(): ListFile[] {
     const folder = this.folder;
@@ -848,8 +848,8 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 把用户输入的清单名整理为合法的清单名及其文件路径。
-   * 开启递归时可用「/」指定子文件夹（如「工作/项目」），否则「/」与其他非法字符一样替换为「_」。
+   * Normalize a user-entered list name into a valid list name and its file path.
+   * With recursion enabled, "/" can specify subfolders (e.g. "Work/Projects"); otherwise "/" is replaced with "_" like other illegal characters.
    */
   private listTarget(input: string): { name: string; path: string } | null {
     const clean = (seg: string) => seg.trim().replace(/[\\/:*?"<>|]/g, "_");
@@ -859,7 +859,7 @@ export class TaskStore extends Events {
     return { name, path: normalizePath(`${this.folder}/${name}.md`) };
   }
 
-  /** 备忘录文件：备忘录目录下（任意深度）的 Markdown 文件，跳过嵌套在其中的清单目录 */
+  /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
   memoFiles(): TFile[] {
     const memo = this.memoFolder;
     const tasks = this.folder;
@@ -907,7 +907,7 @@ export class TaskStore extends Events {
     return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
-  /** 文件所在的文件夹（如清单目录）不存在时先创建，使目录只在真正写入内容时才出现 */
+  /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
   private async ensureParentFolder(path: string) {
     const slash = path.lastIndexOf("/");
     const dir = slash < 0 ? "" : path.slice(0, slash);
@@ -952,7 +952,7 @@ export class TaskStore extends Events {
       lists.push({ name, path: f.path, frontmatter, preamble, tasks });
     }
     if (lists.length === 0) {
-      // 还没有任何清单：提供一个尚未写入磁盘的「收件箱」，添加第一条任务时才创建文件（及清单目录）
+      // No lists yet: offer an "Inbox" not yet written to disk; the file (and list folder) is created when the first task is added
       const inboxName = tr("common.inbox");
       lists.push({ name: inboxName, path: normalizePath(`${this.folder}/${inboxName}.md`), frontmatter: "", preamble: "", tasks: [] });
     }
@@ -1037,9 +1037,9 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 定位任务在其清单文件中的行号（从 0 开始）。
-   * 按任务在树中的先序位置对应到重新解析的文件内容；若文件已在外部改动导致不一致，
-   * 则退回按标题匹配，仍找不到时返回 null。
+   * Locate a task's line number (0-based) in its list file.
+   * Maps the task's pre-order position in the tree to the re-parsed file content; if the file was changed externally and no longer matches,
+   * falls back to matching by title, returning null if still not found.
    */
   async locateTask(id: string): Promise<{ path: string; line: number | null } | null> {
     const hit = this.find(id);
@@ -1069,8 +1069,8 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 修改字段名或表情简写设置：不重写现有文件，只按新设置重新读取清单。
-   * 文件在插件下次保存该清单时才使用新写法。
+   * Change of field names or emoji shorthand setting: don't rewrite existing files, just re-read lists with the new settings.
+   * Files only use the new form the next time the plugin saves that list.
    */
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
@@ -1079,7 +1079,7 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
-  /** 切换日期 emoji 后重新解析清单（文件在下次保存时才以新 emoji 写入） */
+  /** Re-parse lists after switching the date emoji (files are written with the new emoji on their next save) */
   async applyDayEmoji(next: DayEmoji) {
     setDayEmoji(next);
     await this.load(false);
@@ -1272,9 +1272,9 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 移动事项到目标清单。
-   * - beforeTaskId：插入到该事项之前；
-   * - toEnd：即使在同一清单内也移动到末尾（用于拖拽到列表末尾）。
+   * Move a task to the target list.
+   * - beforeTaskId: insert before that task;
+   * - toEnd: move to the end even within the same list (used for dragging to the end of a list).
    */
   async moveTask(id: string, targetName: string, beforeTaskId?: string | null, toEnd = false): Promise<string | null> {
     if (beforeTaskId === id) return id;
@@ -1284,7 +1284,7 @@ export class TaskStore extends Events {
     if (!hit || !target) return null;
     if (target === hit.list && !beforeTaskId) {
       if (!toEnd) return id;
-      // 已是最后一个顶层事项时无需移动
+      // No move needed if it is already the last top-level task
       const last = target.tasks[target.tasks.length - 1];
       if (last && last.id === id) return id;
     }
@@ -1312,9 +1312,9 @@ export class TaskStore extends Events {
   }
 
   /**
-   * 日视图手动排序：把 `id` 移到 `beforeId` 之前（`beforeId` 为空则移到末尾），
-   * 然后按新顺序把 `dayIds` 中的事项依次编号为 1..n，写入 `[order::n]` 字段。
-   * 只重写序号发生变化的事项所在的清单，整个操作可一步撤销。
+   * Day view manual sort: move `id` before `beforeId` (to the end if `beforeId` is empty),
+   * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
+   * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
    */
   async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
     if (id === beforeId || !dayIds.includes(id)) return false;
@@ -1338,7 +1338,7 @@ export class TaskStore extends Events {
     return true;
   }
 
-  /** 去掉这些事项的 `[order::n]` 字段（重置日视图的手动排序），可一步撤销 */
+  /** Remove the `[order::n]` field from these tasks (resetting the day view's manual sort); undoable in one step */
   async clearOrder(ids: string[]): Promise<number> {
     const hits = ids
       .map((id) => this.find(id))
@@ -1352,12 +1352,12 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
-  /** 开启“写入创建日期”时返回今天，否则为 null */
+  /** Returns today when "Set created date" is enabled, otherwise null */
   private createdDate(): string | null {
     return this.getSettings().setCreatedDate ? today() : null;
   }
 
-  /** 为已完成的重复事项生成下一期实例（内置防重检查，避免重开再完成时重复生成） */
+  /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -1396,7 +1396,7 @@ export class TaskStore extends Events {
     else siblings.push(copy);
   }
 
-  // ---------- 批量操作（全部支持一步撤销） ----------
+  // ---------- Batch operations (all undoable in one step) ----------
 
   async batchComplete(ids: string[]) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");

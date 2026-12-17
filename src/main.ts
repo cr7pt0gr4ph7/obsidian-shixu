@@ -52,7 +52,7 @@ export default class ShixuPlugin extends Plugin {
     this.settings.emojiShorthands = loaded.emojiShorthands === true;
     this.settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
-    // 首次启动：按此时的界面语言确定默认文件夹与字段名并立即保存，之后切换 Obsidian 语言也不会改变它们
+    // First launch: determine default folders and field names from the current UI language and save immediately; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
     if (Object.keys(initial).length) {
       Object.assign(this.settings, initial);
@@ -160,8 +160,8 @@ export default class ShixuPlugin extends Plugin {
       await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active: true });
     }
     await workspace.revealLeaf(leaf);
-    // revealLeaf 只把标签页切到前台，当前激活的仍是原来的标签页（如笔记）：
-    // 此时按 Escape，Obsidian 会切回那个标签页。将本视图设为激活并聚焦
+    // revealLeaf only brings the tab to the front; the active tab is still the previous one (e.g. a note):
+    // pressing Escape then makes Obsidian switch back to that tab. Make this view active and focus it
     workspace.setActiveLeaf(leaf, { focus: true });
     if (section && leaf.view instanceof ShixuView) {
       leaf.view.setSection(section);
@@ -181,8 +181,8 @@ class ShixuSettingTab extends PluginSettingTab {
   }
 
   /**
-   * 文件夹输入框：输入时只给出补全建议，失去焦点、按回车或选中建议时才保存并重新读取，
-   * 避免逐字保存时创建出输入到一半的文件夹。
+   * Folder input: while typing only offer completion suggestions; save and reload only on blur, Enter or picking a suggestion,
+   * to avoid creating half-typed folders by saving on every keystroke.
    */
   private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder") {
     const save = () => {
@@ -191,7 +191,7 @@ class ShixuSettingTab extends PluginSettingTab {
       this.plugin.settings[key] = value;
       void (async () => {
         await this.plugin.saveSettings();
-        // 修改备忘录目录也会影响清单查找（递归时跳过嵌套在清单目录中的备忘录目录）
+        // Changing the memo folder also affects list lookup (recursion skips memo folders nested in the list folder)
         await this.plugin.store.load(key === "folder");
         this.plugin.store.trigger("update");
       })();
@@ -295,7 +295,7 @@ class ShixuSettingTab extends PluginSettingTab {
     for (const sec of tr("help.sections", { returnObjects: true })) addSection(sec.title, sec.items);
   }
 
-  /** Markdown 行内字段名设置：离开输入框（change 事件）时才提交，并重写受影响的清单文件 */
+  /** Markdown inline field name settings: committed only on leaving the input (change event), rewriting affected list files */
   private displayFieldSettings(containerEl: HTMLElement) {
     new Setting(containerEl).setName(tr("settings.fieldsHeading")).setDesc(tr("settings.fieldsDesc")).setHeading();
 
@@ -409,7 +409,7 @@ class ShixuSettingTab extends PluginSettingTab {
     await this.plugin.store.applyFieldFormat({ names: next });
   }
 
-  /** 快捷输入解析语言：每种语言一个开关，说明中列出该语言识别的关键词与写法 */
+  /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
   private displayKeywordSettings(containerEl: HTMLElement) {
     new Setting(containerEl).setName(tr("settings.quickAddHeading")).setDesc(tr("settings.quickAddDesc")).setHeading();
 
@@ -431,11 +431,11 @@ class ShixuSettingTab extends PluginSettingTab {
     }
   }
 
-  /** 由内置关键词表生成说明，保证与实际识别的关键词一致 */
+  /** Generate the description from the built-in keyword table, so it matches the keywords actually recognized */
   private quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
     const kw = QUICK_ADD_KEYWORDS[l];
     const sep = tr("common.listSeparator");
-    // “下/本/每”与单位词只作为组合写法的一部分，以示例形式展示
+    // "下/本/每" and unit words are only part of combined forms, shown as examples
     const structural = new Set<KeywordKey>(["next", "this", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
     const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
       const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);

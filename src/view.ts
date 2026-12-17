@@ -1,4 +1,4 @@
-// 主视图 v3.0：极简专注架构 · 侧边栏可拖拽清单 + 列表/看板双模式 + 绿色热力月历滚动流 + 单列一周 + 多日层叠一天 + 小时时间轴日程 + 悬浮详情抽屉
+// Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { lang, tr } from "./i18n";
@@ -10,7 +10,7 @@ import { isValidTag } from "./tags";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
-/** 备忘录根目录分类的内部键（同时兼容名为「未分类」的旧子文件夹） */
+/** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 const UNCATEGORIZED = "未分类";
 
 type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
@@ -182,11 +182,11 @@ export class ShixuView extends ItemView {
   private saveSettings: () => Promise<void>;
   private openSettings: () => void;
 
-  // 批量管理状态
+  // Batch management state
   private batchMode = false;
   private batchIds = new Set<string>();
 
-  // 备忘录状态
+  // Memo state
   private memoFolder: string | null = null;
   private selectedMemo: string | null = null;
   private memoQuery = "";
@@ -194,7 +194,7 @@ export class ShixuView extends ItemView {
   private memoRenderToken = 0;
   private pendingMemoFlush: (() => Promise<void>) | null = null;
 
-  /** 当前详情抽屉的「保存并关闭」（markDone：同时标记完成） */
+  /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
   private detailSaveAndClose: ((markDone: boolean) => void) | null = null;
 
   private keyHandler = (ev: KeyboardEvent) => this.onGlobalKey(ev);
@@ -204,8 +204,8 @@ export class ShixuView extends ItemView {
     this.store = store;
     this.saveSettings = saveSettings;
     this.openSettings = openSettings;
-    // Ctrl/Cmd+Enter 是 Obsidian 的默认快捷键（在新标签页打开链接），全局按键表会先于元素监听器处理并拦截它；
-    // 在视图自己的 Scope 里注册，使焦点在详情抽屉内时由抽屉保存并关闭
+    // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
+    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes
     this.scope = new Scope(this.app.scope);
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev) || !this.detailSaveAndClose) return;
@@ -240,12 +240,12 @@ export class ShixuView extends ItemView {
     this.registerEvent(this.store.on("update", () => this.render()));
     this.contentEl.addEventListener("keydown", this.keyHandler);
     this.contentEl.tabIndex = -1;
-    // Obsidian 在 window 上监听 Escape：当前视图不是 navigation 视图（如编辑器）时，会切换到最近使用的笔记标签页，
-    // 使本视图被隐藏/失去激活。在 document 上（早于 window）拦截：本视图激活时 Escape 只由本视图处理
+    // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
+    // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
     this.registerDomEvent(document, "keydown", (ev) => {
       if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
-      // 焦点不在任何元素上（如输入框按 Escape 失焦后）时，按键不会经过 contentEl，在此交给视图处理
+      // When no element has focus (e.g. after pressing Escape blurs an input), the key press doesn't pass through contentEl, so hand it to the view here
       if (ev.target === document.body && !ev.defaultPrevented) this.onGlobalKey(ev);
       ev.preventDefault();
     });
@@ -261,7 +261,7 @@ export class ShixuView extends ItemView {
     if (this.section === "schedule") this.needScrollScheduleToNow = true;
     await this.store.load();
     this.render();
-    // 长期常驻防跨天失步：每 60 秒检测跨天自动顺延与刷新，并同步日程红线位置
+    // Prevent day-rollover drift in long-running sessions: every 60 seconds check for a new day to auto-postpone and refresh, and sync the schedule's current-time line
     this.dayTickTimer = window.setInterval(() => {
       const cur = today();
       if (cur !== this.lastRenderedDay) {
@@ -312,13 +312,13 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 键盘快捷键 ----------
+  // ---------- Keyboard shortcuts ----------
 
   private onGlobalKey(ev: KeyboardEvent) {
     const target = ev.target as HTMLElement | null;
     const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
-    // 备忘录 Ctrl/Cmd + E 快捷切换编辑与预览
+    // Memos: Ctrl/Cmd + E toggles between edit and preview
     if (this.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
       ev.preventDefault();
       void (async () => {
@@ -330,7 +330,7 @@ export class ShixuView extends ItemView {
     }
 
     if (ev.key === "Escape") {
-      // 标签候选列表打开时，Escape 只关闭列表
+      // While the tag suggestion list is open, Escape only closes the list
       if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
       if (inInput) {
         target.blur();
@@ -403,7 +403,7 @@ export class ShixuView extends ItemView {
     return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   }
 
-  /** 为移动端抽屉绑定轻滑关闭手势（严格判断水平位移大于垂直位移，绝不干扰正常上下滚动） */
+  /** Bind a swipe-to-close gesture to the mobile drawer (strictly requires horizontal movement to exceed vertical, never interfering with normal vertical scrolling) */
   private bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onClose: () => void) {
     let sx = 0;
     let sy = 0;
@@ -467,7 +467,7 @@ export class ShixuView extends ItemView {
     }).open();
   }
 
-  // ---------- 滚动位置保存与恢复 ----------
+  // ---------- Saving and restoring scroll positions ----------
 
   private captureScroll(): {
     boardLeft: number;
@@ -515,18 +515,18 @@ export class ShixuView extends ItemView {
     });
     const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
     if (detail) detail.scrollTop = snap.detailTop;
-    // 详情抽屉重绘（如添加标签）后保持滚动位置；切换到其他任务时从顶部开始
+    // Keep the scroll position after the detail drawer re-renders (e.g. after adding a tag); start from the top when switching to another task
     const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
     if (detail && detailBody && snap.detailTaskId !== null && detail.dataset.taskId === snap.detailTaskId) {
       detailBody.scrollTop = snap.detailBodyTop;
-      // 标题/备注输入框在下一帧才按内容伸缩高度，届时再恢复一次，避免内容高度不足导致位置被截断
+      // The title/note inputs only resize to their content on the next frame, so restore again then, to avoid the position being clipped by insufficient content height
       window.requestAnimationFrame(() => {
         if (detailBody.isConnected) detailBody.scrollTop = snap.detailBodyTop;
       });
     }
     const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
     if (memoList) memoList.scrollTop = snap.memoListTop;
-    // 侧边栏（折叠分组、切换清单 / 标签等操作都会整体重绘，需保持其滚动位置）
+    // Sidebar (collapsing groups, switching lists / tags etc. all redraw it entirely, so its scroll position must be preserved)
     const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
     if (rail) {
       rail.scrollTop = snap.railTop;
@@ -536,8 +536,8 @@ export class ShixuView extends ItemView {
   }
 
   /**
-   * 记录侧边栏中某条目的当前屏幕位置（随后的重绘会保持它停留在原处）。
-   * 仅在侧边栏当前可滚动（出现滚动条）时记录；否则条目随内容自然移动。
+   * Record the current screen position of an entry in the sidebar (subsequent redraws keep it in place).
+   * Only recorded when the sidebar is currently scrollable (has a scrollbar); otherwise the entry moves naturally with the content.
    */
   private anchorRailRow(row: HTMLElement | null) {
     const key = row?.dataset.railKey;
@@ -546,7 +546,7 @@ export class ShixuView extends ItemView {
     this.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
   }
 
-  /** 「我的收藏」高度变化后调整侧边栏滚动，使记录的条目保持原有屏幕位置；条目已不存在时保持原滚动位置 */
+  /** After the height of "My favorites" changes, adjust the sidebar scroll so the recorded entry keeps its original screen position; if the entry no longer exists, keep the original scroll position */
   private applyRailAnchor(rail: HTMLElement) {
     const anchor = this.railAnchor;
     if (!anchor) return;
@@ -555,14 +555,14 @@ export class ShixuView extends ItemView {
     if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
   }
 
-  /** 菜单由侧边栏条目触发时返回该条目，否则（如看板列标题的菜单）返回 null */
+  /** Returns the sidebar entry if the menu was triggered from one, otherwise (e.g. the menu of a board column header) null */
   private railRowOf(ev: MouseEvent): HTMLElement | null {
     const target = ev.target instanceof HTMLElement ? ev.target : null;
     const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
     return row && row.closest(".sx-rail") ? row : null;
   }
 
-  /** 侧边栏搜索框在整体重绘前若有焦点，记下其位置，以便重绘后继续输入 */
+  /** If the sidebar search box had focus before a full redraw, remember its position so typing can continue after the redraw */
   private captureRailSearchFocus(): { key: string; start: number | null; end: number | null } | null {
     const active = document.activeElement;
     if (!(active instanceof HTMLInputElement) || !this.contentEl.contains(active)) return null;
@@ -578,7 +578,7 @@ export class ShixuView extends ItemView {
     if (snap.start !== null && snap.end !== null) input.setSelectionRange(snap.start, snap.end);
   }
 
-  // ---------- 主渲染 ----------
+  // ---------- Main render ----------
 
   private render() {
     const scrollSnap = this.captureScroll();
@@ -621,7 +621,7 @@ export class ShixuView extends ItemView {
     const board = body.createDiv("sx-board");
     this.renderCurrentBoard(board);
 
-    // 悬浮抽屉式详情面板（不挤压主视图）
+    // Floating drawer-style detail panel (doesn't squeeze the main view)
     if (this.selectedId && this.section !== "memo" && this.section !== "stats" && !this.batchMode) {
       const hit = this.store.find(this.selectedId);
       if (hit) {
@@ -652,7 +652,7 @@ export class ShixuView extends ItemView {
 
     this.restoreScroll(scrollSnap);
 
-    // 月历选中日仅在明细流容器内部滚动定位，绝不把上方热力月历顶出屏幕！
+    // The calendar's selected day only scrolls within the detail feed container, never pushing the heatmap calendar above off screen!
     if (this.section === "month" && this.needScrollMonthToSelected) {
       this.needScrollMonthToSelected = false;
       const stream = board.querySelector<HTMLElement>(".sx-month-stream");
@@ -690,7 +690,7 @@ export class ShixuView extends ItemView {
     this.restoreDetailFocus(focusSnap);
   }
 
-  // ---------- 详情抽屉焦点保存与恢复（抽屉随数据更新整体重绘，重绘后焦点回到同一控件） ----------
+  // ---------- Saving and restoring focus in the detail drawer (the drawer is fully redrawn on data updates; afterwards focus returns to the same control) ----------
 
   private captureDetailFocus(): { taskId: string; key: string; group: string | null; selStart: number | null; selEnd: number | null } | null {
     const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
@@ -711,11 +711,11 @@ export class ShixuView extends ItemView {
     if (!snap) return;
     const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
     if (!detail || detail.dataset.taskId !== snap.taskId) return;
-    // 焦点已由其他逻辑放到抽屉内（如新增子任务后的输入框）时不覆盖
+    // Don't override if other logic has already put focus inside the drawer (e.g. the input after adding a subtask)
     if (document.activeElement instanceof HTMLElement && detail.contains(document.activeElement)) return;
     let target = detail.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(snap.key)}"]`);
     if (!target && snap.group) {
-      // 原控件已消失（如「清除」）：回到同组当前 Tab 位
+      // The original control is gone (e.g. "Clear"): return to the group's current Tab stop
       const sel = `[data-focus-group="${CSS.escape(snap.group)}"]`;
       target = detail.querySelector<HTMLElement>(`${sel}[tabindex="0"]`) ?? detail.querySelector<HTMLElement>(sel);
     }
@@ -725,7 +725,7 @@ export class ShixuView extends ItemView {
       try {
         target.setSelectionRange(snap.selStart, snap.selEnd ?? snap.selStart);
       } catch {
-        // 非文本输入框不支持设置光标位置
+        // Non-text inputs don't support setting the cursor position
       }
     }
   }
@@ -777,7 +777,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 左侧导航栏（含可拖拽排序的「我的清单」） ----------
+  // ---------- Left navigation sidebar (including drag-sortable "My lists") ----------
 
   private static readonly RAIL_MIN_WIDTH = 150;
   private static readonly RAIL_MAX_WIDTH = 480;
@@ -788,7 +788,7 @@ export class ShixuView extends ItemView {
     return Math.round(Math.min(ShixuView.RAIL_MAX_WIDTH, Math.max(ShixuView.RAIL_MIN_WIDTH, n)));
   }
 
-  /** 侧栏右边框拖动调整宽度；宽度保存到设置中，双击恢复默认 */
+  /** Drag the sidebar's right border to resize; width is saved to settings, double-click restores the default */
   private buildRailResizer(handle: HTMLElement, railEl: HTMLElement) {
     const root = this.contentEl;
     const apply = (w: number) => root.style.setProperty("--sx-rail-width", `${w}px`);
@@ -872,10 +872,10 @@ export class ShixuView extends ItemView {
     });
     }
 
-    // 我的收藏：固定的清单（在前）与固定的标签（在后）
+    // My favorites: pinned lists (first) and pinned tags (after)
     this.buildRailFavorites(el);
 
-    // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
+    // My lists (shown directly in the sidebar, freely reorderable by dragging up and down!)
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
     const listActions = listGroupHead.createDiv("sx-rail-group-actions");
@@ -904,7 +904,7 @@ export class ShixuView extends ItemView {
       this.renderRailLists(listWrap);
     }
 
-    // 标签总览入口（常驻显示，PC 左侧栏 & 手机 ☰ 抽屉均可一键按 #标签 筛选全部事项）
+    // Tags overview entry (always shown; both the desktop sidebar & mobile ☰ drawer can filter all tasks by #tag in one click)
     const allTags = this.store.allTags();
     const tagsCollapsed = this.isRailGroupCollapsed("tags");
     const tagHead = this.buildRailGroupHead(el, "tags", tr("common.tags"));
@@ -940,7 +940,7 @@ export class ShixuView extends ItemView {
       this.renderRailTags(tagWrap, allTags);
     }
 
-    // 侧边栏右下角齿轮：打开本插件的设置页（贴底悬浮，列表再长也始终可见）
+    // Gear at the bottom right of the sidebar: opens this plugin's settings page (sticky at the bottom, always visible however long the list is)
     el.createDiv("sx-rail-spacer");
     const foot = el.createDiv("sx-rail-foot");
     const settingsBtn = foot.createEl("button", { cls: "sx-rail-settings", title: tr("view.openSettings") });
@@ -954,11 +954,11 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 「我的清单」/「标签」标题栏中的搜索按钮：展开或收起其下方的搜索框（收起时清空筛选） */
+  /** Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter) */
   private buildRailSearchToggle(parent: HTMLElement, key: "lists" | "tags") {
     const state = this.railSearch[key];
     const collapsed = this.isRailGroupCollapsed(key);
-    // 分组折叠时搜索框不显示，按钮也不显示为打开
+    // While the group is collapsed, the search box isn't shown and the button isn't shown as open
     const shown = state.open && !collapsed;
     const btn = parent.createEl("button", {
       cls: "sx-rail-plus sx-rail-search-toggle" + (shown ? " is-active" : ""),
@@ -970,7 +970,7 @@ export class ShixuView extends ItemView {
       void (async () => {
         state.open = !shown;
         state.query = "";
-        // 在折叠的分组上打开搜索时，先展开该分组
+        // When opening search on a collapsed group, expand the group first
         if (state.open && collapsed) {
           const st = this.store.getSettings();
           st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: false };
@@ -984,7 +984,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 侧边栏搜索框：输入时只重绘对应的清单 / 标签区域，保持输入框焦点 */
+  /** Sidebar search box: typing only redraws the corresponding lists / tags area, keeping the input focused */
   private buildRailSearchBox(parent: HTMLElement, key: "lists" | "tags", target: () => HTMLElement) {
     const state = this.railSearch[key];
     if (!state.open) return;
@@ -1011,16 +1011,16 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 按侧边栏搜索框中的输入（不区分大小写）匹配名称 */
+  /** Match a name against the input in the sidebar search box (case-insensitive) */
   private railSearchMatches(key: "lists" | "tags", name: string): boolean {
     const q = this.railSearch[key].query.toLowerCase();
     return !q || name.toLowerCase().includes(q);
   }
 
   /**
-   * 侧边栏搜索无结果时的占位行：与普通条目同样的行结构与高度，
-   * 这样最后一个条目被它替换时，下方内容不会上下跳动。
-   * 空的 .sx-rail-trail 与普通条目右侧按钮区同高（若该区域有最小高度，占位行随之同高）
+   * Placeholder row when the sidebar search has no results: same row structure and height as a regular entry,
+   * so when it replaces the last entry, the content below doesn't jump up or down.
+   * The empty .sx-rail-trail is as tall as the button area on the right of regular entries (if that area has a minimum height, the placeholder row matches it)
    */
   private renderRailNoMatch(el: HTMLElement, text: string) {
     const row = el.createDiv("sx-rail-item sx-rail-no-match");
@@ -1028,7 +1028,7 @@ export class ShixuView extends ItemView {
     row.createSpan("sx-rail-trail");
   }
 
-  /** 「标签」：平铺或树状显示，并按搜索框中的输入筛选 */
+  /** "Tags": shown flat or as a tree, filtered by the input in the search box */
   private renderRailTags(el: HTMLElement, allTags: { tag: string; count: number }[]) {
     if (!allTags.length) {
       el.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
@@ -1041,7 +1041,7 @@ export class ShixuView extends ItemView {
       return;
     }
     if (treeOn) {
-      // 树状显示时保留匹配项的父级标签，使其仍出现在原有层级中
+      // In tree mode, keep the parent tags of matches so they still appear at their original level
       const tags = this.railSearch.tags.query
         ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
         : allTags;
@@ -1053,7 +1053,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 侧边栏「我的收藏」：先列出固定的清单，再列出固定的标签，均按固定的先后顺序 */
+  /** Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned */
   private buildRailFavorites(el: HTMLElement) {
     this.buildRailGroupHead(el, "favorites", tr("view.myFavorites"));
     if (this.isRailGroupCollapsed("favorites")) return;
@@ -1072,8 +1072,8 @@ export class ShixuView extends ItemView {
   }
 
   /**
-   * 侧边栏清单 / 标签行尾的固定按钮：已固定的条目常驻显示，悬停时显示「取消固定」图标；
-   * 未固定的条目仅在悬停时显示「固定」图标；点击即切换是否固定到「我的收藏」
+   * Pin button at the end of sidebar list / tag rows: pinned entries always show, displaying the "unpin" icon on hover;
+   * unpinned entries show the "pin" icon only on hover; clicking toggles pinning to "My favorites"
    */
   private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
     if (pinned) row.addClass("is-pinned");
@@ -1082,7 +1082,7 @@ export class ShixuView extends ItemView {
       title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
       attr: { "aria-pressed": String(pinned) },
     });
-    // 已固定：平时显示「固定」图标，悬停时换成「取消固定」图标；未固定：悬停时显示「固定」图标
+    // Pinned: normally shows the "pin" icon, switching to the "unpin" icon on hover; unpinned: shows the "pin" icon on hover
     setIcon(btn.createSpan("sx-rail-pin-idle"), "pin");
     if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
     btn.addEventListener("click", (ev) => {
@@ -1112,7 +1112,7 @@ export class ShixuView extends ItemView {
     return !!this.store.getSettings().collapsedRailGroups?.[key];
   }
 
-  /** 侧边栏分组标题：点击标题（含折叠箭头）可折叠 / 展开该分组，状态保存在设置中 */
+  /** Sidebar group heading: clicking the heading (including the collapse arrow) collapses / expands the group; state is saved in settings */
   private buildRailGroupHead(el: HTMLElement, key: RailGroupKey, label: string): HTMLElement {
     const collapsed = this.isRailGroupCollapsed(key);
     const head = el.createDiv("sx-rail-group sx-rail-group-row" + (collapsed ? " is-collapsed" : ""));
@@ -1183,16 +1183,16 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 侧边栏中的一个标签条目：点击按该 #标签 筛选，再次点击取消；可带折叠箭头（树状显示中含子标签时） */
+  /** A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags) */
   private renderRailTagItem(
     el: HTMLElement,
     tag: string,
     label: string,
     count: number,
     depth: number,
-    /** 树状显示时传入：有子标签则带折叠箭头，否则为 null（留出同宽空位以对齐） */
+    /** Passed in tree mode: a collapse arrow if there are child tags, otherwise null (leaving an equal-width gap for alignment) */
     toggle?: { collapsed: boolean; onToggle: () => void } | null,
-    /** 所在的侧边栏分组：同一标签可能同时出现在「我的收藏」与「标签」中 */
+    /** The sidebar group it belongs to: the same tag may appear both in "My favorites" and in "Tags" */
     group: RailGroupKey = "tags"
   ) {
     const isOn = tag && this.activeTag === tag;
@@ -1213,12 +1213,12 @@ export class ShixuView extends ItemView {
     }
     left.createSpan("sx-rail-label").setText(label);
     if (tag) {
-      // 悬停时以「更多」按钮（⋯）替换未完成数徽标，与清单一致
+      // On hover the "More" button (⋯) replaces the incomplete count badge, consistent with lists
       row.addClass("sx-rail-has-more");
       const trail = row.createSpan("sx-rail-trail");
       const tagPinned = this.store.isTagPinned(tag);
       this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
-      // 徽标与「更多」按钮叠放在同一格内，悬停切换时宽度不变，避免布局跳动
+      // The badge and the "More" button are stacked in the same cell, so the width stays the same when hovering toggles them, avoiding layout jumps
       const slot = trail.createSpan("sx-rail-slot");
       if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
       const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
@@ -1251,15 +1251,15 @@ export class ShixuView extends ItemView {
   }
 
   /**
-   * 「标签」树状显示：按 #父/子 路径分层。
-   * 同一层级中无子标签的标签排在前，含子标签的分组排在后（与清单树一致），各自保持标签的原有顺序。
-   * 仅作为路径出现、本身未被使用的父级显示为分组行，点击即折叠 / 展开。
+   * Tree display of "Tags": layered by #parent/child path.
+   * Within one level, tags without children come first and groups with children after (consistent with the list tree), each keeping the tags' original order.
+   * Parents that only appear as a path and aren't used themselves are shown as group rows; clicking collapses / expands them.
    */
   private renderRailTagTree(el: HTMLElement, allTags: { tag: string; count: number }[]) {
     interface TagNode {
       path: string;
       name: string;
-      /** 该路径本身作为标签被使用时的原始标签与未完成数，否则为 null（纯分组） */
+      /** The original tag and incomplete count when this path itself is used as a tag, otherwise null (pure group) */
       tag: string | null;
       count: number | null;
       children: Map<string, TagNode>;
@@ -1276,7 +1276,7 @@ export class ShixuView extends ItemView {
         }
         node = child;
       }
-      // 「a/」「a//b」等写法与规范路径相同时，保留先出现（未完成数更多）的原始标签
+      // When forms like "a/" or "a//b" equal the normalized path, keep the original tag that appeared first (with more incomplete tasks)
       if (node !== root && node.tag === null) {
         node.tag = tag;
         node.count = count;
@@ -1305,14 +1305,14 @@ export class ShixuView extends ItemView {
     renderNode(root, 0);
   }
 
-  /** 侧边栏中的一个清单条目：点击打开、右键菜单、拖拽排序及接收拖入的任务 */
+  /** A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks */
   private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
     const isAct = this.section === "single-list" && this.activeListName === l.name;
     const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
     item.dataset.railKey = `${group}:list:${l.name}`;
     item.draggable = true;
 
-    // 侧边栏拖拽重排清单顺序
+    // Drag to reorder lists in the sidebar
     item.addEventListener("dragstart", (ev) => {
       ev.dataTransfer?.setData("text/shixu-col", l.name);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
@@ -1398,7 +1398,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  /** 「我的清单」：平铺显示全部清单，或按清单名中的子文件夹路径以树状显示；按搜索框中的输入筛选 */
+  /** "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box */
   private renderRailLists(el: HTMLElement) {
     const lists = this.store.lists.filter((l) => this.railSearchMatches("lists", l.name));
     if (!lists.length && this.railSearch.lists.query) {
@@ -1410,7 +1410,7 @@ export class ShixuView extends ItemView {
       return;
     }
 
-    // 按清单顺序建树；同一层级中清单排在文件夹之前，文件夹按其中第一个清单的顺序排列
+    // Build the tree in list order; within one level lists come before folders, and folders are ordered by their first list
     interface FolderNode {
       path: string;
       name: string;
@@ -1547,7 +1547,7 @@ export class ShixuView extends ItemView {
     return null;
   }
 
-  // ---------- 视图偏好读取 ----------
+  // ---------- Reading view preferences ----------
 
   private hideKey(): "tasks" | "plan" | "month" {
     if (this.section === "month") return "month";
@@ -1583,9 +1583,9 @@ export class ShixuView extends ItemView {
     return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
   }
 
-  // ---------- 顶部栏 ----------
+  // ---------- Top bar ----------
 
-  /** 移动端「···」收纳菜单：把低频次级操作优雅收进原生菜单，让手机端顶部永远只有清爽的 1 行！ */
+  /** Mobile "···" overflow menu: tuck rarely used secondary actions neatly into a native menu, so the mobile top bar is always a single clean row! */
   private openMobileMoreMenu(ev: MouseEvent) {
     const menu = new Menu();
 
@@ -1937,7 +1937,7 @@ export class ShixuView extends ItemView {
   private buildFilterBar(el: HTMLElement) {
     const current: QuickFilter = this.quickFilter === "favorites" && this.section !== "list" ? "all" : this.quickFilter;
     for (const f of QUICK_FILTERS) {
-      // 「收藏」按清单筛选，仅在「全部」视图中有意义
+      // The "Favorites" list filter only makes sense in the "All" view
       if (f.key === "favorites" && this.section !== "list") continue;
       const pill = el.createEl("button", {
         cls: "sx-filter-pill" + (current === f.key && !this.activeTag ? " is-active" : ""),
@@ -1966,9 +1966,9 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 四象限专属多维筛选条：按清单、日期范围、是否指定日期、具体某一天 */
+  /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
   private buildQuadFilterBar(el: HTMLElement) {
-    // 1. 清单下拉筛选
+    // 1. List dropdown filter
     const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
     const allOpt = sel.createEl("option", { text: tr("view.allLists") });
     allOpt.value = "";
@@ -2000,7 +2000,7 @@ export class ShixuView extends ItemView {
 
     el.createSpan("sx-filter-sep");
 
-    // 2. 日期与排期状态胶囊
+    // 2. Date and scheduling status pills
     const dateOpts: { key: QuadDateFilter; label: string }[] = [
       { key: "all", label: tr("common.all") },
       { key: "today", label: tr("common.today") },
@@ -2024,7 +2024,7 @@ export class ShixuView extends ItemView {
 
     el.createSpan("sx-filter-sep");
 
-    // 3. 指定具体日期选择器
+    // 3. Specific date picker
     const dateInp = el.createEl("input", {
       cls: "sx-quad-date-input" + (this.quadDateFilter === "custom" ? " is-active" : ""),
       type: "date",
@@ -2042,7 +2042,7 @@ export class ShixuView extends ItemView {
       this.render();
     });
 
-    // 有任意筛选条件时展示一键重置 + 命中总数
+    // When any filter is active, show one-click reset + match count
     if (this.quadListFilter || this.quadDateFilter !== "all" || this.activeTag) {
       const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: tr("view.reset") });
       reset.addEventListener("click", () => {
@@ -2168,7 +2168,7 @@ export class ShixuView extends ItemView {
     );
   }
 
-  // ---------- 过滤逻辑 ----------
+  // ---------- Filter logic ----------
 
   private hasTagDeep(t: TaskNode, tag: string): boolean {
     if ((t.tags || []).includes(tag)) return true;
@@ -2205,13 +2205,13 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 「收藏」快捷筛选：「全部」视图中只显示已固定的清单 */
+  /** "Favorites" quick filter: in the "All" view, only show pinned lists */
   private boardLists(): ListInfo[] {
     if (this.section !== "list" || this.quickFilter !== "favorites") return this.store.lists;
     return this.store.lists.filter((l) => this.store.isListPinned(l.name));
   }
 
-  /** 「收藏」筛选下没有已固定的清单时显示空状态；返回是否已渲染 */
+  /** Show an empty state when there are no pinned lists under the "Favorites" filter; returns whether it was rendered */
   private renderNoPinnedLists(board: HTMLElement): boolean {
     if (this.section !== "list" || this.quickFilter !== "favorites" || this.boardLists().length) return false;
     board.classList.add("sx-single-col-board");
@@ -2225,7 +2225,7 @@ export class ShixuView extends ItemView {
     return this.matchesQuery(t, listName);
   }
 
-  // ---------- 1.「全部」：专注列表模式（默认） & 多列看板模式 ----------
+  // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
 
   private renderFocusedAllList(board: HTMLElement) {
     if (this.renderNoPinnedLists(board)) return;
@@ -2306,7 +2306,7 @@ export class ShixuView extends ItemView {
 
   private renderKanbanBoard(board: HTMLElement) {
     if (this.renderNoPinnedLists(board)) return;
-    // 汇总列
+    // Summary column
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
     const lists = this.boardLists();
     for (const l of lists) {
@@ -2366,7 +2366,7 @@ export class ShixuView extends ItemView {
     addCol.addEventListener("click", () => this.promptNewList());
   }
 
-  // ---------- 2.「待排期（收集箱）」：专门沉淀无日期事项 ----------
+  // ---------- 2. "Unscheduled (inbox)": dedicated to collecting undated tasks ----------
 
   private renderUndatedInbox(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -2402,7 +2402,7 @@ export class ShixuView extends ItemView {
     if (!totalShown) this.renderEmpty(wrap, tr("view.noUnscheduledTasks"));
   }
 
-  // ---------- 3.「我的一天」：时光序式临近多日层叠聚焦流 ----------
+  // ---------- 3. "My day": Shiguangxu-style stacked focus feed of upcoming days ----------
 
   private renderMultiDayStack(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -2518,7 +2518,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 覆盖某一天的所有顶层事项（今天额外包含已过期未完成的事项），不受搜索与“隐藏已完成”影响 */
+  /** All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed" */
   private rowsForDay(d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
     const rows: { list: ListInfo; task: TaskNode }[] = [];
     for (const l of this.store.lists) {
@@ -2530,28 +2530,28 @@ export class ShixuView extends ItemView {
     return rows;
   }
 
-  /** 日视图排序：手动排序时按 `[order::n]` 字段，否则按当前排序方式 */
+  /** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
   private sortDayRows<T extends { task: TaskNode }>(rows: T[]): T[] {
     return this.sortMode() === "manual" ? sortByDayOrder(rows) : this.sortRows(rows);
   }
 
-  /** 某一天中可拖拽排序的未完成事项，按当前显示顺序排列（拖拽后据此重新编号） */
+  /** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
   private dayOrderIds(d: string, isToday: boolean): string[] {
     return this.sortDayRows(this.rowsForDay(d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
   }
 
-  /** 在当天内拖拽排序：切换为手动排序并重写当天事项的 `[order::n]` 序号 */
+  /** Drag to sort within a day: switch to manual sort and rewrite the `[order::n]` indices of that day's tasks */
   private async reorderWithinDay(dayIds: string[], draggedId: string, beforeId: string | null) {
     const st = this.store.getSettings();
     if (st.sortMode !== "manual") {
       st.sortMode = "manual";
       await this.saveSettings();
     }
-    // reorderDay 成功时会触发 update 事件并重新渲染；未改变顺序时仍需反映排序方式的切换
+    // On success reorderDay triggers an update event and re-render; if the order didn't change the sort mode switch still needs to be reflected
     if (!(await this.store.reorderDay(dayIds, draggedId, beforeId))) this.render();
   }
 
-  /** 日卡片中的事项行：拖入同一天的其他事项时放到该事项之前；来自其他日期的事项交给日卡片处理（改期） */
+  /** Task row in a day card: dropping another task of the same day places it before this task; tasks from other dates are left to the day card (reschedule) */
   private bindDayReorderTarget(row: HTMLElement, taskId: string, dayIds: string[]) {
     const accepts = () => !!this.draggingTaskId && this.draggingTaskId !== taskId && dayIds.includes(this.draggingTaskId);
     row.addEventListener("dragover", (ev) => {
@@ -2571,7 +2571,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  // ---------- 4.「我的一周」：单列纵向清爽排布（告别 7 竖列大片空白） ----------
+  // ---------- 4. "My week": clean single-column vertical layout (no more 7 columns of empty space) ----------
 
   private renderWeekSingleColumn(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -2613,7 +2613,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 5.「我的一月」：左侧紧凑绿色完成度热力月历（无农历节气）+ 右侧连续滚动明细流 ----------
+  // ---------- 5. "My month": compact green completion heatmap calendar on the left (no lunar calendar/solar terms) + continuously scrolling detail feed on the right ----------
 
   private renderMonthHeatmap(board: HTMLElement) {
     board.classList.add("sx-month-board");
@@ -2623,13 +2623,13 @@ export class ShixuView extends ItemView {
     const offset = (new Date(y, m, 1).getDay() + 6) % 7;
     const todayStr = today();
 
-    // 确保 monthSelectedDate 落在当前展示的月份内
+    // Ensure monthSelectedDate lies within the month being shown
     const monthPrefix = `${y}-${pad(m + 1)}-`;
     if (!this.monthSelectedDate.startsWith(monthPrefix)) {
       this.monthSelectedDate = todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}01`;
     }
 
-    // 按日期归集整月任务（完成记录优先归入 completedAt，未完成归入 due）
+    // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
     const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
     const doneCountByDay = new Map<string, number>();
     const openCountByDay = new Map<string, number>();
@@ -2670,7 +2670,7 @@ export class ShixuView extends ItemView {
 
     const split = board.createDiv("sx-month-split");
 
-    // 左侧：紧凑绿色热力月历面板（不显示农历与节气）
+    // Left: compact green heatmap calendar panel (lunar calendar and solar terms not shown)
     const left = split.createDiv("sx-hm-panel");
     const summary = left.createDiv("sx-hm-summary");
     const sumLeft = summary.createDiv("sx-hm-sum-left");
@@ -2717,13 +2717,13 @@ export class ShixuView extends ItemView {
       });
     }
 
-    // 热力图例
+    // Heatmap legend
     const legend = left.createDiv("sx-hm-legend");
     legend.createSpan().setText(tr("view.heatmapLess"));
     for (let lv = 0; lv <= 4; lv++) legend.createSpan(`sx-hm-leg-box hm-${lv}`);
     legend.createSpan().setText(tr("view.heatmapMore"));
 
-    // 右侧：整月连续滚动明细流（选中日居中显示，上边为前一天，下边为后一天）
+    // Right: continuously scrolling detail feed for the whole month (selected day centered, previous day above, next day below)
     const right = split.createDiv("sx-month-stream");
     right.dataset.scrollKey = `month-stream:${y}-${m}`;
 
@@ -2731,7 +2731,7 @@ export class ShixuView extends ItemView {
     const prevDs = fmtDate(addDays(selDateObj, -1));
     const nextDs = fmtDate(addDays(selDateObj, 1));
 
-    // 整月按日渲染：包含本月所有有任务的日期 + 选中日及其前后紧邻的两天，保证上下上下文连续完整
+    // Render the whole month by day: all dates this month with tasks + the selected day and the two days around it, keeping the context above and below continuous
     const renderDates: string[] = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -2774,7 +2774,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 6.「日程」方案 B：小时级时间轴视图（07:00–23:00） ----------
+  // ---------- 6. "Schedule" option B: hourly timeline view (07:00–23:00) ----------
 
   private renderHourlySchedule(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -2809,7 +2809,7 @@ export class ShixuView extends ItemView {
       }
     }
 
-    // 全天 / 未定具体时间区（可拖到下方小时槽位自动设时间）
+    // All-day / no specific time area (can be dragged to an hour slot below to set the time automatically)
     const allDayCard = wrap.createDiv("sx-timeline-allday");
     const adHead = allDayCard.createDiv("sx-timeline-allday-head");
     adHead.createSpan().setText(tr("view.allDayNoTime"));
@@ -2819,7 +2819,7 @@ export class ShixuView extends ItemView {
       for (const r of this.sortRows(allDayRows)) this.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
     }
 
-    // 07:00 - 23:00 小时级时间轴
+    // 07:00 - 23:00 hourly timeline
     const grid = wrap.createDiv("sx-timeline-grid");
     const nowHour = new Date().getHours();
     const nowMin = new Date().getMinutes();
@@ -2835,7 +2835,7 @@ export class ShixuView extends ItemView {
         line.style.top = `${Math.round((nowMin / 60) * 100)}%`;
       }
 
-      // 拖拽任务到该小时槽位 → 自动设为该日期 + HH:00
+      // Drag a task onto this hour slot → automatically set to this date + HH:00
       slot.addEventListener("dragover", (ev) => {
         if (ev.dataTransfer?.types.includes("text/shixu-task")) {
           ev.preventDefault();
@@ -2856,7 +2856,7 @@ export class ShixuView extends ItemView {
       })();
     });
 
-      // 单击空白槽位直接在该时间点新建日程
+      // Click an empty slot to create an event at that time directly
       slot.addEventListener("click", (ev) => {
         if (ev.target !== slot) return;
         new AddTaskModal(this.app, this.store, {
@@ -2890,7 +2890,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 7.「四象限」（支持单象限全屏放大聚焦） ----------
+  // ---------- 7. "Quadrants" (supports enlarging a single quadrant to full screen for focus) ----------
 
   private renderQuadrant(board: HTMLElement) {
     const hideDone = !this.query && this.hideDone();
@@ -2966,11 +2966,11 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 8.「重复」视图 ----------
+  // ---------- 8. "Repeat" view ----------
 
   private renderRepeatBoard(board: HTMLElement) {
     const hideDone = this.hideDone();
-    // key 为标准重复规则（自定义规则归入 "custom"），label 为界面显示名
+    // key is the standard repeat rule (custom rules go under "custom"), label is the display name
     const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
       { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
       { key: "every weekday", label: humanRepeat("every weekday"), icon: "briefcase", items: [] },
@@ -3011,9 +3011,9 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 9.「备忘录」（支持拖拽归类 + Ctrl/Cmd+E 切换预览） ----------
+  // ---------- 9. "Memos" (supports drag-to-categorize + Ctrl/Cmd+E to toggle preview) ----------
 
-  /** 备忘录分类：根目录下的备忘录归入内部键 UNCATEGORIZED（界面显示名见 memoCategoryLabel） */
+  /** Memo categories: memos in the root folder go under the internal key UNCATEGORIZED (see memoCategoryLabel for the display name) */
   private memoCategory(f: TFile): string {
     const folder = this.store.memoFolder;
     return f.parent?.path === folder ? UNCATEGORIZED : f.parent?.name || UNCATEGORIZED;
@@ -3051,7 +3051,7 @@ export class ShixuView extends ItemView {
       it.createSpan().setText(label);
       it.createSpan("sx-col-count").setText(String(count));
 
-      // 支持拖拽备忘录到左侧分类完成归类
+      // Support dragging memos onto categories on the left to categorize them
       if (value !== null) {
         it.addEventListener("dragover", (ev) => {
           if (ev.dataTransfer?.types.includes("text/shixu-memo")) {
@@ -3207,7 +3207,7 @@ export class ShixuView extends ItemView {
     const foot = detail.createDiv("sx-memo-foot");
     const statusEl = foot.createSpan("sx-memo-status");
     const updateCount = (txt: string, suffix = tr("view.memoSynced")) => {
-      // 中文按字符计数，其他语言按单词计数
+      // Count characters for Chinese, words for other languages
       const count = lang() === "zh" ? txt.replace(/\s/g, "").length : txt.trim() ? txt.trim().split(/\s+/).length : 0;
       statusEl.setText(tr("view.memoLength", { count, status: suffix }));
     };
@@ -3311,7 +3311,7 @@ export class ShixuView extends ItemView {
     }).open();
   }
 
-  // ---------- 通用任务分组、拖拽、添加与行渲染 ----------
+  // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
 
   private renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
     const openRows = rows.filter((r) => r.task.status === " ");
@@ -3396,7 +3396,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 列表末尾的放置区：把事项拖到这里即移动到该清单末尾（同清单内亦可） */
+  /** Drop zone at the end of a list: dragging a task here moves it to the end of that list (also within the same list) */
   private bindTaskDropEnd(zone: HTMLElement, listName: string) {
     if (this.isCoarsePointer()) return;
     zone.addEventListener("dragover", (ev) => {
@@ -3469,7 +3469,7 @@ export class ShixuView extends ItemView {
     parent.createSpan({ cls: "sx-col-count", text, attr: { title: tr("view.numTasks", { count: n }) } });
   }
 
-  /** 日期投放目标：拖入其他日期的事项会改期；`dayIds` 中（已在这一天）的事项则移到当天末尾 */
+  /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
   private bindDateDropTarget(el: HTMLElement, dateStr: string, dayIds?: string[]) {
 
     el.addEventListener("dragover", (ev) => {
@@ -3684,7 +3684,7 @@ export class ShixuView extends ItemView {
       title.createSpan("sx-task-prog").setText(`${done}/${t.children.length}`);
     }
 
-    // 左右对称单行排布：所有辅助信息（备注图标、标签、重复、日期、顺延）统一右对齐，确保所有任务行高完全一致
+    // Symmetric single-row layout: all secondary info (note icon, tags, repeat, date, postponed) is right-aligned, so all task rows have exactly the same height
     const meta = line.createDiv("sx-task-meta");
     if (t.note.length) {
       const noteIc = meta.createSpan("sx-meta-note-ic");
@@ -3763,7 +3763,7 @@ export class ShixuView extends ItemView {
       this.taskMenu(ev, t, list);
     });
 
-    // 移动端长按（500ms）弹出快捷菜单（替代鼠标右键，手指移动超过 10px 自动取消绝不干扰上下滑动）
+    // Mobile long-press (500ms) opens a quick menu (replacing right-click; cancelled automatically if the finger moves more than 10px, never interfering with vertical swiping)
     let lpTimer: number | null = null;
     let lpX = 0;
     let lpY = 0;
@@ -3874,7 +3874,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 悬浮详情抽屉 ----------
+  // ---------- Floating detail drawer ----------
 
   private buildDetail(el: HTMLElement, list: ListInfo, t: TaskNode) {
     const head = el.createDiv("sx-detail-head");
@@ -3886,7 +3886,7 @@ export class ShixuView extends ItemView {
       });
     });
 
-    // 左上角清单胶囊支持直接点击切换所属清单（带主题色底 + 图标 + 下拉箭头）
+    // The list pill at the top left can be clicked to change the task's list directly (with theme-colored background + icon + dropdown arrow)
     const listColor = this.store.colorOf(list.name);
     const listPill = head.createDiv(`sx-detail-listpill sx-detail-list-picker c-${listColor}`);
     listPill.title = tr("view.clickToChangeList");
@@ -3953,7 +3953,7 @@ export class ShixuView extends ItemView {
       }
     });
 
-    // 备注区（自动随文字内容调节高度）
+    // Note area (auto-adjusts its height to the text content)
     body.createDiv("sx-detail-label").setText(tr("view.note"));
     const note = body.createEl("textarea", { cls: "sx-detail-note sx-auto-ta", placeholder: tr("view.addANote"), attr: { "data-focus-key": "note" } });
     note.rows = 1;
@@ -3973,7 +3973,7 @@ export class ShixuView extends ItemView {
         await this.store.update(t.id, { note: nextNote }, emit);
       }
     };
-    // 日期/时间输入框在编辑中只记下改动，离开输入框（或关闭抽屉、Ctrl+Enter）时才保存，见 saveOnLeave
+    // While editing, date/time inputs only note the change; it is saved when leaving the input (or closing the drawer, Ctrl+Enter), see saveOnLeave
     const pendingFieldSaves: (() => void)[] = [];
     this.pendingDetailFlush = async () => {
       for (const save of pendingFieldSaves) save();
@@ -4045,7 +4045,7 @@ export class ShixuView extends ItemView {
     });
 
 
-    // 日期、时间与重复属性分组卡片（柔和浅色区分）
+    // Grouped card for date, time and repeat attributes (soft light tint)
     const schedCard = body.createDiv("sx-detail-sec sx-prop-group sx-prop-date");
     const dateHead = schedCard.createDiv("sx-detail-date-head");
     dateHead.createSpan("sx-detail-label").setText(tr("view.dateRepeat"));
@@ -4057,13 +4057,13 @@ export class ShixuView extends ItemView {
     startWrap.createSpan("sx-add-field-cap").setText(tr("common.startDateOptionalMultiDay"));
     const startInp = startWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.startDate || "", title: tr("view.startDateOptionalForMultiDay"), attr: { "data-focus-key": "start" } });
     /**
-     * 日期/时间输入框：键盘逐段输入时每段都会触发 change，若立即保存，抽屉会在输入中途重绘，
-     * 打断输入并存下不完整的日期（如 0002 年）。因此获得焦点时只记下改动，离开输入框时再保存；
-     * 未获得焦点时的改动（如程序或触屏选择器）仍立即保存。
+     * Date/time inputs: typing segment by segment fires change for every segment; saving immediately would redraw the drawer mid-input,
+     * interrupting the input and storing an incomplete date (e.g. year 0002). So while focused only the change is noted, and it is saved on leaving the input;
+     * changes made without focus (e.g. programmatically or via a touch picker) are still saved immediately.
      */
     const saveOnLeave = (inp: HTMLInputElement, save: () => void) => {
       let dirty = false;
-      // 自行跟踪焦点：逐段输入时 Chromium 在 change 事件中会把 document.activeElement 报为 body
+      // Track focus ourselves: when typing segment by segment, Chromium reports document.activeElement as body in the change event
       let focused = false;
       const flush = () => {
         if (!dirty) return;
@@ -4138,7 +4138,7 @@ export class ShixuView extends ItemView {
       initToolbarGroup(quickRow, quickBtns, this.detailQuickIndex, (i) => (this.detailQuickIndex = i));
     }
 
-    // 优先级：与「新建事项」弹窗统一的四象限彩色胶囊
+    // Priority: colored quadrant pills consistent with the "New task" modal
     const priHead = body.createDiv("sx-detail-date-head sx-detail-pri-head");
     priHead.createSpan("sx-detail-label").setText(tr("common.priority"));
     if (t.postponed > 0) priHead.createSpan("sx-detail-od-badge").setText(tr("view.postponedBadge", { count: t.postponed }));
@@ -4164,7 +4164,7 @@ export class ShixuView extends ItemView {
     }
     syncPillGroup(priBtns, (i) => t.important === priOpts[i].imp && t.urgent === priOpts[i].urg);
 
-    // 标签区（柔和浅青底）
+    // Tags area (soft light cyan background)
     body.createDiv("sx-detail-label").setText(tr("common.tags"));
     const tagRow = body.createDiv("sx-detail-tags sx-field-tag-box");
     for (const tg of t.tags || []) {
@@ -4195,7 +4195,7 @@ export class ShixuView extends ItemView {
     tagInput.addEventListener("keydown", (ev) => {
       if (isImeEvent(ev)) return;
       const plainEnter = ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey;
-      // 候选列表打开时 Enter / Escape 交给列表处理，不再添加标签
+      // While the suggestion list is open, Enter / Escape are handled by the list and no tag is added
       if ((plainEnter || ev.key === "Escape") && tagSuggest.consumes(ev)) return;
       if (ev.key === "Enter") {
         addTag(tagInput.value);
@@ -4203,11 +4203,11 @@ export class ShixuView extends ItemView {
       }
     });
 
-    // 键盘保存并关闭：单行输入框（及标题）中按 Enter 提交该字段并关闭抽屉；
-    // 任意位置 Ctrl/Cmd+Enter 保存并关闭，Ctrl/Cmd+Shift+Enter 保存、完成并关闭
+    // Save and close via keyboard: Enter in a single-line input (and the title) commits that field and closes the drawer;
+    // Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
     const saveAndClose = (markDone: boolean) => {
       const active = document.activeElement;
-      // 先让当前输入框失焦，触发其 change/blur 保存
+      // First blur the current input to trigger its change/blur save
       if (active instanceof HTMLElement && el.contains(active) && active.matches("input, textarea")) active.blur();
       void this.flushPendingEdits().then(async () => {
         if (markDone && t.status === " ") await this.store.toggle(t.id);
@@ -4218,7 +4218,7 @@ export class ShixuView extends ItemView {
       });
     };
     this.detailSaveAndClose = saveAndClose;
-    // 标签候选列表打开时，按键由列表自己的 Scope 处理：同样让 Ctrl/Cmd(+Shift)+Enter 保存并关闭
+    // While the tag suggestion list is open, key presses are handled by the list's own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
     const onSuggestModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       tagSuggest.close();
@@ -4276,7 +4276,7 @@ export class ShixuView extends ItemView {
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
   }
 
-  /** 打开任务所在的清单文件，并将光标定位、滚动到该任务所在行 */
+  /** Open the task's list file, placing the cursor on and scrolling to the task's line */
   private async openTaskInFile(id: string) {
     const loc = await this.store.locateTask(id);
     if (!loc) return;

@@ -4,6 +4,6 @@ test/*.png
 data.json
 .DS_Store
 Thumbs.db
-# 构建产物只放 Release 资产，不进仓库
+# Build output only goes into Release assets, not into the repository
 main.js
 .test-build/

@@ -1,7 +1,7 @@
 import { AbstractInputSuggest, App, TFolder } from "obsidian";
 import { TaskStore } from "./store";
 
-/** 设置页中的文件夹输入框：输入时按路径模糊匹配库中已有的文件夹，选中后调用 onPick */
+/** Folder input in the settings page: fuzzy-matches existing vault folders by path while typing, calls onPick on selection */
 export class FolderSuggest extends AbstractInputSuggest<TFolder> {
   constructor(
     app: App,
@@ -38,8 +38,8 @@ export class TagSuggest extends AbstractInputSuggest<string> {
   private lastSelectEvent: Event | null = null;
 
   /**
-   * @param multi true：输入框可含多个标签（新建弹窗），补全光标处的标签；false：一次一个标签（详情抽屉），选中即通过 onPick 添加
-   * @param exclude 不再建议的标签（已添加的标签）
+   * @param multi true: the input may contain multiple tags (New task modal), completes the tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via onPick
+   * @param exclude Tags not to suggest anymore (tags already added)
    */
   constructor(
     app: App,
@@ -51,7 +51,7 @@ export class TagSuggest extends AbstractInputSuggest<string> {
     this.limit = 20;
   }
 
-  /** 该按键是否由候选列表处理（列表已打开，或本次按键刚选中了候选项）：此时外层不应再响应 Enter / Escape */
+  /** Whether this key press is handled by the suggestion list (the list is open, or this key press just picked a suggestion): the outer handler should then no longer respond to Enter / Escape */
   consumes(ev: KeyboardEvent): boolean {
     return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
   }
@@ -68,7 +68,7 @@ export class TagSuggest extends AbstractInputSuggest<string> {
     this.inputEl.removeClass("is-suggesting");
   }
 
-  /** 光标所在标签片段的起止位置 */
+  /** Start and end of the tag fragment under the cursor */
   private currentToken(): { start: number; end: number; text: string } {
     const value = this.inputEl.value;
     if (!this.opts.multi) return { start: 0, end: value.length, text: value.trim() };
@@ -83,7 +83,7 @@ export class TagSuggest extends AbstractInputSuggest<string> {
   protected getSuggestions(): string[] {
     const raw = this.currentToken().text;
     const query = raw.replace(/^#+/, "").toLowerCase();
-    // 至少输入一个字符，或单独输入「#」以列出全部标签
+    // Require at least one character, or a lone "#" to list all tags
     if (!query && !raw.startsWith("#")) return [];
 
     const taken = new Set((this.opts.exclude?.() ?? []).map((t) => t.toLowerCase()));

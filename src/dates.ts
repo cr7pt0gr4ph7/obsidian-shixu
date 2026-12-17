@@ -1,4 +1,4 @@
-// 日期与智能自然语言解析（支持中英文混排、无空格前置日期/时间/重复、#标签、月末钳制、时区安全）
+// Dates and smart natural-language parsing (mixed Chinese/English, prefix date/time/repeat without spaces, #tags, end-of-month clamping, timezone-safe)
 import { tr } from "./i18n";
 import { extractTags } from "./tags";
 
@@ -36,7 +36,7 @@ export function addDays(d: Date, n: number): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 }
 
-/** 按日历天数计算 b - a（使用 UTC 消除夏令时误差） */
+/** Compute b - a in calendar days (uses UTC to avoid DST errors) */
 export function diffDays(aStr: string, bStr: string): number {
   const a = parseDate(aStr);
   const b = parseDate(bStr);
@@ -46,7 +46,7 @@ export function diffDays(aStr: string, bStr: string): number {
   return Math.round((ub - ua) / 86400000);
 }
 
-/** 按月增加并钳制月末（1/31 + 1月 → 2/28，避免溢出到 3/3） */
+/** Add months and clamp to end of month (1/31 + 1 month → 2/28, instead of overflowing to 3/3) */
 export function addMonthsClamped(d: Date, months: number): Date {
   const firstOfTarget = new Date(d.getFullYear(), d.getMonth() + months, 1);
   const lastDay = new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth() + 1, 0).getDate();
@@ -57,20 +57,20 @@ export const WEEKDAYS: string[] = tr("date.weekdaysShort", { returnObjects: true
 
 const monthName = (monthIndex: number): string => tr("date.monthsShort", { returnObjects: true })[monthIndex];
 
-/** 年月标题：2026年12月 / Dec 2026 */
+/** Year-month heading: 2026年12月 / Dec 2026 */
 export function fmtMonth(year: number, monthIndex: number): string {
   const month = monthIndex + 1;
   return tr("date.monthYear", { year, month, monthName: monthName(monthIndex) });
 }
 
-/** 月日：12月9日 / Dec 9 */
+/** Month-day: 12月9日 / Dec 9 */
 export function fmtMonthDay(d: Date): string {
   const month = d.getMonth() + 1;
   const day = d.getDate();
   return tr("date.monthDay", { month, day, monthName: monthName(d.getMonth()) });
 }
 
-/** 今天 / 明天 / 后天 / 昨天 / 前天 / 周X / M/D 周X */
+/** Today / tomorrow / day after tomorrow / yesterday / day before yesterday / weekday / M/D weekday */
 export function humanDate(dateStr: string, now: string = today()): string {
   if (dateStr === now) return tr("common.today");
   const d = parseDate(dateStr);
@@ -88,7 +88,7 @@ export function humanDate(dateStr: string, now: string = today()): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${WEEKDAYS[d.getDay()]}`;
 }
 
-/** 未完成且日期早于基准日 → 顺延天数（正整数）；否则 0 */
+/** Incomplete and dated before the reference day → number of days postponed (positive integer); otherwise 0 */
 export function overdueDays(dateStr: string | null, now: string = today()): number {
   if (!dateStr) return 0;
   const diff = diffDays(dateStr, now);
@@ -105,7 +105,7 @@ export interface ParsedInput {
   tags: string[];
 }
 
-/** 快捷输入识别的关键词类别（每类为若干同义词） */
+/** Keyword categories recognized by quick add (each category has several synonyms) */
 export type KeywordKey =
   | "today" | "tomorrow" | "dayAfterTomorrow" | "inThreeDays" | "weekend" | "endOfMonth"
   | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
@@ -116,11 +116,11 @@ export type KeywordKey =
 
 export type QuickAddKeywords = Record<KeywordKey, string[]>;
 
-/** 可启用的快捷输入解析语言 */
+/** Languages that can be enabled for quick-add parsing */
 export type QuickAddLang = "zh" | "en";
 export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 
-/** 关键词分组（用于设置说明中列出各语言识别的关键词） */
+/** Keyword groups (used to list each language's recognized keywords in the settings description) */
 export const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [
   { group: "dates", keys: ["today", "tomorrow", "dayAfterTomorrow", "inThreeDays", "weekend", "endOfMonth"] },
   { group: "weekdays", keys: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next", "this"] },
@@ -129,7 +129,7 @@ export const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priorit
 ];
 export const KEYWORD_KEYS: KeywordKey[] = KEYWORD_GROUPS.flatMap((g) => g.keys);
 
-/** 各语言的关键词（中文与此前固定的解析规则完全一致） */
+/** Keywords per language (Chinese matches the previously hard-coded parsing rules exactly) */
 export const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
   zh: {
     today: ["今天"],
@@ -193,7 +193,7 @@ export const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
   },
 };
 
-/** 设置说明中展示的组合写法示例（星期前缀、每 N 单位、时间与日期格式） */
+/** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
 export const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
   zh: { weekdays: ["下周五", "本周五"], repeat: ["每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
   en: { weekdays: ["next friday", "this friday"], repeat: ["every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
@@ -208,7 +208,7 @@ function mergeKeywords(langs: QuickAddLang[]): QuickAddKeywords {
   ) as QuickAddKeywords;
 }
 
-/** 设置启用的快捷输入解析语言（可多选；全部关闭时仅识别 #标签、15:30、12/9、2026-12-09 等通用格式） */
+/** Set the enabled quick-add parsing languages (multiple allowed; with all disabled only generic formats such as #tag, 15:30, 12/9, 2026-12-09 are recognized) */
 export function setQuickAddLanguages(langs: QuickAddLang[]) {
   quickAddLangs = QUICK_ADD_LANGS.filter((l) => langs.includes(l));
   keywords = mergeKeywords(quickAddLangs);
@@ -223,18 +223,18 @@ const UNIT_KEYS: [KeywordKey, string][] = [["unitDay", "day"], ["unitWeek", "wee
 const CJK_END = /[㐀-鿿豈-﫿]$/;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** 同义词交替式：长词优先，词内空格可匹配任意空白 */
+/** Synonym alternation: longer words first; spaces inside a word match any whitespace */
 const alt = (words: string[]) =>
   [...words].sort((a, b) => b.length - a.length).map((w) => escapeRe(w).replace(/ /g, "\\s+")).join("|");
 
 /**
- * 旗舰级自然语言智能解析（可在设置中启用中文和/或英文关键词）：
- * - 日期：今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09
- * - 时间：9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
- * - 重复：每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
- * - 优先级：重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
- * - 标签：#项目 #化学 #复盘
- * 关键词需以空白分隔；以汉字结尾的关键词位于开头时可直接连写后续文字（如“明天下午3点评审”）。
+ * Flagship natural-language smart parsing (Chinese and/or English keywords can be enabled in settings):
+ * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09
+ * - Times: 9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
+ * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
+ * - Priority: 重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
+ * - Tags: #项目 #化学 #复盘
+ * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
@@ -261,7 +261,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     }
   };
 
-  /** 日期类关键词（周末、月底、星期名）：用于避免“每周一”“每周末”“每月底”被拆成“每周 + 一”等 */
+  /** Date keywords (weekend, end of month, weekday names): used to avoid splitting "每周一", "每周末", "每月底" into "每周 + 一" etc. */
   const dateWords = [...kw.weekend, ...kw.endOfMonth, ...WEEKDAY_KEYS.flatMap((k) => kw[k])];
   const formsDateWord = (matched: string, rest: string) => {
     for (let i = 1; i < matched.length; i++) {
@@ -272,8 +272,8 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   };
 
   /**
-   * 匹配一个关键词模式：以空白分隔的独立词；或位于开头、以汉字结尾时直接连写后续文字。
-   * body 为正则片段（可含捕获组），fn 返回 false 表示放弃本次匹配。
+   * Match a keyword pattern: a standalone whitespace-separated word, or one at the start ending in a Chinese character that is directly followed by more text.
+   * body is a regex fragment (may contain capture groups); fn returning false abandons this match.
    */
   type PatternOpts = { concat?: boolean; noDigitAfter?: boolean; concatBody?: string };
   const takePattern = (body: string, fn: (m: RegExpMatchArray) => boolean | void, opts: PatternOpts = {}) => {
@@ -285,11 +285,11 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     };
     if (opts.concat !== false) {
       const start = new RegExp(`^(?:${body})`, "i").exec(title);
-      // 位于开头且后面是空白或结尾：就是独立词
+      // At the start and followed by whitespace or the end: a standalone word
       if (start && /^(?:\s|$)/.test(title.slice(start[0].length))) {
         if (accept(start)) return;
       } else {
-        // 连写：只允许 concatBody（默认即 body）中以汉字结尾的写法
+        // Concatenated: only forms in concatBody (body by default) that end in a Chinese character are allowed
         const concatBody = opts.concatBody ?? body;
         const cs = concatBody ? new RegExp(`^(?:${concatBody})`, "i").exec(title) : null;
         if (cs) {
@@ -304,7 +304,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   const takeWords = (words: string[], fn: () => void, opts?: PatternOpts) => {
     if (words.length) takePattern(alt(words), fn, opts);
   };
-  /** 重复关键词只有以“每”类前缀开头的写法（如“每天”“每个工作日”）才允许连写，“工作日志”不会被拆开 */
+  /** Repeat keywords may only be concatenated in forms starting with a "每"-type prefix (e.g. "每天", "每个工作日"), so "工作日志" is not split */
   const everyWords = kw.every.map((w) => w.toLowerCase());
   const takeRepeat = (words: string[], fn: () => void, opts: PatternOpts = {}) => {
     const concatWords = words.filter((w) => everyWords.some((e) => w.toLowerCase().startsWith(e)));
@@ -323,12 +323,12 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   };
   const allUnits = alt(UNIT_KEYS.flatMap(([k]) => kw[k]));
 
-  // 1. 提取 #标签（规则与 Obsidian 一致，支持任意语言字母，如中文、ä ö ü）
+  // 1. Extract #tags (same rules as Obsidian, letters of any language are supported, e.g. Chinese, ä ö ü)
   title = extractTags(title, tags)
     .replace(/\s+/g, " ")
     .trim();
 
-  // 2. 重复识别（放前面，支持“每天早上8点吃药”连写）
+  // 2. Repeat detection (done first, to support concatenated input like "每天早上8点吃药")
   takeRepeat(kw.weekdays, () => {
     repeat = "every weekday";
   });
@@ -353,7 +353,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     repeat = "every year";
   });
 
-  // 3. 日期识别（支持独立词与中文前置连写）
+  // 3. Date detection (standalone words and Chinese prefix concatenation)
   takeWords(kw.inThreeDays, () => {
     due = fmtDate(addDays(t, 3));
   });
@@ -414,7 +414,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     due = fmtDate(d);
   });
 
-  // 4. 时间识别：9:30 始终识别；3pm / 3:30 pm 需启用英文；“下午3点半开会”等需启用中文
+  // 4. Time detection: 9:30 is always recognized; 3pm / 3:30 pm need English enabled; "下午3点半开会" etc. need Chinese enabled
   take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2]);
@@ -445,7 +445,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     time = `${pad(h)}:${pad(mi)}`;
   });
 
-  // 5. 重要 / 紧急识别（必须为独立词）
+  // 5. Important / urgent detection (must be standalone words)
   takeWords(kw.importantAndUrgent, () => {
     important = true;
     urgent = true;
@@ -461,7 +461,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   return { title: finalTitle, due, time, repeat, important, urgent, tags };
 }
 
-/** 根据重复规则计算下一次日期：从原日期按周期推进并钳制月末，若仍不晚于今天则推进到未来 */
+/** Compute the next date from a repeat rule: advance from the original date by the period, clamping to month end; if still not after today, advance into the future */
 export function nextOccurrence(rule: string, from: string, now: string = today()): string | null {
   const base = parseDate(from) || parseDate(now);
   const n = parseDate(now);
@@ -513,7 +513,7 @@ export function humanRepeat(rule: string | null): string {
   return n > 1 ? tr(`repeat.everyN.${unit}`, { n }) : tr(`repeat.every.${unit}`);
 }
 
-/** 标准单周期重复规则（every day / weekday / week / month / year），其余（含 every 2 weeks 等）返回 null */
+/** Standard single-period repeat rules (every day / weekday / week / month / year); others (including every 2 weeks etc.) return null */
 export function canonicalRepeat(rule: string | null): string | null {
   if (!rule) return null;
   const m = /^every\s+(?:(\d+)\s+)?(day|weekday|week|month|year)s?$/.exec(rule.trim().toLowerCase());

@@ -1,5 +1,5 @@
-// 时光序导出 JSON → 时序 Markdown
-// 用法: node tools/import-shiguangxu.cjs <exportDir> <vaultPath>
+// Shiguangxu exported JSON → Shixu Markdown
+// Usage: node tools/import-shiguangxu.cjs <exportDir> <vaultPath>
 const fs = require("fs");
 const path = require("path");
 
@@ -62,7 +62,7 @@ for (const [id, name] of order) {
   console.log(`${name}: 待办 ${pending.length}，已完成/失败 ${finished.length}`);
 }
 
-// 备忘录
+// Memos
 const memoDir = path.join(vaultPath, "时序", "备忘录");
 let memoCount = 0;
 for (const m of memos.details) {
