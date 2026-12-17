@@ -450,6 +450,7 @@
     "nextWeekMenu": "Next week",
     "noFavoritesYet": "Nothing pinned yet (right-click a list or tag → Pin to favorites)",
     "noMemos": "No memos",
+    "noPinnedLists": "No pinned lists yet (right-click a list → Pin to favorites)",
     "noTagsYetTypeTagIn": "No tags yet (type #tag in a task)",
     "noTasksOnThisDay": "No tasks on this day",
     "noUnscheduledTasks": "No unscheduled tasks",

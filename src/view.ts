@@ -1860,6 +1860,14 @@ export class ShixuView extends ItemView {
     return this.store.lists.filter((l) => this.store.isListPinned(l.name));
   }
 
+  /** 「收藏」筛选下没有已固定的清单时显示空状态；返回是否已渲染 */
+  private renderNoPinnedLists(board: HTMLElement): boolean {
+    if (this.section !== "list" || this.quickFilter !== "favorites" || this.boardLists().length) return false;
+    board.classList.add("sx-single-col-board");
+    this.renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
+    return true;
+  }
+
   private visibleInBoard(t: TaskNode, listName?: string): boolean {
     if (!this.query && this.hideDone() && t.status !== " ") return false;
     if (!this.matchesQuickFilter(t)) return false;
@@ -1869,6 +1877,7 @@ export class ShixuView extends ItemView {
   // ---------- 1.「全部」：专注列表模式（默认） & 多列看板模式 ----------
 
   private renderFocusedAllList(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     board.classList.add("sx-single-col-board");
     const wrap = board.createDiv("sx-stream-wrap");
     wrap.dataset.scrollKey = "all:list";
@@ -1942,6 +1951,7 @@ export class ShixuView extends ItemView {
   }
 
   private renderKanbanBoard(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     // 汇总列
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
     const lists = this.boardLists();
@@ -3119,9 +3129,9 @@ export class ShixuView extends ItemView {
     return { input, sel };
   }
 
-  private renderEmpty(parent: HTMLElement, text: string) {
+  private renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
     const empty = parent.createDiv("sx-empty");
-    setIcon(empty.createDiv("sx-empty-ic"), "check-circle-2");
+    setIcon(empty.createDiv("sx-empty-ic"), icon);
     empty.createDiv("sx-empty-text").setText(text);
   }
 
