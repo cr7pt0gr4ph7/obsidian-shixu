@@ -150,20 +150,20 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
 }
 
 /** "Favorites" quick filter: in the "All" view, only show pinned lists */
-export function boardLists(view: ShixuView): ListInfo[] {
+function boardLists(view: ShixuView): ListInfo[] {
   if (view.section !== "list" || view.quickFilter !== "favorites") return view.store.lists;
   return view.store.lists.filter((l) => view.store.isListPinned(l.name));
 }
 
 /** Show an empty state when there are no pinned lists under the "Favorites" filter; returns whether it was rendered */
-export function renderNoPinnedLists(view: ShixuView, board: HTMLElement): boolean {
+function renderNoPinnedLists(view: ShixuView, board: HTMLElement): boolean {
   if (view.section !== "list" || view.quickFilter !== "favorites" || boardLists(view).length) return false;
   board.classList.add("sx-single-col-board");
   renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
   return true;
 }
 
-export function visibleInBoard(view: ShixuView, t: TaskNode, listName?: string): boolean {
+function visibleInBoard(view: ShixuView, t: TaskNode, listName?: string): boolean {
   if (!view.query && view.hideDone() && t.status !== " ") return false;
   if (!matchesQuickFilter(view, t)) return false;
   return matchesQuery(view, t, listName);

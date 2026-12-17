@@ -13,16 +13,16 @@ import { renderEmpty } from "../widgets";
 const UNCATEGORIZED = "未分类";
 
 /** Memo categories: memos in the root folder go under the internal key UNCATEGORIZED (see memoCategoryLabel for the display name) */
-export function memoCategory(view: ShixuView, f: TFile): string {
+function memoCategory(view: ShixuView, f: TFile): string {
   const folder = view.store.memoFolder;
   return f.parent?.path === folder ? UNCATEGORIZED : f.parent?.name || UNCATEGORIZED;
 }
 
-export function memoCategoryLabel(view: ShixuView, c: string): string {
+function memoCategoryLabel(view: ShixuView, c: string): string {
   return c === UNCATEGORIZED ? tr("view.uncategorized") : c;
 }
 
-export function getMemoSubfolders(view: ShixuView): string[] {
+function getMemoSubfolders(view: ShixuView): string[] {
   const folder = view.store.memoFolder;
   const rootFolder = getFolder(view.app.vault, folder);
   const names = new Set<string>();
@@ -288,7 +288,7 @@ export async function renderMemo(view: ShixuView, board: HTMLElement) {
   });
 }
 
-export function createMemo(view: ShixuView) {
+function createMemo(view: ShixuView) {
   const folder = view.store.memoFolder;
   const dir = view.memoFolder === null || view.memoFolder === UNCATEGORIZED ? folder : `${folder}/${view.memoFolder}`;
   new TextPromptModal(view.app, {

@@ -226,7 +226,7 @@ export function promptNewList(view: ShixuView) {
   }).open();
 }
 
-export function promptRenameList(view: ShixuView, oldName: string) {
+function promptRenameList(view: ShixuView, oldName: string) {
   new TextPromptModal(view.app, {
     title: tr("view.renameTitle", { oldName }),
     initial: oldName,

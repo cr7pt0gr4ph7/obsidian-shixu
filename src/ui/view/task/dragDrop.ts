@@ -166,7 +166,7 @@ export function bindDayReorderTarget(view: ShixuView, row: HTMLElement, taskId: 
 }
 
 /** Drag to sort within a day: switch to manual sort and rewrite the `[order::n]` indices of that day's tasks */
-export async function reorderWithinDay(view: ShixuView, dayIds: string[], draggedId: string, beforeId: string | null) {
+async function reorderWithinDay(view: ShixuView, dayIds: string[], draggedId: string, beforeId: string | null) {
   const st = view.store.getSettings();
   if (st.sortMode !== "manual") {
     st.sortMode = "manual";

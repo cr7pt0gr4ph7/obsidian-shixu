@@ -187,7 +187,7 @@ export function buildRailResizer(view: ShixuView, handle: HTMLElement, railEl: H
   });
 }
 
-export function railCount(view: ShixuView, key: Section): number | null {
+function railCount(view: ShixuView, key: Section): number | null {
   const now = today();
   let n = 0;
   if (key === "list") {

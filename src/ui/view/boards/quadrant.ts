@@ -106,7 +106,7 @@ export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
   }
 }
 
-export function matchesQuadDateFilter(view: ShixuView, t: TaskNode): boolean {
+function matchesQuadDateFilter(view: ShixuView, t: TaskNode): boolean {
   if (view.quadDateFilter === "all") return true;
   const now = today();
   const nowObj = parseDateOrToday(now);

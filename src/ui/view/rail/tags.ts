@@ -37,7 +37,7 @@ export function renderRailTags(view: ShixuView, el: HTMLElement, allTags: { tag:
  * Within one level, tags without children come first and groups with children after (consistent with the list tree), each keeping the tags' original order.
  * Parents that only appear as a path and aren't used themselves are shown as group rows; clicking collapses / expands them.
  */
-export function renderRailTagTree(view: ShixuView, el: HTMLElement, allTags: { tag: string; count: number }[]) {
+function renderRailTagTree(view: ShixuView, el: HTMLElement, allTags: { tag: string; count: number }[]) {
   interface TagNode {
     path: string;
     name: string;
@@ -154,7 +154,7 @@ export function renderRailTagItem(view: ShixuView,
   });
 }
 
-export function openTagMenu(view: ShixuView, ev: MouseEvent, tag: string) {
+function openTagMenu(view: ShixuView, ev: MouseEvent, tag: string) {
   const menu = new Menu();
   const railRow = railRowOf(view, ev);
   const pinned = view.store.isTagPinned(tag);

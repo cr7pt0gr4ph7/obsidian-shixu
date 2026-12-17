@@ -48,7 +48,7 @@ export function matchesQuickFilter(view: ShixuView, t: TaskNode): boolean {
   }
 }
 
-export function hasTagDeep(t: TaskNode, tag: string): boolean {
+function hasTagDeep(t: TaskNode, tag: string): boolean {
   if ((t.tags || []).includes(tag)) return true;
   return t.children.some((c) => hasTagDeep(c, tag));
 }

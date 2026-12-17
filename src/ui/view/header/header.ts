@@ -246,7 +246,7 @@ export function buildHeader(view: ShixuView, el: HTMLElement) {
 }
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions neatly into a native menu, so the mobile top bar is always a single clean row! */
-export function openMobileMoreMenu(view: ShixuView, ev: MouseEvent) {
+function openMobileMoreMenu(view: ShixuView, ev: MouseEvent) {
   const menu = new Menu();
 
   if (view.section === "day") {
@@ -329,7 +329,7 @@ export function openMobileMoreMenu(view: ShixuView, ev: MouseEvent) {
   menu.showAtMouseEvent(ev);
 }
 
-export function sortLabel(view: ShixuView): string {
+function sortLabel(view: ShixuView): string {
   const m = view.sortMode();
   return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
 }

@@ -230,7 +230,7 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
   }
 }
 
-export function taskMenu(view: ShixuView, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
+function taskMenu(view: ShixuView, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => view.store.toggle(t.id)));
   if (t.status === " ") {
