@@ -1,0 +1,160 @@
+// Plugin settings: settings shape and defaults, inline field names, first-launch initialization
+import { tr } from "./i18n";
+
+export type SortMode = "smart" | "time" | "manual";
+export type BoardLayout = "list" | "kanban";
+
+/** Languages that can be enabled for quick-add parsing */
+export type QuickAddLang = "zh" | "en";
+export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
+
+/** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
+export type DayEmoji = "📅" | "⏳";
+
+/** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
+export interface FieldNames {
+  important: string;
+  urgent: string;
+  postponed: string;
+  order: string;
+  yes: string;
+}
+
+/** Chinese field names hard-coded by older versions */
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
+/** Built-in English field names */
+export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
+/** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
+export const NAMED_FIELDS = ["important", "urgent", "postponed", "order"] as const;
+/** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
+export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
+
+/** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
+export function isValidFieldName(name: string): boolean {
+  return !!name.trim() && !/[[\]\n\r]|::/.test(name);
+}
+
+export interface ShixuSettings {
+  folder: string;
+  memoFolder: string;
+  defaultSection: string;
+  hideDone: boolean;
+  hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
+  sortMode: SortMode;
+  autoPostpone: boolean;
+  listOrder: string[];
+  listColors: Record<string, string>;
+  listIcons: Record<string, string>;
+  boardLayout: BoardLayout;
+  listTreeView: boolean;
+  tagTreeView: boolean;
+  daySpan: 1 | 3 | 7;
+  railWidth: number;
+  fieldNames: FieldNames;
+  emojiShorthands: boolean;
+  setCreatedDate: boolean;
+  insertSpaceAfterDateEmoji: boolean;
+  quickAddLanguages: QuickAddLang[];
+  dayEmoji: DayEmoji;
+  collapsedRailGroups: Record<RailGroupKey, boolean>;
+  pinnedLists: string[];
+  pinnedTags: string[];
+}
+
+export type RailGroupKey = "favorites" | "lists" | "tags";
+
+export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
+/** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
+export const DEFAULT_SETTINGS: ShixuSettings = {
+  folder: tr("defaults.taskFolder"),
+  memoFolder: tr("defaults.memoFolder"),
+  fieldNames: {
+    important: tr("defaults.fields.important"),
+    urgent: tr("defaults.fields.urgent"),
+    postponed: tr("defaults.fields.postponed"),
+    order: tr("defaults.fields.order"),
+    yes: tr("defaults.fields.yes"),
+  },
+  emojiShorthands: false,
+  setCreatedDate: false,
+  insertSpaceAfterDateEmoji: true,
+  quickAddLanguages: [...QUICK_ADD_LANGS],
+  dayEmoji: "📅",
+  defaultSection: "day",
+  hideDone: false,
+  hideDoneByView: { tasks: true, plan: true, month: false },
+  sortMode: "smart",
+  autoPostpone: true,
+  listOrder: DEFAULT_LIST_ORDER,
+  listColors: {},
+  listIcons: {},
+  boardLayout: "list",
+  listTreeView: false,
+  tagTreeView: false,
+  daySpan: 3,
+  railWidth: 196,
+  collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  pinnedLists: [],
+  pinnedTags: [],
+};
+
+/** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
+export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
+
+type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames" | "quickAddLanguages">;
+
+/**
+ * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
+ * - Folders: keep the legacy Chinese default folders if they exist in the vault, otherwise use the current language's default folders
+ * - Field names: keep Chinese if legacy data exists (data.json or legacy folders), otherwise use the current language
+ * - Quick-add parsing languages: Chinese and English both enabled by default
+ * Returns the fields that need filling in (fields already fully saved are not returned).
+ */
+export async function resolveInitialSettings(
+  saved: Partial<ShixuSettings>,
+  exists: (path: string) => Promise<boolean>
+): Promise<Partial<InitialSettings>> {
+  const out: Partial<InitialSettings> = {};
+  let legacyFolderFound = false;
+  for (const key of ["folder", "memoFolder"] as const) {
+    const legacy = await exists(LEGACY_DEFAULT_FOLDERS[key]);
+    legacyFolderFound = legacyFolderFound || legacy;
+    if (saved[key]) continue;
+    out[key] = legacy ? LEGACY_DEFAULT_FOLDERS[key] : DEFAULT_SETTINGS[key];
+  }
+  const existingInstall = Object.keys(saved).length > 0 || legacyFolderFound;
+  const savedNames: Partial<FieldNames> = saved.fieldNames || {};
+  const complete = ([...NAMED_FIELDS, "yes"] as const).every((k) => savedNames[k] && isValidFieldName(savedNames[k]));
+  if (!complete) {
+    // Field names already saved (e.g. by versions before the order field was added): pick the built-in Chinese or English name for missing fields based on the saved "yes" form
+    const savedBuiltin = BUILTIN_FIELD_NAMES.find((f) => savedNames.yes === f.yes);
+    const base = savedBuiltin
+      ? savedBuiltin
+      : Object.keys(savedNames).length || !existingInstall
+        ? DEFAULT_SETTINGS.fieldNames
+        : LEGACY_FIELD_NAMES;
+    const merged = { ...base };
+    for (const k of Object.keys(base) as (keyof FieldNames)[]) {
+      const v = savedNames[k];
+      if (v && isValidFieldName(v)) merged[k] = v;
+    }
+    // If a filled-in name duplicates a saved name, fall back to the other built-in set
+    for (const k of NAMED_FIELDS) {
+      if (savedNames[k]) continue;
+      const taken = NAMED_FIELDS.filter((o) => o !== k).map((o) => merged[o].toLowerCase());
+      if (taken.includes(merged[k].toLowerCase())) {
+        const alt = BUILTIN_FIELD_NAMES.map((f) => f[k]).find((n) => !taken.includes(n.toLowerCase()));
+        if (alt) merged[k] = alt;
+      }
+    }
+    out.fieldNames = merged;
+  }
+  // Quick-add parsing languages: keep if saved (including an empty list with all disabled), only filtering out unsupported values
+  if (Array.isArray(saved.quickAddLanguages)) {
+    const valid = QUICK_ADD_LANGS.filter((l) => saved.quickAddLanguages!.includes(l));
+    if (valid.length !== saved.quickAddLanguages.length) out.quickAddLanguages = valid;
+  } else {
+    out.quickAddLanguages = [...DEFAULT_SETTINGS.quickAddLanguages];
+  }
+  return out;
+}

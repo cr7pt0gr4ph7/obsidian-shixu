@@ -1,5 +1,6 @@
 // Dates and smart natural-language parsing (mixed Chinese/English, prefix date/time/repeat without spaces, #tags, end-of-month clamping, timezone-safe)
 import { tr } from "./i18n";
+import { QUICK_ADD_LANGS, QuickAddLang } from "./settings";
 import { extractTags } from "./tags";
 
 export function pad(n: number): string {
@@ -115,10 +116,6 @@ export type KeywordKey =
   | "important" | "urgent" | "importantAndUrgent";
 
 export type QuickAddKeywords = Record<KeywordKey, string[]>;
-
-/** Languages that can be enabled for quick-add parsing */
-export type QuickAddLang = "zh" | "en";
-export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 
 /** Keyword groups (used to list each language's recognized keywords in the settings description) */
 export const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [

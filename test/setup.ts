@@ -1,7 +1,8 @@
 import { beforeEach } from "vitest";
 import { setQuickAddLanguages } from "../src/dates";
 import { setLang } from "../src/i18n";
-import { LEGACY_FIELD_NAMES, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/store";
+import { LEGACY_FIELD_NAMES } from "../src/settings";
+import { setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/store";
 
 // The source modules keep their configuration in module-level state.
 // Reset it before every test so that tests do not depend on each other's order.
