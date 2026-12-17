@@ -331,6 +331,7 @@ export interface ShixuSettings {
   listIcons: Record<string, string>;
   boardLayout: BoardLayout;
   daySpan: 1 | 3 | 7;
+  railWidth: number;
   fieldNames: FieldNames;
   quickAddLanguages: QuickAddLang[];
 }
@@ -357,6 +358,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listIcons: {},
   boardLayout: "list",
   daySpan: 3,
+  railWidth: 196,
 };
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
