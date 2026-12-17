@@ -7,6 +7,9 @@
   import Rail from "./rail/Rail.svelte";
   import RailResizer from "./rail/RailResizer.svelte";
   import { clampRailWidth } from "./rail/rail";
+  import Header from "./header/Header.svelte";
+  import FilterBar from "./header/FilterBar.svelte";
+  import BatchBar from "./header/BatchBar.svelte";
 
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
@@ -16,7 +19,7 @@
   });
 
   // Parts not yet converted to Svelte are rebuilt imperatively on every refresh
-  const legacyMain: Attachment<HTMLElement> = (el) => {
+  const legacyBody: Attachment<HTMLElement> = (el) => {
     void ctx.rev;
     untrack(() => renderView(ctx, el));
   };
@@ -28,4 +31,11 @@
 {/if}
 <Rail {ctx} />
 <RailResizer {ctx} />
-<div class="sx-main" {@attach legacyMain}></div>
+<div class="sx-main">
+  <Header {ctx} />
+  <FilterBar {ctx} />
+  <div class="sx-body" {@attach legacyBody}></div>
+  {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
+    <BatchBar {ctx} />
+  {/if}
+</div>

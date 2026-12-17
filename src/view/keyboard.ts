@@ -44,7 +44,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   if (inInput) return;
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-    const search = ctx.contentEl.querySelector<HTMLInputElement>(".sx-search");
+    const search = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
     if (search) {
       ev.preventDefault();
       search.focus();

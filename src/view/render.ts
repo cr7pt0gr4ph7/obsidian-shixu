@@ -1,47 +1,23 @@
-// Main render: rebuilds the main area (header, filter bar, board, detail drawer and batch bar),
+// Main render: rebuilds the board and the detail drawer,
 // preserving scroll positions and focus across the rebuild
-import { tr } from "../i18n";
-import { QuadFilterBar } from "./boards/quadrant";
 import { CurrentBoard } from "./boards/boards";
 import { TaskDetail } from "./task/detail";
-import { Header } from "./header/header";
-import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
-import { BatchBar } from "./header/batchBar";
 import { captureScroll, restoreScroll } from "./scroll";
 import { bindDrawerSwipeClose } from "./mobile";
 import type { ShixuViewContext } from "./context.svelte";
 
-export function renderView(ctx: ShixuViewContext, main: HTMLElement) {
+export function renderView(ctx: ShixuViewContext, body: HTMLElement) {
   const scrollSnap = captureScroll(ctx);
   const focusSnap = TaskDetail.captureFocus(ctx);
-  main.empty();
-  Header.build(ctx, main.createDiv("sx-header"));
-  renderFilterBar(ctx, main);
-
-  const body = main.createDiv("sx-body");
+  body.empty();
   const board = body.createDiv("sx-board");
   CurrentBoard.render(ctx, board);
   renderDetailDrawer(ctx, body);
-
-  if (ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats") {
-    BatchBar.build(ctx, main.createDiv("sx-batchbar"));
-  }
 
   restoreScroll(ctx, scrollSnap);
   scrollToPendingTarget(ctx, board);
   focusPendingInput(ctx, body);
   TaskDetail.restoreFocus(ctx, focusSnap);
-}
-
-/** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */
-function renderFilterBar(ctx: ShixuViewContext, main: HTMLElement) {
-  if (ctx.section === "list" || ctx.section === "single-list") {
-    FilterBar.build(ctx, main.createDiv("sx-filterbar"));
-  } else if (ctx.section === "quadrant") {
-    QuadFilterBar.build(ctx, main.createDiv("sx-filterbar sx-quad-filterbar"));
-  } else if (ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.activeTag)) {
-    ActiveFilterBanner.build(ctx, main.createDiv("sx-filterbar"));
-  }
 }
 
 /** Floating drawer-style detail panel of the selected task (doesn't squeeze the main view) */
