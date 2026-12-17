@@ -254,7 +254,7 @@ none (`📅2026-12-05`). Both forms SHALL always be recognized.
 
 ### Requirement: Created date
 
-With the setting "Set created date" on, the plugin SHALL give every newly created task (including
+With the setting "Set creation date on new tasks" on, the plugin SHALL give every newly created task (including
 the next occurrence of a repeating task and its subtasks) today's date as `➕` created date.
 Existing tasks SHALL NOT be changed.
 
