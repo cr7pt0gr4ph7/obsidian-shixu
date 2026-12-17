@@ -4,6 +4,7 @@ import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
 import { colCount, renderEmpty } from "../widgets";
 import { renderTaskGroup } from "../task/group";
+import { openListMenu } from "../rail/lists";
 
 export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -30,7 +31,7 @@ export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
     head.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      view.openListMenu(ev, l);
+      openListMenu(view, ev, l);
     });
 
     const body = sec.createDiv("sx-list-sec-body");

@@ -4,13 +4,11 @@ import { addDays, fmtDate, fmtMonth, overdueDays, parseDateOrToday, today } from
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
-import { ConfirmModal } from "./modals/confirm";
 import { renderSmartPreview } from "./controls/smartPreview";
 import { isImeEvent } from "./utils";
-import { TextPromptModal } from "./modals/prompt";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
-import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "../settings";
-import { ListInfo, TaskNode, TaskStore, smartSort, taskCoversDate } from "../store";
+import type { BoardLayout, SortMode } from "../settings";
+import { TaskNode, TaskStore, smartSort, taskCoversDate } from "../store";
 import { Section, SECTIONS } from "./view/sections";
 import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
 import { renderMemo } from "./view/boards/memo";
@@ -23,6 +21,8 @@ import { renderWeekSingleColumn } from "./view/boards/week";
 import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
 import { renderUndatedInbox } from "./view/boards/undated";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./view/task/detail";
+import { applyRailAnchor, buildRail, buildRailResizer, clampRailWidth } from "./view/rail/rail";
+import { captureRailSearchFocus, restoreRailSearchFocus } from "./view/rail/search";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -31,10 +31,10 @@ export class ShixuView extends ItemView {
   section: Section = "day";
   draggingTaskId: string | null = null;
   activeListName: string | null = null;
-  private collapsedListFolders = new Set<string>();
-  private collapsedTagGroups = new Set<string>();
-  private railAnchor: { key: string; top: number } | null = null;
-  private railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
+  collapsedListFolders = new Set<string>();
+  collapsedTagGroups = new Set<string>();
+  railAnchor: { key: string; top: number } | null = null;
+  railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
     lists: { open: false, query: "" },
     tags: { open: false, query: "" },
   };
@@ -55,7 +55,7 @@ export class ShixuView extends ItemView {
   private lastRenderedDay: string = today();
   private dayTickTimer: number | null = null;
   pendingDetailFlush: (() => Promise<void>) | null = null;
-  private mobileNavOpen = false;
+  mobileNavOpen = false;
   private mobileSearchOpen = false;
   expandedQuad: string | null = null;
   quadListFilter: string = ""; // "" = 全部清单
@@ -65,13 +65,13 @@ export class ShixuView extends ItemView {
   monthSelectedDate: string = today();
   monthOnlyDone = false;
   needScrollMonthToSelected = false;
-  private needScrollWeekToToday = false;
-  private needScrollScheduleToNow = false;
+  needScrollWeekToToday = false;
+  needScrollScheduleToNow = false;
   planOffset = 0;
   scheduleOffset = 0;
   lastAddList: string | null = null;
   saveSettings: () => Promise<void>;
-  private openSettings: () => void;
+  openSettings: () => void;
 
   // Batch management state
   batchMode = false;
@@ -422,51 +422,8 @@ export class ShixuView extends ItemView {
     if (rail) {
       rail.scrollTop = snap.railTop;
       rail.scrollLeft = snap.railLeft;
-      this.applyRailAnchor(rail);
+      applyRailAnchor(this, rail);
     }
-  }
-
-  /**
-   * Record the current screen position of an entry in the sidebar (subsequent redraws keep it in place).
-   * Only recorded when the sidebar is currently scrollable (has a scrollbar); otherwise the entry moves naturally with the content.
-   */
-  private anchorRailRow(row: HTMLElement | null) {
-    const key = row?.dataset.railKey;
-    const rail = row?.closest<HTMLElement>(".sx-rail");
-    const scrollable = !!rail && rail.scrollHeight > rail.clientHeight;
-    this.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
-  }
-
-  /** After the height of "My favorites" changes, adjust the sidebar scroll so the recorded entry keeps its original screen position; if the entry no longer exists, keep the original scroll position */
-  private applyRailAnchor(rail: HTMLElement) {
-    const anchor = this.railAnchor;
-    if (!anchor) return;
-    this.railAnchor = null;
-    const row = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).find((r) => r.dataset.railKey === anchor.key);
-    if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
-  }
-
-  /** Returns the sidebar entry if the menu was triggered from one, otherwise (e.g. the menu of a board column header) null */
-  private railRowOf(ev: MouseEvent): HTMLElement | null {
-    const target = ev.target instanceof HTMLElement ? ev.target : null;
-    const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
-    return row && row.closest(".sx-rail") ? row : null;
-  }
-
-  /** If the sidebar search box had focus before a full redraw, remember its position so typing can continue after the redraw */
-  private captureRailSearchFocus(): { key: string; start: number | null; end: number | null } | null {
-    const active = document.activeElement;
-    if (!(active instanceof HTMLInputElement) || !this.contentEl.contains(active)) return null;
-    const key = active.closest<HTMLElement>(".sx-rail-search")?.dataset.railSearch;
-    return key ? { key, start: active.selectionStart, end: active.selectionEnd } : null;
-  }
-
-  private restoreRailSearchFocus(snap: ReturnType<ShixuView["captureRailSearchFocus"]>) {
-    if (!snap) return;
-    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${snap.key}"] input`);
-    if (!input) return;
-    input.focus();
-    if (snap.start !== null && snap.end !== null) input.setSelectionRange(snap.start, snap.end);
   }
 
   // ---------- Main render ----------
@@ -474,7 +431,7 @@ export class ShixuView extends ItemView {
   render() {
     const scrollSnap = this.captureScroll();
     const focusSnap = captureDetailFocus(this);
-    const focusedRailSearch = this.captureRailSearchFocus();
+    const focusedRailSearch = captureRailSearchFocus(this);
     const root = this.contentEl;
     root.empty();
     root.classList.add("sx-root");
@@ -492,10 +449,10 @@ export class ShixuView extends ItemView {
         this.render();
       });
     }
-    this.buildRail(railEl);
-    root.style.setProperty("--sx-rail-width", `${this.clampRailWidth(this.store.getSettings().railWidth)}px`);
-    this.buildRailResizer(root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
-    this.restoreRailSearchFocus(focusedRailSearch);
+    buildRail(this, railEl);
+    root.style.setProperty("--sx-rail-width", `${clampRailWidth(this.store.getSettings().railWidth)}px`);
+    buildRailResizer(this, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
+    restoreRailSearchFocus(this, focusedRailSearch);
 
     const main = root.createDiv("sx-main");
     this.buildHeader(main.createDiv("sx-header"));
@@ -630,363 +587,6 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- Left navigation sidebar (including drag-sortable "My lists") ----------
-
-  private static readonly RAIL_MIN_WIDTH = 150;
-  private static readonly RAIL_MAX_WIDTH = 480;
-  private static readonly RAIL_DEFAULT_WIDTH = 196;
-
-  private clampRailWidth(w: unknown): number {
-    const n = typeof w === "number" && isFinite(w) ? w : ShixuView.RAIL_DEFAULT_WIDTH;
-    return Math.round(Math.min(ShixuView.RAIL_MAX_WIDTH, Math.max(ShixuView.RAIL_MIN_WIDTH, n)));
-  }
-
-  /** Drag the sidebar's right border to resize; width is saved to settings, double-click restores the default */
-  private buildRailResizer(handle: HTMLElement, railEl: HTMLElement) {
-    const root = this.contentEl;
-    const apply = (w: number) => root.style.setProperty("--sx-rail-width", `${w}px`);
-    const commit = (w: number) => {
-      const st = this.store.getSettings();
-      if (st.railWidth === w) return;
-      st.railWidth = w;
-      void this.saveSettings();
-    };
-    handle.addEventListener("pointerdown", (ev: PointerEvent) => {
-      if (ev.button !== 0) return;
-      ev.preventDefault();
-      const startX = ev.clientX;
-      const startW = railEl.getBoundingClientRect().width;
-      let cur = this.clampRailWidth(startW);
-      handle.setPointerCapture(ev.pointerId);
-      handle.addClass("is-dragging");
-      root.addClass("sx-rail-resizing");
-      const onMove = (e: PointerEvent) => {
-        cur = this.clampRailWidth(startW + (e.clientX - startX));
-        apply(cur);
-      };
-      const onUp = (e: PointerEvent) => {
-        handle.removeEventListener("pointermove", onMove);
-        handle.removeEventListener("pointerup", onUp);
-        handle.removeEventListener("pointercancel", onUp);
-        if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
-        handle.removeClass("is-dragging");
-        root.removeClass("sx-rail-resizing");
-        commit(cur);
-      };
-      handle.addEventListener("pointermove", onMove);
-      handle.addEventListener("pointerup", onUp);
-      handle.addEventListener("pointercancel", onUp);
-    });
-    handle.addEventListener("dblclick", () => {
-      apply(ShixuView.RAIL_DEFAULT_WIDTH);
-      commit(ShixuView.RAIL_DEFAULT_WIDTH);
-    });
-  }
-
-  private buildRail(el: HTMLElement) {
-    const logo = el.createDiv("sx-logo");
-    setIcon(logo.createSpan("sx-logo-icon"), "calendar-check");
-    logo.createSpan("sx-logo-text").setText(tr("common.shixu"));
-    const addQuick = logo.createEl("button", { cls: "sx-logo-add", title: tr("common.newTask") });
-    setIcon(addQuick, "plus");
-    addQuick.addEventListener("click", () => {
-      new AddTaskModal(this.app, this.store, {
-        defaultList: this.activeListName || this.lastAddList,
-        onDone: (l) => (this.lastAddList = l),
-      }).open();
-    });
-
-    let lastGroup = "";
-    for (const s of SECTIONS) {
-      if (s.group && s.group !== lastGroup) {
-        lastGroup = s.group;
-        el.createDiv("sx-rail-group").setText(s.group);
-      }
-      const item = el.createDiv("sx-rail-item" + (this.section === s.key ? " is-active" : ""));
-      const left = item.createDiv("sx-rail-left");
-      setIcon(left.createSpan("sx-rail-icon"), s.icon);
-      left.createSpan("sx-rail-label").setText(s.label);
-      const cnt = this.railCount(s.key);
-      if (cnt !== null && cnt > 0) item.createSpan("sx-rail-badge").setText(String(cnt));
-      item.addEventListener("click", () => {
-      void (async () => {
-        if (this.pendingMemoFlush) {
-          await this.pendingMemoFlush();
-          this.pendingMemoFlush = null;
-        }
-        this.mobileNavOpen = false;
-        this.section = s.key;
-        if (s.key === "month") this.needScrollMonthToSelected = true;
-        if (s.key === "week") this.needScrollWeekToToday = true;
-        if (s.key === "schedule") this.needScrollScheduleToNow = true;
-        this.render();
-
-      })();
-    });
-    }
-
-    // My favorites: pinned lists (first) and pinned tags (after)
-    this.buildRailFavorites(el);
-
-    // My lists (shown directly in the sidebar, freely reorderable by dragging up and down!)
-    const listsCollapsed = this.isRailGroupCollapsed("lists");
-    const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
-    const listActions = listGroupHead.createDiv("sx-rail-group-actions");
-    this.buildRailSearchToggle(listActions, "lists");
-    const treeOn = this.store.getSettings().listTreeView === true;
-    const treeToggle = listActions.createEl("button", {
-      cls: "sx-rail-plus sx-rail-tree-toggle" + (treeOn ? " is-active" : ""),
-      title: treeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
-      attr: { "aria-pressed": String(treeOn) },
-    });
-    setIcon(treeToggle, "folder-tree");
-    treeToggle.addEventListener("click", () => {
-      void (async () => {
-        this.store.getSettings().listTreeView = !treeOn;
-        await this.saveSettings();
-        this.render();
-      })();
-    });
-    const addListIcon = listActions.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
-    setIcon(addListIcon, "plus");
-    addListIcon.addEventListener("click", () => this.promptNewList());
-
-    if (!listsCollapsed) {
-      this.buildRailSearchBox(el, "lists", () => listWrap);
-      const listWrap = el.createDiv("sx-rail-lists");
-      this.renderRailLists(listWrap);
-    }
-
-    // Tags overview entry (always shown; both the desktop sidebar & mobile ☰ drawer can filter all tasks by #tag in one click)
-    const allTags = this.store.allTags();
-    const tagsCollapsed = this.isRailGroupCollapsed("tags");
-    const tagHead = this.buildRailGroupHead(el, "tags", tr("common.tags"));
-    const tagActions = tagHead.createDiv("sx-rail-group-actions");
-    this.buildRailSearchToggle(tagActions, "tags");
-    const tagTreeOn = this.store.getSettings().tagTreeView === true;
-    const tagTreeToggle = tagActions.createEl("button", {
-      cls: "sx-rail-plus sx-rail-tree-toggle" + (tagTreeOn ? " is-active" : ""),
-      title: tagTreeOn ? tr("view.showListsFlat") : tr("view.showListsAsTree"),
-      attr: { "aria-pressed": String(tagTreeOn) },
-    });
-    setIcon(tagTreeToggle, "folder-tree");
-    tagTreeToggle.addEventListener("click", () => {
-      void (async () => {
-        this.store.getSettings().tagTreeView = !tagTreeOn;
-        await this.saveSettings();
-        this.render();
-      })();
-    });
-
-    if (this.activeTag) {
-      const clr = tagHead.createEl("button", { cls: "sx-rail-tag-clear", title: tr("view.clearTagFilter") });
-      setIcon(clr, "x");
-      clr.addEventListener("click", () => {
-        this.activeTag = null;
-        this.mobileNavOpen = false;
-        this.render();
-      });
-    }
-    if (!tagsCollapsed) {
-      this.buildRailSearchBox(el, "tags", () => tagWrap);
-      const tagWrap = el.createDiv("sx-rail-tags");
-      this.renderRailTags(tagWrap, allTags);
-    }
-
-    // Gear at the bottom right of the sidebar: opens this plugin's settings page (sticky at the bottom, always visible however long the list is)
-    el.createDiv("sx-rail-spacer");
-    const foot = el.createDiv("sx-rail-foot");
-    const settingsBtn = foot.createEl("button", { cls: "sx-rail-settings", title: tr("view.openSettings") });
-    setIcon(settingsBtn, "settings");
-    settingsBtn.addEventListener("click", () => {
-      if (this.mobileNavOpen) {
-        this.mobileNavOpen = false;
-        this.render();
-      }
-      this.openSettings();
-    });
-  }
-
-  /** Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter) */
-  private buildRailSearchToggle(parent: HTMLElement, key: "lists" | "tags") {
-    const state = this.railSearch[key];
-    const collapsed = this.isRailGroupCollapsed(key);
-    // While the group is collapsed, the search box isn't shown and the button isn't shown as open
-    const shown = state.open && !collapsed;
-    const btn = parent.createEl("button", {
-      cls: "sx-rail-plus sx-rail-search-toggle" + (shown ? " is-active" : ""),
-      title: tr("view.search"),
-      attr: { "aria-pressed": String(shown) },
-    });
-    setIcon(btn, "search");
-    btn.addEventListener("click", () => {
-      void (async () => {
-        state.open = !shown;
-        state.query = "";
-        // When opening search on a collapsed group, expand the group first
-        if (state.open && collapsed) {
-          const st = this.store.getSettings();
-          st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: false };
-          await this.saveSettings();
-        }
-        this.render();
-        if (state.open) {
-          this.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${key}"] input`)?.focus();
-        }
-      })();
-    });
-  }
-
-  /** Sidebar search box: typing only redraws the corresponding lists / tags area, keeping the input focused */
-  private buildRailSearchBox(parent: HTMLElement, key: "lists" | "tags", target: () => HTMLElement) {
-    const state = this.railSearch[key];
-    if (!state.open) return;
-    const rerender = () => {
-      const wrap = target();
-      wrap.empty();
-      if (key === "lists") this.renderRailLists(wrap);
-      else this.renderRailTags(wrap, this.store.allTags());
-    };
-    const { wrap, input } = this.buildSearchBox(parent, state.query, (val) => {
-      state.query = val;
-      rerender();
-    });
-    wrap.addClass("sx-rail-search");
-    wrap.dataset.railSearch = key;
-    input.placeholder = key === "lists" ? tr("view.searchLists") : tr("view.searchTags");
-    input.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape") return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      state.open = false;
-      state.query = "";
-      this.render();
-    });
-  }
-
-  /** Match a name against the input in the sidebar search box (case-insensitive) */
-  private railSearchMatches(key: "lists" | "tags", name: string): boolean {
-    const q = this.railSearch[key].query.toLowerCase();
-    return !q || name.toLowerCase().includes(q);
-  }
-
-  /**
-   * Placeholder row when the sidebar search has no results: same row structure and height as a regular entry,
-   * so when it replaces the last entry, the content below doesn't jump up or down.
-   * The empty .sx-rail-trail is as tall as the button area on the right of regular entries (if that area has a minimum height, the placeholder row matches it)
-   */
-  private renderRailNoMatch(el: HTMLElement, text: string) {
-    const row = el.createDiv("sx-rail-item sx-rail-no-match");
-    row.createDiv("sx-rail-left").createSpan("sx-rail-label").setText(text);
-    row.createSpan("sx-rail-trail");
-  }
-
-  /** "Tags": shown flat or as a tree, filtered by the input in the search box */
-  private renderRailTags(el: HTMLElement, allTags: { tag: string; count: number }[]) {
-    if (!allTags.length) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
-      return;
-    }
-    const treeOn = this.store.getSettings().tagTreeView === true;
-    const matched = allTags.filter((t) => this.railSearchMatches("tags", t.tag));
-    if (!matched.length) {
-      this.renderRailNoMatch(el, tr("view.noMatchingTags"));
-      return;
-    }
-    if (treeOn) {
-      // In tree mode, keep the parent tags of matches so they still appear at their original level
-      const tags = this.railSearch.tags.query
-        ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
-        : allTags;
-      this.renderRailTagTree(el, tags);
-    } else {
-      for (const item of matched) {
-        this.renderRailTagItem(el, item.tag, item.tag, item.count, 0);
-      }
-    }
-  }
-
-  /** Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned */
-  private buildRailFavorites(el: HTMLElement) {
-    this.buildRailGroupHead(el, "favorites", tr("view.myFavorites"));
-    if (this.isRailGroupCollapsed("favorites")) return;
-    const st = this.store.getSettings();
-    const lists = (st.pinnedLists || [])
-      .map((name) => this.store.lists.find((l) => l.name === name))
-      .filter((l): l is ListInfo => !!l);
-    const tagCounts = new Map(this.store.allTags().map((t) => [t.tag, t.count]));
-    const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag));
-    if (!lists.length && !tags.length) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noFavoritesYet"));
-      return;
-    }
-    for (const l of lists) this.renderRailListItem(el, l, l.name, 0, "favorites");
-    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0, undefined, "favorites");
-  }
-
-  /**
-   * Pin button at the end of sidebar list / tag rows: pinned entries always show, displaying the "unpin" icon on hover;
-   * unpinned entries show the "pin" icon only on hover; clicking toggles pinning to "My favorites"
-   */
-  private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
-    if (pinned) row.addClass("is-pinned");
-    const btn = trail.createEl("button", {
-      cls: "sx-rail-pin clickable-icon",
-      title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
-      attr: { "aria-pressed": String(pinned) },
-    });
-    // Pinned: normally shows the "pin" icon, switching to the "unpin" icon on hover; unpinned: shows the "pin" icon on hover
-    setIcon(btn.createSpan("sx-rail-pin-idle"), "pin");
-    if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      this.anchorRailRow(row);
-      void toggle();
-    });
-  }
-
-  private openTagMenu(ev: MouseEvent, tag: string) {
-    const menu = new Menu();
-    const railRow = this.railRowOf(ev);
-    const pinned = this.store.isTagPinned(tag);
-    menu.addItem((m) =>
-      m
-        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
-        .setIcon(pinned ? "pin-off" : "pin")
-        .onClick(() => {
-          this.anchorRailRow(railRow);
-          void this.store.setTagPinned(tag, !pinned);
-        })
-    );
-    menu.showAtMouseEvent(ev);
-  }
-
-  private isRailGroupCollapsed(key: RailGroupKey): boolean {
-    return !!this.store.getSettings().collapsedRailGroups?.[key];
-  }
-
-  /** Sidebar group heading: clicking the heading (including the collapse arrow) collapses / expands the group; state is saved in settings */
-  private buildRailGroupHead(el: HTMLElement, key: RailGroupKey, label: string): HTMLElement {
-    const collapsed = this.isRailGroupCollapsed(key);
-    const head = el.createDiv("sx-rail-group sx-rail-group-row" + (collapsed ? " is-collapsed" : ""));
-    const toggle = head.createEl("button", {
-      cls: "sx-rail-group-toggle",
-      attr: { "aria-expanded": String(!collapsed) },
-      title: collapsed ? tr("common.expand") : tr("common.collapse"),
-    });
-    toggle.createSpan().setText(label);
-    setIcon(toggle.createSpan("sx-rail-group-chevron"), collapsed ? "chevron-right" : "chevron-down");
-    toggle.addEventListener("click", () => {
-      void (async () => {
-        const st = this.store.getSettings();
-        st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: !collapsed };
-        await this.saveSettings();
-        this.render();
-      })();
-    });
-    return head;
-  }
-
   /**
    * Adds the "+" button of a section header and a right-click menu on the header
    * with a "New task" item, both running `onAdd`.
@@ -1034,362 +634,6 @@ export class ShixuView extends ItemView {
       }
       menu.showAtMouseEvent(ev);
     });
-  }
-
-  /** A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags) */
-  private renderRailTagItem(
-    el: HTMLElement,
-    tag: string,
-    label: string,
-    count: number,
-    depth: number,
-    /** Passed in tree mode: a collapse arrow if there are child tags, otherwise null (leaving an equal-width gap for alignment) */
-    toggle?: { collapsed: boolean; onToggle: () => void } | null,
-    /** The sidebar group it belongs to: the same tag may appear both in "My favorites" and in "Tags" */
-    group: RailGroupKey = "tags"
-  ) {
-    const isOn = tag && this.activeTag === tag;
-    const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
-    if (tag) row.dataset.railKey = `${group}:tag:${tag}`;
-    if (label !== tag) row.title = `#${tag}`;
-    const left = row.createDiv("sx-rail-left");
-    left.style.setProperty("--sx-depth", String(depth));
-    if (toggle) {
-      const chev = left.createSpan("sx-rail-tag-chevron");
-      setIcon(chev, toggle.collapsed ? "chevron-right" : "chevron-down");
-      chev.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        toggle.onToggle();
-      });
-    } else {
-      left.createSpan("sx-rail-hash").setText("#");
-    }
-    left.createSpan("sx-rail-label").setText(label);
-    if (tag) {
-      // On hover the "More" button (⋯) replaces the incomplete count badge, consistent with lists
-      row.addClass("sx-rail-has-more");
-      const trail = row.createSpan("sx-rail-trail");
-      const tagPinned = this.store.isTagPinned(tag);
-      this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
-      // The badge and the "More" button are stacked in the same cell, so the width stays the same when hovering toggles them, avoiding layout jumps
-      const slot = trail.createSpan("sx-rail-slot");
-      if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
-      const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
-      setIcon(moreBtn, "ellipsis");
-      moreBtn.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openTagMenu(ev, tag);
-      });
-      row.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        this.openTagMenu(ev, tag);
-      });
-    } else if (count > 0) {
-      row.createSpan("sx-rail-badge").setText(String(count));
-    }
-    row.addEventListener("click", () => {
-      void (async () => {
-        if (this.pendingMemoFlush) {
-          await this.pendingMemoFlush();
-          this.pendingMemoFlush = null;
-        }
-        this.activeTag = this.activeTag === tag ? null : tag;
-        if (this.activeTag && (this.section === "memo" || this.section === "stats")) {
-          this.section = "list";
-        }
-        this.mobileNavOpen = false;
-        this.render();
-      })();
-    });
-  }
-
-  /**
-   * Tree display of "Tags": layered by #parent/child path.
-   * Within one level, tags without children come first and groups with children after (consistent with the list tree), each keeping the tags' original order.
-   * Parents that only appear as a path and aren't used themselves are shown as group rows; clicking collapses / expands them.
-   */
-  private renderRailTagTree(el: HTMLElement, allTags: { tag: string; count: number }[]) {
-    interface TagNode {
-      path: string;
-      name: string;
-      /** The original tag and incomplete count when this path itself is used as a tag, otherwise null (pure group) */
-      tag: string | null;
-      count: number | null;
-      children: Map<string, TagNode>;
-    }
-    const root: TagNode = { path: "", name: "", tag: null, count: null, children: new Map() };
-    for (const { tag, count } of allTags) {
-      let node = root;
-      for (const seg of tag.split("/")) {
-        if (!seg) continue;
-        let child = node.children.get(seg);
-        if (!child) {
-          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, tag: null, count: null, children: new Map() };
-          node.children.set(seg, child);
-        }
-        node = child;
-      }
-      // When forms like "a/" or "a//b" equal the normalized path, keep the original tag that appeared first (with more incomplete tasks)
-      if (node !== root && node.tag === null) {
-        node.tag = tag;
-        node.count = count;
-      }
-    }
-
-    const renderNode = (node: TagNode, depth: number) => {
-      const kids = [...node.children.values()];
-      const leaves = kids.filter((c) => !c.children.size);
-      const groups = kids.filter((c) => c.children.size);
-      for (const child of [...leaves, ...groups]) {
-        if (!child.children.size) {
-          this.renderRailTagItem(el, child.tag!, child.name, child.count || 0, depth, null);
-          continue;
-        }
-        const collapsed = !this.railSearch.tags.query && this.collapsedTagGroups.has(child.path);
-        const onToggle = () => {
-          if (collapsed) this.collapsedTagGroups.delete(child.path);
-          else this.collapsedTagGroups.add(child.path);
-          this.render();
-        };
-        this.renderRailTagItem(el, child.tag, child.name, child.count || 0, depth, { collapsed, onToggle });
-        if (!collapsed) renderNode(child, depth + 1);
-      }
-    };
-    renderNode(root, 0);
-  }
-
-  /** A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks */
-  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
-    const isAct = this.section === "single-list" && this.activeListName === l.name;
-    const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
-    item.dataset.railKey = `${group}:list:${l.name}`;
-    item.draggable = true;
-
-    // Drag to reorder lists in the sidebar
-    item.addEventListener("dragstart", (ev) => {
-      ev.dataTransfer?.setData("text/shixu-col", l.name);
-      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
-      item.classList.add("is-dragging");
-    });
-    item.addEventListener("dragend", () => {
-      item.classList.remove("is-dragging");
-      el.querySelectorAll(".is-drop-before, .is-drag-over").forEach((x) => x.classList.remove("is-drop-before", "is-drag-over"));
-    });
-    item.addEventListener("dragover", (ev) => {
-      if (ev.dataTransfer?.types.includes("text/shixu-col")) {
-        ev.preventDefault();
-        item.classList.add("is-drop-before");
-      } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-        ev.preventDefault();
-        item.classList.add("is-drag-over");
-      }
-    });
-    item.addEventListener("dragleave", () => {
-      item.classList.remove("is-drop-before");
-      item.classList.remove("is-drag-over");
-    });
-    item.addEventListener("drop", (ev) => {
-    void (async () => {
-      item.classList.remove("is-drop-before");
-      item.classList.remove("is-drag-over");
-      const fromList = ev.dataTransfer?.getData("text/shixu-col");
-      if (fromList && fromList !== l.name) {
-        ev.preventDefault();
-        await this.store.reorderList(fromList, l.name);
-        return;
-      }
-      const taskId = ev.dataTransfer?.getData("text/shixu-task");
-      if (taskId) {
-        ev.preventDefault();
-        await this.store.moveTask(taskId, l.name);
-        new Notice(tr("view.movedToList", { name: l.name }));
-      }
-
-    })();
-  });
-
-    const left = item.createDiv("sx-rail-left");
-    left.style.setProperty("--sx-depth", String(depth));
-    if (depth > 0) item.title = l.name;
-    const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + this.store.colorOf(l.name));
-    setIcon(ic, this.store.iconOf(l.name));
-    ic.title = tr("common.iconColor");
-    ic.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      new ListAppearanceModal(this.app, this.store, l.name).open();
-    });
-    left.createSpan("sx-rail-label").setText(label);
-    const openCnt = l.tasks.filter((t) => t.status === " ").length;
-    const trail = item.createSpan("sx-rail-trail");
-    const listPinned = this.store.isListPinned(l.name);
-    this.renderRailPinButton(item, trail, listPinned, () => this.store.setListPinned(l.name, !listPinned));
-    const slot = trail.createSpan("sx-rail-slot");
-    if (openCnt > 0) slot.createSpan("sx-rail-badge").setText(String(openCnt));
-    const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
-    setIcon(moreBtn, "ellipsis");
-    moreBtn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      this.openListMenu(ev, l);
-    });
-
-    item.addEventListener("click", () => {
-    void (async () => {
-      if (this.pendingMemoFlush) {
-        await this.pendingMemoFlush();
-        this.pendingMemoFlush = null;
-      }
-      this.mobileNavOpen = false;
-      this.activeListName = l.name;
-      this.section = "single-list";
-      this.render();
-
-    })();
-  });
-    item.addEventListener("contextmenu", (ev) => {
-      ev.preventDefault();
-      this.openListMenu(ev, l);
-    });
-  }
-
-  /** "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box */
-  private renderRailLists(el: HTMLElement) {
-    const lists = this.store.lists.filter((l) => this.railSearchMatches("lists", l.name));
-    if (!lists.length && this.railSearch.lists.query) {
-      this.renderRailNoMatch(el, tr("view.noMatchingLists"));
-      return;
-    }
-    if (!this.store.getSettings().listTreeView) {
-      for (const l of lists) this.renderRailListItem(el, l, l.name, 0);
-      return;
-    }
-
-    // Build the tree in list order; within one level lists come before folders, and folders are ordered by their first list
-    interface FolderNode {
-      path: string;
-      name: string;
-      children: (FolderNode | ListInfo)[];
-      folders: Map<string, FolderNode>;
-    }
-    const root: FolderNode = { path: "", name: "", children: [], folders: new Map() };
-    for (const l of lists) {
-      const segments = l.name.split("/");
-      let node = root;
-      for (const seg of segments.slice(0, -1)) {
-        let child = node.folders.get(seg);
-        if (!child) {
-          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, children: [], folders: new Map() };
-          node.folders.set(seg, child);
-          node.children.push(child);
-        }
-        node = child;
-      }
-      node.children.push(l);
-    }
-
-    const openCount = (node: FolderNode): number =>
-      node.children.reduce((n, c) => n + ("folders" in c ? openCount(c) : c.tasks.filter((t) => t.status === " ").length), 0);
-
-    const renderNode = (node: FolderNode, depth: number) => {
-      const lists = node.children.filter((c): c is ListInfo => !("folders" in c));
-      const folders = node.children.filter((c): c is FolderNode => "folders" in c);
-      for (const child of [...lists, ...folders]) {
-        if (!("folders" in child)) {
-          this.renderRailListItem(el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
-          continue;
-        }
-        const collapsed = !this.railSearch.lists.query && this.collapsedListFolders.has(child.path);
-        const row = el.createDiv("sx-rail-item sx-rail-folder-item");
-        row.title = child.path;
-        const left = row.createDiv("sx-rail-left");
-        left.style.setProperty("--sx-depth", String(depth));
-        setIcon(left.createSpan("sx-rail-icon"), collapsed ? "chevron-right" : "chevron-down");
-        left.createSpan("sx-rail-label").setText(child.name);
-        const cnt = openCount(child);
-        if (cnt > 0) row.createSpan("sx-rail-badge").setText(String(cnt));
-        row.addEventListener("click", () => {
-          if (collapsed) this.collapsedListFolders.delete(child.path);
-          else this.collapsedListFolders.add(child.path);
-          this.render();
-        });
-        if (!collapsed) renderNode(child, depth + 1);
-      }
-    };
-    renderNode(root, 0);
-  }
-
-  openListMenu(ev: MouseEvent, l: ListInfo) {
-    const railRow = this.railRowOf(ev);
-    const menu = new Menu();
-    menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => this.openContextAddModal({ defaultList: l.name })));
-    menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(this.app, this.store, l.name).open()));
-    menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
-    menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
-    menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => this.store.moveList(l.name, 1)));
-    const pinned = this.store.isListPinned(l.name);
-    menu.addItem((m) =>
-      m
-        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
-        .setIcon(pinned ? "pin-off" : "pin")
-        .onClick(() => {
-          this.anchorRailRow(railRow);
-          void this.store.setListPinned(l.name, !pinned);
-        })
-    );
-    menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => this.openFile(l.path)));
-    menu.addSeparator();
-    menu.addItem((m) =>
-      m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {
-        new ConfirmModal(this.app, {
-          title: tr("common.deleteList"),
-          message: tr("view.deleteTheListAndItsTasks", { count: l.tasks.length, name: l.name }),
-          confirmText: tr("common.delete"),
-          danger: true,
-          onConfirm: async () => {
-            await this.store.deleteList(l.name);
-            if (this.activeListName === l.name) {
-              this.activeListName = null;
-              this.section = "list";
-            }
-            new Notice(tr("view.deletedList", { name: l.name }));
-          },
-        }).open();
-      })
-    );
-    menu.showAtMouseEvent(ev);
-  }
-
-  private railCount(key: Section): number | null {
-    const now = today();
-    let n = 0;
-    if (key === "list") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " ") n++;
-      return n;
-    }
-    if (key === "quadrant") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && (t.important || t.urgent)) n++;
-      return n;
-    }
-    if (key === "schedule") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && taskCoversDate(t, now) && t.time) n++;
-      return n;
-    }
-    if (key === "undated") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && !t.due && !t.startDate) n++;
-      return n;
-    }
-    if (key === "day") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && (taskCoversDate(t, now) || (t.due && t.due < now))) n++;
-      return n;
-    }
-    if (key === "repeat") {
-      for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && t.repeat) n++;
-      return n;
-    }
-    if (key === "memo") {
-      return this.store.memoFiles().length;
-    }
-    return null;
   }
 
   // ---------- Reading view preferences ----------
@@ -1751,7 +995,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  private buildSearchBox(parent: HTMLElement, initial: string, onChange: (v: string) => void): { wrap: HTMLElement; input: HTMLInputElement } {
+  buildSearchBox(parent: HTMLElement, initial: string, onChange: (v: string) => void): { wrap: HTMLElement; input: HTMLInputElement } {
     const wrap = parent.createDiv("sx-search-wrap" + (this.mobileSearchOpen || initial ? " is-mobile-open" : ""));
     setIcon(wrap.createSpan("sx-search-ic"), "search");
     const input = wrap.createEl("input", { cls: "sx-search", type: "text", placeholder: "" });
@@ -2036,36 +1280,4 @@ export class ShixuView extends ItemView {
     }
   }
 
-  promptNewList() {
-    new TextPromptModal(this.app, {
-      title: tr("common.newList"),
-      onSubmit: async (name) => {
-        if (this.store.list(name)) {
-          new Notice(tr("common.aListNamedAlreadyExists", { name }));
-          return;
-        }
-        await this.store.addList(name);
-        new Notice(tr("view.createdList", { name }));
-      },
-    }).open();
-  }
-
-  private promptRenameList(oldName: string) {
-    new TextPromptModal(this.app, {
-      title: tr("view.renameTitle", { oldName }),
-      initial: oldName,
-      onSubmit: async (name) => {
-        if (name === oldName) return;
-        if (this.store.list(name)) {
-          new Notice(tr("common.aListNamedAlreadyExists", { name }));
-          return;
-        }
-        await this.store.renameList(oldName, name);
-        if (this.activeListName === oldName) this.activeListName = name;
-        if (this.quadListFilter === oldName) this.quadListFilter = name;
-        if (this.lastAddList === oldName) this.lastAddList = name;
-        new Notice(tr("view.renamedTo", { name }));
-      },
-    }).open();
-  }
 }

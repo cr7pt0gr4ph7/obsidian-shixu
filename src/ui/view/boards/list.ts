@@ -7,6 +7,7 @@ import type { ShixuView } from "../../view";
 import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
 import { colCount, renderEmpty } from "../widgets";
 import { renderTaskGroup } from "../task/group";
+import { openListMenu, promptNewList } from "../rail/lists";
 
 export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
   if (renderNoPinnedLists(view, board)) return;
@@ -46,13 +47,13 @@ export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
     setIcon(more, "ellipsis");
     more.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      view.openListMenu(ev, l);
+      openListMenu(view, ev, l);
     });
 
     head.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      view.openListMenu(ev, l);
+      openListMenu(view, ev, l);
     });
 
     head.addEventListener("click", () => {
@@ -133,7 +134,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
     setIcon(more, "ellipsis");
     more.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      view.openListMenu(ev, l);
+      openListMenu(view, ev, l);
     });
 
     const listEl = col.createDiv("sx-col-body");
@@ -144,7 +145,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
   const addCol = board.createDiv("sx-col sx-col-add");
   setIcon(addCol.createSpan("sx-add-ic"), "plus");
   addCol.createSpan().setText(tr("common.newList"));
-  addCol.addEventListener("click", () => view.promptNewList());
+  addCol.addEventListener("click", () => promptNewList(view));
 }
 
 /** "Favorites" quick filter: in the "All" view, only show pinned lists */
