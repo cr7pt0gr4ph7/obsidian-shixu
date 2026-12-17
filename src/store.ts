@@ -164,6 +164,15 @@ export function splitFrontmatter(text: string): { frontmatter: string; body: str
   return { frontmatter: m[1], body: text.slice(m[1].length) };
 }
 
+const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
+/** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */
+const THEMATIC_BREAK_RE = /^\s*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
+
+/** Whether the line is a task/list item (excluding horizontal rules) */
+export function isTaskLine(line: string): boolean {
+  return !THEMATIC_BREAK_RE.test(line) && TASK_LINE_RE.test(line);
+}
+
 /**
  * Split a list file into frontmatter, the descriptive text before the first task, and the task section;
  * taskLineOffset is the line number (0-based) of the task section's first line within the whole file.
@@ -173,16 +182,18 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
   const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
   // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
   const bodyLines = body.split(/\r?\n/);
-  const firstTaskIdx = bodyLines.findIndex((ln) => /^\s*-\s?(?:\[[ xX-]\]\s?)?/.test(ln));
+  const firstTaskIdx = bodyLines.findIndex(isTaskLine);
   const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
   const taskText = firstTaskIdx >= 0 ? bodyLines.slice(firstTaskIdx).join("\n") : "";
   const bodyStartLine = (text.slice(0, text.length - body.length).match(/\n/g) || []).length;
   return { frontmatter, preamble, taskText, taskLineOffset: bodyStartLine + Math.max(firstTaskIdx, 0) };
 }
 
+
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
 export function parseTaskLine(line: string): TaskNode | null {
-  const m = /^(\s*)-\s?(?:\[([ xX-])\]\s?)?(.*)$/.exec(line);
+  if (THEMATIC_BREAK_RE.test(line)) return null;
+  const m = TASK_LINE_RE.exec(line);
   if (!m) return null;
   const node = blankNode();
   const st = m[2] || " ";
