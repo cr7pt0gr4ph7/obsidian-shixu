@@ -246,6 +246,8 @@
     "fieldsResetDesc": "Restores the default field names for the current language: {{names}}. Existing files are not rewritten.",
     "general": "General",
     "helpQuickSyntax": "Help & quick syntax",
+    "insertSpaceAfterDateEmoji": "Space after date emojis",
+    "insertSpaceAfterDateEmojiDesc": "Writes dates as 📅 2026-12-05 instead of 📅2026-12-05 (also for ➕, 🛫, ⏰, ✅ and ❌). Changing this does not rewrite existing files: a list is written in the new form only when the plugin next saves it. Both forms are always recognized when reading.",
     "memoFolder": "Memo folder",
     "memoFolderDesc": "Folder for memo Markdown files; subfolders are categories (use / for the vault root)",
     "quickAddDesc": "Languages whose keywords are recognized when typing a new task, e.g. \"tomorrow 3pm Report important\". #tags, times like 15:30 and dates like 12/9 or 2026-12-09 always work.",
@@ -263,6 +265,8 @@
       "zh": "Chinese (中文)"
     },
     "quickAddLine": "{{label}}: {{items}}",
+    "setCreatedDate": "Set creation date on new tasks",
+    "setCreatedDateDesc": "When enabled, newly created tasks get the creation date, written before the other dates, e.g. ➕ 2026-02-08. This also applies to the next occurrence of a repeating task. Existing tasks are not changed.",
     "sortOrderDesc": "Priority first: importance/urgency, then due date. Date first: due date, then importance/urgency. Manual: drag-and-drop order.",
     "taskFolder": "Task folder",
     "taskFolderDesc": "Folder for list Markdown files; each list is one .md file (use / for the vault root)"

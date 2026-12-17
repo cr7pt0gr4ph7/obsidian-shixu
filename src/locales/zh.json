@@ -246,6 +246,8 @@
     "fieldsResetDesc": "将字段名恢复为当前语言的默认值：{{names}}。不会重写现有文件。",
     "general": "基础设置",
     "helpQuickSyntax": "使用帮助与快捷语法",
+    "insertSpaceAfterDateEmoji": "日期 emoji 后加空格",
+    "insertSpaceAfterDateEmojiDesc": "写入日期时使用 📅 2026-12-05 而不是 📅2026-12-05（➕、🛫、⏰、✅、❌ 同理）。更改此项不会重写已有文件：清单仅在插件下次保存时按新格式写入。读取时两种写法始终都能识别。",
     "memoFolder": "备忘录文件夹",
     "memoFolderDesc": "存放备忘录 Markdown 的目录，子文件夹即分类（填 / 表示库根目录）",
     "quickAddDesc": "新建事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。#标签、15:30 等时间以及 12/9、2026-12-09 等日期始终可识别。",
@@ -263,6 +265,8 @@
       "zh": "中文"
     },
     "quickAddLine": "{{label}}：{{items}}",
+    "setCreatedDate": "新建任务时写入创建日期",
+    "setCreatedDateDesc": "开启后，新建任务时会写入创建日期，位于其他日期之前，如 ➕ 2026-02-08。重复任务自动生成的下一次任务同样适用。已有任务不会被修改。",
     "sortOrderDesc": "重要优先：先重要紧急后到期日；时间优先：先到期日后重要紧急；手动排序：按拖拽顺序排列",
     "taskFolder": "事项文件夹",
     "taskFolderDesc": "存放清单 Markdown 的目录，每个清单对应一个 .md 文件（填 / 表示库根目录）"
