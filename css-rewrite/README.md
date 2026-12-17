@@ -1,5 +1,11 @@
 # Dead quick-add CSS
 
+**Status: done.** After the CSS rewrite landed on `v2` (SCSS partials in `src/styles/`), the
+rules were moved into `src/styles/unused/_quick-add-bar.scss`, following the rewrite's
+convention for unused styles, in the same `refactor(view): remove unused quick-add code`
+commit. Nothing left to do; the PR note below no longer applies. The rest of this file is
+kept for reference.
+
 The quick-add code was removed on `claude/v2-split-files` in
 `refactor(view): remove unused quick-add code` (`47a5932`): `smartAdd`, `buildAddBar`
 and `buildQuickAdd` were never called. Its CSS was kept on purpose because a CSS
