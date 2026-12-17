@@ -1,0 +1,292 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_SETTINGS,
+  ENGLISH_FIELD_NAMES,
+  isTaskLine,
+  parseMarkdown,
+  parseTaskLine,
+  serializeTask,
+  serializeTasks,
+  setDayEmoji,
+  setEmojiShorthands,
+  setFieldNames,
+  setInsertSpaceAfterDateEmoji,
+  sortByDayOrder,
+  TaskStore,
+} from "../src/store";
+
+const parse = (line: string) => {
+  const t = parseTaskLine(line);
+  expect(t).not.toBeNull();
+  return t!;
+};
+
+describe("parseMarkdown / serializeTasks", () => {
+  const md = `- [ ] TTA溶解方案 📅 2026-12-03 ⏰ 09:30 🔁 every month [重要::是]
+  > 方案需先和厂家确认
+  - 化学药品使用量估算
+  - [x] 化验参数清单 ✅ 2026-12-04
+- [x] 月度汇报 📅 2026-12-05 ✅ 2026-12-05
+`;
+
+  it("parses top-level tasks with their fields, subtasks and notes", () => {
+    const tasks = parseMarkdown(md);
+    expect(tasks).toHaveLength(2);
+    expect(tasks[0]).toMatchObject({ title: "TTA溶解方案", due: "2026-12-03", time: "09:30", repeat: "every month", important: true });
+    expect(tasks[0].children).toHaveLength(2);
+    expect(tasks[0].children[1].status).toBe("x");
+    expect(tasks[0].note[0]).toBe("方案需先和厂家确认");
+  });
+
+  it("round-trips through serialization", () => {
+    const out = serializeTasks(parseMarkdown(md));
+    expect(out).toBe(`- [ ] TTA溶解方案 📅 2026-12-03 ⏰ 09:30 🔁 every month [重要::是]
+  > 方案需先和厂家确认
+  - [ ] 化学药品使用量估算
+  - [x] 化验参数清单 ✅ 2026-12-04
+- [x] 月度汇报 📅 2026-12-05 ✅ 2026-12-05
+`);
+    const again = parseMarkdown(out);
+    expect(again.map((x) => [x.title, x.due, x.children.length])).toEqual([
+      ["TTA溶解方案", "2026-12-03", 2],
+      ["月度汇报", "2026-12-05", 0],
+    ]);
+  });
+
+  it("generates ids that are unique across lists", () => {
+    const a = parseMarkdown("- [ ] A\n  - [ ] A1", "3:");
+    const b = parseMarkdown("- [ ] B", "7:");
+    expect([a[0].id, a[0].children[0].id, b[0].id]).toEqual(["3:0", "3:1", "7:0"]);
+  });
+
+  it("round-trips tags with diacritics", () => {
+    const tg = parseMarkdown("- [ ] Ärger klären #Büro #Österreich 📅 2026-12-03");
+    expect(tg[0]).toMatchObject({ tags: ["Büro", "Österreich"], title: "Ärger klären", due: "2026-12-03" });
+    expect(parseMarkdown(serializeTasks(tg))[0].tags).toEqual(["Büro", "Österreich"]);
+  });
+});
+
+describe("horizontal rules are not tasks", () => {
+  it("skips horizontal rules", () => {
+    const hr = parseMarkdown("- [ ] A\n---\n- [ ] B\n***\n- - -\n___\n  ---\n-----");
+    expect(hr.map((x) => x.title)).toEqual(["A", "B"]);
+  });
+
+  it("does not affect regular list items", () => {
+    const hr = parseMarkdown("- [ ] A\n  - [ ] A1\n---\n- B\n-[x] C");
+    expect(hr).toHaveLength(3);
+    expect(hr[0].children).toHaveLength(1);
+    expect(hr[1].title).toBe("B");
+    expect(hr[2].status).toBe("x");
+  });
+
+  it("-foo is not a list item", () => {
+    expect(parseMarkdown("-foo")).toHaveLength(0);
+  });
+
+  it("isTaskLine", () => {
+    expect(isTaskLine("---")).toBe(false);
+    expect(isTaskLine("- - -")).toBe(false);
+    expect(isTaskLine("- [ ] x")).toBe(true);
+    expect(isTaskLine("- x")).toBe(true);
+  });
+});
+
+describe("configurable Markdown field names", () => {
+  it("always recognizes the built-in Chinese field names", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    const line = parse("- [ ] 写周报 [重要::是] [紧急::是] [顺延::3]");
+    expect(line).toMatchObject({ important: true, urgent: true, postponed: 3, title: "写周报" });
+    expect(serializeTask(line)).toBe("- [ ] 写周报 [important::yes] [urgent::yes] [postponed::3]");
+  });
+
+  it("supports custom field names", () => {
+    setFieldNames({ important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "ja" });
+    const line = parse("- [ ] A [prio:: ja] [urgent::true] [delay::2]");
+    expect(line).toMatchObject({ important: true, urgent: true, postponed: 2, title: "A" });
+    expect(serializeTask(line)).toBe("- [ ] A [prio::ja] [rush::ja] [delay::2]");
+  });
+
+  it("does not treat values other than yes as a flag", () => {
+    setFieldNames({ important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "ja" });
+    const line = parse("- [ ] B [prio::nein]");
+    expect(line.important).toBeFalsy();
+    expect(line.title).toBe("B [prio::nein]");
+  });
+});
+
+describe("day view manual sort field [order::n]", () => {
+  const custom = { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "ja" };
+
+  it("uses a custom order field name", () => {
+    setFieldNames(custom);
+    expect(parse("- [ ] C 📅 2026-12-05 [pos:: 2] [排序::9]")).toMatchObject({ order: 2, title: "C [排序::9]" });
+  });
+
+  it("always recognizes the built-in English order field", () => {
+    setFieldNames(custom);
+    const line = parse("- [ ] D [order::3] #work");
+    expect(line).toMatchObject({ order: 3, title: "D", tags: ["work"] });
+    expect(serializeTask(line)).toBe("- [ ] D #work [pos::3]");
+  });
+
+  it("does not write the field without an order", () => {
+    const line = parse("- [ ] E");
+    expect(line.order).toBeNull();
+    expect(serializeTask(line)).toBe("- [ ] E");
+  });
+
+  it("supports fractional order", () => {
+    expect(parse("- [ ] F [排序::1.5]").order).toBe(1.5);
+  });
+
+  it("sortByDayOrder sorts by order, keeping unordered tasks last in their original order", () => {
+    const row = (title: string, order: number | null, status: " " | "x" = " ") => ({ task: { ...parse(`- [${status}] ${title}`), order } });
+    const sorted = sortByDayOrder([row("a", null), row("b", 2), row("c", 1, "x"), row("d", 1), row("e", null)]);
+    expect(sorted.map((r) => r.task.title).join("")).toBe("dbaec");
+  });
+});
+
+describe("TaskStore day ordering", () => {
+  const setup = () => {
+    const written = new Map<string, string>();
+    const app = {
+      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+    };
+    const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
+    const mk = (name: string, md: string) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") });
+    store.lists = [mk("A", "- [ ] a1 [排序::1]\n- [ ] a2\n"), mk("B", "- [ ] b1 [排序::3]\n")] as never;
+    return { store, written };
+  };
+
+  it("reorders by drag and drop, and only rewrites changed lists", async () => {
+    const { store, written } = setup();
+    // Current display order a1, b1, a2: drag a2 before a1
+    expect(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0")).toBe(true);
+    expect(written.get("T/A.md")).toBe("# A\n\n- [ ] a1 [排序::2]\n- [ ] a2 [排序::1]\n");
+    expect(written.has("T/B.md")).toBe(false);
+  });
+
+  it("drags to the end of the day", async () => {
+    const { store } = setup();
+    await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0");
+    expect(await store.reorderDay(["A:1", "A:0", "B:0"], "A:1", null)).toBe(true);
+    expect(store.find("A:1")!.task.order).toBe(3);
+    expect(store.find("A:0")!.task.order).toBe(1);
+    expect(store.find("B:0")!.task.order).toBe(2);
+  });
+
+  it("does not write when the order is unchanged, and the change can be undone", async () => {
+    const { store } = setup();
+    await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0");
+    await store.reorderDay(["A:1", "A:0", "B:0"], "A:1", null);
+    expect(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", null)).toBe(false);
+    expect(store.canUndo).toBe(true);
+  });
+
+  it("clears the manual order", async () => {
+    const { store, written } = setup();
+    await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0");
+    written.clear();
+    expect(await store.clearOrder(["A:0", "A:1", "B:0"])).toBe(3);
+    expect(written.get("T/A.md")).toBe("# A\n\n- [ ] a1\n- [ ] a2\n");
+    expect(written.has("T/B.md")).toBe(true);
+    written.clear();
+    expect(await store.clearOrder(["A:0", "B:0"])).toBe(0);
+    expect(written.size).toBe(0);
+  });
+});
+
+describe("emoji shorthands ⏫ / 🔺", () => {
+  it("are recognized when disabled, and written as fields", () => {
+    const line = parse("- [ ] 评审 ⏫ 🔺 📅 2026-12-10");
+    expect(line).toMatchObject({ important: true, urgent: true, title: "评审" });
+    expect(serializeTask(line)).toBe("- [ ] 评审 📅 2026-12-10 [重要::是] [紧急::是]");
+  });
+
+  it("are recognized and written when enabled", () => {
+    setEmojiShorthands(true);
+    const line = parse("- [ ] 评审 ⏫\uFE0F 🔺 📅 2026-12-10 [顺延::1]");
+    expect(line).toMatchObject({ important: true, urgent: true, title: "评审", postponed: 1, due: "2026-12-10" });
+    expect(serializeTask(line)).toBe("- [ ] 评审 📅 2026-12-10 ⏫ 🔺 [顺延::1]");
+  });
+
+  it("convert between fields and emojis when toggled", () => {
+    setEmojiShorthands(true);
+    const line = parse("- [ ] 旧 [重要::是]");
+    expect(line.important).toBe(true);
+    expect(serializeTask(line)).toBe("- [ ] 旧 ⏫");
+    setEmojiShorthands(false);
+    expect(serializeTask(line)).toBe("- [ ] 旧 [重要::是]");
+  });
+});
+
+describe("date emoji 📅 / ⏳: both are recognized, the selected one takes precedence and is written", () => {
+  it("recognizes ⏳ with the default setting", () => {
+    const line = parse("- [ ] C ⏳ 2026-12-9 🔁 every week");
+    expect(line).toMatchObject({ due: "2026-12-09", repeat: "every week", title: "C" });
+    expect(serializeTask(line)).toBe("- [ ] C 📅 2026-12-09 🔁 every week");
+  });
+
+  it("still recognizes 📅 with ⏳ selected", () => {
+    setDayEmoji("⏳");
+    const line = parse("- [ ] D 📅 2026-12-10");
+    expect(line).toMatchObject({ due: "2026-12-10", title: "D" });
+    expect(serializeTask(line)).toBe("- [ ] D ⏳ 2026-12-10");
+  });
+
+  it("prefers the selected emoji when both are present", () => {
+    setDayEmoji("⏳");
+    const line = parse("- [ ] E 🛫 2026-12-08 📅 2026-12-12 ⏳ 2026-12-10");
+    expect(line).toMatchObject({ startDate: "2026-12-08", due: "2026-12-10", title: "E 📅 2026-12-12" });
+    expect(serializeTask(line)).toBe("- [ ] E 📅 2026-12-12 🛫 2026-12-08 ⏳ 2026-12-10");
+  });
+
+  it("ends non-standard repeat rules at ⏳", () => {
+    setDayEmoji("⏳");
+    expect(parse("- [ ] F 🔁 every other day ⏳ 2026-12-10")).toMatchObject({ repeat: "every other day", due: "2026-12-10" });
+  });
+});
+
+describe("created date ➕", () => {
+  it("is parsed and written before the other dates", () => {
+    const line = parse("- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10");
+    expect(line).toMatchObject({ createdAt: "2026-02-08", startDate: "2026-02-09", title: "C" });
+    expect(serializeTask(line)).toBe("- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10");
+  });
+
+  it("is recognized without a space", () => {
+    expect(parse("- [ ] D ➕2026-02-08").createdAt).toBe("2026-02-08");
+  });
+});
+
+describe("space after date and time emojis", () => {
+  const spaced = "- [x] E ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10 ⏰ 09:30 ✅ 2026-02-11";
+  const compact = "- [x] E ➕2026-02-08 🛫2026-02-09 📅2026-02-10 ⏰09:30 ✅2026-02-11";
+  const doubleSpaced = "- [x] E ➕  2026-02-08 🛫  2026-02-09 📅  2026-02-10 ⏰  09:30 ✅  2026-02-11";
+
+  it.each([spaced, compact, doubleSpaced])("recognizes %s", (line) => {
+    expect(parse(line)).toMatchObject({
+      title: "E",
+      createdAt: "2026-02-08",
+      startDate: "2026-02-09",
+      due: "2026-02-10",
+      time: "09:30",
+      completedAt: "2026-02-11",
+    });
+  });
+
+  it("recognizes ❌ without a space", () => {
+    expect(parse("- [-] F ❌2026-02-11").completedAt).toBe("2026-02-11");
+  });
+
+  it("writes without a space when disabled", () => {
+    setInsertSpaceAfterDateEmoji(false);
+    expect(serializeTask(parse(spaced))).toBe(compact);
+    expect(serializeTask(parse("- [-] F ❌ 2026-02-11"))).toBe("- [-] F ❌2026-02-11");
+  });
+
+  it("writes with a space when enabled", () => {
+    expect(serializeTask(parse(compact))).toBe(spaced);
+  });
+});

@@ -5,14 +5,16 @@
   "scripts": {
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
-    "test": "esbuild test/run.ts --bundle --platform=node --format=cjs --alias:obsidian=./test/obsidian-stub.ts --outfile=.test-build/run.cjs --log-level=warning && node .test-build/run.cjs"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "esbuild": "^0.24",
+    "esbuild": "^0.28.2",
     "obsidian": "latest",
     "tslib": "^2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "i18next": "^27.2.13"
