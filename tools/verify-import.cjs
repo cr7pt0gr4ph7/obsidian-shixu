@@ -1,4 +1,4 @@
-// 校验 vault 中的 Markdown 与时光序导出数据是否逐条一致（标题 + 状态 + 日期）
+// Verify that the Markdown in the vault matches the Shiguangxu export data entry by entry (title + status + date)
 const fs = require("fs");
 const path = require("path");
 const [exportDir, vaultDir] = process.argv.slice(2);

@@ -1,4 +1,4 @@
-// 日期与智能自然语言解析（支持中英文混排、无空格前置日期/时间/重复、#标签、月末钳制、时区安全）
+// Dates and smart natural-language parsing (mixed Chinese/English, prefix date/time/repeat without spaces, #tags, end-of-month clamping, timezone-safe)
 
 export function pad(n: number): string {
   return n < 10 ? "0" + n : String(n);
@@ -34,7 +34,7 @@ export function addDays(d: Date, n: number): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 }
 
-/** 按日历天数计算 b - a（使用 UTC 消除夏令时误差） */
+/** Compute b - a in calendar days (uses UTC to avoid DST errors) */
 export function diffDays(aStr: string, bStr: string): number {
   const a = parseDate(aStr);
   const b = parseDate(bStr);
@@ -44,7 +44,7 @@ export function diffDays(aStr: string, bStr: string): number {
   return Math.round((ub - ua) / 86400000);
 }
 
-/** 按月增加并钳制月末（1/31 + 1月 → 2/28，避免溢出到 3/3） */
+/** Add months and clamp to end of month (1/31 + 1 month → 2/28, instead of overflowing to 3/3) */
 export function addMonthsClamped(d: Date, months: number): Date {
   const firstOfTarget = new Date(d.getFullYear(), d.getMonth() + months, 1);
   const lastDay = new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth() + 1, 0).getDate();
@@ -53,7 +53,7 @@ export function addMonthsClamped(d: Date, months: number): Date {
 
 export const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
-/** 今天 / 明天 / 后天 / 昨天 / 前天 / 周X / M/D 周X */
+/** Today / tomorrow / day after tomorrow / yesterday / day before yesterday / weekday / M/D weekday */
 export function humanDate(dateStr: string, now: string = today()): string {
   if (dateStr === now) return "今天";
   const d = parseDate(dateStr);
@@ -71,7 +71,7 @@ export function humanDate(dateStr: string, now: string = today()): string {
   return `${d.getMonth() + 1}/${d.getDate()} ${WEEKDAYS[d.getDay()]}`;
 }
 
-/** 未完成且日期早于基准日 → 顺延天数（正整数）；否则 0 */
+/** Incomplete and dated before the reference day → number of days postponed (positive integer); otherwise 0 */
 export function overdueDays(dateStr: string | null, now: string = today()): number {
   if (!dateStr) return 0;
   const diff = diffDays(dateStr, now);
@@ -91,12 +91,12 @@ export interface ParsedInput {
 const CN_NUM: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 日: 0, 天: 0 };
 
 /**
- * 旗舰级中文自然语言智能解析：
- * - 日期：今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09（支持前置无空格，如“明天下午3点评审”）
- * - 时间：9:30 / 09:30 / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
- * - 重复：每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
- * - 优先级：重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
- * - 标签：#项目 #化学 #复盘
+ * Flagship Chinese natural-language smart parsing:
+ * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09 (no space needed after a leading keyword, e.g. "明天下午3点评审")
+ * - Times: 9:30 / 09:30 / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
+ * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
+ * - Priority: 重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
+ * - Tags: #项目 #化学 #复盘
  */
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
@@ -117,7 +117,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     }
   };
 
-  // 1. 提取 #标签（支持中英文、数字、下划线、斜杠、连字符）
+  // 1. Extract #tags (Chinese and English letters, digits, underscore, slash, hyphen)
   title = title
     .replace(/(?:^|\s)#([\u4e00-\u9fa5a-zA-Z0-9_/-]{1,24})(?=\s|$)/g, (_, tag: string) => {
       if (!tags.includes(tag)) tags.push(tag);
@@ -126,7 +126,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     .replace(/\s+/g, " ")
     .trim();
 
-  // 2. 重复识别（放前面，支持“每天早上8点吃药”连写）
+  // 2. Repeat detection (done first, to support concatenated input like "每天早上8点吃药")
   take(/(?:^每个?工作日|(?:\s)每个?工作日(?=\s|$)|(?:^|\s)工作日(?=\s|$))/, () => {
     repeat = "every weekday";
   });
@@ -151,7 +151,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     repeat = "every year";
   });
 
-  // 3. 日期识别（支持独立词与中文前置连写）
+  // 3. Date detection (standalone words and Chinese prefix concatenation)
   take(/(?:^大后天|(?:^|\s)大后天(?=\s|$))/, () => {
     due = fmtDate(addDays(t, 3));
   });
@@ -210,7 +210,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     due = fmtDate(d);
   });
 
-  // 4. 时间识别（支持前置无空格连写如“下午3点半开会”及独立时间如“9:30”）
+  // 4. Time detection (supports concatenated input without spaces like "下午3点半开会" and standalone times like "9:30")
   take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2]);
@@ -233,7 +233,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     time = `${pad(h)}:${pad(mi)}`;
   });
 
-  // 5. 重要 / 紧急识别
+  // 5. Important / urgent detection
   take(/(?:^|\s)(重要且紧急|紧急且重要|!!)(?=\s|$)/, () => {
     important = true;
     urgent = true;
@@ -249,7 +249,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   return { title: finalTitle, due, time, repeat, important, urgent, tags };
 }
 
-/** 根据重复规则计算下一次日期：从原日期按周期推进并钳制月末，若仍不晚于今天则推进到未来 */
+/** Compute the next date from a repeat rule: advance from the original date by the period, clamping to month end; if still not after today, advance into the future */
 export function nextOccurrence(rule: string, from: string, now: string = today()): string | null {
   const base = parseDate(from) || parseDate(now);
   const n = parseDate(now);

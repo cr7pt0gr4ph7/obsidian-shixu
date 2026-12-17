@@ -1,4 +1,4 @@
-// 主视图 v3.0：极简专注架构 · 侧边栏可拖拽清单 + 列表/看板双模式 + 绿色热力月历滚动流 + 单列一周 + 多日层叠一天 + 小时时间轴日程 + 悬浮详情抽屉
+// Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
@@ -164,11 +164,11 @@ export class ShixuView extends ItemView {
   private lastAddList: string | null = null;
   private saveSettings: () => Promise<void>;
 
-  // 批量管理状态
+  // Batch management state
   private batchMode = false;
   private batchIds = new Set<string>();
 
-  // 备忘录状态
+  // Memo state
   private memoFolder: string | null = null;
   private selectedMemo: string | null = null;
   private memoQuery = "";
@@ -218,7 +218,7 @@ export class ShixuView extends ItemView {
     if (this.section === "schedule") this.needScrollScheduleToNow = true;
     await this.store.load();
     this.render();
-    // 长期常驻防跨天失步：每 60 秒检测跨天自动顺延与刷新，并同步日程红线位置
+    // Prevent day-rollover drift in long-running sessions: every 60 seconds check for a new day to auto-postpone and refresh, and sync the schedule's current-time line
     this.dayTickTimer = window.setInterval(() => {
       const cur = today();
       if (cur !== this.lastRenderedDay) {
@@ -269,13 +269,13 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 键盘快捷键 ----------
+  // ---------- Keyboard shortcuts ----------
 
   private onGlobalKey(ev: KeyboardEvent) {
     const target = ev.target as HTMLElement | null;
     const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
-    // 备忘录 Ctrl/Cmd + E 快捷切换编辑与预览
+    // Memos: Ctrl/Cmd + E toggles between edit and preview
     if (this.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
       ev.preventDefault();
       void (async () => {
@@ -358,7 +358,7 @@ export class ShixuView extends ItemView {
     return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
   }
 
-  /** 为移动端抽屉绑定轻滑关闭手势（严格判断水平位移大于垂直位移，绝不干扰正常上下滚动） */
+  /** Bind a swipe-to-close gesture to the mobile drawer (strictly requires horizontal movement to exceed vertical, never interfering with normal vertical scrolling) */
   private bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onClose: () => void) {
     let sx = 0;
     let sy = 0;
@@ -422,7 +422,7 @@ export class ShixuView extends ItemView {
     }).open();
   }
 
-  // ---------- 滚动位置保存与恢复 ----------
+  // ---------- Saving and restoring scroll positions ----------
 
   private captureScroll(): { boardLeft: number; boardTop: number; cols: Map<string, number>; detailTop: number; memoListTop: number } {
     const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
@@ -458,7 +458,7 @@ export class ShixuView extends ItemView {
     if (memoList) memoList.scrollTop = snap.memoListTop;
   }
 
-  // ---------- 主渲染 ----------
+  // ---------- Main render ----------
 
   private render() {
     const scrollSnap = this.captureScroll();
@@ -496,7 +496,7 @@ export class ShixuView extends ItemView {
     const board = body.createDiv("sx-board");
     this.renderCurrentBoard(board);
 
-    // 悬浮抽屉式详情面板（不挤压主视图）
+    // Floating drawer-style detail panel (doesn't squeeze the main view)
     if (this.selectedId && this.section !== "memo" && this.section !== "stats" && !this.batchMode) {
       const hit = this.store.find(this.selectedId);
       if (hit) {
@@ -526,7 +526,7 @@ export class ShixuView extends ItemView {
 
     this.restoreScroll(scrollSnap);
 
-    // 月历选中日仅在明细流容器内部滚动定位，绝不把上方热力月历顶出屏幕！
+    // The calendar's selected day only scrolls within the detail feed container, never pushing the heatmap calendar above off screen!
     if (this.section === "month" && this.needScrollMonthToSelected) {
       this.needScrollMonthToSelected = false;
       const stream = board.querySelector<HTMLElement>(".sx-month-stream");
@@ -609,7 +609,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 左侧导航栏（含可拖拽排序的「我的清单」） ----------
+  // ---------- Left navigation sidebar (including drag-sortable "My lists") ----------
 
   private buildRail(el: HTMLElement) {
     const logo = el.createDiv("sx-logo");
@@ -653,7 +653,7 @@ export class ShixuView extends ItemView {
     });
     }
 
-    // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
+    // My lists (shown directly in the sidebar, freely reorderable by dragging up and down!)
     const listGroupHead = el.createDiv("sx-rail-group sx-rail-group-row");
     listGroupHead.createSpan().setText("我的清单");
     const addListIcon = listGroupHead.createEl("button", { cls: "sx-rail-plus", title: "新建清单" });
@@ -665,7 +665,7 @@ export class ShixuView extends ItemView {
       const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
       item.draggable = true;
 
-      // 侧边栏拖拽重排清单顺序
+      // Drag to reorder lists in the sidebar
       item.addEventListener("dragstart", (ev) => {
         ev.dataTransfer?.setData("text/shixu-col", l.name);
         if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
@@ -739,7 +739,7 @@ export class ShixuView extends ItemView {
       });
     }
 
-    // 标签总览入口（常驻显示，PC 左侧栏 & 手机 ☰ 抽屉均可一键按 #标签 筛选全部事项）
+    // Tags overview entry (always shown; both the desktop sidebar & mobile ☰ drawer can filter all tasks by #tag in one click)
     const allTags = this.store.allTags();
     const tagHead = el.createDiv("sx-rail-group sx-rail-group-row");
     tagHead.createSpan().setText("标签");
@@ -843,7 +843,7 @@ export class ShixuView extends ItemView {
     return null;
   }
 
-  // ---------- 视图偏好读取 ----------
+  // ---------- Reading view preferences ----------
 
   private hideKey(): "tasks" | "plan" | "month" {
     if (this.section === "month") return "month";
@@ -879,9 +879,9 @@ export class ShixuView extends ItemView {
     return m === "smart" ? "重要优先" : m === "time" ? "时间优先" : "手动排序";
   }
 
-  // ---------- 顶部栏 ----------
+  // ---------- Top bar ----------
 
-  /** 移动端「···」收纳菜单：把低频次级操作优雅收进原生菜单，让手机端顶部永远只有清爽的 1 行！ */
+  /** Mobile "···" overflow menu: tuck rarely used secondary actions neatly into a native menu, so the mobile top bar is always a single clean row! */
   private openMobileMoreMenu(ev: MouseEvent) {
     const menu = new Menu();
 
@@ -1258,9 +1258,9 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** 四象限专属多维筛选条：按清单、日期范围、是否指定日期、具体某一天 */
+  /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
   private buildQuadFilterBar(el: HTMLElement) {
-    // 1. 清单下拉筛选
+    // 1. List dropdown filter
     const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
     const allOpt = sel.createEl("option", { text: "全部清单" });
     allOpt.value = "";
@@ -1292,7 +1292,7 @@ export class ShixuView extends ItemView {
 
     el.createSpan("sx-filter-sep");
 
-    // 2. 日期与排期状态胶囊
+    // 2. Date and scheduling status pills
     const dateOpts: { key: QuadDateFilter; label: string }[] = [
       { key: "all", label: "全部" },
       { key: "today", label: "今天" },
@@ -1316,7 +1316,7 @@ export class ShixuView extends ItemView {
 
     el.createSpan("sx-filter-sep");
 
-    // 3. 指定具体日期选择器
+    // 3. Specific date picker
     const dateInp = el.createEl("input", {
       cls: "sx-quad-date-input" + (this.quadDateFilter === "custom" ? " is-active" : ""),
       type: "date",
@@ -1334,7 +1334,7 @@ export class ShixuView extends ItemView {
       this.render();
     });
 
-    // 有任意筛选条件时展示一键重置 + 命中总数
+    // When any filter is active, show one-click reset + match count
     if (this.quadListFilter || this.quadDateFilter !== "all" || this.activeTag) {
       const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: "重置" });
       reset.addEventListener("click", () => {
@@ -1460,7 +1460,7 @@ export class ShixuView extends ItemView {
     );
   }
 
-  // ---------- 过滤逻辑 ----------
+  // ---------- Filter logic ----------
 
   private hasTagDeep(t: TaskNode, tag: string): boolean {
     if ((t.tags || []).includes(tag)) return true;
@@ -1503,7 +1503,7 @@ export class ShixuView extends ItemView {
     return this.matchesQuery(t, listName);
   }
 
-  // ---------- 1.「全部」：专注列表模式（默认） & 多列看板模式 ----------
+  // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
 
   private renderFocusedAllList(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -1579,7 +1579,7 @@ export class ShixuView extends ItemView {
   }
 
   private renderKanbanBoard(board: HTMLElement) {
-    // 汇总列
+    // Summary column
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
     for (const l of this.store.lists) {
       for (const t of l.tasks) {
@@ -1641,7 +1641,7 @@ export class ShixuView extends ItemView {
     addCol.addEventListener("click", () => this.promptNewList());
   }
 
-  // ---------- 2.「待排期（收集箱）」：专门沉淀无日期事项 ----------
+  // ---------- 2. "Unscheduled (inbox)": dedicated to collecting undated tasks ----------
 
   private renderUndatedInbox(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -1672,7 +1672,7 @@ export class ShixuView extends ItemView {
     if (!totalShown) this.renderEmpty(wrap, "暂无待排期事项");
   }
 
-  // ---------- 3.「我的一天」：时光序式临近多日层叠聚焦流 ----------
+  // ---------- 3. "My day": Shiguangxu-style stacked focus feed of upcoming days ----------
 
   private renderMultiDayStack(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -1746,7 +1746,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 4.「我的一周」：单列纵向清爽排布（告别 7 竖列大片空白） ----------
+  // ---------- 4. "My week": clean single-column vertical layout (no more 7 columns of empty space) ----------
 
   private renderWeekSingleColumn(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -1795,7 +1795,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 5.「我的一月」：左侧紧凑绿色完成度热力月历（无农历节气）+ 右侧连续滚动明细流 ----------
+  // ---------- 5. "My month": compact green completion heatmap calendar on the left (no lunar calendar/solar terms) + continuously scrolling detail feed on the right ----------
 
   private renderMonthHeatmap(board: HTMLElement) {
     board.classList.add("sx-month-board");
@@ -1805,13 +1805,13 @@ export class ShixuView extends ItemView {
     const offset = (new Date(y, m, 1).getDay() + 6) % 7;
     const todayStr = today();
 
-    // 确保 monthSelectedDate 落在当前展示的月份内
+    // Ensure monthSelectedDate lies within the month being shown
     const monthPrefix = `${y}-${pad(m + 1)}-`;
     if (!this.monthSelectedDate.startsWith(monthPrefix)) {
       this.monthSelectedDate = todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}01`;
     }
 
-    // 按日期归集整月任务（完成记录优先归入 completedAt，未完成归入 due）
+    // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
     const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
     const doneCountByDay = new Map<string, number>();
     const openCountByDay = new Map<string, number>();
@@ -1852,7 +1852,7 @@ export class ShixuView extends ItemView {
 
     const split = board.createDiv("sx-month-split");
 
-    // 左侧：紧凑绿色热力月历面板（不显示农历与节气）
+    // Left: compact green heatmap calendar panel (lunar calendar and solar terms not shown)
     const left = split.createDiv("sx-hm-panel");
     const summary = left.createDiv("sx-hm-summary");
     const sumLeft = summary.createDiv("sx-hm-sum-left");
@@ -1899,13 +1899,13 @@ export class ShixuView extends ItemView {
       });
     }
 
-    // 热力图例
+    // Heatmap legend
     const legend = left.createDiv("sx-hm-legend");
     legend.createSpan().setText("少");
     for (let lv = 0; lv <= 4; lv++) legend.createSpan(`sx-hm-leg-box hm-${lv}`);
     legend.createSpan().setText("多");
 
-    // 右侧：整月连续滚动明细流（选中日居中显示，上边为前一天，下边为后一天）
+    // Right: continuously scrolling detail feed for the whole month (selected day centered, previous day above, next day below)
     const right = split.createDiv("sx-month-stream");
     right.dataset.scrollKey = `month-stream:${y}-${m}`;
 
@@ -1913,7 +1913,7 @@ export class ShixuView extends ItemView {
     const prevDs = fmtDate(addDays(selDateObj, -1));
     const nextDs = fmtDate(addDays(selDateObj, 1));
 
-    // 整月按日渲染：包含本月所有有任务的日期 + 选中日及其前后紧邻的两天，保证上下上下文连续完整
+    // Render the whole month by day: all dates this month with tasks + the selected day and the two days around it, keeping the context above and below continuous
     const renderDates: string[] = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
@@ -1954,7 +1954,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 6.「日程」方案 B：小时级时间轴视图（07:00–23:00） ----------
+  // ---------- 6. "Schedule" option B: hourly timeline view (07:00–23:00) ----------
 
   private renderHourlySchedule(board: HTMLElement) {
     board.classList.add("sx-single-col-board");
@@ -1989,7 +1989,7 @@ export class ShixuView extends ItemView {
       }
     }
 
-    // 全天 / 未定具体时间区（可拖到下方小时槽位自动设时间）
+    // All-day / no specific time area (can be dragged to an hour slot below to set the time automatically)
     const allDayCard = wrap.createDiv("sx-timeline-allday");
     const adHead = allDayCard.createDiv("sx-timeline-allday-head");
     adHead.createSpan().setText("全天 / 未定时间");
@@ -1999,7 +1999,7 @@ export class ShixuView extends ItemView {
       for (const r of this.sortRows(allDayRows)) this.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
     }
 
-    // 07:00 - 23:00 小时级时间轴
+    // 07:00 - 23:00 hourly timeline
     const grid = wrap.createDiv("sx-timeline-grid");
     const nowHour = new Date().getHours();
     const nowMin = new Date().getMinutes();
@@ -2015,7 +2015,7 @@ export class ShixuView extends ItemView {
         line.style.top = `${Math.round((nowMin / 60) * 100)}%`;
       }
 
-      // 拖拽任务到该小时槽位 → 自动设为该日期 + HH:00
+      // Drag a task onto this hour slot → automatically set to this date + HH:00
       slot.addEventListener("dragover", (ev) => {
         if (ev.dataTransfer?.types.includes("text/shixu-task")) {
           ev.preventDefault();
@@ -2036,7 +2036,7 @@ export class ShixuView extends ItemView {
       })();
     });
 
-      // 单击空白槽位直接在该时间点新建日程
+      // Click an empty slot to create an event at that time directly
       slot.addEventListener("click", (ev) => {
         if (ev.target !== slot) return;
         new AddTaskModal(this.app, this.store, {
@@ -2070,7 +2070,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 7.「四象限」（支持单象限全屏放大聚焦） ----------
+  // ---------- 7. "Quadrants" (supports enlarging a single quadrant to full screen for focus) ----------
 
   private renderQuadrant(board: HTMLElement) {
     const hideDone = !this.query && this.hideDone();
@@ -2148,7 +2148,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 8.「重复」视图 ----------
+  // ---------- 8. "Repeat" view ----------
 
   private renderRepeatBoard(board: HTMLElement) {
     const hideDone = this.hideDone();
@@ -2201,7 +2201,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 9.「备忘录」（支持拖拽归类 + Ctrl/Cmd+E 切换预览） ----------
+  // ---------- 9. "Memos" (supports drag-to-categorize + Ctrl/Cmd+E to toggle preview) ----------
 
   private memoCategory(f: TFile): string {
     const folder = this.store.memoFolder;
@@ -2236,7 +2236,7 @@ export class ShixuView extends ItemView {
       it.createSpan().setText(label);
       it.createSpan("sx-col-count").setText(String(count));
 
-      // 支持拖拽备忘录到左侧分类完成归类
+      // Support dragging memos onto categories on the left to categorize them
       if (value !== null) {
         it.addEventListener("dragover", (ev) => {
           if (ev.dataTransfer?.types.includes("text/shixu-memo")) {
@@ -2494,7 +2494,7 @@ export class ShixuView extends ItemView {
     }).open();
   }
 
-  // ---------- 通用任务分组、拖拽、添加与行渲染 ----------
+  // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
 
   private renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
     const openRows = rows.filter((r) => r.task.status === " ");
@@ -2826,7 +2826,7 @@ export class ShixuView extends ItemView {
       title.createSpan("sx-task-prog").setText(`${done}/${t.children.length}`);
     }
 
-    // 左右对称单行排布：所有辅助信息（备注图标、标签、重复、日期、顺延）统一右对齐，确保所有任务行高完全一致
+    // Symmetric single-row layout: all secondary info (note icon, tags, repeat, date, postponed) is right-aligned, so all task rows have exactly the same height
     const meta = line.createDiv("sx-task-meta");
     if (t.note.length) {
       const noteIc = meta.createSpan("sx-meta-note-ic");
@@ -2902,7 +2902,7 @@ export class ShixuView extends ItemView {
       this.taskMenu(ev, t, list);
     });
 
-    // 移动端长按（500ms）弹出快捷菜单（替代鼠标右键，手指移动超过 10px 自动取消绝不干扰上下滑动）
+    // Mobile long-press (500ms) opens a quick menu (replacing right-click; cancelled automatically if the finger moves more than 10px, never interfering with vertical swiping)
     let lpTimer: number | null = null;
     let lpX = 0;
     let lpY = 0;
@@ -3012,7 +3012,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- 悬浮详情抽屉 ----------
+  // ---------- Floating detail drawer ----------
 
   private buildDetail(el: HTMLElement, list: ListInfo, t: TaskNode) {
     const head = el.createDiv("sx-detail-head");
@@ -3024,7 +3024,7 @@ export class ShixuView extends ItemView {
       });
     });
 
-    // 左上角清单胶囊支持直接点击切换所属清单（带主题色底 + 图标 + 下拉箭头）
+    // The list pill at the top left can be clicked to change the task's list directly (with theme-colored background + icon + dropdown arrow)
     const listColor = this.store.colorOf(list.name);
     const listPill = head.createDiv(`sx-detail-listpill sx-detail-list-picker c-${listColor}`);
     listPill.title = "点击切换所属清单";
@@ -3059,17 +3059,39 @@ export class ShixuView extends ItemView {
     });
 
     const body = el.createDiv("sx-detail-body");
-    const title = body.createEl("input", { cls: "sx-detail-title", type: "text", value: t.title });
+    const title = body.createEl("textarea", { cls: "sx-detail-title sx-auto-ta", placeholder: "输入任务名称" });
+    title.rows = 1;
+    title.value = t.title;
+    const resizeTitle = () => autoSizeTextarea(title, 36, 220);
+    window.requestAnimationFrame(resizeTitle);
+    window.setTimeout(() => {
+      if (title.isConnected) resizeTitle();
+    }, 60);
+    title.addEventListener("input", () => {
+      if (/[\r\n]/.test(title.value)) {
+        const pos = title.selectionStart ?? title.value.length;
+        title.value = title.value.replace(/[\r\n]+/g, " ");
+        title.setSelectionRange(pos, pos);
+      }
+      resizeTitle();
+    });
     title.addEventListener("change", () => {
-      const v = title.value.trim();
-      if (!v) title.value = t.title;
-      else if (v !== t.title) void this.store.update(t.id, { title: v });
+      const v = title.value.replace(/[\r\n]+/g, " ").trim();
+      if (!v) {
+        title.value = t.title;
+        resizeTitle();
+      } else if (v !== t.title) {
+        void this.store.update(t.id, { title: v });
+      }
     });
     title.addEventListener("keydown", (ev) => {
-      if (!isImeEvent(ev) && ev.key === "Enter") title.blur();
+      if (!isImeEvent(ev) && ev.key === "Enter") {
+        ev.preventDefault();
+        title.blur();
+      }
     });
 
-    // 备注区（自动随文字内容调节高度）
+    // Note area (auto-adjusts its height to the text content)
     body.createDiv("sx-detail-label").setText("备注");
     const note = body.createEl("textarea", { cls: "sx-detail-note sx-auto-ta", placeholder: "输入备注" });
     note.rows = 1;
@@ -3156,7 +3178,7 @@ export class ShixuView extends ItemView {
     });
 
 
-    // 日期、时间与重复属性分组卡片（柔和浅色区分）
+    // Grouped card for date, time and repeat attributes (soft light tint)
     const schedCard = body.createDiv("sx-detail-sec sx-prop-group sx-prop-date");
     const dateHead = schedCard.createDiv("sx-detail-date-head");
     dateHead.createSpan("sx-detail-label").setText("日期与重复");
@@ -3215,7 +3237,7 @@ export class ShixuView extends ItemView {
       if (t.due || t.startDate) q("清除", null);
     }
 
-    // 优先级：与「新建事项」弹窗统一的四象限彩色胶囊
+    // Priority: colored quadrant pills consistent with the "New task" modal
     const priHead = body.createDiv("sx-detail-date-head");
     priHead.createSpan("sx-detail-label").setText("优先级");
     if (t.postponed > 0) priHead.createSpan("sx-detail-od-badge").setText(`顺延 ${t.postponed} 天`);
@@ -3236,7 +3258,7 @@ export class ShixuView extends ItemView {
       });
     }
 
-    // 标签区（柔和浅青底）
+    // Tags area (soft light cyan background)
     body.createDiv("sx-detail-label").setText("标签");
     const tagRow = body.createDiv("sx-detail-tags sx-field-tag-box");
     for (const tg of t.tags || []) {

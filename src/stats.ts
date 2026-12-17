@@ -1,4 +1,4 @@
-// 统计与复盘仪表盘 v3.2：KPI 四联卡（含周环比与近30天日均）+ 14/30天趋势切换 + 四象限分布 + 清单进度 + 本周已完成流水 + 一键复制日报/周报/月报 + 历史归档
+// Stats and review dashboard v3.2: four KPI cards (with week-over-week and 30-day daily average) + 14/30-day trend toggle + quadrant distribution + list progress + this week's completed log + one-click copy of daily/weekly/monthly report + history archive
 import { Notice, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, fmtDate, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { TaskNode, TaskStore } from "./store";
@@ -343,7 +343,7 @@ export function renderStatsView(
     r.createSpan("sx-list-stat-meta").setText(`待办 ${open} · 近30天 ${done30} · 累计 ${done}`);
   }
 
-  // 本周已完成事项时间流水
+  // Timeline of tasks completed this week
   const logCard = wrap.createDiv("sx-stats-card");
   logCard.createDiv("sx-stats-card-title").setText("本周已完成流水");
   const sortedDays = [...recentDoneByDay.keys()].sort((a, b) => b.localeCompare(a));

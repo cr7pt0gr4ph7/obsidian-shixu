@@ -1,4 +1,4 @@
-// 统一弹窗组件 v5.4：时光序风格精致「新建事项」弹窗（自动伸缩备注框+浅色属性区分+多天起止日期+四象限胶囊+创建并完成）、文本输入、删除确认、清单外观选择器
+// Unified modal components v5.4: polished Shiguangxu-style "New task" modal (auto-growing note box + light-tinted attribute groups + multi-day start/end dates + quadrant pills + create-and-complete), text input, delete confirmation, list appearance picker
 import { App, Modal, Notice, setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, humanDate, humanRepeat, parseDate, parseDateOrToday, parseSmartInput, today } from "./dates";
 import { LIST_ICONS, PALETTE, TaskStore } from "./store";
@@ -7,7 +7,7 @@ export function isImeEvent(ev: KeyboardEvent): boolean {
   return ev.isComposing || ev.key === "Process";
 }
 
-/** 备注输入框按文字内容自动伸缩高度（零内联 style 赋值，完全合规 Obsidian 审核规范） */
+/** Auto-resize the note textarea to its content (no inline style assignments, fully compliant with Obsidian review guidelines) */
 export function autoSizeTextarea(el: HTMLTextAreaElement, minPx = 56, maxPx = 280) {
   const apply = (val: string) => {
     const maybe = el as HTMLTextAreaElement & { setCssProps?: (props: Record<string, string>) => void };
@@ -24,7 +24,7 @@ export function autoSizeTextarea(el: HTMLTextAreaElement, minPx = 56, maxPx = 28
   el.toggleClass("is-overflow", sh > maxPx);
 }
 
-/** 渲染智能解析实时预览标签（仅在用户输入了可识别关键词时浮现） */
+/** Render the live smart-parse preview tags (only appear once the user has typed recognizable keywords) */
 export function renderSmartPreview(container: HTMLElement, raw: string) {
   container.empty();
   const v = raw.trim();
@@ -149,7 +149,7 @@ export class ConfirmModal extends Modal {
   }
 }
 
-/** 仿时光序：清单图标与主题色自定义弹窗（含实时预览、16 图标、12 主题色） */
+/** Shiguangxu-style: list icon and theme color customization modal (with live preview, 16 icons, 12 theme colors) */
 export class ListAppearanceModal extends Modal {
   constructor(app: App, private store: TaskStore, private listName: string) {
     super(app);
@@ -234,7 +234,7 @@ export class ListAppearanceModal extends Modal {
   }
 }
 
-/** 仿时光序旗舰级「新建事项」弹窗：自动伸缩备注框 + 柔和浅色属性区分 + 起止多天日期 + 四象限 + 创建并完成 */
+/** Shiguangxu-style flagship "New task" modal: auto-growing note box + soft light-tinted attribute groups + multi-day start/end dates + quadrants + create-and-complete */
 export class AddTaskModal extends Modal {
   constructor(
     app: App,
@@ -259,7 +259,7 @@ export class AddTaskModal extends Modal {
     this.contentEl.classList.add("sx-modal", "sx-addmodal");
     this.titleEl.setText("新建事项");
 
-    // 1. 标题与自适应高度备注输入卡片（无干扰极简输入）
+    // 1. Title and auto-height note input card (distraction-free minimal input)
     const editorCard = this.contentEl.createDiv("sx-add-editor-card");
     const input = editorCard.createEl("input", {
       cls: "sx-add-title-inp",
@@ -278,7 +278,7 @@ export class AddTaskModal extends Modal {
     noteArea.addEventListener("input", () => autoSizeTextarea(noteArea, 34, 220));
     window.requestAnimationFrame(() => autoSizeTextarea(noteArea, 34, 220));
 
-    // 2. 快捷日期胶囊 + 精准起止日期/时间（浅天蓝柔和区分）
+    // 2. Quick date pills + precise start/end date/time (soft light sky blue)
     const nowStr = today();
     const nowDate = parseDateOrToday(nowStr);
     const tmrStr = fmtDate(addDays(nowDate, 1));
@@ -354,7 +354,7 @@ export class AddTaskModal extends Modal {
     });
     syncDateUi();
 
-    // 3. 四象限优先级一键胶囊
+    // 3. One-click quadrant priority pills
     let important = !!this.opts.important;
     let urgent = !!this.opts.urgent;
 
@@ -384,7 +384,7 @@ export class AddTaskModal extends Modal {
     }
     syncPri();
 
-    // 4. 清单（跟随清单主题色）· 重复（浅紫）· 标签（浅青）
+    // 4. List (follows list theme color) · Repeat (light purple) · Tags (light cyan)
     const metaSection = this.contentEl.createDiv("sx-add-sec");
     metaSection.createDiv("sx-add-sec-lbl").setText("清单、重复与标签");
     const metaRow = metaSection.createDiv("sx-add-row");

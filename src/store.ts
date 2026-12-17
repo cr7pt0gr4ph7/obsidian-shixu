@@ -1,4 +1,4 @@
-// 数据层：Markdown ↔ 任务树，稳定运行时 UID、YAML Frontmatter 无损保留、#标签、清单图标与主题色、手动拖拽排序、批量操作与撤销栈
+// Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { App, Events, TFile, normalizePath } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./dates";
 
@@ -76,14 +76,14 @@ export function blankNode(): TaskNode {
   };
 }
 
-/** 从文本顶部拆分 YAML Frontmatter 与正文 */
+/** Split YAML frontmatter and body from the top of the text */
 export function splitFrontmatter(text: string): { frontmatter: string; body: string } {
   const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
   if (!m) return { frontmatter: "", body: text };
   return { frontmatter: m[1], body: text.slice(m[1].length) };
 }
 
-/** 解析 `- [ ] 标题 #标签 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
+/** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
 export function parseTaskLine(line: string): TaskNode | null {
   const m = /^(\s*)-\s?(?:\[([ xX-])\]\s?)?(.*)$/.exec(line);
   if (!m) return null;
@@ -154,7 +154,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(fm2[0], "");
   }
 
-  // 解析原生 Obsidian #标签（空格或行首触发，不影响 [[笔记#章节]]）
+  // Parse native Obsidian #tags (triggered by a space or line start; doesn't affect [[note#section]])
   const tags: string[] = [];
   rest = rest.replace(/(?:^|\s)#([\u4e00-\u9fa5a-zA-Z0-9_/-]{1,24})(?=\s|$)/g, (_, tag: string) => {
     if (!tags.includes(tag)) tags.push(tag);
@@ -307,7 +307,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   daySpan: 3,
 };
 
-/** 判断任务是否覆盖指定日期（支持单日任务与 🛫 开始 ~ 📅 结束 的持续多天任务） */
+/** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.startDate && t.due && t.startDate <= t.due) {
     return dateStr >= t.startDate && dateStr <= t.due;
@@ -346,10 +346,10 @@ export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMod
   });
 }
 
-/** 12 色精致清单主题调色板（仿时光序） */
+/** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
 
-/** 16 个精选清单图标（仿时光序分类图标） */
+/** 16 curated list icons (Shiguangxu-style category icons) */
 export const LIST_ICONS: { id: string; label: string }[] = [
   { id: "folder", label: "文件夹" },
   { id: "briefcase", label: "工作" },
@@ -461,7 +461,7 @@ export class TaskStore extends Events {
   iconOf(name: string): string {
     const s = this.getSettings();
     if (s.listIcons && s.listIcons[name]) return s.listIcons[name];
-    // 根据常见中文清单名给出自然默认图标
+    // Pick a natural default icon from common Chinese list names
     if (/项目|工程|调试/.test(name)) return "rocket";
     if (/事业|工作|办公/.test(name)) return "briefcase";
     if (/学习|精进|阅读|书/.test(name)) return "book-open";
@@ -576,7 +576,7 @@ export class TaskStore extends Events {
       }
       const { frontmatter, body: afterFm } = splitFrontmatter(text);
       const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
-      // 保留首个任务行之前的普通说明/二级标题，避免插件写入时误删用户笔记
+      // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
       const bodyLines = body.split(/\r?\n/);
       const firstTaskIdx = bodyLines.findIndex((ln) => /^\s*-\s?(?:\[[ xX-]\]\s?)?/.test(ln));
       const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
@@ -872,7 +872,7 @@ export class TaskStore extends Events {
     return detached.id;
   }
 
-  /** 为已完成的重复事项生成下一期实例（内置防重检查，避免重开再完成时重复生成） */
+  /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -907,7 +907,7 @@ export class TaskStore extends Events {
     else siblings.push(copy);
   }
 
-  // ---------- 批量操作（全部支持一步撤销） ----------
+  // ---------- Batch operations (all undoable in one step) ----------
 
   async batchComplete(ids: string[]) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");

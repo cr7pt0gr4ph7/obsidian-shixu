@@ -1,7 +1,7 @@
 import { parseSmartInput, nextOccurrence, humanRepeat, overdueDays } from "../src/dates";
 import { parseMarkdown, serializeTasks } from "../src/store";
 
-const NOW = "2026-12-05"; // 周六
+const NOW = "2026-12-05"; // Saturday
 const assert = (cond: boolean, msg: string) => {
   if (!cond) {
     console.error("FAIL:", msg);
@@ -51,7 +51,7 @@ const again = parseMarkdown(out);
 assert(JSON.stringify(again.map((x: any) => [x.title, x.due, x.children.length])) === JSON.stringify([["TTA溶解方案", "2026-12-03", 2], ["月度汇报", "2026-12-05", 0]]), "序列化往返");
 console.log(out);
 
-// ---- v0.2 新增：时间解析、跨清单唯一 id ----
+// ---- New in v0.2: time parsing, ids unique across lists ----
 p = parseSmartInput("写周报 明天 9:30 每月 重要", NOW);
 assert(p.title === "写周报" && p.time === "09:30" && p.repeat === "every month" && p.due === "2026-12-06", "时间 9:30 解析");
 p = parseSmartInput("站会 今天 9点", NOW);

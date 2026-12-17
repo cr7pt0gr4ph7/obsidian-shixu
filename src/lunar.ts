@@ -1,4 +1,4 @@
-// 农历、节气、节日（1900–2100，UTC/北京时间锚定，任意时区均准确无偏移）
+// Lunar calendar, solar terms, holidays (1900–2100, anchored to UTC/Beijing time, accurate without offset in any timezone)
 const LUNAR_INFO = [
   0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2, 0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2,
   0x095b0, 0x14977, 0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970, 0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60,
@@ -42,15 +42,15 @@ function yearDays(y: number): number {
 }
 
 export interface Lunar {
-  month: number; // 1-12，闰月为负
+  month: number; // 1-12, negative for leap months
   day: number; // 1-30
-  text: string; // 廿四 / 正月
-  fullText: string; // 腊月廿四 / 闰六月初一
+  text: string; // e.g. 廿四 / 正月
+  fullText: string; // e.g. 腊月廿四 / 闰六月初一
 }
 
 const LUNAR_BASE_UTC = Date.UTC(1900, 0, 31);
 
-/** 公历日期 → 农历（纯 UTC 日期差，避免夏令时与本地时区偏移） */
+/** Gregorian date → lunar date (pure UTC date difference, avoiding DST and local timezone offsets) */
 export function solarToLunar(date: Date): Lunar | null {
   const y = date.getFullYear();
   if (y < 1901 || y > 2099) return null;
@@ -103,8 +103,8 @@ export function solarToLunar(date: Date): Lunar | null {
   };
 }
 
-// 24 节气：以 2000-01-01 00:00（北京时间）为基准的分钟偏移
-// 使用 Date.UTC(2000, 0, 1) 并取 getUTCDate() 等价于始终按北京时间计算，不受设备时区影响
+// 24 solar terms: minute offsets relative to 2000-01-01 00:00 (Beijing time)
+// Using Date.UTC(2000, 0, 1) with getUTCDate() etc. is equivalent to always computing in Beijing time, independent of the device timezone
 const TERMS = ["小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"];
 const TERM_INFO = [7740, 28943, 50200, 71553, 93042, 114695, 136531, 158559, 180770, 203149, 225658, 248267, 270913, 293562, 316142, 338628, 360959, 383127, 405098, 426887, 448488, 469939, 491257, 512497];
 const TERM_FIX = [10, 14, 8, 0, 17, -12, 0, -24, -27, -19, -50, -58, -13, -50, -39, -48, -36, 0, 0, 0, 0, 19, 0, 0];
@@ -162,7 +162,7 @@ function isChuxi(date: Date, lunar: Lunar | null): boolean {
   return !!(next && next.month === 1 && next.day === 1);
 }
 
-/** 日期格中显示的副标题：节日 > 节气 > 农历日 */
+/** Subtitle shown in a date cell: holiday > solar term > lunar day */
 export function dayLabel(date: Date): string {
   const m = date.getMonth() + 1;
   const d = date.getDate();
@@ -177,12 +177,12 @@ export function dayLabel(date: Date): string {
   return lunar ? lunar.text : "";
 }
 
-/** 是否节气（高亮显示） */
+/** Whether it is a solar term (highlighted) */
 export function isTerm(date: Date): boolean {
   return !!termOfDay(date);
 }
 
-/** 是否节日（高亮显示） */
+/** Whether it is a holiday (highlighted) */
 export function isFestival(date: Date): boolean {
   const m = date.getMonth() + 1;
   const d = date.getDate();
