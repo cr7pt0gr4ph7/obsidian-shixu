@@ -8,6 +8,7 @@ import { renderLinkedText } from "../../markdown";
 import { bindDayReorderTarget, bindTaskDrag } from "./dragDrop";
 import type { ShixuView } from "../../view";
 import { syncBatchDom } from "../header/batchBar";
+import { isCoarsePointer } from "../mobile";
 
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
@@ -25,7 +26,7 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
   );
   row.dataset.id = t.id;
   if (!view.batchMode) bindTaskDrag(view, row, t.id, depth === 0 ? inlineDropList : undefined);
-  if (!view.batchMode && depth === 0 && dayIds?.includes(t.id) && !view.isCoarsePointer()) bindDayReorderTarget(view, row, t.id, dayIds);
+  if (!view.batchMode && depth === 0 && dayIds?.includes(t.id) && !isCoarsePointer()) bindDayReorderTarget(view, row, t.id, dayIds);
 
   const line = row.createDiv("sx-task-line");
 

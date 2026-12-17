@@ -20,12 +20,14 @@ import { renderWeekSingleColumn } from "./view/boards/week";
 import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
 import { renderUndatedInbox } from "./view/boards/undated";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./view/task/detail";
-import { applyRailAnchor, buildRail, buildRailResizer, clampRailWidth } from "./view/rail/rail";
+import { buildRail, buildRailResizer, clampRailWidth } from "./view/rail/rail";
 import { captureRailSearchFocus, restoreRailSearchFocus } from "./view/rail/search";
 import { buildHeader } from "./view/header/header";
 import { buildActiveFilterBanner, buildFilterBar } from "./view/header/filterBar";
 import { buildBatchBar } from "./view/header/batchBar";
 import { onGlobalKey } from "./view/keyboard";
+import { captureScroll, restoreScroll } from "./view/scroll";
+import { bindDrawerSwipeClose } from "./view/mobile";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -208,34 +210,6 @@ export class ShixuView extends ItemView {
 
   // ---------- Keyboard shortcuts ----------
 
-  isCoarsePointer(): boolean {
-    return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-  }
-
-  /** Bind a swipe-to-close gesture to the mobile drawer (strictly requires horizontal movement to exceed vertical, never interfering with normal vertical scrolling) */
-  private bindDrawerSwipeClose(el: HTMLElement, dir: "left" | "right", onClose: () => void) {
-    let sx = 0;
-    let sy = 0;
-    let tracking = false;
-    el.addEventListener("touchstart", (ev) => {
-      if (ev.touches.length !== 1) return;
-      sx = ev.touches[0].clientX;
-      sy = ev.touches[0].clientY;
-      tracking = true;
-    }, { passive: true });
-    el.addEventListener("touchend", (ev) => {
-      if (!tracking || !ev.changedTouches.length) return;
-      tracking = false;
-      const dx = ev.changedTouches[0].clientX - sx;
-      const dy = ev.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if ((dir === "left" && dx < -65) || (dir === "right" && dx > 65)) {
-          onClose();
-        }
-      }
-    }, { passive: true });
-  }
-
   async doUndo() {
     const label = await this.store.undo();
     if (label) new Notice(tr("view.undone", { label }));
@@ -278,76 +252,10 @@ export class ShixuView extends ItemView {
 
   // ---------- Saving and restoring scroll positions ----------
 
-  private captureScroll(): {
-    boardLeft: number;
-    boardTop: number;
-    cols: Map<string, number>;
-    detailTop: number;
-    detailTaskId: string | null;
-    detailBodyTop: number;
-    memoListTop: number;
-    railTop: number;
-    railLeft: number
-  } {
-    const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
-    const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
-    const cols = new Map<string, number>();
-    this.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
-      const k = el.dataset.scrollKey;
-      if (k) cols.set(k, el.scrollTop);
-    });
-    const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
-    const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
-    const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
-    return {
-      boardLeft: board?.scrollLeft || 0,
-      boardTop: board?.scrollTop || 0,
-      cols,
-      detailTop: detail?.scrollTop || 0,
-      detailTaskId: detail?.dataset.taskId ?? null,
-      detailBodyTop: detailBody?.scrollTop || 0,
-      memoListTop: memoList?.scrollTop || 0,
-      railTop: rail?.scrollTop || 0,
-      railLeft: rail?.scrollLeft || 0,
-    };
-  }
-
-  private restoreScroll(snap: ReturnType<ShixuView["captureScroll"]>) {
-    const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
-    if (board) {
-      board.scrollLeft = snap.boardLeft;
-      board.scrollTop = snap.boardTop;
-    }
-    this.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
-      const k = el.dataset.scrollKey;
-      if (k && snap.cols.has(k)) el.scrollTop = snap.cols.get(k)!;
-    });
-    const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
-    if (detail) detail.scrollTop = snap.detailTop;
-    // Keep the scroll position after the detail drawer re-renders (e.g. after adding a tag); start from the top when switching to another task
-    const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
-    if (detail && detailBody && snap.detailTaskId !== null && detail.dataset.taskId === snap.detailTaskId) {
-      detailBody.scrollTop = snap.detailBodyTop;
-      // The title/note inputs only resize to their content on the next frame, so restore again then, to avoid the position being clipped by insufficient content height
-      window.requestAnimationFrame(() => {
-        if (detailBody.isConnected) detailBody.scrollTop = snap.detailBodyTop;
-      });
-    }
-    const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
-    if (memoList) memoList.scrollTop = snap.memoListTop;
-    // Sidebar (collapsing groups, switching lists / tags etc. all redraw it entirely, so its scroll position must be preserved)
-    const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
-    if (rail) {
-      rail.scrollTop = snap.railTop;
-      rail.scrollLeft = snap.railLeft;
-      applyRailAnchor(this, rail);
-    }
-  }
-
   // ---------- Main render ----------
 
   render() {
-    const scrollSnap = this.captureScroll();
+    const scrollSnap = captureScroll(this);
     const focusSnap = captureDetailFocus(this);
     const focusedRailSearch = captureRailSearchFocus(this);
     const root = this.contentEl;
@@ -362,7 +270,7 @@ export class ShixuView extends ItemView {
     }
     const railEl = root.createDiv("sx-rail" + (this.mobileNavOpen ? " is-mobile-open" : ""));
     if (this.mobileNavOpen) {
-      this.bindDrawerSwipeClose(railEl, "left", () => {
+      bindDrawerSwipeClose(railEl, "left", () => {
         this.mobileNavOpen = false;
         this.render();
       });
@@ -400,7 +308,7 @@ export class ShixuView extends ItemView {
         });
         const detailEl = body.createDiv("sx-detail");
         detailEl.dataset.taskId = hit.task.id;
-        this.bindDrawerSwipeClose(detailEl, "right", () => {
+        bindDrawerSwipeClose(detailEl, "right", () => {
           void this.flushPendingEdits().then(() => {
             this.selectedId = null;
             this.render();
@@ -416,7 +324,7 @@ export class ShixuView extends ItemView {
       buildBatchBar(this, main.createDiv("sx-batchbar"));
     }
 
-    this.restoreScroll(scrollSnap);
+    restoreScroll(this, scrollSnap);
 
     // The calendar's selected day only scrolls within the detail feed container, never pushing the heatmap calendar above off screen!
     if (this.section === "month" && this.needScrollMonthToSelected) {

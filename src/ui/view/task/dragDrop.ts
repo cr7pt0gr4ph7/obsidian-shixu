@@ -3,9 +3,10 @@ import { Notice } from "obsidian";
 import { humanDate } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
+import { isCoarsePointer } from "../mobile";
 
 export function bindTaskDrag(view: ShixuView, row: HTMLElement, taskId: string, inlineListName?: string) {
-  if (view.isCoarsePointer()) return;
+  if (isCoarsePointer()) return;
   row.draggable = true;
   row.addEventListener("dragstart", (ev) => {
     ev.stopPropagation();
@@ -49,7 +50,7 @@ export function bindTaskDrag(view: ShixuView, row: HTMLElement, taskId: string, 
 
 /** Drop zone at the end of a list: dragging a task here moves it to the end of that list (also within the same list) */
 export function bindTaskDropEnd(view: ShixuView, zone: HTMLElement, listName: string) {
-  if (view.isCoarsePointer()) return;
+  if (isCoarsePointer()) return;
   zone.addEventListener("dragover", (ev) => {
     if (!ev.dataTransfer?.types.includes("text/shixu-task")) return;
     ev.preventDefault();
