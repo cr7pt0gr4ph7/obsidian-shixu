@@ -1,5 +1,5 @@
 // Keeping scroll positions across re-renders (scroll containers are identified by data-scroll-key)
-import { applyRailAnchor } from "./rail/rail";
+import { Rail } from "./rail/rail";
 import type { ShixuViewContext } from "./context";
 
 export function captureScroll(ctx: ShixuViewContext): {
@@ -64,6 +64,6 @@ export function restoreScroll(ctx: ShixuViewContext, snap: ReturnType<typeof cap
   if (rail) {
     rail.scrollTop = snap.railTop;
     rail.scrollLeft = snap.railLeft;
-    applyRailAnchor(ctx, rail);
+    Rail.applyAnchor(ctx, rail);
   }
 }

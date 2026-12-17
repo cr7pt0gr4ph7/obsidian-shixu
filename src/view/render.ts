@@ -4,8 +4,8 @@ import { tr } from "../i18n";
 import { QuadFilterBar } from "./boards/quadrant";
 import { CurrentBoard } from "./boards/boards";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./task/detail";
-import { buildRail, buildRailResizer, clampRailWidth } from "./rail/rail";
-import { captureRailSearchFocus, restoreRailSearchFocus } from "./rail/search";
+import { Rail, RailResizer } from "./rail/rail";
+import { RailSearchBox } from "./rail/search";
 import { Header } from "./header/header";
 import { ActiveFilterBanner, FilterBar } from "./header/filterBar";
 import { BatchBar } from "./header/batchBar";
@@ -16,12 +16,12 @@ import type { ShixuViewContext } from "./context";
 export function renderView(ctx: ShixuViewContext) {
   const scrollSnap = captureScroll(ctx);
   const focusSnap = captureDetailFocus(ctx);
-  const focusedRailSearch = captureRailSearchFocus(ctx);
+  const focusedRailSearch = RailSearchBox.captureFocus(ctx);
   const root = ctx.contentEl;
   root.empty();
   root.classList.add("sx-root");
   renderRail(ctx, root);
-  restoreRailSearchFocus(ctx, focusedRailSearch);
+  RailSearchBox.restoreFocus(ctx, focusedRailSearch);
 
   const main = root.createDiv("sx-main");
   Header.build(ctx, main.createDiv("sx-header"));
@@ -58,9 +58,9 @@ function renderRail(ctx: ShixuViewContext, root: HTMLElement) {
       ctx.render();
     });
   }
-  buildRail(ctx, railEl);
-  root.style.setProperty("--sx-rail-width", `${clampRailWidth(ctx.store.getSettings().railWidth)}px`);
-  buildRailResizer(ctx, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
+  Rail.build(ctx, railEl);
+  root.style.setProperty("--sx-rail-width", `${Rail.clampWidth(ctx.store.getSettings().railWidth)}px`);
+  RailResizer.build(ctx, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
 }
 
 /** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */
