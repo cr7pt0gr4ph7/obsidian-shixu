@@ -28,10 +28,14 @@ npm run build
 ```
 
 `package-lock.json` resolves packages from `registry.npmmirror.com`, which a
-restricted network can block (`npm ci` then hangs). In that case, install the
-`devDependencies` from `package.json` in a scratch directory with
-`--registry=https://registry.npmjs.org`, and copy its `node_modules` into the
-checkout (a symlink breaks module resolution). Don't commit a changed lockfile.
+restricted network can block (`npm ci` then hangs). In that case, point npm at the
+default registry for this install only; it leaves the lockfile unchanged:
+
+```bash
+npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+```
+
+Don't commit a changed lockfile.
 
 Type check (`tsc` isn't wired into `npm run build`):
 
@@ -120,6 +124,19 @@ Run it from a directory where `require('playwright')` resolves (put it in
 Inside `w.evaluate(...)`, Obsidian's `app` global is available, e.g.
 `app.plugins.plugins.shixu` is the plugin instance and `.store` its task store.
 
+The open view can hold a **different** `TaskStore` and settings object than
+`app.plugins.plugins.shixu` (seen after enabling the plugin as below: the view
+kept the instance that was loaded first). Test data written through the plugin's
+store still shows up, because it goes through the vault files, but a setting
+changed on `app.plugins.plugins.shixu.settings` does not reach the view. Change
+the view's state through the view, or better, by clicking the UI:
+
+```js
+const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+view.store.getSettings().listTreeView = true;
+view.render();
+```
+
 ### Enable community plugins
 
 On first start Obsidian runs in restricted mode. Enable the plugin:
@@ -135,8 +152,11 @@ console.log(await w.evaluate(async () => {
 ```
 
 Obsidian may show a "Do you trust the author of this vault?" dialog
-(`.mod-trust-folder`). Clicking "Trust author and enable plugins" is a
-permission decision, and a permission check may block it. **Ask the user** before
+(`.mod-trust-folder`). Check `!!app.plugins.plugins.shixu` first: after
+`enablePluginAndSave` the plugin can already be loaded while the dialog is open.
+Then pressing Escape (`await w.keyboard.press('Escape')`) closes the dialog
+without granting anything, and the plugin keeps running. If the plugin isn't
+loaded, clicking "Trust author and enable plugins" is a permission decision, and a permission check may block it. **Ask the user** before
 clicking it, then:
 
 ```js
@@ -223,6 +243,10 @@ Useful techniques:
   });
   ```
   A window reload removes the wrapper again.
+- **Viewport width:** below 760 px the stylesheet switches to the mobile layout,
+  where the sidebar is an off-screen drawer and clicks on it time out. The
+  default `1400x900` Xvfb screen gives a desktop-width window; keep stub pages
+  at least that wide too.
 - **Screenshots:** `await w.screenshot({ path: '/tmp/obs/shot.png' })`, then look at
   it with the Read tool. To show one to the user, take it at device scale factor 2
   and send it with `SendUserFile`.
