@@ -1,0 +1,205 @@
+// UNUSED: not included in main.scss and not part of styles.css.
+// The old “My month” calendar grid (cells, weekday header, task items, “+N more”).
+// Replaced by the heatmap calendar and day stream in _month.scss.
+// The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
+// back; to use them again, add `@use "unused/month-grid";` to main.scss at the right place in the cascade.
+
+@use "../breakpoints" as *;
+
+.sx-board:has(.sx-month) {
+  align-items: stretch;
+  overflow: auto;
+}
+
+.sx-month-cell.is-drag-over {
+  border-color: var(--sx-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 22%, transparent) !important;
+  background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
+}
+
+.sx-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 28px repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  flex: 1;
+  width: 100%;
+  background: var(--sx-border);
+  border: 1px solid var(--sx-border);
+  border-radius: var(--sx-radius);
+  overflow: hidden;
+  box-shadow: var(--sx-shadow-sm);
+}
+
+.sx-month-wd {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sx-muted);
+  background: var(--sx-bg);
+  line-height: 28px;
+}
+
+.sx-month-wd:nth-child(6),
+.sx-month-wd:nth-child(7) {
+  color: var(--sx-red);
+}
+
+.sx-month-cell {
+  background: var(--sx-card);
+  padding: 5px 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  position: relative;
+}
+
+.sx-month-cell:not(.is-blank):hover {
+  background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card));
+}
+
+.sx-month-cell.is-blank {
+  background: color-mix(in srgb, var(--sx-card) 82%, var(--sx-bg));
+}
+
+.sx-month-cell.is-blank .sx-month-date {
+  color: var(--sx-meta-ink);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sx-month-cell.is-today {
+  background: color-mix(in srgb, var(--sx-primary) 3.5%, var(--sx-card));
+}
+
+.sx-month-cell.is-today .sx-month-date {
+  background: var(--sx-primary);
+  color: #fff;
+}
+
+.sx-month-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.sx-month-date {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sx-title-ink);
+  line-height: 22px;
+  min-width: 22px;
+  height: 22px;
+  text-align: center;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sx-month-date:hover {
+  background: var(--sx-hover);
+}
+
+.sx-month-items {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.sx-month-item {
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 3px solid var(--sx-c, var(--sx-green));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sx-c, var(--sx-green)) 13%, transparent);
+  color: var(--sx-title-ink);
+}
+
+.sx-month-item.is-important {
+  border-left-color: var(--sx-orange);
+  background: color-mix(in srgb, var(--sx-orange) 15%, transparent);
+}
+
+.sx-month-item.is-urgent {
+  border-left-color: var(--sx-red);
+  background: color-mix(in srgb, var(--sx-red) 14%, transparent);
+}
+
+.sx-month-item.is-done {
+  border-left-color: var(--sx-green);
+  background: color-mix(in srgb, var(--sx-green) 14%, transparent);
+  color: var(--sx-meta-ink);
+  text-decoration: line-through;
+}
+
+.sx-month-item.is-fail {
+  border-left-color: var(--sx-meta-ink);
+  background: var(--sx-bg);
+  color: var(--sx-meta-ink);
+  text-decoration: line-through;
+}
+
+.sx-month-item.is-selected {
+  outline: 1.5px solid var(--sx-primary);
+}
+
+.sx-month-more {
+  font-size: 10.5px;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  padding-left: 4px;
+}
+
+.sx-month-more:hover {
+  color: var(--sx-primary);
+}
+
+.sx-month-add {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sx-muted);
+  opacity: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  background: var(--sx-card);
+  box-shadow: var(--sx-shadow-sm);
+}
+
+.sx-month-cell:hover .sx-month-add {
+  opacity: 1;
+}
+
+.sx-month-add:hover {
+  background: var(--sx-primary);
+  color: #fff;
+}
+
+@include phone {
+  .sx-month {
+    grid-auto-rows: minmax(68px, 1fr);
+  }
+}
+
+@include phone {
+  .sx-month-item {
+    font-size: 10px;
+  }
+}

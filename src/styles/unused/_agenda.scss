@@ -1,0 +1,61 @@
+// UNUSED: not included in main.scss and not part of styles.css.
+// The old agenda sections (overdue / today / later headings with item lists).
+// Only `.sx-agenda-chev` is still rendered; it is styled in _tasks.scss.
+// The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
+// back; to use them again, add `@use "unused/agenda";` to main.scss at the right place in the cascade.
+
+.sx-agenda-sec {
+  flex: 0 0 auto;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-border);
+  border-radius: var(--sx-radius);
+  box-shadow: var(--sx-shadow-sm);
+  overflow: hidden;
+}
+
+.sx-agenda-sec.is-danger {
+  border-color: color-mix(in srgb, var(--sx-red) 38%, var(--sx-border));
+}
+
+.sx-agenda-sec.is-primary {
+  border-color: color-mix(in srgb, var(--sx-primary) 40%, var(--sx-border));
+}
+
+.sx-agenda-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+  background: color-mix(in srgb, var(--sx-bg) 45%, var(--sx-card));
+  border-bottom: 1px solid var(--sx-border);
+}
+
+.sx-agenda-sec.is-collapsed .sx-agenda-head {
+  border-bottom: none;
+}
+
+.sx-agenda-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--sx-title-ink);
+}
+
+.sx-agenda-sec.is-danger .sx-agenda-title {
+  color: var(--sx-red);
+}
+
+.sx-agenda-sec.is-primary .sx-agenda-title {
+  color: var(--sx-primary);
+}
+
+.sx-agenda-sub {
+  font-size: 11.5px;
+  color: var(--sx-meta-ink);
+  flex: 1;
+}
+
+.sx-agenda-body {
+  padding: 6px;
+}

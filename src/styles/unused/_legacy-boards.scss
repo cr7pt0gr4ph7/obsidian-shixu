@@ -1,0 +1,67 @@
+// UNUSED: not included in main.scss and not part of styles.css.
+// Old board layouts for the schedule, the single day and the week (`.sx-schedule-board`, `.sx-day-board`,
+// `.sx-day-single`, `.sx-week`, `.sx-day`).
+// Replaced by the timeline in _schedule.scss and the stacked day cards in _day-week.scss.
+// The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
+// back; to use them again, add `@use "unused/legacy-boards";` to main.scss at the right place in the cascade.
+
+@use "../breakpoints" as *;
+
+.sx-board.sx-schedule-board {
+  align-items: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sx-board.sx-day-board {
+  justify-content: center;
+}
+
+.sx-schedule {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.sx-schedule > .sx-addbar-wrap {
+  padding: 0;
+}
+
+.sx-day-single {
+  width: 100%;
+  max-width: 680px;
+  flex: 0 1 680px;
+}
+
+.sx-week .sx-col {
+  width: 224px;
+  flex: 1 0 210px;
+}
+
+.sx-day.is-today {
+  border-color: color-mix(in srgb, var(--sx-primary) 50%, var(--sx-border));
+}
+
+.sx-day.is-today .sx-col-name {
+  color: var(--sx-primary);
+}
+
+.sx-day-head-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+@include phone {
+  .sx-col.sx-day-single,
+  .sx-week .sx-col {
+    width: 86vw;
+    flex: 0 0 86vw;
+  }
+}
