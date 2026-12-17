@@ -1,21 +1,21 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./parser/dates";
-import { lang, tr } from "./i18n";
-import { AddTaskModal } from "./ui/modals/addTask";
-import { ListAppearanceModal } from "./ui/modals/appearance";
-import { ConfirmModal } from "./ui/modals/confirm";
-import { createPillLabel, initPillGroup, syncPillGroup } from "./ui/controls/pills";
-import { initToolbarGroup } from "./ui/controls/toolbar";
-import { renderSmartPreview } from "./ui/controls/smartPreview";
-import { autoSizeTextarea } from "./ui/controls/textarea";
-import { isImeEvent } from "./ui/utils";
-import { TextPromptModal } from "./ui/modals/prompt";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
-import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "./settings";
-import { ListInfo, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "./store";
-import { TagSuggest } from "./suggest";
-import { isValidTag } from "./tags";
+import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "../parser/dates";
+import { lang, tr } from "../i18n";
+import { AddTaskModal } from "./modals/addTask";
+import { ListAppearanceModal } from "./modals/appearance";
+import { ConfirmModal } from "./modals/confirm";
+import { createPillLabel, initPillGroup, syncPillGroup } from "./controls/pills";
+import { initToolbarGroup } from "./controls/toolbar";
+import { renderSmartPreview } from "./controls/smartPreview";
+import { autoSizeTextarea } from "./controls/textarea";
+import { isImeEvent } from "./utils";
+import { TextPromptModal } from "./modals/prompt";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
+import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "../settings";
+import { ListInfo, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "../store";
+import { TagSuggest } from "../suggest";
+import { isValidTag } from "../tags";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
