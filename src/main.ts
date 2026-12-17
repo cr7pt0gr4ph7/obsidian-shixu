@@ -15,6 +15,7 @@ import {
   isValidFieldName,
   resolveInitialSettings,
   setEmojiShorthands,
+  setInsertSpaceAfterDateEmoji,
   setFieldNames,
 } from "./store";
 import { FolderSuggest } from "./suggest";
@@ -54,6 +55,7 @@ export default class ShixuPlugin extends Plugin {
     }
     setFieldNames(this.settings.fieldNames);
     setEmojiShorthands(this.settings.emojiShorthands);
+    setInsertSpaceAfterDateEmoji(this.settings.insertSpaceAfterDateEmoji);
     setQuickAddLanguages(this.settings.quickAddLanguages);
 
     this.store = new TaskStore(this.app, () => this.settings);
@@ -257,6 +259,17 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
 
+    new Setting(containerEl)
+      .setName(tr("settings.setCreatedDate"))
+      .setDesc(tr("settings.setCreatedDateDesc"))
+      .addToggle((toggle) => {
+        toggle.setValue(this.plugin.settings.setCreatedDate);
+        toggle.onChange((v) => {
+          this.plugin.settings.setCreatedDate = v;
+          void this.plugin.saveSettings();
+        });
+      });
+
     this.displayFieldSettings(containerEl);
     this.displayKeywordSettings(containerEl);
 
@@ -322,6 +335,18 @@ class ShixuSettingTab extends PluginSettingTab {
           this.plugin.settings.emojiShorthands = on;
           await this.plugin.saveSettings();
           await this.plugin.store.applyFieldFormat({ emoji: on });
+        });
+      });
+
+    new Setting(containerEl)
+      .setName(tr("settings.insertSpaceAfterDateEmoji"))
+      .setDesc(tr("settings.insertSpaceAfterDateEmojiDesc"))
+      .addToggle((toggle) => {
+        toggle.setValue(this.plugin.settings.insertSpaceAfterDateEmoji);
+        toggle.onChange((v) => {
+          this.plugin.settings.insertSpaceAfterDateEmoji = v;
+          setInsertSpaceAfterDateEmoji(v);
+          void this.plugin.saveSettings();
         });
       });
   }

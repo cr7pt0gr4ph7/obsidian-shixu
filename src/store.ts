@@ -10,6 +10,7 @@ export type BoardLayout = "list" | "kanban";
 export interface TaskNode {
   title: string;
   status: TaskStatus;
+  createdAt: string | null;
   startDate: string | null;
   due: string | null;
   time: string | null;
@@ -122,6 +123,13 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
+/** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
+let insertSpaceAfterDateEmoji = true;
+
+export function setInsertSpaceAfterDateEmoji(space: boolean) {
+  insertSpaceAfterDateEmoji = space;
+}
+
 let _uidSeq = 1;
 export function nextUid(): string {
   return `sx_${_uidSeq++}`;
@@ -131,6 +139,7 @@ export function blankNode(): TaskNode {
   return {
     title: "",
     status: " ",
+    createdAt: null,
     startDate: null,
     due: null,
     time: null,
@@ -202,6 +211,13 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(om[0], "");
   }
 
+  const crm = /➕\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
+  if (crm) {
+    const p = crm[1].split("-");
+    node.createdAt = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
+    rest = rest.replace(crm[0], "");
+  }
+
   const sm = /🛫\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
   if (sm) {
     const p = sm[1].split("-");
@@ -266,15 +282,17 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.tags && t.tags.length) {
     for (const tag of t.tags) s += ` #${tag}`;
   }
-  if (t.startDate) s += ` 🛫 ${t.startDate}`;
-  if (t.due) s += ` 📅 ${t.due}`;
-  if (t.time) s += ` ⏰ ${t.time}`;
+  const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
+  if (t.createdAt) s += date("➕", t.createdAt);
+  if (t.startDate) s += date("🛫", t.startDate);
+  if (t.due) s += date("📅", t.due);
+  if (t.time) s += date("⏰", t.time);
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
   if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
-  if (t.completedAt) s += ` ${t.status === "-" ? "❌" : "✅"} ${t.completedAt}`;
+  if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   const lines = [s];
   for (const n of t.note) lines.push(`${pad}  > ${n}`);
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));
@@ -421,6 +439,8 @@ export interface ShixuSettings {
   railWidth: number;
   fieldNames: FieldNames;
   emojiShorthands: boolean;
+  setCreatedDate: boolean;
+  insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   collapsedRailGroups: Record<RailGroupKey, boolean>;
 }
@@ -440,6 +460,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
     yes: tr("defaults.fields.yes"),
   },
   emojiShorthands: false,
+  setCreatedDate: false,
+  insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...QUICK_ADD_LANGS],
   defaultSection: "day",
   hideDone: false,
@@ -1066,6 +1088,7 @@ export class TaskStore extends Events {
       ...blankNode(),
       title: p.title,
       status: stVal,
+      createdAt: this.createdDate(),
       startDate: finalStart,
       due: finalDue,
       time: p.time ?? defaults?.time ?? null,
@@ -1238,6 +1261,11 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /** Returns today when "Set created date" is enabled, otherwise null */
+  private createdDate(): string | null {
+    return this.getSettings().setCreatedDate ? today() : null;
+  }
+
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
@@ -1249,8 +1277,10 @@ export class TaskStore extends Events {
       (x) => x !== t && x.status === " " && x.title === t.title && x.due === next && x.repeat === t.repeat
     );
     if (alreadyExists) return;
+    const createdAt = this.createdDate();
     const cloneSub = (c: TaskNode): TaskNode => ({
       ...blankNode(),
+      createdAt,
       title: c.title,
       tags: [...(c.tags || [])],
       note: [...c.note],
@@ -1258,6 +1288,7 @@ export class TaskStore extends Events {
     });
     const copy: TaskNode = {
       ...blankNode(),
+      createdAt,
       title: t.title,
       due: next,
       time: t.time,
