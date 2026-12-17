@@ -1,4 +1,4 @@
-// Memo board: Markdown notes in the memo folder, grouped by subfolder, with an editor and preview
+// Memo board: Markdown notes in the memo folder, grouped by subfolder (drag to categorize), with an editor and preview (Ctrl/Cmd+E)
 import { normalizePath, Notice, setIcon, TFile, TFolder } from "obsidian";
 import { fmtDate, humanDate } from "../../../parser/dates";
 import { lang, tr } from "../../../i18n";

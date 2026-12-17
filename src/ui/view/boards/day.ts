@@ -1,4 +1,4 @@
-// Day board: stacked cards for one or more days, with the day's progress and manual task order
+// Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
 import { setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";

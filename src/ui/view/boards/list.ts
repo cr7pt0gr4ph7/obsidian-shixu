@@ -1,4 +1,4 @@
-// List boards: all lists or a single list, as a focused list or as kanban columns
+// List boards ("All" and single lists): focused list mode (default) or multi-column kanban mode
 import { setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import { ListAppearanceModal } from "../../modals/appearance";

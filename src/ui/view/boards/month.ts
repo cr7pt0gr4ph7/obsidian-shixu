@@ -1,4 +1,4 @@
-// Month board: heatmap calendar with a scrolling feed of the days around the selected date
+// Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
 import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";

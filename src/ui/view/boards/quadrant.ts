@@ -1,4 +1,4 @@
-// Matrix board: tasks in the four important/urgent quadrants, with a date filter bar
+// Matrix board: tasks in the four important/urgent quadrants (a single quadrant can be enlarged to full screen), with a date filter bar
 import { Notice, setIcon } from "obsidian";
 import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../../parser/dates";
 import { tr } from "../../../i18n";

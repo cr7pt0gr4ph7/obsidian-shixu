@@ -406,6 +406,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
   });
 }
 
+/** Saving and restoring focus in the detail drawer: the drawer is fully redrawn on data updates; afterwards focus returns to the same control */
 export function captureDetailFocus(view: ShixuView): { taskId: string; key: string; group: string | null; selStart: number | null; selEnd: number | null } | null {
   const detail = view.contentEl.querySelector<HTMLElement>(".sx-detail");
   const active = document.activeElement;

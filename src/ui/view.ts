@@ -208,8 +208,6 @@ export class ShixuView extends ItemView {
     }
   }
 
-  // ---------- Keyboard shortcuts ----------
-
   async doUndo() {
     const label = await this.store.undo();
     if (label) new Notice(tr("view.undone", { label }));
@@ -249,8 +247,6 @@ export class ShixuView extends ItemView {
       onDone: (l) => (this.lastAddList = l),
     }).open();
   }
-
-  // ---------- Saving and restoring scroll positions ----------
 
   // ---------- Main render ----------
 
@@ -384,8 +380,6 @@ export class ShixuView extends ItemView {
   }
 
 
-  // ---------- Saving and restoring focus in the detail drawer (the drawer is fully redrawn on data updates; afterwards focus returns to the same control) ----------
-
   renderCurrentBoard(board: HTMLElement) {
     board.empty();
     board.className = "sx-board";
@@ -464,29 +458,7 @@ export class ShixuView extends ItemView {
     return smartSort(rows, this.sortMode());
   }
 
-  // ---------- Top bar ----------
-
-  // ---------- Filter logic ----------
-
-  // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
-
-  // ---------- 2. "Unscheduled (inbox)": dedicated to collecting undated tasks ----------
-
-  // ---------- 3. "My day": Shiguangxu-style stacked focus feed of upcoming days ----------
-
-  // ---------- 4. "My week": clean single-column vertical layout (no more 7 columns of empty space) ----------
-
-  // ---------- 5. "My month": compact green completion heatmap calendar on the left (no lunar calendar/solar terms) + continuously scrolling detail feed on the right ----------
-
-  // ---------- 6. "Schedule" option B: hourly timeline view (07:00–23:00) ----------
-
-  // ---------- 7. "Quadrants" (supports enlarging a single quadrant to full screen for focus) ----------
-
-  // ---------- 8. "Repeat" view ----------
-
-  // ---------- 9. "Memos" (supports drag-to-categorize + Ctrl/Cmd+E to toggle preview) ----------
-
-  // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
+  // ---------- Adding tasks ----------
 
   private async smartAdd(
     raw: string,
@@ -559,8 +531,6 @@ export class ShixuView extends ItemView {
   openWikiLink(link: string) {
     void this.app.workspace.openLinkText(link, "");
   }
-
-  // ---------- Floating detail drawer ----------
 
   openFile(path: string) {
     if (!path) return;

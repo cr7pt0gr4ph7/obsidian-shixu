@@ -1,4 +1,4 @@
-// Unscheduled board: tasks without a date, grouped by list
+// Unscheduled board (inbox): tasks without a date, grouped by list
 import { setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";

@@ -1,4 +1,4 @@
-// Schedule board: hourly timeline of timed tasks, with drop targets for each hour
+// Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
 import { Notice } from "obsidian";
 import { addDays, fmtDate, pad, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";
