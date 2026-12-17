@@ -240,6 +240,15 @@ export class ShixuView extends ItemView {
     this.registerEvent(this.store.on("update", () => this.render()));
     this.contentEl.addEventListener("keydown", this.keyHandler);
     this.contentEl.tabIndex = -1;
+    // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
+    // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
+    this.registerDomEvent(document, "keydown", (ev) => {
+      if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
+      // When no element has focus (e.g. after pressing Escape blurs an input), the key press doesn't pass through contentEl, so hand it to the view here
+      if (ev.target === document.body && !ev.defaultPrevented) this.onGlobalKey(ev);
+      ev.preventDefault();
+    });
     this.lastRenderedDay = today();
     const defSec = this.store.getSettings().defaultSection as Section | undefined;
     if (defSec && SECTIONS.some((x) => x.key === defSec)) {

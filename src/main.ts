@@ -155,6 +155,9 @@ export default class ShixuPlugin extends Plugin {
       await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active: true });
     }
     await workspace.revealLeaf(leaf);
+    // revealLeaf only brings the tab to the front; the active tab is still the previous one (e.g. a note):
+    // pressing Escape then makes Obsidian switch back to that tab. Make this view active and focus it
+    workspace.setActiveLeaf(leaf, { focus: true });
     if (section && leaf.view instanceof ShixuView) {
       leaf.view.setSection(section);
     }
