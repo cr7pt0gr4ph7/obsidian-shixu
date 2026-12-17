@@ -2116,9 +2116,21 @@
   align-items: center;
   gap: 2px;
 }
+.sx-root button.sx-rail-search-toggle.is-active,
 .sx-root button.sx-rail-tree-toggle.is-active {
   background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
   color: var(--sx-primary);
+}
+/* Search box below the "My lists" / "Tags" header: spans the sidebar width, filters by name */
+.sx-root .sx-rail .sx-rail-search,
+.sx-root .sx-rail .sx-rail-search:focus-within {
+  width: auto;
+  margin: 2px 4px 4px;
+}
+.sx-rail-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 /* "My lists" in tree mode: indented by level, folder rows are collapsible */
 .sx-rail-list-item .sx-rail-left,
