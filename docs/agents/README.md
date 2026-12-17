@@ -1,0 +1,71 @@
+# Guides for coding agents
+
+This folder has guides for coding agents (e.g. Claude Code in a cloud container)
+that work on this plugin. Each guide is written to be followed step by step.
+
+| File | Use it when |
+| --- | --- |
+| [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
+| [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
+| [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
+
+## Testing the plugin in a real Obsidian instance
+
+[`testing-in-obsidian.md`](testing-in-obsidian.md) runs Obsidian for Linux under
+Xvfb with remote debugging on, and drives it with Playwright's `connectOverCDP`.
+Some bugs only show up there: suggestion popups and Obsidian's keymap, Chromium
+date inputs, focus and scrolling after a re-render.
+
+What it covers:
+
+- **Setup:** build the plugin (with a workaround when `registry.npmmirror.com` is
+  blocked, and a TypeScript 5 type check), download Obsidian, create a throwaway
+  vault and register it, then launch Obsidian in the background.
+- **Driving the app:** a small `cdp.cjs` runner that runs a script against the
+  main window, enabling community plugins (ask the user before clicking "Trust
+  author"), creating test data and opening the view.
+- **Loading a new build:** copy the files and reload the whole window
+  (`app:reload`). Disabling and re-enabling the plugin keeps the old code.
+- **Writing checks:** use real keyboard and mouse input, then read the DOM and
+  the store. Tips on counting re-renders, viewport width (below 760 px is the
+  mobile layout), screenshots, the dark theme, date and time inputs, suggestion
+  popups, and reading Obsidian's minified source.
+- **Obsidian quirks:** its keymap handles keys on `window` before the plugin
+  sees them, so hotkeys bound to commands need the view's own `Scope`. Escape
+  switches away from non-navigation views. `revealLeaf` doesn't activate a leaf.
+  The view can hold a different store and settings object than the plugin
+  instance. Task ids change after a reload.
+- **Cleanup and limits:** stop only the process you started, keep test files
+  out of the repository, and tell the user which checks ran in real Obsidian.
+  macOS and mobile aren't covered.
+
+## Translating code comments on the `translated` branch
+
+[`translations.md`](translations.md) explains the `translated` branch: it mirrors
+`new-staging` with every Chinese code comment translated to English, and nothing
+else changed.
+
+What it covers:
+
+- **Shape of the branch:** it starts at `main~1` with a merge of `main`. Then
+  there is one merge per `new-staging` merge commit that adds Chinese comments,
+  and the tip of `new-staging` is always merged last. Every merge has the exact
+  message `Merge branch 'staging' into translated`, and its tree equals the
+  merged `new-staging` commit apart from comment text.
+- **What gets translated:** only comments in `src/*.ts`, `styles.css`,
+  `test/run.ts`, `tools/*.cjs` and `.gitignore`. Strings, locale files and
+  Markdown stay as they are. Chinese input-syntax examples stay Chinese (about
+  18 lines). Terminology follows `src/locales/en.json`.
+- **The translation map** ([`translation-map.json`](translation-map.json)): `map`
+  holds whole stripped source lines mapped to their English versions, older
+  wordings included. `keep` lists finished lines that may still contain Chinese.
+  It is harvested from the branch's history, with `/tmp/rb/manual.json` on top.
+- **Helper scripts** (`tr.py`, `harvest.py`, `plan.py`, `verify.py`, `step.sh`,
+  `restart.sh`), created in `/tmp/rb`, outside the repository.
+- **Workflows:** bring `translated` up to date with new `new-staging` merges,
+  restart it after `new-staging` was rewritten (the only force-push), or
+  rebuild it from scratch on another staging branch. Then save new translations
+  back to the map on `claude/agent-guide`.
+- **Pitfalls:** keep CRLF line endings (`newline=''`), stage with `git add -u`
+  so build output isn't committed, avoid grep's CJK ranges, keep merge messages
+  clean, and don't push `translated` unless the user asked.
