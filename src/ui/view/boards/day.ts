@@ -4,6 +4,7 @@ import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKD
 import { tr } from "../../../i18n";
 import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
+import { bindDateDropTarget } from "../task/dragDrop";
 
 export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -29,7 +30,7 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     const visibleRows = sortDayRows(view, allForDay.filter((r) => !hideDone || r.task.status === " "));
 
     const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : "") + (i === 0 ? " is-primary-day" : ""));
-    view.bindDateDropTarget(card, d, dayIds);
+    bindDateDropTarget(view, card, d, dayIds);
 
     const collapsed = i > 0 && view.collapsedGroups.has(`day:${d}`);
     const head = card.createDiv("sx-day-card-head");

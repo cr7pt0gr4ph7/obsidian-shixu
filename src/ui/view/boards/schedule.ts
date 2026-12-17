@@ -5,6 +5,7 @@ import { tr } from "../../../i18n";
 import { AddTaskModal } from "../../modals/addTask";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
+import { bindTaskDrag } from "../task/dragDrop";
 
 export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -102,7 +103,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
       const block = slot.createDiv(
         "sx-tl-event c-" + view.store.colorOf(r.list.name) + (r.task.status !== " " ? " is-done" : "")
       );
-      view.bindTaskDrag(block, r.task.id);
+      bindTaskDrag(view, block, r.task.id);
       const chk = block.createEl("button", { cls: "sx-circle c-" + view.store.colorOf(r.list.name) });
       chk.setText(r.task.status === "x" ? "✓" : r.task.status === "-" ? "✕" : "");
       chk.addEventListener("click", (ev) => {

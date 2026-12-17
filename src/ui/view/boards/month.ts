@@ -3,6 +3,7 @@ import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS }
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
+import { bindDateDropTarget } from "../task/dragDrop";
 
 export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-month-board");
@@ -94,7 +95,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
         (ds === view.monthSelectedDate ? " is-selected" : "")
     );
     cell.title = tr("view.heatmapTooltip", { ds, doneN, openN });
-    view.bindDateDropTarget(cell, ds);
+    bindDateDropTarget(view, cell, ds);
 
     cell.createSpan("sx-hm-num").setText(String(d));
     if (openN > 0) cell.createSpan("sx-hm-open-dot");
@@ -139,7 +140,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
 
     const card = right.createDiv("sx-month-day-card" + (isSelected ? " is-active-day" : "") + (ds === todayStr ? " is-today" : ""));
     card.dataset.date = ds;
-    view.bindDateDropTarget(card, ds);
+    bindDateDropTarget(view, card, ds);
 
     const head = card.createDiv("sx-day-card-head");
     head.createSpan("sx-day-card-title").setText(`${fmtMonthDay(dObj)} ${WEEKDAYS[dObj.getDay()]}${ds === todayStr ? tr("common.todaySuffix") : ""}`);

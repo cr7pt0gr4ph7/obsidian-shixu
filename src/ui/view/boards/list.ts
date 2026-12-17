@@ -4,6 +4,7 @@ import { tr } from "../../../i18n";
 import { ListAppearanceModal } from "../../modals/appearance";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
+import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
 
 export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
   if (renderNoPinnedLists(view, board)) return;
@@ -18,7 +19,7 @@ export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
 
     const sec = wrap.createDiv("sx-list-section");
     sec.dataset.list = l.name;
-    view.bindListDropTarget(sec, l.name);
+    bindListDropTarget(view, sec, l.name);
 
     const collapsed = view.collapsedGroups.has(`all:${l.name}`);
     const head = sec.createDiv("sx-list-sec-head");
@@ -105,11 +106,11 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
   for (const l of lists) {
     const col = board.createDiv("sx-col");
     col.dataset.list = l.name;
-    view.bindListDropTarget(col, l.name);
+    bindListDropTarget(view, col, l.name);
 
     const head = col.createDiv("sx-col-head");
     head.draggable = true;
-    view.bindColumnDrag(head, col, l.name);
+    bindColumnDrag(view, head, col, l.name);
 
     const iconBadge = head.createSpan("sx-list-ic c-" + view.store.colorOf(l.name));
     setIcon(iconBadge, view.store.iconOf(l.name));

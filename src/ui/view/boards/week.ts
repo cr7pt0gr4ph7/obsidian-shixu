@@ -3,6 +3,7 @@ import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from
 import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
 import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./day";
+import { bindDateDropTarget } from "../task/dragDrop";
 
 export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -25,7 +26,7 @@ export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
     const openCount = sorted.filter((r) => r.task.status === " ").length;
 
     const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
-    view.bindDateDropTarget(card, d, dayIds);
+    bindDateDropTarget(view, card, d, dayIds);
 
     const head = card.createDiv("sx-day-card-head");
     const md = fmtMonthDay(dateObj);
