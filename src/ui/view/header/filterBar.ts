@@ -1,53 +1,53 @@
 // Filter bar below the header: quick filters, and removable pills for the active tag and search query
 import { tr } from "../../../i18n";
 import { QUICK_FILTERS, QuickFilter } from "../filters";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 
-export function buildFilterBar(view: ShixuView, el: HTMLElement) {
-  const current: QuickFilter = view.quickFilter === "favorites" && view.section !== "list" ? "all" : view.quickFilter;
+export function buildFilterBar(ctx: ShixuViewContext, el: HTMLElement) {
+  const current: QuickFilter = ctx.quickFilter === "favorites" && ctx.section !== "list" ? "all" : ctx.quickFilter;
   for (const f of QUICK_FILTERS) {
     // The "Favorites" list filter only makes sense in the "All" view
-    if (f.key === "favorites" && view.section !== "list") continue;
+    if (f.key === "favorites" && ctx.section !== "list") continue;
     const pill = el.createEl("button", {
-      cls: "sx-filter-pill" + (current === f.key && !view.activeTag ? " is-active" : ""),
+      cls: "sx-filter-pill" + (current === f.key && !ctx.activeTag ? " is-active" : ""),
       text: f.label,
     });
     pill.addEventListener("click", () => {
-      view.quickFilter = f.key;
-      view.activeTag = null;
-      view.render();
+      ctx.quickFilter = f.key;
+      ctx.activeTag = null;
+      ctx.render();
     });
   }
 
-  const tags = view.store.allTags().slice(0, 8);
+  const tags = ctx.store.allTags().slice(0, 8);
   if (tags.length) {
     el.createSpan("sx-filter-sep");
     for (const item of tags) {
       const pill = el.createEl("button", {
-        cls: "sx-filter-pill sx-filter-tag" + (view.activeTag === item.tag ? " is-active" : ""),
+        cls: "sx-filter-pill sx-filter-tag" + (ctx.activeTag === item.tag ? " is-active" : ""),
         text: `#${item.tag}`,
       });
       pill.addEventListener("click", () => {
-        view.activeTag = view.activeTag === item.tag ? null : item.tag;
-        view.render();
+        ctx.activeTag = ctx.activeTag === item.tag ? null : item.tag;
+        ctx.render();
       });
     }
   }
 }
 
-export function buildActiveFilterBanner(view: ShixuView, el: HTMLElement) {
-  if (view.activeTag) {
-    const p = el.createEl("button", { cls: "sx-filter-pill sx-filter-tag is-active", text: `#${view.activeTag} ×` });
+export function buildActiveFilterBanner(ctx: ShixuViewContext, el: HTMLElement) {
+  if (ctx.activeTag) {
+    const p = el.createEl("button", { cls: "sx-filter-pill sx-filter-tag is-active", text: `#${ctx.activeTag} ×` });
     p.addEventListener("click", () => {
-      view.activeTag = null;
-      view.render();
+      ctx.activeTag = null;
+      ctx.render();
     });
   }
-  if (view.query) {
-    const p = el.createEl("button", { cls: "sx-filter-pill is-active", text: tr("view.queryPill", { query: view.query }) });
+  if (ctx.query) {
+    const p = el.createEl("button", { cls: "sx-filter-pill is-active", text: tr("view.queryPill", { query: ctx.query }) });
     p.addEventListener("click", () => {
-      view.query = "";
-      view.render();
+      ctx.query = "";
+      ctx.render();
     });
   }
 }

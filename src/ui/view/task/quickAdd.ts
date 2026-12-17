@@ -2,9 +2,9 @@
 import { setIcon } from "obsidian";
 import { renderSmartPreview } from "../../controls/smartPreview";
 import { isImeEvent } from "../../utils";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 
-export function buildQuickAdd(view: ShixuView, col: HTMLElement, listName: string) {
+export function buildQuickAdd(ctx: ShixuViewContext, col: HTMLElement, listName: string) {
   const wrap = col.createDiv("sx-quickadd");
   const box = wrap.createDiv("sx-quickadd-box");
   setIcon(box.createSpan("sx-quickadd-ic"), "plus");
@@ -25,8 +25,8 @@ export function buildQuickAdd(view: ShixuView, col: HTMLElement, listName: strin
     if (ev.key === "Enter") {
       const v = input.value.trim();
       if (!v) return;
-      view.focusList = listName;
-      await view.store.addTask(listName, v, undefined, view.activeTag ? { tags: [view.activeTag] } : undefined);
+      ctx.focusList = listName;
+      await ctx.store.addTask(listName, v, undefined, ctx.activeTag ? { tags: [ctx.activeTag] } : undefined);
       input.value = "";
       preview.addClass("sx-hidden");
     } else if (ev.key === "Escape") {

@@ -4,22 +4,22 @@ import { addDays, fmtDate, pad, parseDateOrToday, today, WEEKDAYS } from "../../
 import { tr } from "../../../i18n";
 import { AddTaskModal } from "../../modals/addTask";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { bindTaskDrag } from "../task/dragDrop";
 import { colCount } from "../widgets";
 import { buildTask } from "../task/row";
 import { matchesQuery } from "../filters";
 
-export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
+export function renderHourlySchedule(ctx: ShixuViewContext, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
   const wrap = board.createDiv("sx-timeline-wrap");
   wrap.dataset.scrollKey = "schedule:timeline";
 
   const todayStr = today();
-  const dateObj = addDays(parseDateOrToday(todayStr), view.scheduleOffset);
+  const dateObj = addDays(parseDateOrToday(todayStr), ctx.scheduleOffset);
   const dStr = fmtDate(dateObj);
   const isToday = dStr === todayStr;
-  const hideDone = view.hideDone();
+  const hideDone = ctx.hideDone();
 
   const dayHead = wrap.createDiv("sx-timeline-datebar");
   dayHead.createSpan("sx-timeline-date").setText(`${dStr} ${WEEKDAYS[dateObj.getDay()]}${isToday ? tr("common.todaySuffix") : ""}`);
@@ -27,10 +27,10 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   const allDayRows: { list: ListInfo; task: TaskNode }[] = [];
   const byHour = new Map<number, { list: ListInfo; task: TaskNode }[]>();
 
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     for (const t of l.tasks) {
       if (hideDone && t.status !== " ") continue;
-      if (!matchesQuery(view, t)) continue;
+      if (!matchesQuery(ctx, t)) continue;
       const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
       if (!matchDay) continue;
       if (t.time) {
@@ -50,7 +50,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   colCount(adHead, allDayRows.length);
   if (allDayRows.length) {
     const adBody = allDayCard.createDiv("sx-timeline-allday-body");
-    for (const r of view.sortRows(allDayRows)) buildTask(view, adBody, r.list, r.task, 0, undefined, dStr);
+    for (const r of ctx.sortRows(allDayRows)) buildTask(ctx, adBody, r.list, r.task, 0, undefined, dStr);
   }
 
   // 07:00 - 23:00 hourly timeline
@@ -83,7 +83,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
       const taskId = ev.dataTransfer?.getData("text/shixu-task");
       if (taskId) {
         ev.preventDefault();
-        await view.store.update(taskId, { due: dStr, time: hourStr });
+        await ctx.store.update(taskId, { due: dStr, time: hourStr });
         new Notice(tr("view.scheduledFor", { hourStr }));
       }
 
@@ -93,32 +93,32 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
     // Click an empty slot to create an event at that time directly
     slot.addEventListener("click", (ev) => {
       if (ev.target !== slot) return;
-      new AddTaskModal(view.app, view.store, {
+      new AddTaskModal(ctx.app, ctx.store, {
         dateStr: dStr,
         timeStr: hourStr,
-        defaultList: view.lastAddList,
-        onDone: (ln) => (view.lastAddList = ln),
+        defaultList: ctx.lastAddList,
+        onDone: (ln) => (ctx.lastAddList = ln),
       }).open();
     });
 
     const items = (byHour.get(h) || []).sort((a, b) => (a.task.time || "").localeCompare(b.task.time || ""));
     for (const r of items) {
       const block = slot.createDiv(
-        "sx-tl-event c-" + view.store.colorOf(r.list.name) + (r.task.status !== " " ? " is-done" : "")
+        "sx-tl-event c-" + ctx.store.colorOf(r.list.name) + (r.task.status !== " " ? " is-done" : "")
       );
-      bindTaskDrag(view, block, r.task.id);
-      const chk = block.createEl("button", { cls: "sx-circle c-" + view.store.colorOf(r.list.name) });
+      bindTaskDrag(ctx, block, r.task.id);
+      const chk = block.createEl("button", { cls: "sx-circle c-" + ctx.store.colorOf(r.list.name) });
       chk.setText(r.task.status === "x" ? "✓" : r.task.status === "-" ? "✕" : "");
       chk.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        void view.store.toggle(r.task.id);
+        void ctx.store.toggle(r.task.id);
       });
       block.createSpan("sx-tl-time").setText(r.task.time || hourStr);
       block.createSpan("sx-tl-title").setText(r.task.title);
       block.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        view.selectedId = r.task.id;
-        view.render();
+        ctx.selectedId = r.task.id;
+        ctx.render();
       });
     }
   }

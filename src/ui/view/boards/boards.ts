@@ -9,49 +9,49 @@ import { renderMultiDayStack } from "./day";
 import { renderWeekSingleColumn } from "./week";
 import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./list";
 import { renderUndatedInbox } from "./undated";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 
-export function renderCurrentBoard(view: ShixuView, board: HTMLElement) {
+export function renderCurrentBoard(ctx: ShixuViewContext, board: HTMLElement) {
   board.empty();
   board.className = "sx-board";
-  switch (view.section) {
+  switch (ctx.section) {
     case "list":
-      if (view.boardLayout() === "kanban") renderKanbanBoard(view, board);
-      else renderFocusedAllList(view, board);
+      if (ctx.boardLayout() === "kanban") renderKanbanBoard(ctx, board);
+      else renderFocusedAllList(ctx, board);
       break;
     case "single-list":
-      renderSingleList(view, board);
+      renderSingleList(ctx, board);
       break;
     case "undated":
-      renderUndatedInbox(view, board);
+      renderUndatedInbox(ctx, board);
       break;
     case "repeat":
-      renderRepeatBoard(view, board);
+      renderRepeatBoard(ctx, board);
       break;
     case "quadrant":
-      renderQuadrant(view, board);
+      renderQuadrant(ctx, board);
       break;
     case "schedule":
-      renderHourlySchedule(view, board);
+      renderHourlySchedule(ctx, board);
       break;
     case "memo":
-      void renderMemo(view, board);
+      void renderMemo(ctx, board);
       break;
     case "month":
-      renderMonthHeatmap(view, board);
+      renderMonthHeatmap(ctx, board);
       break;
     case "day":
-      renderMultiDayStack(view, board);
+      renderMultiDayStack(ctx, board);
       break;
     case "week":
-      renderWeekSingleColumn(view, board);
+      renderWeekSingleColumn(ctx, board);
       break;
     case "stats":
-      renderStatsView(board, view.store, {
-        trendDays: view.statsTrendDays,
+      renderStatsView(board, ctx.store, {
+        trendDays: ctx.statsTrendDays,
         onChangeTrendDays: (d) => {
-          view.statsTrendDays = d;
-          view.render();
+          ctx.statsTrendDays = d;
+          ctx.render();
         },
       });
       break;

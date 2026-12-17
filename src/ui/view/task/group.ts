@@ -4,10 +4,10 @@ import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import { bindTaskDropEnd } from "./dragDrop";
 import { renderEmpty } from "../widgets";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { buildTask } from "./row";
 
-export function renderTaskGroup(view: ShixuView, container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
+export function renderTaskGroup(ctx: ShixuViewContext, container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
   const openRows = rows.filter((r) => r.task.status === " ");
   const doneRows = rows.filter((r) => r.task.status !== " ");
 
@@ -16,31 +16,31 @@ export function renderTaskGroup(view: ShixuView, container: HTMLElement, rows: {
     return;
   }
 
-  for (const r of openRows) buildTask(view, container, r.list, r.task, 0, allowInlineDropList);
-  if (allowInlineDropList && openRows.length) bindTaskDropEnd(view, container.createDiv("sx-task-drop-end"), allowInlineDropList);
+  for (const r of openRows) buildTask(ctx, container, r.list, r.task, 0, allowInlineDropList);
+  if (allowInlineDropList && openRows.length) bindTaskDropEnd(ctx, container.createDiv("sx-task-drop-end"), allowInlineDropList);
 
   if (doneRows.length) {
-    const expanded = !!view.query || view.expandedDoneCols.has(colKey);
+    const expanded = !!ctx.query || ctx.expandedDoneCols.has(colKey);
     const sec = container.createDiv("sx-done-group");
     const head = sec.createDiv("sx-done-head");
     setIcon(head.createSpan("sx-done-chev"), expanded ? "chevron-down" : "chevron-right");
     head.createSpan().setText(tr("view.completedCount", { n: doneRows.length }));
     head.addEventListener("click", () => {
-      if (view.expandedDoneCols.has(colKey)) view.expandedDoneCols.delete(colKey);
-      else view.expandedDoneCols.add(colKey);
-      view.render();
+      if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
+      else ctx.expandedDoneCols.add(colKey);
+      ctx.render();
     });
     if (expanded) {
       const sortedDone = [...doneRows].sort((a, b) => (b.task.completedAt || b.task.due || "").localeCompare(a.task.completedAt || a.task.due || ""));
-      const limit = view.donePageLimits.get(colKey) || 20;
+      const limit = ctx.donePageLimits.get(colKey) || 20;
       const slice = sortedDone.slice(0, limit);
-      for (const r of slice) buildTask(view, sec, r.list, r.task, 0);
+      for (const r of slice) buildTask(ctx, sec, r.list, r.task, 0);
       if (sortedDone.length > limit) {
         const remain = sortedDone.length - limit;
         const moreBtn = sec.createEl("button", { cls: "sx-load-more-btn", text: tr("view.loadMoreLeft", { remain }) });
         moreBtn.addEventListener("click", () => {
-          view.donePageLimits.set(colKey, limit + 30);
-          view.render();
+          ctx.donePageLimits.set(colKey, limit + 30);
+          ctx.render();
         });
       }
     }

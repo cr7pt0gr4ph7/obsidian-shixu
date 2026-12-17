@@ -4,27 +4,27 @@ import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../..
 import { tr } from "../../../i18n";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import { QuadDateFilter, matchesQuery } from "../filters";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 
 /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
-export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
+export function buildQuadFilterBar(ctx: ShixuViewContext, el: HTMLElement) {
   // 1. List dropdown filter
   const sel = el.createEl("select", { cls: "sx-quad-filter-sel" });
   const allOpt = sel.createEl("option", { text: tr("view.allLists") });
   allOpt.value = "";
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     const opt = sel.createEl("option", { text: l.name });
     opt.value = l.name;
   }
-  sel.value = view.quadListFilter && view.store.list(view.quadListFilter) ? view.quadListFilter : "";
+  sel.value = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
   sel.addEventListener("change", () => {
-    view.quadListFilter = sel.value;
-    view.render();
+    ctx.quadListFilter = sel.value;
+    ctx.render();
   });
 
-  const quadTags = view.store.allTags();
+  const quadTags = ctx.store.allTags();
   if (quadTags.length) {
     const tagSel = el.createEl("select", { cls: "sx-quad-filter-sel" });
     const allTagOpt = tagSel.createEl("option", { text: tr("view.allTags") });
@@ -33,10 +33,10 @@ export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
       const opt = tagSel.createEl("option", { text: `#${tg.tag} (${tg.count})` });
       opt.value = tg.tag;
     }
-    tagSel.value = view.activeTag || "";
+    tagSel.value = ctx.activeTag || "";
     tagSel.addEventListener("change", () => {
-      view.activeTag = tagSel.value || null;
-      view.render();
+      ctx.activeTag = tagSel.value || null;
+      ctx.render();
     });
   }
 
@@ -54,13 +54,13 @@ export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
   ];
   for (const o of dateOpts) {
     const p = el.createEl("button", {
-      cls: "sx-filter-pill" + (view.quadDateFilter === o.key ? " is-active" : ""),
+      cls: "sx-filter-pill" + (ctx.quadDateFilter === o.key ? " is-active" : ""),
       text: o.label,
     });
     p.addEventListener("click", () => {
-      view.quadDateFilter = o.key;
-      view.quadCustomDate = "";
-      view.render();
+      ctx.quadDateFilter = o.key;
+      ctx.quadCustomDate = "";
+      ctx.render();
     });
   }
 
@@ -68,49 +68,49 @@ export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
 
   // 3. Specific date picker
   const dateInp = el.createEl("input", {
-    cls: "sx-quad-date-input" + (view.quadDateFilter === "custom" ? " is-active" : ""),
+    cls: "sx-quad-date-input" + (ctx.quadDateFilter === "custom" ? " is-active" : ""),
     type: "date",
-    value: view.quadCustomDate,
+    value: ctx.quadCustomDate,
     title: tr("view.filterByDate"),
   });
   dateInp.addEventListener("change", () => {
     if (dateInp.value) {
-      view.quadCustomDate = dateInp.value;
-      view.quadDateFilter = "custom";
+      ctx.quadCustomDate = dateInp.value;
+      ctx.quadDateFilter = "custom";
     } else {
-      view.quadCustomDate = "";
-      view.quadDateFilter = "all";
+      ctx.quadCustomDate = "";
+      ctx.quadDateFilter = "all";
     }
-    view.render();
+    ctx.render();
   });
 
   // When any filter is active, show one-click reset + match count
-  if (view.quadListFilter || view.quadDateFilter !== "all" || view.activeTag) {
+  if (ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.activeTag) {
     const reset = el.createEl("button", { cls: "sx-filter-pill sx-filter-reset", text: tr("view.reset") });
     reset.addEventListener("click", () => {
-      view.quadListFilter = "";
-      view.quadDateFilter = "all";
-      view.quadCustomDate = "";
-      view.activeTag = null;
-      view.render();
+      ctx.quadListFilter = "";
+      ctx.quadDateFilter = "all";
+      ctx.quadCustomDate = "";
+      ctx.activeTag = null;
+      ctx.render();
     });
-    const hideDone = !view.query && view.hideDone();
+    const hideDone = !ctx.query && ctx.hideDone();
     let matched = 0;
-    for (const l of view.store.lists) {
-      if (view.quadListFilter && l.name !== view.quadListFilter) continue;
+    for (const l of ctx.store.lists) {
+      if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
       for (const t of l.tasks) {
-        if ((!hideDone || t.status === " ") && matchesQuadDateFilter(view, t) && matchesQuery(view, t, l.name)) matched++;
+        if ((!hideDone || t.status === " ") && matchesQuadDateFilter(ctx, t) && matchesQuery(ctx, t, l.name)) matched++;
       }
     }
     el.createSpan("sx-quad-match-cnt").setText(tr("view.matchedTasks", { count: matched }));
   }
 }
 
-function matchesQuadDateFilter(view: ShixuView, t: TaskNode): boolean {
-  if (view.quadDateFilter === "all") return true;
+function matchesQuadDateFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
+  if (ctx.quadDateFilter === "all") return true;
   const now = today();
   const nowObj = parseDateOrToday(now);
-  switch (view.quadDateFilter) {
+  switch (ctx.quadDateFilter) {
     case "today":
       return taskCoversDate(t, now) || !!(t.due && t.due < now && t.status === " ");
     case "week": {
@@ -135,23 +135,23 @@ function matchesQuadDateFilter(view: ShixuView, t: TaskNode): boolean {
     case "undated":
       return !t.due && !t.startDate;
     case "custom":
-      return !!view.quadCustomDate && taskCoversDate(t, view.quadCustomDate);
+      return !!ctx.quadCustomDate && taskCoversDate(t, ctx.quadCustomDate);
     default:
       return true;
   }
 }
 
-export function renderQuadrant(view: ShixuView, board: HTMLElement) {
-  const hideDone = !view.query && view.hideDone();
+export function renderQuadrant(ctx: ShixuViewContext, board: HTMLElement) {
+  const hideDone = !ctx.query && ctx.hideDone();
   const quads: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
     { title: tr("common.importantUrgent"), idx: "Ⅰ", cls: "q1", imp: true, urg: true, test: (t) => t.important && t.urgent },
     { title: tr("view.importantNotUrgent"), idx: "Ⅱ", cls: "q2", imp: true, urg: false, test: (t) => t.important && !t.urgent },
     { title: tr("view.urgentNotImportant"), idx: "Ⅲ", cls: "q3", imp: false, urg: true, test: (t) => !t.important && t.urgent },
     { title: tr("view.neitherImportantNorUrgent"), idx: "Ⅳ", cls: "q4", imp: false, urg: false, test: (t) => !t.important && !t.urgent },
   ];
-  const grid = board.createDiv("sx-quad-grid" + (view.expandedQuad ? " is-zoomed" : ""));
+  const grid = board.createDiv("sx-quad-grid" + (ctx.expandedQuad ? " is-zoomed" : ""));
   for (const q of quads) {
-    if (view.expandedQuad && view.expandedQuad !== q.cls) continue;
+    if (ctx.expandedQuad && ctx.expandedQuad !== q.cls) continue;
     const card = grid.createDiv("sx-quad-card " + q.cls);
     card.addEventListener("dragover", (ev) => {
       if (ev.dataTransfer?.types.includes("text/shixu-task")) {
@@ -168,7 +168,7 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
       const taskId = ev.dataTransfer?.getData("text/shixu-task");
       if (taskId) {
         ev.preventDefault();
-        await view.store.update(taskId, { important: q.imp, urgent: q.urg });
+        await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
         new Notice(tr("view.movedToQuadrant", { title: q.title }));
       }
 
@@ -180,37 +180,37 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
     head.createSpan("sx-quad-title").setText(q.title);
 
     const rows: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of view.store.lists) {
-      if (view.quadListFilter && l.name !== view.quadListFilter) continue;
+    for (const l of ctx.store.lists) {
+      if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
       for (const t of l.tasks) {
-        if ((!hideDone || t.status === " ") && q.test(t) && matchesQuadDateFilter(view, t) && matchesQuery(view, t)) {
+        if ((!hideDone || t.status === " ") && q.test(t) && matchesQuadDateFilter(ctx, t) && matchesQuery(ctx, t)) {
           rows.push({ list: l, task: t });
         }
       }
     }
-    const sorted = view.sortRows(rows);
+    const sorted = ctx.sortRows(rows);
     colCount(head, sorted.filter((r) => r.task.status === " ").length);
 
-    const addDefaultDate = view.quadDateFilter === "today" ? today() : view.quadDateFilter === "custom" ? view.quadCustomDate : undefined;
+    const addDefaultDate = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
     addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
-      view.openContextAddModal({
+      ctx.openContextAddModal({
         dateStr: addDefaultDate,
         important: q.imp,
         urgent: q.urg,
-        defaultList: view.quadListFilter || null,
+        defaultList: ctx.quadListFilter || null,
       })
     );
 
-    const zoomBtn = head.createEl("button", { cls: "sx-icon-btn sx-quad-zoom", title: view.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant") });
-    setIcon(zoomBtn, view.expandedQuad ? "minimize-2" : "maximize-2");
+    const zoomBtn = head.createEl("button", { cls: "sx-icon-btn sx-quad-zoom", title: ctx.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant") });
+    setIcon(zoomBtn, ctx.expandedQuad ? "minimize-2" : "maximize-2");
     zoomBtn.addEventListener("click", () => {
-      view.expandedQuad = view.expandedQuad === q.cls ? null : q.cls;
-      view.render();
+      ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls;
+      ctx.render();
     });
 
     const body = card.createDiv("sx-quad-body");
     body.dataset.scrollKey = `quad:${q.cls}`;
     if (!sorted.length) renderEmpty(body, tr("common.noTasks"));
-    else for (const r of sorted) buildTask(view, body, r.list, r.task, 0);
+    else for (const r of sorted) buildTask(ctx, body, r.list, r.task, 0);
   }
 }

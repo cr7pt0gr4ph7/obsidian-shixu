@@ -1,17 +1,17 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
-import type { ShixuView } from "../view";
+import type { ShixuViewContext } from "./context";
 
-export function onGlobalKey(view: ShixuView, ev: KeyboardEvent) {
+export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   const target = ev.target as HTMLElement | null;
   const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
   // Memos: Ctrl/Cmd + E toggles between edit and preview
-  if (view.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
+  if (ctx.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
     ev.preventDefault();
     void (async () => {
-      if (view.pendingMemoFlush) await view.pendingMemoFlush();
-      view.memoPreview = !view.memoPreview;
-      view.render();
+      if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
+      ctx.memoPreview = !ctx.memoPreview;
+      ctx.render();
     })();
     return;
   }
@@ -21,22 +21,22 @@ export function onGlobalKey(view: ShixuView, ev: KeyboardEvent) {
     if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
     if (inInput) {
       target.blur();
-    } else if (view.expandedQuad) {
-      view.expandedQuad = null;
-      view.render();
-    } else if (view.batchMode) {
-      view.batchMode = false;
-      view.batchIds.clear();
-      view.render();
-    } else if (view.selectedId) {
-      void view.flushPendingEdits().then(() => {
-        view.selectedId = null;
-        view.render();
+    } else if (ctx.expandedQuad) {
+      ctx.expandedQuad = null;
+      ctx.render();
+    } else if (ctx.batchMode) {
+      ctx.batchMode = false;
+      ctx.batchIds.clear();
+      ctx.render();
+    } else if (ctx.selectedId) {
+      void ctx.flushPendingEdits().then(() => {
+        ctx.selectedId = null;
+        ctx.render();
       });
-    } else if (view.query || view.activeTag) {
-      view.query = "";
-      view.activeTag = null;
-      view.render();
+    } else if (ctx.query || ctx.activeTag) {
+      ctx.query = "";
+      ctx.activeTag = null;
+      ctx.render();
     }
     return;
   }
@@ -44,7 +44,7 @@ export function onGlobalKey(view: ShixuView, ev: KeyboardEvent) {
   if (inInput) return;
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-    const search = view.contentEl.querySelector<HTMLInputElement>(".sx-search");
+    const search = ctx.contentEl.querySelector<HTMLInputElement>(".sx-search");
     if (search) {
       ev.preventDefault();
       search.focus();
@@ -55,33 +55,33 @@ export function onGlobalKey(view: ShixuView, ev: KeyboardEvent) {
 
   if (ev.key.toLowerCase() === "n" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
     ev.preventDefault();
-    view.openContextAddModal();
+    ctx.openContextAddModal();
     return;
   }
 
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) {
-    if (view.store.canUndo) {
+    if (ctx.store.canUndo) {
       ev.preventDefault();
-      void view.doUndo();
+      void ctx.doUndo();
     }
     return;
   }
 
   if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-    const taskEls = [...view.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
+    const taskEls = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
     if (!taskEls.length) return;
     ev.preventDefault();
-    const idx = view.selectedId ? taskEls.findIndex((el) => el.dataset.id === view.selectedId) : -1;
+    const idx = ctx.selectedId ? taskEls.findIndex((el) => el.dataset.id === ctx.selectedId) : -1;
     const nextIdx = ev.key === "ArrowDown" ? (idx + 1) % taskEls.length : (idx <= 0 ? taskEls.length - 1 : idx - 1);
-    view.selectedId = taskEls[nextIdx].dataset.id || null;
-    view.render();
-    const activeEl = view.contentEl.querySelector(`.sx-task[data-id="${view.selectedId}"]`);
+    ctx.selectedId = taskEls[nextIdx].dataset.id || null;
+    ctx.render();
+    const activeEl = ctx.contentEl.querySelector(`.sx-task[data-id="${ctx.selectedId}"]`);
     activeEl?.scrollIntoView({ block: "nearest" });
     return;
   }
 
-  if (ev.key === " " && view.selectedId && target?.tagName !== "BUTTON") {
+  if (ev.key === " " && ctx.selectedId && target?.tagName !== "BUTTON") {
     ev.preventDefault();
-    void view.store.toggle(view.selectedId);
+    void ctx.store.toggle(ctx.selectedId);
   }
 }

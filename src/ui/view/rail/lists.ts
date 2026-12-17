@@ -6,20 +6,20 @@ import { ConfirmModal } from "../../modals/confirm";
 import { TextPromptModal } from "../../modals/prompt";
 import type { RailGroupKey } from "../../../settings";
 import type { ListInfo } from "../../../store";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { anchorRailRow, railRowOf } from "./rail";
 import { railSearchMatches, renderRailNoMatch } from "./search";
 import { renderRailPinButton } from "./favorites";
 
 /** "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box */
-export function renderRailLists(view: ShixuView, el: HTMLElement) {
-  const lists = view.store.lists.filter((l) => railSearchMatches(view, "lists", l.name));
-  if (!lists.length && view.railSearch.lists.query) {
-    renderRailNoMatch(view, el, tr("view.noMatchingLists"));
+export function renderRailLists(ctx: ShixuViewContext, el: HTMLElement) {
+  const lists = ctx.store.lists.filter((l) => railSearchMatches(ctx, "lists", l.name));
+  if (!lists.length && ctx.railSearch.lists.query) {
+    renderRailNoMatch(ctx, el, tr("view.noMatchingLists"));
     return;
   }
-  if (!view.store.getSettings().listTreeView) {
-    for (const l of lists) renderRailListItem(view, el, l, l.name, 0);
+  if (!ctx.store.getSettings().listTreeView) {
+    for (const l of lists) renderRailListItem(ctx, el, l, l.name, 0);
     return;
   }
 
@@ -54,10 +54,10 @@ export function renderRailLists(view: ShixuView, el: HTMLElement) {
     const folders = node.children.filter((c): c is FolderNode => "folders" in c);
     for (const child of [...lists, ...folders]) {
       if (!("folders" in child)) {
-        renderRailListItem(view, el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
+        renderRailListItem(ctx, el, child, child.name.slice(child.name.lastIndexOf("/") + 1), depth);
         continue;
       }
-      const collapsed = !view.railSearch.lists.query && view.collapsedListFolders.has(child.path);
+      const collapsed = !ctx.railSearch.lists.query && ctx.collapsedListFolders.has(child.path);
       const row = el.createDiv("sx-rail-item sx-rail-folder-item");
       row.title = child.path;
       const left = row.createDiv("sx-rail-left");
@@ -67,9 +67,9 @@ export function renderRailLists(view: ShixuView, el: HTMLElement) {
       const cnt = openCount(child);
       if (cnt > 0) row.createSpan("sx-rail-badge").setText(String(cnt));
       row.addEventListener("click", () => {
-        if (collapsed) view.collapsedListFolders.delete(child.path);
-        else view.collapsedListFolders.add(child.path);
-        view.render();
+        if (collapsed) ctx.collapsedListFolders.delete(child.path);
+        else ctx.collapsedListFolders.add(child.path);
+        ctx.render();
       });
       if (!collapsed) renderNode(child, depth + 1);
     }
@@ -78,8 +78,8 @@ export function renderRailLists(view: ShixuView, el: HTMLElement) {
 }
 
 /** A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks */
-export function renderRailListItem(view: ShixuView, el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
-  const isAct = view.section === "single-list" && view.activeListName === l.name;
+export function renderRailListItem(ctx: ShixuViewContext, el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
+  const isAct = ctx.section === "single-list" && ctx.activeListName === l.name;
   const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
   item.dataset.railKey = `${group}:list:${l.name}`;
   item.draggable = true;
@@ -114,13 +114,13 @@ export function renderRailListItem(view: ShixuView, el: HTMLElement, l: ListInfo
     const fromList = ev.dataTransfer?.getData("text/shixu-col");
     if (fromList && fromList !== l.name) {
       ev.preventDefault();
-      await view.store.reorderList(fromList, l.name);
+      await ctx.store.reorderList(fromList, l.name);
       return;
     }
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
     if (taskId) {
       ev.preventDefault();
-      await view.store.moveTask(taskId, l.name);
+      await ctx.store.moveTask(taskId, l.name);
       new Notice(tr("view.movedToList", { name: l.name }));
     }
 
@@ -130,79 +130,79 @@ export function renderRailListItem(view: ShixuView, el: HTMLElement, l: ListInfo
   const left = item.createDiv("sx-rail-left");
   left.style.setProperty("--sx-depth", String(depth));
   if (depth > 0) item.title = l.name;
-  const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + view.store.colorOf(l.name));
-  setIcon(ic, view.store.iconOf(l.name));
+  const ic = left.createSpan("sx-list-ic sx-list-ic-xs c-" + ctx.store.colorOf(l.name));
+  setIcon(ic, ctx.store.iconOf(l.name));
   ic.title = tr("common.iconColor");
   ic.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    new ListAppearanceModal(view.app, view.store, l.name).open();
+    new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
   });
   left.createSpan("sx-rail-label").setText(label);
   const openCnt = l.tasks.filter((t) => t.status === " ").length;
   const trail = item.createSpan("sx-rail-trail");
-  const listPinned = view.store.isListPinned(l.name);
-  renderRailPinButton(view, item, trail, listPinned, () => view.store.setListPinned(l.name, !listPinned));
+  const listPinned = ctx.store.isListPinned(l.name);
+  renderRailPinButton(ctx, item, trail, listPinned, () => ctx.store.setListPinned(l.name, !listPinned));
   const slot = trail.createSpan("sx-rail-slot");
   if (openCnt > 0) slot.createSpan("sx-rail-badge").setText(String(openCnt));
   const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
   setIcon(moreBtn, "ellipsis");
   moreBtn.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    openListMenu(view, ev, l);
+    openListMenu(ctx, ev, l);
   });
 
   item.addEventListener("click", () => {
   void (async () => {
-    if (view.pendingMemoFlush) {
-      await view.pendingMemoFlush();
-      view.pendingMemoFlush = null;
+    if (ctx.pendingMemoFlush) {
+      await ctx.pendingMemoFlush();
+      ctx.pendingMemoFlush = null;
     }
-    view.mobileNavOpen = false;
-    view.activeListName = l.name;
-    view.section = "single-list";
-    view.render();
+    ctx.mobileNavOpen = false;
+    ctx.activeListName = l.name;
+    ctx.section = "single-list";
+    ctx.render();
 
   })();
 });
   item.addEventListener("contextmenu", (ev) => {
     ev.preventDefault();
-    openListMenu(view, ev, l);
+    openListMenu(ctx, ev, l);
   });
 }
 
-export function openListMenu(view: ShixuView, ev: MouseEvent, l: ListInfo) {
-  const railRow = railRowOf(view, ev);
+export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo) {
+  const railRow = railRowOf(ctx, ev);
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => view.openContextAddModal({ defaultList: l.name })));
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(view.app, view.store, l.name).open()));
-  menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(view, l.name)));
-  menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => view.store.moveList(l.name, -1)));
-  menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => view.store.moveList(l.name, 1)));
-  const pinned = view.store.isListPinned(l.name);
+  menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
+  menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
+  menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
+  menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
+  const pinned = ctx.store.isListPinned(l.name);
   menu.addItem((m) =>
     m
       .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
       .setIcon(pinned ? "pin-off" : "pin")
       .onClick(() => {
-        anchorRailRow(view, railRow);
-        void view.store.setListPinned(l.name, !pinned);
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setListPinned(l.name, !pinned);
       })
   );
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => view.openFile(l.path)));
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {
-      new ConfirmModal(view.app, {
+      new ConfirmModal(ctx.app, {
         title: tr("common.deleteList"),
         message: tr("view.deleteTheListAndItsTasks", { count: l.tasks.length, name: l.name }),
         confirmText: tr("common.delete"),
         danger: true,
         onConfirm: async () => {
-          await view.store.deleteList(l.name);
-          if (view.activeListName === l.name) {
-            view.activeListName = null;
-            view.section = "list";
+          await ctx.store.deleteList(l.name);
+          if (ctx.activeListName === l.name) {
+            ctx.activeListName = null;
+            ctx.section = "list";
           }
           new Notice(tr("view.deletedList", { name: l.name }));
         },
@@ -212,34 +212,34 @@ export function openListMenu(view: ShixuView, ev: MouseEvent, l: ListInfo) {
   menu.showAtMouseEvent(ev);
 }
 
-export function promptNewList(view: ShixuView) {
-  new TextPromptModal(view.app, {
+export function promptNewList(ctx: ShixuViewContext) {
+  new TextPromptModal(ctx.app, {
     title: tr("common.newList"),
     onSubmit: async (name) => {
-      if (view.store.list(name)) {
+      if (ctx.store.list(name)) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
-      await view.store.addList(name);
+      await ctx.store.addList(name);
       new Notice(tr("view.createdList", { name }));
     },
   }).open();
 }
 
-function promptRenameList(view: ShixuView, oldName: string) {
-  new TextPromptModal(view.app, {
+function promptRenameList(ctx: ShixuViewContext, oldName: string) {
+  new TextPromptModal(ctx.app, {
     title: tr("view.renameTitle", { oldName }),
     initial: oldName,
     onSubmit: async (name) => {
       if (name === oldName) return;
-      if (view.store.list(name)) {
+      if (ctx.store.list(name)) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
-      await view.store.renameList(oldName, name);
-      if (view.activeListName === oldName) view.activeListName = name;
-      if (view.quadListFilter === oldName) view.quadListFilter = name;
-      if (view.lastAddList === oldName) view.lastAddList = name;
+      await ctx.store.renameList(oldName, name);
+      if (ctx.activeListName === oldName) ctx.activeListName = name;
+      if (ctx.quadListFilter === oldName) ctx.quadListFilter = name;
+      if (ctx.lastAddList === oldName) ctx.lastAddList = name;
       new Notice(tr("view.renamedTo", { name }));
     },
   }).open();

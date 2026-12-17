@@ -3,48 +3,48 @@ import { setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../../store";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 import { matchesQuery } from "../filters";
 
-export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
+export function renderMultiDayStack(ctx: ShixuViewContext, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
   const wrap = board.createDiv("sx-stream-wrap");
   wrap.dataset.scrollKey = "day:stack";
 
   const todayStr = today();
-  const base = addDays(parseDateOrToday(todayStr), view.planOffset);
-  const span = view.daySpan();
-  const hideDone = view.hideDone();
+  const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
+  const span = ctx.daySpan();
+  const hideDone = ctx.hideDone();
 
   for (let i = 0; i < span; i++) {
     const dateObj = addDays(base, i);
     const d = fmtDate(dateObj);
     const isToday = d === todayStr;
 
-    const allForDay = rowsForDay(view, d, isToday).filter((r) => matchesQuery(view, r.task));
-    const dayIds = dayOrderIds(view, d, isToday);
+    const allForDay = rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task));
+    const dayIds = dayOrderIds(ctx, d, isToday);
 
     const openCount = allForDay.filter((r) => r.task.status === " ").length;
     const doneCount = allForDay.filter((r) => r.task.status === "x").length;
     const totalCount = allForDay.length;
-    const visibleRows = sortDayRows(view, allForDay.filter((r) => !hideDone || r.task.status === " "));
+    const visibleRows = sortDayRows(ctx, allForDay.filter((r) => !hideDone || r.task.status === " "));
 
     const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : "") + (i === 0 ? " is-primary-day" : ""));
-    bindDateDropTarget(view, card, d, dayIds);
+    bindDateDropTarget(ctx, card, d, dayIds);
 
-    const collapsed = i > 0 && view.collapsedGroups.has(`day:${d}`);
+    const collapsed = i > 0 && ctx.collapsedGroups.has(`day:${d}`);
     const head = card.createDiv("sx-day-card-head");
     if (i > 0) {
       const chev = head.createSpan("sx-agenda-chev");
       setIcon(chev, collapsed ? "chevron-right" : "chevron-down");
       head.addClass("is-clickable");
       head.addEventListener("click", () => {
-        if (view.collapsedGroups.has(`day:${d}`)) view.collapsedGroups.delete(`day:${d}`);
-        else view.collapsedGroups.add(`day:${d}`);
-        view.render();
+        if (ctx.collapsedGroups.has(`day:${d}`)) ctx.collapsedGroups.delete(`day:${d}`);
+        else ctx.collapsedGroups.add(`day:${d}`);
+        ctx.render();
       });
     }
 
@@ -64,8 +64,8 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     addSectionAddButton(
       head,
       tr("common.newTaskOn", { d }),
-      () => view.openContextAddModal({ dateStr: d }),
-      dayResetOrder(view, d, isToday)
+      () => ctx.openContextAddModal({ dateStr: d }),
+      dayResetOrder(ctx, d, isToday)
     );
 
     if (i === 0 && totalCount > 0) {
@@ -75,7 +75,7 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
       bar.createDiv("sx-day-progress-fill").style.width = `${pct}%`;
       prog.createSpan("sx-day-progress-text").setText(`${doneCount}/${totalCount} (${pct}%)`);
 
-      const doneRows = view.sortRows(allForDay.filter((r) => r.task.status === "x" || r.task.status === "-"));
+      const doneRows = ctx.sortRows(allForDay.filter((r) => r.task.status === "x" || r.task.status === "-"));
       const doneList = card.createDiv("sx-day-done-list");
       if (!doneRows.length) doneList.createDiv("sx-day-done-empty").setText(tr("common.noCompletedTasks"));
       for (const r of doneRows) {
@@ -84,11 +84,11 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
         setIcon(item.createSpan("sx-day-done-ic"), failed ? "x" : "check");
         item.createSpan("sx-day-done-title").setText(r.task.title);
         item.createSpan("sx-day-done-list-name").setText(r.list.name);
-        if (r.task.id === view.selectedId) item.addClass("is-selected");
+        if (r.task.id === ctx.selectedId) item.addClass("is-selected");
         item.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          view.selectedId = r.task.id;
-          view.render();
+          ctx.selectedId = r.task.id;
+          ctx.render();
         });
       }
 
@@ -97,13 +97,13 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
       prog.setAttr("tabindex", "0");
       prog.setAttr("title", `${dayTitle} · ${tr("common.tasksCompleted", { done: doneCount, count: totalCount, pct })}`);
       const applyExpanded = () => {
-        prog.toggleClass("is-expanded", view.dayProgressExpanded);
-        prog.setAttr("aria-expanded", String(view.dayProgressExpanded));
-        doneList.toggleClass("is-hidden", !view.dayProgressExpanded);
+        prog.toggleClass("is-expanded", ctx.dayProgressExpanded);
+        prog.setAttr("aria-expanded", String(ctx.dayProgressExpanded));
+        doneList.toggleClass("is-hidden", !ctx.dayProgressExpanded);
       };
       applyExpanded();
       const toggle = () => {
-        view.dayProgressExpanded = !view.dayProgressExpanded;
+        ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
         applyExpanded();
       };
       prog.addEventListener("click", toggle);
@@ -118,15 +118,15 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     if (!collapsed) {
       const body = card.createDiv("sx-day-card-body");
       if (!visibleRows.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-      else for (const r of visibleRows) buildTask(view, body, r.list, r.task, 0, undefined, d, dayIds);
+      else for (const r of visibleRows) buildTask(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
     }
   }
 }
 
 /** All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed" */
-export function rowsForDay(view: ShixuView, d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
+export function rowsForDay(ctx: ShixuViewContext, d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
   const rows: { list: ListInfo; task: TaskNode }[] = [];
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     for (const t of l.tasks) {
       if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
       else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
@@ -136,19 +136,19 @@ export function rowsForDay(view: ShixuView, d: string, isToday: boolean): { list
 }
 
 /** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
-export function sortDayRows<T extends { task: TaskNode }>(view: ShixuView, rows: T[]): T[] {
-  return view.sortMode() === "manual" ? sortByDayOrder(rows) : view.sortRows(rows);
+export function sortDayRows<T extends { task: TaskNode }>(ctx: ShixuViewContext, rows: T[]): T[] {
+  return ctx.sortMode() === "manual" ? sortByDayOrder(rows) : ctx.sortRows(rows);
 }
 
 /** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
-export function dayOrderIds(view: ShixuView, d: string, isToday: boolean): string[] {
-  return sortDayRows(view, rowsForDay(view, d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
+export function dayOrderIds(ctx: ShixuViewContext, d: string, isToday: boolean): string[] {
+  return sortDayRows(ctx, rowsForDay(ctx, d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
 }
 
 /** Reset-order options for the header of the day card of `d` */
-export function dayResetOrder(view: ShixuView, d: string, isToday: boolean): { enabled: boolean; onReset: () => void } {
-  const ids = rowsForDay(view, d, isToday)
+export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean): { enabled: boolean; onReset: () => void } {
+  const ids = rowsForDay(ctx, d, isToday)
     .filter((r) => r.task.order !== null && r.task.order !== undefined)
     .map((r) => r.task.id);
-  return { enabled: ids.length > 0, onReset: () => void view.store.clearOrder(ids) };
+  return { enabled: ids.length > 0, onReset: () => void ctx.store.clearOrder(ids) };
 }

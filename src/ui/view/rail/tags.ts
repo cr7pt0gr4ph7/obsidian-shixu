@@ -2,32 +2,32 @@
 import { Menu, setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import type { RailGroupKey } from "../../../settings";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { anchorRailRow, railRowOf } from "./rail";
 import { railSearchMatches, renderRailNoMatch } from "./search";
 import { renderRailPinButton } from "./favorites";
 
 /** "Tags": shown flat or as a tree, filtered by the input in the search box */
-export function renderRailTags(view: ShixuView, el: HTMLElement, allTags: { tag: string; count: number }[]) {
+export function renderRailTags(ctx: ShixuViewContext, el: HTMLElement, allTags: { tag: string; count: number }[]) {
   if (!allTags.length) {
     el.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
     return;
   }
-  const treeOn = view.store.getSettings().tagTreeView === true;
-  const matched = allTags.filter((t) => railSearchMatches(view, "tags", t.tag));
+  const treeOn = ctx.store.getSettings().tagTreeView === true;
+  const matched = allTags.filter((t) => railSearchMatches(ctx, "tags", t.tag));
   if (!matched.length) {
-    renderRailNoMatch(view, el, tr("view.noMatchingTags"));
+    renderRailNoMatch(ctx, el, tr("view.noMatchingTags"));
     return;
   }
   if (treeOn) {
     // In tree mode, keep the parent tags of matches so they still appear at their original level
-    const tags = view.railSearch.tags.query
+    const tags = ctx.railSearch.tags.query
       ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
       : allTags;
-    renderRailTagTree(view, el, tags);
+    renderRailTagTree(ctx, el, tags);
   } else {
     for (const item of matched) {
-      renderRailTagItem(view, el, item.tag, item.tag, item.count, 0);
+      renderRailTagItem(ctx, el, item.tag, item.tag, item.count, 0);
     }
   }
 }
@@ -37,7 +37,7 @@ export function renderRailTags(view: ShixuView, el: HTMLElement, allTags: { tag:
  * Within one level, tags without children come first and groups with children after (consistent with the list tree), each keeping the tags' original order.
  * Parents that only appear as a path and aren't used themselves are shown as group rows; clicking collapses / expands them.
  */
-function renderRailTagTree(view: ShixuView, el: HTMLElement, allTags: { tag: string; count: number }[]) {
+function renderRailTagTree(ctx: ShixuViewContext, el: HTMLElement, allTags: { tag: string; count: number }[]) {
   interface TagNode {
     path: string;
     name: string;
@@ -71,16 +71,16 @@ function renderRailTagTree(view: ShixuView, el: HTMLElement, allTags: { tag: str
     const groups = kids.filter((c) => c.children.size);
     for (const child of [...leaves, ...groups]) {
       if (!child.children.size) {
-        renderRailTagItem(view, el, child.tag!, child.name, child.count || 0, depth, null);
+        renderRailTagItem(ctx, el, child.tag!, child.name, child.count || 0, depth, null);
         continue;
       }
-      const collapsed = !view.railSearch.tags.query && view.collapsedTagGroups.has(child.path);
+      const collapsed = !ctx.railSearch.tags.query && ctx.collapsedTagGroups.has(child.path);
       const onToggle = () => {
-        if (collapsed) view.collapsedTagGroups.delete(child.path);
-        else view.collapsedTagGroups.add(child.path);
-        view.render();
+        if (collapsed) ctx.collapsedTagGroups.delete(child.path);
+        else ctx.collapsedTagGroups.add(child.path);
+        ctx.render();
       };
-      renderRailTagItem(view, el, child.tag, child.name, child.count || 0, depth, { collapsed, onToggle });
+      renderRailTagItem(ctx, el, child.tag, child.name, child.count || 0, depth, { collapsed, onToggle });
       if (!collapsed) renderNode(child, depth + 1);
     }
   };
@@ -88,7 +88,7 @@ function renderRailTagTree(view: ShixuView, el: HTMLElement, allTags: { tag: str
 }
 
 /** A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags) */
-export function renderRailTagItem(view: ShixuView, 
+export function renderRailTagItem(ctx: ShixuViewContext, 
   el: HTMLElement,
   tag: string,
   label: string,
@@ -99,7 +99,7 @@ export function renderRailTagItem(view: ShixuView,
   /** The sidebar group it belongs to: the same tag may appear both in "My favorites" and in "Tags" */
   group: RailGroupKey = "tags"
 ) {
-  const isOn = tag && view.activeTag === tag;
+  const isOn = tag && ctx.activeTag === tag;
   const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
   if (tag) row.dataset.railKey = `${group}:tag:${tag}`;
   if (label !== tag) row.title = `#${tag}`;
@@ -120,8 +120,8 @@ export function renderRailTagItem(view: ShixuView,
     // On hover the "More" button (⋯) replaces the incomplete count badge, consistent with lists
     row.addClass("sx-rail-has-more");
     const trail = row.createSpan("sx-rail-trail");
-    const tagPinned = view.store.isTagPinned(tag);
-    renderRailPinButton(view, row, trail, tagPinned, () => view.store.setTagPinned(tag, !tagPinned));
+    const tagPinned = ctx.store.isTagPinned(tag);
+    renderRailPinButton(ctx, row, trail, tagPinned, () => ctx.store.setTagPinned(tag, !tagPinned));
     // The badge and the "More" button are stacked in the same cell, so the width stays the same when hovering toggles them, avoiding layout jumps
     const slot = trail.createSpan("sx-rail-slot");
     if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
@@ -129,42 +129,42 @@ export function renderRailTagItem(view: ShixuView,
     setIcon(moreBtn, "ellipsis");
     moreBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      openTagMenu(view, ev, tag);
+      openTagMenu(ctx, ev, tag);
     });
     row.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
-      openTagMenu(view, ev, tag);
+      openTagMenu(ctx, ev, tag);
     });
   } else if (count > 0) {
     row.createSpan("sx-rail-badge").setText(String(count));
   }
   row.addEventListener("click", () => {
     void (async () => {
-      if (view.pendingMemoFlush) {
-        await view.pendingMemoFlush();
-        view.pendingMemoFlush = null;
+      if (ctx.pendingMemoFlush) {
+        await ctx.pendingMemoFlush();
+        ctx.pendingMemoFlush = null;
       }
-      view.activeTag = view.activeTag === tag ? null : tag;
-      if (view.activeTag && (view.section === "memo" || view.section === "stats")) {
-        view.section = "list";
+      ctx.activeTag = ctx.activeTag === tag ? null : tag;
+      if (ctx.activeTag && (ctx.section === "memo" || ctx.section === "stats")) {
+        ctx.section = "list";
       }
-      view.mobileNavOpen = false;
-      view.render();
+      ctx.mobileNavOpen = false;
+      ctx.render();
     })();
   });
 }
 
-function openTagMenu(view: ShixuView, ev: MouseEvent, tag: string) {
+function openTagMenu(ctx: ShixuViewContext, ev: MouseEvent, tag: string) {
   const menu = new Menu();
-  const railRow = railRowOf(view, ev);
-  const pinned = view.store.isTagPinned(tag);
+  const railRow = railRowOf(ctx, ev);
+  const pinned = ctx.store.isTagPinned(tag);
   menu.addItem((m) =>
     m
       .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
       .setIcon(pinned ? "pin-off" : "pin")
       .onClick(() => {
-        anchorRailRow(view, railRow);
-        void view.store.setTagPinned(tag, !pinned);
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setTagPinned(tag, !pinned);
       })
   );
   menu.showAtMouseEvent(ev);

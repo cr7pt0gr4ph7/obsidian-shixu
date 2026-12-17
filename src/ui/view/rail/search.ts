@@ -2,16 +2,16 @@
 import { setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import { DEFAULT_SETTINGS } from "../../../settings";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { isRailGroupCollapsed } from "./rail";
 import { renderRailLists } from "./lists";
 import { renderRailTags } from "./tags";
 import { buildSearchBox } from "../header/header";
 
 /** Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter) */
-export function buildRailSearchToggle(view: ShixuView, parent: HTMLElement, key: "lists" | "tags") {
-  const state = view.railSearch[key];
-  const collapsed = isRailGroupCollapsed(view, key);
+export function buildRailSearchToggle(ctx: ShixuViewContext, parent: HTMLElement, key: "lists" | "tags") {
+  const state = ctx.railSearch[key];
+  const collapsed = isRailGroupCollapsed(ctx, key);
   // While the group is collapsed, the search box isn't shown and the button isn't shown as open
   const shown = state.open && !collapsed;
   const btn = parent.createEl("button", {
@@ -26,29 +26,29 @@ export function buildRailSearchToggle(view: ShixuView, parent: HTMLElement, key:
       state.query = "";
       // When opening search on a collapsed group, expand the group first
       if (state.open && collapsed) {
-        const st = view.store.getSettings();
+        const st = ctx.store.getSettings();
         st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: false };
-        await view.saveSettings();
+        await ctx.saveSettings();
       }
-      view.render();
+      ctx.render();
       if (state.open) {
-        view.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${key}"] input`)?.focus();
+        ctx.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${key}"] input`)?.focus();
       }
     })();
   });
 }
 
 /** Sidebar search box: typing only redraws the corresponding lists / tags area, keeping the input focused */
-export function buildRailSearchBox(view: ShixuView, parent: HTMLElement, key: "lists" | "tags", target: () => HTMLElement) {
-  const state = view.railSearch[key];
+export function buildRailSearchBox(ctx: ShixuViewContext, parent: HTMLElement, key: "lists" | "tags", target: () => HTMLElement) {
+  const state = ctx.railSearch[key];
   if (!state.open) return;
   const rerender = () => {
     const wrap = target();
     wrap.empty();
-    if (key === "lists") renderRailLists(view, wrap);
-    else renderRailTags(view, wrap, view.store.allTags());
+    if (key === "lists") renderRailLists(ctx, wrap);
+    else renderRailTags(ctx, wrap, ctx.store.allTags());
   };
-  const { wrap, input } = buildSearchBox(view, parent, state.query, (val) => {
+  const { wrap, input } = buildSearchBox(ctx, parent, state.query, (val) => {
     state.query = val;
     rerender();
   });
@@ -61,13 +61,13 @@ export function buildRailSearchBox(view: ShixuView, parent: HTMLElement, key: "l
     ev.stopPropagation();
     state.open = false;
     state.query = "";
-    view.render();
+    ctx.render();
   });
 }
 
 /** Match a name against the input in the sidebar search box (case-insensitive) */
-export function railSearchMatches(view: ShixuView, key: "lists" | "tags", name: string): boolean {
-  const q = view.railSearch[key].query.toLowerCase();
+export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", name: string): boolean {
+  const q = ctx.railSearch[key].query.toLowerCase();
   return !q || name.toLowerCase().includes(q);
 }
 
@@ -76,23 +76,23 @@ export function railSearchMatches(view: ShixuView, key: "lists" | "tags", name: 
  * so when it replaces the last entry, the content below doesn't jump up or down.
  * The empty .sx-rail-trail is as tall as the button area on the right of regular entries (if that area has a minimum height, the placeholder row matches it)
  */
-export function renderRailNoMatch(view: ShixuView, el: HTMLElement, text: string) {
+export function renderRailNoMatch(ctx: ShixuViewContext, el: HTMLElement, text: string) {
   const row = el.createDiv("sx-rail-item sx-rail-no-match");
   row.createDiv("sx-rail-left").createSpan("sx-rail-label").setText(text);
   row.createSpan("sx-rail-trail");
 }
 
 /** If the sidebar search box had focus before a full redraw, remember its position so typing can continue after the redraw */
-export function captureRailSearchFocus(view: ShixuView): { key: string; start: number | null; end: number | null } | null {
+export function captureRailSearchFocus(ctx: ShixuViewContext): { key: string; start: number | null; end: number | null } | null {
   const active = document.activeElement;
-  if (!(active instanceof HTMLInputElement) || !view.contentEl.contains(active)) return null;
+  if (!(active instanceof HTMLInputElement) || !ctx.contentEl.contains(active)) return null;
   const key = active.closest<HTMLElement>(".sx-rail-search")?.dataset.railSearch;
   return key ? { key, start: active.selectionStart, end: active.selectionEnd } : null;
 }
 
-export function restoreRailSearchFocus(view: ShixuView, snap: ReturnType<typeof captureRailSearchFocus>) {
+export function restoreRailSearchFocus(ctx: ShixuViewContext, snap: ReturnType<typeof captureRailSearchFocus>) {
   if (!snap) return;
-  const input = view.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${snap.key}"] input`);
+  const input = ctx.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${snap.key}"] input`);
   if (!input) return;
   input.focus();
   if (snap.start !== null && snap.end !== null) input.setSelectionRange(snap.start, snap.end);

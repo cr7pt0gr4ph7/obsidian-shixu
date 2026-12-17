@@ -1,8 +1,8 @@
 // Keeping scroll positions across re-renders (scroll containers are identified by data-scroll-key)
 import { applyRailAnchor } from "./rail/rail";
-import type { ShixuView } from "../view";
+import type { ShixuViewContext } from "./context";
 
-export function captureScroll(view: ShixuView): {
+export function captureScroll(ctx: ShixuViewContext): {
   boardLeft: number;
   boardTop: number;
   cols: Map<string, number>;
@@ -13,16 +13,16 @@ export function captureScroll(view: ShixuView): {
   railTop: number;
   railLeft: number
 } {
-  const rail = view.contentEl.querySelector<HTMLElement>(".sx-rail");
-  const board = view.contentEl.querySelector<HTMLElement>(".sx-board");
+  const rail = ctx.contentEl.querySelector<HTMLElement>(".sx-rail");
+  const board = ctx.contentEl.querySelector<HTMLElement>(".sx-board");
   const cols = new Map<string, number>();
-  view.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
+  ctx.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
     const k = el.dataset.scrollKey;
     if (k) cols.set(k, el.scrollTop);
   });
-  const detail = view.contentEl.querySelector<HTMLElement>(".sx-detail");
+  const detail = ctx.contentEl.querySelector<HTMLElement>(".sx-detail");
   const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
-  const memoList = view.contentEl.querySelector<HTMLElement>(".sx-memo-list");
+  const memoList = ctx.contentEl.querySelector<HTMLElement>(".sx-memo-list");
   return {
     boardLeft: board?.scrollLeft || 0,
     boardTop: board?.scrollTop || 0,
@@ -36,17 +36,17 @@ export function captureScroll(view: ShixuView): {
   };
 }
 
-export function restoreScroll(view: ShixuView, snap: ReturnType<typeof captureScroll>) {
-  const board = view.contentEl.querySelector<HTMLElement>(".sx-board");
+export function restoreScroll(ctx: ShixuViewContext, snap: ReturnType<typeof captureScroll>) {
+  const board = ctx.contentEl.querySelector<HTMLElement>(".sx-board");
   if (board) {
     board.scrollLeft = snap.boardLeft;
     board.scrollTop = snap.boardTop;
   }
-  view.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
+  ctx.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
     const k = el.dataset.scrollKey;
     if (k && snap.cols.has(k)) el.scrollTop = snap.cols.get(k)!;
   });
-  const detail = view.contentEl.querySelector<HTMLElement>(".sx-detail");
+  const detail = ctx.contentEl.querySelector<HTMLElement>(".sx-detail");
   if (detail) detail.scrollTop = snap.detailTop;
   // Keep the scroll position after the detail drawer re-renders (e.g. after adding a tag); start from the top when switching to another task
   const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
@@ -57,13 +57,13 @@ export function restoreScroll(view: ShixuView, snap: ReturnType<typeof captureSc
       if (detailBody.isConnected) detailBody.scrollTop = snap.detailBodyTop;
     });
   }
-  const memoList = view.contentEl.querySelector<HTMLElement>(".sx-memo-list");
+  const memoList = ctx.contentEl.querySelector<HTMLElement>(".sx-memo-list");
   if (memoList) memoList.scrollTop = snap.memoListTop;
   // Sidebar (collapsing groups, switching lists / tags etc. all redraw it entirely, so its scroll position must be preserved)
-  const rail = view.contentEl.querySelector<HTMLElement>(".sx-rail");
+  const rail = ctx.contentEl.querySelector<HTMLElement>(".sx-rail");
   if (rail) {
     rail.scrollTop = snap.railTop;
     rail.scrollLeft = snap.railLeft;
-    applyRailAnchor(view, rail);
+    applyRailAnchor(ctx, rail);
   }
 }

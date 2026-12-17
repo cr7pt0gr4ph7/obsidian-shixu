@@ -10,26 +10,26 @@ import type { ListInfo, TaskNode } from "../../../store";
 import { TagSuggest } from "../../suggest/tag";
 import { isValidTag } from "../../../tags";
 import { colCount } from "../widgets";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 
-export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t: TaskNode) {
+export function buildDetail(ctx: ShixuViewContext, el: HTMLElement, list: ListInfo, t: TaskNode) {
   const head = el.createDiv("sx-detail-head");
   const backBtn = head.createEl("button", { cls: "sx-mobile-back-btn", text: tr("view.back"), attr: { "data-focus-key": "back" } });
   backBtn.addEventListener("click", () => {
-    void view.flushPendingEdits().then(() => {
-      view.selectedId = null;
-      view.render();
+    void ctx.flushPendingEdits().then(() => {
+      ctx.selectedId = null;
+      ctx.render();
     });
   });
 
   // The list pill at the top left can be clicked to change the task's list directly (with theme-colored background + icon + dropdown arrow)
-  const listColor = view.store.colorOf(list.name);
+  const listColor = ctx.store.colorOf(list.name);
   const listPill = head.createDiv(`sx-detail-listpill sx-detail-list-picker c-${listColor}`);
   listPill.title = tr("view.clickToChangeList");
   const ic = listPill.createSpan(`sx-list-ic sx-list-ic-sm c-${listColor}`);
-  setIcon(ic, view.store.iconOf(list.name));
+  setIcon(ic, ctx.store.iconOf(list.name));
   const ls = listPill.createEl("select", { cls: "sx-detail-list-select", title: tr("view.changeList"), attr: { "data-focus-key": "list" } });
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     const opt = ls.createEl("option", { text: l.name });
     opt.value = l.name;
   }
@@ -38,10 +38,10 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     const targetName = ls.value;
     if (!targetName || targetName === list.name) return;
     void (async () => {
-      await view.flushPendingEdits();
-      const movedId = await view.store.moveTask(t.id, targetName);
+      await ctx.flushPendingEdits();
+      const movedId = await ctx.store.moveTask(t.id, targetName);
       if (movedId) {
-        view.selectedId = movedId;
+        ctx.selectedId = movedId;
         new Notice(tr("view.movedToListDetail", { targetName }));
       }
     })();
@@ -52,8 +52,8 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
   const close = head.createEl("button", { cls: "sx-icon-btn", title: tr("view.close"), attr: { "data-focus-key": "close" } });
   setIcon(close, "x");
   close.addEventListener("click", () => {
-    view.selectedId = null;
-    view.render();
+    ctx.selectedId = null;
+    ctx.render();
   });
 
   const body = el.createDiv("sx-detail-body");
@@ -79,7 +79,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
       title.value = t.title;
       resizeTitle();
     } else if (v !== t.title) {
-      void view.store.update(t.id, { title: v });
+      void ctx.store.update(t.id, { title: v });
     }
   });
   title.addEventListener("keydown", (ev) => {
@@ -106,12 +106,12 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     noteDirty = false;
     const nextNote = note.value.split(/\r?\n/).filter((x) => x.trim());
     if (nextNote.join("\n") !== t.note.join("\n")) {
-      await view.store.update(t.id, { note: nextNote }, emit);
+      await ctx.store.update(t.id, { note: nextNote }, emit);
     }
   };
   // While editing, date/time inputs only note the change; it is saved when leaving the input (or closing the drawer, Ctrl+Enter), see saveOnLeave
   const pendingFieldSaves: (() => void)[] = [];
-  view.pendingDetailFlush = async () => {
+  ctx.pendingDetailFlush = async () => {
     for (const save of pendingFieldSaves) save();
     await flushNote(false);
   };
@@ -136,28 +136,28 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     const r = body.createDiv("sx-subtask" + (c.status !== " " ? " is-done" : ""));
     const cb = r.createEl("input", { type: "checkbox", attr: { "data-focus-key": `sub-done:${c.id}` } });
     cb.checked = c.status !== " ";
-    cb.addEventListener("change", () => void view.store.toggle(c.id));
+    cb.addEventListener("change", () => void ctx.store.toggle(c.id));
     const ti = r.createEl("input", { type: "text", value: c.title, attr: { "data-focus-key": `sub-title:${c.id}` } });
     ti.addEventListener("change", () => {
-      if (ti.value.trim()) void view.store.update(c.id, { title: ti.value.trim() });
+      if (ti.value.trim()) void ctx.store.update(c.id, { title: ti.value.trim() });
       else ti.value = c.title;
     });
     const del = r.createEl("button", { text: "×", attr: { "data-focus-key": `sub-del:${c.id}` } });
-    del.addEventListener("click", () => void view.store.remove(c.id));
+    del.addEventListener("click", () => void ctx.store.remove(c.id));
   };
   const openDetailSubs = t.children.filter((c) => c.status === " ");
   const doneDetailSubs = t.children.filter((c) => c.status !== " ");
   for (const c of openDetailSubs) renderDetailSub(c);
   if (doneDetailSubs.length) {
     const dKey = "detail:" + t.id;
-    const showDone = view.expandedDoneSubs.has(dKey);
+    const showDone = ctx.expandedDoneSubs.has(dKey);
     const tog = body.createDiv("sx-sub-done-toggle sx-sub-done-detail");
     setIcon(tog.createSpan("sx-done-chev"), showDone ? "chevron-down" : "chevron-right");
     tog.createSpan().setText(tr("common.completedSubtasks", { n: doneDetailSubs.length }));
     tog.addEventListener("click", () => {
-      if (view.expandedDoneSubs.has(dKey)) view.expandedDoneSubs.delete(dKey);
-      else view.expandedDoneSubs.add(dKey);
-      view.render();
+      if (ctx.expandedDoneSubs.has(dKey)) ctx.expandedDoneSubs.delete(dKey);
+      else ctx.expandedDoneSubs.add(dKey);
+      ctx.render();
     });
     if (showDone) {
       for (const c of doneDetailSubs) renderDetailSub(c);
@@ -172,8 +172,8 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     if (isImeEvent(ev)) return;
     if (ev.key === "Enter" && addSub.value.trim()) {
       ev.preventDefault();
-      view.focusSubtaskInput = true;
-      await view.store.addTask(list.name, addSub.value.trim(), t.id);
+      ctx.focusSubtaskInput = true;
+      await ctx.store.addTask(list.name, addSub.value.trim(), t.id);
       addSub.value = "";
     }
 
@@ -222,13 +222,13 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     if (nextStart === (t.startDate || null)) return;
     const patch: Partial<TaskNode> = { startDate: nextStart };
     if (nextStart && !t.due) patch.due = nextStart;
-    void view.store.update(t.id, patch);
+    void ctx.store.update(t.id, patch);
   });
   const dueWrap = spanRow.createDiv("sx-add-field-col");
   dueWrap.createSpan("sx-add-field-cap").setText(tr("common.dueDate"));
   const due = dueWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.due || "", title: tr("common.dueDate"), attr: { "data-focus-key": "due" } });
   saveOnLeave(due, () => {
-    if ((due.value || null) !== (t.due || null)) void view.store.update(t.id, { due: due.value || null });
+    if ((due.value || null) !== (t.due || null)) void ctx.store.update(t.id, { due: due.value || null });
   });
 
   const metaRow = schedCard.createDiv("sx-detail-row sx-detail-pair");
@@ -236,7 +236,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
   timeWrap.createSpan("sx-add-field-cap").setText(tr("view.time"));
   const time = timeWrap.createEl("input", { cls: "sx-field-date", type: "time", value: t.time || "", title: tr("view.timeOptional"), attr: { "data-focus-key": "time" } });
   saveOnLeave(time, () => {
-    if ((time.value || null) !== (t.time || null)) void view.store.update(t.id, { time: time.value || null });
+    if ((time.value || null) !== (t.time || null)) void ctx.store.update(t.id, { time: time.value || null });
   });
 
   const repWrap = metaRow.createDiv("sx-add-field-col");
@@ -252,7 +252,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     opt.value = t.repeat;
   }
   rep.value = t.repeat || "";
-  rep.addEventListener("change", () => void view.store.update(t.id, { repeat: rep.value || null }));
+  rep.addEventListener("change", () => void ctx.store.update(t.id, { repeat: rep.value || null }));
 
   if (t.status === " ") {
     const base = parseDateOrToday(today());
@@ -261,8 +261,8 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     const q = (label: string, dateStr: string | null) => {
       const btn = quickRow.createEl("button", { cls: "sx-btn sx-btn-xs", text: label, attr: { "data-focus-key": `quick:${label}`, "data-focus-group": "quick" } });
       btn.addEventListener("click", () => {
-        if (dateStr === null) void view.store.update(t.id, { due: null, startDate: null });
-        else void view.store.postpone(t.id, dateStr);
+        if (dateStr === null) void ctx.store.update(t.id, { due: null, startDate: null });
+        else void ctx.store.postpone(t.id, dateStr);
       });
     }
     q(tr("common.today"), today());
@@ -271,7 +271,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     q(tr("view.nextWeek"), fmtDate(addDays(base, 7)));
     q(tr("view.nextMonth"), fmtDate(new Date(base.getFullYear(), base.getMonth() + 1, Math.min(base.getDate(), new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate()))));
     if (t.due || t.startDate) q(tr("common.clear"), null);
-    initToolbarGroup(quickRow, quickBtns, view.detailQuickIndex, (i) => (view.detailQuickIndex = i));
+    initToolbarGroup(quickRow, quickBtns, ctx.detailQuickIndex, (i) => (ctx.detailQuickIndex = i));
   }
 
   // Priority: colored quadrant pills consistent with the "New task" modal
@@ -294,7 +294,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     createPillLabel(b, o.label);
     b.addEventListener("click", () => {
       if (active) return;
-      void view.store.update(t.id, { important: o.imp, urgent: o.urg });
+      void ctx.store.update(t.id, { important: o.imp, urgent: o.urg });
     });
     priBtns.push(b);
   }
@@ -309,7 +309,7 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     const rm = pill.createSpan("sx-tag-rm");
     rm.setText("×");
     rm.addEventListener("click", () => {
-      void view.store.update(t.id, { tags: (t.tags || []).filter((x) => x !== tg) });
+      void ctx.store.update(t.id, { tags: (t.tags || []).filter((x) => x !== tg) });
     });
   }
   const tagInput = tagRow.createEl("input", { cls: "sx-tag-input", type: "text", placeholder: tr("view.addTag"), attr: { "data-focus-key": "tag-input" } });
@@ -320,10 +320,10 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
       return;
     }
     if (clean && !(t.tags || []).includes(clean)) {
-      void view.store.update(t.id, { tags: [...(t.tags || []), clean] });
+      void ctx.store.update(t.id, { tags: [...(t.tags || []), clean] });
     }
   };
-  const tagSuggest = new TagSuggest(view.app, tagInput, view.store, {
+  const tagSuggest = new TagSuggest(ctx.app, tagInput, ctx.store, {
     multi: false,
     exclude: () => t.tags || [],
     onPick: addTag,
@@ -345,15 +345,15 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
     const active = document.activeElement;
     // First blur the current input to trigger its change/blur save
     if (active instanceof HTMLElement && el.contains(active) && active.matches("input, textarea")) active.blur();
-    void view.flushPendingEdits().then(async () => {
-      if (markDone && t.status === " ") await view.store.toggle(t.id);
-      if (view.selectedId === t.id) {
-        view.selectedId = null;
-        view.render();
+    void ctx.flushPendingEdits().then(async () => {
+      if (markDone && t.status === " ") await ctx.store.toggle(t.id);
+      if (ctx.selectedId === t.id) {
+        ctx.selectedId = null;
+        ctx.render();
       }
     });
   };
-  view.detailSaveAndClose = saveAndClose;
+  ctx.detailSaveAndClose = saveAndClose;
   // While the tag suggestion list is open, key presses are handled by the list's own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
   const onSuggestModEnter = (ev: KeyboardEvent) => {
     if (isImeEvent(ev)) return;
@@ -385,21 +385,21 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
 
   const btns = el.createDiv("sx-detail-btns");
   const doneBtn = btns.createEl("button", { cls: "sx-btn-primary", text: t.status === " " ? tr("common.complete") : tr("common.reopen"), attr: { "data-focus-key": "btn:done", "data-focus-group": "bottom" } });
-  doneBtn.addEventListener("click", () => void view.store.toggle(t.id));
+  doneBtn.addEventListener("click", () => void ctx.store.toggle(t.id));
   if (t.status === " ") {
     const failBtn = btns.createEl("button", { cls: "sx-btn", text: tr("view.failed"), attr: { "data-focus-key": "btn:fail", "data-focus-group": "bottom" } });
-    failBtn.addEventListener("click", () => void view.store.toggle(t.id, true));
+    failBtn.addEventListener("click", () => void ctx.store.toggle(t.id, true));
   }
   const openBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile"), attr: { "data-focus-key": "btn:open", "data-focus-group": "bottom" } });
   openBtn.addEventListener("click", () => {
-    void view.flushPendingEdits().then(() => view.openTaskInFile(t.id));
+    void ctx.flushPendingEdits().then(() => ctx.openTaskInFile(t.id));
   });
   const delBtn = btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete"), attr: { "data-focus-key": "btn:delete", "data-focus-group": "bottom" } });
   delBtn.addEventListener("click", () => {
     void (async () => {
-    await view.store.remove(t.id);
-    view.selectedId = null;
-    view.render();
+    await ctx.store.remove(t.id);
+    ctx.selectedId = null;
+    ctx.render();
     new Notice(tr("common.deleted"));
 
     })();
@@ -407,8 +407,8 @@ export function buildDetail(view: ShixuView, el: HTMLElement, list: ListInfo, t:
 }
 
 /** Saving and restoring focus in the detail drawer: the drawer is fully redrawn on data updates; afterwards focus returns to the same control */
-export function captureDetailFocus(view: ShixuView): { taskId: string; key: string; group: string | null; selStart: number | null; selEnd: number | null } | null {
-  const detail = view.contentEl.querySelector<HTMLElement>(".sx-detail");
+export function captureDetailFocus(ctx: ShixuViewContext): { taskId: string; key: string; group: string | null; selStart: number | null; selEnd: number | null } | null {
+  const detail = ctx.contentEl.querySelector<HTMLElement>(".sx-detail");
   const active = document.activeElement;
   if (!detail?.dataset.taskId || !(active instanceof HTMLElement) || !detail.contains(active)) return null;
   const key = active.dataset.focusKey;
@@ -422,9 +422,9 @@ export function captureDetailFocus(view: ShixuView): { taskId: string; key: stri
   return { taskId: detail.dataset.taskId, key, group: active.dataset.focusGroup ?? null, selStart, selEnd };
 }
 
-export function restoreDetailFocus(view: ShixuView, snap: ReturnType<typeof captureDetailFocus>) {
+export function restoreDetailFocus(ctx: ShixuViewContext, snap: ReturnType<typeof captureDetailFocus>) {
   if (!snap) return;
-  const detail = view.contentEl.querySelector<HTMLElement>(".sx-detail");
+  const detail = ctx.contentEl.querySelector<HTMLElement>(".sx-detail");
   if (!detail || detail.dataset.taskId !== snap.taskId) return;
   // Don't override if other logic has already put focus inside the drawer (e.g. the input after adding a subtask)
   if (document.activeElement instanceof HTMLElement && detail.contains(document.activeElement)) return;

@@ -2,24 +2,24 @@
 import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 import { matchesQuery } from "../filters";
 
-export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
+export function renderMonthHeatmap(ctx: ShixuViewContext, board: HTMLElement) {
   board.classList.add("sx-month-board");
-  const y = view.monthCursor.getFullYear();
-  const m = view.monthCursor.getMonth();
+  const y = ctx.monthCursor.getFullYear();
+  const m = ctx.monthCursor.getMonth();
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const offset = (new Date(y, m, 1).getDay() + 6) % 7;
   const todayStr = today();
 
   // Ensure monthSelectedDate lies within the month being shown
   const monthPrefix = `${y}-${pad(m + 1)}-`;
-  if (!view.monthSelectedDate.startsWith(monthPrefix)) {
-    view.monthSelectedDate = todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}01`;
+  if (!ctx.monthSelectedDate.startsWith(monthPrefix)) {
+    ctx.monthSelectedDate = todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}01`;
   }
 
   // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
@@ -29,9 +29,9 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   let monthDoneTotal = 0;
   let activeDays = 0;
 
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     for (const t of l.tasks) {
-      if (!matchesQuery(view, t)) continue;
+      if (!matchesQuery(ctx, t)) continue;
       if (t.status === "x") {
         const bucketDate = t.completedAt || t.due;
         if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
@@ -71,13 +71,13 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   sumLeft.createDiv("sx-hm-stat-sub").setText(tr("view.activeDays", { count: activeDays }));
   const mNav = summary.createDiv("sx-hm-mobile-nav");
   mNav.createEl("button", { cls: "sx-hm-mnav-btn", text: "‹" }).addEventListener("click", () => {
-    view.monthCursor = new Date(y, m - 1, 1); view.monthSelectedDate = fmtDate(view.monthCursor); view.needScrollMonthToSelected = true; view.render();
+    ctx.monthCursor = new Date(y, m - 1, 1); ctx.monthSelectedDate = fmtDate(ctx.monthCursor); ctx.needScrollMonthToSelected = true; ctx.render();
   });
   mNav.createEl("button", { cls: "sx-hm-mnav-btn", text: tr("common.thisMonth") }).addEventListener("click", () => {
-    const d = new Date(); view.monthCursor = new Date(d.getFullYear(), d.getMonth(), 1); view.monthSelectedDate = today(); view.needScrollMonthToSelected = true; view.render();
+    const d = new Date(); ctx.monthCursor = new Date(d.getFullYear(), d.getMonth(), 1); ctx.monthSelectedDate = today(); ctx.needScrollMonthToSelected = true; ctx.render();
   });
   mNav.createEl("button", { cls: "sx-hm-mnav-btn", text: "›" }).addEventListener("click", () => {
-    view.monthCursor = new Date(y, m + 1, 1); view.monthSelectedDate = fmtDate(view.monthCursor); view.needScrollMonthToSelected = true; view.render();
+    ctx.monthCursor = new Date(y, m + 1, 1); ctx.monthSelectedDate = fmtDate(ctx.monthCursor); ctx.needScrollMonthToSelected = true; ctx.render();
   });
 
   const calGrid = left.createDiv("sx-hm-grid");
@@ -95,18 +95,18 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
     const cell = calGrid.createDiv(
       `sx-hm-cell hm-${level}` +
         (ds === todayStr ? " is-today" : "") +
-        (ds === view.monthSelectedDate ? " is-selected" : "")
+        (ds === ctx.monthSelectedDate ? " is-selected" : "")
     );
     cell.title = tr("view.heatmapTooltip", { ds, doneN, openN });
-    bindDateDropTarget(view, cell, ds);
+    bindDateDropTarget(ctx, cell, ds);
 
     cell.createSpan("sx-hm-num").setText(String(d));
     if (openN > 0) cell.createSpan("sx-hm-open-dot");
 
     cell.addEventListener("click", () => {
-      view.monthSelectedDate = ds;
-      view.needScrollMonthToSelected = true;
-      view.render();
+      ctx.monthSelectedDate = ds;
+      ctx.needScrollMonthToSelected = true;
+      ctx.render();
     });
   }
 
@@ -120,7 +120,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   const right = split.createDiv("sx-month-stream");
   right.dataset.scrollKey = `month-stream:${y}-${m}`;
 
-  const selDateObj = parseDateOrToday(view.monthSelectedDate);
+  const selDateObj = parseDateOrToday(ctx.monthSelectedDate);
   const prevDs = fmtDate(addDays(selDateObj, -1));
   const nextDs = fmtDate(addDays(selDateObj, 1));
 
@@ -128,7 +128,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   const renderDates: string[] = [];
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
-    if (byDay.has(ds) || ds === view.monthSelectedDate || ds === prevDs || ds === nextDs) {
+    if (byDay.has(ds) || ds === ctx.monthSelectedDate || ds === prevDs || ds === nextDs) {
       renderDates.push(ds);
     }
   }
@@ -136,14 +136,14 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   for (const ds of renderDates) {
     const dObj = parseDateOrToday(ds);
     const rawRows = byDay.get(ds) || [];
-    const rows = view.sortRows(view.monthOnlyDone ? rawRows.filter((r) => r.task.status === "x") : rawRows);
+    const rows = ctx.sortRows(ctx.monthOnlyDone ? rawRows.filter((r) => r.task.status === "x") : rawRows);
     const doneN = rows.filter((r) => r.task.status === "x").length;
     const openN = rows.filter((r) => r.task.status === " ").length;
-    const isSelected = ds === view.monthSelectedDate;
+    const isSelected = ds === ctx.monthSelectedDate;
 
     const card = right.createDiv("sx-month-day-card" + (isSelected ? " is-active-day" : "") + (ds === todayStr ? " is-today" : ""));
     card.dataset.date = ds;
-    bindDateDropTarget(view, card, ds);
+    bindDateDropTarget(ctx, card, ds);
 
     const head = card.createDiv("sx-day-card-head");
     head.createSpan("sx-day-card-title").setText(`${fmtMonthDay(dObj)} ${WEEKDAYS[dObj.getDay()]}${ds === todayStr ? tr("common.todaySuffix") : ""}`);
@@ -155,14 +155,14 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
           : tr("view.free");
     colCount(head, rows.length, badgeText);
     addSectionAddButton(head, tr("view.newTaskOn", { ds }), () =>
-      view.openContextAddModal({ dateStr: ds })
+      ctx.openContextAddModal({ dateStr: ds })
     );
 
     const body = card.createDiv("sx-day-card-body");
     if (!rows.length) {
       body.createDiv("sx-empty sx-empty-compact").setText(tr("view.noTasksOnThisDay"));
     } else {
-      for (const r of rows) buildTask(view, body, r.list, r.task, 0, undefined, ds);
+      for (const r of rows) buildTask(ctx, body, r.list, r.task, 0, undefined, ds);
     }
   }
 }

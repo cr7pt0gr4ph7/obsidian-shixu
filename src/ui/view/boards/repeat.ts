@@ -3,13 +3,13 @@ import { setIcon } from "obsidian";
 import { canonicalRepeat, humanRepeat, today } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { colCount, addSectionAddButton } from "../widgets";
 import { renderTaskGroup } from "../task/group";
 import { matchesQuery } from "../filters";
 
-export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
-  const hideDone = view.hideDone();
+export function renderRepeatBoard(ctx: ShixuViewContext, board: HTMLElement) {
+  const hideDone = ctx.hideDone();
   // key is the standard repeat rule (custom rules go under "custom"), label is the display name
   const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
     { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
@@ -20,11 +20,11 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
     { key: "custom", label: tr("view.custom"), icon: "sliders", items: [] },
   ];
 
-  for (const l of view.store.lists) {
+  for (const l of ctx.store.lists) {
     for (const t of l.tasks) {
       if (!t.repeat) continue;
       if (hideDone && t.status !== " ") continue;
-      if (!matchesQuery(view, t)) continue;
+      if (!matchesQuery(ctx, t)) continue;
       const r = canonicalRepeat(t.repeat);
       const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
       bucket.items.push({ list: l, task: t });
@@ -41,12 +41,12 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
 
     if (b.key !== "custom") {
       addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
-        view.openContextAddModal({ dateStr: today(), repeat: b.key })
+        ctx.openContextAddModal({ dateStr: today(), repeat: b.key })
       );
     }
 
     const body = col.createDiv("sx-col-body");
     body.dataset.scrollKey = `repeat:${b.key}`;
-    renderTaskGroup(view, body, view.sortRows(b.items), `repeat:${b.key}`);
+    renderTaskGroup(ctx, body, ctx.sortRows(b.items), `repeat:${b.key}`);
   }
 }

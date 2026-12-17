@@ -6,15 +6,15 @@ import { isImeEvent } from "../../utils";
 import type { ListInfo, TaskNode } from "../../../store";
 import { renderLinkedText } from "../../markdown";
 import { bindDayReorderTarget, bindTaskDrag } from "./dragDrop";
-import type { ShixuView } from "../../view";
+import type { ShixuViewContext } from "../context";
 import { syncBatchDom } from "../header/batchBar";
 import { isCoarsePointer } from "../mobile";
 
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
-export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
+export function buildTask(ctx: ShixuViewContext, parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
   const pr = (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
-  const isBatchChecked = view.batchMode && view.batchIds.has(t.id);
+  const isBatchChecked = ctx.batchMode && ctx.batchIds.has(t.id);
   const depthCls = depth > 0 ? ` sx-is-subtask sx-depth-${Math.min(depth, 4)}` : "";
   const row = parent.createDiv(
     "sx-task" +
@@ -22,44 +22,44 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
       (t.status !== " " ? " is-done" : "") +
       (t.status === "-" ? " is-fail" : "") +
       (pr && t.status === " " ? ` sx-p${pr}` : "") +
-      (t.id === view.selectedId || isBatchChecked ? " is-selected" : "")
+      (t.id === ctx.selectedId || isBatchChecked ? " is-selected" : "")
   );
   row.dataset.id = t.id;
-  if (!view.batchMode) bindTaskDrag(view, row, t.id, depth === 0 ? inlineDropList : undefined);
-  if (!view.batchMode && depth === 0 && dayIds?.includes(t.id) && !isCoarsePointer()) bindDayReorderTarget(view, row, t.id, dayIds);
+  if (!ctx.batchMode) bindTaskDrag(ctx, row, t.id, depth === 0 ? inlineDropList : undefined);
+  if (!ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && !isCoarsePointer()) bindDayReorderTarget(ctx, row, t.id, dayIds);
 
   const line = row.createDiv("sx-task-line");
 
-  if (view.batchMode && depth === 0) {
+  if (ctx.batchMode && depth === 0) {
     const chk = line.createEl("input", { cls: "sx-batch-chk", type: "checkbox" });
     chk.checked = isBatchChecked;
     chk.addEventListener("click", (ev) => ev.stopPropagation());
     chk.addEventListener("change", () => {
-      if (chk.checked) view.batchIds.add(t.id);
-      else view.batchIds.delete(t.id);
-      syncBatchDom(view);
+      if (chk.checked) ctx.batchIds.add(t.id);
+      else ctx.batchIds.delete(t.id);
+      syncBatchDom(ctx);
     });
   } else {
-    const circle = line.createEl("button", { cls: "sx-circle c-" + view.store.colorOf(list.name) });
+    const circle = line.createEl("button", { cls: "sx-circle c-" + ctx.store.colorOf(list.name) });
     circle.setText(t.status === "x" ? "✓" : t.status === "-" ? "✕" : "");
     circle.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      void view.store.toggle(t.id);
+      void ctx.store.toggle(t.id);
     });
     circle.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      taskMenu(view, ev, t, list);
+      taskMenu(ctx, ev, t, list);
     });
   }
 
   const text = line.createDiv("sx-task-text");
   const title = text.createDiv("sx-task-title");
   const titleSpan = title.createSpan("sx-title-text");
-  renderLinkedText(titleSpan, t.title, (link) => view.openWikiLink(link));
+  renderLinkedText(titleSpan, t.title, (link) => ctx.openWikiLink(link));
 
   titleSpan.addEventListener("dblclick", (ev) => {
-    if (view.batchMode) return;
+    if (ctx.batchMode) return;
     ev.stopPropagation();
     const inp = title.createEl("input", { cls: "sx-inline-edit", type: "text", value: t.title });
     titleSpan.replaceWith(inp);
@@ -71,8 +71,8 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
       if (done) return;
       done = true;
       const v = inp.value.trim();
-      if (save && v && v !== t.title) await view.store.update(t.id, { title: v });
-      else view.render();
+      if (save && v && v !== t.title) await ctx.store.update(t.id, { title: v });
+      else ctx.render();
     };
     inp.addEventListener("keydown", (kev) => {
       if (isImeEvent(kev)) return;
@@ -100,8 +100,8 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
       chip.setText("#" + tg);
       chip.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        view.activeTag = view.activeTag === tg ? null : tg;
-        view.render();
+        ctx.activeTag = ctx.activeTag === tg ? null : tg;
+        ctx.render();
       });
     }
     if (t.repeat) meta.createSpan("sx-meta-rep").setText("↻ " + humanRepeat(t.repeat));
@@ -140,30 +140,30 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
   if (!meta.childElementCount && !meta.textContent) meta.remove();
 
   if (t.children.length) {
-    const open = view.expanded.has(t.id);
+    const open = ctx.expanded.has(t.id);
     const chev = line.createEl("button", { cls: "sx-chevron" + (open ? " is-open" : "") });
     setIcon(chev, open ? "chevron-down" : "chevron-right");
     chev.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      if (view.expanded.has(t.id)) view.expanded.delete(t.id);
-      else view.expanded.add(t.id);
-      view.render();
+      if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
+      else ctx.expanded.add(t.id);
+      ctx.render();
     });
   }
 
   line.addEventListener("click", () => {
-    if (view.batchMode && depth === 0) {
-      if (view.batchIds.has(t.id)) view.batchIds.delete(t.id);
-      else view.batchIds.add(t.id);
-      syncBatchDom(view);
+    if (ctx.batchMode && depth === 0) {
+      if (ctx.batchIds.has(t.id)) ctx.batchIds.delete(t.id);
+      else ctx.batchIds.add(t.id);
+      syncBatchDom(ctx);
       return;
     }
-    view.selectedId = t.id;
-    view.render();
+    ctx.selectedId = t.id;
+    ctx.render();
   });
   line.addEventListener("contextmenu", (ev) => {
     ev.preventDefault();
-    taskMenu(view, ev, t, list);
+    taskMenu(ctx, ev, t, list);
   });
 
   // Mobile long-press (500ms) opens a quick menu (replacing right-click; cancelled automatically if the finger moves more than 10px, never interfering with vertical swiping)
@@ -186,7 +186,7 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
       } catch (e) {
         console.debug(e);
       }
-      taskMenu(view, { x: lpX, y: lpY }, t, list);
+      taskMenu(ctx, { x: lpX, y: lpY }, t, list);
     }, 500);
   }, { passive: true });
   line.addEventListener("touchmove", (ev) => {
@@ -208,40 +208,40 @@ export function buildTask(view: ShixuView, parent: HTMLElement, list: ListInfo, 
   });
   line.addEventListener("touchcancel", cancelLp, { passive: true });
 
-  if (view.expanded.has(t.id)) {
+  if (ctx.expanded.has(t.id)) {
     const openSubs = t.children.filter((c) => c.status === " ");
     const doneSubs = t.children.filter((c) => c.status !== " ");
-    for (const c of openSubs) buildTask(view, row, list, c, depth + 1, undefined, contextDate);
+    for (const c of openSubs) buildTask(ctx, row, list, c, depth + 1, undefined, contextDate);
     if (doneSubs.length) {
-      const showDoneSubs = !!view.query || view.expandedDoneSubs.has(t.id);
+      const showDoneSubs = !!ctx.query || ctx.expandedDoneSubs.has(t.id);
       const subToggle = row.createDiv(`sx-sub-done-toggle sx-depth-${Math.min(depth + 1, 4)}`);
       setIcon(subToggle.createSpan("sx-done-chev"), showDoneSubs ? "chevron-down" : "chevron-right");
       subToggle.createSpan().setText(tr("common.completedSubtasks", { n: doneSubs.length }));
       subToggle.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (view.expandedDoneSubs.has(t.id)) view.expandedDoneSubs.delete(t.id);
-        else view.expandedDoneSubs.add(t.id);
-        view.render();
+        if (ctx.expandedDoneSubs.has(t.id)) ctx.expandedDoneSubs.delete(t.id);
+        else ctx.expandedDoneSubs.add(t.id);
+        ctx.render();
       });
       if (showDoneSubs) {
-        for (const c of doneSubs) buildTask(view, row, list, c, depth + 1, undefined, contextDate);
+        for (const c of doneSubs) buildTask(ctx, row, list, c, depth + 1, undefined, contextDate);
       }
     }
   }
 }
 
-function taskMenu(view: ShixuView, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
+function taskMenu(ctx: ShixuViewContext, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => view.store.toggle(t.id)));
+  menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => ctx.store.toggle(t.id)));
   if (t.status === " ") {
-    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => view.store.toggle(t.id, true)));
+    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => ctx.store.toggle(t.id, true)));
   }
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => view.store.postpone(t.id, today())));
-  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => view.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
-  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => view.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 7)))));
+  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => ctx.store.postpone(t.id, today())));
+  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 7)))));
 
-  const others = view.store.lists.filter((l) => l.name !== list.name);
+  const others = ctx.store.lists.filter((l) => l.name !== list.name);
   if (others.length) {
     menu.addSeparator();
     menu.addItem((m) => {
@@ -249,7 +249,7 @@ function taskMenu(view: ShixuView, ev: MouseEvent | { x: number; y: number }, t:
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
       if (sub) {
         for (const l of others) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void view.store.moveTask(t.id, l.name)));
+          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void ctx.store.moveTask(t.id, l.name)));
         }
       }
     });
@@ -258,15 +258,15 @@ function taskMenu(view: ShixuView, ev: MouseEvent | { x: number; y: number }, t:
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => {
-      view.selectedId = t.id;
-      view.render();
+      ctx.selectedId = t.id;
+      ctx.render();
     })
   );
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void view.openTaskInFile(t.id)));
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void ctx.openTaskInFile(t.id)));
   menu.addItem((m) =>
     m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
-      await view.store.remove(t.id);
-      if (view.selectedId === t.id) view.selectedId = null;
+      await ctx.store.remove(t.id);
+      if (ctx.selectedId === t.id) ctx.selectedId = null;
       new Notice(tr("common.deleted"));
     })
   );

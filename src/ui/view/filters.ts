@@ -2,7 +2,7 @@
 import { tr } from "../../i18n";
 import { overdueDays, today } from "../../parser/dates";
 import { taskCoversDate, TaskNode } from "../../store";
-import type { ShixuView } from "../view";
+import type { ShixuViewContext } from "./context";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 
@@ -18,21 +18,21 @@ export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "favorites", label: tr("common.favorites") },
 ];
 
-export function matchesQuery(view: ShixuView, t: TaskNode, listName?: string): boolean {
-  if (view.activeTag && !hasTagDeep(t, view.activeTag)) return false;
-  if (!view.query) return true;
-  const q = view.query.toLowerCase();
+export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
+  if (ctx.activeTag && !hasTagDeep(t, ctx.activeTag)) return false;
+  if (!ctx.query) return true;
+  const q = ctx.query.toLowerCase();
   if (listName && listName.toLowerCase().includes(q)) return true;
   if (t.title.toLowerCase().includes(q)) return true;
   if ((t.tags || []).some((tag) => ("#" + tag).toLowerCase().includes(q))) return true;
   if (t.note.some((n) => n.toLowerCase().includes(q))) return true;
-  return t.children.some((c) => matchesQuery(view, c, listName));
+  return t.children.some((c) => matchesQuery(ctx, c, listName));
 }
 
-export function matchesQuickFilter(view: ShixuView, t: TaskNode): boolean {
-  if ((view.section !== "list" && view.section !== "single-list") || view.quickFilter === "all") return true;
+export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
+  if ((ctx.section !== "list" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
-  switch (view.quickFilter) {
+  switch (ctx.quickFilter) {
     case "important":
       return t.important;
     case "urgent":
