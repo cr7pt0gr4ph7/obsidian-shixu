@@ -25,7 +25,8 @@ import {
   setFieldNames,
 } from "./store";
 import { FolderSuggest } from "./suggest";
-import { Section, ShixuView, VIEW_TYPE_SHIXU } from "./ui/view";
+import { ShixuView, VIEW_TYPE_SHIXU } from "./ui/view";
+import type { Section } from "./ui/view/sections";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };

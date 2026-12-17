@@ -16,133 +16,16 @@ import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "../settin
 import { ListInfo, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "../store";
 import { TagSuggest } from "../suggest";
 import { isValidTag } from "../tags";
+import { Section, SECTIONS } from "./view/sections";
+import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
+import { renderLinkedText, renderMarkdownPreview } from "./markdown";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 const UNCATEGORIZED = "未分类";
 
-type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
-
-export type Section = "list" | "single-list" | "quadrant" | "schedule" | "undated" | "repeat" | "memo" | "day" | "week" | "month" | "stats";
-type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
-
-const SECTIONS: { key: Section; label: string; group: string; icon: string }[] = [
-  { key: "list", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
-  { key: "quadrant", label: tr("common.matrix"), group: tr("common.tasks"), icon: "layout-grid" },
-  { key: "schedule", label: tr("common.schedule"), group: tr("common.tasks"), icon: "clock" },
-  { key: "undated", label: tr("common.unscheduled"), group: tr("common.tasks"), icon: "archive" },
-  { key: "repeat", label: tr("common.recurring"), group: tr("common.tasks"), icon: "repeat" },
-  { key: "memo", label: tr("common.memos"), group: tr("view.notes"), icon: "sticky-note" },
-  { key: "day", label: tr("common.myDay"), group: tr("common.planning"), icon: "sun" },
-  { key: "week", label: tr("common.myWeek"), group: tr("common.planning"), icon: "calendar-days" },
-  { key: "month", label: tr("common.myMonth"), group: tr("common.planning"), icon: "calendar" },
-  { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
-];
-
-const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
-  { key: "all", label: tr("common.all") },
-  { key: "today", label: tr("common.today") },
-  { key: "overdue", label: tr("common.postponed") },
-  { key: "important", label: tr("common.important") },
-  { key: "urgent", label: tr("common.urgent") },
-  { key: "repeat", label: tr("common.recurring") },
-  { key: "favorites", label: tr("common.favorites") },
-];
-
-function renderLinkedText(container: HTMLElement, text: string, onOpenLink: (link: string) => void) {
-  container.empty();
-  const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
-  let lastIdx = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    if (m.index > lastIdx) container.appendText(text.slice(lastIdx, m.index));
-    const target = m[1].trim();
-    const display = (m[2] || m[1]).trim();
-    const a = container.createSpan("sx-wikilink");
-    a.setText(display);
-    a.title = target;
-    a.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      onOpenLink(target);
-    });
-    lastIdx = m.index + m[0].length;
-  }
-  if (lastIdx < text.length) container.appendText(text.slice(lastIdx));
-}
-
-function renderMarkdownPreview(container: HTMLElement, md: string) {
-  container.empty();
-  const lines = md.split(/\r?\n/);
-  let inCode = false;
-  let codeLines: string[] = [];
-
-  const appendInline = (el: HTMLElement, text: string) => {
-    const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
-    let last = 0;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text))) {
-      if (m.index > last) el.appendText(text.slice(last, m.index));
-      const tok = m[0];
-      if (tok.startsWith("`")) el.createEl("code", { text: tok.slice(1, -1) });
-      else if (tok.startsWith("**")) el.createEl("strong", { text: tok.slice(2, -2) });
-      else el.createEl("em", { text: tok.slice(1, -1) });
-      last = m.index + tok.length;
-    }
-    if (last < text.length) el.appendText(text.slice(last));
-  };
-
-  for (const line of lines) {
-    if (/^```/.test(line.trim())) {
-      if (!inCode) {
-        inCode = true;
-        codeLines = [];
-      } else {
-        inCode = false;
-        container.createEl("pre").createEl("code", { text: codeLines.join("\n") });
-      }
-      continue;
-    }
-    if (inCode) {
-      codeLines.push(line);
-      continue;
-    }
-    if (!line.trim()) {
-      container.createDiv("sx-md-sp");
-      continue;
-    }
-    const hm = /^(#{1,4})\s+(.+)$/.exec(line);
-    if (hm) {
-      const h = container.createEl(`h${hm[1].length}` as keyof HTMLElementTagNameMap);
-      appendInline(h, hm[2]);
-      continue;
-    }
-    if (/^>\s?/.test(line)) {
-      const bq = container.createEl("blockquote");
-      appendInline(bq, line.replace(/^>\s?/, ""));
-      continue;
-    }
-    const tm = /^\s*-\s+\[([ xX])\]\s+(.+)$/.exec(line);
-    if (tm) {
-      const row = container.createDiv("sx-md-check" + (tm[1] !== " " ? " is-done" : ""));
-      row.createSpan("sx-md-box").setText(tm[1] !== " " ? "☑" : "☐");
-      const sp = row.createSpan();
-      appendInline(sp, tm[2]);
-      continue;
-    }
-    const lm = /^\s*[-*]\s+(.+)$/.exec(line);
-    if (lm) {
-      const row = container.createDiv("sx-md-li");
-      row.createSpan("sx-md-bullet").setText("•");
-      const sp = row.createSpan();
-      appendInline(sp, lm[1]);
-      continue;
-    }
-    const p = container.createEl("p");
-    appendInline(p, line);
-  }
-}
 
 export class ShixuView extends ItemView {
   private store: TaskStore;
