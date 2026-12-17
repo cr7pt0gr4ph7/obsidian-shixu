@@ -9,6 +9,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
+| [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
 
 ## Running and writing the unit tests
 
@@ -93,3 +94,28 @@ What it covers:
 - **Pitfalls:** keep CRLF line endings (`newline=''`), stage with `git add -u`
   so build output isn't committed, avoid grep's CJK ranges, keep merge messages
   clean, and don't push `translated` unless the user asked.
+
+## Writing commit messages
+
+[`conventional-commits.md`](conventional-commits.md) is a copy of qoomon's
+Conventional Commits cheat sheet (MIT License). Commit titles in this
+repository follow it, e.g. `refactor: extract settings into src/settings.ts`
+or `docs(agents): add commit message guide`.
+
+What it covers:
+
+- **Format:** `<type>(<optional scope>): <description>`, then an optional body
+  and footer, each after an empty line. Merge and revert commits keep git's
+  default messages.
+- **Types:** `feat` and `fix` for changes users see, `refactor` (and `perf`)
+  for code changes that keep behavior, plus `style`, `test`, `docs`, `build`
+  (build tools and dependencies), `ops` and `chore`.
+- **Scopes:** optional and defined by the project, e.g. `agents` for this
+  folder. Don't use issue numbers as scopes.
+- **Description:** required, imperative present tense ("add", not "added"),
+  lowercase first letter, no period at the end.
+- **Body and footer:** the body explains why and how behavior changed. The
+  footer holds issue references and `BREAKING CHANGE:` notes. Breaking changes
+  also get a `!` before the colon, e.g. `feat!: ...`.
+- **Also included:** how the types map to version bumps, examples, and an
+  optional server-side hook that rejects other titles.
