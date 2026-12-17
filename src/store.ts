@@ -331,6 +331,7 @@ export interface ShixuSettings {
   listIcons: Record<string, string>;
   boardLayout: BoardLayout;
   daySpan: 1 | 3 | 7;
+  railWidth: number;
   fieldNames: FieldNames;
   quickAddLanguages: QuickAddLang[];
 }
@@ -357,6 +358,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listIcons: {},
   boardLayout: "list",
   daySpan: 3,
+  railWidth: 196,
 };
 
 /** 判断任务是否覆盖指定日期（支持单日任务与 🛫 开始 ~ 📅 结束 的持续多天任务） */
