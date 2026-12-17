@@ -175,6 +175,7 @@ export class ShixuView extends ItemView {
   private scheduleOffset = 0;
   private lastAddList: string | null = null;
   private saveSettings: () => Promise<void>;
+  private openSettings: () => void;
 
   // Batch management state
   private batchMode = false;
@@ -190,10 +191,11 @@ export class ShixuView extends ItemView {
 
   private keyHandler = (ev: KeyboardEvent) => this.onGlobalKey(ev);
 
-  constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>) {
+  constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>, openSettings: () => void) {
     super(leaf);
     this.store = store;
     this.saveSettings = saveSettings;
+    this.openSettings = openSettings;
   }
 
   getViewType() {
@@ -808,6 +810,19 @@ export class ShixuView extends ItemView {
       const tagWrap = el.createDiv("sx-rail-tags");
       this.renderRailTags(tagWrap, allTags);
     }
+
+    // Gear at the bottom right of the sidebar: opens this plugin's settings page (sticky at the bottom, always visible however long the list is)
+    el.createDiv("sx-rail-spacer");
+    const foot = el.createDiv("sx-rail-foot");
+    const settingsBtn = foot.createEl("button", { cls: "sx-rail-settings", title: tr("view.openSettings") });
+    setIcon(settingsBtn, "settings");
+    settingsBtn.addEventListener("click", () => {
+      if (this.mobileNavOpen) {
+        this.mobileNavOpen = false;
+        this.render();
+      }
+      this.openSettings();
+    });
   }
 
   /** Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter) */

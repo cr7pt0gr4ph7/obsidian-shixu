@@ -5779,3 +5779,51 @@
   pointer-events: auto;
   cursor: default;
 }
+/* ---------- "Settings" gear at the bottom right of the sidebar: sticky at the bottom, always visible as the sidebar scrolls ---------- */
+/* The bottom padding area is also filled with the footer's background (negative bottom/margin offsets the sidebar's own padding-bottom), so scrolling content doesn't show through below the gear */
+.sx-rail-foot {
+  position: sticky;
+  bottom: -12px;
+  margin-bottom: -12px;
+  padding: 6px 0 12px;
+  display: flex;
+  justify-content: flex-end;
+  background: inherit;
+  z-index: 1;
+}
+.sx-root button.sx-rail-settings {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sx-root button.sx-rail-settings svg {
+  width: 16px;
+  height: 16px;
+}
+.sx-root button.sx-rail-settings:hover {
+  background: var(--sx-hover);
+  color: var(--sx-primary);
+}
+@media (max-width: 760px) {
+  .sx-rail .sx-rail-spacer {
+    display: block !important;
+  }
+  /* The phone drawer's padding-bottom is 96px (avoiding the Obsidian floating toolbar); the gear sits above it */
+  .sx-rail .sx-rail-foot {
+    bottom: -96px;
+    margin-bottom: -96px;
+    padding-bottom: 96px;
+  }
+}

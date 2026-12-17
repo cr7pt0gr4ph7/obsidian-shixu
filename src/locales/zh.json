@@ -454,6 +454,7 @@
     "notes": "记录",
     "numTasks_other": "{{count}} 项任务",
     "openNote": "打开笔记",
+    "openSettings": "打开设置",
     "postponeOneWeek": "顺延一周",
     "postponedBadge_other": "顺延 {{count}} 天",
     "postponedDays_other": "已顺延{{count}}天",
