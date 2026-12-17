@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { resolveLang, setLang, tr } from "../src/i18n";
+import en from "../src/locales/en.json";
+import zh from "../src/locales/zh.json";
+
+describe("resolveLang: Chinese UI only for zh*, everything else falls back to English", () => {
+  it.each([
+    ["zh", "zh"],
+    ["zh-TW", "zh"],
+    [null, "en"],
+    ["en", "en"],
+    ["de", "en"],
+    ["ja", "en"],
+    ["fr", "en"],
+  ] as const)("%s → %s", (locale, lang) => {
+    expect(resolveLang(locale)).toBe(lang);
+  });
+});
+
+describe("i18next resources", () => {
+  const flatKeys = (o: object, pre = ""): string[] =>
+    Object.entries(o).flatMap(([k, v]) =>
+      v && typeof v === "object" && !Array.isArray(v) ? flatKeys(v, `${pre}${k}.`) : [`${pre}${k}`.replace(/_(one|other)$/, "")]
+    );
+
+  it("Chinese and English locales have the same keys", () => {
+    expect([...new Set(flatKeys(zh))].sort()).toEqual([...new Set(flatKeys(en))].sort());
+  });
+
+  it("pluralizes in English", () => {
+    setLang("en");
+    expect(tr("view.matchedTasks", { count: 1 })).toBe("1 task");
+    expect(tr("view.matchedTasks", { count: 3 })).toBe("3 tasks");
+  });
+
+  it("does not HTML-escape interpolated values", () => {
+    setLang("en");
+    expect(tr("common.newTaskIn", { name: "<Inbox>" })).toBe('New task in "<Inbox>"');
+  });
+
+  it("interpolates counts in Chinese", () => {
+    expect(tr("view.matchedTasks", { count: 3 })).toBe("共 3 项");
+  });
+});
