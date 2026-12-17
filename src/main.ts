@@ -1,7 +1,8 @@
 import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import { QUICK_ADD_LANGS, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { resources, tr } from "./i18n";
-import { AddTaskModal, ConfirmModal } from "./modals";
+import { AddTaskModal } from "./ui/modals/addTask";
+import { ConfirmModal } from "./ui/modals/confirm";
 import { buildDailyMarkdownReport } from "./stats";
 import {
   DEFAULT_SETTINGS,

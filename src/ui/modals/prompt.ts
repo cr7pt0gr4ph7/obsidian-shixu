@@ -1,0 +1,62 @@
+import { Modal, App } from "obsidian";
+import { tr } from "../../i18n";
+import { isImeEvent } from "../utils";
+
+export class TextPromptModal extends Modal {
+  constructor(
+    app: App,
+    private opts: {
+      title: string;
+      placeholder?: string;
+      initial?: string;
+      confirmText?: string;
+      onSubmit: (value: string) => void | Promise<void>;
+    }
+  ) {
+    super(app);
+  }
+
+  onOpen() {
+    this.contentEl.empty();
+    this.contentEl.addClass("sx-modal");
+    this.titleEl.setText(this.opts.title);
+
+    const input = this.contentEl.createEl("input", {
+      cls: "sx-modal-input",
+      type: "text",
+      placeholder: this.opts.placeholder || "",
+      value: this.opts.initial || "",
+    });
+
+    const submit = async () => {
+      const v = input.value.trim();
+      if (!v) return;
+      this.close();
+      await this.opts.onSubmit(v);
+    };
+
+    input.addEventListener("keydown", (ev) => {
+      if (isImeEvent(ev)) return;
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        void submit();
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.close();
+      }
+    });
+
+    const btns = this.contentEl.createDiv("sx-modal-btns");
+    btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel") }).addEventListener("click", () => this.close());
+    btns.createEl("button", { cls: "sx-btn-primary", text: this.opts.confirmText || tr("common.ok") }).addEventListener("click", () => void submit());
+
+    window.setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 30);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+}

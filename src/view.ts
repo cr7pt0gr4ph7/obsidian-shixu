@@ -2,7 +2,15 @@
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./parser/dates";
 import { lang, tr } from "./i18n";
-import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, createPillLabel, initPillGroup, initToolbarGroup, isImeEvent, renderSmartPreview, syncPillGroup } from "./modals";
+import { AddTaskModal } from "./ui/modals/addTask";
+import { ListAppearanceModal } from "./ui/modals/appearance";
+import { ConfirmModal } from "./ui/modals/confirm";
+import { createPillLabel, initPillGroup, syncPillGroup } from "./ui/controls/pills";
+import { initToolbarGroup } from "./ui/controls/toolbar";
+import { renderSmartPreview } from "./ui/controls/smartPreview";
+import { autoSizeTextarea } from "./ui/controls/textarea";
+import { isImeEvent } from "./ui/utils";
+import { TextPromptModal } from "./ui/modals/prompt";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
 import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "./settings";
 import { ListInfo, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "./store";
