@@ -5,7 +5,7 @@ import { setLang } from "../src/i18n";
 const NOW = "2026-12-05"; // Saturday
 
 describe("parseSmartInput (Chinese keywords)", () => {
-  it("明天 + 重要", () => {
+  it("parses due date and importance: 明天 (tomorrow) + 重要 (important)", () => {
     const p = parseSmartInput("TTA溶解方案 明天 重要", NOW);
     expect(p).toMatchObject({ title: "TTA溶解方案", due: "2026-12-06", important: true });
   });
@@ -18,15 +18,15 @@ describe("parseSmartInput (Chinese keywords)", () => {
     expect(parseSmartInput(input, NOW).due).toBe(due);
   });
 
-  it("每天", () => {
+  it("parses daily repeat: 每天 (every day)", () => {
     expect(parseSmartInput("日报 每天", NOW)).toMatchObject({ title: "日报", repeat: "every day" });
   });
 
-  it("每月 + 重要且紧急", () => {
+  it("parses monthly repeat and priority: 每月 (every month) + 重要且紧急 (important and urgent)", () => {
     expect(parseSmartInput("学习 每月 重要且紧急", NOW)).toMatchObject({ repeat: "every month", important: true, urgent: true });
   });
 
-  it("每2周", () => {
+  it("parses repeat interval: 每2周 (every 2 weeks)", () => {
     expect(parseSmartInput("每2周 复盘", NOW)).toMatchObject({ title: "复盘", repeat: "every 2 weeks" });
   });
 
@@ -35,11 +35,11 @@ describe("parseSmartInput (Chinese keywords)", () => {
     expect(p).toMatchObject({ title: "写周报", time: "09:30", repeat: "every month", due: "2026-12-06" });
   });
 
-  it("parses 9点", () => {
+  it("parses hour: 9点 (9 o'clock)", () => {
     expect(parseSmartInput("站会 今天 9点", NOW)).toMatchObject({ title: "站会", time: "09:00" });
   });
 
-  it("parses 12点半", () => {
+  it("parses half hour: 12点半 (half past 12)", () => {
     expect(parseSmartInput(" lunch 12点半", NOW)).toMatchObject({ title: "lunch", time: "12:30" });
   });
 
@@ -47,7 +47,7 @@ describe("parseSmartInput (Chinese keywords)", () => {
     expect(parseSmartInput("版本 1.2.3 发布", NOW)).toMatchObject({ title: "版本 1.2.3 发布", time: null });
   });
 
-  it("does not split 工作日志", () => {
+  it("does not split words containing keywords: 工作日志 (work log) contains 工作日 (weekday)", () => {
     expect(parseSmartInput("工作日志", NOW).repeat).toBeNull();
   });
 });

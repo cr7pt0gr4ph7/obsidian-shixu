@@ -42,7 +42,7 @@ describe("resolveInitialSettings: field names saved before the order field exist
     expect(r.fieldNames).toEqual({ ...ENGLISH_FIELD_NAMES });
   });
 
-  it("completes Chinese field names with 排序", async () => {
+  it("completes Chinese field names with 排序 (order)", async () => {
     const r = await old({ important: "重要", urgent: "紧急", postponed: "顺延", yes: "是" });
     expect(r.fieldNames).toMatchObject({ order: "排序", important: "重要" });
   });
