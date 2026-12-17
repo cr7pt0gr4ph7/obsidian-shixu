@@ -2210,7 +2210,9 @@ export class ShixuView extends ItemView {
             : diffDays(todayStr, d) === 2
               ? tr("common.in2Days")
               : "";
-      head.createSpan("sx-day-card-title").setText(rel ? `${rel} · ${md} ${WEEKDAYS[dateObj.getDay()]}` : `${md} ${WEEKDAYS[dateObj.getDay()]}`);
+      const dayDate = `${md} ${WEEKDAYS[dateObj.getDay()]}`;
+      const dayTitle = rel ? `${rel} · ${dayDate}` : `${dayDate}`;
+      head.createSpan("sx-day-card-title").setText(dayTitle);
       this.colCount(head, openCount);
       this.addSectionAddButton(
         head,
@@ -2221,7 +2223,10 @@ export class ShixuView extends ItemView {
 
       if (i === 0 && totalCount > 0) {
         const pct = Math.round((doneCount / totalCount) * 100);
-        const prog = card.createDiv("sx-day-progress");
+        const prog = card.createDiv({
+          cls: "sx-day-progress",
+          attr: { title: `${dayTitle} · ${tr("common.tasksCompleted", { done: doneCount, count: totalCount, pct })}` },
+        });
         const bar = prog.createDiv("sx-day-progress-bar");
         bar.createDiv("sx-day-progress-fill").style.width = `${pct}%`;
         prog.createSpan("sx-day-progress-text").setText(`${doneCount}/${totalCount} (${pct}%)`);
