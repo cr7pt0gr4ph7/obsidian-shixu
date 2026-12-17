@@ -4,7 +4,7 @@ import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMon
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
-import { BoardLayout, ListInfo, SortMode, TaskNode, TaskStore, smartSort, taskCoversDate } from "./store";
+import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, smartSort, taskCoversDate } from "./store";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -428,7 +428,8 @@ export class ShixuView extends ItemView {
 
   // ---------- 滚动位置保存与恢复 ----------
 
-  private captureScroll(): { boardLeft: number; boardTop: number; cols: Map<string, number>; detailTop: number; memoListTop: number } {
+  private captureScroll(): { boardLeft: number; boardTop: number; cols: Map<string, number>; detailTop: number; memoListTop: number; railTop: number; railLeft: number } {
+    const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
     const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
     const cols = new Map<string, number>();
     this.contentEl.querySelectorAll<HTMLElement>("[data-scroll-key]").forEach((el) => {
@@ -443,6 +444,8 @@ export class ShixuView extends ItemView {
       cols,
       detailTop: detail?.scrollTop || 0,
       memoListTop: memoList?.scrollTop || 0,
+      railTop: rail?.scrollTop || 0,
+      railLeft: rail?.scrollLeft || 0,
     };
   }
 
@@ -460,6 +463,12 @@ export class ShixuView extends ItemView {
     if (detail) detail.scrollTop = snap.detailTop;
     const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
     if (memoList) memoList.scrollTop = snap.memoListTop;
+    // 侧边栏（折叠分组、切换清单 / 标签等操作都会整体重绘，需保持其滚动位置）
+    const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
+    if (rail) {
+      rail.scrollTop = snap.railTop;
+      rail.scrollLeft = snap.railLeft;
+    }
   }
 
   // ---------- 主渲染 ----------
@@ -705,19 +714,19 @@ export class ShixuView extends ItemView {
         if (s.key === "week") this.needScrollWeekToToday = true;
         if (s.key === "schedule") this.needScrollScheduleToNow = true;
         this.render();
-      
+
       })();
     });
     }
 
     // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
-    const listGroupHead = el.createDiv("sx-rail-group sx-rail-group-row");
-    listGroupHead.createSpan().setText(tr("view.myLists"));
+    const listsCollapsed = this.isRailGroupCollapsed("lists");
+    const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
     const addListIcon = listGroupHead.createEl("button", { cls: "sx-rail-plus", title: tr("common.newList") });
     setIcon(addListIcon, "plus");
     addListIcon.addEventListener("click", () => this.promptNewList());
 
-    for (const l of this.store.lists) {
+    for (const l of listsCollapsed ? [] : this.store.lists) {
       const isAct = this.section === "single-list" && this.activeListName === l.name;
       const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
       item.draggable = true;
@@ -761,7 +770,7 @@ export class ShixuView extends ItemView {
           await this.store.moveTask(taskId, l.name);
           new Notice(tr("view.movedToList", { name: l.name }));
         }
-      
+
       })();
     });
 
@@ -787,7 +796,7 @@ export class ShixuView extends ItemView {
         this.activeListName = l.name;
         this.section = "single-list";
         this.render();
-      
+
       })();
     });
       item.addEventListener("contextmenu", (ev) => {
@@ -798,8 +807,8 @@ export class ShixuView extends ItemView {
 
     // 标签总览入口（常驻显示，PC 左侧栏 & 手机 ☰ 抽屉均可一键按 #标签 筛选全部事项）
     const allTags = this.store.allTags();
-    const tagHead = el.createDiv("sx-rail-group sx-rail-group-row");
-    tagHead.createSpan().setText(tr("common.tags"));
+    const tagsCollapsed = this.isRailGroupCollapsed("tags");
+    const tagHead = this.buildRailGroupHead(el, "tags", tr("common.tags"));
     if (this.activeTag) {
       const clr = tagHead.createEl("button", { cls: "sx-rail-tag-clear", text: tr("common.clear") });
       clr.addEventListener("click", () => {
@@ -808,6 +817,7 @@ export class ShixuView extends ItemView {
         this.render();
       });
     }
+    if (tagsCollapsed) return;
     const tagWrap = el.createDiv("sx-rail-tags");
     if (!allTags.length) {
       tagWrap.createDiv("sx-rail-empty-tag").setText(tr("view.noTagsYetTypeTagIn"));
@@ -831,11 +841,37 @@ export class ShixuView extends ItemView {
           }
           this.mobileNavOpen = false;
           this.render();
-        
+
       })();
     });
       }
     }
+  }
+
+  private isRailGroupCollapsed(key: RailGroupKey): boolean {
+    return !!this.store.getSettings().collapsedRailGroups?.[key];
+  }
+
+  /** 侧边栏分组标题：点击标题（含折叠箭头）可折叠 / 展开该分组，状态保存在设置中 */
+  private buildRailGroupHead(el: HTMLElement, key: RailGroupKey, label: string): HTMLElement {
+    const collapsed = this.isRailGroupCollapsed(key);
+    const head = el.createDiv("sx-rail-group sx-rail-group-row" + (collapsed ? " is-collapsed" : ""));
+    const toggle = head.createEl("button", {
+      cls: "sx-rail-group-toggle",
+      attr: { "aria-expanded": String(!collapsed) },
+      title: collapsed ? tr("common.expand") : tr("common.collapse"),
+    });
+    toggle.createSpan().setText(label);
+    setIcon(toggle.createSpan("sx-rail-group-chevron"), collapsed ? "chevron-right" : "chevron-down");
+    toggle.addEventListener("click", () => {
+      void (async () => {
+        const st = this.store.getSettings();
+        st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: !collapsed };
+        await this.saveSettings();
+        this.render();
+      })();
+    });
+    return head;
   }
 
   /**
@@ -1088,7 +1124,7 @@ export class ShixuView extends ItemView {
         this.store.getSettings().boardLayout = layout === "list" ? "kanban" : "list";
         await this.saveSettings();
         this.render();
-      
+
       })();
     });
     }
@@ -1124,7 +1160,7 @@ export class ShixuView extends ItemView {
         } catch {
           new Notice(tr("view.monthlyReportGenerated"));
         }
-      
+
       })();
     });
     }
@@ -1145,7 +1181,7 @@ export class ShixuView extends ItemView {
           this.store.getSettings().daySpan = sp;
           await this.saveSettings();
           this.render();
-        
+
       })();
     });
       }
@@ -1161,7 +1197,7 @@ export class ShixuView extends ItemView {
         } catch {
           new Notice(tr("common.dailyReportGenerated"));
         }
-      
+
       })();
     });
     }
@@ -1192,7 +1228,7 @@ export class ShixuView extends ItemView {
           st.sortMode = cur === "smart" ? "time" : cur === "time" ? "manual" : "smart";
           await this.saveSettings();
           this.render();
-        
+
       })();
     });
       }
@@ -1259,7 +1295,7 @@ export class ShixuView extends ItemView {
           st.hideDoneByView[this.hideKey()] = cb.checked;
           await this.saveSettings();
           this.render();
-        
+
       })();
     });
         hide.createSpan().setText(tr("common.hideCompleted"));
@@ -2119,7 +2155,7 @@ export class ShixuView extends ItemView {
           await this.store.update(taskId, { due: dStr, time: hourStr });
           new Notice(tr("view.scheduledFor", { hourStr }));
         }
-      
+
       })();
     });
 
@@ -2189,7 +2225,7 @@ export class ShixuView extends ItemView {
           await this.store.update(taskId, { important: q.imp, urgent: q.urg });
           new Notice(tr("view.movedToQuadrant", { title: q.title }));
         }
-      
+
       })();
     });
 
@@ -2344,7 +2380,7 @@ export class ShixuView extends ItemView {
           if (this.selectedMemo === f.path) this.selectedMemo = target;
           new Notice(tr("view.movedToCategory", { category: this.memoCategoryLabel(value) }));
           this.render();
-        
+
       })();
     });
       }
@@ -2358,7 +2394,7 @@ export class ShixuView extends ItemView {
         this.memoFolder = value;
         this.selectedMemo = null;
         this.render();
-      
+
       })();
     });
     };
@@ -2413,7 +2449,7 @@ export class ShixuView extends ItemView {
           }
           this.selectedMemo = f.path;
           this.render();
-        
+
       })();
     });
       }
@@ -2463,7 +2499,7 @@ export class ShixuView extends ItemView {
       if (this.pendingMemoFlush) await this.pendingMemoFlush();
       this.memoPreview = !this.memoPreview;
       this.render();
-    
+
       })();
     });
 
@@ -2527,7 +2563,7 @@ export class ShixuView extends ItemView {
         await this.app.fileManager.renameFile(file, target);
         this.selectedMemo = target;
         this.render();
-      
+
       })();
     });
     }
@@ -2535,7 +2571,7 @@ export class ShixuView extends ItemView {
       void (async () => {
       await flushSave();
       this.openFile(file.path);
-    
+
       })();
     });
     btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () => {
@@ -2654,7 +2690,7 @@ export class ShixuView extends ItemView {
           await this.saveSettings();
         }
         await this.store.moveTask(draggedId, inlineListName, taskId);
-      
+
       })();
     });
     }
@@ -2684,7 +2720,7 @@ export class ShixuView extends ItemView {
         ev.preventDefault();
         await this.store.reorderList(fromList, listName);
       }
-    
+
       })();
     });
   }
@@ -2725,7 +2761,7 @@ export class ShixuView extends ItemView {
         await this.store.postpone(taskId, dateStr);
         new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
       }
-    
+
       })();
     });
   }
@@ -2758,7 +2794,7 @@ export class ShixuView extends ItemView {
       } else if (ev.key === "Escape") {
         input.blur();
       }
-    
+
       })();
     });
   }
@@ -3266,7 +3302,7 @@ export class ShixuView extends ItemView {
         await this.store.addTask(list.name, addSub.value.trim(), t.id);
         addSub.value = "";
       }
-    
+
       })();
     });
 
@@ -3387,7 +3423,7 @@ export class ShixuView extends ItemView {
       this.selectedId = null;
       this.render();
       new Notice(tr("common.deleted"));
-    
+
       })();
     });
   }

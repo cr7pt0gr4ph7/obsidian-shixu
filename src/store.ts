@@ -374,7 +374,10 @@ export interface ShixuSettings {
   fieldNames: FieldNames;
   emojiShorthands: boolean;
   quickAddLanguages: QuickAddLang[];
+  collapsedRailGroups: Record<RailGroupKey, boolean>;
 }
+
+export type RailGroupKey = "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** 默认文件夹、字段名与快捷输入解析语言按当前界面语言本地化；首次启动时写入设置并保存，之后切换语言不会改变它们 */
@@ -400,6 +403,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   boardLayout: "list",
   daySpan: 3,
   railWidth: 196,
+  collapsedRailGroups: { lists: false, tags: false },
 };
 
 /** 判断任务是否覆盖指定日期（支持单日任务与 🛫 开始 ~ 📅 结束 的持续多天任务） */

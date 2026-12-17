@@ -35,6 +35,7 @@ export default class ShixuPlugin extends Plugin {
 
     this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
     this.settings.hideDoneByView = Object.assign({}, DEFAULT_SETTINGS.hideDoneByView, loaded.hideDoneByView || {});
+    this.settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
     this.settings.listColors = Object.assign({}, loaded.listColors || {});
     this.settings.listIcons = Object.assign({}, loaded.listIcons || {});
 
