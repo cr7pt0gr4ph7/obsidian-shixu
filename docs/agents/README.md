@@ -21,7 +21,8 @@ What it covers:
 - **Two setups:** Vitest on `v2` and branches based on it (`*.test.ts` files),
   and the old `test/run.ts` assert script on `main`, `staging` and
   `new-staging`. How to tell which one a branch uses.
-- **Running:** `npm ci` (with a workaround when `registry.npmmirror.com` is
+- **Running:** `npm ci` (the lockfile should use `registry.npmjs.org`; older
+  branches still use `registry.npmmirror.com`, with a workaround when it is
   blocked), `npm test`, running one file or one test by name, watch mode, and
   `npm run build` for the type check that Vitest skips.
 - **Layout:** what each test file covers, the Vitest config and the `obsidian`
@@ -29,8 +30,8 @@ What it covers:
 - **Writing tests:** global settings are reset before every test in
   `test/setup.ts`, so set what a test needs inside it. `DEFAULT_SETTINGS` is
   always English in Node. Use a fixed "now", `toMatchObject` and `it.each`, a
-  fake vault for `TaskStore`, and keep the lockfile on the mirror registry when
-  adding dependencies.
+  fake vault for `TaskStore`, and keep new lockfile entries on
+  `registry.npmjs.org` when adding dependencies.
 - **The old script:** `ok`/`FAIL` output, shared state from top to bottom, and
   which files in `test/` are stale.
 

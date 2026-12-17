@@ -30,15 +30,26 @@ grep '"test' package.json; ls test
 npm ci
 ```
 
-`package-lock.json` resolves packages from `registry.npmmirror.com`, which a
-restricted network can block (`npm ci` then hangs or fails with HTTP 403). In
-that case, point npm at the default registry for this install only:
+`package-lock.json` should resolve packages from `registry.npmjs.org`. Branches
+based on `claude/v2-split-files` already do (commit `build: resolve npm packages
+from registry.npmjs.org`). Older branches (`main`, `staging`, `v2` and branches
+made from them) still point at `registry.npmmirror.com`. Check with:
+
+```bash
+grep -c registry.npmmirror.com package-lock.json
+```
+
+If that prints more than `0` and the mirror is blocked (`npm ci` hangs, or the
+proxy refuses it with HTTP 403), point npm at the default registry for this
+install only:
 
 ```bash
 npm ci --registry=https://registry.npmjs.org --replace-registry-host=registry.npmmirror.com --no-audit --no-fund
 ```
 
-This leaves the lockfile unchanged. Don't commit a changed lockfile.
+This leaves the lockfile unchanged. Don't commit a lockfile changed by this
+install. Switching a branch's lockfile to `registry.npmjs.org` is its own
+`build:` commit; make it only when the user asks.
 
 Vitest 5 needs Node 22.12 or newer (`node -v`).
 
@@ -116,13 +127,11 @@ Compare failures with the base branch before blaming your change.
   `test/obsidian-stub.ts`; otherwise the import is `undefined` at runtime.
 - **Language.** Test names are in English. Chinese input and expected output
   stay Chinese.
-- **Adding dev dependencies.** If you must install from `registry.npmjs.org`
-  (section 2), the new lockfile entries point there. Rewrite them to match the
-  rest of the lockfile before committing:
-
-  ```bash
-  sed -i 's#https://registry.npmjs.org/#https://registry.npmmirror.com/#g' package-lock.json
-  ```
+- **Adding dev dependencies.** Install them from `registry.npmjs.org`, and keep
+  the new lockfile entries pointing there. Don't rewrite them to
+  `registry.npmmirror.com`. On a branch whose lockfile still uses the mirror
+  (section 2), ask the user whether to switch the whole lockfile first, so it
+  doesn't mix both hosts.
 
 ## 6. The old assert script (`test/run.ts`)
 
