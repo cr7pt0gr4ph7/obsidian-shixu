@@ -5,7 +5,7 @@ import { today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { AddTaskModal } from "../modals/addTask";
 import { renderSmartPreview } from "../controls/smartPreview";
-import { isImeEvent } from "../utils";
+import { isImeEvent } from "../ime";
 import type { BoardLayout, SortMode } from "../../settings";
 import { TaskNode, TaskStore, smartSort } from "../../store";
 import type { Section } from "./sections";

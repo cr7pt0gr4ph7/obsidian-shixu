@@ -2,7 +2,7 @@
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
-import { isImeEvent } from "./utils";
+import { isImeEvent } from "./ime";
 import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./view/sections";
 import { ShixuViewContext } from "./view/context";

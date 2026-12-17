@@ -1,6 +1,6 @@
 import { Modal, App } from "obsidian";
 import { tr } from "../../i18n";
-import { isImeEvent } from "../utils";
+import { isImeEvent } from "../ime";
 
 export class TextPromptModal extends Modal {
   constructor(

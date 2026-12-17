@@ -1,7 +1,7 @@
 // Inline quick add at the bottom of a list column, with a live preview of the parsed input
 import { setIcon } from "obsidian";
 import { renderSmartPreview } from "../../controls/smartPreview";
-import { isImeEvent } from "../../utils";
+import { isImeEvent } from "../../ime";
 import type { ShixuViewContext } from "../context";
 
 export function buildQuickAdd(ctx: ShixuViewContext, col: HTMLElement, listName: string) {

@@ -5,7 +5,7 @@ import { tr } from "../../../i18n";
 import { createPillLabel, initPillGroup, syncPillGroup } from "../../controls/pills";
 import { initToolbarGroup } from "../../controls/toolbar";
 import { autoSizeTextarea } from "../../controls/textarea";
-import { isImeEvent } from "../../utils";
+import { isImeEvent } from "../../ime";
 import type { ListInfo, TaskNode } from "../../../store";
 import { TagSuggest } from "../../suggest/tag";
 import { isValidTag } from "../../../tags";

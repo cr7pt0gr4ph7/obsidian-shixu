@@ -6,7 +6,7 @@ import { TagSuggest } from "../suggest/tag";
 import { initPillGroup, syncPillGroup, createPillLabel } from "../controls/pills";
 import { renderSmartPreview } from "../controls/smartPreview";
 import { autoSizeTextarea } from "../controls/textarea";
-import { isImeEvent } from "../utils";
+import { isImeEvent } from "../ime";
 
 /**
  * Shiguangxu-style flagship "New task" modal: auto-growing note

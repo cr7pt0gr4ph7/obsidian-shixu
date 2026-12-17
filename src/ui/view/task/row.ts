@@ -2,7 +2,7 @@
 import { Menu, MenuItem, Notice, setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today, WEEKDAYS } from "../../../parser/dates";
 import { tr } from "../../../i18n";
-import { isImeEvent } from "../../utils";
+import { isImeEvent } from "../../ime";
 import type { ListInfo, TaskNode } from "../../../store";
 import { renderLinkedText } from "../../markdown";
 import { bindDayReorderTarget, bindTaskDrag } from "./dragDrop";
