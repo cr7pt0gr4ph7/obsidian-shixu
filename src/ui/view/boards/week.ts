@@ -4,7 +4,7 @@ import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
 import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./day";
 import { bindDateDropTarget } from "../task/dragDrop";
-import { colCount } from "../widgets";
+import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 
 export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
@@ -34,7 +34,7 @@ export function renderWeekSingleColumn(view: ShixuView, board: HTMLElement) {
     const md = fmtMonthDay(dateObj);
     head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
     colCount(head, openCount);
-    view.addSectionAddButton(
+    addSectionAddButton(
       head,
       tr("common.newTaskOn", { d }),
       () => view.openContextAddModal({ dateStr: d }),

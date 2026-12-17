@@ -4,7 +4,7 @@ import { canonicalRepeat, humanRepeat, today } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
-import { colCount } from "../widgets";
+import { colCount, addSectionAddButton } from "../widgets";
 import { renderTaskGroup } from "../task/group";
 
 export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
@@ -39,7 +39,7 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
     colCount(head, b.items.filter((x) => x.task.status === " ").length);
 
     if (b.key !== "custom") {
-      view.addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
+      addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
         view.openContextAddModal({ dateStr: today(), repeat: b.key })
       );
     }

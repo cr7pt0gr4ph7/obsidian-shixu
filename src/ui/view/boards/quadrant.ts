@@ -5,7 +5,7 @@ import { tr } from "../../../i18n";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { QuadDateFilter } from "../filters";
 import type { ShixuView } from "../../view";
-import { colCount, renderEmpty } from "../widgets";
+import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 
 /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
@@ -192,7 +192,7 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
     colCount(head, sorted.filter((r) => r.task.status === " ").length);
 
     const addDefaultDate = view.quadDateFilter === "today" ? today() : view.quadDateFilter === "custom" ? view.quadCustomDate : undefined;
-    view.addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
+    addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
       view.openContextAddModal({
         dateStr: addDefaultDate,
         important: q.imp,

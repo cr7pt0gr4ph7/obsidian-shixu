@@ -5,7 +5,7 @@ import { ListAppearanceModal } from "../../modals/appearance";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
-import { colCount, renderEmpty } from "../widgets";
+import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
 import { renderTaskGroup } from "../task/group";
 import { openListMenu, promptNewList } from "../rail/lists";
 
@@ -39,7 +39,7 @@ export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
     head.createSpan("sx-col-name").setText(l.name);
     colCount(head, openCount);
 
-    view.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
+    addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
       view.openContextAddModal({ defaultList: l.name })
     );
 
@@ -126,7 +126,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
     const ordered = view.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => visibleInBoard(view, r.task));
     colCount(head, ordered.filter((r) => r.task.status === " ").length);
 
-    view.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
+    addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
       view.openContextAddModal({ defaultList: l.name })
     );
 
