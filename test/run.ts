@@ -97,7 +97,7 @@ assert(tr("view.matchedTasks", { count: 3 }) === "共 3 项", tr("view.matchedTa
 assert(humanRepeat("every 2 weeks") === "每2周" && humanRepeat("every year") === "每年", "中文重复规则");
 
 // ---- Default folders on first launch (language is English at module load: no localStorage in node) ----
-import { resolveInitialSettings, setFieldNames, parseTaskLine, serializeTask, LEGACY_FIELD_NAMES } from "../src/store";
+import { resolveInitialSettings, setEmojiShorthands, setFieldNames, parseTaskLine, serializeTask, LEGACY_FIELD_NAMES } from "../src/store";
 void (async () => {
   const none = async () => false;
   let r = await resolveInitialSettings({}, none);
@@ -127,6 +127,19 @@ assert(serializeTask(line) === "- [ ] A [prio::ja] [rush::ja] [delay::2]", seria
 line = parseTaskLine("- [ ] B [prio::nein]")!;
 assert(!line.important && line.title === "B [prio::nein]", "非“是”值不视为标记");
 setFieldNames(LEGACY_FIELD_NAMES);
+
+// ---- Emoji shorthand ⏫ / 🔺 ----
+line = parseTaskLine("- [ ] 评审 ⏫ 🔺 📅 2026-12-10")!;
+assert(line.important && line.urgent && line.title === "评审", `关闭时也识别表情 ${JSON.stringify(line)}`);
+assert(serializeTask(line) === "- [ ] 评审 📅 2026-12-10 [重要::是] [紧急::是]", serializeTask(line));
+setEmojiShorthands(true);
+line = parseTaskLine("- [ ] 评审 ⏫\uFE0F 🔺 📅 2026-12-10 [顺延::1]")!;
+assert(line.important && line.urgent && line.title === "评审" && line.postponed === 1 && line.due === "2026-12-10", `开启时识别表情 ${JSON.stringify(line)}`);
+assert(serializeTask(line) === "- [ ] 评审 📅 2026-12-10 ⏫ 🔺 [顺延::1]", serializeTask(line));
+line = parseTaskLine("- [ ] 旧 [重要::是]")!;
+assert(line.important && serializeTask(line) === "- [ ] 旧 ⏫", "开启时字段写法仍可读取并转为表情");
+setEmojiShorthands(false);
+assert(serializeTask(line) === "- [ ] 旧 [重要::是]", "关闭后表情转回字段");
 
 // ---- Quick-add parsing languages: English / Chinese / both / none ----
 import { setQuickAddLanguages } from "../src/dates";

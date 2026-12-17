@@ -12,6 +12,7 @@ import {
   getFieldNames,
   isValidFieldName,
   resolveInitialSettings,
+  setEmojiShorthands,
   setFieldNames,
 } from "./store";
 import { Section, ShixuView, VIEW_TYPE_SHIXU } from "./view";
@@ -38,6 +39,7 @@ export default class ShixuPlugin extends Plugin {
     this.settings.listIcons = Object.assign({}, loaded.listIcons || {});
 
     this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
+    this.settings.emojiShorthands = loaded.emojiShorthands === true;
     this.settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
     // First launch: determine default folders and field names from the current UI language and save immediately; later changes of the Obsidian language won't change them
@@ -47,6 +49,7 @@ export default class ShixuPlugin extends Plugin {
       await this.saveSettings();
     }
     setFieldNames(this.settings.fieldNames);
+    setEmojiShorthands(this.settings.emojiShorthands);
     setQuickAddLanguages(this.settings.quickAddLanguages);
 
     this.store = new TaskStore(this.app, () => this.settings);
@@ -277,7 +280,6 @@ class ShixuSettingTab extends PluginSettingTab {
           }).open();
         })
       );
-
     const rows: { key: keyof FieldNames; name: string; desc: string }[] = [
       { key: "important", name: tr("settings.fieldImportant"), desc: tr("settings.fieldImportantDesc") },
       { key: "urgent", name: tr("settings.fieldUrgent"), desc: tr("settings.fieldUrgentDesc") },
@@ -297,6 +299,18 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
     }
+
+    new Setting(containerEl)
+      .setName(tr("settings.emojiShorthands"))
+      .setDesc(tr("settings.emojiShorthandsDesc"))
+      .addToggle((toggle) => {
+        toggle.setValue(this.plugin.settings.emojiShorthands);
+        toggle.onChange(async (on) => {
+          this.plugin.settings.emojiShorthands = on;
+          await this.plugin.saveSettings();
+          await this.plugin.store.applyFieldFormat({ emoji: on });
+        });
+      });
   }
 
   private async resetFieldNames(inputs: Partial<Record<keyof FieldNames, HTMLInputElement>>) {
@@ -309,7 +323,7 @@ class ShixuSettingTab extends PluginSettingTab {
     if ((Object.keys(next) as (keyof FieldNames)[]).every((k) => next[k] === current[k])) return;
     this.plugin.settings.fieldNames = next;
     await this.plugin.saveSettings();
-    await this.plugin.store.applyFieldNames(next);
+    await this.plugin.store.applyFieldFormat({ names: next });
   }
 
   private async commitFieldName(key: keyof FieldNames, input: HTMLInputElement) {
@@ -329,7 +343,7 @@ class ShixuSettingTab extends PluginSettingTab {
     input.value = value;
     this.plugin.settings.fieldNames = next;
     await this.plugin.saveSettings();
-    await this.plugin.store.applyFieldNames(next);
+    await this.plugin.store.applyFieldFormat({ names: next });
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */

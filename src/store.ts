@@ -81,6 +81,24 @@ function buildFieldRegexes() {
 }
 buildFieldRegexes();
 
+/** Emoji shorthand: ⏫ means important, 🔺 means urgent (optionally with variation selector U+FE0F) */
+export const EMOJI_IMPORTANT = "⏫";
+export const EMOJI_URGENT = "🔺";
+const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu };
+let emojiShorthands = false;
+
+/**
+ * When enabled, "important" and "urgent" are written as ⏫ / 🔺, otherwise as fields. Both forms are always recognized when reading,
+ * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
+ */
+export function setEmojiShorthands(on: boolean) {
+  emojiShorthands = on;
+}
+
+export function getEmojiShorthands(): boolean {
+  return emojiShorthands;
+}
+
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names) */
 export function setFieldNames(names: FieldNames) {
   fieldNames = { ...names };
@@ -159,6 +177,8 @@ export function parseTaskLine(line: string): TaskNode | null {
   };
   node.important = stripped(fieldRe.important);
   node.urgent = stripped(fieldRe.urgent);
+  if (stripped(EMOJI_RE.important)) node.important = true;
+  if (stripped(EMOJI_RE.urgent)) node.urgent = true;
 
   const pm = fieldRe.postponed.exec(rest);
   if (pm) {
@@ -234,8 +254,8 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.due) s += ` 📅 ${t.due}`;
   if (t.time) s += ` ⏰ ${t.time}`;
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
-  if (t.important) s += ` [${fieldNames.important}::${fieldNames.yes}]`;
-  if (t.urgent) s += ` [${fieldNames.urgent}::${fieldNames.yes}]`;
+  if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
+  if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.completedAt) s += ` ${t.status === "-" ? "❌" : "✅"} ${t.completedAt}`;
   const lines = [s];
@@ -352,6 +372,7 @@ export interface ShixuSettings {
   daySpan: 1 | 3 | 7;
   railWidth: number;
   fieldNames: FieldNames;
+  emojiShorthands: boolean;
   quickAddLanguages: QuickAddLang[];
 }
 
@@ -366,6 +387,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
     postponed: tr("defaults.fields.postponed"),
     yes: tr("defaults.fields.yes"),
   },
+  emojiShorthands: false,
   quickAddLanguages: [...QUICK_ADD_LANGS],
   defaultSection: "day",
   hideDone: false,
@@ -819,11 +841,12 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Change of field names: don't rewrite existing files, just re-read lists with the new settings.
-   * Files only use the new field names the next time the plugin saves that list.
+   * Change of field names or emoji shorthand setting: don't rewrite existing files, just re-read lists with the new settings.
+   * Files only use the new form the next time the plugin saves that list.
    */
-  async applyFieldNames(next: FieldNames) {
-    setFieldNames(next);
+  async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
+    if (next.names) setFieldNames(next.names);
+    if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
     await this.load(false);
     this.trigger("update");
   }
