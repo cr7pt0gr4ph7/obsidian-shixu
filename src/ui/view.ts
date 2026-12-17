@@ -261,6 +261,30 @@ export class ShixuView extends ItemView {
     const root = this.contentEl;
     root.empty();
     root.classList.add("sx-root");
+    this.renderRail(root);
+    restoreRailSearchFocus(this, focusedRailSearch);
+
+    const main = root.createDiv("sx-main");
+    buildHeader(this, main.createDiv("sx-header"));
+    this.renderFilterBar(main);
+
+    const body = main.createDiv("sx-body");
+    const board = body.createDiv("sx-board");
+    this.renderCurrentBoard(board);
+    this.renderDetailDrawer(body);
+
+    if (this.batchMode && this.section !== "memo" && this.section !== "stats") {
+      buildBatchBar(this, main.createDiv("sx-batchbar"));
+    }
+
+    restoreScroll(this, scrollSnap);
+    this.scrollToPendingTarget(board);
+    this.focusPendingInput(board, body);
+    restoreDetailFocus(this, focusSnap);
+  }
+
+  /** Sidebar with its resize handle; on mobile, a drawer with a backdrop */
+  private renderRail(root: HTMLElement) {
     if (this.mobileNavOpen) {
       const mBack = root.createDiv("sx-mobile-backdrop");
       mBack.addEventListener("click", () => {
@@ -278,11 +302,10 @@ export class ShixuView extends ItemView {
     buildRail(this, railEl);
     root.style.setProperty("--sx-rail-width", `${clampRailWidth(this.store.getSettings().railWidth)}px`);
     buildRailResizer(this, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
-    restoreRailSearchFocus(this, focusedRailSearch);
+  }
 
-    const main = root.createDiv("sx-main");
-    buildHeader(this, main.createDiv("sx-header"));
-
+  /** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */
+  private renderFilterBar(main: HTMLElement) {
     if (this.section === "list" || this.section === "single-list") {
       buildFilterBar(this, main.createDiv("sx-filterbar"));
     } else if (this.section === "quadrant") {
@@ -290,12 +313,10 @@ export class ShixuView extends ItemView {
     } else if (this.section !== "memo" && this.section !== "stats" && (this.query || this.activeTag)) {
       buildActiveFilterBanner(this, main.createDiv("sx-filterbar"));
     }
+  }
 
-    const body = main.createDiv("sx-body");
-    const board = body.createDiv("sx-board");
-    this.renderCurrentBoard(board);
-
-    // Floating drawer-style detail panel (doesn't squeeze the main view)
+  /** Floating drawer-style detail panel of the selected task (doesn't squeeze the main view) */
+  private renderDetailDrawer(body: HTMLElement) {
     if (this.selectedId && this.section !== "memo" && this.section !== "stats" && !this.batchMode) {
       const hit = this.store.find(this.selectedId);
       if (hit) {
@@ -319,13 +340,10 @@ export class ShixuView extends ItemView {
         this.selectedId = null;
       }
     }
+  }
 
-    if (this.batchMode && this.section !== "memo" && this.section !== "stats") {
-      buildBatchBar(this, main.createDiv("sx-batchbar"));
-    }
-
-    restoreScroll(this, scrollSnap);
-
+  /** Scroll requested by date navigation: the month's selected day, this week's today card or the current hour */
+  private scrollToPendingTarget(board: HTMLElement) {
     // The calendar's selected day only scrolls within the detail feed container, never pushing the heatmap calendar above off screen!
     if (this.section === "month" && this.needScrollMonthToSelected) {
       this.needScrollMonthToSelected = false;
@@ -346,7 +364,10 @@ export class ShixuView extends ItemView {
       const nowRow = board.querySelector(".sx-tl-row.is-now-hour");
       if (nowRow) nowRow.scrollIntoView({ block: "center", behavior: "smooth" });
     }
+  }
 
+  /** Focus requested by the last action: a list's quick-add input or the subtask input of the detail drawer */
+  private focusPendingInput(board: HTMLElement, body: HTMLElement) {
     if (this.focusList) {
       const targetName = this.focusList;
       this.focusList = null;
@@ -360,9 +381,8 @@ export class ShixuView extends ItemView {
       const subInput = body.querySelector<HTMLInputElement>(".sx-detail .sx-sub-add");
       if (subInput) subInput.focus();
     }
-
-    restoreDetailFocus(this, focusSnap);
   }
+
 
   // ---------- Saving and restoring focus in the detail drawer (the drawer is fully redrawn on data updates; afterwards focus returns to the same control) ----------
 
