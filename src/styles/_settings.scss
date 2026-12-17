@@ -1,0 +1,36 @@
+// Settings tab help blocks.
+
+.sx-help-box {
+  margin-top: 8px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-size: 13px;
+  line-height: 1.7;
+  h3 {
+    margin: 10px 0 6px;
+    font-size: 13.5px;
+  }
+  h3:first-child {
+    margin-top: 0;
+  }
+  ul {
+    margin: 0 0 8px;
+    padding-left: 18px;
+  }
+  li {
+    margin-bottom: 4px;
+    color: var(--text-muted);
+  }
+}
+
+.sx-help-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 10px 0 6px;
+  color: var(--text-normal);
+  &:first-child {
+    margin-top: 0;
+  }
+}

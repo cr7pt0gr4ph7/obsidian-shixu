@@ -1,0 +1,208 @@
+// Eisenhower matrix: 2×2 quadrant cards, filter bar and single-quadrant zoom.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-quad-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  min-width: 0;
+  overflow: hidden;
+  @include card-surface;
+  &.is-drag-over {
+    border-color: var(--sx-primary) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 22%, transparent) !important;
+    background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
+  }
+  &.q1,
+  &.q2,
+  &.q3,
+  &.q4 {
+    border: none !important;
+    border-top: none !important;
+  }
+  .theme-dark & {
+    @include card-surface-dark;
+  }
+  @include phone {
+    border-radius: 14px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+.sx-quad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  height: 100%;
+  gap: 18px;
+  padding: 16px 22px 22px;
+  &.is-zoomed {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  @include phone {
+    grid-template-rows: none;
+    // Quadrants and stats review: smooth single-column layout + safe bottom padding
+    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 14px !important;
+    padding: 0 !important;
+  }
+}
+
+.sx-quad-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 4px;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.sx-quad-idx {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  width: 22px;
+  height: 22px;
+  text-align: center;
+  line-height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+.sx-quad-card.q1 .sx-quad-idx,
+.sx-quad-card.q1 .sx-quad-title {
+  color: #e11d48;
+}
+
+.sx-quad-card.q2 .sx-quad-idx,
+.sx-quad-card.q2 .sx-quad-title {
+  color: #d97706;
+}
+
+.sx-quad-card.q3 .sx-quad-idx,
+.sx-quad-card.q3 .sx-quad-title {
+  color: #2563eb;
+}
+
+.sx-quad-card.q4 .sx-quad-idx,
+.sx-quad-card.q4 .sx-quad-title {
+  color: #64748b;
+}
+
+.sx-quad-title {
+  flex: 1;
+}
+
+.sx-root .sx-quad-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.sx-quad-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 6px 6px;
+  min-height: 0;
+  @include phone {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 4px 8px 10px !important;
+  }
+}
+
+.sx-quad-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sx-quad-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.sx-quad-stat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 10px;
+}
+
+.sx-quad-stat-name {
+  flex: 1;
+  color: var(--sx-title-ink);
+}
+
+.sx-quad-stat-val {
+  color: var(--sx-meta-ink);
+  font-weight: 600;
+}
+
+.sx-quad-zoom {
+  margin-left: 2px;
+}
+
+.sx-quad-head .sx-quad-zoom {
+  margin-left: 2px;
+}
+
+.sx-quad-filterbar {
+  // Keep "My lists" and group headings fully shown in the mobile drawer
+  padding: 7px 20px 3px;
+  gap: 6px;
+}
+
+.sx-root select.sx-quad-filter-sel {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--sx-border);
+  background: var(--sx-card);
+  color: var(--sx-title-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.sx-root input.sx-quad-date-input {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--sx-border);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 11.5px;
+  box-shadow: none;
+  &.is-active {
+    border-color: var(--sx-primary);
+    color: var(--sx-primary);
+    background: color-mix(in srgb, var(--sx-primary) 10%, var(--sx-card));
+  }
+}
+
+.sx-quad-match-cnt {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--sx-meta-ink);
+  padding: 2px 6px;
+}

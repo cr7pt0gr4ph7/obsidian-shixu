@@ -12,6 +12,7 @@
     "@types/node": "^22",
     "esbuild": "^0.28.2",
     "obsidian": "latest",
+    "sass": "^1.109.0",
     "tslib": "^2",
     "typescript": "^5",
     "vitest": "^5.1.2"

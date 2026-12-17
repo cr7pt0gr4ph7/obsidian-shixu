@@ -1,0 +1,111 @@
+// Inline “add task” boxes at the top of lists and columns.
+
+.sx-quickadd {
+  padding: 6px 8px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--sx-border) 55%, transparent);
+}
+
+.sx-quickadd-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--sx-bg);
+  cursor: text;
+  transition: border-color 0.14s ease, background 0.14s ease;
+  &:focus-within {
+    border-color: var(--sx-primary);
+    background: var(--sx-card);
+  }
+}
+
+.sx-root .sx-quickadd-box input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--sx-title-ink);
+  font-size: 12.5px;
+  box-shadow: none;
+  outline: none;
+}
+
+.sx-quickadd-ic {
+  display: flex;
+  align-items: center;
+  color: var(--sx-meta-ink);
+  flex: 0 0 auto;
+  pointer-events: none;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.sx-addbar-wrap {
+  padding: 6px 8px 8px;
+}
+
+.sx-stream-wrap > .sx-addbar-wrap {
+  padding: 0;
+}
+
+.sx-addbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 4px;
+  border: 1px solid color-mix(in srgb, var(--sx-border) 85%, transparent);
+  border-radius: 9px;
+  background: var(--sx-bg);
+  transition: border-color 0.14s ease, background 0.14s ease;
+  cursor: text;
+  &:focus-within {
+    border-color: var(--sx-primary);
+    background: var(--sx-card);
+  }
+}
+
+.sx-root .sx-addbar input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--sx-title-ink);
+  font-size: 12.5px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.sx-root select.sx-addbar-list {
+  max-width: 108px;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  flex: 0 1 auto;
+  border: none;
+  background: transparent;
+  color: var(--sx-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 4px 0 6px;
+  margin: 0;
+  cursor: pointer;
+  box-shadow: none;
+  &:hover {
+    background: color-mix(in srgb, var(--sx-primary) 10%, transparent);
+    border-radius: 6px;
+  }
+}

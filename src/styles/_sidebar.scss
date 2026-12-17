@@ -1,0 +1,798 @@
+// Left navigation sidebar (rail): logo, sections, lists, tags, favourites, search, resizer, settings footer
+// and the mobile drawer.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-rail {
+  width: var(--sx-rail-width, 196px);
+  flex: 0 0 var(--sx-rail-width, 196px);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: calc(12px - var(--scrollbar-width));
+  // Apple-style softly layered sidebar and translucent frosted sticky top bar (subtle translucency while
+  // scrolling, perfectly clean at rest)
+  background: #f0f1f4;
+  border-right: 1px solid rgba(0, 0, 0, 0.055);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
+  .theme-dark & {
+    background: #181a1f;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: none;
+  }
+  @include phone {
+    flex: 0 0 auto;
+    gap: 4px;
+    width: 264px !important;
+    max-width: 82vw;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-top: none !important;
+    background: #ffffff !important;
+    box-shadow: 12px 0 36px rgba(15, 23, 42, 0.16) !important;
+    z-index: 500;
+    transform: translateX(-105%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    @include no-select;
+    @include contain-scroll;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    .theme-dark & {
+      background: #1c1e24 !important;
+      border-right-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    &.is-mobile-open {
+      transform: translateX(0);
+    }
+  }
+}
+
+.sx-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 4px 6px 12px;
+  color: var(--sx-title-ink);
+}
+
+@include phone {
+  .sx-logo,
+  .sx-rail-group,
+  .sx-rail-spacer {
+    display: none;
+  }
+  .sx-rail .sx-logo,
+  .sx-rail .sx-rail-group {
+    display: flex !important;
+  }
+  .sx-rail .sx-logo {
+    padding: 2px 4px 6px !important;
+    margin-bottom: 2px !important;
+  }
+}
+
+.sx-logo-icon {
+  color: var(--sx-primary);
+  display: flex;
+  align-items: center;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.sx-logo-text {
+  flex: 1;
+}
+
+.sx-root button.sx-logo-add {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--sx-border);
+  background: var(--sx-bg);
+  color: var(--text-normal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  transition: all 0.14s ease;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+  &:hover {
+    background: var(--sx-primary);
+    border-color: var(--sx-primary);
+    color: #fff;
+  }
+}
+
+.sx-rail-group {
+  font-weight: 600;
+  padding: 10px 10px 4px;
+  letter-spacing: 0.6px;
+}
+
+.sx-root .sx-rail-group {
+  font-size: 10.5px;
+  color: #b0b7c3;
+}
+
+@include phone {
+  .sx-rail .sx-rail-group {
+    margin-top: 8px !important;
+    padding: 2px 8px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+.sx-rail-item {
+  padding: 7px 10px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  @include phone {
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+}
+
+@include phone {
+  .sx-memo-side .sx-rail-item {
+    white-space: nowrap;
+  }
+}
+
+.sx-root .sx-rail-item.sx-rail-no-match,
+.sx-root .sx-rail-item.sx-rail-no-match:hover {
+  // Placeholder row for sidebar searches without results: reuses the padding and font size of .sx-rail-item,
+  // keeping the same height as regular entries, but is not clickable
+  cursor: default;
+  background: transparent;
+  color: #9ca3af;
+}
+
+.theme-dark .sx-root .sx-rail-item.sx-rail-no-match {
+  color: #64748b;
+}
+
+.sx-rail-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sx-rail-lists .sx-rail-no-match .sx-rail-left {
+  // The height of list entries is determined by the 17px list icon (.sx-list-ic-xs); the placeholder row
+  // keeps the same content height
+  min-height: 17px;
+}
+
+.sx-rail-list-item .sx-rail-left,
+.sx-rail-folder-item .sx-rail-left,
+.sx-rail-tag-item .sx-rail-left {
+  // "My lists" in tree mode: indented by level, folder rows are collapsible
+  padding-left: calc(var(--sx-depth, 0) * 14px);
+}
+
+.sx-rail-icon {
+  display: flex;
+  align-items: center;
+  color: var(--sx-muted);
+  flex: 0 0 auto;
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.sx-rail-item.is-active .sx-rail-icon {
+  color: var(--sx-primary);
+}
+
+.sx-rail-folder-item .sx-rail-icon {
+  width: 17px;
+  justify-content: center;
+}
+
+.sx-rail-folder-item .sx-rail-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sx-root .sx-rail-icon {
+  opacity: 0.68;
+}
+
+.sx-root .sx-rail-item.is-active .sx-rail-icon {
+  opacity: 0.92;
+}
+
+.sx-rail-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sx-rail-badge {
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-muted) 10%, transparent);
+}
+
+.sx-rail-item.is-active .sx-rail-badge {
+  background: color-mix(in srgb, var(--sx-primary) 16%, transparent);
+  color: var(--sx-primary);
+}
+
+.sx-rail-list-item:hover .sx-rail-trail .sx-rail-badge,
+.sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge,
+.sx-rail-has-more:hover .sx-rail-trail .sx-rail-badge,
+.sx-rail-has-more:focus-within .sx-rail-trail .sx-rail-badge {
+  visibility: hidden;
+}
+
+.sx-root .sx-rail-badge {
+  @include count-text;
+  .theme-dark & {
+    @include count-text-dark;
+  }
+}
+
+.sx-rail-spacer {
+  flex: 1;
+  min-height: 8px;
+}
+
+@include phone {
+  .sx-rail .sx-rail-spacer {
+    display: block !important;
+  }
+}
+
+.sx-rail-add {
+  color: var(--sx-muted);
+  margin-top: 6px;
+  border: 1px dashed var(--sx-border);
+  &:hover {
+    color: var(--sx-primary);
+    border-color: color-mix(in srgb, var(--sx-primary) 45%, var(--sx-border));
+  }
+  @include phone {
+    margin-top: 0;
+  }
+}
+
+.sx-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  @include phone {
+    // Second row action bar: single row with smooth horizontal scrolling, never truncated or wrapped
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px !important;
+    padding: 2px 0;
+    // Prevent accidentally triggering Obsidian vertical / horizontal swipes: horizontal scrollbars lock
+    // horizontal gestures, main content area isolates overscroll
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    display: none !important;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    > * {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.sx-rail-group-row {
+  // Sidebar "My lists" and drag-and-drop sorting
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sx-root button.sx-rail-group-toggle {
+  // Collapsible sidebar group headings (My lists / Tags)
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 0 -4px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: transparent;
+    color: var(--sx-primary);
+  }
+}
+
+.sx-rail-group-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.sx-root button.sx-rail-plus {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover {
+    background: var(--sx-hover);
+    color: var(--sx-primary);
+  }
+}
+
+.sx-root button.sx-rail-plus:not(.clickable-icon),
+.sx-root button.sx-logo-add:not(.clickable-icon) {
+  box-shadow: none;
+}
+
+.sx-rail-group-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sx-root button.sx-rail-search-toggle.is-active,
+.sx-root button.sx-rail-tree-toggle.is-active {
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--sx-primary);
+}
+
+.sx-root .sx-rail .sx-rail-search,
+.sx-root .sx-rail .sx-rail-search:focus-within {
+  // Search box below the "My lists" / "Tags" header: spans the sidebar width, filters by name
+  width: auto;
+  margin: 2px 4px 4px;
+}
+
+.sx-rail-lists {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sx-rail-folder-item {
+  color: var(--sx-meta-ink);
+}
+
+.sx-rail-tag-chevron {
+  // Tree display of "Tags": collapse arrow placeholder for alignment, pure group rows (parent not used as a
+  // tag itself) de-emphasized
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-right: -4px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-rail-tag-group,
+.sx-rail-tag-group .sx-rail-hash {
+  color: var(--sx-meta-ink);
+}
+
+.sx-rail-list-item {
+  position: relative;
+  &.is-drop-before::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: -1px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+  }
+  &.is-drag-over {
+    background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
+    color: var(--sx-primary);
+  }
+}
+
+.sx-rail-trail {
+  // Sidebar lists and tags: on hover the "More" button (⋯) replaces the incomplete count badge
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  min-height: 20px;
+}
+
+.sx-rail-slot {
+  // The badge and the "More" button are stacked in the same grid cell: the width is the larger of the two,
+  // and hovering only toggles visibility without causing layout jumps
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.sx-root .sx-rail-slot .sx-rail-more {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.sx-root .sx-rail-more,
+.sx-root .sx-rail-pin {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+
+.sx-root .sx-rail-more svg,
+.sx-root .sx-rail-pin svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sx-root .sx-rail-more:hover,
+.sx-root .sx-rail-pin:hover {
+  background: color-mix(in srgb, var(--sx-muted) 16%, transparent);
+  color: var(--text-normal);
+}
+
+.sx-root .sx-rail-list-item:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:focus-within .sx-rail-slot .sx-rail-more {
+  visibility: visible;
+}
+
+.sx-root .sx-rail-item.is-pinned .sx-rail-pin,
+.sx-root .sx-rail-list-item:hover .sx-rail-pin,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-pin,
+.sx-root .sx-rail-has-more:hover .sx-rail-pin,
+.sx-root .sx-rail-has-more:focus-within .sx-rail-pin {
+  // Pin button: always shown for pinned entries, shown only on hover / focus for unpinned entries
+  display: inline-flex;
+}
+
+.sx-root .sx-rail-item.is-pinned .sx-rail-pin {
+  color: var(--sx-primary);
+}
+
+.sx-rail-pin > span {
+  display: inline-flex;
+}
+
+.sx-root .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-idle,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-idle {
+  display: none;
+}
+
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-hover {
+  display: inline-flex;
+}
+
+.sx-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.14);
+  z-index: 25;
+}
+
+.sx-rail-item {
+  border-radius: 8px;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+  .theme-dark &:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  // Apple Finder / Things 3 style floating pure white active pill
+  &.is-active {
+    background: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  }
+  .theme-dark &.is-active {
+    background: #252830;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }
+}
+
+.sx-root .sx-rail-item {
+  font-size: 12.5px;
+  color: #71717a;
+}
+
+.sx-root .sx-rail-item.is-active {
+  color: #27272a;
+}
+
+.theme-dark .sx-root .sx-rail-item {
+  color: #7d8597;
+}
+
+.theme-dark .sx-root .sx-rail-item.is-active {
+  color: #e2e8f0;
+}
+
+@include phone {
+  .sx-rail .sx-rail-item,
+  .sx-rail .sx-rail-list-item,
+  .sx-rail .sx-rail-tag-item {
+    display: flex !important;
+    padding: 6px 10px !important;
+    font-size: 13.5px !important;
+    min-height: 32px !important;
+  }
+}
+
+.sx-root button.sx-sec-add-btn:not(.clickable-icon) {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-left: auto;
+  border-radius: 999px;
+  border: none;
+  background-color: transparent;
+  color: var(--sx-meta-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+  transition: background 0.14s ease, color 0.14s ease;
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #111827;
+  }
+  .theme-dark &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+  }
+}
+
+.sx-root button.sx-sec-add-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon) {
+  // Day card "Reset manual sort" button sits to the left of "+"
+  margin-left: 2px;
+}
+
+.sx-mobile-backdrop {
+  // Fully hide mobile-only elements on desktop
+  display: none !important;
+  @include phone {
+    // Sidebar becomes a native slide-in drawer from the left (tap ☰ at the top left to slide out; bottom
+    // avoids the Obsidian floating bar)
+    display: block !important;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 490;
+    position: absolute !important;
+    inset: 0 !important;
+  }
+}
+
+.sx-root button.sx-rail-tag-clear {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover {
+    background: var(--sx-hover);
+    color: var(--sx-primary);
+  }
+}
+
+.sx-rail-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sx-rail-hash {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9ca3af;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sx-rail-tag-item.is-active .sx-rail-hash {
+  color: var(--sx-primary);
+}
+
+.sx-rail {
+  // Prevent flex shrinking in the sidebar, ensuring "My lists" and "Tags" are fully scrollable
+  > * {
+    flex-shrink: 0;
+  }
+  @include phone {
+    // Mobile only (<= 760px, strictly isolated from desktop): clearly indented subtasks + smaller font,
+    // drawer shows "My lists" and "Tags" on the first screen, 3 buttons without wrapping
+    // Compact drawer: show "My lists" directly on the drawer's first screen, with "Tags" just a scroll away
+    padding: 10px 10px 96px !important;
+  }
+}
+
+.sx-rail-empty-tag {
+  font-size: 11.5px;
+  color: #9ca3af;
+  padding: 5px 10px 8px;
+  line-height: 1.4;
+  .theme-dark & {
+    color: #64748b;
+  }
+}
+
+.sx-rail-resizer {
+  flex: 0 0 8px;
+  width: 8px;
+  margin: 0 -4px;
+  position: relative;
+  z-index: 5;
+  cursor: col-resize;
+  touch-action: none;
+  align-self: stretch;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: transparent;
+    transition: background 0.14s ease;
+  }
+  &:hover::after,
+  &.is-dragging::after {
+    background: var(--sx-primary, var(--interactive-accent));
+  }
+  @include phone {
+    display: none !important;
+  }
+}
+
+.sx-root.sx-rail-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.sx-rail-foot {
+  // The bottom padding area is also filled with the footer's background (negative bottom/margin offsets the
+  // sidebar's own padding-bottom), so scrolling content doesn't show through below the gear
+  position: sticky;
+  bottom: -12px;
+  margin-bottom: -12px;
+  padding: 6px 0 12px;
+  display: flex;
+  justify-content: flex-end;
+  background: inherit;
+  z-index: 1;
+}
+
+// The phone drawer's padding-bottom is 96px (avoiding the Obsidian floating toolbar); the gear sits above it
+@include phone {
+  .sx-rail .sx-rail-foot {
+    bottom: -96px;
+    margin-bottom: -96px;
+    padding-bottom: 96px;
+  }
+}
+
+.sx-root button.sx-rail-settings {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition: background 0.12s ease, color 0.12s ease;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+  &:hover {
+    background: var(--sx-hover);
+    color: var(--sx-primary);
+  }
+}
