@@ -5,6 +5,7 @@ import { tr } from "../../../i18n";
 import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
+import { colCount } from "../widgets";
 
 export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -57,7 +58,7 @@ export function renderMultiDayStack(view: ShixuView, board: HTMLElement) {
     const dayDate = `${md} ${WEEKDAYS[dateObj.getDay()]}`;
     const dayTitle = rel ? `${rel} · ${dayDate}` : `${dayDate}`;
     head.createSpan("sx-day-card-title").setText(dayTitle);
-    view.colCount(head, openCount);
+    colCount(head, openCount);
     view.addSectionAddButton(
       head,
       tr("common.newTaskOn", { d }),

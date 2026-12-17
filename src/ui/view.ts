@@ -29,6 +29,7 @@ import { renderWeekSingleColumn } from "./view/boards/week";
 import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
 import { renderUndatedInbox } from "./view/boards/undated";
 import { bindDayReorderTarget, bindTaskDrag, bindTaskDropEnd } from "./view/task/dragDrop";
+import { colCount, renderEmpty } from "./view/widgets";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -1988,7 +1989,7 @@ export class ShixuView extends ItemView {
     const doneRows = rows.filter((r) => r.task.status !== " ");
 
     if (!openRows.length && !doneRows.length) {
-      this.renderEmpty(container, tr("common.noTasks"));
+      renderEmpty(container, tr("common.noTasks"));
       return;
     }
 
@@ -2021,11 +2022,6 @@ export class ShixuView extends ItemView {
         }
       }
     }
-  }
-
-  /** Append a `.sx-col-count` badge showing `text` (default: `n`), with an "<n> tasks" tooltip. */
-  colCount(parent: HTMLElement, n: number, text: string = String(n)) {
-    parent.createSpan({ cls: "sx-col-count", text, attr: { title: tr("view.numTasks", { count: n }) } });
   }
 
   private buildQuickAdd(col: HTMLElement, listName: string) {
@@ -2127,12 +2123,6 @@ export class ShixuView extends ItemView {
     });
 
     return { input, sel };
-  }
-
-  renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
-    const empty = parent.createDiv("sx-empty");
-    setIcon(empty.createDiv("sx-empty-ic"), icon);
-    empty.createDiv("sx-empty-text").setText(text);
   }
 
   private openWikiLink(link: string) {
@@ -2523,7 +2513,7 @@ export class ShixuView extends ItemView {
     subHead.createDiv("sx-detail-label").setText(tr("view.subtasks"));
     if (t.children.length) {
       const done = t.children.filter((c) => c.status !== " ").length;
-      this.colCount(subHead, t.children.length, `${done}/${t.children.length}`);
+      colCount(subHead, t.children.length, `${done}/${t.children.length}`);
     }
 
     const renderDetailSub = (c: TaskNode) => {

@@ -2,6 +2,7 @@
 import { setIcon } from "obsidian";
 import { tr } from "../../../i18n";
 import type { ShixuView } from "../../view";
+import { colCount, renderEmpty } from "../widgets";
 
 export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -24,7 +25,7 @@ export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
     const ic = head.createSpan("sx-list-ic c-" + view.store.colorOf(l.name));
     setIcon(ic, view.store.iconOf(l.name));
     head.createSpan("sx-col-name").setText(l.name);
-    view.colCount(head, rows.filter((r) => r.task.status === " ").length);
+    colCount(head, rows.filter((r) => r.task.status === " ").length);
     head.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
@@ -34,5 +35,5 @@ export function renderUndatedInbox(view: ShixuView, board: HTMLElement) {
     const body = sec.createDiv("sx-list-sec-body");
     view.renderTaskGroup(body, rows, `undated:${l.name}`, l.name);
   }
-  if (!totalShown) view.renderEmpty(wrap, tr("view.noUnscheduledTasks"));
+  if (!totalShown) renderEmpty(wrap, tr("view.noUnscheduledTasks"));
 }

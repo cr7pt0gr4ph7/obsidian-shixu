@@ -5,6 +5,7 @@ import { ListAppearanceModal } from "../../modals/appearance";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
+import { colCount, renderEmpty } from "../widgets";
 
 export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
   if (renderNoPinnedLists(view, board)) return;
@@ -34,7 +35,7 @@ export function renderFocusedAllList(view: ShixuView, board: HTMLElement) {
     });
 
     head.createSpan("sx-col-name").setText(l.name);
-    view.colCount(head, openCount);
+    colCount(head, openCount);
 
     view.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
       view.openContextAddModal({ defaultList: l.name })
@@ -98,7 +99,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
   const allHead = allCol.createDiv("sx-col-head");
   setIcon(allHead.createSpan("sx-col-head-ic"), "layers");
   allHead.createSpan("sx-col-name").setText(tr("common.all"));
-  view.colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
+  colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
   const allBody = allCol.createDiv("sx-col-body");
   allBody.dataset.scrollKey = "col:__all__";
   view.renderTaskGroup(allBody, sortedAll, "col:__all__");
@@ -121,7 +122,7 @@ export function renderKanbanBoard(view: ShixuView, board: HTMLElement) {
 
     head.createSpan("sx-col-name").setText(l.name);
     const ordered = view.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => visibleInBoard(view, r.task));
-    view.colCount(head, ordered.filter((r) => r.task.status === " ").length);
+    colCount(head, ordered.filter((r) => r.task.status === " ").length);
 
     view.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
       view.openContextAddModal({ defaultList: l.name })
@@ -155,7 +156,7 @@ export function boardLists(view: ShixuView): ListInfo[] {
 export function renderNoPinnedLists(view: ShixuView, board: HTMLElement): boolean {
   if (view.section !== "list" || view.quickFilter !== "favorites" || boardLists(view).length) return false;
   board.classList.add("sx-single-col-board");
-  view.renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
+  renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
   return true;
 }
 

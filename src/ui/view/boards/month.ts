@@ -4,6 +4,7 @@ import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindDateDropTarget } from "../task/dragDrop";
+import { colCount } from "../widgets";
 
 export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-month-board");
@@ -150,7 +151,7 @@ export function renderMonthHeatmap(view: ShixuView, board: HTMLElement) {
         : openN > 0
           ? tr("view.badgeOpen", { openN })
           : tr("view.free");
-    view.colCount(head, rows.length, badgeText);
+    colCount(head, rows.length, badgeText);
     view.addSectionAddButton(head, tr("view.newTaskOn", { ds }), () =>
       view.openContextAddModal({ dateStr: ds })
     );

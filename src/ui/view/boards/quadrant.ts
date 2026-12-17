@@ -5,6 +5,7 @@ import { tr } from "../../../i18n";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { QuadDateFilter } from "../filters";
 import type { ShixuView } from "../../view";
+import { colCount, renderEmpty } from "../widgets";
 
 /** Quadrant-specific multi-dimensional filter bar: by list, date range, whether a date is set, a specific day */
 export function buildQuadFilterBar(view: ShixuView, el: HTMLElement) {
@@ -187,7 +188,7 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
       }
     }
     const sorted = view.sortRows(rows);
-    view.colCount(head, sorted.filter((r) => r.task.status === " ").length);
+    colCount(head, sorted.filter((r) => r.task.status === " ").length);
 
     const addDefaultDate = view.quadDateFilter === "today" ? today() : view.quadDateFilter === "custom" ? view.quadCustomDate : undefined;
     view.addSectionAddButton(head, tr("view.newTaskInQuadrant", { title: q.title }), () =>
@@ -208,7 +209,7 @@ export function renderQuadrant(view: ShixuView, board: HTMLElement) {
 
     const body = card.createDiv("sx-quad-body");
     body.dataset.scrollKey = `quad:${q.cls}`;
-    if (!sorted.length) view.renderEmpty(body, tr("common.noTasks"));
+    if (!sorted.length) renderEmpty(body, tr("common.noTasks"));
     else for (const r of sorted) view.buildTask(body, r.list, r.task, 0);
   }
 }

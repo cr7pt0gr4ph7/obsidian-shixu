@@ -7,6 +7,7 @@ import { TextPromptModal } from "../../modals/prompt";
 import { getFolder, isRootFolder } from "../../../store";
 import { renderMarkdownPreview } from "../../markdown";
 import type { ShixuView } from "../../view";
+import { renderEmpty } from "../widgets";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 const UNCATEGORIZED = "未分类";
@@ -125,7 +126,7 @@ export async function renderMemo(view: ShixuView, board: HTMLElement) {
   addBtn.addEventListener("click", () => createMemo(view));
 
   if (!shown.length) {
-    view.renderEmpty(listEl, tr("view.noMemos"));
+    renderEmpty(listEl, tr("view.noMemos"));
   } else {
     for (const f of shown) {
       const it = listEl.createDiv("sx-memo-item" + (view.selectedMemo === f.path ? " is-selected" : ""));
@@ -153,7 +154,7 @@ export async function renderMemo(view: ShixuView, board: HTMLElement) {
   const detail = wrap.createDiv("sx-memo-detail");
   const file = shown.find((f) => f.path === view.selectedMemo) || shown[0];
   if (!file) {
-    view.renderEmpty(detail, tr("view.selectOrCreateAMemo"));
+    renderEmpty(detail, tr("view.selectOrCreateAMemo"));
     return;
   }
   view.selectedMemo = file.path;

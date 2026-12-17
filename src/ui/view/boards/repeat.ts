@@ -4,6 +4,7 @@ import { canonicalRepeat, humanRepeat, today } from "../../../parser/dates";
 import { tr } from "../../../i18n";
 import type { ListInfo, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
+import { colCount } from "../widgets";
 
 export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
   const hideDone = view.hideDone();
@@ -34,7 +35,7 @@ export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
     const head = col.createDiv("sx-col-head");
     setIcon(head.createSpan("sx-col-head-ic"), b.icon);
     head.createSpan("sx-col-name").setText(b.label);
-    view.colCount(head, b.items.filter((x) => x.task.status === " ").length);
+    colCount(head, b.items.filter((x) => x.task.status === " ").length);
 
     if (b.key !== "custom") {
       view.addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>

@@ -6,6 +6,7 @@ import { AddTaskModal } from "../../modals/addTask";
 import { ListInfo, taskCoversDate, TaskNode } from "../../../store";
 import type { ShixuView } from "../../view";
 import { bindTaskDrag } from "../task/dragDrop";
+import { colCount } from "../widgets";
 
 export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   board.classList.add("sx-single-col-board");
@@ -44,7 +45,7 @@ export function renderHourlySchedule(view: ShixuView, board: HTMLElement) {
   const allDayCard = wrap.createDiv("sx-timeline-allday");
   const adHead = allDayCard.createDiv("sx-timeline-allday-head");
   adHead.createSpan().setText(tr("view.allDayNoTime"));
-  view.colCount(adHead, allDayRows.length);
+  colCount(adHead, allDayRows.length);
   if (allDayRows.length) {
     const adBody = allDayCard.createDiv("sx-timeline-allday-body");
     for (const r of view.sortRows(allDayRows)) view.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
