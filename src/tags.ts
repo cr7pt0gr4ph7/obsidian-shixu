@@ -1,0 +1,36 @@
+/**
+ * #tag recognition rules, consistent with Obsidian itself.
+ *
+ * Obsidian's (app.js) rules:
+ *   - `#` must be at the start of the line or after a whitespace character;
+ *   - the tag body is the longest run of "non-forbidden characters"; the forbidden characters are: whitespace,
+ *     U+2000–U+206F (General Punctuation), U+2E00–U+2E7F (Supplemental Punctuation) and
+ *     ' ! " # $ % & ( ) * + , . : ; < = > ? @ ^ ` { | } ~ [ ] \
+ *     so Chinese, Japanese, letters with diacritics (ä ö ü ß é …), emoji, `_`, `-`, `/` are all allowed;
+ *   - the tag ends at the first forbidden character (e.g. `#tag,` is recognized as `tag`), with no length limit;
+ *   - purely numeric ones (e.g. `#123`) are not tags.
+ */
+const TAG_CHAR = "[^\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#$%&()*+,.:;<=>?@^`{|}~\\[\\]\\\\\\s]";
+
+/** Matches #tags in text: capture group 1 is the leading whitespace (or empty), capture group 2 is the tag name (without #). */
+export const TAG_IN_TEXT_RE = new RegExp(`(^|\\s)#(${TAG_CHAR}+)`, "g");
+
+const TAG_NAME_RE = new RegExp(`^${TAG_CHAR}+$`);
+const NUMERIC_RE = /^\d+$/;
+
+/** Whether a tag name (without #) is a valid tag as recognized by Obsidian. */
+export function isValidTag(tag: string): boolean {
+  return TAG_NAME_RE.test(tag) && !NUMERIC_RE.test(tag);
+}
+
+/**
+ * Extract and remove #tags from the text, returning the remaining text (whitespace not collapsed).
+ * Invalid ones (e.g. purely numeric `#123`) are left as is.
+ */
+export function extractTags(text: string, tags: string[]): string {
+  return text.replace(TAG_IN_TEXT_RE, (whole: string, lead: string, tag: string) => {
+    if (NUMERIC_RE.test(tag)) return whole;
+    if (!tags.includes(tag)) tags.push(tag);
+    return lead + " ";
+  });
+}

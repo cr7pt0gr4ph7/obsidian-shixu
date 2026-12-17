@@ -1,5 +1,6 @@
 // Dates and smart natural-language parsing (mixed Chinese/English, prefix date/time/repeat without spaces, #tags, end-of-month clamping, timezone-safe)
 import { tr } from "./i18n";
+import { extractTags } from "./tags";
 
 export function pad(n: number): string {
   return n < 10 ? "0" + n : String(n);
@@ -322,12 +323,8 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   };
   const allUnits = alt(UNIT_KEYS.flatMap(([k]) => kw[k]));
 
-  // 1. Extract #tags (Chinese and English letters, digits, underscore, slash, hyphen)
-  title = title
-    .replace(/(?:^|\s)#([一-龥a-zA-Z0-9_/-]{1,24})(?=\s|$)/g, (_, tag: string) => {
-      if (!tags.includes(tag)) tags.push(tag);
-      return " ";
-    })
+  // 1. Extract #tags (same rules as Obsidian, letters of any language are supported, e.g. Chinese, ä ö ü)
+  title = extractTags(title, tags)
     .replace(/\s+/g, " ")
     .trim();
 

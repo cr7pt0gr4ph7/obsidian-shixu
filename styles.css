@@ -1308,6 +1308,77 @@
   color: var(--sx-meta-ink);
   white-space: nowrap;
 }
+.sx-day-progress.is-clickable {
+  cursor: pointer;
+}
+.sx-day-progress.is-clickable:hover {
+  background: color-mix(in srgb, var(--sx-bg) 25%, var(--sx-card));
+}
+.sx-day-done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 14px 8px;
+  border-bottom: 1px solid var(--sx-border);
+  background: color-mix(in srgb, var(--sx-bg) 45%, var(--sx-card));
+  max-height: 220px;
+  overflow-y: auto;
+}
+.sx-day-done-list.is-hidden {
+  display: none;
+}
+.sx-day-done-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--sx-meta-ink);
+}
+.sx-day-done-item {
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.sx-day-done-item:hover {
+  color: var(--sx-title-ink);
+}
+.sx-day-done-item.is-selected {
+  background: color-mix(in srgb, var(--sx-muted) 12%, transparent);
+}
+.sx-day-done-ic {
+  display: inline-flex;
+  flex: none;
+  color: #22c55e;
+}
+.sx-day-done-item.is-fail .sx-day-done-ic {
+  color: var(--sx-meta-ink);
+}
+.sx-day-done-ic svg {
+  width: 12px;
+  height: 12px;
+}
+.sx-day-done-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--sx-meta-ink) 50%, transparent);
+}
+.sx-day-done-list-name {
+  flex: none;
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+.sx-day-done-empty {
+  font-size: 11.5px;
+  color: var(--sx-meta-ink);
+  opacity: 0.8;
+}
 
 /* ---------- My month ---------- */
 .sx-month {
@@ -3305,11 +3376,6 @@
   box-shadow: none !important;
   transition: all 0.14s ease;
 }
-.modal .sx-addmodal button.sx-add-pill:hover,
-.sx-modal button.sx-add-pill:hover {
-  border-color: rgba(0, 0, 0, 0.22);
-  color: var(--sx-ink);
-}
 .modal .sx-addmodal button.sx-add-pill.is-on,
 .sx-modal button.sx-add-pill.is-on {
   background-color: rgba(0, 113, 227, 0.10) !important;
@@ -3754,7 +3820,9 @@
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 .modal .sx-modal button.sx-btn:hover,
-.sx-detail button.sx-btn:hover {
+.sx-detail button.sx-btn:hover,
+.modal .sx-addmodal button.sx-add-pill:not(.is-on):hover,
+.sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):not(.is-on):hover {
   background-color: #e8eaef !important;
   color: #111827 !important;
 }
@@ -3764,7 +3832,9 @@
   color: #cbd5e1 !important;
 }
 .theme-dark .modal .sx-modal button.sx-btn:hover,
-.theme-dark .sx-detail button.sx-btn:hover {
+.theme-dark .sx-detail button.sx-btn:hover,
+.theme-dark .modal .sx-addmodal button.sx-add-pill:not(.is-on):hover,
+.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):not(.is-on):hover {
   background-color: #323642 !important;
   color: #ffffff !important;
 }
@@ -3904,11 +3974,6 @@
   color: #6b7280 !important;
   font-size: 12px;
   padding: 5px 12px;
-}
-.modal .sx-addmodal button.sx-add-pill:hover,
-.sx-modal button.sx-add-pill:hover {
-  background-color: #e9ecf0 !important;
-  color: #111827 !important;
 }
 .modal .sx-addmodal button.sx-add-pill.is-on,
 .sx-modal button.sx-add-pill.is-on {
@@ -5162,8 +5227,15 @@
 .sx-add-field-col {
   display: flex;
   flex-direction: column;
+  /* When labels wrap: inputs in the same row are top-aligned, and labels sit right on top of their inputs */
+  justify-content: flex-end;
+  align-self: stretch;
   gap: 4px;
   min-width: 0;
+}
+/* In a vertical label column inputs keep their own height (.sx-add-field's flex: 1 is only for horizontal rows) */
+.sx-add-field-col > .sx-add-field {
+  flex: 0 0 auto;
 }
 .sx-add-field-cap {
   font-size: 11px;
@@ -5841,4 +5913,93 @@
     margin-bottom: -96px;
     padding-bottom: 96px;
   }
+}
+
+/* New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns · date/time · text inputs) */
+.sx-addmodal,
+.sx-detail {
+  --sx-focus-ring: rgba(0, 113, 227, 0.38);
+  --sx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
+  --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
+}
+.theme-dark .sx-addmodal,
+.theme-dark .sx-detail {
+  --sx-focus-ring: rgba(96, 165, 250, 0.45);
+  --sx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
+  --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
+}
+.modal .sx-addmodal button.sx-add-pill:focus,
+.modal .sx-addmodal select.sx-add-field:focus,
+.modal .sx-addmodal input.sx-field-date:focus {
+  outline: none !important;
+  border-color: var(--sx-focus-ring) !important;
+  box-shadow: var(--sx-focus-glow) !important;
+}
+.sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):focus,
+.sx-detail select.sx-field-repeat:focus,
+.sx-detail input.sx-field-date:focus,
+.sx-detail .sx-subtask input[type="text"]:focus,
+.sx-detail .sx-detail-listpill.sx-detail-list-picker:focus-within,
+.sx-detail .sx-sub-add-box:focus-within,
+.sx-detail .sx-detail-tags.sx-field-tag-box:focus-within,
+.sx-root .sx-detail textarea.sx-detail-title.sx-auto-ta:focus,
+.sx-detail textarea.sx-detail-note.sx-auto-ta:focus,
+.modal .sx-addmodal .sx-add-btns button:not(.clickable-icon):focus,
+.sx-detail .sx-detail-btns button:not(.clickable-icon):focus,
+.sx-detail .sx-detail-quick button.sx-btn-xs:not(.clickable-icon):focus,
+.sx-detail .sx-detail-head button:not(.clickable-icon):focus,
+.sx-detail .sx-subtask button:not(.clickable-icon):focus {
+  outline: none !important;
+  border-color: var(--sx-focus-ring) !important;
+  box-shadow: var(--sx-focus-glow) !important;
+}
+.sx-detail .sx-subtask button {
+  border-radius: 6px;
+}
+.sx-detail .sx-subtask input[type="text"] {
+  border-radius: 6px;
+  padding-inline: 6px;
+}
+
+/* Reserve space for pill text at bold width: selected (bold) and unselected widths match, so the layout doesn't jitter when switching */
+.sx-add-pill .sx-pill-label {
+  display: inline-grid;
+}
+.sx-add-pill .sx-pill-label::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  font-weight: 500; /* Matches the font weight of the selected .is-on state */
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+.modal .sx-addmodal .sx-add-btns button.sx-btn-primary:not(.clickable-icon):focus,
+.sx-detail .sx-detail-btns button.sx-btn-primary:not(.clickable-icon):focus {
+  box-shadow: var(--sx-focus-glow-filled) !important;
+}
+
+/* Dark-theme dropdowns: the native dropdown list uses a dark color scheme, and options keep the dropdown's theme-colored text */
+.theme-dark .modal .sx-modal select,
+.theme-dark .sx-detail select {
+  color-scheme: dark;
+}
+.theme-dark .modal .sx-modal select option,
+.theme-dark .sx-detail select option {
+  background-color: var(--background-secondary, #1e2028);
+  color: inherit;
+}
+.theme-dark .modal .sx-modal select.sx-field-repeat option,
+.theme-dark .sx-detail select.sx-field-repeat option {
+  color: #a78bfa;
+}
+
+/* Title-row badges (postponed N days / lasts N days): the label keeps the same vertical space as the badge padding, so the title row height stays the same whether a badge appears or not, and the content below doesn't jump */
+.sx-detail-date-head > .sx-detail-label,
+.sx-add-sec-head > .sx-add-sec-lbl {
+  padding-block: 1px;
+}
+.sx-detail-pri-head > .sx-detail-label {
+  padding-block: 3px;
 }

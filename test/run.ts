@@ -233,3 +233,18 @@ assert(serializeTask(parseTaskLine(spaced)!) === compact, `不加空格写入 ${
 assert(serializeTask(parseTaskLine("- [-] F ❌ 2026-02-11")!) === "- [-] F ❌2026-02-11", "不加空格写入 ❌");
 setInsertSpaceAfterDateEmoji(true);
 assert(serializeTask(parseTaskLine(compact)!) === spaced, `加空格写入 ${serializeTask(parseTaskLine(compact)!)}`);
+
+// ---- #tags: consistent with Obsidian's rules ----
+p = parseSmartInput("Einkaufen #Küche #Bücher/Größe #straße", NOW);
+assert(JSON.stringify(p.tags) === JSON.stringify(["Küche", "Bücher/Größe", "straße"]) && p.title === "Einkaufen", `变音符标签 ${JSON.stringify(p.tags)}`);
+p = parseSmartInput("任务 #工作, #café. #日本語 #tag-a_b #🎉", NOW);
+assert(JSON.stringify(p.tags) === JSON.stringify(["工作", "café", "日本語", "tag-a_b", "🎉"]), `标点结束标签 ${JSON.stringify(p.tags)}`);
+p = parseSmartInput("Issue #123 修复", NOW);
+assert(p.tags.length === 0 && p.title === "Issue #123 修复", "纯数字不是标签");
+p = parseSmartInput("见 [[笔记#章节]] a#b #ok", NOW);
+assert(JSON.stringify(p.tags) === JSON.stringify(["ok"]) && p.title === "见 [[笔记#章节]] a#b", "非空白后的 # 不是标签");
+p = parseSmartInput("#y2024 #a1 长标签 #abcdefghijklmnopqrstuvwxyz0123", NOW);
+assert(JSON.stringify(p.tags) === JSON.stringify(["y2024", "a1", "abcdefghijklmnopqrstuvwxyz0123"]), "数字混合与长标签");
+const tg = parseMarkdown("- [ ] Ärger klären #Büro #Österreich 📅 2026-12-03");
+assert(JSON.stringify(tg[0].tags) === JSON.stringify(["Büro", "Österreich"]) && tg[0].title === "Ärger klären" && tg[0].due === "2026-12-03", "Markdown 解析变音符标签");
+assert(JSON.stringify(parseMarkdown(serializeTasks(tg))[0].tags) === JSON.stringify(["Büro", "Österreich"]), "变音符标签序列化往返");

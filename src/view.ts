@@ -1,10 +1,12 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { ItemView, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
+import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { lang, tr } from "./i18n";
-import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
+import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, createPillLabel, initPillGroup, initToolbarGroup, isImeEvent, renderSmartPreview, syncPillGroup } from "./modals";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
 import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "./store";
+import { TagSuggest } from "./suggest";
+import { isValidTag } from "./tags";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -150,9 +152,11 @@ export class ShixuView extends ItemView {
   private selectedId: string | null = null;
   private focusList: string | null = null;
   private focusSubtaskInput = false;
+  private detailQuickIndex = 0;
   private expanded = new Set<string>();
   private expandedDoneSubs = new Set<string>();
   private collapsedGroups = new Set<string>();
+  private dayProgressExpanded = false;
   private expandedDoneCols = new Set<string>();
   private donePageLimits = new Map<string, number>();
   private statsTrendDays: 14 | 30 = 14;
@@ -189,6 +193,9 @@ export class ShixuView extends ItemView {
   private memoRenderToken = 0;
   private pendingMemoFlush: (() => Promise<void>) | null = null;
 
+  /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
+  private detailSaveAndClose: ((markDone: boolean) => void) | null = null;
+
   private keyHandler = (ev: KeyboardEvent) => this.onGlobalKey(ev);
 
   constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>, openSettings: () => void) {
@@ -196,6 +203,18 @@ export class ShixuView extends ItemView {
     this.store = store;
     this.saveSettings = saveSettings;
     this.openSettings = openSettings;
+    // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
+    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes
+    this.scope = new Scope(this.app.scope);
+    const onModEnter = (ev: KeyboardEvent) => {
+      if (isImeEvent(ev) || !this.detailSaveAndClose) return;
+      const detail = this.contentEl.querySelector(".sx-detail");
+      if (!detail || !detail.contains(document.activeElement)) return;
+      this.detailSaveAndClose(ev.shiftKey);
+      return false;
+    };
+    this.scope.register(["Mod"], "Enter", onModEnter);
+    this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
   }
 
   getViewType() {
@@ -301,6 +320,8 @@ export class ShixuView extends ItemView {
     }
 
     if (ev.key === "Escape") {
+      // While the tag suggestion list is open, Escape only closes the list
+      if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
       if (inInput) {
         target.blur();
       } else if (this.expandedQuad) {
@@ -362,7 +383,7 @@ export class ShixuView extends ItemView {
       return;
     }
 
-    if (ev.key === " " && this.selectedId) {
+    if (ev.key === " " && this.selectedId && target?.tagName !== "BUTTON") {
       ev.preventDefault();
       void this.store.toggle(this.selectedId);
     }
@@ -438,7 +459,17 @@ export class ShixuView extends ItemView {
 
   // ---------- Saving and restoring scroll positions ----------
 
-  private captureScroll(): { boardLeft: number; boardTop: number; cols: Map<string, number>; detailTop: number; memoListTop: number; railTop: number; railLeft: number } {
+  private captureScroll(): {
+    boardLeft: number;
+    boardTop: number;
+    cols: Map<string, number>;
+    detailTop: number;
+    detailTaskId: string | null;
+    detailBodyTop: number;
+    memoListTop: number;
+    railTop: number;
+    railLeft: number
+  } {
     const rail = this.contentEl.querySelector<HTMLElement>(".sx-rail");
     const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
     const cols = new Map<string, number>();
@@ -447,12 +478,15 @@ export class ShixuView extends ItemView {
       if (k) cols.set(k, el.scrollTop);
     });
     const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
+    const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
     const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
     return {
       boardLeft: board?.scrollLeft || 0,
       boardTop: board?.scrollTop || 0,
       cols,
       detailTop: detail?.scrollTop || 0,
+      detailTaskId: detail?.dataset.taskId ?? null,
+      detailBodyTop: detailBody?.scrollTop || 0,
       memoListTop: memoList?.scrollTop || 0,
       railTop: rail?.scrollTop || 0,
       railLeft: rail?.scrollLeft || 0,
@@ -471,6 +505,15 @@ export class ShixuView extends ItemView {
     });
     const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
     if (detail) detail.scrollTop = snap.detailTop;
+    // Keep the scroll position after the detail drawer re-renders (e.g. after adding a tag); start from the top when switching to another task
+    const detailBody = detail?.querySelector<HTMLElement>(".sx-detail-body");
+    if (detail && detailBody && snap.detailTaskId !== null && detail.dataset.taskId === snap.detailTaskId) {
+      detailBody.scrollTop = snap.detailBodyTop;
+      // The title/note inputs only resize to their content on the next frame, so restore again then, to avoid the position being clipped by insufficient content height
+      window.requestAnimationFrame(() => {
+        if (detailBody.isConnected) detailBody.scrollTop = snap.detailBodyTop;
+      });
+    }
     const memoList = this.contentEl.querySelector<HTMLElement>(".sx-memo-list");
     if (memoList) memoList.scrollTop = snap.memoListTop;
     // Sidebar (collapsing groups, switching lists / tags etc. all redraw it entirely, so its scroll position must be preserved)
@@ -501,6 +544,7 @@ export class ShixuView extends ItemView {
 
   private render() {
     const scrollSnap = this.captureScroll();
+    const focusSnap = this.captureDetailFocus();
     const focusedRailSearch = this.captureRailSearchFocus();
     const root = this.contentEl;
     root.empty();
@@ -551,6 +595,7 @@ export class ShixuView extends ItemView {
           });
         });
         const detailEl = body.createDiv("sx-detail");
+        detailEl.dataset.taskId = hit.task.id;
         this.bindDrawerSwipeClose(detailEl, "right", () => {
           void this.flushPendingEdits().then(() => {
             this.selectedId = null;
@@ -602,6 +647,48 @@ export class ShixuView extends ItemView {
       this.focusSubtaskInput = false;
       const subInput = body.querySelector<HTMLInputElement>(".sx-detail .sx-sub-add");
       if (subInput) subInput.focus();
+    }
+
+    this.restoreDetailFocus(focusSnap);
+  }
+
+  // ---------- Saving and restoring focus in the detail drawer (the drawer is fully redrawn on data updates; afterwards focus returns to the same control) ----------
+
+  private captureDetailFocus(): { taskId: string; key: string; group: string | null; selStart: number | null; selEnd: number | null } | null {
+    const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
+    const active = document.activeElement;
+    if (!detail?.dataset.taskId || !(active instanceof HTMLElement) || !detail.contains(active)) return null;
+    const key = active.dataset.focusKey;
+    if (!key) return null;
+    let selStart: number | null = null;
+    let selEnd: number | null = null;
+    if (active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && active.type === "text")) {
+      selStart = active.selectionStart;
+      selEnd = active.selectionEnd;
+    }
+    return { taskId: detail.dataset.taskId, key, group: active.dataset.focusGroup ?? null, selStart, selEnd };
+  }
+
+  private restoreDetailFocus(snap: ReturnType<ShixuView["captureDetailFocus"]>) {
+    if (!snap) return;
+    const detail = this.contentEl.querySelector<HTMLElement>(".sx-detail");
+    if (!detail || detail.dataset.taskId !== snap.taskId) return;
+    // Don't override if other logic has already put focus inside the drawer (e.g. the input after adding a subtask)
+    if (document.activeElement instanceof HTMLElement && detail.contains(document.activeElement)) return;
+    let target = detail.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(snap.key)}"]`);
+    if (!target && snap.group) {
+      // The original control is gone (e.g. "Clear"): return to the group's current Tab stop
+      const sel = `[data-focus-group="${CSS.escape(snap.group)}"]`;
+      target = detail.querySelector<HTMLElement>(`${sel}[tabindex="0"]`) ?? detail.querySelector<HTMLElement>(sel);
+    }
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    if (snap.selStart !== null && (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement)) {
+      try {
+        target.setSelectionRange(snap.selStart, snap.selEnd ?? snap.selStart);
+      } catch {
+        // Non-text inputs don't support setting the cursor position
+      }
     }
   }
 
@@ -2210,7 +2297,9 @@ export class ShixuView extends ItemView {
             : diffDays(todayStr, d) === 2
               ? tr("common.in2Days")
               : "";
-      head.createSpan("sx-day-card-title").setText(rel ? `${rel} · ${md} ${WEEKDAYS[dateObj.getDay()]}` : `${md} ${WEEKDAYS[dateObj.getDay()]}`);
+      const dayDate = `${md} ${WEEKDAYS[dateObj.getDay()]}`;
+      const dayTitle = rel ? `${rel} · ${dayDate}` : `${dayDate}`;
+      head.createSpan("sx-day-card-title").setText(dayTitle);
       this.colCount(head, openCount);
       this.addSectionAddButton(
         head,
@@ -2225,6 +2314,45 @@ export class ShixuView extends ItemView {
         const bar = prog.createDiv("sx-day-progress-bar");
         bar.createDiv("sx-day-progress-fill").style.width = `${pct}%`;
         prog.createSpan("sx-day-progress-text").setText(`${doneCount}/${totalCount} (${pct}%)`);
+
+        const doneRows = this.sortRows(allForDay.filter((r) => r.task.status === "x" || r.task.status === "-"));
+        const doneList = card.createDiv("sx-day-done-list");
+        if (!doneRows.length) doneList.createDiv("sx-day-done-empty").setText(tr("common.noCompletedTasks"));
+        for (const r of doneRows) {
+          const failed = r.task.status === "-";
+          const item = doneList.createDiv("sx-day-done-item" + (failed ? " is-fail" : ""));
+          setIcon(item.createSpan("sx-day-done-ic"), failed ? "x" : "check");
+          item.createSpan("sx-day-done-title").setText(r.task.title);
+          item.createSpan("sx-day-done-list-name").setText(r.list.name);
+          if (r.task.id === this.selectedId) item.addClass("is-selected");
+          item.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            this.selectedId = r.task.id;
+            this.render();
+          });
+        }
+
+        prog.addClass("is-clickable");
+        prog.setAttr("role", "button");
+        prog.setAttr("tabindex", "0");
+        prog.setAttr("title", `${dayTitle} · ${tr("common.tasksCompleted", { done: doneCount, count: totalCount, pct })}`);
+        const applyExpanded = () => {
+          prog.toggleClass("is-expanded", this.dayProgressExpanded);
+          prog.setAttr("aria-expanded", String(this.dayProgressExpanded));
+          doneList.toggleClass("is-hidden", !this.dayProgressExpanded);
+        };
+        applyExpanded();
+        const toggle = () => {
+          this.dayProgressExpanded = !this.dayProgressExpanded;
+          applyExpanded();
+        };
+        prog.addEventListener("click", toggle);
+        prog.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            toggle();
+          }
+        });
       }
 
       if (!collapsed) {
@@ -3595,7 +3723,7 @@ export class ShixuView extends ItemView {
 
   private buildDetail(el: HTMLElement, list: ListInfo, t: TaskNode) {
     const head = el.createDiv("sx-detail-head");
-    const backBtn = head.createEl("button", { cls: "sx-mobile-back-btn", text: tr("view.back") });
+    const backBtn = head.createEl("button", { cls: "sx-mobile-back-btn", text: tr("view.back"), attr: { "data-focus-key": "back" } });
     backBtn.addEventListener("click", () => {
       void this.flushPendingEdits().then(() => {
         this.selectedId = null;
@@ -3609,7 +3737,7 @@ export class ShixuView extends ItemView {
     listPill.title = tr("view.clickToChangeList");
     const ic = listPill.createSpan(`sx-list-ic sx-list-ic-sm c-${listColor}`);
     setIcon(ic, this.store.iconOf(list.name));
-    const ls = listPill.createEl("select", { cls: "sx-detail-list-select", title: tr("view.changeList") });
+    const ls = listPill.createEl("select", { cls: "sx-detail-list-select", title: tr("view.changeList"), attr: { "data-focus-key": "list" } });
     for (const l of this.store.lists) {
       const opt = ls.createEl("option", { text: l.name });
       opt.value = l.name;
@@ -3630,7 +3758,7 @@ export class ShixuView extends ItemView {
     const listChev = listPill.createSpan("sx-detail-list-chev");
     setIcon(listChev, "chevron-down");
 
-    const close = head.createEl("button", { cls: "sx-icon-btn", title: tr("view.close") });
+    const close = head.createEl("button", { cls: "sx-icon-btn", title: tr("view.close"), attr: { "data-focus-key": "close" } });
     setIcon(close, "x");
     close.addEventListener("click", () => {
       this.selectedId = null;
@@ -3638,7 +3766,7 @@ export class ShixuView extends ItemView {
     });
 
     const body = el.createDiv("sx-detail-body");
-    const title = body.createEl("textarea", { cls: "sx-detail-title sx-auto-ta", placeholder: tr("view.taskName") });
+    const title = body.createEl("textarea", { cls: "sx-detail-title sx-auto-ta", placeholder: tr("view.taskName"), attr: { "data-focus-key": "title" } });
     title.rows = 1;
     title.value = t.title;
     const resizeTitle = () => autoSizeTextarea(title, 36, 220);
@@ -3672,7 +3800,7 @@ export class ShixuView extends ItemView {
 
     // Note area (auto-adjusts its height to the text content)
     body.createDiv("sx-detail-label").setText(tr("view.note"));
-    const note = body.createEl("textarea", { cls: "sx-detail-note sx-auto-ta", placeholder: tr("view.addANote") });
+    const note = body.createEl("textarea", { cls: "sx-detail-note sx-auto-ta", placeholder: tr("view.addANote"), attr: { "data-focus-key": "note" } });
     note.rows = 1;
     note.value = t.note.join("\n");
     window.requestAnimationFrame(() => autoSizeTextarea(note, 38, 320));
@@ -3690,7 +3818,12 @@ export class ShixuView extends ItemView {
         await this.store.update(t.id, { note: nextNote }, emit);
       }
     };
-    this.pendingDetailFlush = () => flushNote(false);
+    // While editing, date/time inputs only note the change; it is saved when leaving the input (or closing the drawer, Ctrl+Enter), see saveOnLeave
+    const pendingFieldSaves: (() => void)[] = [];
+    this.pendingDetailFlush = async () => {
+      for (const save of pendingFieldSaves) save();
+      await flushNote(false);
+    };
     note.addEventListener("input", () => {
       autoSizeTextarea(note, 38, 320);
       noteDirty = true;
@@ -3710,15 +3843,15 @@ export class ShixuView extends ItemView {
 
     const renderDetailSub = (c: TaskNode) => {
       const r = body.createDiv("sx-subtask" + (c.status !== " " ? " is-done" : ""));
-      const cb = r.createEl("input", { type: "checkbox" });
+      const cb = r.createEl("input", { type: "checkbox", attr: { "data-focus-key": `sub-done:${c.id}` } });
       cb.checked = c.status !== " ";
       cb.addEventListener("change", () => void this.store.toggle(c.id));
-      const ti = r.createEl("input", { type: "text", value: c.title });
+      const ti = r.createEl("input", { type: "text", value: c.title, attr: { "data-focus-key": `sub-title:${c.id}` } });
       ti.addEventListener("change", () => {
         if (ti.value.trim()) void this.store.update(c.id, { title: ti.value.trim() });
         else ti.value = c.title;
       });
-      const del = r.createEl("button", { text: "×" });
+      const del = r.createEl("button", { text: "×", attr: { "data-focus-key": `sub-del:${c.id}` } });
       del.addEventListener("click", () => void this.store.remove(c.id));
     };
     const openDetailSubs = t.children.filter((c) => c.status === " ");
@@ -3742,7 +3875,7 @@ export class ShixuView extends ItemView {
 
     const addSubBox = body.createDiv("sx-quickadd-box sx-sub-add-box");
     setIcon(addSubBox.createSpan("sx-quickadd-ic"), "plus");
-    const addSub = addSubBox.createEl("input", { cls: "sx-sub-add", type: "text", placeholder: "" });
+    const addSub = addSubBox.createEl("input", { cls: "sx-sub-add", type: "text", placeholder: "", attr: { "data-focus-key": "sub-add" } });
     addSub.addEventListener("keydown", (ev) => {
       void (async () => {
       if (isImeEvent(ev)) return;
@@ -3767,27 +3900,57 @@ export class ShixuView extends ItemView {
     const spanRow = schedCard.createDiv("sx-detail-row sx-detail-pair");
     const startWrap = spanRow.createDiv("sx-add-field-col");
     startWrap.createSpan("sx-add-field-cap").setText(tr("common.startDateOptionalMultiDay"));
-    const startInp = startWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.startDate || "", title: tr("view.startDateOptionalForMultiDay") });
-    startInp.addEventListener("change", () => {
+    const startInp = startWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.startDate || "", title: tr("view.startDateOptionalForMultiDay"), attr: { "data-focus-key": "start" } });
+    /**
+     * Date/time inputs: typing segment by segment fires change for every segment; saving immediately would redraw the drawer mid-input,
+     * interrupting the input and storing an incomplete date (e.g. year 0002). So while focused only the change is noted, and it is saved on leaving the input;
+     * changes made without focus (e.g. programmatically or via a touch picker) are still saved immediately.
+     */
+    const saveOnLeave = (inp: HTMLInputElement, save: () => void) => {
+      let dirty = false;
+      // Track focus ourselves: when typing segment by segment, Chromium reports document.activeElement as body in the change event
+      let focused = false;
+      const flush = () => {
+        if (!dirty) return;
+        dirty = false;
+        save();
+      };
+      inp.addEventListener("focus", () => (focused = true));
+      inp.addEventListener("blur", () => {
+        focused = false;
+        flush();
+      });
+      inp.addEventListener("change", () => {
+        if (focused) dirty = true;
+        else save();
+      });
+      pendingFieldSaves.push(flush);
+    };
+    saveOnLeave(startInp, () => {
       const nextStart = startInp.value || null;
+      if (nextStart === (t.startDate || null)) return;
       const patch: Partial<TaskNode> = { startDate: nextStart };
       if (nextStart && !t.due) patch.due = nextStart;
       void this.store.update(t.id, patch);
     });
     const dueWrap = spanRow.createDiv("sx-add-field-col");
     dueWrap.createSpan("sx-add-field-cap").setText(tr("common.dueDate"));
-    const due = dueWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.due || "", title: tr("common.dueDate") });
-    due.addEventListener("change", () => void this.store.update(t.id, { due: due.value || null }));
+    const due = dueWrap.createEl("input", { cls: "sx-field-date", type: "date", value: t.due || "", title: tr("common.dueDate"), attr: { "data-focus-key": "due" } });
+    saveOnLeave(due, () => {
+      if ((due.value || null) !== (t.due || null)) void this.store.update(t.id, { due: due.value || null });
+    });
 
     const metaRow = schedCard.createDiv("sx-detail-row sx-detail-pair");
     const timeWrap = metaRow.createDiv("sx-add-field-col");
     timeWrap.createSpan("sx-add-field-cap").setText(tr("view.time"));
-    const time = timeWrap.createEl("input", { cls: "sx-field-date", type: "time", value: t.time || "", title: tr("view.timeOptional") });
-    time.addEventListener("change", () => void this.store.update(t.id, { time: time.value || null }));
+    const time = timeWrap.createEl("input", { cls: "sx-field-date", type: "time", value: t.time || "", title: tr("view.timeOptional"), attr: { "data-focus-key": "time" } });
+    saveOnLeave(time, () => {
+      if ((time.value || null) !== (t.time || null)) void this.store.update(t.id, { time: time.value || null });
+    });
 
     const repWrap = metaRow.createDiv("sx-add-field-col");
     repWrap.createSpan("sx-add-field-cap").setText(tr("view.repeat"));
-    const rep = repWrap.createEl("select", { cls: "sx-field-repeat" });
+    const rep = repWrap.createEl("select", { cls: "sx-field-repeat", attr: { "data-focus-key": "repeat" } });
     const options = ["", "every day", "every weekday", "every week", "every month", "every year"];
     for (const o of options) {
       const opt = rep.createEl("option", { text: o ? humanRepeat(o) : tr("common.noRepeat") });
@@ -3803,39 +3966,48 @@ export class ShixuView extends ItemView {
     if (t.status === " ") {
       const base = parseDateOrToday(today());
       const quickRow = schedCard.createDiv("sx-detail-row sx-detail-quick");
-      const q = (label: string, dateStr: string | null) =>
-        quickRow.createEl("button", { cls: "sx-btn sx-btn-xs", text: label }).addEventListener("click", () => {
+      const quickBtns: HTMLButtonElement[] = [];
+      const q = (label: string, dateStr: string | null) => {
+        const btn = quickRow.createEl("button", { cls: "sx-btn sx-btn-xs", text: label, attr: { "data-focus-key": `quick:${label}`, "data-focus-group": "quick" } });
+        btn.addEventListener("click", () => {
           if (dateStr === null) void this.store.update(t.id, { due: null, startDate: null });
           else void this.store.postpone(t.id, dateStr);
         });
+      }
       q(tr("common.today"), today());
       q(tr("common.tomorrow"), fmtDate(addDays(base, 1)));
       q(tr("view.weekend"), fmtDate(addDays(base, (6 - base.getDay() + 7) % 7 || 6)));
       q(tr("view.nextWeek"), fmtDate(addDays(base, 7)));
       q(tr("view.nextMonth"), fmtDate(new Date(base.getFullYear(), base.getMonth() + 1, Math.min(base.getDate(), new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate()))));
       if (t.due || t.startDate) q(tr("common.clear"), null);
+      initToolbarGroup(quickRow, quickBtns, this.detailQuickIndex, (i) => (this.detailQuickIndex = i));
     }
 
     // Priority: colored quadrant pills consistent with the "New task" modal
-    const priHead = body.createDiv("sx-detail-date-head");
+    const priHead = body.createDiv("sx-detail-date-head sx-detail-pri-head");
     priHead.createSpan("sx-detail-label").setText(tr("common.priority"));
     if (t.postponed > 0) priHead.createSpan("sx-detail-od-badge").setText(tr("view.postponedBadge", { count: t.postponed }));
     const priPills = body.createDiv("sx-detail-pri-pills");
+    initPillGroup(priPills);
     const priOpts = [
       { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "is-q1" },
       { label: tr("common.important"), imp: true, urg: false, cls: "is-q2" },
       { label: tr("common.urgent"), imp: false, urg: true, cls: "is-q3" },
       { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
     ];
+    const priBtns: HTMLButtonElement[] = [];
     for (const o of priOpts) {
       const active = t.important === o.imp && t.urgent === o.urg;
-      const b = priPills.createEl("button", { cls: `sx-add-pill sx-pri-pill ${o.cls}` + (active ? " is-on" : "") });
+      const b = priPills.createEl("button", { cls: `sx-add-pill sx-pri-pill ${o.cls}`, attr: { "data-focus-key": `pri:${o.label}`, "data-focus-group": "pri" } });
       b.createSpan("sx-pri-dot");
-      b.createSpan().setText(o.label);
+      createPillLabel(b, o.label);
       b.addEventListener("click", () => {
-        if (!active) void this.store.update(t.id, { important: o.imp, urgent: o.urg });
+        if (active) return;
+        void this.store.update(t.id, { important: o.imp, urgent: o.urg });
       });
+      priBtns.push(b);
     }
+    syncPillGroup(priBtns, (i) => t.important === priOpts[i].imp && t.urgent === priOpts[i].urg);
 
     // Tags area (soft light cyan background)
     body.createDiv("sx-detail-label").setText(tr("common.tags"));
@@ -3849,25 +4021,90 @@ export class ShixuView extends ItemView {
         void this.store.update(t.id, { tags: (t.tags || []).filter((x) => x !== tg) });
       });
     }
-    const tagInput = tagRow.createEl("input", { cls: "sx-tag-input", type: "text", placeholder: tr("view.addTag") });
+    const tagInput = tagRow.createEl("input", { cls: "sx-tag-input", type: "text", placeholder: tr("view.addTag"), attr: { "data-focus-key": "tag-input" } });
+    const addTag = (raw: string) => {
+      const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
+      if (clean && !isValidTag(clean)) {
+        new Notice("标签不能为纯数字，也不能包含标点符号（如 , . : ; ! ? # 等）");
+        return;
+      }
+      if (clean && !(t.tags || []).includes(clean)) {
+        void this.store.update(t.id, { tags: [...(t.tags || []), clean] });
+      }
+    };
+    const tagSuggest = new TagSuggest(this.app, tagInput, this.store, {
+      multi: false,
+      exclude: () => t.tags || [],
+      onPick: addTag,
+    });
     tagInput.addEventListener("keydown", (ev) => {
       if (isImeEvent(ev)) return;
+      const plainEnter = ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey;
+      // While the suggestion list is open, Enter / Escape are handled by the list and no tag is added
+      if ((plainEnter || ev.key === "Escape") && tagSuggest.consumes(ev)) return;
       if (ev.key === "Enter") {
-        const clean = tagInput.value.trim().replace(/^#+/, "").replace(/\s+/g, "");
-        if (clean && !(t.tags || []).includes(clean)) {
-          void this.store.update(t.id, { tags: [...(t.tags || []), clean] });
-        }
+        addTag(tagInput.value);
         tagInput.value = "";
       }
     });
 
+    // Save and close via keyboard: Enter in a single-line input (and the title) commits that field and closes the drawer;
+    // Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
+    const saveAndClose = (markDone: boolean) => {
+      const active = document.activeElement;
+      // First blur the current input to trigger its change/blur save
+      if (active instanceof HTMLElement && el.contains(active) && active.matches("input, textarea")) active.blur();
+      void this.flushPendingEdits().then(async () => {
+        if (markDone && t.status === " ") await this.store.toggle(t.id);
+        if (this.selectedId === t.id) {
+          this.selectedId = null;
+          this.render();
+        }
+      });
+    };
+    this.detailSaveAndClose = saveAndClose;
+    // While the tag suggestion list is open, key presses are handled by the list's own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
+    const onSuggestModEnter = (ev: KeyboardEvent) => {
+      if (isImeEvent(ev)) return;
+      tagSuggest.close();
+      saveAndClose(ev.shiftKey);
+      return false;
+    };
+    tagSuggest.scope.register(["Mod"], "Enter", onSuggestModEnter);
+    tagSuggest.scope.register(["Mod", "Shift"], "Enter", onSuggestModEnter);
+    el.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
+      const target = ev.target as HTMLElement;
+      if (!(ev.ctrlKey || ev.metaKey)) {
+        if (ev.shiftKey) return;
+        const isTitle = target === title;
+        if (!isTitle) {
+          if (!(target instanceof HTMLInputElement)) return;
+          if (!["text", "date", "time"].includes(target.type)) return;
+          if (target.matches(".sx-sub-add, .sx-tag-input")) return;
+        }
+        ev.preventDefault();
+        saveAndClose(false);
+        return;
+      }
+      ev.preventDefault();
+      ev.stopPropagation();
+      saveAndClose(ev.shiftKey);
+    });
+
     const btns = el.createDiv("sx-detail-btns");
-    btns.createEl("button", { cls: "sx-btn-primary", text: t.status === " " ? tr("common.complete") : tr("common.reopen") }).addEventListener("click", () => void this.store.toggle(t.id));
-    if (t.status === " ") btns.createEl("button", { cls: "sx-btn", text: tr("view.failed") }).addEventListener("click", () => void this.store.toggle(t.id, true));
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile") }).addEventListener("click", () => {
+    const doneBtn = btns.createEl("button", { cls: "sx-btn-primary", text: t.status === " " ? tr("common.complete") : tr("common.reopen"), attr: { "data-focus-key": "btn:done", "data-focus-group": "bottom" } });
+    doneBtn.addEventListener("click", () => void this.store.toggle(t.id));
+    if (t.status === " ") {
+      const failBtn = btns.createEl("button", { cls: "sx-btn", text: tr("view.failed"), attr: { "data-focus-key": "btn:fail", "data-focus-group": "bottom" } });
+      failBtn.addEventListener("click", () => void this.store.toggle(t.id, true));
+    }
+    const openBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile"), attr: { "data-focus-key": "btn:open", "data-focus-group": "bottom" } });
+    openBtn.addEventListener("click", () => {
       void this.flushPendingEdits().then(() => this.openTaskInFile(t.id));
     });
-    btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () => {
+    const delBtn = btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete"), attr: { "data-focus-key": "btn:delete", "data-focus-group": "bottom" } });
+    delBtn.addEventListener("click", () => {
       void (async () => {
       await this.store.remove(t.id);
       this.selectedId = null;
