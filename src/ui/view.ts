@@ -1,6 +1,6 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "../parser/dates";
+import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
@@ -22,6 +22,7 @@ import { renderLinkedText } from "./markdown";
 import { renderMemo } from "./view/boards/memo";
 import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 import { renderMonthHeatmap } from "./view/boards/month";
+import { renderHourlySchedule } from "./view/boards/schedule";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -42,7 +43,7 @@ export class ShixuView extends ItemView {
   query = "";
   private quickFilter: QuickFilter = "all";
   activeTag: string | null = null;
-  private selectedId: string | null = null;
+  selectedId: string | null = null;
   private focusList: string | null = null;
   private focusSubtaskInput = false;
   private detailQuickIndex = 0;
@@ -69,8 +70,8 @@ export class ShixuView extends ItemView {
   private needScrollWeekToToday = false;
   private needScrollScheduleToNow = false;
   private planOffset = 0;
-  private scheduleOffset = 0;
-  private lastAddList: string | null = null;
+  scheduleOffset = 0;
+  lastAddList: string | null = null;
   private saveSettings: () => Promise<void>;
   private openSettings: () => void;
 
@@ -643,7 +644,7 @@ export class ShixuView extends ItemView {
         renderQuadrant(this, board);
         break;
       case "schedule":
-        this.renderHourlySchedule(board);
+        renderHourlySchedule(this, board);
         break;
       case "memo":
         void renderMemo(this, board);
@@ -2376,120 +2377,6 @@ export class ShixuView extends ItemView {
 
   // ---------- 6. "Schedule" option B: hourly timeline view (07:00–23:00) ----------
 
-  private renderHourlySchedule(board: HTMLElement) {
-    board.classList.add("sx-single-col-board");
-    const wrap = board.createDiv("sx-timeline-wrap");
-    wrap.dataset.scrollKey = "schedule:timeline";
-
-    const todayStr = today();
-    const dateObj = addDays(parseDateOrToday(todayStr), this.scheduleOffset);
-    const dStr = fmtDate(dateObj);
-    const isToday = dStr === todayStr;
-    const hideDone = this.hideDone();
-
-    const dayHead = wrap.createDiv("sx-timeline-datebar");
-    dayHead.createSpan("sx-timeline-date").setText(`${dStr} ${WEEKDAYS[dateObj.getDay()]}${isToday ? tr("common.todaySuffix") : ""}`);
-
-    const allDayRows: { list: ListInfo; task: TaskNode }[] = [];
-    const byHour = new Map<number, { list: ListInfo; task: TaskNode }[]>();
-
-    for (const l of this.store.lists) {
-      for (const t of l.tasks) {
-        if (hideDone && t.status !== " ") continue;
-        if (!this.matchesQuery(t)) continue;
-        const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
-        if (!matchDay) continue;
-        if (t.time) {
-          const h = Math.max(7, Math.min(23, Number(t.time.split(":")[0]) || 9));
-          if (!byHour.has(h)) byHour.set(h, []);
-          byHour.get(h)?.push({ list: l, task: t });
-        } else {
-          allDayRows.push({ list: l, task: t });
-        }
-      }
-    }
-
-    // All-day / no specific time area (can be dragged to an hour slot below to set the time automatically)
-    const allDayCard = wrap.createDiv("sx-timeline-allday");
-    const adHead = allDayCard.createDiv("sx-timeline-allday-head");
-    adHead.createSpan().setText(tr("view.allDayNoTime"));
-    this.colCount(adHead, allDayRows.length);
-    if (allDayRows.length) {
-      const adBody = allDayCard.createDiv("sx-timeline-allday-body");
-      for (const r of this.sortRows(allDayRows)) this.buildTask(adBody, r.list, r.task, 0, undefined, dStr);
-    }
-
-    // 07:00 - 23:00 hourly timeline
-    const grid = wrap.createDiv("sx-timeline-grid");
-    const nowHour = new Date().getHours();
-    const nowMin = new Date().getMinutes();
-
-    for (let h = 7; h <= 23; h++) {
-      const hourStr = `${pad(h)}:00`;
-      const row = grid.createDiv("sx-tl-row" + (isToday && h === nowHour ? " is-now-hour" : ""));
-      row.createDiv("sx-tl-label").setText(hourStr);
-
-      const slot = row.createDiv("sx-tl-slot");
-      if (isToday && h === nowHour) {
-        const line = slot.createDiv("sx-tl-nowline");
-        line.style.top = `${Math.round((nowMin / 60) * 100)}%`;
-      }
-
-      // Drag a task onto this hour slot → automatically set to this date + HH:00
-      slot.addEventListener("dragover", (ev) => {
-        if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-          ev.preventDefault();
-          slot.classList.add("is-drag-over");
-        }
-      });
-      slot.addEventListener("dragleave", () => slot.classList.remove("is-drag-over"));
-      slot.addEventListener("drop", (ev) => {
-      void (async () => {
-        slot.classList.remove("is-drag-over");
-        const taskId = ev.dataTransfer?.getData("text/shixu-task");
-        if (taskId) {
-          ev.preventDefault();
-          await this.store.update(taskId, { due: dStr, time: hourStr });
-          new Notice(tr("view.scheduledFor", { hourStr }));
-        }
-
-      })();
-    });
-
-      // Click an empty slot to create an event at that time directly
-      slot.addEventListener("click", (ev) => {
-        if (ev.target !== slot) return;
-        new AddTaskModal(this.app, this.store, {
-          dateStr: dStr,
-          timeStr: hourStr,
-          defaultList: this.lastAddList,
-          onDone: (ln) => (this.lastAddList = ln),
-        }).open();
-      });
-
-      const items = (byHour.get(h) || []).sort((a, b) => (a.task.time || "").localeCompare(b.task.time || ""));
-      for (const r of items) {
-        const block = slot.createDiv(
-          "sx-tl-event c-" + this.store.colorOf(r.list.name) + (r.task.status !== " " ? " is-done" : "")
-        );
-        this.bindTaskDrag(block, r.task.id);
-        const chk = block.createEl("button", { cls: "sx-circle c-" + this.store.colorOf(r.list.name) });
-        chk.setText(r.task.status === "x" ? "✓" : r.task.status === "-" ? "✕" : "");
-        chk.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          void this.store.toggle(r.task.id);
-        });
-        block.createSpan("sx-tl-time").setText(r.task.time || hourStr);
-        block.createSpan("sx-tl-title").setText(r.task.title);
-        block.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          this.selectedId = r.task.id;
-          this.render();
-        });
-      }
-    }
-  }
-
   // ---------- 7. "Quadrants" (supports enlarging a single quadrant to full screen for focus) ----------
 
   // ---------- 8. "Repeat" view ----------
@@ -2581,7 +2468,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  private bindTaskDrag(row: HTMLElement, taskId: string, inlineListName?: string) {
+  bindTaskDrag(row: HTMLElement, taskId: string, inlineListName?: string) {
     if (this.isCoarsePointer()) return;
     row.draggable = true;
     row.addEventListener("dragstart", (ev) => {
