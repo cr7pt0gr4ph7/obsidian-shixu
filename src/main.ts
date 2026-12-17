@@ -155,6 +155,9 @@ export default class ShixuPlugin extends Plugin {
       await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active: true });
     }
     await workspace.revealLeaf(leaf);
+    // revealLeaf 只把标签页切到前台，当前激活的仍是原来的标签页（如笔记）：
+    // 此时按 Escape，Obsidian 会切回那个标签页。将本视图设为激活并聚焦
+    workspace.setActiveLeaf(leaf, { focus: true });
     if (section && leaf.view instanceof ShixuView) {
       leaf.view.setSection(section);
     }
