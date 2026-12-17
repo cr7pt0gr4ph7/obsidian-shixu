@@ -45,7 +45,7 @@ toggle (or "Completed only" in "My month") and the `+` button that opens the "Ne
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Daily report", the sort button, "Batch", the search box, "Hide completed" and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", the search box, "Hide completed" and `+`
 
 ### Requirement: Sort mode
 
