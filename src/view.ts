@@ -1,5 +1,5 @@
 // 主视图 v3.0：极简专注架构 · 侧边栏可拖拽清单 + 列表/看板双模式 + 绿色热力月历滚动流 + 单列一周 + 多日层叠一天 + 小时时间轴日程 + 悬浮详情抽屉
-import { ItemView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
+import { ItemView, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
@@ -3090,6 +3090,7 @@ export class ShixuView extends ItemView {
         this.render();
       })
     );
+    menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void this.openTaskInFile(t.id)));
     menu.addItem((m) =>
       m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
         await this.store.remove(t.id);
@@ -3377,7 +3378,9 @@ export class ShixuView extends ItemView {
     const btns = el.createDiv("sx-detail-btns");
     btns.createEl("button", { cls: "sx-btn-primary", text: t.status === " " ? tr("common.complete") : tr("common.reopen") }).addEventListener("click", () => void this.store.toggle(t.id));
     if (t.status === " ") btns.createEl("button", { cls: "sx-btn", text: tr("view.failed") }).addEventListener("click", () => void this.store.toggle(t.id, true));
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile") }).addEventListener("click", () => this.openFile(list.path));
+    btns.createEl("button", { cls: "sx-btn", text: tr("common.openFile") }).addEventListener("click", () => {
+      void this.flushPendingEdits().then(() => this.openTaskInFile(t.id));
+    });
     btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () => {
       void (async () => {
       await this.store.remove(t.id);
@@ -3393,6 +3396,25 @@ export class ShixuView extends ItemView {
     if (!path) return;
     const f = this.app.vault.getAbstractFileByPath(path);
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
+  }
+
+  /** 打开任务所在的清单文件，并将光标定位、滚动到该任务所在行 */
+  private async openTaskInFile(id: string) {
+    const loc = await this.store.locateTask(id);
+    if (!loc) return;
+    const f = this.app.vault.getAbstractFileByPath(loc.path);
+    if (!(f instanceof TFile)) return;
+    const line = loc.line;
+    const leaf = this.app.workspace.getLeaf(false);
+    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
+    if (line === null) return;
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.getMode() === "source") {
+      const pos = { line, ch: 0 };
+      view.editor.setCursor(pos);
+      view.editor.scrollIntoView({ from: pos, to: pos }, true);
+      view.editor.focus();
+    }
   }
 
   private promptNewList() {
