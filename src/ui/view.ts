@@ -26,6 +26,8 @@ import { renderHourlySchedule } from "./view/boards/schedule";
 import { renderRepeatBoard } from "./view/boards/repeat";
 import { renderMultiDayStack } from "./view/boards/day";
 import { renderWeekSingleColumn } from "./view/boards/week";
+import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
+import { renderUndatedInbox } from "./view/boards/undated";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -33,9 +35,9 @@ interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export class ShixuView extends ItemView {
   store: TaskStore;
-  private section: Section = "day";
+  section: Section = "day";
   private draggingTaskId: string | null = null;
-  private activeListName: string | null = null;
+  activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
   private railAnchor: { key: string; top: number } | null = null;
@@ -44,7 +46,7 @@ export class ShixuView extends ItemView {
     tags: { open: false, query: "" },
   };
   query = "";
-  private quickFilter: QuickFilter = "all";
+  quickFilter: QuickFilter = "all";
   activeTag: string | null = null;
   selectedId: string | null = null;
   private focusList: string | null = null;
@@ -631,14 +633,14 @@ export class ShixuView extends ItemView {
     board.className = "sx-board";
     switch (this.section) {
       case "list":
-        if (this.boardLayout() === "kanban") this.renderKanbanBoard(board);
-        else this.renderFocusedAllList(board);
+        if (this.boardLayout() === "kanban") renderKanbanBoard(this, board);
+        else renderFocusedAllList(this, board);
         break;
       case "single-list":
-        this.renderSingleList(board);
+        renderSingleList(this, board);
         break;
       case "undated":
-        this.renderUndatedInbox(board);
+        renderUndatedInbox(this, board);
         break;
       case "repeat":
         renderRepeatBoard(this, board);
@@ -1360,7 +1362,7 @@ export class ShixuView extends ItemView {
     renderNode(root, 0);
   }
 
-  private openListMenu(ev: MouseEvent, l: ListInfo) {
+  openListMenu(ev: MouseEvent, l: ListInfo) {
     const railRow = this.railRowOf(ev);
     const menu = new Menu();
     menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => this.openContextAddModal({ defaultList: l.name })));
@@ -1941,7 +1943,7 @@ export class ShixuView extends ItemView {
     return t.children.some((c) => this.matchesQuery(c, listName));
   }
 
-  private matchesQuickFilter(t: TaskNode): boolean {
+  matchesQuickFilter(t: TaskNode): boolean {
     if ((this.section !== "list" && this.section !== "single-list") || this.quickFilter === "all") return true;
     const now = today();
     switch (this.quickFilter) {
@@ -1960,202 +1962,9 @@ export class ShixuView extends ItemView {
     }
   }
 
-  /** "Favorites" quick filter: in the "All" view, only show pinned lists */
-  private boardLists(): ListInfo[] {
-    if (this.section !== "list" || this.quickFilter !== "favorites") return this.store.lists;
-    return this.store.lists.filter((l) => this.store.isListPinned(l.name));
-  }
-
-  /** Show an empty state when there are no pinned lists under the "Favorites" filter; returns whether it was rendered */
-  private renderNoPinnedLists(board: HTMLElement): boolean {
-    if (this.section !== "list" || this.quickFilter !== "favorites" || this.boardLists().length) return false;
-    board.classList.add("sx-single-col-board");
-    this.renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
-    return true;
-  }
-
-  private visibleInBoard(t: TaskNode, listName?: string): boolean {
-    if (!this.query && this.hideDone() && t.status !== " ") return false;
-    if (!this.matchesQuickFilter(t)) return false;
-    return this.matchesQuery(t, listName);
-  }
-
   // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
 
-  private renderFocusedAllList(board: HTMLElement) {
-    if (this.renderNoPinnedLists(board)) return;
-    board.classList.add("sx-single-col-board");
-    const wrap = board.createDiv("sx-stream-wrap");
-    wrap.dataset.scrollKey = "all:list";
-
-    for (const l of this.boardLists()) {
-      const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task, l.name));
-      const openCount = ordered.filter((r) => r.task.status === " ").length;
-      if ((this.query || this.activeTag || (this.quickFilter !== "all" && this.quickFilter !== "favorites")) && !ordered.length) continue;
-
-      const sec = wrap.createDiv("sx-list-section");
-      sec.dataset.list = l.name;
-      this.bindListDropTarget(sec, l.name);
-
-      const collapsed = this.collapsedGroups.has(`all:${l.name}`);
-      const head = sec.createDiv("sx-list-sec-head");
-      const chev = head.createSpan("sx-agenda-chev");
-      setIcon(chev, collapsed ? "chevron-right" : "chevron-down");
-
-      const ic = head.createSpan("sx-list-ic c-" + this.store.colorOf(l.name));
-      setIcon(ic, this.store.iconOf(l.name));
-      ic.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        new ListAppearanceModal(this.app, this.store, l.name).open();
-      });
-
-      head.createSpan("sx-col-name").setText(l.name);
-      this.colCount(head, openCount);
-
-      this.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
-        this.openContextAddModal({ defaultList: l.name })
-      );
-
-      const more = head.createSpan("sx-col-more");
-      setIcon(more, "ellipsis");
-      more.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openListMenu(ev, l);
-      });
-
-      head.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        this.openListMenu(ev, l);
-      });
-
-      head.addEventListener("click", () => {
-        if (this.collapsedGroups.has(`all:${l.name}`)) this.collapsedGroups.delete(`all:${l.name}`);
-        else this.collapsedGroups.add(`all:${l.name}`);
-        this.render();
-      });
-
-      if (!collapsed) {
-        const body = sec.createDiv("sx-list-sec-body");
-        this.renderTaskGroup(body, ordered, `all:${l.name}`, l.name);
-      }
-    }
-  }
-
-  private renderSingleList(board: HTMLElement) {
-    board.classList.add("sx-single-col-board");
-    const l = (this.activeListName && this.store.list(this.activeListName)) || this.store.lists[0];
-    if (!l) return;
-    this.activeListName = l.name;
-
-    const wrap = board.createDiv("sx-stream-wrap");
-    wrap.dataset.scrollKey = `single:${l.name}`;
-
-    const card = wrap.createDiv("sx-list-section");
-    card.dataset.list = l.name;
-
-    const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task, l.name));
-    const body = card.createDiv("sx-list-sec-body");
-    this.renderTaskGroup(body, ordered, `single:${l.name}`, l.name);
-  }
-
-  private renderKanbanBoard(board: HTMLElement) {
-    if (this.renderNoPinnedLists(board)) return;
-    // Summary column
-    const allItems: { list: ListInfo; task: TaskNode }[] = [];
-    const lists = this.boardLists();
-    for (const l of lists) {
-      for (const t of l.tasks) {
-        if (this.visibleInBoard(t)) allItems.push({ list: l, task: t });
-      }
-    }
-    const sortedAll = this.sortRows(allItems);
-    const allCol = board.createDiv("sx-col sx-col-all");
-    const allHead = allCol.createDiv("sx-col-head");
-    setIcon(allHead.createSpan("sx-col-head-ic"), "layers");
-    allHead.createSpan("sx-col-name").setText(tr("common.all"));
-    this.colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
-    const allBody = allCol.createDiv("sx-col-body");
-    allBody.dataset.scrollKey = "col:__all__";
-    this.renderTaskGroup(allBody, sortedAll, "col:__all__");
-
-    for (const l of lists) {
-      const col = board.createDiv("sx-col");
-      col.dataset.list = l.name;
-      this.bindListDropTarget(col, l.name);
-
-      const head = col.createDiv("sx-col-head");
-      head.draggable = true;
-      this.bindColumnDrag(head, col, l.name);
-
-      const iconBadge = head.createSpan("sx-list-ic c-" + this.store.colorOf(l.name));
-      setIcon(iconBadge, this.store.iconOf(l.name));
-      iconBadge.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        new ListAppearanceModal(this.app, this.store, l.name).open();
-      });
-
-      head.createSpan("sx-col-name").setText(l.name);
-      const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task));
-      this.colCount(head, ordered.filter((r) => r.task.status === " ").length);
-
-      this.addSectionAddButton(head, tr("common.newTaskIn", { name: l.name }), () =>
-        this.openContextAddModal({ defaultList: l.name })
-      );
-
-      const more = head.createSpan("sx-col-more");
-      setIcon(more, "ellipsis");
-      more.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.openListMenu(ev, l);
-      });
-
-      const listEl = col.createDiv("sx-col-body");
-      listEl.dataset.scrollKey = `col:${l.name}`;
-      this.renderTaskGroup(listEl, ordered, `col:${l.name}`, l.name);
-    }
-
-    const addCol = board.createDiv("sx-col sx-col-add");
-    setIcon(addCol.createSpan("sx-add-ic"), "plus");
-    addCol.createSpan().setText(tr("common.newList"));
-    addCol.addEventListener("click", () => this.promptNewList());
-  }
-
   // ---------- 2. "Unscheduled (inbox)": dedicated to collecting undated tasks ----------
-
-  private renderUndatedInbox(board: HTMLElement) {
-    board.classList.add("sx-single-col-board");
-    const hideDone = !this.query && this.hideDone();
-    const wrap = board.createDiv("sx-stream-wrap");
-    wrap.dataset.scrollKey = "undated:main";
-
-    let totalShown = 0;
-    for (const l of this.store.lists) {
-      const rows = this.sortRows(
-        l.tasks
-          .filter((t) => !t.due && (!hideDone || t.status === " ") && this.matchesQuery(t, l.name))
-          .map((task) => ({ list: l, task }))
-      );
-      if (!rows.length) continue;
-      totalShown += rows.length;
-
-      const sec = wrap.createDiv("sx-list-section");
-      const head = sec.createDiv("sx-list-sec-head");
-      const ic = head.createSpan("sx-list-ic c-" + this.store.colorOf(l.name));
-      setIcon(ic, this.store.iconOf(l.name));
-      head.createSpan("sx-col-name").setText(l.name);
-      this.colCount(head, rows.filter((r) => r.task.status === " ").length);
-      head.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        this.openListMenu(ev, l);
-      });
-
-      const body = sec.createDiv("sx-list-sec-body");
-      this.renderTaskGroup(body, rows, `undated:${l.name}`, l.name);
-    }
-    if (!totalShown) this.renderEmpty(wrap, tr("view.noUnscheduledTasks"));
-  }
 
   // ---------- 3. "My day": Shiguangxu-style stacked focus feed of upcoming days ----------
 
@@ -2314,7 +2123,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  private bindListDropTarget(col: HTMLElement, listName: string) {
+  bindListDropTarget(col: HTMLElement, listName: string) {
     col.addEventListener("dragover", (ev) => {
       if (ev.dataTransfer?.types.includes("text/shixu-task") || ev.dataTransfer?.types.includes("text/shixu-col")) {
         ev.preventDefault();
@@ -2343,7 +2152,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  private bindColumnDrag(head: HTMLElement, col: HTMLElement, listName: string) {
+  bindColumnDrag(head: HTMLElement, col: HTMLElement, listName: string) {
     head.addEventListener("dragstart", (ev) => {
       ev.dataTransfer?.setData("text/shixu-col", listName);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
@@ -3186,7 +2995,7 @@ export class ShixuView extends ItemView {
     }
   }
 
-  private promptNewList() {
+  promptNewList() {
     new TextPromptModal(this.app, {
       title: tr("common.newList"),
       onSubmit: async (name) => {
