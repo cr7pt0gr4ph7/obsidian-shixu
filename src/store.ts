@@ -452,9 +452,11 @@ export interface ShixuSettings {
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   collapsedRailGroups: Record<RailGroupKey, boolean>;
+  pinnedLists: string[];
+  pinnedTags: string[];
 }
 
-export type RailGroupKey = "lists" | "tags";
+export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
@@ -485,7 +487,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
-  collapsedRailGroups: { lists: false, tags: false },
+  collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  pinnedLists: [],
+  pinnedTags: [],
 };
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
@@ -738,6 +742,51 @@ export class TaskStore extends Events {
     if (!s.listIcons) s.listIcons = {};
     s.listColors[name] = color;
     s.listIcons[name] = icon;
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
+  isListPinned(name: string): boolean {
+    return (this.getSettings().pinnedLists || []).includes(name);
+  }
+
+  isTagPinned(tag: string): boolean {
+    return (this.getSettings().pinnedTags || []).includes(tag);
+  }
+
+  /** Number of entries actually shown in "My favorites": pinned lists that still exist and pinned tags still in use */
+  favoritesCount(): number {
+    const s = this.getSettings();
+    const tags = new Set(this.allTags().map((t) => t.tag));
+    return (
+      (s.pinnedLists || []).filter((n) => this.lists.some((l) => l.name === n)).length +
+      (s.pinnedTags || []).filter((t) => tags.has(t)).length
+    );
+  }
+
+  /** When pinning the first entry, automatically expand "My favorites" if it is collapsed and empty, so the newly pinned entry is visible */
+  private expandEmptyFavorites() {
+    const s = this.getSettings();
+    if (!s.collapsedRailGroups?.favorites || this.favoritesCount() > 0) return;
+    s.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...s.collapsedRailGroups, favorites: false };
+  }
+
+  /** Pin / unpin a list to the sidebar's "My favorites" */
+  async setListPinned(name: string, pinned: boolean) {
+    const s = this.getSettings();
+    if (pinned) this.expandEmptyFavorites();
+    const rest = (s.pinnedLists || []).filter((n) => n !== name);
+    s.pinnedLists = pinned ? [...rest, name] : rest;
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
+  /** Pin / unpin a tag to the sidebar's "My favorites" */
+  async setTagPinned(tag: string, pinned: boolean) {
+    const s = this.getSettings();
+    if (pinned) this.expandEmptyFavorites();
+    const rest = (s.pinnedTags || []).filter((t) => t !== tag);
+    s.pinnedTags = pinned ? [...rest, tag] : rest;
     await this.saveSettings();
     this.trigger("update");
   }
@@ -1041,6 +1090,7 @@ export class TaskStore extends Events {
     }
     const s = this.getSettings();
     s.listOrder = (s.listOrder || []).filter((n) => n !== name);
+    s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
     if (s.listColors?.[name]) delete s.listColors[name];
     if (s.listIcons?.[name]) delete s.listIcons[name];
     await this.saveSettings();
@@ -1068,6 +1118,7 @@ export class TaskStore extends Events {
       delete s.listIcons[oldName];
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
+    s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
     await this.saveSettings();
     this.markSelfWrite(list.path);
     this.markSelfWrite(targetPath);

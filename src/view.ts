@@ -17,7 +17,7 @@ type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" |
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export type Section = "list" | "single-list" | "quadrant" | "schedule" | "undated" | "repeat" | "memo" | "day" | "week" | "month" | "stats";
-type QuickFilter = "all" | "important" | "urgent" | "today" | "overdue" | "repeat";
+type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
 
 const SECTIONS: { key: Section; label: string; group: string; icon: string }[] = [
   { key: "list", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
@@ -39,6 +39,7 @@ const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
+  { key: "favorites", label: tr("common.favorites") },
 ];
 
 function renderLinkedText(container: HTMLElement, text: string, onOpenLink: (link: string) => void) {
@@ -141,7 +142,7 @@ export class ShixuView extends ItemView {
   private activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
-  /** Filtering by name in the sidebar's "My lists" / "Tags": whether the search box is expanded, and its current input */
+  private railAnchor: { key: string; top: number } | null = null;
   private railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
     lists: { open: false, query: "" },
     tags: { open: false, query: "" },
@@ -521,7 +522,35 @@ export class ShixuView extends ItemView {
     if (rail) {
       rail.scrollTop = snap.railTop;
       rail.scrollLeft = snap.railLeft;
+      this.applyRailAnchor(rail);
     }
+  }
+
+  /**
+   * Record the current screen position of an entry in the sidebar (subsequent redraws keep it in place).
+   * Only recorded when the sidebar is currently scrollable (has a scrollbar); otherwise the entry moves naturally with the content.
+   */
+  private anchorRailRow(row: HTMLElement | null) {
+    const key = row?.dataset.railKey;
+    const rail = row?.closest<HTMLElement>(".sx-rail");
+    const scrollable = !!rail && rail.scrollHeight > rail.clientHeight;
+    this.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
+  }
+
+  /** After the height of "My favorites" changes, adjust the sidebar scroll so the recorded entry keeps its original screen position; if the entry no longer exists, keep the original scroll position */
+  private applyRailAnchor(rail: HTMLElement) {
+    const anchor = this.railAnchor;
+    if (!anchor) return;
+    this.railAnchor = null;
+    const row = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).find((r) => r.dataset.railKey === anchor.key);
+    if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
+  }
+
+  /** Returns the sidebar entry if the menu was triggered from one, otherwise (e.g. the menu of a board column header) null */
+  private railRowOf(ev: MouseEvent): HTMLElement | null {
+    const target = ev.target instanceof HTMLElement ? ev.target : null;
+    const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
+    return row && row.closest(".sx-rail") ? row : null;
   }
 
   /** If the sidebar search box had focus before a full redraw, remember its position so typing can continue after the redraw */
@@ -834,6 +863,9 @@ export class ShixuView extends ItemView {
     });
     }
 
+    // My favorites: pinned lists (first) and pinned tags (after)
+    this.buildRailFavorites(el);
+
     // My lists (shown directly in the sidebar, freely reorderable by dragging up and down!)
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
@@ -1012,6 +1044,61 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned */
+  private buildRailFavorites(el: HTMLElement) {
+    this.buildRailGroupHead(el, "favorites", tr("view.myFavorites"));
+    if (this.isRailGroupCollapsed("favorites")) return;
+    const st = this.store.getSettings();
+    const lists = (st.pinnedLists || [])
+      .map((name) => this.store.lists.find((l) => l.name === name))
+      .filter((l): l is ListInfo => !!l);
+    const tagCounts = new Map(this.store.allTags().map((t) => [t.tag, t.count]));
+    const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag));
+    if (!lists.length && !tags.length) {
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noFavoritesYet"));
+      return;
+    }
+    for (const l of lists) this.renderRailListItem(el, l, l.name, 0, "favorites");
+    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0, undefined, "favorites");
+  }
+
+  /**
+   * Pin button at the end of sidebar list / tag rows: pinned entries always show, displaying the "unpin" icon on hover;
+   * unpinned entries show the "pin" icon only on hover; clicking toggles pinning to "My favorites"
+   */
+  private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
+    if (pinned) row.addClass("is-pinned");
+    const btn = trail.createEl("button", {
+      cls: "sx-rail-pin clickable-icon",
+      title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
+      attr: { "aria-pressed": String(pinned) },
+    });
+    // Pinned: normally shows the "pin" icon, switching to the "unpin" icon on hover; unpinned: shows the "pin" icon on hover
+    setIcon(btn.createSpan("sx-rail-pin-idle"), "pin");
+    if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this.anchorRailRow(row);
+      void toggle();
+    });
+  }
+
+  private openTagMenu(ev: MouseEvent, tag: string) {
+    const menu = new Menu();
+    const railRow = this.railRowOf(ev);
+    const pinned = this.store.isTagPinned(tag);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setTagPinned(tag, !pinned);
+        })
+    );
+    menu.showAtMouseEvent(ev);
+  }
+
   private isRailGroupCollapsed(key: RailGroupKey): boolean {
     return !!this.store.getSettings().collapsedRailGroups?.[key];
   }
@@ -1095,10 +1182,13 @@ export class ShixuView extends ItemView {
     count: number,
     depth: number,
     /** Passed in tree mode: a collapse arrow if there are child tags, otherwise null (leaving an equal-width gap for alignment) */
-    toggle?: { collapsed: boolean; onToggle: () => void } | null
+    toggle?: { collapsed: boolean; onToggle: () => void } | null,
+    /** The sidebar group it belongs to: the same tag may appear both in "My favorites" and in "Tags" */
+    group: RailGroupKey = "tags"
   ) {
     const isOn = tag && this.activeTag === tag;
     const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
+    if (tag) row.dataset.railKey = `${group}:tag:${tag}`;
     if (label !== tag) row.title = `#${tag}`;
     const left = row.createDiv("sx-rail-left");
     left.style.setProperty("--sx-depth", String(depth));
@@ -1113,7 +1203,28 @@ export class ShixuView extends ItemView {
       left.createSpan("sx-rail-hash").setText("#");
     }
     left.createSpan("sx-rail-label").setText(label);
-    if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
+    if (tag) {
+      // On hover the "More" button (⋯) replaces the incomplete count badge, consistent with lists
+      row.addClass("sx-rail-has-more");
+      const trail = row.createSpan("sx-rail-trail");
+      const tagPinned = this.store.isTagPinned(tag);
+      this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
+      // The badge and the "More" button are stacked in the same cell, so the width stays the same when hovering toggles them, avoiding layout jumps
+      const slot = trail.createSpan("sx-rail-slot");
+      if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
+      const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
+      setIcon(moreBtn, "ellipsis");
+      moreBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.openTagMenu(ev, tag);
+      });
+      row.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        this.openTagMenu(ev, tag);
+      });
+    } else if (count > 0) {
+      row.createSpan("sx-rail-badge").setText(String(count));
+    }
     row.addEventListener("click", () => {
       void (async () => {
         if (this.pendingMemoFlush) {
@@ -1186,9 +1297,10 @@ export class ShixuView extends ItemView {
   }
 
   /** A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks */
-  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number) {
+  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
     const isAct = this.section === "single-list" && this.activeListName === l.name;
     const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
+    item.dataset.railKey = `${group}:list:${l.name}`;
     item.draggable = true;
 
     // Drag to reorder lists in the sidebar
@@ -1247,8 +1359,11 @@ export class ShixuView extends ItemView {
     left.createSpan("sx-rail-label").setText(label);
     const openCnt = l.tasks.filter((t) => t.status === " ").length;
     const trail = item.createSpan("sx-rail-trail");
-    if (openCnt > 0) trail.createSpan("sx-rail-badge").setText(String(openCnt));
-    const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
+    const listPinned = this.store.isListPinned(l.name);
+    this.renderRailPinButton(item, trail, listPinned, () => this.store.setListPinned(l.name, !listPinned));
+    const slot = trail.createSpan("sx-rail-slot");
+    if (openCnt > 0) slot.createSpan("sx-rail-badge").setText(String(openCnt));
+    const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
     setIcon(moreBtn, "ellipsis");
     moreBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -1349,6 +1464,7 @@ export class ShixuView extends ItemView {
   }
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
+    const railRow = this.railRowOf(ev);
     const menu = new Menu();
     menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => this.openContextAddModal({ defaultList: l.name })));
     menu.addSeparator();
@@ -1356,6 +1472,16 @@ export class ShixuView extends ItemView {
     menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
     menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
     menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => this.store.moveList(l.name, 1)));
+    const pinned = this.store.isListPinned(l.name);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setListPinned(l.name, !pinned);
+        })
+    );
     menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => this.openFile(l.path)));
     menu.addSeparator();
     menu.addItem((m) =>
@@ -1800,9 +1926,12 @@ export class ShixuView extends ItemView {
   }
 
   private buildFilterBar(el: HTMLElement) {
+    const current: QuickFilter = this.quickFilter === "favorites" && this.section !== "list" ? "all" : this.quickFilter;
     for (const f of QUICK_FILTERS) {
+      // The "Favorites" list filter only makes sense in the "All" view
+      if (f.key === "favorites" && this.section !== "list") continue;
       const pill = el.createEl("button", {
-        cls: "sx-filter-pill" + (this.quickFilter === f.key && !this.activeTag ? " is-active" : ""),
+        cls: "sx-filter-pill" + (current === f.key && !this.activeTag ? " is-active" : ""),
         text: f.label,
       });
       pill.addEventListener("click", () => {
@@ -2067,6 +2196,20 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** "Favorites" quick filter: in the "All" view, only show pinned lists */
+  private boardLists(): ListInfo[] {
+    if (this.section !== "list" || this.quickFilter !== "favorites") return this.store.lists;
+    return this.store.lists.filter((l) => this.store.isListPinned(l.name));
+  }
+
+  /** Show an empty state when there are no pinned lists under the "Favorites" filter; returns whether it was rendered */
+  private renderNoPinnedLists(board: HTMLElement): boolean {
+    if (this.section !== "list" || this.quickFilter !== "favorites" || this.boardLists().length) return false;
+    board.classList.add("sx-single-col-board");
+    this.renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
+    return true;
+  }
+
   private visibleInBoard(t: TaskNode, listName?: string): boolean {
     if (!this.query && this.hideDone() && t.status !== " ") return false;
     if (!this.matchesQuickFilter(t)) return false;
@@ -2076,14 +2219,15 @@ export class ShixuView extends ItemView {
   // ---------- 1. "All": focused list mode (default) & multi-column kanban mode ----------
 
   private renderFocusedAllList(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     board.classList.add("sx-single-col-board");
     const wrap = board.createDiv("sx-stream-wrap");
     wrap.dataset.scrollKey = "all:list";
 
-    for (const l of this.store.lists) {
+    for (const l of this.boardLists()) {
       const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task, l.name));
       const openCount = ordered.filter((r) => r.task.status === " ").length;
-      if ((this.query || this.activeTag || this.quickFilter !== "all") && !ordered.length) continue;
+      if ((this.query || this.activeTag || (this.quickFilter !== "all" && this.quickFilter !== "favorites")) && !ordered.length) continue;
 
       const sec = wrap.createDiv("sx-list-section");
       sec.dataset.list = l.name;
@@ -2152,9 +2296,11 @@ export class ShixuView extends ItemView {
   }
 
   private renderKanbanBoard(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     // Summary column
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of this.store.lists) {
+    const lists = this.boardLists();
+    for (const l of lists) {
       for (const t of l.tasks) {
         if (this.visibleInBoard(t)) allItems.push({ list: l, task: t });
       }
@@ -2169,7 +2315,7 @@ export class ShixuView extends ItemView {
     allBody.dataset.scrollKey = "col:__all__";
     this.renderTaskGroup(allBody, sortedAll, "col:__all__");
 
-    for (const l of this.store.lists) {
+    for (const l of lists) {
       const col = board.createDiv("sx-col");
       col.dataset.list = l.name;
       this.bindListDropTarget(col, l.name);
@@ -3444,9 +3590,9 @@ export class ShixuView extends ItemView {
     return { input, sel };
   }
 
-  private renderEmpty(parent: HTMLElement, text: string) {
+  private renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
     const empty = parent.createDiv("sx-empty");
-    setIcon(empty.createDiv("sx-empty-ic"), "check-circle-2");
+    setIcon(empty.createDiv("sx-empty-ic"), icon);
     empty.createDiv("sx-empty-text").setText(text);
   }
 
@@ -4025,7 +4171,7 @@ export class ShixuView extends ItemView {
     const addTag = (raw: string) => {
       const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
       if (clean && !isValidTag(clean)) {
-        new Notice("标签不能为纯数字，也不能包含标点符号（如 , . : ; ! ? # 等）");
+        new Notice(tr("view.invalidTag"));
         return;
       }
       if (clean && !(t.tags || []).includes(clean)) {
