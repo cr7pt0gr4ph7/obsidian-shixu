@@ -10,6 +10,8 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
     "@types/node": "^22",
     "esbuild": "^0.28.2",
     "esbuild-svelte": "^0.9.5",

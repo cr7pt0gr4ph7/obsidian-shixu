@@ -1,0 +1,34 @@
+// A view context over an in-memory task store, for component tests
+import { DEFAULT_SETTINGS, type ShixuSettings } from "../../src/settings";
+import { parseMarkdown, TaskStore, type ListInfo } from "../../src/store";
+import { ShixuViewContext } from "../../src/view/context.svelte";
+
+/** Lists given as Markdown task lines, keyed by list name */
+export function makeContext(lists: Record<string, string>, settings: Partial<ShixuSettings> = {}) {
+  const s: ShixuSettings = { ...DEFAULT_SETTINGS, ...settings };
+  const written = new Map<string, string>();
+  const app = {
+    vault: {
+      getAbstractFileByPath: () => null,
+      getMarkdownFiles: () => [],
+      createFolder: async () => {},
+      create: async (p: string, t: string) => void written.set(p, t),
+      modify: async (f: { path: string }, t: string) => void written.set(f.path, t),
+      process: async (f: { path: string }, fn: (t: string) => string) => void written.set(f.path, fn("")),
+    },
+    workspace: { openLinkText: async () => {}, getLeaf: () => ({ openFile: async () => {} }) },
+    metadataCache: { getFirstLinkpathDest: () => null },
+  };
+  const store = new TaskStore(app as never, () => s);
+  store.lists = Object.entries(lists).map(([name, md]) => ({
+    name,
+    path: `Shixu/${name}.md`,
+    frontmatter: "",
+    preamble: "",
+    tasks: parseMarkdown(md, name + ":"),
+  })) as unknown as ListInfo[];
+  const contentEl = document.createElement("div");
+  document.body.appendChild(contentEl);
+  const ctx = new ShixuViewContext(app as never, contentEl, store, async () => {}, () => {});
+  return { ctx, store, app, written, settings: s };
+}
