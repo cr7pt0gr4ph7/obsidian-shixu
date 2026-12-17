@@ -872,6 +872,17 @@ export class ShixuView extends ItemView {
     return !q || name.toLowerCase().includes(q);
   }
 
+  /**
+   * 侧边栏搜索无结果时的占位行：与普通条目同样的行结构与高度，
+   * 这样最后一个条目被它替换时，下方内容不会上下跳动。
+   * 空的 .sx-rail-trail 与普通条目右侧按钮区同高（若该区域有最小高度，占位行随之同高）
+   */
+  private renderRailNoMatch(el: HTMLElement, text: string) {
+    const row = el.createDiv("sx-rail-item sx-rail-no-match");
+    row.createDiv("sx-rail-left").createSpan("sx-rail-label").setText(text);
+    row.createSpan("sx-rail-trail");
+  }
+
   /** 「标签」：平铺或树状显示，并按搜索框中的输入筛选 */
   private renderRailTags(el: HTMLElement, allTags: { tag: string; count: number }[]) {
     if (!allTags.length) {
@@ -881,7 +892,7 @@ export class ShixuView extends ItemView {
     const treeOn = this.store.getSettings().tagTreeView === true;
     const matched = allTags.filter((t) => this.railSearchMatches("tags", t.tag));
     if (!matched.length) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingTags"));
+      this.renderRailNoMatch(el, tr("view.noMatchingTags"));
       return;
     }
     if (treeOn) {
@@ -1134,7 +1145,7 @@ export class ShixuView extends ItemView {
   private renderRailLists(el: HTMLElement) {
     const lists = this.store.lists.filter((l) => this.railSearchMatches("lists", l.name));
     if (!lists.length && this.railSearch.lists.query) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingLists"));
+      this.renderRailNoMatch(el, tr("view.noMatchingLists"));
       return;
     }
     if (!this.store.getSettings().listTreeView) {

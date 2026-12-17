@@ -2132,6 +2132,20 @@
   flex-direction: column;
   gap: 2px;
 }
+/* 侧边栏搜索无结果的占位行：沿用 .sx-rail-item 的内边距与字号，保持与普通条目同高，但不可点击 */
+.sx-root .sx-rail-item.sx-rail-no-match,
+.sx-root .sx-rail-item.sx-rail-no-match:hover {
+  cursor: default;
+  background: transparent;
+  color: #9ca3af;
+}
+.theme-dark .sx-root .sx-rail-item.sx-rail-no-match {
+  color: #64748b;
+}
+/* 清单条目的高度由 17px 的清单图标（.sx-list-ic-xs）决定，占位行保持同样的内容高度 */
+.sx-rail-lists .sx-rail-no-match .sx-rail-left {
+  min-height: 17px;
+}
 /* 树状显示「我的清单」：按层级缩进，文件夹行可折叠 */
 .sx-rail-list-item .sx-rail-left,
 .sx-rail-folder-item .sx-rail-left,
