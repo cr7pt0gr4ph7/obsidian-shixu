@@ -4025,7 +4025,7 @@ export class ShixuView extends ItemView {
     const addTag = (raw: string) => {
       const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
       if (clean && !isValidTag(clean)) {
-        new Notice("标签不能为纯数字，也不能包含标点符号（如 , . : ; ! ? # 等）");
+        new Notice(tr("view.invalidTag"));
         return;
       }
       if (clean && !(t.tags || []).includes(clean)) {
