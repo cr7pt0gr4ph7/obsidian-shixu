@@ -1,8 +1,8 @@
 import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import { QUICK_ADD_LANGS, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { resources, tr } from "./i18n";
-import { AddTaskModal } from "./ui/modals/addTask";
-import { ConfirmModal } from "./ui/modals/confirm";
+import { AddTaskModal } from "./view/modals/addTask";
+import { ConfirmModal } from "./view/modals/confirm";
 import { buildDailyMarkdownReport } from "./stats";
 import {
   DEFAULT_SETTINGS,
@@ -24,9 +24,9 @@ import {
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
 } from "./store";
-import { FolderSuggest } from "./ui/suggest/folder";
-import { ShixuView, VIEW_TYPE_SHIXU } from "./ui/view";
-import type { Section } from "./ui/view/sections";
+import { FolderSuggest } from "./view/suggest/folder";
+import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
