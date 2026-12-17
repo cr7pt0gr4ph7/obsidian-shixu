@@ -34,9 +34,3 @@ export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: 
   menu.showAtMouseEvent(ev);
 }
 
-/** Empty state for boards rendered imperatively (see Empty.svelte) */
-export function renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
-  const empty = parent.createDiv("sx-empty");
-  setIcon(empty.createDiv("sx-empty-ic"), icon);
-  empty.createDiv("sx-empty-text").setText(text);
-}

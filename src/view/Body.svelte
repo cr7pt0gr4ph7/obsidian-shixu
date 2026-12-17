@@ -4,7 +4,7 @@
   import type { Attachment } from "svelte/attachments";
   import { renderStatsView } from "../stats";
   import type { ShixuViewContext } from "./context.svelte";
-  import { MemoBoard } from "./boards/memo";
+  import MemoBoard from "./boards/MemoBoard.svelte";
   import DayBoard from "./boards/DayBoard.svelte";
   import KanbanBoard from "./boards/KanbanBoard.svelte";
   import ListBoard from "./boards/ListBoard.svelte";
@@ -116,7 +116,6 @@
       },
     });
   });
-  const memo = imperative((el) => void MemoBoard.render(ctx, el), ".sx-memo-list");
 </script>
 
 <div class="sx-body">
@@ -140,7 +139,7 @@
     {:else if ctx.section === "week"}
       <WeekBoard {ctx} />
     {:else if ctx.section === "memo"}
-      <div style="display: contents" {@attach memo}></div>
+      <MemoBoard {ctx} />
     {:else if ctx.section === "stats"}
       <div style="display: contents" {@attach stats}></div>
     {/if}

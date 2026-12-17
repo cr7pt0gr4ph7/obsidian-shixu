@@ -69,7 +69,6 @@ export class ShixuViewContext {
   selectedMemo: string | null = $state(null);
   memoQuery = $state("");
   memoPreview = $state(false);
-  memoRenderToken = 0;
   pendingMemoFlush: (() => Promise<void>) | null = null;
 
   /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
