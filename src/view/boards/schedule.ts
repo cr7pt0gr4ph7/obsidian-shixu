@@ -5,9 +5,9 @@ import { tr } from "../../i18n";
 import { AddTaskModal } from "../modals/addTask";
 import { ListInfo, taskCoversDate, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context";
-import { bindTaskDrag } from "../task/dragDrop";
+import { TaskDragDrop } from "../task/dragDrop";
 import { colCount } from "../widgets";
-import { buildTask } from "../task/row";
+import { TaskRow } from "../task/row";
 import { matchesQuery } from "../filters";
 
 export class ScheduleBoard {
@@ -51,7 +51,7 @@ export class ScheduleBoard {
     colCount(adHead, allDayRows.length);
     if (allDayRows.length) {
       const adBody = allDayCard.createDiv("sx-timeline-allday-body");
-      for (const r of ctx.sortRows(allDayRows)) buildTask(ctx, adBody, r.list, r.task, 0, undefined, dStr);
+      for (const r of ctx.sortRows(allDayRows)) TaskRow.build(ctx, adBody, r.list, r.task, 0, undefined, dStr);
     }
 
     // 07:00 - 23:00 hourly timeline
@@ -107,7 +107,7 @@ export class ScheduleBoard {
         const block = slot.createDiv(
           "sx-tl-event c-" + ctx.store.colorOf(r.list.name) + (r.task.status !== " " ? " is-done" : "")
         );
-        bindTaskDrag(ctx, block, r.task.id);
+        TaskDragDrop.bindTask(ctx, block, r.task.id);
         const chk = block.createEl("button", { cls: "sx-circle c-" + ctx.store.colorOf(r.list.name) });
         chk.setText(r.task.status === "x" ? "✓" : r.task.status === "-" ? "✕" : "");
         chk.addEventListener("click", (ev) => {

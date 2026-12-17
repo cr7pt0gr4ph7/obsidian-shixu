@@ -3,7 +3,7 @@
 import { tr } from "../i18n";
 import { QuadFilterBar } from "./boards/quadrant";
 import { CurrentBoard } from "./boards/boards";
-import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./task/detail";
+import { TaskDetail } from "./task/detail";
 import { Rail, RailResizer } from "./rail/rail";
 import { RailSearchBox } from "./rail/search";
 import { Header } from "./header/header";
@@ -15,7 +15,7 @@ import type { ShixuViewContext } from "./context";
 
 export function renderView(ctx: ShixuViewContext) {
   const scrollSnap = captureScroll(ctx);
-  const focusSnap = captureDetailFocus(ctx);
+  const focusSnap = TaskDetail.captureFocus(ctx);
   const focusedRailSearch = RailSearchBox.captureFocus(ctx);
   const root = ctx.contentEl;
   root.empty();
@@ -39,7 +39,7 @@ export function renderView(ctx: ShixuViewContext) {
   restoreScroll(ctx, scrollSnap);
   scrollToPendingTarget(ctx, board);
   focusPendingInput(ctx, body);
-  restoreDetailFocus(ctx, focusSnap);
+  TaskDetail.restoreFocus(ctx, focusSnap);
 }
 
 /** Sidebar with its resize handle; on mobile, a drawer with a backdrop */
@@ -94,7 +94,7 @@ function renderDetailDrawer(ctx: ShixuViewContext, body: HTMLElement) {
           ctx.render();
         });
       });
-      buildDetail(ctx, detailEl, hit.list, hit.task);
+      TaskDetail.build(ctx, detailEl, hit.list, hit.task);
     } else {
       ctx.selectedId = null;
     }

@@ -5,7 +5,7 @@ import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context";
 import { colCount, addSectionAddButton } from "../widgets";
-import { renderTaskGroup } from "../task/group";
+import { TaskGroup } from "../task/group";
 import { matchesQuery } from "../filters";
 
 export class RepeatBoard {
@@ -48,7 +48,7 @@ export class RepeatBoard {
 
       const body = col.createDiv("sx-col-body");
       body.dataset.scrollKey = `repeat:${b.key}`;
-      renderTaskGroup(ctx, body, ctx.sortRows(b.items), `repeat:${b.key}`);
+      TaskGroup.render(ctx, body, ctx.sortRows(b.items), `repeat:${b.key}`);
     }
   }
 }

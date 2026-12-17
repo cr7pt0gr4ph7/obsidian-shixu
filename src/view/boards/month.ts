@@ -3,9 +3,9 @@ import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS }
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context";
-import { bindDateDropTarget } from "../task/dragDrop";
+import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
-import { buildTask } from "../task/row";
+import { TaskRow } from "../task/row";
 import { matchesQuery } from "../filters";
 
 export class MonthBoard {
@@ -99,7 +99,7 @@ export class MonthBoard {
           (ds === ctx.monthSelectedDate ? " is-selected" : "")
       );
       cell.title = tr("view.heatmapTooltip", { ds, doneN, openN });
-      bindDateDropTarget(ctx, cell, ds);
+      TaskDragDrop.bindDateTarget(ctx, cell, ds);
 
       cell.createSpan("sx-hm-num").setText(String(d));
       if (openN > 0) cell.createSpan("sx-hm-open-dot");
@@ -144,7 +144,7 @@ export class MonthBoard {
 
       const card = right.createDiv("sx-month-day-card" + (isSelected ? " is-active-day" : "") + (ds === todayStr ? " is-today" : ""));
       card.dataset.date = ds;
-      bindDateDropTarget(ctx, card, ds);
+      TaskDragDrop.bindDateTarget(ctx, card, ds);
 
       const head = card.createDiv("sx-day-card-head");
       head.createSpan("sx-day-card-title").setText(`${fmtMonthDay(dObj)} ${WEEKDAYS[dObj.getDay()]}${ds === todayStr ? tr("common.todaySuffix") : ""}`);
@@ -163,7 +163,7 @@ export class MonthBoard {
       if (!rows.length) {
         body.createDiv("sx-empty sx-empty-compact").setText(tr("view.noTasksOnThisDay"));
       } else {
-        for (const r of rows) buildTask(ctx, body, r.list, r.task, 0, undefined, ds);
+        for (const r of rows) TaskRow.build(ctx, body, r.list, r.task, 0, undefined, ds);
       }
     }
   }

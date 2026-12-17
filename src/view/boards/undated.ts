@@ -3,7 +3,7 @@ import { setIcon } from "obsidian";
 import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context";
 import { colCount, renderEmpty } from "../widgets";
-import { renderTaskGroup } from "../task/group";
+import { TaskGroup } from "../task/group";
 import { RailLists } from "../rail/lists";
 import { matchesQuery } from "../filters";
 
@@ -37,7 +37,7 @@ export class UndatedBoard {
       });
 
       const body = sec.createDiv("sx-list-sec-body");
-      renderTaskGroup(ctx, body, rows, `undated:${l.name}`, l.name);
+      TaskGroup.render(ctx, body, rows, `undated:${l.name}`, l.name);
     }
     if (!totalShown) renderEmpty(wrap, tr("view.noUnscheduledTasks"));
   }

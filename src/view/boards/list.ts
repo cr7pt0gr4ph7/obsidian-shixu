@@ -4,9 +4,9 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context";
-import { bindColumnDrag, bindListDropTarget } from "../task/dragDrop";
+import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, renderEmpty, addSectionAddButton } from "../widgets";
-import { renderTaskGroup } from "../task/group";
+import { TaskGroup } from "../task/group";
 import { RailLists } from "../rail/lists";
 import { matchesQuery, matchesQuickFilter } from "../filters";
 
@@ -24,7 +24,7 @@ export class ListBoard {
 
       const sec = wrap.createDiv("sx-list-section");
       sec.dataset.list = l.name;
-      bindListDropTarget(ctx, sec, l.name);
+      TaskDragDrop.bindListTarget(ctx, sec, l.name);
 
       const collapsed = ctx.collapsedGroups.has(`all:${l.name}`);
       const head = sec.createDiv("sx-list-sec-head");
@@ -66,7 +66,7 @@ export class ListBoard {
 
       if (!collapsed) {
         const body = sec.createDiv("sx-list-sec-body");
-        renderTaskGroup(ctx, body, ordered, `all:${l.name}`, l.name);
+        TaskGroup.render(ctx, body, ordered, `all:${l.name}`, l.name);
       }
     }
   }
@@ -87,7 +87,7 @@ export class SingleListBoard {
 
     const ordered = ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => ListBoards.isVisible(ctx, r.task, l.name));
     const body = card.createDiv("sx-list-sec-body");
-    renderTaskGroup(ctx, body, ordered, `single:${l.name}`, l.name);
+    TaskGroup.render(ctx, body, ordered, `single:${l.name}`, l.name);
   }
 }
 
@@ -110,16 +110,16 @@ export class KanbanBoard {
     colCount(allHead, sortedAll.filter((it) => it.task.status === " ").length);
     const allBody = allCol.createDiv("sx-col-body");
     allBody.dataset.scrollKey = "col:__all__";
-    renderTaskGroup(ctx, allBody, sortedAll, "col:__all__");
+    TaskGroup.render(ctx, allBody, sortedAll, "col:__all__");
 
     for (const l of lists) {
       const col = board.createDiv("sx-col");
       col.dataset.list = l.name;
-      bindListDropTarget(ctx, col, l.name);
+      TaskDragDrop.bindListTarget(ctx, col, l.name);
 
       const head = col.createDiv("sx-col-head");
       head.draggable = true;
-      bindColumnDrag(ctx, head, col, l.name);
+      TaskDragDrop.bindColumn(ctx, head, col, l.name);
 
       const iconBadge = head.createSpan("sx-list-ic c-" + ctx.store.colorOf(l.name));
       setIcon(iconBadge, ctx.store.iconOf(l.name));
@@ -145,7 +145,7 @@ export class KanbanBoard {
 
       const listEl = col.createDiv("sx-col-body");
       listEl.dataset.scrollKey = `col:${l.name}`;
-      renderTaskGroup(ctx, listEl, ordered, `col:${l.name}`, l.name);
+      TaskGroup.render(ctx, listEl, ordered, `col:${l.name}`, l.name);
     }
 
     const addCol = board.createDiv("sx-col sx-col-add");

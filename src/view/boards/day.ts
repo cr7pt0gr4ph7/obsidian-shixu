@@ -4,9 +4,9 @@ import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKD
 import { tr } from "../../i18n";
 import { ListInfo, sortByDayOrder, taskCoversDate, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context";
-import { bindDateDropTarget } from "../task/dragDrop";
+import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
-import { buildTask } from "../task/row";
+import { TaskRow } from "../task/row";
 import { matchesQuery } from "../filters";
 
 export class DayBoard {
@@ -34,7 +34,7 @@ export class DayBoard {
       const visibleRows = DayBoard.sortRows(ctx, allForDay.filter((r) => !hideDone || r.task.status === " "));
 
       const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : "") + (i === 0 ? " is-primary-day" : ""));
-      bindDateDropTarget(ctx, card, d, dayIds);
+      TaskDragDrop.bindDateTarget(ctx, card, d, dayIds);
 
       const collapsed = i > 0 && ctx.collapsedGroups.has(`day:${d}`);
       const head = card.createDiv("sx-day-card-head");
@@ -119,7 +119,7 @@ export class DayBoard {
       if (!collapsed) {
         const body = card.createDiv("sx-day-card-body");
         if (!visibleRows.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-        else for (const r of visibleRows) buildTask(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
+        else for (const r of visibleRows) TaskRow.build(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
       }
     }
   }

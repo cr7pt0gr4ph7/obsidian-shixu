@@ -3,9 +3,9 @@ import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from
 import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context";
 import { DayBoard } from "./day";
-import { bindDateDropTarget } from "../task/dragDrop";
+import { TaskDragDrop } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
-import { buildTask } from "../task/row";
+import { TaskRow } from "../task/row";
 import { matchesQuery } from "../filters";
 
 export class WeekBoard {
@@ -30,7 +30,7 @@ export class WeekBoard {
       const openCount = sorted.filter((r) => r.task.status === " ").length;
 
       const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
-      bindDateDropTarget(ctx, card, d, dayIds);
+      TaskDragDrop.bindDateTarget(ctx, card, d, dayIds);
 
       const head = card.createDiv("sx-day-card-head");
       const md = fmtMonthDay(dateObj);
@@ -45,7 +45,7 @@ export class WeekBoard {
 
       const body = card.createDiv("sx-day-card-body");
       if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-      else for (const r of sorted) buildTask(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
+      else for (const r of sorted) TaskRow.build(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
     }
   }
 }
