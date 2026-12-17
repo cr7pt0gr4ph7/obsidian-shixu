@@ -15,6 +15,6 @@ describe("styles", () => {
     for (const file of readdirSync("src/styles/unused")) {
       expect(() => compile(`src/styles/unused/${file}`, { loadPaths: ["src/styles"] })).not.toThrow();
     }
-    expect(css).not.toMatch(/sx-day-lunar|sx-month-cell|sx-agenda-sec|sx-mobile-tabs/);
+    expect(css).not.toMatch(/sx-day-lunar|sx-month-cell|sx-agenda-sec|sx-mobile-tabs|sx-addbar/);
   });
 });

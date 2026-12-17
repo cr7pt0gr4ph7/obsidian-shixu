@@ -38,7 +38,7 @@ export function renderView(ctx: ShixuViewContext) {
 
   restoreScroll(ctx, scrollSnap);
   scrollToPendingTarget(ctx, board);
-  focusPendingInput(ctx, board, body);
+  focusPendingInput(ctx, body);
   restoreDetailFocus(ctx, focusSnap);
 }
 
@@ -125,16 +125,8 @@ function scrollToPendingTarget(ctx: ShixuViewContext, board: HTMLElement) {
   }
 }
 
-/** Focus requested by the last action: a list's quick-add input or the subtask input of the detail drawer */
-function focusPendingInput(ctx: ShixuViewContext, board: HTMLElement, body: HTMLElement) {
-  if (ctx.focusList) {
-    const targetName = ctx.focusList;
-    ctx.focusList = null;
-    const col = board.querySelector(`[data-list="${CSS.escape(targetName)}"]`);
-    const input = col?.querySelector<HTMLInputElement>(".sx-quickadd input, .sx-addbar input");
-    if (input) input.focus();
-  }
-
+/** Focus requested by the last action: the subtask input of the detail drawer */
+function focusPendingInput(ctx: ShixuViewContext, body: HTMLElement) {
   if (ctx.focusSubtaskInput) {
     ctx.focusSubtaskInput = false;
     const subInput = body.querySelector<HTMLInputElement>(".sx-detail .sx-sub-add");

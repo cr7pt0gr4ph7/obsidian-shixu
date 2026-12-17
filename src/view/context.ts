@@ -1,11 +1,9 @@
 // View context: state of the main view (current section, selection, filters, per-board state) plus the
 // helpers shared by the sidebar, header, boards and task widgets, which all receive it instead of the view
-import { App, MarkdownView, Notice, TFile, setIcon } from "obsidian";
+import { App, MarkdownView, Notice, TFile } from "obsidian";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
-import { renderSmartPreview } from "./controls/smartPreview";
-import { isImeEvent } from "./ime";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import type { Section } from "./sections";
@@ -31,7 +29,6 @@ export class ShixuViewContext {
   quickFilter: QuickFilter = "all";
   activeTag: string | null = null;
   selectedId: string | null = null;
-  focusList: string | null = null;
   focusSubtaskInput = false;
   detailQuickIndex = 0;
   expanded = new Set<string>();
@@ -184,76 +181,6 @@ export class ShixuViewContext {
 
   sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {
     return smartSort(rows, this.sortMode());
-  }
-
-  // ---------- Adding tasks ----------
-
-  private async smartAdd(
-    raw: string,
-    opts: { date?: string; listName?: string; repeat?: string; flags?: { important?: boolean; urgent?: boolean } }
-  ) {
-    let target = opts.listName || this.store.lists[0]?.name || tr("common.inbox");
-    let text = raw;
-    const mm = /^([^:：]{1,20})[:：]\s*(.+)$/.exec(raw);
-    if (mm && this.store.list(mm[1])) {
-      target = mm[1];
-      text = mm[2];
-    }
-    await this.store.addTask(target, text, undefined, {
-      due: opts.date || null,
-      repeat: opts.repeat || null,
-      important: opts.flags?.important,
-      urgent: opts.flags?.urgent,
-      tags: this.activeTag ? [this.activeTag] : undefined,
-    });
-  }
-
-  private buildAddBar(
-    parent: HTMLElement,
-    opts: { date?: string; repeat?: string; flags?: { important?: boolean; urgent?: boolean }; onAdded?: () => void } = {}
-  ) {
-    const outer = parent.createDiv("sx-addbar-wrap");
-    const bar = outer.createDiv("sx-addbar");
-    const sel = bar.createEl("select", { cls: "sx-addbar-list" });
-    for (const l of this.store.lists) sel.createEl("option", { value: l.name, text: l.name });
-    const preferred = this.lastAddList && this.store.list(this.lastAddList) ? this.lastAddList : this.store.lists[0]?.name;
-    if (preferred) sel.value = preferred;
-
-    setIcon(bar.createSpan("sx-quickadd-ic"), "plus");
-    const input = bar.createEl("input", { type: "text", placeholder: "" });
-    const preview = outer.createDiv("sx-smart-preview");
-    preview.addClass("sx-hidden");
-
-    input.addEventListener("input", () => renderSmartPreview(preview, input.value));
-
-    const submit = async () => {
-      const v = input.value.trim();
-      if (!v) return;
-      this.lastAddList = sel.value;
-      await this.smartAdd(v, { date: opts.date, listName: sel.value, repeat: opts.repeat, flags: opts.flags });
-      input.value = "";
-      preview.addClass("sx-hidden");
-      opts.onAdded?.();
-    };
-
-    input.addEventListener("keydown", (ev) => {
-      if (isImeEvent(ev)) return;
-      if (ev.key === "Enter") {
-        ev.preventDefault();
-        void submit();
-      } else if (ev.key === "Escape") {
-        input.blur();
-      }
-    });
-
-    bar.addEventListener("mousedown", (ev) => {
-      if (ev.target === bar) {
-        ev.preventDefault();
-        input.focus();
-      }
-    });
-
-    return { input, sel };
   }
 
   openWikiLink(link: string) {
