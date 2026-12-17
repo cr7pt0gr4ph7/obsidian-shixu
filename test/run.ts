@@ -185,6 +185,21 @@ line = parseTaskLine("- [ ] 旧 [重要::是]")!;
 assert(line.important && serializeTask(line) === "- [ ] 旧 ⏫", "开启时字段写法仍可读取并转为表情");
 setEmojiShorthands(false);
 assert(serializeTask(line) === "- [ ] 旧 [重要::是]", "关闭后表情转回字段");
+// ---- Date emoji: both 📅 / ⏳ are recognized, the selected one takes precedence and is used when writing ----
+import { setDayEmoji } from "../src/store";
+line = parseTaskLine("- [ ] C ⏳ 2026-12-9 🔁 every week")!;
+assert(line.due === "2026-12-09" && line.repeat === "every week" && line.title === "C", `默认设置下识别 ⏳ ${JSON.stringify(line)}`);
+assert(serializeTask(line) === "- [ ] C 📅 2026-12-09 🔁 every week", serializeTask(line));
+setDayEmoji("⏳");
+line = parseTaskLine("- [ ] D 📅 2026-12-10")!;
+assert(line.due === "2026-12-10" && line.title === "D", "⏳ 设置下仍识别 📅");
+assert(serializeTask(line) === "- [ ] D ⏳ 2026-12-10", serializeTask(line));
+line = parseTaskLine("- [ ] E 🛫 2026-12-08 📅 2026-12-12 ⏳ 2026-12-10")!;
+assert(line.startDate === "2026-12-08" && line.due === "2026-12-10" && line.title === "E 📅 2026-12-12", `两者并存时所选者优先 ${JSON.stringify(line)}`);
+assert(serializeTask(line) === "- [ ] E 📅 2026-12-12 🛫 2026-12-08 ⏳ 2026-12-10", serializeTask(line));
+line = parseTaskLine("- [ ] F 🔁 every other day ⏳ 2026-12-10")!;
+assert(line.repeat === "every other day" && line.due === "2026-12-10", `非标准重复规则止于 ⏳ ${JSON.stringify(line)}`);
+setDayEmoji("📅");
 
 // ---- Quick-add parsing languages: English / Chinese / both / none ----
 import { setQuickAddLanguages } from "../src/dates";

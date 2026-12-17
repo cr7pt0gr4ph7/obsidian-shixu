@@ -2,7 +2,7 @@
 import { App, Modal, Notice, setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, humanDate, humanRepeat, parseDate, parseDateOrToday, parseSmartInput, today } from "./dates";
 import { tr } from "./i18n";
-import { LIST_ICONS, PALETTE, TaskStore } from "./store";
+import { LIST_ICONS, PALETTE, TaskStore, getDayEmoji } from "./store";
 import { TagSuggest } from "./suggest";
 
 export function isImeEvent(ev: KeyboardEvent): boolean {
@@ -36,7 +36,7 @@ export function renderSmartPreview(container: HTMLElement, raw: string) {
   }
   const p = parseSmartInput(v);
   const chips: { text: string; cls: string }[] = [];
-  if (p.due) chips.push({ text: `📅 ${humanDate(p.due)}`, cls: "sx-chip-date" });
+  if (p.due) chips.push({ text: `${getDayEmoji()} ${humanDate(p.due)}`, cls: "sx-chip-date" });
   if (p.time) chips.push({ text: `⏰ ${p.time}`, cls: "sx-chip-time" });
   if (p.repeat) chips.push({ text: `🔁 ${humanRepeat(p.repeat)}`, cls: "sx-chip-repeat" });
   if (p.important && p.urgent) chips.push({ text: tr("common.importantUrgent"), cls: "sx-chip-q1" });

@@ -124,11 +124,30 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
+/** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
+export type DayEmoji = "📅" | "⏳";
+export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
+
+let dayEmoji: DayEmoji = "📅";
+
+/** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */
+export function setDayEmoji(e: DayEmoji) {
+  dayEmoji = DAY_EMOJIS.includes(e) ? e : "📅";
+}
+
+export function getDayEmoji(): DayEmoji {
+  return dayEmoji;
+}
+
 /** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
 let insertSpaceAfterDateEmoji = true;
 
 export function setInsertSpaceAfterDateEmoji(space: boolean) {
   insertSpaceAfterDateEmoji = space;
+}
+
+export function getInsertSpaceAfterDateEmoji(): boolean {
+  return insertSpaceAfterDateEmoji;
 }
 
 let _uidSeq = 1;
@@ -237,7 +256,10 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(sm[0], "");
   }
 
-  const dm = /📅\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
+  // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
+  const dateRe = (e: string) => new RegExp(`${e}\\s*(\\d{4}-\\d{1,2}-\\d{1,2})`, "u");
+  const otherEmoji = DAY_EMOJIS.find((e) => e !== dayEmoji)!;
+  const dm = dateRe(dayEmoji).exec(rest) || dateRe(otherEmoji).exec(rest);
   if (dm) {
     const p = dm[1].split("-");
     node.due = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
@@ -255,7 +277,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.repeat = rmStd[1].trim().toLowerCase();
     rest = rest.replace(rmStd[0], "");
   } else {
-    const rmFallback = /🔁\s*([^📅⏰✅❌[]+)/u.exec(rest);
+    const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌[]+)/u.exec(rest);
     if (rmFallback) {
       node.repeat = rmFallback[1].trim();
       rest = rest.replace(rmFallback[0], "");
@@ -294,7 +316,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
   if (t.createdAt) s += date("➕", t.createdAt);
   if (t.startDate) s += date("🛫", t.startDate);
-  if (t.due) s += date("📅", t.due);
+  if (t.due) s += date(dayEmoji, t.due);
   if (t.time) s += date("⏰", t.time);
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
@@ -451,6 +473,7 @@ export interface ShixuSettings {
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
+  dayEmoji: DayEmoji;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
@@ -474,6 +497,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...QUICK_ADD_LANGS],
+  dayEmoji: "📅",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },
@@ -1051,6 +1075,13 @@ export class TaskStore extends Events {
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
     if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
+    await this.load(false);
+    this.trigger("update");
+  }
+
+  /** Re-parse lists after switching the date emoji (files are written with the new emoji on their next save) */
+  async applyDayEmoji(next: DayEmoji) {
+    setDayEmoji(next);
     await this.load(false);
     this.trigger("update");
   }

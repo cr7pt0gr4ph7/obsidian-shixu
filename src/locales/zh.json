@@ -224,6 +224,10 @@
   "settings": {
     "autoPostponeDesc": "打开及午夜跨天时自动把过期未完成的事项顺延到今天，并累计“已顺延 N 天”",
     "autoPostponeOverdueTasks": "到期未完成自动顺延",
+    "dayEmoji": "日期 emoji",
+    "dayEmojiDesc": "写在任务日期前的 emoji，如 📅 2026-12-09。若你用 Tasks 插件的“计划日期”表示准备处理任务的那一天，可选择 ⏳。读取时两者均识别；同一行同时出现时，以此处所选为准，另一个作为标题的一部分保留。已有文件只会在插件下次保存时以新 emoji 写入。",
+    "dayEmojiDue": "📅 截止日期",
+    "dayEmojiScheduled": "⏳ 计划日期",
     "defaultSortOrder": "默认排序方式",
     "defaultView": "默认打开页面",
     "defaultViewDesc": "每次打开插件时默认显示的视图（推荐「我的一天」）",
