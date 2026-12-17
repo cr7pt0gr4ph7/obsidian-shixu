@@ -24,7 +24,7 @@ import {
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
 } from "./store";
-import { FolderSuggest } from "./suggest";
+import { FolderSuggest } from "./ui/suggest/folder";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./ui/view";
 import type { Section } from "./ui/view/sections";
 

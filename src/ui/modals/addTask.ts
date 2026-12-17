@@ -2,7 +2,7 @@ import { Modal, App, Notice } from "obsidian";
 import { tr } from "../../i18n";
 import { today, parseDateOrToday, fmtDate, addDays, diffDays, humanRepeat } from "../../parser/dates";
 import { TaskStore } from "../../store";
-import { TagSuggest } from "../../suggest";
+import { TagSuggest } from "../suggest/tag";
 import { initPillGroup, syncPillGroup, createPillLabel } from "../controls/pills";
 import { renderSmartPreview } from "../controls/smartPreview";
 import { autoSizeTextarea } from "../controls/textarea";

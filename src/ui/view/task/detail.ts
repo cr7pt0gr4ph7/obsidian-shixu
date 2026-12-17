@@ -7,7 +7,7 @@ import { initToolbarGroup } from "../../controls/toolbar";
 import { autoSizeTextarea } from "../../controls/textarea";
 import { isImeEvent } from "../../utils";
 import type { ListInfo, TaskNode } from "../../../store";
-import { TagSuggest } from "../../../suggest";
+import { TagSuggest } from "../../suggest/tag";
 import { isValidTag } from "../../../tags";
 import { colCount } from "../widgets";
 import type { ShixuView } from "../../view";
