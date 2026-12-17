@@ -872,6 +872,17 @@ export class ShixuView extends ItemView {
     return !q || name.toLowerCase().includes(q);
   }
 
+  /**
+   * Placeholder row when the sidebar search has no results: same row structure and height as a regular entry,
+   * so when it replaces the last entry, the content below doesn't jump up or down.
+   * The empty .sx-rail-trail is as tall as the button area on the right of regular entries (if that area has a minimum height, the placeholder row matches it)
+   */
+  private renderRailNoMatch(el: HTMLElement, text: string) {
+    const row = el.createDiv("sx-rail-item sx-rail-no-match");
+    row.createDiv("sx-rail-left").createSpan("sx-rail-label").setText(text);
+    row.createSpan("sx-rail-trail");
+  }
+
   /** "Tags": shown flat or as a tree, filtered by the input in the search box */
   private renderRailTags(el: HTMLElement, allTags: { tag: string; count: number }[]) {
     if (!allTags.length) {
@@ -881,7 +892,7 @@ export class ShixuView extends ItemView {
     const treeOn = this.store.getSettings().tagTreeView === true;
     const matched = allTags.filter((t) => this.railSearchMatches("tags", t.tag));
     if (!matched.length) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingTags"));
+      this.renderRailNoMatch(el, tr("view.noMatchingTags"));
       return;
     }
     if (treeOn) {
@@ -1134,7 +1145,7 @@ export class ShixuView extends ItemView {
   private renderRailLists(el: HTMLElement) {
     const lists = this.store.lists.filter((l) => this.railSearchMatches("lists", l.name));
     if (!lists.length && this.railSearch.lists.query) {
-      el.createDiv("sx-rail-empty-tag").setText(tr("view.noMatchingLists"));
+      this.renderRailNoMatch(el, tr("view.noMatchingLists"));
       return;
     }
     if (!this.store.getSettings().listTreeView) {

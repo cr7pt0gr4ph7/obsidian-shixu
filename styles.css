@@ -2132,6 +2132,20 @@
   flex-direction: column;
   gap: 2px;
 }
+/* Placeholder row for sidebar searches without results: reuses the padding and font size of .sx-rail-item, keeping the same height as regular entries, but is not clickable */
+.sx-root .sx-rail-item.sx-rail-no-match,
+.sx-root .sx-rail-item.sx-rail-no-match:hover {
+  cursor: default;
+  background: transparent;
+  color: #9ca3af;
+}
+.theme-dark .sx-root .sx-rail-item.sx-rail-no-match {
+  color: #64748b;
+}
+/* The height of list entries is determined by the 17px list icon (.sx-list-ic-xs); the placeholder row keeps the same content height */
+.sx-rail-lists .sx-rail-no-match .sx-rail-left {
+  min-height: 17px;
+}
 /* "My lists" in tree mode: indented by level, folder rows are collapsible */
 .sx-rail-list-item .sx-rail-left,
 .sx-rail-folder-item .sx-rail-left,
