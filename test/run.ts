@@ -1,6 +1,6 @@
 import { parseSmartInput, nextOccurrence, humanRepeat, humanDate, overdueDays, canonicalRepeat } from "../src/dates";
 import { resolveLang, setLang } from "../src/i18n";
-import { parseMarkdown, serializeTasks } from "../src/store";
+import { parseMarkdown, serializeTasks, isTaskLine } from "../src/store";
 
 const NOW = "2026-12-05"; // 周六
 setLang("zh");
@@ -233,6 +233,14 @@ assert(serializeTask(parseTaskLine(spaced)!) === compact, `不加空格写入 ${
 assert(serializeTask(parseTaskLine("- [-] F ❌ 2026-02-11")!) === "- [-] F ❌2026-02-11", "不加空格写入 ❌");
 setInsertSpaceAfterDateEmoji(true);
 assert(serializeTask(parseTaskLine(compact)!) === spaced, `加空格写入 ${serializeTask(parseTaskLine(compact)!)}`);
+
+// ---- 水平分隔线不应解析为任务 ----
+const hr = parseMarkdown("- [ ] A\n---\n- [ ] B\n***\n- - -\n___\n  ---\n-----");
+assert(hr.length === 2 && hr[0].title === "A" && hr[1].title === "B", `水平分隔线不是任务 (${hr.map((x: any) => x.title).join("|")})`);
+const hr2 = parseMarkdown("- [ ] A\n  - [ ] A1\n---\n- B\n-[x] C");
+assert(hr2.length === 3 && hr2[0].children.length === 1 && hr2[1].title === "B" && hr2[2].status === "x", "分隔线不影响普通列表项");
+assert(parseMarkdown("-foo").length === 0, "-foo 不是列表项");
+assert(!isTaskLine("---") && !isTaskLine("- - -") && isTaskLine("- [ ] x") && isTaskLine("- x"), "isTaskLine");
 
 // ---- #标签：与 Obsidian 规则一致 ----
 p = parseSmartInput("Einkaufen #Küche #Bücher/Größe #straße", NOW);
