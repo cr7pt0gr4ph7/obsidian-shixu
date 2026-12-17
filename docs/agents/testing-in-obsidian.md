@@ -37,7 +37,9 @@ npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no
 
 Don't commit a changed lockfile.
 
-Type check (`tsc` isn't wired into `npm run build`):
+Type check. On some branches (e.g. `staging`) `npm run build` already runs
+`tsc -noEmit -skipLibCheck` first; check the `build` script in `package.json`.
+Where it doesn't:
 
 ```bash
 npx -y -p typescript@5 tsc --noEmit -p .
@@ -271,6 +273,15 @@ Useful techniques:
   grep -o 'showSuggestions(e){.\{0,300\}' /tmp/obs/asar/app.js
   ```
   Treat anything not in `obsidian.d.ts` as internal: guard against it missing.
+- **Task details panel** (`.sx-detail`) covers the task list: clicking a task row
+  while it is open times out ("subtree intercepts pointer events"). Check for
+  `.sx-detail` first and skip the click when the panel is already open, e.g. when
+  re-running a script.
+- **`document` and `app` exist only inside `w.evaluate(...)`.** In the script body
+  itself (Node), wrap DOM reads: `await w.evaluate(() => !!document.querySelector('.sx-detail'))`.
+- **Merge conflicts in `staging`:** a bug can come from a conflict resolution in a
+  merge commit, not from either branch. `git log -L '/pattern/,+3:src/view.ts'`
+  shows which commit last changed a line, merges included.
 - **Modals** are `.modal-container .modal`. The "New task" dialog is
   `.sx-addmodal`.
 
