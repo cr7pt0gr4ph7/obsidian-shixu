@@ -5769,3 +5769,13 @@
     display: none !important;
   }
 }
+/* Day card "Reset manual sort" button sits to the left of "+" */
+.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn,
+.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon) {
+  margin-left: 2px;
+}
+/* Disabled menu items still need to respond to hover to show the tooltip explaining why */
+.menu-item.is-disabled.sx-menu-item-hint {
+  pointer-events: auto;
+  cursor: default;
+}

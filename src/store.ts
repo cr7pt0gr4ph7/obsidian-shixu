@@ -18,6 +18,8 @@ export interface TaskNode {
   urgent: boolean;
   completedAt: string | null;
   postponed: number;
+  /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
+  order: number | null;
   tags: string[];
   note: string[];
   children: TaskNode[];
@@ -55,20 +57,25 @@ export interface FieldNames {
   important: string;
   urgent: string;
   postponed: string;
+  order: string;
   yes: string;
 }
 
 /** Chinese field names hard-coded by older versions */
-export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", postponed: "顺延", yes: "是" };
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
+/** Built-in English field names */
+export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
+/** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
+export const NAMED_FIELDS = ["important", "urgent", "postponed", "order"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
-const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, { important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" }];
+const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, postponed: /$^/ };
+let fieldRe = { important: /$^/g, urgent: /$^/g, postponed: /$^/, order: /$^/ };
 
 function buildFieldRegexes() {
   const yes = uniq([fieldNames.yes, ...BUILTIN_YES]).map(escapeRe).join("|");
@@ -77,6 +84,7 @@ function buildFieldRegexes() {
     important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
+    order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
   };
 }
 buildFieldRegexes();
@@ -131,6 +139,7 @@ export function blankNode(): TaskNode {
     urgent: false,
     completedAt: null,
     postponed: 0,
+    order: null,
     tags: [],
     note: [],
     children: [],
@@ -184,6 +193,13 @@ export function parseTaskLine(line: string): TaskNode | null {
   if (pm) {
     node.postponed = Number(pm[1]) || 0;
     rest = rest.replace(pm[0], "");
+  }
+
+  const om = fieldRe.order.exec(rest);
+  if (om) {
+    const n = Number(om[1]);
+    node.order = Number.isFinite(n) ? n : null;
+    rest = rest.replace(om[0], "");
   }
 
   const sm = /🛫\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
@@ -257,6 +273,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
   if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
+  if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   if (t.completedAt) s += ` ${t.status === "-" ? "❌" : "✅"} ${t.completedAt}`;
   const lines = [s];
   for (const n of t.note) lines.push(`${pad}  > ${n}`);
@@ -419,6 +436,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
     important: tr("defaults.fields.important"),
     urgent: tr("defaults.fields.urgent"),
     postponed: tr("defaults.fields.postponed"),
+    order: tr("defaults.fields.order"),
     yes: tr("defaults.fields.yes"),
   },
   emojiShorthands: false,
@@ -478,6 +496,24 @@ export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMod
   });
 }
 
+/**
+ * Manual sort for the day view: incomplete first; among them, tasks with `[order::n]` are ordered by index,
+ * tasks without an index come after them in their original order (list order and order within the file).
+ */
+export function sortByDayOrder<T extends { task: TaskNode }>(rows: T[]): T[] {
+  const key = (t: TaskNode) => (t.order === null || t.order === undefined ? Infinity : t.order);
+  return rows
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => {
+      const sa = a.r.task.status === " " ? 0 : 1, sb = b.r.task.status === " " ? 0 : 1;
+      if (sa !== sb) return sa - sb;
+      const oa = key(a.r.task), ob = key(b.r.task);
+      if (oa !== ob) return oa < ob ? -1 : 1;
+      return a.i - b.i;
+    })
+    .map((x) => x.r);
+}
+
 /** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
 
@@ -529,13 +565,28 @@ export async function resolveInitialSettings(
   }
   const existingInstall = Object.keys(saved).length > 0 || legacyFolderFound;
   const savedNames: Partial<FieldNames> = saved.fieldNames || {};
-  const complete = (["important", "urgent", "postponed", "yes"] as const).every((k) => savedNames[k] && isValidFieldName(savedNames[k]));
+  const complete = ([...NAMED_FIELDS, "yes"] as const).every((k) => savedNames[k] && isValidFieldName(savedNames[k]));
   if (!complete) {
-    const base = existingInstall ? LEGACY_FIELD_NAMES : DEFAULT_SETTINGS.fieldNames;
+    // Field names already saved (e.g. by versions before the order field was added): pick the built-in Chinese or English name for missing fields based on the saved "yes" form
+    const savedBuiltin = BUILTIN_FIELD_NAMES.find((f) => savedNames.yes === f.yes);
+    const base = savedBuiltin
+      ? savedBuiltin
+      : Object.keys(savedNames).length || !existingInstall
+        ? DEFAULT_SETTINGS.fieldNames
+        : LEGACY_FIELD_NAMES;
     const merged = { ...base };
     for (const k of Object.keys(base) as (keyof FieldNames)[]) {
       const v = savedNames[k];
       if (v && isValidFieldName(v)) merged[k] = v;
+    }
+    // If a filled-in name duplicates a saved name, fall back to the other built-in set
+    for (const k of NAMED_FIELDS) {
+      if (savedNames[k]) continue;
+      const taken = NAMED_FIELDS.filter((o) => o !== k).map((o) => merged[o].toLowerCase());
+      if (taken.includes(merged[k].toLowerCase())) {
+        const alt = BUILTIN_FIELD_NAMES.map((f) => f[k]).find((n) => !taken.includes(n.toLowerCase()));
+        if (alt) merged[k] = alt;
+      }
     }
     out.fieldNames = merged;
   }
@@ -1146,6 +1197,47 @@ export class TaskStore extends Events {
     return detached.id;
   }
 
+  /**
+   * Day view manual sort: move `id` before `beforeId` (to the end if `beforeId` is empty),
+   * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
+   * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
+   */
+  async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
+    if (id === beforeId || !dayIds.includes(id)) return false;
+    const ids = dayIds.filter((x) => x !== id);
+    const at = beforeId ? ids.indexOf(beforeId) : -1;
+    if (at >= 0) ids.splice(at, 0, id);
+    else ids.push(id);
+
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    ids.forEach((tid, i) => {
+      const hit = this.find(tid);
+      if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
+    });
+    if (!changes.length) return false;
+    const moved = this.find(id);
+    const affected = [...new Set(changes.map((c) => c.list))];
+    this.pushUndo(tr("undo.reorder", { title: moved ? moved.task.title : "" }), affected);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return true;
+  }
+
+  /** Remove the `[order::n]` field from these tasks (resetting the day view's manual sort); undoable in one step */
+  async clearOrder(ids: string[]): Promise<number> {
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.order !== null && x.task.order !== undefined);
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.resetOrder", { count: hits.length }), affected);
+    for (const h of hits) h.task.order = null;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
@@ -1172,6 +1264,7 @@ export class TaskStore extends Events {
       repeat: t.repeat,
       important: t.important,
       urgent: t.urgent,
+      order: t.order,
       tags: [...(t.tags || [])],
       note: [...t.note],
       children: t.children.map(cloneSub),

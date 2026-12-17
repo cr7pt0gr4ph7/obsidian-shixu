@@ -132,6 +132,7 @@
   "defaults": {
     "fields": {
       "important": "重要",
+      "order": "排序",
       "postponed": "顺延",
       "urgent": "紧急",
       "yes": "是"
@@ -229,6 +230,8 @@
     "fieldImportant": "“重要”字段名",
     "fieldImportantDesc": "标记事项为重要（四象限 Ⅰ、Ⅱ），写作 [字段名::是]。",
     "fieldInvalid": "字段名不能为空、不能互相重复，且不能包含 [、] 或 ::",
+    "fieldOrder": "“排序”字段名",
+    "fieldOrderDesc": "手动排序时事项在「我的一天」与「我的一周」当天中的位置，在当天内拖拽事项时自动更新。写作 [字段名::2]。",
     "fieldPostponed": "“顺延天数”字段名",
     "fieldPostponedDesc": "过期事项已被自动顺延的天数，写作 [字段名::3]。",
     "fieldUrgent": "“紧急”字段名",
@@ -335,6 +338,8 @@
     "postponeOverdue": "全部过期事项顺延到今天",
     "reopen": "重新打开「{{title}}」",
     "reorder": "调整「{{title}}」顺序",
+    "resetOrder_one": "重置 {{count}} 项事项的手动排序",
+    "resetOrder_other": "重置 {{count}} 项事项的手动排序",
     "reschedule": "改期「{{title}}」",
     "rescheduleTasks_other": "批量改期 {{count}} 条事项"
   },
@@ -438,6 +443,7 @@
     "nextMonthMenu": "下一个月",
     "nextWeek": "下周",
     "nextWeekMenu": "下一周",
+    "noManuallyOrderedTasks": "这一天没有手动排序的事项",
     "noMatchingLists": "没有匹配的清单",
     "noMatchingTags": "没有匹配的标签",
     "noMemos": "暂无备忘录",
@@ -462,6 +468,7 @@
     "reportForCopiedToClipboard": "{{month}}月报已复制到剪贴板",
     "rescheduledTo": "已改期至 {{date}}",
     "reset": "重置",
+    "resetManualOrder": "重置手动排序",
     "resizeSidebar": "拖动调整侧栏宽度（双击恢复默认）",
     "scheduledFor": "已排期至 {{hourStr}}",
     "search": "搜索",

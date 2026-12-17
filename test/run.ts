@@ -97,7 +97,7 @@ assert(tr("view.matchedTasks", { count: 3 }) === "共 3 项", tr("view.matchedTa
 assert(humanRepeat("every 2 weeks") === "每2周" && humanRepeat("every year") === "每年", "中文重复规则");
 
 // ---- Default folders on first launch (language is English at module load: no localStorage in node) ----
-import { resolveInitialSettings, setEmojiShorthands, setFieldNames, parseTaskLine, serializeTask, LEGACY_FIELD_NAMES } from "../src/store";
+import { resolveInitialSettings, setEmojiShorthands, setFieldNames, parseTaskLine, serializeTask, LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES, TaskStore, sortByDayOrder, DEFAULT_SETTINGS } from "../src/store";
 void (async () => {
   const none = async () => false;
   let r = await resolveInitialSettings({}, none);
@@ -108,25 +108,70 @@ void (async () => {
   assert(r.folder === "时序/事项" && r.memoFolder === "Shixu/Memos", `老用户沿用已存在的中文文件夹 ${JSON.stringify(r)}`);
   assert(r.fieldNames?.important === "重要" && r.fieldNames?.yes === "是", "有旧文件夹的老用户沿用中文字段名");
   assert(JSON.stringify(r.quickAddLanguages) === '["zh","en"]', "老用户同样默认同时启用中英文快捷输入解析");
-  r = await resolveInitialSettings({ folder: "Work", memoFolder: "Notes", fieldNames: { important: "i", urgent: "u", postponed: "p", yes: "y" }, quickAddLanguages: [] }, async () => true);
+  r = await resolveInitialSettings({ folder: "Work", memoFolder: "Notes", fieldNames: { important: "i", urgent: "u", postponed: "p", order: "o", yes: "y" }, quickAddLanguages: [] }, async () => true);
   assert(!Object.keys(r).length, "已保存的设置保持不变");
   r = await resolveInitialSettings({ folder: "Work" }, none);
   assert(!("folder" in r) && r.memoFolder === "Shixu/Memos", "只补全缺失的字段");
-  assert(r.fieldNames?.important === "重要", "已有 data.json 的老用户沿用中文字段名");
+  assert(r.fieldNames?.important === "重要" && r.fieldNames?.order === "排序", "已有 data.json 的老用户沿用中文字段名");
+  // Field names saved before the order field existed: fill in the order field name in the language matching the saved "yes" form
+  const old = (names: object) => resolveInitialSettings({ folder: "Work", memoFolder: "Notes", fieldNames: names as never, quickAddLanguages: [] }, none);
+  r = await old({ important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" });
+  assert(JSON.stringify(r.fieldNames) === JSON.stringify({ ...ENGLISH_FIELD_NAMES }), `英文字段名补全 order ${JSON.stringify(r.fieldNames)}`);
+  r = await old({ important: "重要", urgent: "紧急", postponed: "顺延", yes: "是" });
+  assert(r.fieldNames?.order === "排序" && r.fieldNames?.important === "重要", `中文字段名补全 排序 ${JSON.stringify(r.fieldNames)}`);
+  r = await old({ important: "i", urgent: "u", postponed: "p", yes: "y" });
+  assert(r.fieldNames?.order === "order" && r.fieldNames?.important === "i", `自定义字段名按当前语言补全 order ${JSON.stringify(r.fieldNames)}`);
+  r = await old({ important: "order", urgent: "u", postponed: "p", yes: "yes" });
+  assert(r.fieldNames?.order === "排序" && r.fieldNames?.important === "order", `补全的名称不与已有名称重复 ${JSON.stringify(r.fieldNames)}`);
 })();
 
 // ---- Configurable Markdown field names; built-in Chinese/English field names are always recognized ----
-setFieldNames({ important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" });
+setFieldNames(ENGLISH_FIELD_NAMES);
 let line = parseTaskLine("- [ ] 写周报 [重要::是] [紧急::是] [顺延::3]")!;
 assert(line.important && line.urgent && line.postponed === 3 && line.title === "写周报", "英文设置下仍识别中文字段");
 assert(serializeTask(line) === "- [ ] 写周报 [important::yes] [urgent::yes] [postponed::3]", serializeTask(line));
-setFieldNames({ important: "prio", urgent: "rush", postponed: "delay", yes: "ja" });
+setFieldNames({ important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "ja" });
 line = parseTaskLine("- [ ] A [prio:: ja] [urgent::true] [delay::2]")!;
 assert(line.important && line.urgent && line.postponed === 2 && line.title === "A", `自定义字段名 ${JSON.stringify(line)}`);
 assert(serializeTask(line) === "- [ ] A [prio::ja] [rush::ja] [delay::2]", serializeTask(line));
 line = parseTaskLine("- [ ] B [prio::nein]")!;
 assert(!line.important && line.title === "B [prio::nein]", "非“是”值不视为标记");
+
+// ---- Day view manual sort field [order::n] ----
+line = parseTaskLine("- [ ] C 📅 2026-12-05 [pos:: 2] [排序::9]")!;
+assert(line.order === 2 && line.title === "C [排序::9]", `自定义 order 字段名 ${JSON.stringify(line)}`);
+line = parseTaskLine("- [ ] D [order::3] #work")!;
+assert(line.order === 3 && line.title === "D" && line.tags[0] === "work", "内置英文 order 字段始终识别");
+assert(serializeTask(line) === "- [ ] D #work [pos::3]", serializeTask(line));
+assert(parseTaskLine("- [ ] E")!.order === null && serializeTask(parseTaskLine("- [ ] E")!) === "- [ ] E", "无序号不写入字段");
 setFieldNames(LEGACY_FIELD_NAMES);
+assert(parseTaskLine("- [ ] F [排序::1.5]")!.order === 1.5, "小数序号");
+
+const row = (title: string, order: number | null, status: " " | "x" = " ") => ({ task: { ...parseTaskLine(`- [${status}] ${title}`)!, order } });
+const sortedTitles = sortByDayOrder([row("a", null), row("b", 2), row("c", 1, "x"), row("d", 1), row("e", null)]).map((r) => r.task.title).join("");
+assert(sortedTitles === "dbaec", `按序号排序，无序号者保持原顺序排在后面 ${sortedTitles}`);
+
+void (async () => {
+  const written = new Map<string, string>();
+  const app = { vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) } };
+  const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
+  const mk = (name: string, md: string) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") });
+  store.lists = [mk("A", "- [ ] a1 [排序::1]\n- [ ] a2\n"), mk("B", "- [ ] b1 [排序::3]\n")];
+  // Current display order a1, b1, a2: drag a2 before a1
+  assert(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0"), "拖拽排序成功");
+  assert(written.get("T/A.md") === "# A\n\n- [ ] a1 [排序::2]\n- [ ] a2 [排序::1]\n", JSON.stringify(written.get("T/A.md")));
+  assert(!written.has("T/B.md"), "序号未变的清单不重写");
+  written.clear();
+  assert(await store.reorderDay(["A:1", "A:0", "B:0"], "A:1", null), "拖到当天末尾");
+  assert(store.find("A:1")!.task.order === 3 && store.find("A:0")!.task.order === 1 && store.find("B:0")!.task.order === 2, "末尾序号");
+  assert(!(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", null)), "顺序不变时不写入");
+  assert(store.canUndo, "可撤销");
+  written.clear();
+  assert((await store.clearOrder(["A:0", "A:1", "B:0"])) === 3, "重置手动排序");
+  assert(written.get("T/A.md") === "# A\n\n- [ ] a1\n- [ ] a2\n" && written.has("T/B.md"), JSON.stringify(written.get("T/A.md")));
+  written.clear();
+  assert((await store.clearOrder(["A:0", "B:0"])) === 0 && !written.size, "没有序号时不写入");
+})();
 
 // ---- Emoji shorthand ⏫ / 🔺 ----
 line = parseTaskLine("- [ ] 评审 ⏫ 🔺 📅 2026-12-10")!;
