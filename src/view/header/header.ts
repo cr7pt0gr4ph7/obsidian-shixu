@@ -5,8 +5,8 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport } from "../../stats";
 import { SECTIONS } from "../sections";
-import { renderMemo } from "../boards/memo";
-import { renderCurrentBoard } from "../boards/boards";
+import { MemoBoard } from "../boards/memo";
+import { CurrentBoard } from "../boards/boards";
 import type { ShixuViewContext } from "../context";
 
 export class Header {
@@ -202,7 +202,7 @@ export class Header {
       SearchBox.build(ctx, right, ctx.query, (val) => {
         ctx.query = val;
         const board = ctx.contentEl.querySelector<HTMLElement>(".sx-board");
-        if (board) renderCurrentBoard(ctx, board);
+        if (board) CurrentBoard.render(ctx, board);
       });
 
       if (ctx.section === "month") {
@@ -242,7 +242,7 @@ export class Header {
       SearchBox.build(ctx, right, ctx.memoQuery, (val) => {
         ctx.memoQuery = val;
         const board = ctx.contentEl.querySelector<HTMLElement>(".sx-board");
-        if (board) void renderMemo(ctx, board);
+        if (board) void MemoBoard.render(ctx, board);
       });
     }
   }

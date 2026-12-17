@@ -2,48 +2,50 @@
 import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context";
-import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./day";
+import { DayBoard } from "./day";
 import { bindDateDropTarget } from "../task/dragDrop";
 import { colCount, addSectionAddButton } from "../widgets";
 import { buildTask } from "../task/row";
 import { matchesQuery } from "../filters";
 
-export function renderWeekSingleColumn(ctx: ShixuViewContext, board: HTMLElement) {
-  board.classList.add("sx-single-col-board");
-  const wrap = board.createDiv("sx-stream-wrap");
-  wrap.dataset.scrollKey = "week:stream";
+export class WeekBoard {
+  static render(ctx: ShixuViewContext, board: HTMLElement) {
+    board.classList.add("sx-single-col-board");
+    const wrap = board.createDiv("sx-stream-wrap");
+    wrap.dataset.scrollKey = "week:stream";
 
-  const todayStr = today();
-  const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
-  const monday = addDays(base, -((base.getDay() + 6) % 7));
-  const hideDone = ctx.hideDone();
+    const todayStr = today();
+    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
+    const monday = addDays(base, -((base.getDay() + 6) % 7));
+    const hideDone = ctx.hideDone();
 
-  for (let i = 0; i < 7; i++) {
-    const dateObj = addDays(monday, i);
-    const d = fmtDate(dateObj);
-    const isToday = d === todayStr;
+    for (let i = 0; i < 7; i++) {
+      const dateObj = addDays(monday, i);
+      const d = fmtDate(dateObj);
+      const isToday = d === todayStr;
 
-    const rows = rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "));
-    const sorted = sortDayRows(ctx, rows);
-    const dayIds = dayOrderIds(ctx, d, isToday);
-    const openCount = sorted.filter((r) => r.task.status === " ").length;
+      const rows = DayBoard.rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "));
+      const sorted = DayBoard.sortRows(ctx, rows);
+      const dayIds = DayBoard.orderIds(ctx, d, isToday);
+      const openCount = sorted.filter((r) => r.task.status === " ").length;
 
-    const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
-    bindDateDropTarget(ctx, card, d, dayIds);
+      const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
+      bindDateDropTarget(ctx, card, d, dayIds);
 
-    const head = card.createDiv("sx-day-card-head");
-    const md = fmtMonthDay(dateObj);
-    head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
-    colCount(head, openCount);
-    addSectionAddButton(
-      head,
-      tr("common.newTaskOn", { d }),
-      () => ctx.openContextAddModal({ dateStr: d }),
-      dayResetOrder(ctx, d, isToday)
-    );
+      const head = card.createDiv("sx-day-card-head");
+      const md = fmtMonthDay(dateObj);
+      head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
+      colCount(head, openCount);
+      addSectionAddButton(
+        head,
+        tr("common.newTaskOn", { d }),
+        () => ctx.openContextAddModal({ dateStr: d }),
+        DayBoard.resetOrder(ctx, d, isToday)
+      );
 
-    const body = card.createDiv("sx-day-card-body");
-    if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-    else for (const r of sorted) buildTask(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
+      const body = card.createDiv("sx-day-card-body");
+      if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
+      else for (const r of sorted) buildTask(ctx, body, r.list, r.task, 0, undefined, d, dayIds);
+    }
   }
 }

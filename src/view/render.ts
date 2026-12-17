@@ -2,7 +2,7 @@
 // preserving scroll positions and focus across the rebuild
 import { tr } from "../i18n";
 import { QuadFilterBar } from "./boards/quadrant";
-import { renderCurrentBoard } from "./boards/boards";
+import { CurrentBoard } from "./boards/boards";
 import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./task/detail";
 import { buildRail, buildRailResizer, clampRailWidth } from "./rail/rail";
 import { captureRailSearchFocus, restoreRailSearchFocus } from "./rail/search";
@@ -29,7 +29,7 @@ export function renderView(ctx: ShixuViewContext) {
 
   const body = main.createDiv("sx-body");
   const board = body.createDiv("sx-board");
-  renderCurrentBoard(ctx, board);
+  CurrentBoard.render(ctx, board);
   renderDetailDrawer(ctx, body);
 
   if (ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats") {
