@@ -6,3 +6,4 @@ data.json
 Thumbs.db
 # Build output only goes into Release assets, not into the repository
 main.js
+.test-build/

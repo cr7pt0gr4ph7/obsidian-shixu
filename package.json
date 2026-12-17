@@ -3,8 +3,9 @@
   "version": "5.4.4",
   "private": true,
   "scripts": {
-    "build": "node esbuild.config.mjs production",
-    "dev": "node esbuild.config.mjs"
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "esbuild test/run.ts --bundle --platform=node --format=cjs --alias:obsidian=./test/obsidian-stub.ts --outfile=.test-build/run.cjs --log-level=warning && node .test-build/run.cjs"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -12,5 +13,8 @@
     "obsidian": "latest",
     "tslib": "^2",
     "typescript": "^5"
+  },
+  "dependencies": {
+    "i18next": "^27.2.13"
   }
 }
