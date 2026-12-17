@@ -96,6 +96,7 @@ color: "#2563eb"
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |
+| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields**) |
 | 4-space indent | Subtasks (`- [ ] ...`) or multi-line task notes |
 
 The field names are configurable under **Settings → Markdown fields**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
@@ -150,7 +151,7 @@ Important and urgent are written as the `⏫` / `🔺` emojis shown above when *
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
-* **Default Sort Mode**: `Smart (Priority first)`, `Time first`, or `Manual drag order`.
+* **Default Sort Mode**: `Smart (Priority first)`, `Time first`, or `Manual drag order`. In **My Day** and **My Week**, dragging a task onto another task of the same day moves it there (dropping it on the day card moves it to the end) and switches to manual sorting; the day's open tasks are then numbered with an `[order::n]` field. Tasks without that field are listed after the numbered ones. A task has one position, shared by every day it appears on. To go back to the automatic order, use the **Reset manual order** button next to a day's `+` button (shown while the day has numbered tasks) or the same item in the day header's right-click menu.
 
 * **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus.
 

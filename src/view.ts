@@ -4,7 +4,7 @@ import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMon
 import { lang, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal, ListAppearanceModal, TextPromptModal, autoSizeTextarea, isImeEvent, renderSmartPreview } from "./modals";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "./stats";
-import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, taskCoversDate } from "./store";
+import { BoardLayout, DEFAULT_SETTINGS, ListInfo, RailGroupKey, SortMode, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "./store";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -135,6 +135,7 @@ function renderMarkdownPreview(container: HTMLElement, md: string) {
 export class ShixuView extends ItemView {
   private store: TaskStore;
   private section: Section = "day";
+  private draggingTaskId: string | null = null;
   private activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
@@ -936,9 +937,25 @@ export class ShixuView extends ItemView {
 
   /**
    * Adds the "+" button of a section header and a right-click menu on the header
-   * with a single "New task" item, both running `onAdd`.
+   * with a "New task" item, both running `onAdd`.
+   * With `resetOrder` (day cards), the menu also gets a "Reset manual order" item,
+   * disabled when no task of the day has an order field, and an icon button for it
+   * is shown left of "+" while there are manually ordered tasks.
    */
-  private addSectionAddButton(head: HTMLElement, title: string, onAdd: () => void) {
+  private addSectionAddButton(
+    head: HTMLElement,
+    title: string,
+    onAdd: () => void,
+    resetOrder?: { enabled: boolean; onReset: () => void }
+  ) {
+    if (resetOrder?.enabled) {
+      const resetBtn = head.createEl("button", { cls: "sx-sec-add-btn sx-reset-order-btn", title: tr("view.resetManualOrder") });
+      setIcon(resetBtn, "rotate-ccw");
+      resetBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        resetOrder.onReset();
+      });
+    }
     const btn = head.createEl("button", { cls: "sx-sec-add-btn", title });
     setIcon(btn, "plus");
     btn.addEventListener("click", (ev) => {
@@ -950,6 +967,19 @@ export class ShixuView extends ItemView {
       ev.stopPropagation();
       const menu = new Menu();
       menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(onAdd));
+      if (resetOrder) {
+        menu.addItem((m) => {
+          m.setTitle(tr("view.resetManualOrder")).setIcon("rotate-ccw").setDisabled(!resetOrder.enabled).onClick(() => {
+            if (resetOrder.enabled) resetOrder.onReset();
+          });
+          // MenuItem has no tooltip API; its element is the undocumented `dom` property
+          const dom = (m as unknown as { dom?: HTMLElement }).dom;
+          if (dom && !resetOrder.enabled) {
+            dom.addClass("sx-menu-item-hint");
+            dom.title = tr("view.noManuallyOrderedTasks");
+          }
+        });
+      }
       menu.showAtMouseEvent(ev);
     });
   }
@@ -1205,6 +1235,14 @@ export class ShixuView extends ItemView {
       }
     };
     renderNode(root, 0);
+  }
+
+  /** Reset-order options for the header of the day card of `d` */
+  private dayResetOrder(d: string, isToday: boolean): { enabled: boolean; onReset: () => void } {
+    const ids = this.rowsForDay(d, isToday)
+      .filter((r) => r.task.order !== null && r.task.order !== undefined)
+      .map((r) => r.task.id);
+    return { enabled: ids.length > 0, onReset: () => void this.store.clearOrder(ids) };
   }
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
@@ -2123,22 +2161,16 @@ export class ShixuView extends ItemView {
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
 
-      const allForDay: { list: ListInfo; task: TaskNode }[] = [];
-      for (const l of this.store.lists) {
-        for (const t of l.tasks) {
-          if (!this.matchesQuery(t)) continue;
-          if (taskCoversDate(t, d)) allForDay.push({ list: l, task: t });
-          else if (isToday && t.due && t.due < d && t.status === " ") allForDay.push({ list: l, task: t });
-        }
-      }
+      const allForDay = this.rowsForDay(d, isToday).filter((r) => this.matchesQuery(r.task));
+      const dayIds = this.dayOrderIds(d, isToday);
 
       const openCount = allForDay.filter((r) => r.task.status === " ").length;
       const doneCount = allForDay.filter((r) => r.task.status === "x").length;
       const totalCount = allForDay.length;
-      const visibleRows = this.sortRows(allForDay.filter((r) => !hideDone || r.task.status === " "));
+      const visibleRows = this.sortDayRows(allForDay.filter((r) => !hideDone || r.task.status === " "));
 
       const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : "") + (i === 0 ? " is-primary-day" : ""));
-      this.bindDateDropTarget(card, d);
+      this.bindDateDropTarget(card, d, dayIds);
 
       const collapsed = i > 0 && this.collapsedGroups.has(`day:${d}`);
       const head = card.createDiv("sx-day-card-head");
@@ -2164,8 +2196,11 @@ export class ShixuView extends ItemView {
               : "";
       head.createSpan("sx-day-card-title").setText(rel ? `${rel} · ${md} ${WEEKDAYS[dateObj.getDay()]}` : `${md} ${WEEKDAYS[dateObj.getDay()]}`);
       this.colCount(head, openCount);
-      this.addSectionAddButton(head, tr("common.newTaskOn", { d }), () =>
-        this.openContextAddModal({ dateStr: d })
+      this.addSectionAddButton(
+        head,
+        tr("common.newTaskOn", { d }),
+        () => this.openContextAddModal({ dateStr: d }),
+        this.dayResetOrder(d, isToday)
       );
 
       if (i === 0 && totalCount > 0) {
@@ -2179,9 +2214,62 @@ export class ShixuView extends ItemView {
       if (!collapsed) {
         const body = card.createDiv("sx-day-card-body");
         if (!visibleRows.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-        else for (const r of visibleRows) this.buildTask(body, r.list, r.task, 0, undefined, d);
+        else for (const r of visibleRows) this.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
       }
     }
+  }
+
+  /** 覆盖某一天的所有顶层事项（今天额外包含已过期未完成的事项），不受搜索与“隐藏已完成”影响 */
+  private rowsForDay(d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
+    const rows: { list: ListInfo; task: TaskNode }[] = [];
+    for (const l of this.store.lists) {
+      for (const t of l.tasks) {
+        if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
+        else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
+      }
+    }
+    return rows;
+  }
+
+  /** 日视图排序：手动排序时按 `[order::n]` 字段，否则按当前排序方式 */
+  private sortDayRows<T extends { task: TaskNode }>(rows: T[]): T[] {
+    return this.sortMode() === "manual" ? sortByDayOrder(rows) : this.sortRows(rows);
+  }
+
+  /** 某一天中可拖拽排序的未完成事项，按当前显示顺序排列（拖拽后据此重新编号） */
+  private dayOrderIds(d: string, isToday: boolean): string[] {
+    return this.sortDayRows(this.rowsForDay(d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
+  }
+
+  /** 在当天内拖拽排序：切换为手动排序并重写当天事项的 `[order::n]` 序号 */
+  private async reorderWithinDay(dayIds: string[], draggedId: string, beforeId: string | null) {
+    const st = this.store.getSettings();
+    if (st.sortMode !== "manual") {
+      st.sortMode = "manual";
+      await this.saveSettings();
+    }
+    // reorderDay 成功时会触发 update 事件并重新渲染；未改变顺序时仍需反映排序方式的切换
+    if (!(await this.store.reorderDay(dayIds, draggedId, beforeId))) this.render();
+  }
+
+  /** 日卡片中的事项行：拖入同一天的其他事项时放到该事项之前；来自其他日期的事项交给日卡片处理（改期） */
+  private bindDayReorderTarget(row: HTMLElement, taskId: string, dayIds: string[]) {
+    const accepts = () => !!this.draggingTaskId && this.draggingTaskId !== taskId && dayIds.includes(this.draggingTaskId);
+    row.addEventListener("dragover", (ev) => {
+      if (!accepts()) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      row.classList.add("is-drop-before");
+    });
+    row.addEventListener("dragleave", () => row.classList.remove("is-drop-before"));
+    row.addEventListener("drop", (ev) => {
+      row.classList.remove("is-drop-before");
+      if (!accepts()) return;
+      const draggedId = this.draggingTaskId!;
+      ev.preventDefault();
+      ev.stopPropagation();
+      void this.reorderWithinDay(dayIds, draggedId, taskId);
+    });
   }
 
   // ---------- 4.「我的一周」：单列纵向清爽排布（告别 7 竖列大片空白） ----------
@@ -2201,32 +2289,28 @@ export class ShixuView extends ItemView {
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
 
-      const rows: { list: ListInfo; task: TaskNode }[] = [];
-      for (const l of this.store.lists) {
-        for (const t of l.tasks) {
-          if (!this.matchesQuery(t)) continue;
-          if (hideDone && t.status !== " ") continue;
-          if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
-          else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
-        }
-      }
-      const sorted = this.sortRows(rows);
+      const rows = this.rowsForDay(d, isToday).filter((r) => this.matchesQuery(r.task) && (!hideDone || r.task.status === " "));
+      const sorted = this.sortDayRows(rows);
+      const dayIds = this.dayOrderIds(d, isToday);
       const openCount = sorted.filter((r) => r.task.status === " ").length;
 
       const card = wrap.createDiv("sx-day-card" + (isToday ? " is-today" : ""));
-      this.bindDateDropTarget(card, d);
+      this.bindDateDropTarget(card, d, dayIds);
 
       const head = card.createDiv("sx-day-card-head");
       const md = fmtMonthDay(dateObj);
       head.createSpan("sx-day-card-title").setText(`${WEEKDAYS[dateObj.getDay()]} · ${md}${isToday ? tr("view.todaySuffix") : ""}`);
       this.colCount(head, openCount);
-      this.addSectionAddButton(head, tr("common.newTaskOn", { d }), () =>
-        this.openContextAddModal({ dateStr: d })
+      this.addSectionAddButton(
+        head,
+        tr("common.newTaskOn", { d }),
+        () => this.openContextAddModal({ dateStr: d }),
+        this.dayResetOrder(d, isToday)
       );
 
       const body = card.createDiv("sx-day-card-body");
       if (!sorted.length) body.createDiv("sx-empty sx-empty-compact").setText(tr("common.noTasks"));
-      else for (const r of sorted) this.buildTask(body, r.list, r.task, 0, undefined, d);
+      else for (const r of sorted) this.buildTask(body, r.list, r.task, 0, undefined, d, dayIds);
     }
   }
 
@@ -2977,9 +3061,11 @@ export class ShixuView extends ItemView {
       ev.stopPropagation();
       ev.dataTransfer?.setData("text/shixu-task", taskId);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      this.draggingTaskId = taskId;
       row.classList.add("is-dragging");
     });
     row.addEventListener("dragend", () => {
+      this.draggingTaskId = null;
       row.classList.remove("is-dragging");
       this.contentEl.querySelectorAll(".is-drag-over, .is-drop-before").forEach((el) => el.classList.remove("is-drag-over", "is-drop-before"));
     });
@@ -3084,7 +3170,9 @@ export class ShixuView extends ItemView {
     parent.createSpan({ cls: "sx-col-count", text, attr: { title: tr("view.numTasks", { count: n }) } });
   }
 
-  private bindDateDropTarget(el: HTMLElement, dateStr: string) {
+  /** 日期投放目标：拖入其他日期的事项会改期；`dayIds` 中（已在这一天）的事项则移到当天末尾 */
+  private bindDateDropTarget(el: HTMLElement, dateStr: string, dayIds?: string[]) {
+
     el.addEventListener("dragover", (ev) => {
       if (ev.dataTransfer?.types.includes("text/shixu-task")) {
         ev.preventDefault();
@@ -3098,7 +3186,10 @@ export class ShixuView extends ItemView {
       void (async () => {
       el.classList.remove("is-drag-over");
       const taskId = ev.dataTransfer?.getData("text/shixu-task");
-      if (taskId) {
+      if (taskId && dayIds?.includes(taskId)) {
+        ev.preventDefault();
+        await this.reorderWithinDay(dayIds, taskId, null);
+      } else if (taskId) {
         ev.preventDefault();
         await this.store.postpone(taskId, dateStr);
         new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
@@ -3219,7 +3310,7 @@ export class ShixuView extends ItemView {
     void this.app.workspace.openLinkText(link, "");
   }
 
-  private buildTask(parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string) {
+  private buildTask(parent: HTMLElement, list: ListInfo, t: TaskNode, depth = 0, inlineDropList?: string, contextDate?: string, dayIds?: string[]) {
     const pr = (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
     const isBatchChecked = this.batchMode && this.batchIds.has(t.id);
     const depthCls = depth > 0 ? ` sx-is-subtask sx-depth-${Math.min(depth, 4)}` : "";
@@ -3233,6 +3324,7 @@ export class ShixuView extends ItemView {
     );
     row.dataset.id = t.id;
     if (!this.batchMode) this.bindTaskDrag(row, t.id, depth === 0 ? inlineDropList : undefined);
+    if (!this.batchMode && depth === 0 && dayIds?.includes(t.id) && !this.isCoarsePointer()) this.bindDayReorderTarget(row, t.id, dayIds);
 
     const line = row.createDiv("sx-task-line");
 
