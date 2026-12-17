@@ -1,28 +1,32 @@
 import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
-import { KEYWORD_GROUPS, KeywordKey, QUICK_ADD_EXAMPLES, QUICK_ADD_KEYWORDS, QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "./dates";
+import { QUICK_ADD_LANGS, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { resources, tr } from "./i18n";
-import { AddTaskModal, ConfirmModal } from "./modals";
+import { AddTaskModal } from "./view/modals/addTask";
+import { ConfirmModal } from "./view/modals/confirm";
 import { buildDailyMarkdownReport } from "./stats";
 import {
-  DAY_EMOJIS,
   DEFAULT_SETTINGS,
   DayEmoji,
   FieldNames,
+  NAMED_FIELDS,
   ShixuSettings,
   SortMode,
+  isValidFieldName,
+  resolveInitialSettings,
+} from "./settings";
+import {
+  DAY_EMOJIS,
   TaskStore,
   getFieldNames,
   isInFolder,
-  NAMED_FIELDS,
-  isValidFieldName,
-  resolveInitialSettings,
   setDayEmoji,
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
 } from "./store";
-import { FolderSuggest } from "./suggest";
-import { Section, ShixuView, VIEW_TYPE_SHIXU } from "./view";
+import { FolderSuggest } from "./view/suggest/folder";
+import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
@@ -416,7 +420,7 @@ class ShixuSettingTab extends PluginSettingTab {
     for (const l of QUICK_ADD_LANGS) {
       new Setting(containerEl)
         .setName(tr(`settings.quickAddLang.${l}`))
-        .setDesc(this.quickAddLanguageDesc(l))
+        .setDesc(quickAddLanguageDesc(l))
         .addToggle((toggle) => {
           toggle.setValue(this.plugin.settings.quickAddLanguages.includes(l));
           toggle.onChange((on) => {
@@ -429,26 +433,6 @@ class ShixuSettingTab extends PluginSettingTab {
           });
         });
     }
-  }
-
-  /** Generate the description from the built-in keyword table, so it matches the keywords actually recognized */
-  private quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
-    const kw = QUICK_ADD_KEYWORDS[l];
-    const sep = tr("common.listSeparator");
-    // "下/本/每" and unit words are only part of combined forms, shown as examples
-    const structural = new Set<KeywordKey>(["next", "this", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
-    const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
-      const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);
-      const examples = group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [];
-      return tr("settings.quickAddLine", {
-        label: tr(`settings.quickAddGroup.${group}`),
-        items: words.join(sep) + (examples.length ? tr("settings.quickAddExampleSuffix", { examples: examples.join(sep) }) : ""),
-      });
-    });
-    lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
-    return createFragment((frag) => {
-      for (const line of lines) frag.createDiv({ text: line });
-    });
   }
 
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../src/store";
+import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../src/settings";
 
 // DEFAULT_SETTINGS are computed at module load; there is no localStorage in node, so the language is English.
 const none = async () => false;

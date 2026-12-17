@@ -1,6 +1,6 @@
 // Stats and review dashboard v3.2: four KPI cards (with week-over-week and 30-day daily average) + 14/30-day trend toggle + quadrant distribution + list progress + this week's completed log + one-click copy of daily/weekly/monthly report + history archive
 import { Notice, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today } from "./dates";
+import { WEEKDAYS, addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today } from "./parser/dates";
 import { tr } from "./i18n";
 import { TaskNode, TaskStore } from "./store";
 

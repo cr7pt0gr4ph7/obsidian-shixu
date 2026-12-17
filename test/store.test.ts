@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
-  DEFAULT_SETTINGS,
-  ENGLISH_FIELD_NAMES,
   isTaskLine,
   parseMarkdown,
   parseTaskLine,

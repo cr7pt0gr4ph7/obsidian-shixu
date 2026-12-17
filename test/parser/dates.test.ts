@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { canonicalRepeat, humanDate, humanRepeat, nextOccurrence, overdueDays } from "../../src/parser/dates";
+import { setLang } from "../../src/i18n";
+
+const NOW = "2026-12-05"; // Saturday
+
+describe("nextOccurrence", () => {
+  it.each([
+    ["every day", "2026-12-05", "2026-12-06"],
+    ["every week", "2026-12-05", "2026-12-12"],
+    ["every month", "2026-12-05", "2027-01-05"],
+    ["every month", "2026-11-01", "2027-01-01"], // overdue: rolls forward into the future
+  ])("%s from %s → %s", (rule, from, next) => {
+    expect(nextOccurrence(rule, from, NOW)).toBe(next);
+  });
+});
+
+describe("overdueDays", () => {
+  it("counts days overdue", () => expect(overdueDays("2026-12-03", NOW)).toBe(2));
+  it("is zero for future dates", () => expect(overdueDays("2026-12-06", NOW)).toBe(0));
+});
+
+describe("canonicalRepeat", () => {
+  it("normalizes interval 1", () => expect(canonicalRepeat("every 1 week")).toBe("every week"));
+  it("returns null for non-trivial intervals", () => expect(canonicalRepeat("every 2 weeks")).toBeNull());
+});
+
+describe("humanRepeat", () => {
+  it.each([
+    ["every weekday", "每个工作日"],
+    ["every 2 weeks", "每2周"],
+    ["every year", "每年"],
+  ])("zh: %s → %s", (rule, text) => {
+    expect(humanRepeat(rule)).toBe(text);
+  });
+
+  it.each([
+    ["every weekday", "Every weekday"],
+    ["every month", "Monthly"],
+    ["every 3 days", "Every 3 days"],
+  ])("en: %s → %s", (rule, text) => {
+    setLang("en");
+    expect(humanRepeat(rule)).toBe(text);
+  });
+});
+
+describe("humanDate", () => {
+  it("en", () => {
+    setLang("en");
+    expect(humanDate("2026-12-06", NOW)).toBe("Tomorrow");
+    expect(humanDate("2026-12-19", NOW)).toBe("12/19 Sat");
+  });
+
+  it("zh", () => {
+    expect(humanDate("2026-12-06", NOW)).toBe("明天");
+  });
+});

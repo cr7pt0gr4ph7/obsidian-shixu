@@ -1,35 +1,5 @@
-import { AbstractInputSuggest, App, TFolder } from "obsidian";
-import { TaskStore } from "./store";
-
-/** Folder input in the settings page: fuzzy-matches existing vault folders by path while typing, calls onPick on selection */
-export class FolderSuggest extends AbstractInputSuggest<TFolder> {
-  constructor(
-    app: App,
-    private readonly inputEl: HTMLInputElement,
-    private readonly onPick?: (folder: TFolder) => void
-  ) {
-    super(app, inputEl);
-  }
-
-  protected getSuggestions(query: string): TFolder[] {
-    const q = query.trim().toLowerCase();
-    return this.app.vault
-      .getAllFolders(true)
-      .filter((f) => f.path.toLowerCase().includes(q))
-      .sort((a, b) => a.path.localeCompare(b.path));
-  }
-
-  renderSuggestion(folder: TFolder, el: HTMLElement): void {
-    el.setText(folder.path);
-  }
-
-  selectSuggestion(folder: TFolder): void {
-    this.setValue(folder.path);
-    this.inputEl.trigger("input");
-    this.close();
-    this.onPick?.(folder);
-  }
-}
+import { AbstractInputSuggest, App } from "obsidian";
+import { TaskStore } from "../../store";
 
 const TAG_SEPARATOR = /[\s,，]/;
 
@@ -38,7 +8,9 @@ export class TagSuggest extends AbstractInputSuggest<string> {
   private lastSelectEvent: Event | null = null;
 
   /**
-   * @param multi true: the input may contain multiple tags (New task modal), completes the tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via onPick
+   * @param multi true: the input may contain multiple tags (New task modal), completes the
+   *   tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via
+   *   onPick
    * @param exclude Tags not to suggest anymore (tags already added)
    */
   constructor(
@@ -51,7 +23,11 @@ export class TagSuggest extends AbstractInputSuggest<string> {
     this.limit = 20;
   }
 
-  /** Whether this key press is handled by the suggestion list (the list is open, or this key press just picked a suggestion): the outer handler should then no longer respond to Enter / Escape */
+  /**
+   * Whether this key press is handled by the suggestion list (the list is open, or this key
+   * press just picked a suggestion): the outer handler should then no longer respond to
+   * Enter / Escape
+   */
   consumes(ev: KeyboardEvent): boolean {
     return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
   }
