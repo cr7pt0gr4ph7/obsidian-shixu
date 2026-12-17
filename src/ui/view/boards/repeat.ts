@@ -1,0 +1,49 @@
+// Recurring board: repeating tasks grouped by repeat rule
+import { setIcon } from "obsidian";
+import { canonicalRepeat, humanRepeat, today } from "../../../parser/dates";
+import { tr } from "../../../i18n";
+import type { ListInfo, TaskNode } from "../../../store";
+import type { ShixuView } from "../../view";
+
+export function renderRepeatBoard(view: ShixuView, board: HTMLElement) {
+  const hideDone = view.hideDone();
+  // key is the standard repeat rule (custom rules go under "custom"), label is the display name
+  const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
+    { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
+    { key: "every weekday", label: humanRepeat("every weekday"), icon: "briefcase", items: [] },
+    { key: "every week", label: humanRepeat("every week"), icon: "calendar-days", items: [] },
+    { key: "every month", label: humanRepeat("every month"), icon: "calendar", items: [] },
+    { key: "every year", label: humanRepeat("every year"), icon: "sparkles", items: [] },
+    { key: "custom", label: tr("view.custom"), icon: "sliders", items: [] },
+  ];
+
+  for (const l of view.store.lists) {
+    for (const t of l.tasks) {
+      if (!t.repeat) continue;
+      if (hideDone && t.status !== " ") continue;
+      if (!view.matchesQuery(t)) continue;
+      const r = canonicalRepeat(t.repeat);
+      const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
+      bucket.items.push({ list: l, task: t });
+    }
+  }
+
+  for (const b of buckets) {
+    if (b.key === "every year" && !b.items.length) continue;
+    const col = board.createDiv("sx-col");
+    const head = col.createDiv("sx-col-head");
+    setIcon(head.createSpan("sx-col-head-ic"), b.icon);
+    head.createSpan("sx-col-name").setText(b.label);
+    view.colCount(head, b.items.filter((x) => x.task.status === " ").length);
+
+    if (b.key !== "custom") {
+      view.addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
+        view.openContextAddModal({ dateStr: today(), repeat: b.key })
+      );
+    }
+
+    const body = col.createDiv("sx-col-body");
+    body.dataset.scrollKey = `repeat:${b.key}`;
+    view.renderTaskGroup(body, view.sortRows(b.items), `repeat:${b.key}`);
+  }
+}

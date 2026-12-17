@@ -1,6 +1,6 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
-import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
+import { WEEKDAYS, addDays, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
@@ -23,6 +23,7 @@ import { renderMemo } from "./view/boards/memo";
 import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
 import { renderMonthHeatmap } from "./view/boards/month";
 import { renderHourlySchedule } from "./view/boards/schedule";
+import { renderRepeatBoard } from "./view/boards/repeat";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -638,7 +639,7 @@ export class ShixuView extends ItemView {
         this.renderUndatedInbox(board);
         break;
       case "repeat":
-        this.renderRepeatBoard(board);
+        renderRepeatBoard(this, board);
         break;
       case "quadrant":
         renderQuadrant(this, board);
@@ -2381,54 +2382,11 @@ export class ShixuView extends ItemView {
 
   // ---------- 8. "Repeat" view ----------
 
-  private renderRepeatBoard(board: HTMLElement) {
-    const hideDone = this.hideDone();
-    // key is the standard repeat rule (custom rules go under "custom"), label is the display name
-    const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
-      { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
-      { key: "every weekday", label: humanRepeat("every weekday"), icon: "briefcase", items: [] },
-      { key: "every week", label: humanRepeat("every week"), icon: "calendar-days", items: [] },
-      { key: "every month", label: humanRepeat("every month"), icon: "calendar", items: [] },
-      { key: "every year", label: humanRepeat("every year"), icon: "sparkles", items: [] },
-      { key: "custom", label: tr("view.custom"), icon: "sliders", items: [] },
-    ];
-
-    for (const l of this.store.lists) {
-      for (const t of l.tasks) {
-        if (!t.repeat) continue;
-        if (hideDone && t.status !== " ") continue;
-        if (!this.matchesQuery(t)) continue;
-        const r = canonicalRepeat(t.repeat);
-        const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
-        bucket.items.push({ list: l, task: t });
-      }
-    }
-
-    for (const b of buckets) {
-      if (b.key === "every year" && !b.items.length) continue;
-      const col = board.createDiv("sx-col");
-      const head = col.createDiv("sx-col-head");
-      setIcon(head.createSpan("sx-col-head-ic"), b.icon);
-      head.createSpan("sx-col-name").setText(b.label);
-      this.colCount(head, b.items.filter((x) => x.task.status === " ").length);
-
-      if (b.key !== "custom") {
-        this.addSectionAddButton(head, tr("view.newRecurringTask", { label: b.label }), () =>
-          this.openContextAddModal({ dateStr: today(), repeat: b.key })
-        );
-      }
-
-      const body = col.createDiv("sx-col-body");
-      body.dataset.scrollKey = `repeat:${b.key}`;
-      this.renderTaskGroup(body, this.sortRows(b.items), `repeat:${b.key}`);
-    }
-  }
-
   // ---------- 9. "Memos" (supports drag-to-categorize + Ctrl/Cmd+E to toggle preview) ----------
 
   // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
 
-  private renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
+  renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
     const openRows = rows.filter((r) => r.task.status === " ");
     const doneRows = rows.filter((r) => r.task.status !== " ");
 
