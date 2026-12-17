@@ -1,7 +1,7 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, TFolder, WorkspaceLeaf, normalizePath, setIcon } from "obsidian";
+import { ItemView, Scope, MarkdownView, Menu, MenuItem, Notice, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import { WEEKDAYS, addDays, canonicalRepeat, diffDays, fmtDate, fmtMonth, fmtMonthDay, humanDate, humanRepeat, overdueDays, pad, parseDate, parseDateOrToday, today } from "../parser/dates";
-import { lang, tr } from "../i18n";
+import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { ListAppearanceModal } from "./modals/appearance";
 import { ConfirmModal } from "./modals/confirm";
@@ -13,22 +13,20 @@ import { isImeEvent } from "./utils";
 import { TextPromptModal } from "./modals/prompt";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, renderStatsView } from "../stats";
 import { BoardLayout, DEFAULT_SETTINGS, RailGroupKey, SortMode } from "../settings";
-import { ListInfo, TaskNode, TaskStore, getFolder, isRootFolder, smartSort, sortByDayOrder, taskCoversDate } from "../store";
+import { ListInfo, TaskNode, TaskStore, smartSort, sortByDayOrder, taskCoversDate } from "../store";
 import { TagSuggest } from "../suggest";
 import { isValidTag } from "../tags";
 import { Section, SECTIONS } from "./view/sections";
 import { QuadDateFilter, QUICK_FILTERS, QuickFilter } from "./view/filters";
-import { renderLinkedText, renderMarkdownPreview } from "./markdown";
+import { renderLinkedText } from "./markdown";
+import { renderMemo } from "./view/boards/memo";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
-
-/** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
-const UNCATEGORIZED = "未分类";
 
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export class ShixuView extends ItemView {
-  private store: TaskStore;
+  store: TaskStore;
   private section: Section = "day";
   private draggingTaskId: string | null = null;
   private activeListName: string | null = null;
@@ -79,12 +77,12 @@ export class ShixuView extends ItemView {
   private batchIds = new Set<string>();
 
   // Memo state
-  private memoFolder: string | null = null;
-  private selectedMemo: string | null = null;
-  private memoQuery = "";
-  private memoPreview = false;
-  private memoRenderToken = 0;
-  private pendingMemoFlush: (() => Promise<void>) | null = null;
+  memoFolder: string | null = null;
+  selectedMemo: string | null = null;
+  memoQuery = "";
+  memoPreview = false;
+  memoRenderToken = 0;
+  pendingMemoFlush: (() => Promise<void>) | null = null;
 
   /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
   private detailSaveAndClose: ((markDone: boolean) => void) | null = null;
@@ -472,7 +470,7 @@ export class ShixuView extends ItemView {
 
   // ---------- Main render ----------
 
-  private render() {
+  render() {
     const scrollSnap = this.captureScroll();
     const focusSnap = this.captureDetailFocus();
     const focusedRailSearch = this.captureRailSearchFocus();
@@ -646,7 +644,7 @@ export class ShixuView extends ItemView {
         this.renderHourlySchedule(board);
         break;
       case "memo":
-        void this.renderMemo(board);
+        void renderMemo(this, board);
         break;
       case "month":
         this.renderMonthHeatmap(board);
@@ -1793,7 +1791,7 @@ export class ShixuView extends ItemView {
       this.buildSearchBox(right, this.memoQuery, (val) => {
         this.memoQuery = val;
         const board = this.contentEl.querySelector<HTMLElement>(".sx-board");
-        if (board) void this.renderMemo(board);
+        if (board) void renderMemo(this, board);
       });
     }
   }
@@ -2905,304 +2903,6 @@ export class ShixuView extends ItemView {
 
   // ---------- 9. "Memos" (supports drag-to-categorize + Ctrl/Cmd+E to toggle preview) ----------
 
-  /** Memo categories: memos in the root folder go under the internal key UNCATEGORIZED (see memoCategoryLabel for the display name) */
-  private memoCategory(f: TFile): string {
-    const folder = this.store.memoFolder;
-    return f.parent?.path === folder ? UNCATEGORIZED : f.parent?.name || UNCATEGORIZED;
-  }
-
-  private memoCategoryLabel(c: string): string {
-    return c === UNCATEGORIZED ? tr("view.uncategorized") : c;
-  }
-
-  private getMemoSubfolders(): string[] {
-    const folder = this.store.memoFolder;
-    const rootFolder = getFolder(this.app.vault, folder);
-    const names = new Set<string>();
-    if (rootFolder) {
-      for (const ch of rootFolder.children) {
-        if (ch instanceof TFolder && ch.path !== this.store.folder) names.add(ch.name);
-      }
-    }
-    return [...names];
-  }
-
-  private async renderMemo(board: HTMLElement) {
-    const token = ++this.memoRenderToken;
-    board.empty();
-    const folder = this.store.memoFolder;
-    const files = this.store.memoFiles();
-    const catSet = new Set<string>([...files.map((f) => this.memoCategory(f)), ...this.getMemoSubfolders()]);
-    const categories = [...catSet].sort((a, b) => (a === UNCATEGORIZED ? 1 : b === UNCATEGORIZED ? -1 : a.localeCompare(b, "zh")));
-
-    const wrap = board.createDiv("sx-memo");
-    const side = wrap.createDiv("sx-memo-side");
-
-    const mk = (label: string, value: string | null, count: number) => {
-      const it = side.createDiv("sx-rail-item" + (this.memoFolder === value ? " is-active" : ""));
-      it.createSpan().setText(label);
-      it.createSpan("sx-col-count").setText(String(count));
-
-      // Support dragging memos onto categories on the left to categorize them
-      if (value !== null) {
-        it.addEventListener("dragover", (ev) => {
-          if (ev.dataTransfer?.types.includes("text/shixu-memo")) {
-            ev.preventDefault();
-            it.classList.add("is-drag-over");
-          }
-        });
-        it.addEventListener("dragleave", () => it.classList.remove("is-drag-over"));
-        it.addEventListener("drop", (ev) => {
-      void (async () => {
-          it.classList.remove("is-drag-over");
-          const memoPath = ev.dataTransfer?.getData("text/shixu-memo");
-          if (!memoPath) return;
-          ev.preventDefault();
-          const f = this.app.vault.getAbstractFileByPath(memoPath);
-          if (!(f instanceof TFile)) return;
-          if (this.pendingMemoFlush) await this.pendingMemoFlush();
-          const dir = value === UNCATEGORIZED ? folder : `${folder}/${value}`;
-          if (!isRootFolder(normalizePath(dir))) await this.app.vault.createFolder(normalizePath(dir)).catch(() => {});
-          const target = normalizePath(`${dir}/${f.name}`);
-          if (target === f.path) return;
-          await this.app.fileManager.renameFile(f, target);
-          if (this.selectedMemo === f.path) this.selectedMemo = target;
-          new Notice(tr("view.movedToCategory", { category: this.memoCategoryLabel(value) }));
-          this.render();
-
-      })();
-    });
-      }
-
-      it.addEventListener("click", () => {
-      void (async () => {
-        if (this.pendingMemoFlush) {
-          await this.pendingMemoFlush();
-          this.pendingMemoFlush = null;
-        }
-        this.memoFolder = value;
-        this.selectedMemo = null;
-        this.render();
-
-      })();
-    });
-    };
-
-    mk(tr("common.all"), null, files.length);
-    for (const c of categories) mk(this.memoCategoryLabel(c), c, files.filter((x) => this.memoCategory(x) === c).length);
-
-    const addCat = side.createDiv("sx-rail-item sx-rail-add");
-    addCat.setText(tr("view.newCategory"));
-    addCat.addEventListener("click", () => {
-      new TextPromptModal(this.app, {
-        title: tr("view.newMemoCategory"),
-        onSubmit: async (name) => {
-          const safe = name.replace(/[\\/:*?"<>|]/g, "_");
-          await this.app.vault.createFolder(normalizePath(`${folder}/${safe}`)).catch(() => {});
-          this.memoFolder = safe;
-          this.selectedMemo = null;
-          this.render();
-        },
-      }).open();
-    });
-
-    const listEl = wrap.createDiv("sx-memo-list");
-    listEl.dataset.scrollKey = "memo:list";
-    const q = this.memoQuery.toLowerCase();
-    const shown = files
-      .filter((f) => (this.memoFolder === null || this.memoCategory(f) === this.memoFolder) && (!q || f.basename.toLowerCase().includes(q)))
-      .sort((a, b) => b.stat.mtime - a.stat.mtime);
-
-    const addBtn = listEl.createDiv("sx-memo-add");
-    setIcon(addBtn.createSpan("sx-btn-ic"), "plus");
-    addBtn.createSpan().setText(tr("common.newMemo"));
-    addBtn.addEventListener("click", () => this.createMemo());
-
-    if (!shown.length) {
-      this.renderEmpty(listEl, tr("view.noMemos"));
-    } else {
-      for (const f of shown) {
-        const it = listEl.createDiv("sx-memo-item" + (this.selectedMemo === f.path ? " is-selected" : ""));
-        it.draggable = true;
-        it.addEventListener("dragstart", (ev) => {
-          ev.dataTransfer?.setData("text/shixu-memo", f.path);
-          if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
-        });
-        it.createDiv("sx-memo-title").setText(f.basename);
-        it.createDiv("sx-memo-meta").setText(this.memoCategoryLabel(this.memoCategory(f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime))));
-        it.addEventListener("click", () => {
-      void (async () => {
-          if (this.pendingMemoFlush) {
-            await this.pendingMemoFlush();
-            this.pendingMemoFlush = null;
-          }
-          this.selectedMemo = f.path;
-          this.render();
-
-      })();
-    });
-      }
-    }
-
-    const detail = wrap.createDiv("sx-memo-detail");
-    const file = shown.find((f) => f.path === this.selectedMemo) || shown[0];
-    if (!file) {
-      this.renderEmpty(detail, tr("view.selectOrCreateAMemo"));
-      return;
-    }
-    this.selectedMemo = file.path;
-
-    let content = "";
-    try {
-      content = await this.app.vault.read(file);
-    } catch {
-      return;
-    }
-    if (token !== this.memoRenderToken || !detail.isConnected) return;
-
-    const headRow = detail.createDiv("sx-memo-head");
-    const title = headRow.createEl("input", { cls: "sx-detail-title", type: "text", value: file.basename });
-    title.addEventListener("change", () => {
-      void (async () => {
-      const v = title.value.trim().replace(/[\\/:*?"<>|]/g, "_");
-      if (!v || v === file.basename) {
-        title.value = file.basename;
-        return;
-      }
-      const parentPath = file.parent ? file.parent.path : "";
-      const target = normalizePath(parentPath ? `${parentPath}/${v}.md` : `${v}.md`);
-      if (this.app.vault.getAbstractFileByPath(target)) {
-        new Notice(tr("common.aMemoWithThisNameAlready"));
-        title.value = file.basename;
-        return;
-      }
-      await this.app.fileManager.renameFile(file, target);
-      this.selectedMemo = target;
-      this.render();
-      })();
-    });
-
-    const modeBtn = headRow.createEl("button", { cls: "sx-btn sx-btn-xs", text: this.memoPreview ? tr("view.memoEdit") : tr("view.preview"), title: "Ctrl/Cmd + E" });
-    modeBtn.addEventListener("click", () => {
-      void (async () => {
-      if (this.pendingMemoFlush) await this.pendingMemoFlush();
-      this.memoPreview = !this.memoPreview;
-      this.render();
-
-      })();
-    });
-
-    let saveTimer: number | null = null;
-    let dirty = false;
-    let currentVal = content;
-
-    const foot = detail.createDiv("sx-memo-foot");
-    const statusEl = foot.createSpan("sx-memo-status");
-    const updateCount = (txt: string, suffix = tr("view.memoSynced")) => {
-      // Count characters for Chinese, words for other languages
-      const count = lang() === "zh" ? txt.replace(/\s/g, "").length : txt.trim() ? txt.trim().split(/\s+/).length : 0;
-      statusEl.setText(tr("view.memoLength", { count, status: suffix }));
-    };
-
-    const flushSave = async () => {
-      if (saveTimer !== null) {
-        window.clearTimeout(saveTimer);
-        saveTimer = null;
-      }
-      if (!dirty) return;
-      dirty = false;
-      await this.app.vault.modify(file, currentVal);
-      const nowD = new Date();
-      const hm = `${String(nowD.getHours()).padStart(2, "0")}:${String(nowD.getMinutes()).padStart(2, "0")}`;
-      if (statusEl.isConnected) updateCount(currentVal, tr("view.memoSaved", { hm }));
-    };
-    this.pendingMemoFlush = flushSave;
-
-    if (this.memoPreview) {
-      const prevEl = detail.createDiv("sx-memo-preview");
-      renderMarkdownPreview(prevEl, content);
-      detail.insertBefore(prevEl, foot);
-    } else {
-      const ta = detail.createEl("textarea", { cls: "sx-memo-content" });
-      ta.value = content;
-      ta.addEventListener("input", () => {
-        currentVal = ta.value;
-        dirty = true;
-        updateCount(currentVal, tr("view.memoSaving"));
-        if (saveTimer !== null) window.clearTimeout(saveTimer);
-        saveTimer = window.setTimeout(() => void flushSave(), 600);
-      });
-      detail.insertBefore(ta, foot);
-    }
-    updateCount(content);
-
-    const btns = foot.createDiv("sx-detail-btns");
-    const others = categories.filter((c) => c !== this.memoCategory(file));
-    if (others.length) {
-      const sel = btns.createEl("select", { cls: "sx-btn" });
-      sel.createEl("option", { text: tr("view.moveToCategory"), value: "" });
-      for (const o of others) sel.createEl("option", { value: o, text: this.memoCategoryLabel(o) });
-      sel.addEventListener("change", () => {
-      void (async () => {
-        if (!sel.value) return;
-        await flushSave();
-        const dir = sel.value === UNCATEGORIZED ? folder : `${folder}/${sel.value}`;
-        if (!isRootFolder(normalizePath(dir))) await this.app.vault.createFolder(normalizePath(dir)).catch(() => {});
-        const target = normalizePath(`${dir}/${file.name}`);
-        await this.app.fileManager.renameFile(file, target);
-        this.selectedMemo = target;
-        this.render();
-
-      })();
-    });
-    }
-    btns.createEl("button", { cls: "sx-btn", text: tr("view.openNote") }).addEventListener("click", () => {
-      void (async () => {
-      await flushSave();
-      this.openFile(file.path);
-
-      })();
-    });
-    btns.createEl("button", { cls: "sx-btn sx-btn-danger", text: tr("common.delete") }).addEventListener("click", () => {
-      new ConfirmModal(this.app, {
-        title: tr("view.deleteMemo"),
-        message: tr("view.deleteTheMemo", { basename: file.basename }),
-        confirmText: tr("common.delete"),
-        danger: true,
-        onConfirm: async () => {
-          dirty = false;
-          if (saveTimer !== null) window.clearTimeout(saveTimer);
-          await this.app.fileManager.trashFile(file);
-          this.selectedMemo = null;
-          this.render();
-          new Notice(tr("common.deleted"));
-        },
-      }).open();
-    });
-  }
-
-  private createMemo() {
-    const folder = this.store.memoFolder;
-    const dir = this.memoFolder === null || this.memoFolder === UNCATEGORIZED ? folder : `${folder}/${this.memoFolder}`;
-    new TextPromptModal(this.app, {
-      title: tr("common.newMemo"),
-      onSubmit: async (name) => {
-        const safe = name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 80);
-        if (!safe) return;
-        if (!isRootFolder(normalizePath(dir))) await this.app.vault.createFolder(normalizePath(dir)).catch(() => {});
-        const target = normalizePath(`${dir}/${safe}.md`);
-        if (this.app.vault.getAbstractFileByPath(target)) {
-          new Notice(tr("common.aMemoWithThisNameAlready"));
-          return;
-        }
-        const f = await this.app.vault.create(target, "");
-        this.selectedMemo = f.path;
-        this.memoPreview = false;
-        this.render();
-      },
-    }).open();
-  }
-
   // ---------- Shared task grouping, drag and drop, adding and row rendering ----------
 
   private renderTaskGroup(container: HTMLElement, rows: { list: ListInfo; task: TaskNode }[], colKey: string, allowInlineDropList?: string) {
@@ -3491,7 +3191,7 @@ export class ShixuView extends ItemView {
     return { input, sel };
   }
 
-  private renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
+  renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
     const empty = parent.createDiv("sx-empty");
     setIcon(empty.createDiv("sx-empty-ic"), icon);
     empty.createDiv("sx-empty-text").setText(text);
@@ -4162,7 +3862,7 @@ export class ShixuView extends ItemView {
     });
   }
 
-  private openFile(path: string) {
+  openFile(path: string) {
     if (!path) return;
     const f = this.app.vault.getAbstractFileByPath(path);
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
