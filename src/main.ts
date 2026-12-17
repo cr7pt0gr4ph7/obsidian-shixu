@@ -1,4 +1,4 @@
-import { App, Notice, Plugin, PluginSettingTab, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
+import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import { KEYWORD_GROUPS, KeywordKey, QUICK_ADD_EXAMPLES, QUICK_ADD_KEYWORDS, QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "./dates";
 import { resources, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal } from "./modals";
@@ -10,11 +10,13 @@ import {
   SortMode,
   TaskStore,
   getFieldNames,
+  isInFolder,
   isValidFieldName,
   resolveInitialSettings,
   setEmojiShorthands,
   setFieldNames,
 } from "./store";
+import { FolderSuggest } from "./suggest";
 import { Section, ShixuView, VIEW_TYPE_SHIXU } from "./view";
 
 export default class ShixuPlugin extends Plugin {
@@ -97,8 +99,8 @@ export default class ShixuPlugin extends Plugin {
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
-      const inTaskFolder = this.isInFolder(file.path, this.store.folder) || (oldPath ? this.isInFolder(oldPath, this.store.folder) : false);
-      const inMemoFolder = this.isInFolder(file.path, this.store.memoFolder) || (oldPath ? this.isInFolder(oldPath, this.store.memoFolder) : false);
+      const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
+      const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       if (!inTaskFolder && !inMemoFolder) return;
       this.scheduleReload(inTaskFolder);
     };
@@ -116,10 +118,6 @@ export default class ShixuPlugin extends Plugin {
       window.clearTimeout(this.reloadTimer);
       this.reloadTimer = null;
     }
-  }
-
-  private isInFolder(filePath: string, folder: string): boolean {
-    return filePath === folder || filePath.startsWith(folder + "/");
   }
 
   private scheduleReload(reloadTasks: boolean) {
@@ -161,6 +159,27 @@ class ShixuSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  /**
+   * Folder input: while typing only offer completion suggestions; save and reload only on blur, Enter or picking a suggestion,
+   * to avoid creating half-typed folders by saving on every keystroke.
+   */
+  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder") {
+    const save = () => {
+      const value = search.getValue().trim() || DEFAULT_SETTINGS[key];
+      if (value === this.plugin.settings[key]) return;
+      this.plugin.settings[key] = value;
+      void (async () => {
+        await this.plugin.saveSettings();
+        // Changing the memo folder also affects list lookup (recursion skips memo folders nested in the list folder)
+        await this.plugin.store.load(key === "folder");
+        this.plugin.store.trigger("update");
+      })();
+    };
+    search.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key]);
+    new FolderSuggest(this.app, search.inputEl, save);
+    search.inputEl.addEventListener("change", save);
+  }
+
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
@@ -192,29 +211,12 @@ class ShixuSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName(tr("settings.taskFolder"))
       .setDesc(tr("settings.taskFolderDesc"))
-      .addText((t) =>
-        t.setPlaceholder(DEFAULT_SETTINGS.folder).setValue(this.plugin.settings.folder).onChange((v) => {
-          this.plugin.settings.folder = v.trim() || DEFAULT_SETTINGS.folder;
-          void (async () => {
-            await this.plugin.saveSettings();
-            await this.plugin.store.load();
-            this.plugin.store.trigger("update");
-          })();
-        })
-      );
+      .addSearch((t) => this.bindFolderInput(t, "folder"));
 
     new Setting(containerEl)
       .setName(tr("settings.memoFolder"))
       .setDesc(tr("settings.memoFolderDesc"))
-      .addText((t) =>
-        t.setPlaceholder(DEFAULT_SETTINGS.memoFolder).setValue(this.plugin.settings.memoFolder).onChange((v) => {
-          this.plugin.settings.memoFolder = v.trim() || DEFAULT_SETTINGS.memoFolder;
-          void (async () => {
-            await this.plugin.saveSettings();
-            this.plugin.store.trigger("update");
-          })();
-        })
-      );
+      .addSearch((t) => this.bindFolderInput(t, "memoFolder"));
 
     new Setting(containerEl)
       .setName(tr("settings.defaultSortOrder"))

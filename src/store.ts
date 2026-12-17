@@ -1,5 +1,5 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
-import { App, Events, TFile, normalizePath } from "obsidian";
+import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./dates";
 import { tr } from "./i18n";
 
@@ -357,6 +357,25 @@ export function findSiblingsOf(tasks: TaskNode[], target: TaskNode): TaskNode[] 
   return null;
 }
 
+/** The vault root is written as "/" in settings (the path of the root folder in Obsidian) */
+export const ROOT_FOLDER = "/";
+
+export function isRootFolder(folder: string): boolean {
+  return folder === ROOT_FOLDER || folder === "";
+}
+
+/** Whether a path lies within (or is) the given folder; the root contains everything */
+export function isInFolder(path: string, folder: string): boolean {
+  return isRootFolder(folder) || path === folder || path.startsWith(folder + "/");
+}
+
+/** Get a folder by path; the root uses getRoot(); returns null if it doesn't exist */
+export function getFolder(vault: Vault, folder: string): TFolder | null {
+  if (isRootFolder(folder)) return vault.getRoot();
+  const f = vault.getAbstractFileByPath(folder);
+  return f instanceof TFolder ? f : null;
+}
+
 export interface ShixuSettings {
   folder: string;
   memoFolder: string;
@@ -585,7 +604,7 @@ export class TaskStore extends Events {
       this.markSelfWrite(snap.path);
       const file = this.app.vault.getAbstractFileByPath(snap.path);
       if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-      else await this.app.vault.create(snap.path, snap.content);
+      else await this.createFile(snap.path, snap.content);
     }
     await this.load(false);
     this.trigger("update");
@@ -679,30 +698,26 @@ export class TaskStore extends Events {
   }
 
   get folder(): string {
-    return normalizePath(this.getSettings().folder || DEFAULT_SETTINGS.folder);
+    const path = normalizePath(this.getSettings().folder || DEFAULT_SETTINGS.folder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
   get memoFolder(): string {
-    return normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
+    const path = normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
-
-  private async ensureFolder() {
-    const path = this.folder;
-    if (!(await this.app.vault.adapter.exists(path))) {
-      await this.app.vault.createFolder(path).catch(() => {});
+  /** Create a new file; create its folder (e.g. the list folder) first if missing, so folders only appear once content is actually written */
+  private async createFile(path: string, content: string): Promise<TFile> {
+    const slash = path.lastIndexOf("/");
+    const dir = slash < 0 ? "" : path.slice(0, slash);
+    if (dir && !this.app.vault.getAbstractFileByPath(dir)) {
+      await this.app.vault.createFolder(dir).catch(() => {});
     }
-    const files = this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === path);
-    if (files.length === 0) {
-      const inboxName = tr("common.inbox");
-      const initPath = normalizePath(`${path}/${inboxName}.md`);
-      this.markSelfWrite(initPath);
-      await this.app.vault.create(initPath, `# ${inboxName}\n\n`);
-    }
+    return this.app.vault.create(path, content);
   }
 
   async load(runAutoPostpone = true) {
-    await this.ensureFolder();
     const files = this.sortLists(this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === this.folder));
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
@@ -731,6 +746,11 @@ export class TaskStore extends Events {
         }
       });
       lists.push({ name: f.basename, path: f.path, frontmatter, preamble, tasks });
+    }
+    if (lists.length === 0) {
+      // No lists yet: offer an "Inbox" not yet written to disk; the file (and list folder) is created when the first task is added
+      const inboxName = tr("common.inbox");
+      lists.push({ name: inboxName, path: normalizePath(`${this.folder}/${inboxName}.md`), frontmatter: "", preamble: "", tasks: [] });
     }
     this.lists = lists;
 
@@ -860,7 +880,7 @@ export class TaskStore extends Events {
     this.markSelfWrite(list.path);
     const file = this.app.vault.getAbstractFileByPath(list.path);
     if (file instanceof TFile) await this.app.vault.modify(file, text);
-    else await this.app.vault.create(list.path, text);
+    else await this.createFile(list.path, text);
     if (emit) this.trigger("update");
   }
 
@@ -870,7 +890,7 @@ export class TaskStore extends Events {
     const path = normalizePath(`${this.folder}/${safe}.md`);
     if (this.app.vault.getAbstractFileByPath(path)) return false;
     this.markSelfWrite(path);
-    await this.app.vault.create(path, `# ${safe}\n\n`);
+    await this.createFile(path, `# ${safe}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
