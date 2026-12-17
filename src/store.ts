@@ -1,5 +1,5 @@
 // 数据层：Markdown ↔ 任务树，稳定运行时 UID、YAML Frontmatter 无损保留、#标签、清单图标与主题色、手动拖拽排序、批量操作与撤销栈
-import { App, Events, TFile, normalizePath } from "obsidian";
+import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, diffDays, nextOccurrence, overdueDays, parseSmartInput, today } from "./dates";
 import { tr } from "./i18n";
 
@@ -357,6 +357,25 @@ export function findSiblingsOf(tasks: TaskNode[], target: TaskNode): TaskNode[] 
   return null;
 }
 
+/** 库根目录在设置中写作 "/"（Obsidian 中根文件夹的路径） */
+export const ROOT_FOLDER = "/";
+
+export function isRootFolder(folder: string): boolean {
+  return folder === ROOT_FOLDER || folder === "";
+}
+
+/** 判断路径是否位于（或就是）指定文件夹之内；根目录包含一切 */
+export function isInFolder(path: string, folder: string): boolean {
+  return isRootFolder(folder) || path === folder || path.startsWith(folder + "/");
+}
+
+/** 按路径取文件夹；根目录用 getRoot()，不存在时返回 null */
+export function getFolder(vault: Vault, folder: string): TFolder | null {
+  if (isRootFolder(folder)) return vault.getRoot();
+  const f = vault.getAbstractFileByPath(folder);
+  return f instanceof TFolder ? f : null;
+}
+
 export interface ShixuSettings {
   folder: string;
   memoFolder: string;
@@ -585,7 +604,7 @@ export class TaskStore extends Events {
       this.markSelfWrite(snap.path);
       const file = this.app.vault.getAbstractFileByPath(snap.path);
       if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-      else await this.app.vault.create(snap.path, snap.content);
+      else await this.createFile(snap.path, snap.content);
     }
     await this.load(false);
     this.trigger("update");
@@ -679,30 +698,26 @@ export class TaskStore extends Events {
   }
 
   get folder(): string {
-    return normalizePath(this.getSettings().folder || DEFAULT_SETTINGS.folder);
+    const path = normalizePath(this.getSettings().folder || DEFAULT_SETTINGS.folder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
   get memoFolder(): string {
-    return normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
+    const path = normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
-
-  private async ensureFolder() {
-    const path = this.folder;
-    if (!(await this.app.vault.adapter.exists(path))) {
-      await this.app.vault.createFolder(path).catch(() => {});
+  /** 新建文件；所在文件夹（如清单目录）不存在时先创建，使目录只在真正写入内容时才出现 */
+  private async createFile(path: string, content: string): Promise<TFile> {
+    const slash = path.lastIndexOf("/");
+    const dir = slash < 0 ? "" : path.slice(0, slash);
+    if (dir && !this.app.vault.getAbstractFileByPath(dir)) {
+      await this.app.vault.createFolder(dir).catch(() => {});
     }
-    const files = this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === path);
-    if (files.length === 0) {
-      const inboxName = tr("common.inbox");
-      const initPath = normalizePath(`${path}/${inboxName}.md`);
-      this.markSelfWrite(initPath);
-      await this.app.vault.create(initPath, `# ${inboxName}\n\n`);
-    }
+    return this.app.vault.create(path, content);
   }
 
   async load(runAutoPostpone = true) {
-    await this.ensureFolder();
     const files = this.sortLists(this.app.vault.getMarkdownFiles().filter((f) => f.parent?.path === this.folder));
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
@@ -731,6 +746,11 @@ export class TaskStore extends Events {
         }
       });
       lists.push({ name: f.basename, path: f.path, frontmatter, preamble, tasks });
+    }
+    if (lists.length === 0) {
+      // 还没有任何清单：提供一个尚未写入磁盘的「收件箱」，添加第一条任务时才创建文件（及清单目录）
+      const inboxName = tr("common.inbox");
+      lists.push({ name: inboxName, path: normalizePath(`${this.folder}/${inboxName}.md`), frontmatter: "", preamble: "", tasks: [] });
     }
     this.lists = lists;
 
@@ -860,7 +880,7 @@ export class TaskStore extends Events {
     this.markSelfWrite(list.path);
     const file = this.app.vault.getAbstractFileByPath(list.path);
     if (file instanceof TFile) await this.app.vault.modify(file, text);
-    else await this.app.vault.create(list.path, text);
+    else await this.createFile(list.path, text);
     if (emit) this.trigger("update");
   }
 
@@ -870,7 +890,7 @@ export class TaskStore extends Events {
     const path = normalizePath(`${this.folder}/${safe}.md`);
     if (this.app.vault.getAbstractFileByPath(path)) return false;
     this.markSelfWrite(path);
-    await this.app.vault.create(path, `# ${safe}\n\n`);
+    await this.createFile(path, `# ${safe}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
