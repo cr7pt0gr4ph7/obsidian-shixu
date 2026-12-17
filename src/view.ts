@@ -17,7 +17,7 @@ type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" |
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export type Section = "list" | "single-list" | "quadrant" | "schedule" | "undated" | "repeat" | "memo" | "day" | "week" | "month" | "stats";
-type QuickFilter = "all" | "important" | "urgent" | "today" | "overdue" | "repeat";
+type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
 
 const SECTIONS: { key: Section; label: string; group: string; icon: string }[] = [
   { key: "list", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
@@ -39,6 +39,7 @@ const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
+  { key: "favorites", label: tr("common.favorites") },
 ];
 
 function renderLinkedText(container: HTMLElement, text: string, onOpenLink: (link: string) => void) {
@@ -141,7 +142,7 @@ export class ShixuView extends ItemView {
   private activeListName: string | null = null;
   private collapsedListFolders = new Set<string>();
   private collapsedTagGroups = new Set<string>();
-  /** 侧边栏「我的清单」/「标签」的按名称筛选：搜索框是否展开及当前输入 */
+  private railAnchor: { key: string; top: number } | null = null;
   private railSearch: Record<"lists" | "tags", { open: boolean; query: string }> = {
     lists: { open: false, query: "" },
     tags: { open: false, query: "" },
@@ -521,7 +522,35 @@ export class ShixuView extends ItemView {
     if (rail) {
       rail.scrollTop = snap.railTop;
       rail.scrollLeft = snap.railLeft;
+      this.applyRailAnchor(rail);
     }
+  }
+
+  /**
+   * 记录侧边栏中某条目的当前屏幕位置（随后的重绘会保持它停留在原处）。
+   * 仅在侧边栏当前可滚动（出现滚动条）时记录；否则条目随内容自然移动。
+   */
+  private anchorRailRow(row: HTMLElement | null) {
+    const key = row?.dataset.railKey;
+    const rail = row?.closest<HTMLElement>(".sx-rail");
+    const scrollable = !!rail && rail.scrollHeight > rail.clientHeight;
+    this.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
+  }
+
+  /** 「我的收藏」高度变化后调整侧边栏滚动，使记录的条目保持原有屏幕位置；条目已不存在时保持原滚动位置 */
+  private applyRailAnchor(rail: HTMLElement) {
+    const anchor = this.railAnchor;
+    if (!anchor) return;
+    this.railAnchor = null;
+    const row = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).find((r) => r.dataset.railKey === anchor.key);
+    if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
+  }
+
+  /** 菜单由侧边栏条目触发时返回该条目，否则（如看板列标题的菜单）返回 null */
+  private railRowOf(ev: MouseEvent): HTMLElement | null {
+    const target = ev.target instanceof HTMLElement ? ev.target : null;
+    const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
+    return row && row.closest(".sx-rail") ? row : null;
   }
 
   /** 侧边栏搜索框在整体重绘前若有焦点，记下其位置，以便重绘后继续输入 */
@@ -834,6 +863,9 @@ export class ShixuView extends ItemView {
     });
     }
 
+    // 我的收藏：固定的清单（在前）与固定的标签（在后）
+    this.buildRailFavorites(el);
+
     // 我的清单（侧边栏直接展示，支持上下拖拽自由调整顺序！）
     const listsCollapsed = this.isRailGroupCollapsed("lists");
     const listGroupHead = this.buildRailGroupHead(el, "lists", tr("view.myLists"));
@@ -1012,6 +1044,61 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** 侧边栏「我的收藏」：先列出固定的清单，再列出固定的标签，均按固定的先后顺序 */
+  private buildRailFavorites(el: HTMLElement) {
+    this.buildRailGroupHead(el, "favorites", tr("view.myFavorites"));
+    if (this.isRailGroupCollapsed("favorites")) return;
+    const st = this.store.getSettings();
+    const lists = (st.pinnedLists || [])
+      .map((name) => this.store.lists.find((l) => l.name === name))
+      .filter((l): l is ListInfo => !!l);
+    const tagCounts = new Map(this.store.allTags().map((t) => [t.tag, t.count]));
+    const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag));
+    if (!lists.length && !tags.length) {
+      el.createDiv("sx-rail-empty-tag").setText(tr("view.noFavoritesYet"));
+      return;
+    }
+    for (const l of lists) this.renderRailListItem(el, l, l.name, 0, "favorites");
+    for (const tag of tags) this.renderRailTagItem(el, tag, tag, tagCounts.get(tag) || 0, 0, undefined, "favorites");
+  }
+
+  /**
+   * 侧边栏清单 / 标签行尾的固定按钮：已固定的条目常驻显示，悬停时显示「取消固定」图标；
+   * 未固定的条目仅在悬停时显示「固定」图标；点击即切换是否固定到「我的收藏」
+   */
+  private renderRailPinButton(row: HTMLElement, trail: HTMLElement, pinned: boolean, toggle: () => Promise<void>) {
+    if (pinned) row.addClass("is-pinned");
+    const btn = trail.createEl("button", {
+      cls: "sx-rail-pin clickable-icon",
+      title: pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"),
+      attr: { "aria-pressed": String(pinned) },
+    });
+    // 已固定：平时显示「固定」图标，悬停时换成「取消固定」图标；未固定：悬停时显示「固定」图标
+    setIcon(btn.createSpan("sx-rail-pin-idle"), "pin");
+    if (pinned) setIcon(btn.createSpan("sx-rail-pin-hover"), "pin-off");
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this.anchorRailRow(row);
+      void toggle();
+    });
+  }
+
+  private openTagMenu(ev: MouseEvent, tag: string) {
+    const menu = new Menu();
+    const railRow = this.railRowOf(ev);
+    const pinned = this.store.isTagPinned(tag);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setTagPinned(tag, !pinned);
+        })
+    );
+    menu.showAtMouseEvent(ev);
+  }
+
   private isRailGroupCollapsed(key: RailGroupKey): boolean {
     return !!this.store.getSettings().collapsedRailGroups?.[key];
   }
@@ -1095,10 +1182,13 @@ export class ShixuView extends ItemView {
     count: number,
     depth: number,
     /** 树状显示时传入：有子标签则带折叠箭头，否则为 null（留出同宽空位以对齐） */
-    toggle?: { collapsed: boolean; onToggle: () => void } | null
+    toggle?: { collapsed: boolean; onToggle: () => void } | null,
+    /** 所在的侧边栏分组：同一标签可能同时出现在「我的收藏」与「标签」中 */
+    group: RailGroupKey = "tags"
   ) {
     const isOn = tag && this.activeTag === tag;
     const row = el.createDiv("sx-rail-item sx-rail-tag-item" + (toggle ? " sx-rail-tag-group" : "") + (isOn ? " is-active" : ""));
+    if (tag) row.dataset.railKey = `${group}:tag:${tag}`;
     if (label !== tag) row.title = `#${tag}`;
     const left = row.createDiv("sx-rail-left");
     left.style.setProperty("--sx-depth", String(depth));
@@ -1113,7 +1203,28 @@ export class ShixuView extends ItemView {
       left.createSpan("sx-rail-hash").setText("#");
     }
     left.createSpan("sx-rail-label").setText(label);
-    if (count > 0) row.createSpan("sx-rail-badge").setText(String(count));
+    if (tag) {
+      // 悬停时以「更多」按钮（⋯）替换未完成数徽标，与清单一致
+      row.addClass("sx-rail-has-more");
+      const trail = row.createSpan("sx-rail-trail");
+      const tagPinned = this.store.isTagPinned(tag);
+      this.renderRailPinButton(row, trail, tagPinned, () => this.store.setTagPinned(tag, !tagPinned));
+      // 徽标与「更多」按钮叠放在同一格内，悬停切换时宽度不变，避免布局跳动
+      const slot = trail.createSpan("sx-rail-slot");
+      if (count > 0) slot.createSpan("sx-rail-badge").setText(String(count));
+      const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
+      setIcon(moreBtn, "ellipsis");
+      moreBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.openTagMenu(ev, tag);
+      });
+      row.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        this.openTagMenu(ev, tag);
+      });
+    } else if (count > 0) {
+      row.createSpan("sx-rail-badge").setText(String(count));
+    }
     row.addEventListener("click", () => {
       void (async () => {
         if (this.pendingMemoFlush) {
@@ -1186,9 +1297,10 @@ export class ShixuView extends ItemView {
   }
 
   /** 侧边栏中的一个清单条目：点击打开、右键菜单、拖拽排序及接收拖入的任务 */
-  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number) {
+  private renderRailListItem(el: HTMLElement, l: ListInfo, label: string, depth: number, group: RailGroupKey = "lists") {
     const isAct = this.section === "single-list" && this.activeListName === l.name;
     const item = el.createDiv("sx-rail-item sx-rail-list-item" + (isAct ? " is-active" : ""));
+    item.dataset.railKey = `${group}:list:${l.name}`;
     item.draggable = true;
 
     // 侧边栏拖拽重排清单顺序
@@ -1247,8 +1359,11 @@ export class ShixuView extends ItemView {
     left.createSpan("sx-rail-label").setText(label);
     const openCnt = l.tasks.filter((t) => t.status === " ").length;
     const trail = item.createSpan("sx-rail-trail");
-    if (openCnt > 0) trail.createSpan("sx-rail-badge").setText(String(openCnt));
-    const moreBtn = trail.createEl("button", { cls: "sx-rail-more clickable-icon" });
+    const listPinned = this.store.isListPinned(l.name);
+    this.renderRailPinButton(item, trail, listPinned, () => this.store.setListPinned(l.name, !listPinned));
+    const slot = trail.createSpan("sx-rail-slot");
+    if (openCnt > 0) slot.createSpan("sx-rail-badge").setText(String(openCnt));
+    const moreBtn = slot.createEl("button", { cls: "sx-rail-more clickable-icon" });
     setIcon(moreBtn, "ellipsis");
     moreBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -1349,6 +1464,7 @@ export class ShixuView extends ItemView {
   }
 
   private openListMenu(ev: MouseEvent, l: ListInfo) {
+    const railRow = this.railRowOf(ev);
     const menu = new Menu();
     menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => this.openContextAddModal({ defaultList: l.name })));
     menu.addSeparator();
@@ -1356,6 +1472,16 @@ export class ShixuView extends ItemView {
     menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => this.promptRenameList(l.name)));
     menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => this.store.moveList(l.name, -1)));
     menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => this.store.moveList(l.name, 1)));
+    const pinned = this.store.isListPinned(l.name);
+    menu.addItem((m) =>
+      m
+        .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+        .setIcon(pinned ? "pin-off" : "pin")
+        .onClick(() => {
+          this.anchorRailRow(railRow);
+          void this.store.setListPinned(l.name, !pinned);
+        })
+    );
     menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => this.openFile(l.path)));
     menu.addSeparator();
     menu.addItem((m) =>
@@ -1800,9 +1926,12 @@ export class ShixuView extends ItemView {
   }
 
   private buildFilterBar(el: HTMLElement) {
+    const current: QuickFilter = this.quickFilter === "favorites" && this.section !== "list" ? "all" : this.quickFilter;
     for (const f of QUICK_FILTERS) {
+      // 「收藏」按清单筛选，仅在「全部」视图中有意义
+      if (f.key === "favorites" && this.section !== "list") continue;
       const pill = el.createEl("button", {
-        cls: "sx-filter-pill" + (this.quickFilter === f.key && !this.activeTag ? " is-active" : ""),
+        cls: "sx-filter-pill" + (current === f.key && !this.activeTag ? " is-active" : ""),
         text: f.label,
       });
       pill.addEventListener("click", () => {
@@ -2067,6 +2196,20 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** 「收藏」快捷筛选：「全部」视图中只显示已固定的清单 */
+  private boardLists(): ListInfo[] {
+    if (this.section !== "list" || this.quickFilter !== "favorites") return this.store.lists;
+    return this.store.lists.filter((l) => this.store.isListPinned(l.name));
+  }
+
+  /** 「收藏」筛选下没有已固定的清单时显示空状态；返回是否已渲染 */
+  private renderNoPinnedLists(board: HTMLElement): boolean {
+    if (this.section !== "list" || this.quickFilter !== "favorites" || this.boardLists().length) return false;
+    board.classList.add("sx-single-col-board");
+    this.renderEmpty(board.createDiv("sx-stream-wrap"), tr("view.noPinnedLists"), "pin");
+    return true;
+  }
+
   private visibleInBoard(t: TaskNode, listName?: string): boolean {
     if (!this.query && this.hideDone() && t.status !== " ") return false;
     if (!this.matchesQuickFilter(t)) return false;
@@ -2076,14 +2219,15 @@ export class ShixuView extends ItemView {
   // ---------- 1.「全部」：专注列表模式（默认） & 多列看板模式 ----------
 
   private renderFocusedAllList(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     board.classList.add("sx-single-col-board");
     const wrap = board.createDiv("sx-stream-wrap");
     wrap.dataset.scrollKey = "all:list";
 
-    for (const l of this.store.lists) {
+    for (const l of this.boardLists()) {
       const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task, l.name));
       const openCount = ordered.filter((r) => r.task.status === " ").length;
-      if ((this.query || this.activeTag || this.quickFilter !== "all") && !ordered.length) continue;
+      if ((this.query || this.activeTag || (this.quickFilter !== "all" && this.quickFilter !== "favorites")) && !ordered.length) continue;
 
       const sec = wrap.createDiv("sx-list-section");
       sec.dataset.list = l.name;
@@ -2152,9 +2296,11 @@ export class ShixuView extends ItemView {
   }
 
   private renderKanbanBoard(board: HTMLElement) {
+    if (this.renderNoPinnedLists(board)) return;
     // 汇总列
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of this.store.lists) {
+    const lists = this.boardLists();
+    for (const l of lists) {
       for (const t of l.tasks) {
         if (this.visibleInBoard(t)) allItems.push({ list: l, task: t });
       }
@@ -2169,7 +2315,7 @@ export class ShixuView extends ItemView {
     allBody.dataset.scrollKey = "col:__all__";
     this.renderTaskGroup(allBody, sortedAll, "col:__all__");
 
-    for (const l of this.store.lists) {
+    for (const l of lists) {
       const col = board.createDiv("sx-col");
       col.dataset.list = l.name;
       this.bindListDropTarget(col, l.name);
@@ -3444,9 +3590,9 @@ export class ShixuView extends ItemView {
     return { input, sel };
   }
 
-  private renderEmpty(parent: HTMLElement, text: string) {
+  private renderEmpty(parent: HTMLElement, text: string, icon = "check-circle-2") {
     const empty = parent.createDiv("sx-empty");
-    setIcon(empty.createDiv("sx-empty-ic"), "check-circle-2");
+    setIcon(empty.createDiv("sx-empty-ic"), icon);
     empty.createDiv("sx-empty-text").setText(text);
   }
 

@@ -2301,14 +2301,29 @@
   color: var(--sx-primary);
 }
 
-/* 侧边栏清单：悬停时以「更多」按钮（⋯）替换未完成数徽标 */
+/* 侧边栏清单与标签：悬停时以「更多」按钮（⋯）替换未完成数徽标 */
 .sx-rail-trail {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
+  gap: 2px;
   min-height: 20px;
 }
-.sx-root .sx-rail-more {
+/* 徽标与「更多」按钮叠放于同一网格单元：宽度取两者较大值，悬停时只切换可见性，不引起布局跳动 */
+.sx-rail-slot {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+.sx-rail-slot > * {
+  grid-area: 1 / 1;
+}
+.sx-root .sx-rail-slot .sx-rail-more {
+  display: inline-flex;
+  visibility: hidden;
+}
+.sx-root .sx-rail-more,
+.sx-root .sx-rail-pin {
   display: none;
   align-items: center;
   justify-content: center;
@@ -2323,20 +2338,49 @@
   color: var(--sx-muted);
   cursor: pointer;
 }
-.sx-root .sx-rail-more svg {
+.sx-root .sx-rail-more svg,
+.sx-root .sx-rail-pin svg {
   width: 14px;
   height: 14px;
 }
-.sx-root .sx-rail-more:hover {
+.sx-root .sx-rail-more:hover,
+.sx-root .sx-rail-pin:hover {
   background: color-mix(in srgb, var(--sx-muted) 16%, transparent);
   color: var(--text-normal);
 }
 .sx-rail-list-item:hover .sx-rail-trail .sx-rail-badge,
-.sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge {
+.sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge,
+.sx-rail-has-more:hover .sx-rail-trail .sx-rail-badge,
+.sx-rail-has-more:focus-within .sx-rail-trail .sx-rail-badge {
+  visibility: hidden;
+}
+.sx-root .sx-rail-list-item:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:hover .sx-rail-slot .sx-rail-more,
+.sx-root .sx-rail-has-more:focus-within .sx-rail-slot .sx-rail-more {
+  visibility: visible;
+}
+/* 固定按钮：已固定的条目常驻显示，未固定的条目仅在悬停 / 聚焦时显示 */
+.sx-root .sx-rail-item.is-pinned .sx-rail-pin,
+.sx-root .sx-rail-list-item:hover .sx-rail-pin,
+.sx-root .sx-rail-list-item:focus-within .sx-rail-pin,
+.sx-root .sx-rail-has-more:hover .sx-rail-pin,
+.sx-root .sx-rail-has-more:focus-within .sx-rail-pin {
+  display: inline-flex;
+}
+.sx-root .sx-rail-item.is-pinned .sx-rail-pin {
+  color: var(--sx-primary);
+}
+.sx-rail-pin > span {
+  display: inline-flex;
+}
+.sx-root .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-idle,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-idle {
   display: none;
 }
-.sx-root .sx-rail-list-item:hover .sx-rail-more,
-.sx-root .sx-rail-list-item:focus-within .sx-rail-more {
+.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-hover,
+.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-hover {
   display: inline-flex;
 }
 
