@@ -455,6 +455,7 @@
     "reportForCopiedToClipboard": "{{month}}月报已复制到剪贴板",
     "rescheduledTo": "已改期至 {{date}}",
     "reset": "重置",
+    "resizeSidebar": "拖动调整侧栏宽度（双击恢复默认）",
     "scheduledFor": "已排期至 {{hourStr}}",
     "search": "搜索",
     "selectOrCreateAMemo": "选择或新建一条备忘录",

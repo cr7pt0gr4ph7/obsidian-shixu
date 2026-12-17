@@ -471,6 +471,7 @@
     "reportForCopiedToClipboard": "Report for {{month}} copied to clipboard",
     "rescheduledTo": "Rescheduled to {{date}}",
     "reset": "Reset",
+    "resizeSidebar": "Drag to resize the sidebar (double-click to reset)",
     "scheduledFor": "Scheduled for {{hourStr}}",
     "search": "Search",
     "selectOrCreateAMemo": "Select or create a memo",

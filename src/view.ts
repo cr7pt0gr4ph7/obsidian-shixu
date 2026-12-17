@@ -485,7 +485,7 @@ export class ShixuView extends ItemView {
     }
     this.buildRail(railEl);
     root.style.setProperty("--sx-rail-width", `${this.clampRailWidth(this.store.getSettings().railWidth)}px`);
-    this.buildRailResizer(root.createDiv({ cls: "sx-rail-resizer", attr: { title: "拖动调整侧栏宽度（双击恢复默认）" } }), railEl);
+    this.buildRailResizer(root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
 
     const main = root.createDiv("sx-main");
     this.buildHeader(main.createDiv("sx-header"));
