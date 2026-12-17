@@ -1,0 +1,192 @@
+<script lang="ts">
+  // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
+  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import type { ListInfo, TaskNode } from "../../store";
+  import type { ShixuViewContext } from "../context.svelte";
+  import ColCount from "../ColCount.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
+  import { openSectionMenu } from "../widgets";
+  import TaskRow from "../task/TaskRow.svelte";
+  import { dateDropTarget } from "../task/dragDrop";
+  import { matchesQuery } from "../filters";
+  import { moveMonth } from "../header/actions";
+
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const weekdaysMin = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
+
+  const y = $derived(ctx.monthCursor.getFullYear());
+  const m = $derived(ctx.monthCursor.getMonth());
+  const monthPrefix = $derived(`${y}-${pad(m + 1)}-`);
+
+  // Keep the selected day within the month being shown
+  const selected = $derived.by(() => {
+    if (ctx.monthSelectedDate.startsWith(monthPrefix)) return ctx.monthSelectedDate;
+    const todayStr = today();
+    return todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}01`;
+  });
+  $effect.pre(() => {
+    if (ctx.monthSelectedDate !== selected) ctx.monthSelectedDate = selected;
+  });
+
+  const data = $derived.by(() => {
+    void ctx.rev;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const todayStr = today();
+    // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
+    const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
+    const doneCountByDay = new Map<string, number>();
+    const openCountByDay = new Map<string, number>();
+    const push = (ds: string, list: ListInfo, task: TaskNode) => {
+      if (!byDay.has(ds)) byDay.set(ds, []);
+      byDay.get(ds)?.push({ list, task });
+    };
+    let monthDoneTotal = 0;
+    for (const l of ctx.store.lists) {
+      for (const t of l.tasks) {
+        if (!matchesQuery(ctx, t)) continue;
+        if (t.status === "x") {
+          const bucketDate = t.completedAt || t.due;
+          if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
+          push(bucketDate, l, t);
+          doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
+          monthDoneTotal++;
+        } else if (t.status === " " && t.startDate && t.due && t.startDate < t.due) {
+          for (let dd = 1; dd <= daysInMonth; dd++) {
+            const ds = `${monthPrefix}${pad(dd)}`;
+            if (ds >= t.startDate && ds <= t.due) {
+              push(ds, l, t);
+              openCountByDay.set(ds, (openCountByDay.get(ds) || 0) + 1);
+            }
+          }
+        } else {
+          const bucketDate = t.due || t.startDate;
+          if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
+          push(bucketDate, l, t);
+          if (t.status === " ") openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
+        }
+      }
+    }
+    let activeDays = 0;
+    for (const c of doneCountByDay.values()) if (c > 0) activeDays++;
+
+    const cells = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${monthPrefix}${pad(d)}`;
+      const doneN = doneCountByDay.get(ds) || 0;
+      const openN = openCountByDay.get(ds) || 0;
+      cells.push({ d, ds, doneN, openN, level: doneN === 0 ? 0 : doneN === 1 ? 1 : doneN === 2 ? 2 : doneN <= 4 ? 3 : 4 });
+    }
+
+    // Feed: all dates this month with tasks + the selected day and the two days around it, keeping the context above and below continuous
+    const selDateObj = parseDateOrToday(selected);
+    const prevDs = fmtDate(addDays(selDateObj, -1));
+    const nextDs = fmtDate(addDays(selDateObj, 1));
+    const feed = cells
+      .filter((c) => byDay.has(c.ds) || c.ds === selected || c.ds === prevDs || c.ds === nextDs)
+      .map(({ ds }) => {
+        const dObj = parseDateOrToday(ds);
+        const raw = byDay.get(ds) || [];
+        const rows = ctx.sortRows(ctx.monthOnlyDone ? raw.filter((r) => r.task.status === "x") : raw);
+        const doneN = rows.filter((r) => r.task.status === "x").length;
+        const openN = rows.filter((r) => r.task.status === " ").length;
+        const badge =
+          doneN > 0
+            ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "")
+            : openN > 0
+              ? tr("view.badgeOpen", { openN })
+              : tr("view.free");
+        return {
+          ds,
+          title: `${fmtMonthDay(dObj)} ${WEEKDAYS[dObj.getDay()]}${ds === todayStr ? tr("common.todaySuffix") : ""}`,
+          rows,
+          badge,
+        };
+      });
+
+    return {
+      todayStr,
+      monthDoneTotal,
+      activeDays,
+      offset: (new Date(y, m, 1).getDay() + 6) % 7,
+      cells,
+      feed,
+    };
+  });
+
+  function selectDay(ds: string) {
+    ctx.monthSelectedDate = ds;
+    ctx.needScrollMonthToSelected = true;
+  }
+</script>
+
+<div class="sx-month-split">
+  <!-- Left: compact green heatmap calendar panel -->
+  <div class="sx-hm-panel">
+    <div class="sx-hm-summary">
+      <div class="sx-hm-sum-left">
+        <div class="sx-hm-stat">{tr("view.doneThisMonth", { monthDoneTotal: data.monthDoneTotal })}</div>
+        <div class="sx-hm-stat-sub">{tr("view.activeDays", { count: data.activeDays })}</div>
+      </div>
+      <div class="sx-hm-mobile-nav">
+        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, -1)}>‹</button>
+        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, null)}>{tr("common.thisMonth")}</button>
+        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, 1)}>›</button>
+      </div>
+    </div>
+
+    <div class="sx-hm-grid">
+      {#each weekdaysMin as w, i (i)}<div class="sx-hm-wd">{w}</div>{/each}
+      {#each { length: data.offset }, i (i)}<div class="sx-hm-cell is-blank"></div>{/each}
+      {#each data.cells as c (c.ds)}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div
+          class="sx-hm-cell hm-{c.level}"
+          class:is-today={c.ds === data.todayStr}
+          class:is-selected={c.ds === selected}
+          title={tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN })}
+          onclick={() => selectDay(c.ds)}
+          {@attach dateDropTarget(ctx, c.ds)}
+        >
+          <span class="sx-hm-num">{c.d}</span>
+          {#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}
+        </div>
+      {/each}
+    </div>
+
+    <div class="sx-hm-legend">
+      <span>{tr("view.heatmapLess")}</span>
+      {#each [0, 1, 2, 3, 4] as lv (lv)}<span class="sx-hm-leg-box hm-{lv}"></span>{/each}
+      <span>{tr("view.heatmapMore")}</span>
+    </div>
+  </div>
+
+  <!-- Right: continuously scrolling detail feed for the whole month (selected day centered, previous day above, next day below) -->
+  <div class="sx-month-stream">
+    {#each data.feed as day (day.ds)}
+      {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.ds })}
+      <div
+        class="sx-month-day-card"
+        class:is-active-day={day.ds === selected}
+        class:is-today={day.ds === data.todayStr}
+        data-date={day.ds}
+        {@attach dateDropTarget(ctx, day.ds)}
+      >
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd)}>
+          <span class="sx-day-card-title">{day.title}</span>
+          <ColCount n={day.rows.length} text={day.badge} />
+          <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />
+        </div>
+        <div class="sx-day-card-body">
+          {#each day.rows as r (r.task.id)}
+            <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.ds} />
+          {:else}
+            <div class="sx-empty sx-empty-compact">{tr("view.noTasksOnThisDay")}</div>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+</div>

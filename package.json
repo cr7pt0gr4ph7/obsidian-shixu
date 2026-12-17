@@ -3,7 +3,7 @@
   "version": "5.4.4",
   "private": true,
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json --threshold error --output human",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
     "build": "npm run check && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run",

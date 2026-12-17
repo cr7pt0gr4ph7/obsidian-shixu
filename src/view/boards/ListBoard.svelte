@@ -1,0 +1,85 @@
+<script lang="ts">
+  // "All" board in list layout: one collapsible section per list
+  import { tr } from "../../i18n";
+  import { ListAppearanceModal } from "../modals/appearance";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import ColCount from "../ColCount.svelte";
+  import Empty from "../Empty.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
+  import TaskGroup from "../task/TaskGroup.svelte";
+  import { listDropTarget } from "../task/dragDrop";
+  import { openListMenu } from "../rail/menus";
+  import { listRows, noPinnedLists, visibleLists } from "./lists";
+
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const sections = $derived.by(() => {
+    void ctx.rev;
+    const filtering = !!ctx.query || !!ctx.activeTag || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
+    return visibleLists(ctx)
+      .map((l) => {
+        const rows = listRows(ctx, l);
+        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+      })
+      .filter((s) => !filtering || s.rows.length);
+  });
+  const empty = $derived.by(() => {
+    void ctx.rev;
+    return noPinnedLists(ctx);
+  });
+
+  function toggle(name: string) {
+    const key = `all:${name}`;
+    if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
+    else ctx.collapsedGroups.add(key);
+  }
+</script>
+
+<div class="sx-stream-wrap">
+  {#if empty}
+    <Empty text={tr("view.noPinnedLists")} icon="pin" />
+  {/if}
+  {#each sections as s (s.list.name)}
+    {@const l = s.list}
+    {@const collapsed = ctx.collapsedGroups.has(`all:${l.name}`)}
+    <div class="sx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div
+        class="sx-list-sec-head"
+        onclick={() => toggle(l.name)}
+        oncontextmenu={(ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openListMenu(ctx, ev, l);
+        }}
+      >
+        <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+        <span
+          class="sx-list-ic c-{s.color}"
+          onclick={(ev) => {
+            ev.stopPropagation();
+            new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
+          }}
+          {@attach icon(s.icon)}
+        ></span>
+        <span class="sx-col-name">{l.name}</span>
+        <ColCount n={s.open} />
+        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} />
+        <span
+          class="sx-col-more"
+          onclick={(ev) => {
+            ev.stopPropagation();
+            openListMenu(ctx, ev, l);
+          }}
+          {@attach icon("ellipsis")}
+        ></span>
+      </div>
+      {#if !collapsed}
+        <div class="sx-list-sec-body">
+          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} />
+        </div>
+      {/if}
+    </div>
+  {/each}
+</div>

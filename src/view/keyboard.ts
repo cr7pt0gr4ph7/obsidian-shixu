@@ -2,6 +2,9 @@
 import type { ShixuViewContext } from "./context.svelte";
 
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
+  // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
+  // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it
+  if (ev.cancelBubble) return;
   const target = ev.target as HTMLElement | null;
   const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 

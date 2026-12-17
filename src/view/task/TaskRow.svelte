@@ -1,0 +1,260 @@
+<script lang="ts">
+  // Task row: checkbox, title, meta chips, subtasks and context menu
+  import { tr } from "../../i18n";
+  import { isImeEvent } from "../ime";
+  import type { ListInfo, TaskNode } from "../../store";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import LinkedText from "../LinkedText.svelte";
+  import { dayReorderTarget, taskDrag } from "./dragDrop";
+  import { openTaskMenu, taskMeta } from "./row";
+  import TaskRow from "./TaskRow.svelte";
+
+  let {
+    ctx,
+    list,
+    task,
+    depth = 0,
+    inlineDropList,
+    contextDate,
+    dayIds,
+  }: {
+    ctx: ShixuViewContext;
+    list: ListInfo;
+    task: TaskNode;
+    depth?: number;
+    /** List whose tasks can be reordered by dropping onto this row */
+    inlineDropList?: string;
+    /** The day the row is shown for */
+    contextDate?: string;
+    /** Tasks of the day card this row is in, in display order (drag to reorder) */
+    dayIds?: string[];
+  } = $props();
+
+  // The store changes tasks in place: copy the fields on every update so the row follows them
+  const t = $derived.by(() => {
+    void ctx.rev;
+    return { ...task, tags: [...(task.tags || [])], note: [...task.note], children: [...task.children] };
+  });
+  const color = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.colorOf(list.name);
+  });
+  const meta = $derived(taskMeta(t, contextDate));
+  const open = $derived(t.status === " ");
+  const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
+  const batchRow = $derived(ctx.batchMode && depth === 0);
+  const selected = $derived(t.id === ctx.selectedId || (ctx.batchMode && ctx.batchIds.has(t.id)));
+  const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
+  const openChildren = $derived(t.children.filter((c) => c.status === " "));
+  const expanded = $derived(ctx.expanded.has(t.id));
+  const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
+  const hasMeta = $derived(t.note.length > 0 || !open || t.tags.length > 0 || !!meta.repeat || !!meta.date || meta.postponed > 0);
+
+  let editing = $state(false);
+
+  function toggleBatch() {
+    if (ctx.batchIds.has(t.id)) ctx.batchIds.delete(t.id);
+    else ctx.batchIds.add(t.id);
+  }
+
+  function onLineClick() {
+    if (batchRow) {
+      toggleBatch();
+      return;
+    }
+    ctx.selectedId = t.id;
+  }
+
+  function openMenu(ev: MouseEvent) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openTaskMenu(ctx, ev, task, list);
+  }
+
+  function toggleDone(ev: MouseEvent) {
+    ev.stopPropagation();
+    void ctx.store.toggle(t.id);
+  }
+
+  function toggleTag(ev: MouseEvent, tg: string) {
+    ev.stopPropagation();
+    ctx.activeTag = ctx.activeTag === tg ? null : tg;
+  }
+
+  function toggleExpanded(ev: MouseEvent) {
+    ev.stopPropagation();
+    if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
+    else ctx.expanded.add(t.id);
+  }
+
+  function toggleDoneSubs(ev: MouseEvent) {
+    ev.stopPropagation();
+    if (ctx.expandedDoneSubs.has(t.id)) ctx.expandedDoneSubs.delete(t.id);
+    else ctx.expandedDoneSubs.add(t.id);
+  }
+
+  // Inline title editing (double-click the title)
+  function startEdit(ev: MouseEvent) {
+    if (ctx.batchMode) return;
+    ev.stopPropagation();
+    editing = true;
+  }
+
+  let committed = false;
+  async function commitEdit(input: HTMLInputElement, save: boolean) {
+    if (committed) return;
+    committed = true;
+    const v = input.value.trim();
+    editing = false;
+    if (save && v && v !== task.title) await ctx.store.update(t.id, { title: v });
+  }
+
+  function editInput(el: HTMLInputElement) {
+    committed = false;
+    el.focus();
+    el.select();
+  }
+
+  function onEditKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    const input = ev.currentTarget as HTMLInputElement;
+    if (ev.key === "Enter") void commitEdit(input, true);
+    else if (ev.key === "Escape") void commitEdit(input, false);
+  }
+
+  // Mobile long-press (500ms) opens the menu (replacing right-click; cancelled if the finger moves more than 10px, never interfering with vertical swiping)
+  let lpTimer: number | null = null;
+  let lpX = 0;
+  let lpY = 0;
+  let lpFired = false;
+  function cancelLongPress() {
+    if (lpTimer !== null) {
+      window.clearTimeout(lpTimer);
+      lpTimer = null;
+    }
+  }
+  function ontouchstart(ev: TouchEvent) {
+    if (ev.touches.length !== 1) return;
+    lpFired = false;
+    lpX = ev.touches[0].clientX;
+    lpY = ev.touches[0].clientY;
+    lpTimer = window.setTimeout(() => {
+      lpTimer = null;
+      lpFired = true;
+      try {
+        if ("vibrate" in navigator && typeof navigator.vibrate === "function") navigator.vibrate(15);
+      } catch (e) {
+        console.debug(e);
+      }
+      openTaskMenu(ctx, { x: lpX, y: lpY }, task, list);
+    }, 500);
+  }
+  function ontouchmove(ev: TouchEvent) {
+    if (lpTimer === null || !ev.touches.length) return;
+    if (Math.hypot(ev.touches[0].clientX - lpX, ev.touches[0].clientY - lpY) > 10) cancelLongPress();
+  }
+  function ontouchend(ev: TouchEvent) {
+    cancelLongPress();
+    if (lpFired) ev.preventDefault();
+  }
+</script>
+
+<div
+  class="sx-task {depth > 0 ? `sx-is-subtask sx-depth-${Math.min(depth, 4)}` : ''} {pr && open ? `sx-p${pr}` : ''}"
+  class:is-done={!open}
+  class:is-fail={t.status === "-"}
+  class:is-selected={selected}
+  data-id={t.id}
+  {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
+>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div
+    class="sx-task-line"
+    onclick={onLineClick}
+    oncontextmenu={openMenu}
+    {ontouchstart}
+    {ontouchmove}
+    {ontouchend}
+    ontouchcancel={cancelLongPress}
+  >
+    {#if batchRow}
+      <input
+        class="sx-batch-chk"
+        type="checkbox"
+        checked={ctx.batchIds.has(t.id)}
+        onclick={(ev) => ev.stopPropagation()}
+        onchange={toggleBatch}
+      />
+    {:else}
+      <button class="sx-circle c-{color}" onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" ? "✓" : t.status === "-" ? "✕" : ""}</button>
+    {/if}
+
+    <div class="sx-task-text">
+      <div class="sx-task-title">
+        {#if editing}
+          <input
+            class="sx-inline-edit"
+            type="text"
+            value={t.title}
+            onclick={(ev) => ev.stopPropagation()}
+            onkeydown={onEditKey}
+            onblur={(ev) => void commitEdit(ev.currentTarget, true)}
+            {@attach editInput}
+          />
+        {:else}
+          <span class="sx-title-text" ondblclick={startEdit}><LinkedText text={t.title} onOpenLink={(link) => ctx.openWikiLink(link)} /></span>
+        {/if}
+        {#if t.children.length}
+          <span class="sx-task-prog">{doneChildren.length}/{t.children.length}</span>
+        {/if}
+      </div>
+    </div>
+
+    <!-- Symmetric single-row layout: all secondary info is right-aligned, so all task rows have exactly the same height -->
+    {#if hasMeta}
+      <div class="sx-task-meta">
+        {#if t.note.length}
+          <span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>
+        {/if}
+        {#if open}
+          {#each t.tags as tg (tg)}
+            <span class="sx-task-tag" onclick={(ev) => toggleTag(ev, tg)}>#{tg}</span>
+          {/each}
+          {#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}
+          {#if meta.date}<span class={meta.date.cls}>{meta.date.text}</span>{/if}
+          {#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}
+        {:else}
+          <span>{meta.completed}</span>
+        {/if}
+      </div>
+    {/if}
+
+    {#if t.children.length}
+      <button
+        class="sx-chevron"
+        class:is-open={expanded}
+        aria-label={expanded ? tr("common.collapse") : tr("common.expand")}
+        onclick={toggleExpanded} {@attach icon(expanded ? "chevron-down" : "chevron-right")}></button>
+    {/if}
+  </div>
+
+  {#if expanded}
+    {#each openChildren as c (c.id)}
+      <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
+    {/each}
+    {#if doneChildren.length}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="sx-sub-done-toggle sx-depth-{Math.min(depth + 1, 4)}" onclick={toggleDoneSubs}>
+        <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+        <span>{tr("common.completedSubtasks", { n: doneChildren.length })}</span>
+      </div>
+      {#if showDoneSubs}
+        {#each doneChildren as c (c.id)}
+          <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
+        {/each}
+      {/if}
+    {/if}
+  {/if}
+</div>

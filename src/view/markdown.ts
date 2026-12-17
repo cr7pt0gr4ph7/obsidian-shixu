@@ -1,23 +1,18 @@
 // Lightweight rendering of task notes and memos: [[wikilinks]] and a small Markdown subset
-export function renderLinkedText(container: HTMLElement, text: string, onOpenLink: (link: string) => void) {
-  container.empty();
+
+/** Split text into plain parts and [[wikilinks]] (with an optional |display text) */
+export function splitWikiLinks(text: string): { text: string; link?: string }[] {
+  const parts: { text: string; link?: string }[] = [];
   const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
   let lastIdx = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
-    if (m.index > lastIdx) container.appendText(text.slice(lastIdx, m.index));
-    const target = m[1].trim();
-    const display = (m[2] || m[1]).trim();
-    const a = container.createSpan("sx-wikilink");
-    a.setText(display);
-    a.title = target;
-    a.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      onOpenLink(target);
-    });
+    if (m.index > lastIdx) parts.push({ text: text.slice(lastIdx, m.index) });
+    parts.push({ text: (m[2] || m[1]).trim(), link: m[1].trim() });
     lastIdx = m.index + m[0].length;
   }
-  if (lastIdx < text.length) container.appendText(text.slice(lastIdx));
+  if (lastIdx < text.length) parts.push({ text: text.slice(lastIdx) });
+  return parts;
 }
 
 export function renderMarkdownPreview(container: HTMLElement, md: string) {

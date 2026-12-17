@@ -55,7 +55,6 @@ export class ShixuView extends ItemView {
 
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.render()));
-    this.contentEl.addEventListener("keydown", this.keyHandler);
     this.contentEl.tabIndex = -1;
     // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
     // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
@@ -80,6 +79,9 @@ export class ShixuView extends ItemView {
     this.contentEl.empty();
     this.contentEl.classList.add("sx-root");
     this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    // Svelte handles component events with listeners on this same element (event delegation): add the view's
+    // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
+    this.contentEl.addEventListener("keydown", this.keyHandler);
     // Prevent day-rollover drift in long-running sessions: every 60 seconds check for a new day to auto-postpone and refresh, and sync the schedule's current-time line
     this.dayTickTimer = window.setInterval(() => {
       const cur = today();

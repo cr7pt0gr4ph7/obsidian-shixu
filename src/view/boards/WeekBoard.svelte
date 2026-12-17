@@ -1,0 +1,62 @@
+<script lang="ts">
+  // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
+  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import type { ShixuViewContext } from "../context.svelte";
+  import ColCount from "../ColCount.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
+  import { openSectionMenu } from "../widgets";
+  import TaskRow from "../task/TaskRow.svelte";
+  import { dateDropTarget } from "../task/dragDrop";
+  import { matchesQuery } from "../filters";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const days = $derived.by(() => {
+    void ctx.rev;
+    const todayStr = today();
+    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
+    const monday = addDays(base, -((base.getDay() + 6) % 7));
+    const hideDone = ctx.hideDone();
+    return Array.from({ length: 7 }, (_, i) => {
+      const dateObj = addDays(monday, i);
+      const d = fmtDate(dateObj);
+      const isToday = d === todayStr;
+      const rows = sortDayRows(
+        ctx,
+        rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "))
+      );
+      return {
+        d,
+        isToday,
+        title: `${WEEKDAYS[dateObj.getDay()]} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
+        rows,
+        open: rows.filter((r) => r.task.status === " ").length,
+        dayIds: dayOrderIds(ctx, d, isToday),
+        resetOrder: dayResetOrder(ctx, d, isToday),
+      };
+    });
+  });
+</script>
+
+<div class="sx-stream-wrap">
+  {#each days as day (day.d)}
+    {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
+    <div class="sx-day-card" class:is-today={day.isToday} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}>
+        <span class="sx-day-card-title">{day.title}</span>
+        <ColCount n={day.open} />
+        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
+      </div>
+      <div class="sx-day-card-body">
+        {#each day.rows as r (r.task.id)}
+          <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.d} dayIds={day.dayIds} />
+        {:else}
+          <div class="sx-empty sx-empty-compact">{tr("common.noTasks")}</div>
+        {/each}
+      </div>
+    </div>
+  {/each}
+</div>

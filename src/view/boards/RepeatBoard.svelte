@@ -1,0 +1,54 @@
+<script lang="ts">
+  // Recurring board: repeating tasks grouped by repeat rule
+  import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import type { ListInfo, TaskNode } from "../../store";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import ColCount from "../ColCount.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
+  import { openSectionMenu } from "../widgets";
+  import TaskGroup from "../task/TaskGroup.svelte";
+  import { matchesQuery } from "../filters";
+
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const buckets = $derived.by(() => {
+    void ctx.rev;
+    const hideDone = ctx.hideDone();
+    // key is the standard repeat rule (custom rules go under "custom"), label is the display name
+    const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
+      { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
+      { key: "every weekday", label: humanRepeat("every weekday"), icon: "briefcase", items: [] },
+      { key: "every week", label: humanRepeat("every week"), icon: "calendar-days", items: [] },
+      { key: "every month", label: humanRepeat("every month"), icon: "calendar", items: [] },
+      { key: "every year", label: humanRepeat("every year"), icon: "sparkles", items: [] },
+      { key: "custom", label: tr("view.custom"), icon: "sliders", items: [] },
+    ];
+    for (const l of ctx.store.lists) {
+      for (const t of l.tasks) {
+        if (!t.repeat || (hideDone && t.status !== " ") || !matchesQuery(ctx, t)) continue;
+        const r = canonicalRepeat(t.repeat);
+        const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
+        bucket.items.push({ list: l, task: t });
+      }
+    }
+    return buckets
+      .filter((b) => b.key !== "every year" || b.items.length)
+      .map((b) => ({ ...b, items: ctx.sortRows(b.items), open: b.items.filter((x) => x.task.status === " ").length }));
+  });
+</script>
+
+{#each buckets as b (b.key)}
+  {@const onAdd = b.key !== "custom" ? () => ctx.openContextAddModal({ dateStr: today(), repeat: b.key }) : null}
+  <div class="sx-col">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="sx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
+      <span class="sx-col-head-ic" {@attach icon(b.icon)}></span>
+      <span class="sx-col-name">{b.label}</span>
+      <ColCount n={b.open} />
+      {#if onAdd}<SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} />{/if}
+    </div>
+    <div class="sx-col-body"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
+  </div>
+{/each}

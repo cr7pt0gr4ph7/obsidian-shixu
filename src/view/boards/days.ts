@@ -1,0 +1,34 @@
+// Helpers of the day and week boards: the tasks of a day and their manual order
+import { sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+import type { ShixuViewContext } from "../context.svelte";
+import type { ResetOrder } from "../widgets";
+
+/** All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed" */
+export function rowsForDay(ctx: ShixuViewContext, d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
+  const rows: { list: ListInfo; task: TaskNode }[] = [];
+  for (const l of ctx.store.lists) {
+    for (const t of l.tasks) {
+      if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
+      else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
+    }
+  }
+  return rows;
+}
+
+/** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
+export function sortDayRows<T extends { task: TaskNode }>(ctx: ShixuViewContext, rows: T[]): T[] {
+  return ctx.sortMode() === "manual" ? sortByDayOrder(rows) : ctx.sortRows(rows);
+}
+
+/** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
+export function dayOrderIds(ctx: ShixuViewContext, d: string, isToday: boolean): string[] {
+  return sortDayRows(ctx, rowsForDay(ctx, d, isToday).filter((r) => r.task.status === " ")).map((r) => r.task.id);
+}
+
+/** Reset-order options for the header of the day card of `d` */
+export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean): ResetOrder {
+  const ids = rowsForDay(ctx, d, isToday)
+    .filter((r) => r.task.order !== null && r.task.order !== undefined)
+    .map((r) => r.task.id);
+  return { enabled: ids.length > 0, onReset: () => void ctx.store.clearOrder(ids) };
+}

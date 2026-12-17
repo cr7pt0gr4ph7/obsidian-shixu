@@ -33,7 +33,6 @@ export class ShixuViewContext {
   quickFilter: QuickFilter = $state("all");
   activeTag: string | null = $state(null);
   selectedId: string | null = $state(null);
-  focusSubtaskInput = $state(false);
   detailQuickIndex = $state(0);
   readonly expanded = new SvelteSet<string>();
   readonly expandedDoneSubs = new SvelteSet<string>();
