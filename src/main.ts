@@ -1,5 +1,5 @@
 import { App, Notice, Plugin, PluginSettingTab, SearchComponent, Setting, TAbstractFile, WorkspaceLeaf } from "obsidian";
-import { KEYWORD_GROUPS, KeywordKey, QUICK_ADD_EXAMPLES, QUICK_ADD_KEYWORDS, setQuickAddLanguages } from "./parser/dates";
+import { KEYWORD_GROUPS, KeywordKey, QUICK_ADD_EXAMPLES, QUICK_ADD_KEYWORDS, QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "./parser/quickAdd";
 import { resources, tr } from "./i18n";
 import { AddTaskModal, ConfirmModal } from "./modals";
 import { buildDailyMarkdownReport } from "./stats";
@@ -8,8 +8,6 @@ import {
   DayEmoji,
   FieldNames,
   NAMED_FIELDS,
-  QUICK_ADD_LANGS,
-  QuickAddLang,
   ShixuSettings,
   SortMode,
   isValidFieldName,

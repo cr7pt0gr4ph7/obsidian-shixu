@@ -1,12 +1,9 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr } from "./i18n";
+import { QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 
 export type SortMode = "smart" | "time" | "manual";
 export type BoardLayout = "list" | "kanban";
-
-/** Languages that can be enabled for quick-add parsing */
-export type QuickAddLang = "zh" | "en";
-export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
