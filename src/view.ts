@@ -206,6 +206,15 @@ export class ShixuView extends ItemView {
     this.registerEvent(this.store.on("update", () => this.render()));
     this.contentEl.addEventListener("keydown", this.keyHandler);
     this.contentEl.tabIndex = -1;
+    // Obsidian 在 window 上监听 Escape：当前视图不是 navigation 视图（如编辑器）时，会切换到最近使用的笔记标签页，
+    // 使本视图被隐藏/失去激活。在 document 上（早于 window）拦截：本视图激活时 Escape 只由本视图处理
+    this.registerDomEvent(document, "keydown", (ev) => {
+      if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
+      // 焦点不在任何元素上（如输入框按 Escape 失焦后）时，按键不会经过 contentEl，在此交给视图处理
+      if (ev.target === document.body && !ev.defaultPrevented) this.onGlobalKey(ev);
+      ev.preventDefault();
+    });
     this.lastRenderedDay = today();
     const defSec = this.store.getSettings().defaultSection as Section | undefined;
     if (defSec && SECTIONS.some((x) => x.key === defSec)) {
