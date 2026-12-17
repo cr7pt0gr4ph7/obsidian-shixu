@@ -374,7 +374,10 @@ export interface ShixuSettings {
   fieldNames: FieldNames;
   emojiShorthands: boolean;
   quickAddLanguages: QuickAddLang[];
+  collapsedRailGroups: Record<RailGroupKey, boolean>;
 }
+
+export type RailGroupKey = "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
@@ -400,6 +403,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   boardLayout: "list",
   daySpan: 3,
   railWidth: 196,
+  collapsedRailGroups: { lists: false, tags: false },
 };
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
