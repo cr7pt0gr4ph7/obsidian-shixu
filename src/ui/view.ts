@@ -5,29 +5,12 @@ import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import { renderSmartPreview } from "./controls/smartPreview";
 import { isImeEvent } from "./utils";
-import { renderStatsView } from "../stats";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { Section, SECTIONS } from "./view/sections";
 import type { QuadDateFilter, QuickFilter } from "./view/filters";
-import { renderMemo } from "./view/boards/memo";
-import { buildQuadFilterBar, renderQuadrant } from "./view/boards/quadrant";
-import { renderMonthHeatmap } from "./view/boards/month";
-import { renderHourlySchedule } from "./view/boards/schedule";
-import { renderRepeatBoard } from "./view/boards/repeat";
-import { renderMultiDayStack } from "./view/boards/day";
-import { renderWeekSingleColumn } from "./view/boards/week";
-import { renderFocusedAllList, renderKanbanBoard, renderSingleList } from "./view/boards/list";
-import { renderUndatedInbox } from "./view/boards/undated";
-import { buildDetail, captureDetailFocus, restoreDetailFocus } from "./view/task/detail";
-import { buildRail, buildRailResizer, clampRailWidth } from "./view/rail/rail";
-import { captureRailSearchFocus, restoreRailSearchFocus } from "./view/rail/search";
-import { buildHeader } from "./view/header/header";
-import { buildActiveFilterBanner, buildFilterBar } from "./view/header/filterBar";
-import { buildBatchBar } from "./view/header/batchBar";
 import { onGlobalKey } from "./view/keyboard";
-import { captureScroll, restoreScroll } from "./view/scroll";
-import { bindDrawerSwipeClose } from "./view/mobile";
+import { renderView } from "./view/render";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -56,7 +39,7 @@ export class ShixuView extends ItemView {
   dayProgressExpanded = false;
   expandedDoneCols = new Set<string>();
   donePageLimits = new Map<string, number>();
-  private statsTrendDays: 14 | 30 = 14;
+  statsTrendDays: 14 | 30 = 14;
   private lastRenderedDay: string = today();
   private dayTickTimer: number | null = null;
   pendingDetailFlush: (() => Promise<void>) | null = null;
@@ -248,183 +231,8 @@ export class ShixuView extends ItemView {
     }).open();
   }
 
-  // ---------- Main render ----------
-
   render() {
-    const scrollSnap = captureScroll(this);
-    const focusSnap = captureDetailFocus(this);
-    const focusedRailSearch = captureRailSearchFocus(this);
-    const root = this.contentEl;
-    root.empty();
-    root.classList.add("sx-root");
-    this.renderRail(root);
-    restoreRailSearchFocus(this, focusedRailSearch);
-
-    const main = root.createDiv("sx-main");
-    buildHeader(this, main.createDiv("sx-header"));
-    this.renderFilterBar(main);
-
-    const body = main.createDiv("sx-body");
-    const board = body.createDiv("sx-board");
-    this.renderCurrentBoard(board);
-    this.renderDetailDrawer(body);
-
-    if (this.batchMode && this.section !== "memo" && this.section !== "stats") {
-      buildBatchBar(this, main.createDiv("sx-batchbar"));
-    }
-
-    restoreScroll(this, scrollSnap);
-    this.scrollToPendingTarget(board);
-    this.focusPendingInput(board, body);
-    restoreDetailFocus(this, focusSnap);
-  }
-
-  /** Sidebar with its resize handle; on mobile, a drawer with a backdrop */
-  private renderRail(root: HTMLElement) {
-    if (this.mobileNavOpen) {
-      const mBack = root.createDiv("sx-mobile-backdrop");
-      mBack.addEventListener("click", () => {
-        this.mobileNavOpen = false;
-        this.render();
-      });
-    }
-    const railEl = root.createDiv("sx-rail" + (this.mobileNavOpen ? " is-mobile-open" : ""));
-    if (this.mobileNavOpen) {
-      bindDrawerSwipeClose(railEl, "left", () => {
-        this.mobileNavOpen = false;
-        this.render();
-      });
-    }
-    buildRail(this, railEl);
-    root.style.setProperty("--sx-rail-width", `${clampRailWidth(this.store.getSettings().railWidth)}px`);
-    buildRailResizer(this, root.createDiv({ cls: "sx-rail-resizer", attr: { title: tr("view.resizeSidebar") } }), railEl);
-  }
-
-  /** Filter bar below the header: quick filters for lists, the matrix filters, or pills for an active tag or search */
-  private renderFilterBar(main: HTMLElement) {
-    if (this.section === "list" || this.section === "single-list") {
-      buildFilterBar(this, main.createDiv("sx-filterbar"));
-    } else if (this.section === "quadrant") {
-      buildQuadFilterBar(this, main.createDiv("sx-filterbar sx-quad-filterbar"));
-    } else if (this.section !== "memo" && this.section !== "stats" && (this.query || this.activeTag)) {
-      buildActiveFilterBanner(this, main.createDiv("sx-filterbar"));
-    }
-  }
-
-  /** Floating drawer-style detail panel of the selected task (doesn't squeeze the main view) */
-  private renderDetailDrawer(body: HTMLElement) {
-    if (this.selectedId && this.section !== "memo" && this.section !== "stats" && !this.batchMode) {
-      const hit = this.store.find(this.selectedId);
-      if (hit) {
-        const backdrop = body.createDiv("sx-drawer-backdrop");
-        backdrop.addEventListener("click", () => {
-          void this.flushPendingEdits().then(() => {
-            this.selectedId = null;
-            this.render();
-          });
-        });
-        const detailEl = body.createDiv("sx-detail");
-        detailEl.dataset.taskId = hit.task.id;
-        bindDrawerSwipeClose(detailEl, "right", () => {
-          void this.flushPendingEdits().then(() => {
-            this.selectedId = null;
-            this.render();
-          });
-        });
-        buildDetail(this, detailEl, hit.list, hit.task);
-      } else {
-        this.selectedId = null;
-      }
-    }
-  }
-
-  /** Scroll requested by date navigation: the month's selected day, this week's today card or the current hour */
-  private scrollToPendingTarget(board: HTMLElement) {
-    // The calendar's selected day only scrolls within the detail feed container, never pushing the heatmap calendar above off screen!
-    if (this.section === "month" && this.needScrollMonthToSelected) {
-      this.needScrollMonthToSelected = false;
-      const stream = board.querySelector<HTMLElement>(".sx-month-stream");
-      const targetDay = stream?.querySelector<HTMLElement>(`.sx-month-day-card[data-date="${this.monthSelectedDate}"]`);
-      if (stream && targetDay) {
-        const top = targetDay.offsetTop - Math.max(0, (stream.clientHeight - targetDay.offsetHeight) / 2);
-        stream.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-      }
-    }
-    if (this.section === "week" && this.needScrollWeekToToday) {
-      this.needScrollWeekToToday = false;
-      const todayCard = board.querySelector(".sx-day-card.is-today");
-      if (todayCard) todayCard.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
-    if (this.section === "schedule" && this.needScrollScheduleToNow) {
-      this.needScrollScheduleToNow = false;
-      const nowRow = board.querySelector(".sx-tl-row.is-now-hour");
-      if (nowRow) nowRow.scrollIntoView({ block: "center", behavior: "smooth" });
-    }
-  }
-
-  /** Focus requested by the last action: a list's quick-add input or the subtask input of the detail drawer */
-  private focusPendingInput(board: HTMLElement, body: HTMLElement) {
-    if (this.focusList) {
-      const targetName = this.focusList;
-      this.focusList = null;
-      const col = board.querySelector(`[data-list="${CSS.escape(targetName)}"]`);
-      const input = col?.querySelector<HTMLInputElement>(".sx-quickadd input, .sx-addbar input");
-      if (input) input.focus();
-    }
-
-    if (this.focusSubtaskInput) {
-      this.focusSubtaskInput = false;
-      const subInput = body.querySelector<HTMLInputElement>(".sx-detail .sx-sub-add");
-      if (subInput) subInput.focus();
-    }
-  }
-
-
-  renderCurrentBoard(board: HTMLElement) {
-    board.empty();
-    board.className = "sx-board";
-    switch (this.section) {
-      case "list":
-        if (this.boardLayout() === "kanban") renderKanbanBoard(this, board);
-        else renderFocusedAllList(this, board);
-        break;
-      case "single-list":
-        renderSingleList(this, board);
-        break;
-      case "undated":
-        renderUndatedInbox(this, board);
-        break;
-      case "repeat":
-        renderRepeatBoard(this, board);
-        break;
-      case "quadrant":
-        renderQuadrant(this, board);
-        break;
-      case "schedule":
-        renderHourlySchedule(this, board);
-        break;
-      case "memo":
-        void renderMemo(this, board);
-        break;
-      case "month":
-        renderMonthHeatmap(this, board);
-        break;
-      case "day":
-        renderMultiDayStack(this, board);
-        break;
-      case "week":
-        renderWeekSingleColumn(this, board);
-        break;
-      case "stats":
-        renderStatsView(board, this.store, {
-          trendDays: this.statsTrendDays,
-          onChangeTrendDays: (d) => {
-            this.statsTrendDays = d;
-            this.render();
-          },
-        });
-        break;
-    }
+    renderView(this);
   }
 
   // ---------- Reading view preferences ----------

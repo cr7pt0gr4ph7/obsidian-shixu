@@ -6,6 +6,7 @@ import { ListAppearanceModal } from "../../modals/appearance";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport } from "../../../stats";
 import { SECTIONS } from "../sections";
 import { renderMemo } from "../boards/memo";
+import { renderCurrentBoard } from "../boards/boards";
 import type { ShixuView } from "../../view";
 
 export function buildHeader(view: ShixuView, el: HTMLElement) {
@@ -200,7 +201,7 @@ export function buildHeader(view: ShixuView, el: HTMLElement) {
     buildSearchBox(view, right, view.query, (val) => {
       view.query = val;
       const board = view.contentEl.querySelector<HTMLElement>(".sx-board");
-      if (board) view.renderCurrentBoard(board);
+      if (board) renderCurrentBoard(view, board);
     });
 
     if (view.section === "month") {
