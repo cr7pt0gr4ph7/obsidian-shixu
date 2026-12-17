@@ -33,6 +33,9 @@ What it covers:
   always English in Node. Use a fixed "now", `toMatchObject` and `it.each`, a
   fake vault for `TaskStore`, and keep new lockfile entries on
   `registry.npmjs.org` when adding dependencies.
+- **Component tests:** Svelte components mounted in jsdom with
+  `@testing-library/svelte` (`test/view/`), a `makeContext()` helper over an
+  in-memory store, and the Obsidian stub's runtime stand-ins.
 - **The old script:** `ok`/`FAIL` output, shared state from top to bottom, and
   which files in `test/` are stale.
 
