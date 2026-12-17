@@ -295,6 +295,13 @@ Useful techniques:
   Escape with a Markdown note open in another tab; with only the Shixu view open,
   the bug doesn't show. Check `app.workspace.activeLeaf.view.getViewType()` after
   each key.
+- **Reproduce the way the user gets there.** Opening a view by a command (command
+  palette: `Control+p`, type the name, Enter), by the ribbon icon or by clicking
+  its tab can leave the workspace in different states. For example,
+  `workspace.revealLeaf()` shows a tab without making it the active leaf. Don't
+  switch tabs with `app.workspace.setActiveLeaf(...)` in a test unless that is what
+  the user does; it hid exactly such a bug once. Command names differ between
+  branches (older ones are Chinese only), so check `addCommand` in `src/main.ts`.
 - **Task ids (`sx_1`, `sx_2`, ...) are assigned when the files are parsed.** After a
   reload, adding a subtask shifts the ids of later tasks. Find tasks by title in
   scripts, not by a hard-coded id.
