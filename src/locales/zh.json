@@ -44,6 +44,7 @@
     "dueDate": "截止日期",
     "durationDays": "持续 {{days}} 天",
     "expand": "展开",
+    "favorites": "收藏",
     "hideCompleted": "隐藏已完成",
     "iconColor": "图标与主题色",
     "important": "重要",

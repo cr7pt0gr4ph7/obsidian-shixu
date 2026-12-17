@@ -15,7 +15,7 @@ type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" |
 interface SubmenuCapableItem { setSubmenu?: () => Menu; }
 
 export type Section = "list" | "single-list" | "quadrant" | "schedule" | "undated" | "repeat" | "memo" | "day" | "week" | "month" | "stats";
-type QuickFilter = "all" | "important" | "urgent" | "today" | "overdue" | "repeat";
+type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
 
 const SECTIONS: { key: Section; label: string; group: string; icon: string }[] = [
   { key: "list", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
@@ -32,6 +32,7 @@ const SECTIONS: { key: Section; label: string; group: string; icon: string }[] =
 
 const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "all", label: tr("common.all") },
+  { key: "favorites", label: tr("common.favorites") },
   { key: "today", label: tr("common.today") },
   { key: "overdue", label: tr("common.postponed") },
   { key: "important", label: tr("common.important") },
@@ -1583,9 +1584,12 @@ export class ShixuView extends ItemView {
   }
 
   private buildFilterBar(el: HTMLElement) {
+    const current: QuickFilter = this.quickFilter === "favorites" && this.section !== "list" ? "all" : this.quickFilter;
     for (const f of QUICK_FILTERS) {
+      // 「收藏」按清单筛选，仅在「全部」视图中有意义
+      if (f.key === "favorites" && this.section !== "list") continue;
       const pill = el.createEl("button", {
-        cls: "sx-filter-pill" + (this.quickFilter === f.key && !this.activeTag ? " is-active" : ""),
+        cls: "sx-filter-pill" + (current === f.key && !this.activeTag ? " is-active" : ""),
         text: f.label,
       });
       pill.addEventListener("click", () => {
@@ -1850,6 +1854,12 @@ export class ShixuView extends ItemView {
     }
   }
 
+  /** 「收藏」快捷筛选：「全部」视图中只显示已固定的清单 */
+  private boardLists(): ListInfo[] {
+    if (this.section !== "list" || this.quickFilter !== "favorites") return this.store.lists;
+    return this.store.lists.filter((l) => this.store.isListPinned(l.name));
+  }
+
   private visibleInBoard(t: TaskNode, listName?: string): boolean {
     if (!this.query && this.hideDone() && t.status !== " ") return false;
     if (!this.matchesQuickFilter(t)) return false;
@@ -1863,10 +1873,10 @@ export class ShixuView extends ItemView {
     const wrap = board.createDiv("sx-stream-wrap");
     wrap.dataset.scrollKey = "all:list";
 
-    for (const l of this.store.lists) {
+    for (const l of this.boardLists()) {
       const ordered = this.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => this.visibleInBoard(r.task, l.name));
       const openCount = ordered.filter((r) => r.task.status === " ").length;
-      if ((this.query || this.activeTag || this.quickFilter !== "all") && !ordered.length) continue;
+      if ((this.query || this.activeTag || (this.quickFilter !== "all" && this.quickFilter !== "favorites")) && !ordered.length) continue;
 
       const sec = wrap.createDiv("sx-list-section");
       sec.dataset.list = l.name;
@@ -1934,7 +1944,8 @@ export class ShixuView extends ItemView {
   private renderKanbanBoard(board: HTMLElement) {
     // 汇总列
     const allItems: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of this.store.lists) {
+    const lists = this.boardLists();
+    for (const l of lists) {
       for (const t of l.tasks) {
         if (this.visibleInBoard(t)) allItems.push({ list: l, task: t });
       }
@@ -1949,7 +1960,7 @@ export class ShixuView extends ItemView {
     allBody.dataset.scrollKey = "col:__all__";
     this.renderTaskGroup(allBody, sortedAll, "col:__all__");
 
-    for (const l of this.store.lists) {
+    for (const l of lists) {
       const col = board.createDiv("sx-col");
       col.dataset.list = l.name;
       this.bindListDropTarget(col, l.name);
