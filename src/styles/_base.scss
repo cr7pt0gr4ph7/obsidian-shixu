@@ -1,0 +1,93 @@
+// Root container: design tokens (CSS custom properties), light/dark canvas and global resets for `.sx-root`.
+
+@use "breakpoints" as *;
+
+.sx-root {
+  // Design tokens. Neutral canvas: no colourful gradients, easy on the eyes over years of use.
+  --sx-primary: #0071e3;
+  --sx-primary-hover: #295de0;
+  --sx-primary-soft: rgba(0, 113, 227, 0.09);
+  --sx-bg: var(--background-secondary);
+  --sx-card: var(--background-primary);
+  --sx-border: var(--background-modifier-border);
+  --sx-hover: var(--background-modifier-hover);
+  --sx-muted: var(--text-muted);
+  --sx-faint: var(--text-faint);
+  --sx-title-ink: #111827;
+  --sx-meta-ink: #9ca3af;
+  --sx-red: #ef4444;
+  --sx-orange: #f59e0b;
+  --sx-green: #22c55e;
+  --sx-radius: 12px;
+  --sx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.035), 0 1px 3px rgba(0, 0, 0, 0.025);
+  --sx-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  height: 100%;
+  width: 100%;
+  font-size: 13px;
+  color: var(--text-normal);
+  background: #f5f5f7 !important;
+  overflow: hidden;
+  outline: none;
+  @include phone {
+    // Normal vertical flow, so the Obsidian Mobile floating toolbar doesn't cover the bottom bar.
+    // Drawers are positioned relative to .sx-root, right below the Obsidian top bar (not under the status bar).
+    flex-direction: row !important;
+    position: relative;
+    overflow: hidden;
+    // Remove Android/iOS tap highlight and accidental text selection for a more native app touch feel
+    &,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+}
+
+.theme-dark .sx-root {
+  --sx-title-ink: #f1f5f9;
+  --sx-meta-ink: #64748b;
+  --sx-primary: #2997ff;
+  --sx-primary-soft: rgba(41, 151, 255, 0.15);
+  background: #141518 !important;
+}
+
+.sx-root * {
+  box-sizing: border-box;
+}
+
+.sx-root ::-webkit-scrollbar {
+  // Elegant thin scrollbars
+  width: 5px;
+  height: 5px;
+}
+
+.sx-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sx-root ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--sx-muted) 24%, transparent);
+  border-radius: 999px;
+  &:hover {
+    background: color-mix(in srgb, var(--sx-muted) 44%, transparent);
+  }
+}
+
+// Unify all form font sizes and heights on phones (no more mismatched font sizes between "No repeat", list,
+// date and pills!)
+@include phone {
+  .sx-root input[type="text"],
+  .sx-root input[type="date"],
+  .sx-root input[type="time"],
+  .sx-root textarea,
+  .sx-root select {
+    font-size: 14px !important;
+    font-weight: 400 !important;
+  }
+}
+
+.sx-root.sx-rail-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

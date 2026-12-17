@@ -1,0 +1,40 @@
+// UNUSED: not included in main.scss and not part of styles.css.
+// The note excerpt below a task title.
+// Task rows now show a note icon in the meta area instead (`.sx-meta-note-ic` in _tasks.scss).
+// The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
+// back; to use them again, add `@use "unused/task-note";` to main.scss at the right place in the cascade.
+
+.sx-task-note {
+  font-size: 11px;
+  color: var(--sx-meta-ink);
+  opacity: 0.85;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Tier 3: task secondary info (date / time / repeat / #tags / progress / note) — de-emphasized to the
+// extreme, only brightening slightly on hover
+.sx-root .sx-task-note {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: #b4bcc8;
+  opacity: 0.78;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.theme-dark .sx-root .sx-task-note {
+  color: #5b6375;
+  opacity: 0.80;
+}
+
+.sx-root .sx-task:hover .sx-task-note {
+  opacity: 1;
+  color: #828b99;
+}
+
+.theme-dark .sx-root .sx-task:hover .sx-task-note {
+  opacity: 1;
+  color: #8c96aa;
+}

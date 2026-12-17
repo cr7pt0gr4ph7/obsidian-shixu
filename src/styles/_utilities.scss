@@ -1,0 +1,15 @@
+// Utility classes and Obsidian menu tweaks.
+
+.sx-hidden {
+  display: none !important;
+}
+
+.is-clickable {
+  cursor: pointer;
+}
+
+.menu-item.is-disabled.sx-menu-item-hint {
+  // Disabled menu items still need to respond to hover to show the tooltip explaining why
+  pointer-events: auto;
+  cursor: default;
+}

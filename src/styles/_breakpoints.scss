@@ -1,0 +1,14 @@
+// Breakpoints. Mobile styles are strictly isolated to phones (≤ 760px); desktop stays unchanged.
+$phone-max: 760px;
+
+@mixin below($width) {
+  @media (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @include below($phone-max) {
+    @content;
+  }
+}

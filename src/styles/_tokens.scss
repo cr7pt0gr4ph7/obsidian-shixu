@@ -1,0 +1,24 @@
+// List theme colours: each `.c-*` class sets `--sx-c` for the list's icon, pill and accents.
+// Refined 12-colour palette; the legacy `cyan` renders like `slate`.
+
+$list-colors: (
+  "blue": #3b82f6,
+  "green": #22a958,
+  "purple": #8b5cf6,
+  "orange": #f59e0b,
+  "teal": #14b8a6,
+  "rose": #f43f5e,
+  "indigo": #6366f1,
+  "amber": #d97706,
+  "pink": #ec4899,
+  "sky": #0ea5e9,
+  "emerald": #10b981,
+  "slate": #64748b,
+  "cyan": #64748b,
+);
+
+@each $name, $color in $list-colors {
+  .c-#{$name} {
+    --sx-c: #{$color};
+  }
+}

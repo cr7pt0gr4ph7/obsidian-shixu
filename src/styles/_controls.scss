@@ -1,0 +1,456 @@
+// Shared controls: buttons, icon buttons, search box, toggle switch, segmented control, empty states.
+
+@use "breakpoints" as *;
+
+.sx-root button.sx-btn,
+.sx-root select.sx-btn {
+  // Button system (high priority to prevent being stretched/distorted by Obsidian themes)
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--sx-border);
+  background: var(--sx-card);
+  color: var(--text-normal);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.sx-root button.sx-btn {
+  &:hover {
+    background: var(--sx-hover);
+  }
+  &.is-active-btn {
+    background: color-mix(in srgb, var(--sx-primary) 13%, transparent);
+    border-color: var(--sx-primary);
+    color: var(--sx-primary);
+    font-weight: 600;
+  }
+  &:not(.clickable-icon) {
+    box-shadow: none;
+  }
+}
+
+.sx-root .sx-header .sx-btn,
+.sx-root .sx-header .sx-seg-btn,
+.sx-root .sx-header .sx-toggle {
+  font-size: 12px;
+  color: #78808f;
+}
+
+.sx-root .sx-header .sx-btn:hover,
+.sx-root .sx-header .sx-seg-btn.is-on {
+  color: #27272a;
+}
+
+.theme-dark .sx-root .sx-header .sx-btn,
+.theme-dark .sx-root .sx-header .sx-seg-btn,
+.theme-dark .sx-root .sx-header .sx-toggle {
+  color: #7d8597;
+}
+
+.theme-dark .sx-root .sx-header .sx-btn:hover,
+.theme-dark .sx-root .sx-header .sx-seg-btn.is-on {
+  color: #e2e8f0;
+}
+
+.sx-root button.sx-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--sx-border);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+  background: var(--sx-primary);
+  border-color: var(--sx-primary);
+  color: #fff;
+  font-weight: 500;
+  &:hover {
+    background: var(--sx-primary-hover);
+    border-color: var(--sx-primary-hover);
+  }
+  &:not(.clickable-icon) {
+    background-color: var(--sx-primary);
+    color: #ffffff;
+  }
+}
+
+.sx-root button.sx-btn-xs,
+.sx-root select.sx-btn-xs {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+
+.sx-btn-ic {
+  display: inline-flex;
+  align-items: center;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-root button.sx-btn-danger {
+  color: var(--sx-red);
+  &:hover {
+    background: color-mix(in srgb, var(--sx-red) 10%, transparent);
+    border-color: color-mix(in srgb, var(--sx-red) 35%, var(--sx-border));
+  }
+}
+
+.sx-root button.sx-undo-btn {
+  color: var(--sx-primary);
+  border-color: color-mix(in srgb, var(--sx-primary) 35%, var(--sx-border));
+}
+
+.sx-root button.sx-icon-btn {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--sx-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+  &:hover {
+    background: var(--sx-hover);
+    color: var(--text-normal);
+  }
+}
+
+.sx-root button.sx-icon-btn:not(.clickable-icon),
+.sx-root button.sx-chevron:not(.clickable-icon) {
+  box-shadow: none;
+}
+
+.sx-root .sx-search-wrap {
+  // Flexbox zero-overlap search box (icon and text strictly separated under any Obsidian theme)
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 176px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--sx-border);
+  background: var(--sx-bg);
+  transition: border-color 0.15s ease, width 0.15s ease, background 0.15s ease;
+  cursor: text;
+  &:focus-within {
+    border-color: var(--sx-primary);
+    background: var(--sx-card);
+    width: 224px;
+  }
+  @include phone {
+    width: 150px;
+    &:focus-within {
+      width: 185px;
+    }
+  }
+}
+
+.sx-search-wrap:focus-within {
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.10);
+}
+
+.theme-dark .sx-search-wrap {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.theme-dark .sx-search-wrap:focus-within {
+  background: #23262e;
+  border-color: rgba(41, 151, 255, 0.45);
+}
+
+// On phones the search box is collapsed by default and expands gracefully to the full row only after tapping
+// 🔍
+@include phone {
+  .sx-header-right .sx-search-wrap {
+    display: none !important;
+  }
+  .sx-header-right .sx-search-wrap.is-mobile-open {
+    display: flex !important;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    width: auto !important;
+    z-index: 30;
+    background: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
+    height: 36px;
+  }
+  .theme-dark .sx-header-right .sx-search-wrap.is-mobile-open {
+    background: #23262e !important;
+  }
+  .sx-header-right .sx-search-wrap.is-mobile-open {
+    top: 52px !important;
+  }
+}
+
+.sx-root .sx-search-ic {
+  display: flex;
+  align-items: center;
+  color: var(--sx-meta-ink);
+  flex: 0 0 auto;
+  pointer-events: none;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-root input.sx-search {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--sx-title-ink);
+  font-size: 12.5px;
+  box-shadow: none;
+  outline: none;
+  &:focus,
+  &:hover {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+}
+
+.sx-root button.sx-search-clear {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sx-muted) 18%, transparent);
+  color: var(--sx-muted);
+  font-size: 12px;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  &:hover {
+    background: color-mix(in srgb, var(--sx-muted) 32%, transparent);
+    color: var(--text-normal);
+  }
+  &:not(.clickable-icon) {
+    box-shadow: none;
+  }
+}
+
+.sx-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sx-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sx-root .sx-toggle input {
+  appearance: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  position: relative;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  border: none;
+  transition: background 0.16s ease;
+  box-shadow: none;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.16s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+  &:checked {
+    background: var(--sx-primary);
+  }
+  &:checked::after {
+    transform: translateX(14px);
+  }
+}
+
+// On phones tighten the hide-completed toggle's text to save top bar space
+@include phone {
+  .sx-header-right .sx-toggle {
+    font-size: 11px !important;
+    gap: 4px !important;
+    // All secondary actions tucked into the native "···" menu at the top right, eliminating 3–4 stacked
+    // layers at the top
+    display: none !important;
+  }
+}
+
+.sx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--sx-meta-ink);
+  opacity: 0.7;
+  padding: 28px 12px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.sx-empty-compact {
+  padding: 12px;
+}
+
+.sx-empty-ic {
+  opacity: 0.45;
+  display: flex;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.sx-root button.sx-chevron {
+  background: none;
+  border: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  &:hover {
+    color: var(--text-normal);
+    background: var(--sx-hover);
+  }
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+  &:not(.clickable-icon) {
+    margin-top: 0;
+    margin-left: 2px;
+    align-self: center;
+    color: #b8c0cc;
+  }
+}
+
+@include phone {
+  .sx-root .sx-task-line > button.sx-chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.sx-seg-group {
+  // Top bar segmented toggle (today only / next 3 days / next 7 days)
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-border);
+  gap: 2px;
+}
+
+.sx-root button.sx-seg-btn {
+  height: 22px;
+  min-height: 22px;
+  padding: 0 8px;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sx-meta-ink);
+  font-size: 11.5px;
+  cursor: pointer;
+  &:hover {
+    color: var(--text-normal);
+  }
+  &.is-on {
+    background: var(--sx-card);
+    font-weight: 600;
+  }
+  &:not(.clickable-icon) {
+    box-shadow: none;
+    background-color: transparent;
+  }
+  &.is-on:not(.clickable-icon) {
+    background-color: var(--sx-surface);
+    color: var(--sx-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.sx-load-more-btn,
+.sx-root button.sx-load-more-btn:not(.clickable-icon) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px dashed var(--sx-border);
+  background-color: transparent;
+  color: var(--sx-muted);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sx-load-more-btn:hover,
+.sx-root button.sx-load-more-btn:not(.clickable-icon):hover {
+  background-color: var(--sx-hover);
+  color: var(--sx-ink);
+}

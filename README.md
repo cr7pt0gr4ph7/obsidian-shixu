@@ -171,6 +171,8 @@ npm run build
 
 ```
 
+`npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `src/styles/` (one partial per UI component, imported in cascade order by `src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`.
+
 ## 🇨🇳 简体中文
 
 **Shixu（时序）** 是一款专为 Obsidian 打造的**极简、高颜值、纯本地 Markdown** 任务管理与日程规划插件。

@@ -1,0 +1,228 @@
+// Board container and Kanban columns.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-col-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-muted) 9%, transparent);
+}
+
+.sx-root .sx-col-count {
+  @include count-text;
+  .theme-dark & {
+    @include count-text-dark;
+  }
+}
+
+.sx-board {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  padding: 10px 20px 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-items: flex-start;
+  min-height: 0;
+  background: transparent !important;
+  &:has(.sx-memo),
+  &:has(.sx-quad-grid) {
+    align-items: stretch;
+    overflow: auto;
+  }
+  &.sx-stats-board {
+    align-items: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  // Spacious single-column scrolling feed (All list mode / single list / Unscheduled / My day / My week)
+  &.sx-single-col-board {
+    align-items: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px 24px 28px;
+  }
+  &.sx-month-board {
+    align-items: stretch;
+    overflow: hidden;
+    padding: 12px 20px 16px;
+  }
+  @include phone {
+    // Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile
+    // floating toolbar
+    padding: 10px 10px 96px !important;
+    @include contain-scroll;
+    // "My month": compact green heatmap calendar fixed at the top (never scrolled away) + independently
+    // scrolling detail feed below
+    &.sx-month-board {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      padding: 8px 10px 0 !important;
+      height: 100% !important;
+    }
+    // "Quadrants": remove fixed heights and nested scrolling inside each card, leaving a single smooth
+    // scrollbar for the whole page!
+    &:has(.sx-quad-grid) {
+      display: block !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 10px 10px 96px !important;
+    }
+    // "Repeat" and kanban columns naturally fill a single vertical column on phones, no more dragging narrow
+    // columns sideways
+    &:has(> .sx-col) {
+      flex-direction: column !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      align-items: stretch !important;
+      padding: 10px 10px 96px !important;
+    }
+  }
+}
+
+.sx-col {
+  width: 300px;
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  &.is-dragging {
+    opacity: 0.55;
+  }
+  &.is-drag-over {
+    border-color: var(--sx-primary) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 22%, transparent) !important;
+    background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
+  }
+}
+
+.sx-col-all {
+  border-top: 2.5px solid var(--sx-primary);
+}
+
+.sx-col-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sx-border) 75%, transparent);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--sx-title-ink);
+  background: var(--sx-card);
+  border-radius: var(--sx-radius) var(--sx-radius) 0 0;
+  cursor: grab;
+  user-select: none;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.sx-col-head-ic {
+  display: flex;
+  color: var(--sx-primary);
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.sx-col-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sx-root .sx-col-name {
+  // Tier 2: card headers, sidebar, toolbar buttons — half a step back, quietly in the second row
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #6b7280;
+  .theme-dark & {
+    color: #8b93a5;
+  }
+}
+
+.sx-col-more {
+  cursor: pointer;
+  color: var(--sx-meta-ink);
+  display: flex;
+  padding: 3px;
+  border-radius: 6px;
+  &:hover {
+    background: var(--sx-hover);
+    color: var(--text-normal);
+  }
+}
+
+.sx-list-sec-head .sx-col-more,
+.sx-col-head .sx-col-more {
+  margin-left: 2px;
+}
+
+.sx-col-body {
+  padding: 6px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 60px;
+}
+
+@include phone {
+  .sx-board > .sx-col > .sx-col-body {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+.sx-col-add {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  min-height: 88px;
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 500;
+  &:hover {
+    color: var(--sx-primary);
+    border-color: var(--sx-primary);
+    background: color-mix(in srgb, var(--sx-primary) 4%, transparent);
+  }
+}
+
+.sx-add-ic svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sx-col {
+  @include card-surface;
+  .theme-dark & {
+    @include card-surface-dark;
+  }
+  @include phone {
+    width: 86vw;
+    flex: 0 0 86vw;
+  }
+}
+
+@include phone {
+  .sx-board > .sx-col {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+}
+
+.sx-rail-tag-chevron svg {
+  width: 12px;
+  height: 12px;
+}

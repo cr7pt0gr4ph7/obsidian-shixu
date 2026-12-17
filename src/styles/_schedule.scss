@@ -1,0 +1,178 @@
+// Schedule: hourly timeline (07:00–23:00) with all-day strip and current-time line.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-timeline-wrap {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  @include phone {
+    padding-bottom: 92px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}
+
+.sx-timeline-datebar {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+  padding: 0 4px;
+}
+
+.sx-timeline-allday {
+  overflow: hidden;
+}
+
+.sx-timeline-allday,
+.sx-timeline-grid {
+  @include card-surface;
+}
+
+.theme-dark .sx-timeline-allday,
+.theme-dark .sx-timeline-grid {
+  @include card-surface-dark;
+}
+
+.sx-timeline-allday-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-meta-ink);
+  background: color-mix(in srgb, var(--sx-bg) 45%, var(--sx-card));
+}
+
+.sx-timeline-allday-body {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--sx-border);
+}
+
+.sx-timeline-grid {
+  overflow: hidden;
+}
+
+.sx-tl-row {
+  display: flex;
+  min-height: 48px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sx-border) 65%, transparent);
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.sx-tl-label {
+  width: 62px;
+  flex: 0 0 62px;
+  padding: 8px 10px 0 0;
+  text-align: right;
+  font-size: 11px;
+  font-family: var(--font-monospace, monospace);
+  color: var(--sx-meta-ink);
+  border-right: 1px solid color-mix(in srgb, var(--sx-border) 65%, transparent);
+  user-select: none;
+}
+
+.sx-tl-row.is-now-hour .sx-tl-label {
+  color: var(--sx-red);
+  font-weight: 700;
+}
+
+.sx-tl-label {
+  @include phone {
+    // "Schedule" timeline narrow screen adaptation
+    width: 44px !important;
+    flex: 0 0 44px !important;
+    font-size: 11px !important;
+  }
+}
+
+.sx-tl-slot {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, var(--sx-primary) 3%, transparent);
+  }
+  &.is-drag-over {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  }
+}
+
+.sx-tl-nowline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--sx-red);
+  pointer-events: none;
+  z-index: 2;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sx-red);
+  }
+}
+
+.sx-tl-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--sx-c, var(--sx-primary));
+  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 10%, var(--sx-card));
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+  &.is-done {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+}
+
+.sx-tl-time {
+  font-family: var(--font-monospace, monospace);
+}
+
+.sx-root .sx-tl-time {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: #b4bcc8;
+  opacity: 0.78;
+  transition: opacity 0.14s ease, color 0.14s ease;
+  .theme-dark & {
+    color: #5b6375;
+    opacity: 0.80;
+  }
+}
+
+.sx-tl-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sx-root .sx-tl-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: #111827;
+  .theme-dark & {
+    color: #f8fafc;
+  }
+}

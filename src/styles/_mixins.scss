@@ -1,0 +1,91 @@
+// Reusable declaration groups shared by several components.
+
+// Highlight of a card while a task is dragged over it.
+@mixin drop-highlight {
+  border-color: var(--sx-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 18%, transparent);
+}
+
+// Clean white panel with layered floating shadows and no coloured borders.
+@mixin card-surface {
+  background: #ffffff;
+  border: none !important;
+  border-top: none !important;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 16px -2px rgba(15, 23, 42, 0.085), 0 16px 36px -6px rgba(15, 23, 42, 0.11);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+@mixin card-surface-dark {
+  background: #1e2028;
+  border: none !important;
+  border-top: none !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px -2px rgba(0, 0, 0, 0.45), 0 20px 42px -6px rgba(0, 0, 0, 0.58);
+}
+
+// Quiet secondary count text (column counts, sidebar badges, day progress).
+@mixin count-text {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: #a8b0bd;
+}
+
+@mixin count-text-dark {
+  color: #5e6678;
+}
+
+// Hover state of the soft grey buttons in modals and the detail drawer.
+@mixin soft-button-hover {
+  background-color: #e8eaef !important;
+  color: #111827 !important;
+}
+
+@mixin soft-button-hover-dark {
+  background-color: #323642 !important;
+  color: #ffffff !important;
+}
+
+// Lightly filled input control without a hard border (modals & detail drawer).
+@mixin filled-field {
+  background-color: #f4f5f7 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  color: #111827 !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+@mixin filled-field-focus {
+  outline: none;
+  background-color: #ffffff !important;
+  border-color: rgba(0, 113, 227, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.10) !important;
+}
+
+@mixin filled-field-dark {
+  background-color: #252832 !important;
+  color: #f1f5f9 !important;
+}
+
+@mixin filled-field-dark-focus {
+  background-color: #1e2028 !important;
+  border-color: rgba(41, 151, 255, 0.5) !important;
+}
+
+@mixin no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// Keep scrolling inside the element (no scroll chaining / rubber-banding of the page).
+@mixin contain-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Unified soft glow focus indicator (pill groups, dropdowns, date/time and text inputs).
+@mixin focus-glow {
+  outline: none !important;
+  border-color: var(--sx-focus-ring) !important;
+  box-shadow: var(--sx-focus-glow) !important;
+}

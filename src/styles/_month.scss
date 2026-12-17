@@ -1,0 +1,297 @@
+// My month: green completion heatmap calendar and the continuous day stream.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-month-day-card {
+  flex: 0 0 auto;
+  overflow: hidden;
+  &.is-drag-over {
+    @include drop-highlight;
+  }
+  &.is-active-day,
+  &.is-today {
+    border: none !important;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.07), 0 10px 24px -3px rgba(15, 23, 42, 0.11), 0 22px 44px -8px rgba(15, 23, 42, 0.14);
+  }
+  .theme-dark &.is-active-day,
+  .theme-dark &.is-today {
+    border: none !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -2px rgba(0, 0, 0, 0.55), 0 24px 52px -6px rgba(0, 0, 0, 0.68);
+  }
+}
+
+.sx-month-split {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  @include below(820px) {
+    flex-direction: column;
+  }
+  @include phone {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    gap: 10px !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+.sx-hm-panel {
+  width: 316px;
+  flex: 0 0 316px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-self: flex-start;
+  @include below(820px) {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+}
+
+.sx-hm-panel,
+.sx-month-day-card {
+  @include card-surface;
+}
+
+.theme-dark .sx-hm-panel,
+.theme-dark .sx-month-day-card {
+  @include card-surface-dark;
+}
+
+@include phone {
+  .sx-hm-panel,
+  .sx-month-day-card {
+    border-radius: 14px !important;
+  }
+}
+
+.sx-hm-panel {
+  @include phone {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    padding: 10px 12px 8px !important;
+    overflow: visible !important;
+  }
+}
+
+.sx-hm-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  @include phone {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 6px !important;
+  }
+}
+
+.sx-hm-stat {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+  @include phone {
+    font-size: 13.5px !important;
+  }
+}
+
+.sx-hm-stat-sub {
+  font-size: 11.5px;
+  color: var(--sx-meta-ink);
+  @include phone {
+    font-size: 11px !important;
+  }
+}
+
+.sx-hm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  @include phone {
+    gap: 4px !important;
+  }
+}
+
+.sx-hm-wd {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sx-meta-ink);
+  padding-bottom: 4px;
+}
+
+.sx-hm-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  &:not(.is-blank):hover {
+    transform: scale(1.06);
+  }
+  &.is-blank {
+    background: transparent;
+    cursor: default;
+  }
+  &.is-today {
+    box-shadow: inset 0 0 0 1.5px var(--sx-primary);
+  }
+  &.is-selected {
+    box-shadow: 0 0 0 2px var(--sx-card), 0 0 0 4px #16a34a;
+    z-index: 2;
+  }
+  @include phone {
+    height: 28px !important;
+    min-height: 28px !important;
+    aspect-ratio: auto !important;
+    border-radius: 7px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+.hm-0 {
+  // 5-level green completion heatmap scale
+  background: var(--sx-bg);
+  color: var(--sx-title-ink);
+}
+
+.hm-1 {
+  background: rgba(34, 197, 94, 0.2);
+  color: #14532d;
+}
+
+.hm-2 {
+  background: rgba(34, 197, 94, 0.42);
+  color: #14532d;
+}
+
+.hm-3 {
+  background: rgba(22, 163, 74, 0.68);
+  color: #ffffff;
+}
+
+.hm-4 {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.theme-dark .hm-1 {
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.24);
+}
+
+.theme-dark .hm-2 {
+  color: #dcfce7;
+  background: rgba(34, 197, 94, 0.44);
+}
+
+.theme-dark .hm-3 {
+  color: #ffffff;
+  background: rgba(34, 197, 94, 0.68);
+}
+
+.theme-dark .hm-4 {
+  color: #ffffff;
+  background: #16a34a;
+}
+
+.sx-hm-open-dot {
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sx-primary);
+}
+
+.hm-3 .sx-hm-open-dot,
+.hm-4 .sx-hm-open-dot {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.sx-hm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--sx-meta-ink);
+  padding-top: 2px;
+  @include phone {
+    margin-top: 6px !important;
+    font-size: 10px !important;
+  }
+}
+
+.sx-hm-leg-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.sx-month-stream {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  padding-bottom: 120px;
+  @include phone {
+    overflow: visible !important;
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 2px 2px 96px !important;
+    position: relative;
+  }
+}
+
+.sx-hm-mobile-nav {
+  display: none !important;
+  @include phone {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+@include phone {
+  .sx-hm-sum-left {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sx-root button.sx-hm-mnav-btn:not(.clickable-icon) {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: none;
+    background-color: #f4f5f7 !important;
+    color: #4b5563 !important;
+    font-size: 12px;
+    box-shadow: none !important;
+  }
+  .theme-dark .sx-root button.sx-hm-mnav-btn {
+    background-color: #272a33 !important;
+    color: #cbd5e1 !important;
+  }
+}

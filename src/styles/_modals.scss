@@ -1,0 +1,501 @@
+// Modals: shell, new-task modal (AddTaskModal), list appearance modal and text/confirm prompts.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-modal button.sx-btn,
+.sx-modal button.sx-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--sx-border);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.sx-modal button.sx-btn {
+  background: var(--sx-card);
+  color: var(--text-normal);
+  &:hover {
+    background: var(--sx-hover);
+  }
+}
+
+.sx-modal button.sx-btn-primary {
+  background: var(--sx-primary);
+  border-color: var(--sx-primary);
+  color: #fff;
+  font-weight: 500;
+  &:hover {
+    background: var(--sx-primary-hover);
+    border-color: var(--sx-primary-hover);
+  }
+}
+
+.modal .sx-modal button.sx-btn-primary {
+  background: var(--sx-primary) !important;
+  border-color: var(--sx-primary) !important;
+}
+
+.sx-modal button.sx-btn-danger {
+  color: var(--sx-red);
+}
+
+.sx-modal button.sx-btn-danger-solid {
+  background: var(--sx-red);
+  border-color: var(--sx-red);
+  color: #fff;
+  font-weight: 500;
+}
+
+.modal .sx-modal button.sx-btn-danger-solid {
+  background: var(--sx-red) !important;
+  border-color: var(--sx-red) !important;
+}
+
+.sx-modal {
+  --sx-primary: #3b71f6;
+  --sx-primary-hover: #295de0;
+  --sx-card: var(--background-primary);
+  --sx-bg: var(--background-secondary);
+  --sx-border: var(--background-modifier-border);
+  --sx-hover: var(--background-modifier-hover);
+  --sx-muted: var(--text-muted);
+  --sx-red: #ef4444;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sx-modal-input {
+  width: 100%;
+  background: var(--background-secondary);
+  @include filled-field;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+  &:focus {
+    @include filled-field-focus;
+  }
+  .theme-dark & {
+    @include filled-field-dark;
+  }
+  .theme-dark &:focus {
+    @include filled-field-dark-focus;
+  }
+}
+
+.sx-modal-btns {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  gap: 8px;
+  @include phone {
+    display: grid !important;
+    grid-template-columns: 1fr 1.4fr !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+  }
+}
+
+.sx-appear-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  // List appearance modal (ListAppearanceModal) minimal refinement
+  background: #f5f6f8 !important;
+  border: none !important;
+  border-radius: 12px;
+  padding: 12px 14px;
+  .theme-dark & {
+    background: #252832 !important;
+  }
+}
+
+.sx-appear-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sx-c, #3b82f6) 16%, transparent);
+  color: var(--sx-c, #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.sx-appear-sub,
+.sx-appear-sec-title {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.sx-appear-sub {
+}
+
+.sx-appear-sec-title {
+  font-weight: 500;
+}
+
+.sx-appear-colors {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  justify-items: center;
+}
+
+.modal .sx-appear-colors button.sx-appear-swatch,
+.sx-modal .sx-appear-colors button.sx-appear-swatch {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 50%;
+  background: var(--sx-c, #3b82f6) !important;
+  background-color: var(--sx-c, #3b82f6) !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.modal .sx-appear-colors button.sx-appear-swatch:hover,
+.sx-modal .sx-appear-colors button.sx-appear-swatch:hover {
+  transform: scale(1.14);
+}
+
+.modal .sx-appear-colors button.sx-appear-swatch,
+.sx-modal .sx-appear-colors button.sx-appear-swatch {
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.10) !important;
+}
+
+.modal .sx-appear-colors button.sx-appear-swatch.is-on,
+.sx-modal .sx-appear-colors button.sx-appear-swatch.is-on {
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px var(--sx-c, #0071e3) !important;
+}
+
+.theme-dark .modal .sx-appear-colors button.sx-appear-swatch.is-on {
+  box-shadow: 0 0 0 2.5px #1c1e24, 0 0 0 4.5px var(--sx-c, #2997ff) !important;
+}
+
+.sx-appear-icons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  @include phone {
+    // List appearance modal: large 4x4 touch grid of icons
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+    justify-items: center;
+  }
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn,
+.sx-modal .sx-appear-icons button.sx-appear-icon-btn {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  background: var(--background-secondary) !important;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition: all 0.12s ease;
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn.is-on,
+.sx-modal .sx-appear-icons button.sx-appear-icon-btn.is-on {
+  background: color-mix(in srgb, var(--sx-c, #3b82f6) 16%, transparent) !important;
+  border-color: var(--sx-c, #3b82f6) !important;
+}
+
+.sx-appear-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sx-appear-icon-btn:hover {
+  color: var(--sx-c, #3b82f6);
+  border-color: var(--sx-c, #3b82f6);
+}
+
+.sx-appear-icon-btn.is-on {
+  background: color-mix(in srgb, var(--sx-c, #3b82f6) 16%, transparent);
+  color: var(--sx-c, #3b82f6);
+  border-color: var(--sx-c, #3b82f6);
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn,
+.sx-modal .sx-appear-icons button.sx-appear-icon-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  background-color: #f4f5f7 !important;
+  color: #6b7280 !important;
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn:hover,
+.sx-modal .sx-appear-icons button.sx-appear-icon-btn:hover {
+  background-color: #e9ecf0 !important;
+  color: var(--sx-c, #0071e3) !important;
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn.is-on,
+.sx-modal .sx-appear-icons button.sx-appear-icon-btn.is-on {
+  background-color: color-mix(in srgb, var(--sx-c, #0071e3) 14%, transparent) !important;
+  color: var(--sx-c, #0071e3) !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sx-c, #0071e3) 45%, transparent) !important;
+}
+
+.modal .sx-appear-icons button.sx-appear-icon-btn {
+  .theme-dark & {
+    background-color: #252832 !important;
+    color: #94a3b8 !important;
+  }
+  @include phone {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+.modal:has(.sx-modal) {
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 18px !important;
+  padding: 22px 24px 20px !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.045), 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 28px 64px -12px rgba(15, 23, 42, 0.22) !important;
+  .theme-dark & {
+    background: #1c1e24 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px -4px rgba(0, 0, 0, 0.45), 0 32px 72px -12px rgba(0, 0, 0, 0.65) !important;
+  }
+  &,
+  * {
+    box-sizing: border-box;
+  }
+  @include phone {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 80px) !important;
+    padding: 18px 16px 18px !important;
+    border-radius: 18px !important;
+    input,
+    textarea,
+    select {
+      font-size: 14px !important;
+      font-weight: 400 !important;
+    }
+  }
+}
+
+.sx-addmodal {
+  // New task modal (AddTaskModal) understated minimal layout
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  --sx-focus-ring: rgba(0, 113, 227, 0.38);
+  --sx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
+  --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
+  .theme-dark & {
+    --sx-focus-ring: rgba(96, 165, 250, 0.45);
+    --sx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
+    --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
+  }
+  @include phone {
+    gap: 14px !important;
+  }
+}
+
+.modal-container:has(.sx-modal) {
+  // Modal backdrop and pure white raised shell
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  @include phone {
+    overflow-y: auto !important;
+    // New task modal (AddTaskModal) on phones: strict 2-column equal-width alignment + unified font sizes
+    align-items: flex-start !important;
+    padding: 58px 12px 24px !important;
+  }
+}
+
+.modal:has(.sx-modal) .modal-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  .theme-dark & {
+    color: #f8fafc;
+  }
+  @include phone {
+    font-size: 16.5px !important;
+    font-weight: 500 !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+.modal .sx-modal button:not(.clickable-icon) {
+  box-shadow: none;
+  border: none;
+  font-weight: 400;
+}
+
+.theme-dark .modal .sx-modal select {
+  color-scheme: dark;
+  option {
+    background-color: var(--background-secondary, #1e2028);
+    color: inherit;
+  }
+}
+
+.modal .sx-modal button.sx-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background-color: #f4f5f7 !important;
+  color: #4b5563 !important;
+  font-size: 12.5px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  &:hover {
+    @include soft-button-hover;
+  }
+  .theme-dark & {
+    background-color: #272a33 !important;
+    color: #cbd5e1 !important;
+  }
+  .theme-dark &:hover {
+    @include soft-button-hover-dark;
+  }
+}
+
+@include phone {
+  .modal .sx-modal button.sx-btn,
+  .modal .sx-modal button.sx-btn-primary,
+  .modal .sx-modal button.sx-btn-danger-solid {
+    width: 100% !important;
+    height: 40px !important;
+    font-size: 14px !important;
+    border-radius: 11px !important;
+  }
+}
+
+.modal .sx-modal button.sx-btn-primary {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background-color: #0071e3 !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24) !important;
+  transition: background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  &:hover {
+    background-color: #0062c4 !important;
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.32) !important;
+  }
+}
+
+.modal .sx-addmodal .sx-add-btns button.sx-btn-primary:not(.clickable-icon):focus {
+  box-shadow: var(--sx-focus-glow-filled) !important;
+}
+
+.modal .sx-modal button.sx-btn-danger-solid {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.24) !important;
+  &:hover {
+    background-color: #be123c !important;
+  }
+}
+
+.sx-modal-msg {
+  font-size: 13.5px;
+  color: #4b5563;
+  line-height: 1.65;
+  padding: 2px 0 4px;
+  .theme-dark & {
+    color: #cbd5e1;
+  }
+}
+
+.sx-modal button.sx-add-pill.is-on {
+  background-color: rgba(0, 113, 227, 0.11) !important;
+  color: #0071e3 !important;
+  font-weight: 500;
+}
+
+.sx-appear-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #111827;
+  .theme-dark & {
+    color: #f8fafc;
+  }
+}
+
+.modal .sx-modal button.sx-btn-done-add,
+.sx-modal button.sx-btn-done-add {
+  // Green "✓ Create and complete" button for back-filling
+  background-color: rgba(22, 163, 74, 0.11) !important;
+  color: #15803d !important;
+  border: none !important;
+  font-weight: 500;
+}
+
+.modal .sx-modal button.sx-btn-done-add:hover,
+.sx-modal button.sx-btn-done-add:hover {
+  background-color: rgba(22, 163, 74, 0.18) !important;
+}
+
+.theme-dark .modal .sx-modal button.sx-btn-done-add,
+.theme-dark .sx-modal button.sx-btn-done-add {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  color: #4ade80 !important;
+}
+
+@include phone {
+  .modal .sx-modal .sx-add-btns button {
+    padding: 0 6px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+}
+
+.modal .sx-addmodal .sx-add-btns button:not(.clickable-icon):focus {
+  @include focus-glow;
+}
+
+.theme-dark .modal .sx-modal select.sx-field-repeat option {
+  color: #a78bfa;
+}

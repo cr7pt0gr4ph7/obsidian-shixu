@@ -1,0 +1,45 @@
+// Coloured list icon badges (`.sx-list-ic*`).
+
+.sx-list-ic {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 14%, transparent);
+  color: var(--sx-c, var(--sx-primary));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+  &:hover {
+    transform: scale(1.08);
+    background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 22%, transparent);
+  }
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-list-ic-sm {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 5px;
+  svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+.sx-list-ic-xs {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  border-radius: 4px;
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}

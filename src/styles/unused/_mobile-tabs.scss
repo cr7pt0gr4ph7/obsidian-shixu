@@ -1,0 +1,98 @@
+// UNUSED: not included in main.scss and not part of styles.css.
+// The old phone-only quick view tab bar at the top of the main area.
+// Replaced by the single-row mobile header and the sidebar drawer (_toolbar.scss, _sidebar.scss).
+// The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
+// back; to use them again, add `@use "unused/mobile-tabs";` to main.scss at the right place in the cascade.
+
+@use "../breakpoints" as *;
+
+// Fully hide mobile-only elements on desktop
+.sx-mobile-tabs {
+  display: none !important;
+}
+
+// 4. Mobile-only top quick view pill bar (switch frequently used views in 1 second, 0% covered by the bottom
+// bar)
+@include phone {
+  .sx-mobile-tabs {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: rgba(245, 245, 247, 0.85);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+    flex-shrink: 0;
+  }
+}
+
+@include phone {
+  .sx-mobile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@include phone {
+  .theme-dark .sx-mobile-tabs {
+    background: rgba(20, 21, 24, 0.85);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+  }
+}
+
+@include phone {
+  .sx-root button.sx-mobile-tab,
+  .sx-root button.sx-mobile-tab:not(.clickable-icon) {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: none;
+    background-color: transparent !important;
+    color: #6b7280 !important;
+    font-size: 12.5px;
+    font-weight: 400;
+    box-shadow: none !important;
+    white-space: nowrap;
+  }
+}
+
+@include phone {
+  .sx-root button.sx-mobile-tab.is-active,
+  .sx-root button.sx-mobile-tab.is-active:not(.clickable-icon) {
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    font-weight: 500;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  }
+}
+
+@include phone {
+  .theme-dark .sx-root button.sx-mobile-tab {
+    color: #8b93a5 !important;
+  }
+}
+
+@include phone {
+  .theme-dark .sx-root button.sx-mobile-tab.is-active {
+    background-color: #252832 !important;
+    color: #ffffff !important;
+  }
+}
+
+@include phone {
+  .sx-mobile-tabs {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+// 2. Prevent accidentally triggering Obsidian vertical / horizontal swipes: horizontal scrollbars lock
+// horizontal gestures, main content area isolates overscroll
+@include phone {
+  .sx-mobile-tabs {
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+  }
+}

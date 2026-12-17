@@ -1,0 +1,646 @@
+// Floating task detail drawer: header, list pill, property rows, subtasks and pinned footer actions.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-memo-head .sx-detail-title {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+
+.sx-root input.sx-detail-title {
+  font-size: 16px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-title-ink);
+  padding: 6px 8px;
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+  box-shadow: none;
+}
+
+.sx-root input.sx-detail-title:hover,
+.sx-root input.sx-detail-title:focus {
+  background: var(--sx-bg);
+  outline: none;
+}
+
+.sx-root input.sx-detail-title:focus {
+  border-color: var(--sx-primary);
+}
+
+.sx-detail .sx-detail-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: #111827;
+  padding: 4px 0 8px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  .theme-dark & {
+    color: #f8fafc;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+  @include phone {
+    // Title input stays a clean, prominent 16px
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+    padding: 6px 2px 10px !important;
+  }
+}
+
+.sx-detail {
+  width: 368px;
+  flex: 0 0 368px;
+}
+
+.sx-body > .sx-detail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 376px;
+  max-width: 92vw;
+  z-index: 30;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, 0.14);
+}
+
+.sx-detail {
+  // Floating detail drawer and modals: premium translucent frosting + Apple deep spatial shadows
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  // Right floating detail drawer (.sx-detail) matching pure white raised minimalism
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border-left: none !important;
+  border-radius: 16px 0 0 16px;
+  box-shadow: -1px 0 0 rgba(15, 23, 42, 0.04), -12px 0 36px -6px rgba(15, 23, 42, 0.12), -24px 0 60px -12px rgba(15, 23, 42, 0.14) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  // New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns ·
+  // date/time · text inputs)
+  --sx-focus-ring: rgba(0, 113, 227, 0.38);
+  --sx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
+  --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
+  .theme-dark & {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  // Unified button system for modals and drawer (fully suppressing Obsidian app.css default button borders
+  // and shadows)
+  button:not(.clickable-icon) {
+    box-shadow: none;
+    border: none;
+    font-weight: 400;
+  }
+  .theme-dark & {
+    background: #1c1e24 !important;
+    box-shadow: -1px 0 0 rgba(255, 255, 255, 0.06), -16px 0 48px rgba(0, 0, 0, 0.55) !important;
+  }
+  &,
+  * {
+    box-sizing: border-box;
+  }
+  .theme-dark & {
+    --sx-focus-ring: rgba(96, 165, 250, 0.45);
+    --sx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
+    --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
+  }
+  // Dark-theme dropdowns: the native dropdown list uses a dark color scheme, and options keep the dropdown's
+  // theme-colored text
+  .theme-dark & select {
+    color-scheme: dark;
+  }
+  .theme-dark & select option {
+    background-color: var(--background-secondary, #1e2028);
+    color: inherit;
+  }
+  @include phone {
+    @include contain-scroll;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    z-index: 480 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+}
+
+.sx-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sx-detail .sx-detail-head {
+  flex: 0 0 auto !important;
+  padding: 14px 20px 10px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  background: #ffffff;
+  z-index: 2;
+  .theme-dark & {
+    background: #1c1e24;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+  @include phone {
+    // Detail page top bar: enlarged "‹ Back" touch button, clearly goes back in one tap, never pushing into
+    // the status bar
+    gap: 10px;
+    padding: 12px 16px 10px !important;
+  }
+}
+
+.sx-detail-listpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-muted);
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  background: var(--sx-bg);
+}
+
+.sx-detail .sx-detail-listpill {
+  // Top left of the task detail page: colored list pill that can be clicked to switch lists directly
+  &.sx-detail-list-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--sx-c, #0071e3) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 20%, transparent);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    max-width: 210px;
+  }
+  &.sx-detail-list-picker:hover {
+    background-color: color-mix(in srgb, var(--sx-c, #0071e3) 18%, transparent);
+    border-color: color-mix(in srgb, var(--sx-c, #0071e3) 34%, transparent);
+  }
+  @include phone {
+    font-size: 13.5px;
+    color: #6b7280;
+    // Mobile only (<= 760px, strictly isolated from desktop): large touch list pill at the top left +
+    // comfortable equal-height controls
+    &.sx-detail-list-picker {
+      height: 36px !important;
+      padding: 0 10px 0 8px !important;
+    }
+  }
+}
+
+.sx-detail-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  input {
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--sx-border);
+    background: var(--sx-bg);
+    color: var(--text-normal);
+    font-size: 12.5px;
+  }
+}
+
+.sx-detail-row select,
+.sx-detail-note {
+  padding: 6px 9px;
+  background: var(--sx-bg);
+  font-size: 12.5px;
+}
+
+.sx-detail-row input[type="date"],
+.sx-detail-row input[type="time"],
+.sx-detail-row select,
+.sx-detail-note {
+  @include filled-field;
+}
+
+.sx-detail-row input[type="date"]:focus,
+.sx-detail-row input[type="time"]:focus,
+.sx-detail-row select:focus,
+.sx-detail-note:focus {
+  @include filled-field-focus;
+}
+
+.theme-dark .sx-detail-row input[type="date"],
+.theme-dark .sx-detail-row input[type="time"],
+.theme-dark .sx-detail-row select,
+.theme-dark .sx-detail-note {
+  @include filled-field-dark;
+}
+
+.theme-dark .sx-detail-row input[type="date"]:focus,
+.theme-dark .sx-detail-row input[type="time"]:focus,
+.theme-dark .sx-detail-row select:focus,
+.theme-dark .sx-detail-note:focus {
+  @include filled-field-dark-focus;
+}
+
+// Date/time and repeat/list in a strict 2-column equal-width grid (uniform 40px height, 10px radius,
+// pixel-perfect!)
+@include phone {
+  .sx-detail .sx-detail-row:not(.sx-detail-quick) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .sx-detail .sx-detail-row input[type="date"],
+  .sx-detail .sx-detail-row input[type="time"],
+  .sx-detail .sx-detail-row select {
+    width: 100% !important;
+    height: 40px !important;
+    padding: 0 11px !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+  }
+}
+
+.sx-detail .sx-detail-row.sx-detail-pair {
+  // Neat 2-column attribute rows in the detail page & unified quadrant priority pills
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sx-detail-od-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-orange) 15%, transparent);
+  color: #d97706;
+}
+
+.sx-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sx-detail-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--sx-primary);
+}
+
+.sx-detail .sx-detail-tags.sx-field-tag-box .sx-detail-tag-pill {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  .theme-dark & {
+    background: rgba(45, 212, 191, 0.18);
+    color: #5eead4;
+  }
+}
+
+.sx-detail-note {
+  min-height: 82px;
+  resize: vertical;
+  width: 100%;
+  line-height: 1.65;
+  font-family: inherit;
+}
+
+@include phone {
+  .sx-detail .sx-detail-note {
+    min-height: 76px !important;
+    padding: 10px 12px !important;
+    line-height: 1.55 !important;
+  }
+}
+
+.sx-detail-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sx-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sx-meta-ink);
+  letter-spacing: 0.4px;
+}
+
+.sx-detail .sx-detail-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #9ca3af;
+  @include phone {
+    font-size: 12px !important;
+    color: #8e95a2 !important;
+    margin-top: 2px;
+  }
+}
+
+.sx-detail-date-head > .sx-detail-label {
+  // Title-row badges (postponed N days / lasts N days): the label keeps the same vertical space as the badge
+  // padding, so the title row height stays the same whether a badge appears or not, and the content below
+  // doesn't jump
+  padding-block: 1px;
+}
+
+.sx-detail-pri-head > .sx-detail-label {
+  padding-block: 3px;
+}
+
+.sx-detail-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.sx-detail .sx-detail-btns {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  padding: 12px 20px 14px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  background: #ffffff;
+  z-index: 2;
+  .theme-dark & {
+    background: #1c1e24;
+    border-top-color: rgba(255, 255, 255, 0.07);
+  }
+  @include phone {
+    // On phones the bottom action bar is fixed right above the Obsidian floating bottom bar, never scrolling
+    // away with the content and never covered
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 14px calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    button {
+      width: 100% !important;
+      border-radius: 11px !important;
+      height: 38px !important;
+      padding: 0 4px !important;
+      font-size: 13px !important;
+      white-space: nowrap !important;
+    }
+  }
+}
+
+.sx-detail .sx-detail-btns button:not(.clickable-icon):focus,
+.sx-detail .sx-detail-quick button.sx-btn-xs:not(.clickable-icon):focus,
+.sx-detail .sx-detail-head button:not(.clickable-icon):focus,
+.sx-detail .sx-subtask button:not(.clickable-icon):focus {
+  @include focus-glow;
+}
+
+.sx-detail button.sx-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background-color: #f4f5f7 !important;
+  color: #4b5563 !important;
+  font-size: 12.5px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  &:hover {
+    @include soft-button-hover;
+  }
+  .theme-dark & {
+    background-color: #272a33 !important;
+    color: #cbd5e1 !important;
+  }
+  .theme-dark &:hover {
+    @include soft-button-hover-dark;
+  }
+}
+
+.sx-detail button.sx-btn-primary {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background-color: #0071e3 !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24) !important;
+  transition: background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  &:hover {
+    background-color: #0062c4 !important;
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.32) !important;
+  }
+}
+
+.sx-detail .sx-detail-btns button.sx-btn-primary:not(.clickable-icon):focus {
+  box-shadow: var(--sx-focus-glow-filled) !important;
+}
+
+.sx-detail button.sx-btn-danger {
+  color: #e11d48 !important;
+  background-color: rgba(225, 29, 72, 0.08) !important;
+  &:hover {
+    background-color: rgba(225, 29, 72, 0.14) !important;
+  }
+}
+
+.sx-detail .sx-detail-quick button.sx-btn-xs {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  @include phone {
+    height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    border-radius: 999px !important;
+  }
+}
+
+.sx-detail .sx-sub-add-box {
+  background: #f4f5f7;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  .theme-dark & {
+    background: #252832;
+  }
+  @include phone {
+    height: 40px;
+    padding: 0 12px;
+  }
+}
+
+.sx-detail button.sx-mobile-back-btn:not(.clickable-icon) {
+  @include phone {
+    // Native "‹ Back" button at the top left of the detail drawer
+    display: inline-flex !important;
+    align-items: center;
+    margin-right: 4px;
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 10px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    background-color: #f2f3f6 !important;
+    color: #111827 !important;
+  }
+}
+
+@include phone {
+  .theme-dark .sx-detail button.sx-mobile-back-btn {
+    background-color: #272a33 !important;
+    color: #f8fafc !important;
+  }
+  // Phones already have a prominent "‹ Back", so hide the redundant small × button at the top right to reduce
+  // clutter
+  .sx-detail .sx-detail-head > .sx-icon-btn {
+    display: none !important;
+  }
+  // Quick date pills and important/urgent pills: uniform 13px font size, comfortable 34px height
+  .sx-detail .sx-detail-quick {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+}
+
+.sx-detail .sx-subtask {
+  @include phone {
+    min-height: 38px;
+    padding: 4px 2px;
+    input[type="text"] {
+      font-size: 14px !important;
+    }
+  }
+}
+
+.sx-detail .sx-subtask input[type="text"]:focus,
+.sx-detail .sx-detail-listpill.sx-detail-list-picker:focus-within,
+.sx-detail .sx-sub-add-box:focus-within {
+  @include focus-glow;
+}
+
+.sx-detail .sx-subtask {
+  button {
+    border-radius: 6px;
+  }
+  input[type="text"] {
+    border-radius: 6px;
+    padding-inline: 6px;
+  }
+}
+
+.sx-detail-date-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sx-detail .sx-detail-sec {
+  margin: 2px 0;
+}
+
+.sx-detail .sx-detail-tags.sx-field-tag-box .sx-tag-input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 26px !important;
+  padding: 0 4px !important;
+  min-width: 72px;
+  flex: 1;
+}
+
+.sx-detail .sx-detail-list-picker select.sx-detail-list-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--sx-c, #0071e3) !important;
+  cursor: pointer;
+  outline: none !important;
+  max-width: 145px;
+  text-overflow: ellipsis;
+  @include phone {
+    height: 34px !important;
+    font-size: 14px !important;
+  }
+}
+
+.sx-detail .sx-detail-list-picker .sx-detail-list-chev {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sx-c, #0071e3);
+  opacity: 0.75;
+  pointer-events: none;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-detail .sx-detail-pair input,
+.sx-detail .sx-detail-pair select {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+
+@include phone {
+  .sx-detail .sx-detail-pair input,
+  .sx-detail .sx-detail-pair select {
+    height: 40px !important;
+    font-size: 14px !important;
+    padding: 0 11px !important;
+  }
+}
+
+.sx-detail .sx-detail-pri-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  @include phone {
+    gap: 8px !important;
+  }
+}
+
+.sx-detail .sx-detail-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 12px 20px 18px;
+  @include phone {
+    padding: 12px 16px 20px !important;
+    gap: 12px !important;
+  }
+}
+
+.theme-dark .sx-detail select.sx-field-repeat option {
+  color: #a78bfa;
+}
