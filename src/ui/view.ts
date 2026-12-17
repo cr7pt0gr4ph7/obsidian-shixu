@@ -25,6 +25,7 @@ import { captureRailSearchFocus, restoreRailSearchFocus } from "./view/rail/sear
 import { buildHeader } from "./view/header/header";
 import { buildActiveFilterBanner, buildFilterBar } from "./view/header/filterBar";
 import { buildBatchBar } from "./view/header/batchBar";
+import { onGlobalKey } from "./view/keyboard";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -90,7 +91,7 @@ export class ShixuView extends ItemView {
   /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
   detailSaveAndClose: ((markDone: boolean) => void) | null = null;
 
-  private keyHandler = (ev: KeyboardEvent) => this.onGlobalKey(ev);
+  private keyHandler = (ev: KeyboardEvent) => onGlobalKey(this, ev);
 
   constructor(leaf: WorkspaceLeaf, store: TaskStore, saveSettings: () => Promise<void>, openSettings: () => void) {
     super(leaf);
@@ -139,7 +140,7 @@ export class ShixuView extends ItemView {
       if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
       // When no element has focus (e.g. after pressing Escape blurs an input), the key press doesn't pass through contentEl, so hand it to the view here
-      if (ev.target === document.body && !ev.defaultPrevented) this.onGlobalKey(ev);
+      if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this, ev);
       ev.preventDefault();
     });
     this.lastRenderedDay = today();
@@ -206,91 +207,6 @@ export class ShixuView extends ItemView {
   }
 
   // ---------- Keyboard shortcuts ----------
-
-  private onGlobalKey(ev: KeyboardEvent) {
-    const target = ev.target as HTMLElement | null;
-    const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
-
-    // Memos: Ctrl/Cmd + E toggles between edit and preview
-    if (this.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
-      ev.preventDefault();
-      void (async () => {
-        if (this.pendingMemoFlush) await this.pendingMemoFlush();
-        this.memoPreview = !this.memoPreview;
-        this.render();
-      })();
-      return;
-    }
-
-    if (ev.key === "Escape") {
-      // While the tag suggestion list is open, Escape only closes the list
-      if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
-      if (inInput) {
-        target.blur();
-      } else if (this.expandedQuad) {
-        this.expandedQuad = null;
-        this.render();
-      } else if (this.batchMode) {
-        this.batchMode = false;
-        this.batchIds.clear();
-        this.render();
-      } else if (this.selectedId) {
-        void this.flushPendingEdits().then(() => {
-          this.selectedId = null;
-          this.render();
-        });
-      } else if (this.query || this.activeTag) {
-        this.query = "";
-        this.activeTag = null;
-        this.render();
-      }
-      return;
-    }
-
-    if (inInput) return;
-
-    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-      const search = this.contentEl.querySelector<HTMLInputElement>(".sx-search");
-      if (search) {
-        ev.preventDefault();
-        search.focus();
-        search.select();
-      }
-      return;
-    }
-
-    if (ev.key.toLowerCase() === "n" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-      ev.preventDefault();
-      this.openContextAddModal();
-      return;
-    }
-
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) {
-      if (this.store.canUndo) {
-        ev.preventDefault();
-        void this.doUndo();
-      }
-      return;
-    }
-
-    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-      const taskEls = [...this.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
-      if (!taskEls.length) return;
-      ev.preventDefault();
-      const idx = this.selectedId ? taskEls.findIndex((el) => el.dataset.id === this.selectedId) : -1;
-      const nextIdx = ev.key === "ArrowDown" ? (idx + 1) % taskEls.length : (idx <= 0 ? taskEls.length - 1 : idx - 1);
-      this.selectedId = taskEls[nextIdx].dataset.id || null;
-      this.render();
-      const activeEl = this.contentEl.querySelector(`.sx-task[data-id="${this.selectedId}"]`);
-      activeEl?.scrollIntoView({ block: "nearest" });
-      return;
-    }
-
-    if (ev.key === " " && this.selectedId && target?.tagName !== "BUTTON") {
-      ev.preventDefault();
-      void this.store.toggle(this.selectedId);
-    }
-  }
 
   isCoarsePointer(): boolean {
     return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
