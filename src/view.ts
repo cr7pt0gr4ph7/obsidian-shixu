@@ -32,12 +32,12 @@ const SECTIONS: { key: Section; label: string; group: string; icon: string }[] =
 
 const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "all", label: tr("common.all") },
-  { key: "favorites", label: tr("common.favorites") },
   { key: "today", label: tr("common.today") },
   { key: "overdue", label: tr("common.postponed") },
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
+  { key: "favorites", label: tr("common.favorites") },
 ];
 
 function renderLinkedText(container: HTMLElement, text: string, onOpenLink: (link: string) => void) {
