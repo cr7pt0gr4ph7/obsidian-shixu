@@ -288,6 +288,13 @@ Useful techniques:
   while it is open times out ("subtree intercepts pointer events"). Check for
   `.sx-detail` first and skip the click when the panel is already open, e.g. when
   re-running a script.
+- **Escape switches away from non-navigation views.** Obsidian has a `keydown`
+  listener on `window` (bubble phase): on an Escape that wasn't
+  `preventDefault()`ed, if the active view isn't a navigation view (the Shixu view
+  isn't), it activates the most recently used navigation leaf, e.g. a note. Test
+  Escape with a Markdown note open in another tab; with only the Shixu view open,
+  the bug doesn't show. Check `app.workspace.activeLeaf.view.getViewType()` after
+  each key.
 - **Task ids (`sx_1`, `sx_2`, ...) are assigned when the files are parsed.** After a
   reload, adding a subtask shifts the ids of later tasks. Find tasks by title in
   scripts, not by a hard-coded id.
