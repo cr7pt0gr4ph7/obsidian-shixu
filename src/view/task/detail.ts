@@ -2,9 +2,9 @@
 import { Notice, setIcon } from "obsidian";
 import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import { createPillLabel, initPillGroup, syncPillGroup } from "../controls/pills";
-import { initToolbarGroup } from "../controls/toolbar";
-import { autoSizeTextarea } from "../controls/textarea";
+import { PillGroup } from "../controls/pills";
+import { ToolbarGroup } from "../controls/toolbar";
+import { Textarea } from "../controls/textarea";
 import { isImeEvent } from "../ime";
 import type { ListInfo, TaskNode } from "../../store";
 import { TagSuggest } from "../suggest/tag";
@@ -61,7 +61,7 @@ export class TaskDetail {
     const title = body.createEl("textarea", { cls: "sx-detail-title sx-auto-ta", placeholder: tr("view.taskName"), attr: { "data-focus-key": "title" } });
     title.rows = 1;
     title.value = t.title;
-    const resizeTitle = () => autoSizeTextarea(title, 36, 220);
+    const resizeTitle = () => Textarea.autoSize(title, 36, 220);
     window.requestAnimationFrame(resizeTitle);
     window.setTimeout(() => {
       if (title.isConnected) resizeTitle();
@@ -95,7 +95,7 @@ export class TaskDetail {
     const note = body.createEl("textarea", { cls: "sx-detail-note sx-auto-ta", placeholder: tr("view.addANote"), attr: { "data-focus-key": "note" } });
     note.rows = 1;
     note.value = t.note.join("\n");
-    window.requestAnimationFrame(() => autoSizeTextarea(note, 38, 320));
+    window.requestAnimationFrame(() => Textarea.autoSize(note, 38, 320));
     let noteTimer: number | null = null;
     let noteDirty = false;
     const flushNote = async (emit = false) => {
@@ -117,7 +117,7 @@ export class TaskDetail {
       await flushNote(false);
     };
     note.addEventListener("input", () => {
-      autoSizeTextarea(note, 38, 320);
+      Textarea.autoSize(note, 38, 320);
       noteDirty = true;
       if (noteTimer !== null) window.clearTimeout(noteTimer);
       noteTimer = window.setTimeout(() => void flushNote(false), 600);
@@ -271,7 +271,7 @@ export class TaskDetail {
       q(tr("view.nextWeek"), fmtDate(addDays(base, 7)));
       q(tr("view.nextMonth"), fmtDate(new Date(base.getFullYear(), base.getMonth() + 1, Math.min(base.getDate(), new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate()))));
       if (t.due || t.startDate) q(tr("common.clear"), null);
-      initToolbarGroup(quickRow, quickBtns, ctx.detailQuickIndex, (i) => (ctx.detailQuickIndex = i));
+      ToolbarGroup.init(quickRow, quickBtns, ctx.detailQuickIndex, (i) => (ctx.detailQuickIndex = i));
     }
 
     // Priority: colored quadrant pills consistent with the "New task" modal
@@ -279,7 +279,7 @@ export class TaskDetail {
     priHead.createSpan("sx-detail-label").setText(tr("common.priority"));
     if (t.postponed > 0) priHead.createSpan("sx-detail-od-badge").setText(tr("view.postponedBadge", { count: t.postponed }));
     const priPills = body.createDiv("sx-detail-pri-pills");
-    initPillGroup(priPills);
+    PillGroup.init(priPills);
     const priOpts = [
       { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "is-q1" },
       { label: tr("common.important"), imp: true, urg: false, cls: "is-q2" },
@@ -291,14 +291,14 @@ export class TaskDetail {
       const active = t.important === o.imp && t.urgent === o.urg;
       const b = priPills.createEl("button", { cls: `sx-add-pill sx-pri-pill ${o.cls}`, attr: { "data-focus-key": `pri:${o.label}`, "data-focus-group": "pri" } });
       b.createSpan("sx-pri-dot");
-      createPillLabel(b, o.label);
+      PillGroup.createLabel(b, o.label);
       b.addEventListener("click", () => {
         if (active) return;
         void ctx.store.update(t.id, { important: o.imp, urgent: o.urg });
       });
       priBtns.push(b);
     }
-    syncPillGroup(priBtns, (i) => t.important === priOpts[i].imp && t.urgent === priOpts[i].urg);
+    PillGroup.sync(priBtns, (i) => t.important === priOpts[i].imp && t.urgent === priOpts[i].urg);
 
     // Tags area (soft light cyan background)
     body.createDiv("sx-detail-label").setText(tr("common.tags"));

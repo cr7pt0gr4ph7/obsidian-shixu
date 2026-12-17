@@ -3,9 +3,9 @@ import { tr } from "../../i18n";
 import { today, parseDateOrToday, fmtDate, addDays, diffDays, humanRepeat } from "../../parser/dates";
 import { TaskStore } from "../../store";
 import { TagSuggest } from "../suggest/tag";
-import { initPillGroup, syncPillGroup, createPillLabel } from "../controls/pills";
-import { renderSmartPreview } from "../controls/smartPreview";
-import { autoSizeTextarea } from "../controls/textarea";
+import { PillGroup } from "../controls/pills";
+import { SmartPreview } from "../controls/smartPreview";
+import { Textarea } from "../controls/textarea";
 import { isImeEvent } from "../ime";
 
 /**
@@ -47,15 +47,15 @@ export class AddTaskModal extends Modal {
     });
     const preview = editorCard.createDiv("sx-smart-preview");
     preview.addClass("sx-hidden");
-    input.addEventListener("input", () => renderSmartPreview(preview, input.value));
+    input.addEventListener("input", () => SmartPreview.render(preview, input.value));
 
     const noteArea = editorCard.createEl("textarea", {
       cls: "sx-add-note-inp sx-auto-ta",
       placeholder: tr("modal.noteOptional"),
     });
     noteArea.rows = 1;
-    noteArea.addEventListener("input", () => autoSizeTextarea(noteArea, 34, 220));
-    window.requestAnimationFrame(() => autoSizeTextarea(noteArea, 34, 220));
+    noteArea.addEventListener("input", () => Textarea.autoSize(noteArea, 34, 220));
+    window.requestAnimationFrame(() => Textarea.autoSize(noteArea, 34, 220));
 
     // 2. Quick date pills + precise start/end date/time (soft light sky blue)
     const nowStr = today();
@@ -73,7 +73,7 @@ export class AddTaskModal extends Modal {
     const spanBadge = dateHead.createSpan("sx-add-span-badge sx-hidden");
 
     const quickDates = dateSection.createDiv("sx-add-pills");
-    initPillGroup(quickDates);
+    PillGroup.init(quickDates);
     const datePresets = [
       { label: tr("common.today"), val: nowStr },
       { label: tr("common.tomorrow"), val: tmrStr },
@@ -97,7 +97,7 @@ export class AddTaskModal extends Modal {
     const timeInput = timeCol.createEl("input", { cls: "sx-add-field sx-field-date", type: "time", value: this.opts.timeStr || "" });
 
     const syncDateUi = () => {
-      syncPillGroup(
+      PillGroup.sync(
         presetBtns.map((p) => p.el),
         (i) => !curStartDate && presetBtns[i].val === curDate
       );
@@ -112,7 +112,7 @@ export class AddTaskModal extends Modal {
 
     for (const p of datePresets) {
       const b = quickDates.createEl("button", { cls: "sx-add-pill" });
-      createPillLabel(b, p.label);
+      PillGroup.createLabel(b, p.label);
       b.addEventListener("click", () => {
         curDate = p.val;
         dueInput.value = curDate;
@@ -145,7 +145,7 @@ export class AddTaskModal extends Modal {
     const priSection = this.contentEl.createDiv("sx-add-sec");
     priSection.createDiv("sx-add-sec-lbl").setText(tr("common.priority"));
     const priPills = priSection.createDiv("sx-add-pills");
-    initPillGroup(priPills);
+    PillGroup.init(priPills);
     const priOpts = [
       { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "is-q1" },
       { label: tr("common.important"), imp: true, urg: false, cls: "is-q2" },
@@ -154,7 +154,7 @@ export class AddTaskModal extends Modal {
     ];
     const priBtns: { imp: boolean; urg: boolean; el: HTMLButtonElement; }[] = [];
     const syncPri = () => {
-      syncPillGroup(
+      PillGroup.sync(
         priBtns.map((x) => x.el),
         (i) => priBtns[i].imp === important && priBtns[i].urg === urgent
       );
@@ -162,7 +162,7 @@ export class AddTaskModal extends Modal {
     for (const o of priOpts) {
       const b = priPills.createEl("button", { cls: `sx-add-pill sx-pri-pill ${o.cls}` });
       b.createSpan("sx-pri-dot");
-      createPillLabel(b, o.label);
+      PillGroup.createLabel(b, o.label);
       b.addEventListener("click", () => {
         important = o.imp;
         urgent = o.urg;
