@@ -5,9 +5,33 @@ that work on this plugin. Each guide is written to be followed step by step.
 
 | File | Use it when |
 | --- | --- |
+| [`unit-tests.md`](unit-tests.md) | You need to run, fix or add unit tests (`npm test`). |
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
+
+## Running and writing the unit tests
+
+[`unit-tests.md`](unit-tests.md) covers the unit tests that run in Node against
+the source modules, with `obsidian` replaced by a small stub.
+
+What it covers:
+
+- **Two setups:** Vitest on `v2` and branches based on it (`*.test.ts` files),
+  and the old `test/run.ts` assert script on `main`, `staging` and
+  `new-staging`. How to tell which one a branch uses.
+- **Running:** `npm ci` (with a workaround when `registry.npmmirror.com` is
+  blocked), `npm test`, running one file or one test by name, watch mode, and
+  `npm run build` for the type check that Vitest skips.
+- **Layout:** what each test file covers, the Vitest config and the `obsidian`
+  stub.
+- **Writing tests:** global settings are reset before every test in
+  `test/setup.ts`, so set what a test needs inside it. `DEFAULT_SETTINGS` is
+  always English in Node. Use a fixed "now", `toMatchObject` and `it.each`, a
+  fake vault for `TaskStore`, and keep the lockfile on the mirror registry when
+  adding dependencies.
+- **The old script:** `ok`/`FAIL` output, shared state from top to bottom, and
+  which files in `test/` are stale.
 
 ## Testing the plugin in a real Obsidian instance
 
