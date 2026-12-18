@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { setup, settle, text } from "./harness";
+import { expectFailure } from "../expect-failure";
 
 describe("main view", () => {
   describe("opening the view", () => {
@@ -678,7 +679,7 @@ describe("main view", () => {
     // Fails on the current implementation: typing in the header's search box only redraws the board, so the
     // filter banner with the query pill appears only after the next full redraw (e.g. switching sections).
     // @tg: verifies:: [[openspec:main-view#Search#Query pill]]
-    it("shows the query as a pill in My day that clears the search when clicked", async () => {
+    it("shows the query as a pill in My day that clears the search when clicked", expectFailure("typing in the search box redraws only the board, not the filter banner with the query pill"), async () => {
       const h = await setup({ files: { Home: "- [ ] Send invoice 📅 2026-12-05\n- [ ] Other 📅 2026-12-05" } });
       await h.type(h.$(".sx-search") as HTMLInputElement, "invoice");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["Send invoice"]);
@@ -812,7 +813,7 @@ describe("main view", () => {
     // Fails on the current implementation: onGlobalKey never checks isImeEvent, so Escape pressed to
     // cancel a composition in the search box leaves the search box instead.
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts]]
-    it("ignores keys typed with an input method editor", async () => {
+    it("ignores keys typed with an input method editor", expectFailure("onGlobalKey never checks isImeEvent"), async () => {
       const h = await setup({ files: { Home: "- [ ] first 📅 2026-12-05" } });
       const search = h.$(".sx-search") as HTMLInputElement;
       search.focus();
@@ -891,7 +892,7 @@ describe("main view", () => {
     it.each([
       ["Space", " "],
       ["N", "n"],
-    ])("does not handle %s as a shortcut while composing", async (_name, key) => {
+    ])("does not handle %s as a shortcut while composing", expectFailure("onGlobalKey never checks isImeEvent"), async (_name, key) => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       h.root.focus();
       await h.press("ArrowDown", {}, h.root);

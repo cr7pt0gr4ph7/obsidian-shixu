@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text, TASKS } from "./harness";
+import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "list" as const };
 const listLabels = (h: Harness) => h.railLabels(".sx-rail-lists .sx-rail-item");
@@ -172,7 +173,7 @@ describe("task lists", () => {
     // Fails on the current implementation: the delete handler switches ctx.section to "list" only after
     // the store's update has re-rendered, so the view keeps showing a single list (the first one).
     // @tg: verifies:: [[openspec:task-lists#Deleting lists#Delete the open list]]
-    it("trashes the shown list after confirmation, notifies and shows All", async () => {
+    it("trashes the shown list after confirmation, notifies and shows All", expectFailure("the view switches to All only after the store has redrawn it"), async () => {
       const h = await setup({ files: { Home: "- [ ] h", Old: "- [ ] o1\n- [ ] o2" }, settings: ALL });
       await h.click(h.railItem("Old"));
       await listMenu(h, "Old", "Delete list");

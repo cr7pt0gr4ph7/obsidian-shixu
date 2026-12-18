@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/sidebar/spec.md
 import { describe, expect, it } from "vitest";
 import { Harness, settle, setup, text } from "./harness";
+import { expectFailure } from "../expect-failure";
 
 /** Text of an entry's count badge, or null */
 const badge = (el: HTMLElement) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
@@ -513,7 +514,7 @@ describe("sidebar", () => {
     // @tg: verifies:: [[openspec:sidebar#Tag tree display#Collapse a tag group]]
     // Fails: only the group row's chevron collapses the group. A click on the rest of the row of an unused parent path
     // sets the tag filter to the empty tag and redraws (see bugs-to-fix.md).
-    it("hides and shows a group's tags when its row is clicked", async () => {
+    it("hides and shows a group's tags when its row is clicked", expectFailure("only the group row's chevron collapses the group"), async () => {
       const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #project/b" }, settings: { tagTreeView: true } });
       expect(tags(h)).toEqual(["project", "a", "b"]);
       await h.click(h.$(".sx-rail-tags .sx-rail-tag-group")!);

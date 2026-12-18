@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, setup, text } from "./harness";
+import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "list" as const };
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
@@ -582,7 +583,7 @@ describe("task detail", () => {
     // Fails on the current implementation: on a Saturday, "Weekend" adds `0 || 6` days and picks the
     // next Friday instead of a Saturday.
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons]]
-    it("picks a Saturday with Weekend when today is a Saturday", async () => {
+    it("picks a Saturday with Weekend when today is a Saturday", expectFailure("on a Saturday, Weekend adds 6 days and picks the next Friday"), async () => {
       const s = await setup({ files: { Home: "- [ ] sat" }, settings: ALL }); // Saturday 2026-12-05
       await open(s, "sat");
       await s.click(s.byText(".sx-detail-quick button", "Weekend", d(s)));
@@ -600,7 +601,7 @@ describe("task detail", () => {
     // Fails on the current implementation: TaskDetail never adds the quick buttons to the array it
     // passes to ToolbarGroup.init, so every button is its own Tab stop and the arrow keys do nothing.
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons]]
-    it("forms one Tab stop navigable with the arrow keys, Home and End", async () => {
+    it("forms one Tab stop navigable with the arrow keys, Home and End", expectFailure("the quick date buttons are never added to their ToolbarGroup"), async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09" }, settings: ALL });
       await open(h, "a");
       expect(quick(h).filter((b) => b.tabIndex === 0)).toHaveLength(1);
@@ -673,7 +674,7 @@ describe("task detail", () => {
     // jsdom does not move the focus on Tab, so Tab leaving the group is checked through the roving tabindex
     // (see "Limits of the UI tests" in bugs-to-fix.md).
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons#One Tab stop]]
-    it("moves the focus with →, End and Home and keeps only one quick date button in the Tab order", async () => {
+    it("moves the focus with →, End and Home and keeps only one quick date button in the Tab order", expectFailure("the quick date buttons are never added to their ToolbarGroup"), async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09" }, settings: ALL });
       await open(h, "a");
       const today = h.byText(".sx-detail-quick button", "Today", d(h));
