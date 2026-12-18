@@ -61,6 +61,8 @@ Giving a task another date: from the task menu, the drawer's quick date buttons,
 - defines:: [[openspec:task-detail#Quick date buttons]]
 - defines:: [[openspec:planning-boards#Schedule interactions]]
 
+"This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[src/parser/dates.ts#nextSaturday]], so they always pick the same day.
+
 ### Auto-postpone
 
 When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.

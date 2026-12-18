@@ -1,7 +1,7 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
 import { tr } from "../i18n";
 import { extractTags } from "../tags";
-import { addDays, fmtDate, pad, parseDate, today } from "./dates";
+import { addDays, fmtDate, nextSaturday, pad, parseDate, today } from "./dates";
 
 /** Languages that can be enabled for quick-add parsing */
 export type QuickAddLang = "zh" | "en";
@@ -305,9 +305,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     due = now;
   });
   takeWords(kw.weekend, () => {
-    const cur = t.getDay();
-    const add = cur === 6 ? 0 : (6 - cur + 7) % 7;
-    due = fmtDate(addDays(t, add));
+    due = fmtDate(nextSaturday(t));
   });
   takeWords(kw.endOfMonth, () => {
     due = fmtDate(new Date(t.getFullYear(), t.getMonth() + 1, 0));

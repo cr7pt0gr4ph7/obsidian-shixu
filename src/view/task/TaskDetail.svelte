@@ -3,7 +3,7 @@
   import { Notice } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+  import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { autoSize, resizeTextarea } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
@@ -51,6 +51,7 @@
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
 
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
@@ -62,7 +63,7 @@
     const q: { label: string; date: string | null }[] = [
       { label: tr("common.today"), date: today() },
       { label: tr("common.tomorrow"), date: fmtDate(addDays(base, 1)) },
-      { label: tr("view.weekend"), date: fmtDate(addDays(base, (6 - base.getDay() + 7) % 7 || 6)) },
+      { label: tr("view.weekend"), date: fmtDate(nextSaturday(base)) },
       { label: tr("view.nextWeek"), date: fmtDate(addDays(base, 7)) },
       { label: tr("view.nextMonth"), date: fmtDate(nextMonth) },
     ];

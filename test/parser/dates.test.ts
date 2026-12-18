@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRepeat, humanDate, humanRepeat, nextOccurrence, overdueDays } from "../../src/parser/dates";
+import { canonicalRepeat, fmtDate, humanDate, humanRepeat, nextOccurrence, nextSaturday, overdueDays, parseDate } from "../../src/parser/dates";
 import { setLang } from "../../src/i18n";
 
 const NOW = "2026-12-05"; // Saturday
@@ -12,6 +12,18 @@ describe("nextOccurrence", () => {
     ["every month", "2026-11-01", "2027-01-01"], // overdue: rolls forward into the future
   ])("%s from %s → %s", (rule, from, next) => {
     expect(nextOccurrence(rule, from, NOW)).toBe(next);
+  });
+});
+
+describe("nextSaturday", () => {
+  it.each([
+    ["2026-12-05", "2026-12-05"], // Saturday: today
+    ["2026-12-06", "2026-12-12"], // Sunday: six days later
+    ["2026-12-02", "2026-12-05"], // Wednesday
+    ["2026-12-04", "2026-12-05"], // Friday
+    ["2026-12-31", "2027-01-02"], // across the year end
+  ])("%s → %s", (from, sat) => {
+    expect(fmtDate(nextSaturday(parseDate(from)!))).toBe(sat);
   });
 });
 
