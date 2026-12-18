@@ -57,3 +57,21 @@ The two specs conflict: the recurrence spec computes from the task's date, while
 - Tests: the next-date tests in `test/ui/recurrence.test.ts` turn auto-postpone off, so they pass. With the default settings, the tests for these four scenarios fail.
 
 Possible fixes: remember the original date when auto-postpone moves a task (for example in a field) and count the next occurrence from it, or leave repeating tasks out of auto-postpone. Or, if the current behavior is intended, state in the recurrence spec that its scenarios assume auto-postpone is off and add a scenario for an auto-postponed task.
+
+# Limits of the UI tests
+
+Some scenarios can only be checked in part, because jsdom has no layout and does not move the focus on Tab. These are not bugs in the plugin. Check them in real Obsidian (see `docs/agents/testing-in-obsidian.md` on the `claude/agent-guide` branch) until the tests can cover them.
+
+## The note field's growth is faked
+
+jsdom computes no layout, so a textarea's `scrollHeight` is always 0. The test makes `scrollHeight` follow the number of lines, then checks the height that `Textarea.autoSize` (`src/view/controls/textarea.ts`) sets in `--sx-ta-h`. It does not check that the field really grows on screen, for example that the CSS uses `--sx-ta-h` or that long text scrolls once the field reaches its maximum height.
+
+- Spec: `openspec/specs/new-task-dialog/spec.md`, requirement "Dialog fields", scenario "Growing note field".
+- Test in `test/ui/new-task-dialog.test.ts`, under "fields": "grows the note field with its content".
+
+## Tab moving on from a group of pills is not checked
+
+jsdom does not move the focus when Tab is pressed. The test checks the roving tabindex that `PillGroup.sync` (`src/view/controls/pills.ts`) sets: only the selected pill has `tabIndex` 0, so Tab should leave the group from it. It does not check that Tab really moves the focus to the next group of the dialog.
+
+- Spec: `openspec/specs/new-task-dialog/spec.md`, requirement "Date presets and inputs", scenario "Keyboard navigation of pills".
+- Test in `test/ui/new-task-dialog.test.ts`, under "date presets and inputs": "moves the selection and the focus with → and keeps only the selected pill in the Tab order".
