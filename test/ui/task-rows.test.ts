@@ -276,8 +276,8 @@ describe("task rows", () => {
       expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch mode]]
-    it("shows checkboxes instead of circles, closes the drawer and clears the selection when leaving", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkboxes and closed drawer]]
+    it("closes the drawer and shows checkboxes instead of circles on top-level rows", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub\n- [ ] b" }, settings: { defaultSection: "list" } });
       await h.click(line(h.row("a")));
       expect(h.detail).not.toBeNull();
@@ -286,14 +286,51 @@ describe("task rows", () => {
       expect(h.detail).toBeNull();
       expect(h.$(".sx-batch-chk", line(h.row("a")))).not.toBeNull();
       expect(h.$(".sx-circle", line(h.row("a")))).toBeNull();
+      expect(h.$(".sx-batch-chk", line(h.row("b")))).not.toBeNull();
       // subtasks keep their circle
       expect(h.$(".sx-circle", h.row("sub"))).not.toBeNull();
-      await h.toggle(h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement);
+      expect(h.$(".sx-batch-chk", h.row("sub"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Deselect a row]]
+    it("unchecks a selected row clicked again", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      await h.click(line(h.row("a")));
+      expect((h.$(".sx-batch-chk", h.row("a")) as HTMLInputElement).checked).toBe(false);
+      expect((h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement).checked).toBe(true);
       expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      // the checkbox deselects too
+      await h.toggle(h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement);
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Leave batch mode]]
+    it("clears the selection when leaving batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.toggle(h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
       await h.click(h.button("Exit batch"));
       expect(h.$(".sx-batchbar")).toBeNull();
+      expect(h.$(".sx-batch-chk")).toBeNull();
       await h.click(h.button("Batch"));
       expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+      expect(h.$$(".sx-batch-chk").filter((el) => (el as HTMLInputElement).checked)).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Batch mode from the mobile menu]]
+    it("turns batch mode on from the ⋯ menu on a phone", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, coarse: true, width: 400 });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Batch edit");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$(".sx-batchbar")).not.toBeNull();
+      expect(h.$$(".sx-batch-chk")).toHaveLength(2);
     });
   });
 
