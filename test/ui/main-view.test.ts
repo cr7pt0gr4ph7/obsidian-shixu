@@ -887,6 +887,22 @@ describe("main view", () => {
       expect(h.titles().filter((t) => t !== "child")).toEqual(["a", "b", "parent"]);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Tooltips]]
+    it("tells what a click on a tag or list shows, with and without Ctrl", async () => {
+      const h = await setup({ files: FILES });
+      const tag = h.$(".sx-task-tag", h.row("a"))!;
+      const list = h.$(".sx-task-list", h.row("a"))!;
+      expect(tag.title).toBe("Show only tasks tagged with #x");
+      expect(list.title).toBe("Show only tasks from Home");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
+      await settle();
+      expect(tag.title).toBe("Show only tasks not tagged with #x");
+      expect(list.title).toBe("Show only tasks not from Home");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
+      await settle();
+      expect(tag.title).toBe("Show only tasks tagged with #x");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Cmd on macOS]]
     it("negates with Cmd like with Ctrl", async () => {
       const h = await setup({ files: FILES });

@@ -277,11 +277,13 @@
         {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-negating={ctx.negateHeld}
+              title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}
               onmouseenter={trackNegate}
               onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
             >{/each}{#if showList}<span
               class="sx-task-list"
               class:is-negating={ctx.negateHeld}
+              title={tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name })}
               onmouseenter={trackNegate}
               onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}

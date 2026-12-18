@@ -370,7 +370,9 @@ A click on a tag chip or list name in a task row SHALL show only the tasks with 
 list. A click with Ctrl (Cmd on macOS) held SHALL add a negative filter instead, shown as `-#tag` or
 `-List`, which hides the tasks tagged with the tag (not those with only a subtask tagged with it) or
 in the list. While Ctrl or Cmd is held, a tag or list name under the pointer SHALL be highlighted in
-red instead of the theme color.
+red instead of the theme color. On hover a tag chip SHALL show the tooltip "Show only tasks tagged
+with #tag" and a list name "Show only tasks from List"; while Ctrl or Cmd is held the tooltips SHALL
+read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
 
 #### Scenario: Exclude a tag
 - **GIVEN** "My day" shows `a #x` and `b`
@@ -386,6 +388,12 @@ red instead of the theme color.
 - **GIVEN** the pointer is over the chip `#x`
 - **WHEN** the user holds Ctrl
 - **THEN** the chip is red instead of the theme color, and returns to the theme color when Ctrl is released
+
+#### Scenario: Tooltips
+- **GIVEN** the interface is English and "My day" shows `a #x` in the list `Home`
+- **THEN** the chip `#x` has the tooltip "Show only tasks tagged with #x" and `Home` the tooltip "Show only tasks from Home"
+- **WHEN** the user holds Ctrl
+- **THEN** the tooltips are "Show only tasks not tagged with #x" and "Show only tasks not from Home"
 
 #### Scenario: Cmd on macOS
 - **WHEN** the user Cmd+clicks `#x` on a task row
