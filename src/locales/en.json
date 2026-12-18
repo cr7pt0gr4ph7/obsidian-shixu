@@ -421,8 +421,6 @@
     "clear": "Clear",
     "clearTagFilter": "Clear tag filters",
     "clickToChangeList": "Click to change list",
-    "clickToHideCompleted": "Click to hide completed tasks",
-    "clickToShowCompleted": "Click to show completed tasks",
     "close": "Close",
     "completedCount": "Completed ({{n}})",
     "completedOnly": "Completed only",

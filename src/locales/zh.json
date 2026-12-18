@@ -412,8 +412,6 @@
     "clear": "清空",
     "clearTagFilter": "清除标签筛选",
     "clickToChangeList": "点击切换所属清单",
-    "clickToHideCompleted": "点击隐藏已完成任务",
-    "clickToShowCompleted": "点击显示已完成任务",
     "close": "关闭",
     "completedCount": "已完成 ({{n}})",
     "completedOnly": "仅已完成",

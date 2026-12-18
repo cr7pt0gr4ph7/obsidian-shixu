@@ -70,11 +70,11 @@ describe("Header", () => {
 
     const btn = container.querySelector<HTMLButtonElement>(".sx-hide-done-btn")!;
     const before = ctx.hideDone();
-    expect(btn.title).toBe(before ? "Click to show completed tasks" : "Click to hide completed tasks");
+    expect(btn.title).toBe(before ? "Show completed" : "Hide completed");
     await fireEvent.click(btn);
     flushSync();
     expect(ctx.hideDone()).toBe(!before);
-    expect(btn.title).toBe(before ? "Click to hide completed tasks" : "Click to show completed tasks");
+    expect(btn.title).toBe(before ? "Hide completed" : "Show completed");
     expect(btn.getAttribute("aria-pressed")).toBe(String(!before));
     expect(container.querySelector<HTMLInputElement>(".sx-hide-done-toggle input")!.checked).toBe(!before);
   });
