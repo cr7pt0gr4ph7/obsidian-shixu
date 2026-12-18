@@ -22,3 +22,16 @@ files:
         > note of a
 
       Footer
+tasks:
+  before:
+    Home.md:
+      - title: a
+        note:
+          - note of a
+      - title: b
+  after:
+    Home.md:
+      - title: b
+      - title: a
+        note:
+          - note of a

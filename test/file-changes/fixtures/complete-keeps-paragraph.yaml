@@ -19,3 +19,14 @@ files:
 
       Some remark
       - [x] b ✅ 2026-12-05
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+      - title: b
+        status: x
+        completedAt: 2026-12-05

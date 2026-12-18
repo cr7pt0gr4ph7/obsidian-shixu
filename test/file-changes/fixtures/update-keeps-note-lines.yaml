@@ -34,3 +34,23 @@ files:
       ```
       - [ ] not a task
       ```
+tasks:
+  before:
+    Home.md:
+      - title: Parent
+        note:
+          - indented plain text
+          - "* idea"
+          - "  * nested idea"
+        subtasks:
+          - title: Child
+  after:
+    Home.md:
+      - title: Renamed parent
+        due: 2026-12-06
+        note:
+          - indented plain text
+          - "* idea"
+          - "  * nested idea"
+        subtasks:
+          - title: Child

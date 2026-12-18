@@ -27,6 +27,8 @@ The runner (`test/file-changes/runner.ts`) seeds the files into the UI harness's
 
 A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code. A fixture that exposes a known bug says why in `known_failure:` and stays in place, like a test marked with `expectFailure`.
 
+Each fixture also lists the tasks the plugin recognizes in its files before and after the changes. The `after` list is read by a new store from the written files, so a fixture checks that what the plugin writes reads back as intended. The `fuzz-*` fixtures mix Obsidian's and CommonMark's Markdown features into one file to find cases the parser or the writer gets wrong.
+
 <option id="yaml-fixtures" outcome="chosen">
 
 YAML fixtures with whole files before and after. Every save shows up as an exact diff, including empty lines and text outside tasks, and a new case needs no code.

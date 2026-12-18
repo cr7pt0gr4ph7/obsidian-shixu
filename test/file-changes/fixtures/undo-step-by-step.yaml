@@ -22,3 +22,13 @@ files:
       - [ ] a
       - [ ] b
       - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c

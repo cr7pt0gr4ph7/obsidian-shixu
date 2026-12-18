@@ -1,0 +1,113 @@
+# @tg: verifies:: [[openspec:task-file-format#Task lines]]
+# @tg: verifies:: [[openspec:task-file-format#Task lines#Box without a space]]
+# @tg: verifies:: [[openspec:task-file-format#Task lines#Bare dash]]
+# @tg: verifies:: [[openspec:task-file-format#Task lines#Other bullets]]
+description: Task lines in unusual forms, other bullets and checkbox statuses, scripts and icons; saving reads them back the same
+changes:
+  - type: complete
+    text: "完成报告"
+  - type: update
+    text: "- [ ] :smile: emoji"
+    data: { important: true }
+  - type: delete
+    text: "Bare box"
+files:
+  Inbox.md:
+    before: |
+      # Inbox
+
+      - [/] in progress (a status the plugin does not know)
+      - [>] forwarded
+      - [?] question
+      -[ ] no space after the dash
+      -
+      - [ ]
+      - [ ] Bare box
+      * [ ] star checkbox is not a task here
+      + [ ] plus checkbox is not a task here
+      1. [ ] numbered checkbox is not a task here
+      - [ ] 完成报告 #工作 📅 2026-12-05 ⏰ 9:30
+      - [ ] مهمة بالعربية
+      - [ ] :smile: emoji 👍🏽 and :LiCheck: icon
+      	- [ ] tab-indented subtask
+      		- [x] two tabs deep ✅ 2026-12-01
+      - [ ] trailing spaces for a line break  
+      - [ ] escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
+      - [ ] block reference ^block-1
+      - [ ] - [ ] task line inside a task line
+    after: |
+      # Inbox
+
+      - [ ] [/] in progress (a status the plugin does not know)
+      - [ ] [>] forwarded
+      - [ ] [?] question
+      - [ ] no space after the dash
+      - [ ] 
+      - [ ] 
+      - [x] 完成报告 #工作 📅 2026-12-05 ⏰ 09:30 ✅ 2026-12-05
+      * [ ] star checkbox is not a task here
+      + [ ] plus checkbox is not a task here
+      1. [ ] numbered checkbox is not a task here
+      - [ ] مهمة بالعربية
+      - [ ] :smile: emoji 👍🏽 and :LiCheck: icon [important::yes]
+        - [ ] tab-indented subtask
+          - [x] two tabs deep ✅ 2026-12-01
+      - [ ] trailing spaces for a line break
+      - [ ] escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
+      - [ ] block reference ^block-1
+      - [ ] - [ ] task line inside a task line
+tasks:
+  before:
+    Inbox.md:
+      - title: "[/] in progress (a status the plugin does not know)"
+      - title: "[>] forwarded"
+      - title: "[?] question"
+      - title: no space after the dash
+      - title: ""
+      - title: ""
+      - title: Bare box
+      - title: 完成报告
+        due: 2026-12-05
+        time: 09:30
+        tags:
+          - 工作
+      - title: مهمة بالعربية
+      - title: ":smile: emoji 👍🏽 and :LiCheck: icon"
+        subtasks:
+          - title: tab-indented subtask
+            subtasks:
+              - title: two tabs deep
+                status: x
+                completedAt: 2026-12-01
+      - title: trailing spaces for a line break
+      - title: escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
+      - title: block reference ^block-1
+      - title: "- [ ] task line inside a task line"
+  after:
+    Inbox.md:
+      - title: "[/] in progress (a status the plugin does not know)"
+      - title: "[>] forwarded"
+      - title: "[?] question"
+      - title: no space after the dash
+      - title: ""
+      - title: ""
+      - title: 完成报告
+        status: x
+        due: 2026-12-05
+        time: 09:30
+        completedAt: 2026-12-05
+        tags:
+          - 工作
+      - title: مهمة بالعربية
+      - title: ":smile: emoji 👍🏽 and :LiCheck: icon"
+        important: true
+        subtasks:
+          - title: tab-indented subtask
+            subtasks:
+              - title: two tabs deep
+                status: x
+                completedAt: 2026-12-01
+      - title: trailing spaces for a line break
+      - title: escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
+      - title: block reference ^block-1
+      - title: "- [ ] task line inside a task line"

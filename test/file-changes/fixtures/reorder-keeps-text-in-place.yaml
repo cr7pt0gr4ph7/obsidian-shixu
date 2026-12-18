@@ -18,3 +18,12 @@ files:
       - [ ] b
       ---
       - [ ] a
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: b
+      - title: a

@@ -30,3 +30,18 @@ files:
       Friday:
       - [ ] report
       - [ ] retro
+tasks:
+  before:
+    Home.md:
+      - title: report
+      - title: dishes
+    Work.md:
+      - title: standup
+      - title: retro
+  after:
+    Home.md:
+      - title: dishes
+    Work.md:
+      - title: standup
+      - title: report
+      - title: retro

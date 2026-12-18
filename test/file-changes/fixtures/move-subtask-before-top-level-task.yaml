@@ -23,3 +23,22 @@ files:
       - [ ] rehearse
         - [ ] with a timer
       - [ ] other
+tasks:
+  before:
+    Home.md:
+      - title: prepare talk
+        subtasks:
+          - title: draft slides
+          - title: rehearse
+            subtasks:
+              - title: with a timer
+      - title: other
+  after:
+    Home.md:
+      - title: prepare talk
+        subtasks:
+          - title: draft slides
+      - title: rehearse
+        subtasks:
+          - title: with a timer
+      - title: other

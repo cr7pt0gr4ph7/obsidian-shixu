@@ -21,3 +21,22 @@ files:
         - [ ] b2
       - [ ] b1
       - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+        due: 2026-12-07
+        subtasks:
+          - title: b1
+          - title: b2
+      - title: c
+  after:
+    Home.md:
+      - title: a
+      - title: b
+        due: 2026-12-07
+        subtasks:
+          - title: b2
+      - title: b1
+      - title: c

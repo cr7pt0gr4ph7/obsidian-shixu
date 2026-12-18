@@ -35,3 +35,30 @@ files:
       - [ ] report #work
         > numbers from Q3
         - [ ] draft
+tasks:
+  before:
+    Home.md:
+      - title: dishes
+      - title: report
+        tags:
+          - work
+        note:
+          - numbers from Q3
+        subtasks:
+          - title: draft
+      - title: laundry
+    Work.md:
+      - title: standup
+  after:
+    Home.md:
+      - title: dishes
+      - title: laundry
+    Work.md:
+      - title: standup
+      - title: report
+        tags:
+          - work
+        note:
+          - numbers from Q3
+        subtasks:
+          - title: draft

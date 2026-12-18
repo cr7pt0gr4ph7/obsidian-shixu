@@ -24,3 +24,15 @@ files:
       - [ ] c (first)
       - [x] a ✅ 2026-12-05
       - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: c (first)
+      - title: a
+        status: x
+        completedAt: 2026-12-05
+      - title: b

@@ -10,6 +10,8 @@ fixture:
 3. It performs each change by calling the store's public methods (`addTask`, `update`, `toggle`, `remove` or
    `moveTask`), one after the other.
 4. It compares each file with its `after` text, and checks that no other list file was created.
+5. If the fixture has a `tasks:` block, it compares the tasks the store read before the changes, and the tasks a new
+   store reads from the files after them, with that block.
 
 ```bash
 npx vitest run test/file-changes
@@ -51,6 +53,7 @@ files:
 | `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on. |
 | `changes` | yes | The changes, performed in order. |
 | `files` | yes | The list files, by path relative to the task folder (`Home.md`, `Work/Projects.md`). The list's name is the path without `.md`. |
+| `tasks` | no, but every fixture has one | The tasks the plugin recognizes in each file before and after the changes. Put it last. |
 
 Each entry under `files` has:
 
@@ -61,6 +64,41 @@ Each entry under `files` has:
 
 Write both as YAML literal blocks (`|`). They keep the line breaks and end with exactly one newline, like the files
 the plugin writes. Use `|+` to keep extra empty lines at the end of a `before` text.
+
+## Recognized tasks
+
+The `tasks:` block lists, for `before` and for `after`, every file of the fixture with its task tree. Use `[]` for a
+file without tasks.
+
+```yaml
+tasks:
+  before:
+    Home.md:
+      - title: a
+        due: 2026-12-05
+        note:
+          - first note line
+        subtasks:
+          - title: a1
+            status: x
+            completedAt: 2026-12-04
+  after:
+    Home.md: []
+```
+
+A task is listed with its `title` and only the fields that differ from a new open task: `status` (`x` or `"-"`),
+`createdAt`, `startDate`, `due`, `time`, `repeat`, `important`, `urgent`, `completedAt`, `postponed`, `order`, `tags`
+and `note`, then its `subtasks`. The `before` side is what the store read from the `before` texts. The `after` side
+is read by a new store from the files as the changes left them, so it also checks that the written files read back
+as intended.
+
+## Fuzz fixtures
+
+Files named `fuzz-*.yaml` mix many Markdown features into one list file to find what the parser and the writer get
+wrong: Obsidian's syntax (frontmatter, wikilinks and embeds, callouts, comments, highlights, math, footnotes, block
+ids, tags), CommonMark and GFM blocks (tables, fenced and indented code, HTML blocks, setext headings, other kinds of
+lists), icon shortcodes such as `:LiRocket:` and `:smile:`, other scripts and unusual task lines. Review their `after`
+texts and `tasks:` lists line by line against the spec before adding one.
 
 ## Finding a task
 

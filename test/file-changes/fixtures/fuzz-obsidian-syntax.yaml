@@ -1,0 +1,211 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept]]
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Callout after note text]]
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#HTML block ends the task]]
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Lazy continuation line]]
+description: A list file using Obsidian's Markdown features around and inside tasks; edits touch only the tasks' own lines
+changes:
+  - type: complete
+    text: "Review [[Q4 plan|the plan]]"
+  - type: update
+    text: ":LiRocket: Launch"
+    data: { title: ":LiRocket: Launch :tada:", due: 2026-12-09 }
+  - type: add
+    data: { title: "Read [[Reading list#Next]] ==soon== #reading" }
+  - type: move
+    text: Water the plants
+    before: { text: "Review [[Q4 plan" }
+files:
+  Home.md:
+    before: |
+      ---
+      aliases: [Chores, "Home tasks"]
+      tags:
+        - home
+        - list/personal
+      cssclasses: wide
+      description: >-
+        Folded text that
+        spans two lines
+      ---
+      # Home
+      > [!NOTE] About this list
+      > Everything for the **house**, see [[Household#Rules|the rules]] and ![[floor-plan.png|300]].
+      > > [!TIP]- Nested, folded
+      > > Keep it ==short==.
+
+      | Room | Owner |
+      | :--- | ----: |
+      | Kitchen | [[Alex]] |
+      | Hall \| porch | `everyone` |
+
+      $$
+      \sum_{i=1}^{n} chores_i = \infty
+      $$
+
+      - [ ] Review [[Q4 plan|the plan]] and ![[budget.pdf#page=2]] 📅 2026-12-05
+          Compare with [last year](https://example.com/2025#totals) and <https://example.org>.
+          > [!warning] Deadline
+          > Due **Friday** :LiAlarmClock:
+        * [ ] bullet that is not a task
+          + nested `+` bullet with $e^{i\pi}+1=0$
+        - [ ] Ask about line 3[^q]
+      - [ ] :LiRocket: Launch #project/alpha 🔺
+      Lazy continuation of the launch task with %%a hidden comment%%
+
+      %%
+      A comment block: [[Not a link]]
+      %%
+
+      ## Later today
+      Setext heading
+      --------------
+      1. first
+      2. second
+          1. nested
+
+      ```mermaid
+      graph TD
+        A[- [ ] not a task] --> B
+
+
+      ```
+      ```tasks
+      not done
+      due before tomorrow
+      ```
+      <details>
+      <summary>Hidden</summary>
+
+      - [ ] task line inside an HTML block
+      </details>
+      - [ ] Water the plants 🔁 every 3 days 📅 2026-12-06
+
+      [^q]: The footnote, with a ^[inline footnote].
+      [ref]: https://example.com "Link reference"
+
+      ***
+      Last words ~~struck~~ and *emphasis* and __strong__.
+    after: |
+      ---
+      aliases: [Chores, "Home tasks"]
+      tags:
+        - home
+        - list/personal
+      cssclasses: wide
+      description: >-
+        Folded text that
+        spans two lines
+      ---
+      # Home
+
+      > [!NOTE] About this list
+      > Everything for the **house**, see [[Household#Rules|the rules]] and ![[floor-plan.png|300]].
+      > > [!TIP]- Nested, folded
+      > > Keep it ==short==.
+
+      | Room | Owner |
+      | :--- | ----: |
+      | Kitchen | [[Alex]] |
+      | Hall \| porch | `everyone` |
+
+      $$
+      \sum_{i=1}^{n} chores_i = \infty
+      $$
+
+      - [ ] Water the plants 📅 2026-12-06 🔁 every 3 days
+      - [x] Review [[Q4 plan|the plan]] and ![[budget.pdf#page=2]] 📅 2026-12-05 ✅ 2026-12-05
+        > Compare with [last year](https://example.com/2025#totals) and <https://example.org>.
+
+        > [!warning] Deadline
+        > Due **Friday** :LiAlarmClock:
+        > * [ ] bullet that is not a task
+        >   + nested `+` bullet with $e^{i\pi}+1=0$
+        - [ ] Ask about line 3[^q]
+
+      %%
+      A comment block: [[Not a link]]
+      %%
+
+      ## Later today
+      Setext heading
+      --------------
+      1. first
+      2. second
+          1. nested
+
+      ```mermaid
+      graph TD
+        A[- [ ] not a task] --> B
+
+
+      ```
+      ```tasks
+      not done
+      due before tomorrow
+      ```
+      <details>
+      <summary>Hidden</summary>
+
+      - [ ] :LiRocket: Launch :tada: #project/alpha 📅 2026-12-09 [urgent::yes]
+        > Lazy continuation of the launch task with %%a hidden comment%%
+      </details>
+      - [ ] task line inside an HTML block
+      - [ ] Read [[Reading list#Next]] ==soon== #reading
+
+      [^q]: The footnote, with a ^[inline footnote].
+      [ref]: https://example.com "Link reference"
+
+      ***
+      Last words ~~struck~~ and *emphasis* and __strong__.
+tasks:
+  before:
+    Home.md:
+      - title: Review [[Q4 plan|the plan]] and ![[budget.pdf#page=2]]
+        due: 2026-12-05
+        note:
+          - Compare with [last year](https://example.com/2025#totals) and <https://example.org>.
+          - "[!warning] Deadline"
+          - "Due **Friday** :LiAlarmClock:"
+          - "* [ ] bullet that is not a task"
+          - "  + nested `+` bullet with $e^{i\\pi}+1=0$"
+        subtasks:
+          - title: Ask about line 3[^q]
+      - title: ":LiRocket: Launch"
+        urgent: true
+        tags:
+          - project/alpha
+        note:
+          - Lazy continuation of the launch task with %%a hidden comment%%
+      - title: task line inside an HTML block
+      - title: Water the plants
+        due: 2026-12-06
+        repeat: every 3 days
+  after:
+    Home.md:
+      - title: Water the plants
+        due: 2026-12-06
+        repeat: every 3 days
+      - title: Review [[Q4 plan|the plan]] and ![[budget.pdf#page=2]]
+        status: x
+        due: 2026-12-05
+        completedAt: 2026-12-05
+        note:
+          - Compare with [last year](https://example.com/2025#totals) and <https://example.org>.
+          - ""
+          - "[!warning] Deadline"
+          - "Due **Friday** :LiAlarmClock:"
+          - "* [ ] bullet that is not a task"
+          - "  + nested `+` bullet with $e^{i\\pi}+1=0$"
+        subtasks:
+          - title: Ask about line 3[^q]
+      - title: ":LiRocket: Launch :tada:"
+        due: 2026-12-09
+        urgent: true
+        tags:
+          - project/alpha
+        note:
+          - Lazy continuation of the launch task with %%a hidden comment%%
+      - title: task line inside an HTML block
+      - title: Read [[Reading list#Next]] ==soon==
+        tags:
+          - reading

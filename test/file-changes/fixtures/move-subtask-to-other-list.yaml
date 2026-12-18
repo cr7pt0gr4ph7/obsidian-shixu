@@ -38,3 +38,34 @@ files:
       - [ ] draft slides
         > use the new template
         - [ ] outline
+tasks:
+  before:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: draft slides
+            note:
+              - use the new template
+            subtasks:
+              - title: outline
+          - title: rehearse
+      - title: other
+    Work.md:
+      - title: standup
+  after:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: rehearse
+      - title: other
+    Work.md:
+      - title: standup
+      - title: draft slides
+        note:
+          - use the new template
+        subtasks:
+          - title: outline

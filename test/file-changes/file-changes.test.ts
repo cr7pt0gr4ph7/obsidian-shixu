@@ -25,6 +25,10 @@ describe("file change fixtures", () => {
         expect(run.files[file], `${file} after the changes`).toBe(after);
       }
       expect(run.extraFiles, "files the fixture does not list").toEqual([]);
+      if (fx.tasks) {
+        expect(run.tasks.before, "tasks recognized before the changes").toEqual(fx.tasks.before);
+        expect(run.tasks.after, "tasks recognized after the changes").toEqual(fx.tasks.after);
+      }
     });
   }
 });

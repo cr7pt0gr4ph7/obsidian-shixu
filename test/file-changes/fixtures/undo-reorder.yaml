@@ -15,3 +15,14 @@ files:
 
       Later:
       - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c
+  after:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c

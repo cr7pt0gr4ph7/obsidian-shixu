@@ -19,3 +19,28 @@ files:
       # Work
 
       - [ ] standup
+tasks:
+  before:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: draft slides
+            subtasks:
+              - title: outline
+          - title: rehearse
+    Work.md:
+      - title: standup
+  after:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: draft slides
+            subtasks:
+              - title: outline
+          - title: rehearse
+    Work.md:
+      - title: standup

@@ -23,3 +23,22 @@ files:
         > indented note
         - [ ] first step
         - [ ] new step ➕ 2026-12-05 [important::yes] [order::2]
+tasks:
+  before:
+    Home.md:
+      - title: Parent
+        note:
+          - indented note
+        subtasks:
+          - title: first step
+  after:
+    Home.md:
+      - title: Parent
+        note:
+          - indented note
+        subtasks:
+          - title: first step
+          - title: new step
+            createdAt: 2026-12-05
+            important: true
+            order: 2

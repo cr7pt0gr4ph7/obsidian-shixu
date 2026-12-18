@@ -53,6 +53,35 @@ export interface Fixture {
   changes: Change[];
   /** Files relative to the task folder → their text before and after the changes */
   files: Record<string, { before: string; after: string }>;
+  /** The tasks the plugin recognizes in each file before and after the changes, if the fixture lists them */
+  tasks?: { before: Record<string, TaskSummary[]>; after: Record<string, TaskSummary[]> };
+}
+
+/**
+ * A recognized task as a fixture lists it: its title and the fields that differ from a new open task (no dates,
+ * flags, tags or note), with its subtasks under `subtasks`
+ */
+export interface TaskSummary extends TaskData {
+  title: string;
+  subtasks?: TaskSummary[];
+}
+
+/** List a task tree as a fixture's `tasks:` block does */
+export function summarizeTasks(tasks: TaskNode[]): TaskSummary[] {
+  return tasks.map((t) => {
+    const s: Record<string, unknown> = { title: t.title };
+    if (t.status !== " ") s.status = t.status;
+    for (const k of ["createdAt", "startDate", "due", "time", "repeat"] as const) if (t[k]) s[k] = t[k];
+    if (t.important) s.important = true;
+    if (t.urgent) s.urgent = true;
+    if (t.completedAt) s.completedAt = t.completedAt;
+    if (t.postponed) s.postponed = t.postponed;
+    if (t.order !== null && t.order !== undefined) s.order = t.order;
+    if (t.tags.length) s.tags = [...t.tags];
+    if (t.note.length) s.note = [...t.note];
+    if (t.children.length) s.subtasks = summarizeTasks(t.children);
+    return s as unknown as TaskSummary;
+  });
 }
 
 const TASK_FIELDS = ["title", "status", "createdAt", "startDate", "due", "time", "repeat", "important", "urgent", "completedAt", "postponed", "order", "tags", "note"];
@@ -90,9 +119,20 @@ function checkLocator(where: string, obj: unknown, extra: string[] = []) {
   if (o.file !== undefined && typeof o.file !== "string") fail(where, "file: must be a file name");
 }
 
+function checkSummaries(where: string, list: unknown) {
+  (list as unknown[]).forEach((t, i) => {
+    const o = checkKeys(`${where}: task ${i + 1}`, t, [...TASK_FIELDS, "subtasks"]);
+    if (typeof o.title !== "string") fail(`${where}: task ${i + 1}`, "title: is required");
+    if (o.subtasks !== undefined) {
+      if (!Array.isArray(o.subtasks)) fail(`${where}: task ${i + 1}`, "subtasks: must be a list");
+      checkSummaries(`${where}: task ${i + 1}: subtasks`, o.subtasks);
+    }
+  });
+}
+
 /** Parse and validate a fixture file */
 export function parseFixture(name: string, source: string): Fixture {
-  const raw = checkKeys(name, parseYaml(source), ["description", "known_failure", "now", "settings", "changes", "files"]);
+  const raw = checkKeys(name, parseYaml(source), ["description", "known_failure", "now", "settings", "changes", "files", "tasks"]);
   const files = checkKeys(`${name}: files`, raw.files, Object.keys(raw.files ?? {}));
   if (!Object.keys(files).length) fail(name, "files: lists no file");
   const outFiles: Fixture["files"] = {};
@@ -133,9 +173,22 @@ export function parseFixture(name: string, source: string): Fixture {
   const now = raw.now === undefined ? "2026-12-05T10:00" : String(raw.now);
   if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(now)) fail(name, "now: must be YYYY-MM-DD or YYYY-MM-DDTHH:MM");
   const settings = raw.settings === undefined ? {} : checkKeys(`${name}: settings`, raw.settings, Object.keys(DEFAULT_SETTINGS));
+  let tasks: Fixture["tasks"];
+  if (raw.tasks !== undefined) {
+    const t = checkKeys(`${name}: tasks`, raw.tasks, ["before", "after"]);
+    const side = (key: "before" | "after") => {
+      const files = checkKeys(`${name}: tasks: ${key}`, t[key], Object.keys(outFiles));
+      for (const f of Object.keys(outFiles)) {
+        if (!Array.isArray(files[f])) fail(`${name}: tasks: ${key}`, `list the tasks of ${f} (use [] for none)`);
+        checkSummaries(`${name}: tasks: ${key}: ${f}`, files[f]);
+      }
+      return files as Record<string, TaskSummary[]>;
+    };
+    tasks = { before: side("before"), after: side("after") };
+  }
   if (raw.known_failure !== undefined && (typeof raw.known_failure !== "string" || !raw.known_failure))
     fail(name, "known_failure: must say why the fixture fails");
-  return { name, description: String(raw.description ?? name), knownFailure: raw.known_failure as string | undefined, now, settings: settings as Partial<ShixuSettings>, changes, files: outFiles };
+  return { name, description: String(raw.description ?? name), knownFailure: raw.known_failure as string | undefined, tasks, now, settings: settings as Partial<ShixuSettings>, changes, files: outFiles };
 }
 
 // ---------- Running ----------
@@ -143,6 +196,8 @@ export function parseFixture(name: string, source: string): Fixture {
 export interface FixtureRun {
   /** Text of each fixture file after the changes (undefined: the file no longer exists) */
   files: Record<string, string | undefined>;
+  /** The tasks of each file as the store read them before the changes, and as a new store reads the files after them */
+  tasks: { before: Record<string, TaskSummary[]>; after: Record<string, TaskSummary[]> };
   /** Markdown files in the task folder that the fixture does not list */
   extraFiles: string[];
 }
@@ -168,6 +223,9 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   for (const [file, { before }] of Object.entries(fx.files)) app.vault.seed(pathOf(file), before);
   const store = new TaskStore(app as never, () => settings);
   await store.load(false);
+  const tasksOf = (s: TaskStore) =>
+    Object.fromEntries(Object.keys(fx.files).map((f) => [f, summarizeTasks(s.list(f.replace(/\.md$/, ""))?.tasks ?? [])]));
+  const tasksBefore = tasksOf(store);
 
   const listName = (where: string, file: string) => {
     if (!fx.files[file]) fail(where, `file "${file}" is not listed under files:`);
@@ -269,5 +327,8 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     .getMarkdownFiles()
     .map((f) => f.path)
     .filter((p) => p.startsWith(folder + "/") && !listed.has(p));
-  return { files, extraFiles };
+  // A new store reads the files as they were written: what the plugin recognizes in them after the changes
+  const reread = new TaskStore(app as never, () => settings);
+  await reread.load(false);
+  return { files, extraFiles, tasks: { before: tasksBefore, after: tasksOf(reread) } };
 }

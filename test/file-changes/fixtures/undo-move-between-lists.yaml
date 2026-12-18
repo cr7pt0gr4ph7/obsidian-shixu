@@ -18,3 +18,20 @@ files:
       # Home
 
       - [ ] dishes
+tasks:
+  before:
+    Work.md:
+      - title: report
+        subtasks:
+          - title: draft
+      - title: standup
+    Home.md:
+      - title: dishes
+  after:
+    Work.md:
+      - title: report
+        subtasks:
+          - title: draft
+      - title: standup
+    Home.md:
+      - title: dishes

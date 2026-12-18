@@ -20,3 +20,15 @@ files:
       - [ ] b
 
       Later:
+tasks:
+  before:
+    Home.md:
+      - title: a
+        note:
+          - note of a
+        subtasks:
+          - title: subtask of a
+      - title: b
+  after:
+    Home.md:
+      - title: b

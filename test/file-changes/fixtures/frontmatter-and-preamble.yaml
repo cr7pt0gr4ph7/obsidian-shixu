@@ -31,3 +31,13 @@ files:
       ```
 
       - [ ] a ⏳ 2026-12-10 [postponed::1]
+tasks:
+  before:
+    Home.md:
+      - title: a
+        due: 2026-12-09
+  after:
+    Home.md:
+      - title: a
+        due: 2026-12-10
+        postponed: 1

@@ -21,3 +21,14 @@ files:
       - [ ] call the bank #errands 📅 2026-12-07
 
       Footer
+tasks:
+  before:
+    Home.md:
+      - title: a
+  after:
+    Home.md:
+      - title: a
+      - title: call the bank
+        due: 2026-12-07
+        tags:
+          - errands

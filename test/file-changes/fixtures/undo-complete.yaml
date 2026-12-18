@@ -12,3 +12,18 @@ files:
       - [ ] a 📅 2026-12-05
         > note
       - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+        due: 2026-12-05
+        note:
+          - note
+      - title: b
+  after:
+    Home.md:
+      - title: a
+        due: 2026-12-05
+        note:
+          - note
+      - title: b

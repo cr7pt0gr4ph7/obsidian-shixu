@@ -14,3 +14,16 @@ files:
       - [ ] a
           plain note under a
       - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+        note:
+          - plain note under a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+        note:
+          - plain note under a
+      - title: b
