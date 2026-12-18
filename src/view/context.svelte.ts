@@ -13,6 +13,7 @@ import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter } from "./filters";
+import type { BatchRange } from "./task/batchSelect";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
@@ -66,6 +67,8 @@ export class ShixuViewContext {
   // Batch management state
   batchMode = $state(false);
   readonly batchIds = new SvelteSet<string>();
+  /** Anchor of Shift+click ranges and the selection before the current one (see `task/batchSelect.ts`) */
+  batchRange: BatchRange | null = null;
 
   // Memo state
   memoFolder: string | null = $state(null);

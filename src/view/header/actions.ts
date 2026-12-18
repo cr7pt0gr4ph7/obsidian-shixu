@@ -4,6 +4,7 @@ import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport } from "../../stats";
 import type { ShixuViewContext } from "../context.svelte";
+import { setBatchMode } from "../task/batchSelect";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -34,10 +35,9 @@ export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
   ctx.render();
 }
 
-// @tg: implements:: [[openspec:task-rows#Batch mode]]
+// @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
 export function toggleBatchMode(ctx: ShixuViewContext) {
-  ctx.batchMode = !ctx.batchMode;
-  ctx.batchIds.clear();
+  setBatchMode(ctx, !ctx.batchMode);
   ctx.render();
 }
 

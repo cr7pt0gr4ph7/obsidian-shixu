@@ -1,9 +1,10 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
+import { setBatchMode } from "./task/batchSelect";
 
-// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
-// @tg: implements:: [[openspec:main-view#Escape key]]
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
+// @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:280b9772f921"}
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
   // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it
@@ -33,8 +34,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
       ctx.expandedQuad = null;
       ctx.render();
     } else if (ctx.batchMode) {
-      ctx.batchMode = false;
-      ctx.batchIds.clear();
+      setBatchMode(ctx, false);
       ctx.render();
     } else if (ctx.selectedId) {
       void ctx.flushPendingEdits().then(() => {

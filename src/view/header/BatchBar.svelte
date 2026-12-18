@@ -4,8 +4,9 @@
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { setBatchMode } from "../task/batchSelect";
 
-  // @tg: implements:: [[openspec:task-operations#Batch actions]]
+  // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const lists = $derived.by(() => {
@@ -17,8 +18,7 @@
     const ids = [...ctx.batchIds];
     if (!ids.length) return;
     const n = await fn(ids);
-    ctx.batchIds.clear();
-    ctx.batchMode = false;
+    setBatchMode(ctx, false);
     ctx.render();
     if (n > 0) new Notice(msg(n));
   }

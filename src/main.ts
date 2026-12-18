@@ -208,9 +208,9 @@ class ShixuSettingTab extends PluginSettingTab {
     search.inputEl.addEventListener("change", save);
   }
 
-  // @tg: implements:: [[openspec:settings#General settings]]
-  // @tg: implements:: [[openspec:settings#Markdown format settings]]
-  // @tg: implements:: [[openspec:settings#View preferences]]
+  // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:540466ff641a"}
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:540466ff641a"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:540466ff641a"}
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
@@ -290,6 +290,7 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
 
+    this.displayCustomizations(containerEl);
     this.displayFieldSettings(containerEl);
     this.displayKeywordSettings(containerEl);
 
@@ -419,6 +420,23 @@ class ShixuSettingTab extends PluginSettingTab {
     this.plugin.settings.fieldNames = next;
     await this.plugin.saveSettings();
     await this.plugin.store.applyFieldFormat({ names: next });
+  }
+
+  /** Optional changes to how the view reacts to input */
+  // @tg: implements:: [[openspec:settings#Customizations]]
+  private displayCustomizations(containerEl: HTMLElement) {
+    new Setting(containerEl).setName(tr("settings.customizations")).setDesc(tr("settings.customizationsDesc")).setHeading();
+
+    new Setting(containerEl)
+      .setName(tr("settings.batchClickSelectsOnly"))
+      .setDesc(tr("settings.batchClickSelectsOnlyDesc"))
+      .addToggle((toggle) => {
+        toggle.setValue(this.plugin.settings.batchClickSelectsOnly);
+        toggle.onChange((v) => {
+          this.plugin.settings.batchClickSelectsOnly = v;
+          void this.plugin.saveSettings();
+        });
+      });
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */

@@ -225,6 +225,10 @@
   "settings": {
     "autoPostponeDesc": "On open and at midnight, move overdue open tasks to today and count how many days they were postponed",
     "autoPostponeOverdueTasks": "Auto-postpone overdue tasks",
+    "batchClickSelectsOnly": "Click selects only one task in batch mode",
+    "batchClickSelectsOnlyDesc": "When on, clicking a task in batch mode selects only that task, as in file managers; Ctrl+Click (Cmd+Click on macOS) and the task's checkbox add or remove single tasks. When off, a click adds or removes the task like Ctrl+Click. Shift+Click and Ctrl+Shift+Click select ranges either way.",
+    "customizations": "Customizations",
+    "customizationsDesc": "Adjust how the view responds to your mouse and keyboard.",
     "dayEmoji": "Date emoji",
     "dayEmojiDesc": "Emoji written before a task's date, e.g. 📅 2026-12-09. Choose ⏳ if you use the Tasks plugin's scheduled date for the day you plan to work on a task. Both are recognized when reading; if a line has both, the one chosen here is used and the other is kept as part of the title. Existing files are written with the new emoji only when the plugin next saves them.",
     "dayEmojiDue": "📅 Due date",

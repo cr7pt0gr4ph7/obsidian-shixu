@@ -66,3 +66,10 @@ As for the pills of the new task dialog, the test checks the roving tabindex (on
 
 - Spec: `openspec/specs/task-detail/spec.md`, requirement "Quick date buttons", scenario "One Tab stop".
 - Test in `test/ui/task-detail.test.ts`, under "quick date buttons": "moves the focus with →, End and Home and keeps only one quick date button in the Tab order".
+
+## Clicks on a row's frame are checked without layout
+
+jsdom has no layout and no hit testing. The tests click the row's own element, which is what a click on its border, on the space around its subtasks or on the glow's `::after` ring targets, and read the ring's rule from the stylesheet. They do not check where on screen the ring is, or that it leaves the row's content and neighbouring rows clickable. This was checked once in headless Chromium with the compiled stylesheet.
+
+- Spec: `openspec/specs/task-rows/spec.md`, requirement "Row frame", scenario "Glow is clickable".
+- Test in `test/ui/task-rows.test.ts`, under "row frame": "gives a selected row a hit ring over its border and glow".

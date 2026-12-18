@@ -141,6 +141,33 @@ non-empty title, Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: Row frame
+
+The frame of a row SHALL belong to the row: clicking the border drawn around a row, the glow around a
+selected row, or the space inside the frame around an expanded task's subtasks SHALL act like clicking
+the row itself. It SHALL open the task in the detail drawer, and in batch mode toggle the row's selection
+(with Shift, select a range; see "Batch range selection"). Clicking a subtask inside the frame SHALL act
+on the subtask, not on its parent.
+
+#### Scenario: Open the drawer from the frame
+- **WHEN** the user clicks the border of a row
+- **THEN** the task opens in the detail drawer
+
+#### Scenario: Select in batch mode from the frame
+- **GIVEN** batch mode is on with rows a to e and a selected
+- **WHEN** the user clicks the selection border of a, then the border of b, then Shift+clicks the border of d
+- **THEN** a is unchecked again, b is checked, and then b, c and d are checked
+
+#### Scenario: Space around subtasks
+- **GIVEN** an expanded task with a subtask
+- **WHEN** the user clicks inside the task's frame beside the subtask
+- **THEN** the task opens in the detail drawer, not the subtask
+
+#### Scenario: Glow is clickable
+- **GIVEN** a selected row
+- **WHEN** the user clicks the glow drawn just outside its border
+- **THEN** the click reaches the row, not the board behind it
+
 ### Requirement: Subtasks in rows
 
 A task with subtasks SHALL show a chevron that expands or collapses its subtasks for the session.
@@ -273,3 +300,67 @@ task-operations). Leaving batch mode SHALL clear the selection.
 #### Scenario: Batch mode from the mobile menu
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
+
+### Requirement: Batch range selection
+
+Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
+its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same by
+default; with the setting "Click selects only one task in batch mode" (see settings) it SHALL instead
+select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
+every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
+a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
+anchor is selected, all deselected if not) and leave the other rows as they are. Neither Shift+click nor
+Ctrl+Shift+click SHALL move the anchor. Without an anchor on the board (none clicked yet in this batch
+session, or the anchor row is no longer shown), a Shift+click or Ctrl+Shift+click SHALL toggle the
+clicked row only and make it the anchor. On macOS, Cmd SHALL stand in for Ctrl. Shift+clicking SHALL NOT
+select the rows' text.
+
+#### Scenario: Select a range
+- **GIVEN** batch mode is on with rows a, b, c, d and e
+- **WHEN** the user clicks b, then Shift+clicks d
+- **THEN** b, c and d are checked and the bar shows "3 selected"
+
+#### Scenario: Range upwards
+- **GIVEN** batch mode is on with rows a to e
+- **WHEN** the user clicks d, then Shift+clicks b
+- **THEN** b, c and d are checked
+
+#### Scenario: Shift+click replaces the selection
+- **GIVEN** batch mode is on with rows a to e and a and e selected
+- **WHEN** the user clicks c, then Shift+clicks d
+- **THEN** only c and d are checked
+
+#### Scenario: Shift+click again from the same anchor
+- **GIVEN** batch mode is on with rows a to e
+- **WHEN** the user clicks a, Shift+clicks e, then Shift+clicks c
+- **THEN** a, b and c are checked and d and e are unchecked
+
+#### Scenario: Ctrl+click toggles like a click
+- **GIVEN** batch mode is on with rows a to e and a selected
+- **WHEN** the user Ctrl+clicks a and then Ctrl+clicks c
+- **THEN** only c is checked, and a later Shift+click on e selects c, d and e
+
+#### Scenario: Ctrl+Shift+click adds a range
+- **GIVEN** batch mode is on with rows a to e and a selected
+- **WHEN** the user clicks c, then Ctrl+Shift+clicks e
+- **THEN** a, c, d and e are checked and b is unchecked
+
+#### Scenario: Ctrl+Shift+click removes a range
+- **GIVEN** batch mode is on with rows a to e all selected
+- **WHEN** the user clicks b to deselect it, then Ctrl+Shift+clicks d
+- **THEN** b, c and d are unchecked while a and e stay checked
+
+#### Scenario: Range with the checkboxes
+- **GIVEN** batch mode is on with rows a to e
+- **WHEN** the user ticks the checkbox of a, then Shift+clicks the checkbox of c
+- **THEN** a, b and c are checked
+
+#### Scenario: Shift+click without an anchor
+- **GIVEN** batch mode has just been turned on
+- **WHEN** the user Shift+clicks c
+- **THEN** only c is checked
+
+#### Scenario: Click selects only one task
+- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
+- **WHEN** the user clicks d
+- **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b

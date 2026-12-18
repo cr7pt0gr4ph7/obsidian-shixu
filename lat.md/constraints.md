@@ -53,6 +53,8 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 
 Chinese and other input methods send key events while a character is being composed. Those keys must not trigger shortcuts or submit forms. Source: browser composition events.
 
+The view's key handler checks this before any shortcut, Escape included, so leaving batch mode or closing the drawer with Escape never cancels a composition by accident.
+
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
 - constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
 
