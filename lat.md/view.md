@@ -184,12 +184,15 @@ A search also reaches completed tasks, so the full history stays findable. A tas
 
 Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click in a task row) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[src/view/filters.ts#matchesFilters]].
 
+The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
+
 - defines:: [[openspec:main-view#Search]]
 - defines:: [[openspec:main-view#Matches in other views]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
 - defines:: [[openspec:main-view#Filter pills]]
+- defines:: [[openspec:main-view#Filter bar overlay]]
 - defines:: [[openspec:main-view#Hide completed tasks]]
 - defines:: [[openspec:main-view#Completed only in My month]]
 

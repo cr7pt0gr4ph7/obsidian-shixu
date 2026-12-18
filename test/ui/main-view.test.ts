@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { MEMOS, setup, settle, text } from "./harness";
+import { css, MEMOS, setup, settle, text } from "./harness";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
 
@@ -982,6 +982,89 @@ describe("main view", () => {
       await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
       expect(h.ctx.filters).toEqual([]);
       expect(h.titles()).toEqual(["a", "c"]);
+    });
+  });
+
+  describe("filter bar overlay", () => {
+    /** Resize observers that run when the test says so (jsdom has none) */
+    class FakeResizeObserver {
+      static all: FakeResizeObserver[] = [];
+      constructor(readonly cb: () => void) {
+        FakeResizeObserver.all.push(this);
+      }
+      observe() {}
+      disconnect() {
+        FakeResizeObserver.all = FakeResizeObserver.all.filter((o) => o !== this);
+      }
+    }
+
+    /** Open the view with a filter bar whose height is `bar.h`, and a board whose scroll position can be set */
+    async function setupOverlay() {
+      FakeResizeObserver.all = [];
+      vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+      const h = await setup({
+        files: { Home: Array.from({ length: 30 }, (_, i) => `- [ ] t${i} #x 📅 2026-12-05`).join("\n") },
+        width: 1200,
+      });
+      vi.unstubAllGlobals();
+      // Obsidian defines the scrollbar's width, which the boards' padding uses
+      document.body.style.setProperty("--scrollbar-width", "12px");
+      const bar = { h: 0 };
+      const overlay = h.$(".sx-filterbar-overlay")!;
+      Object.defineProperty(overlay, "offsetHeight", { get: () => bar.h });
+      let top = 0;
+      Object.defineProperty(h.board, "scrollTop", { get: () => top, set: (v: number) => (top = Math.max(0, v)) });
+      const resize = async (height: number) => {
+        bar.h = height;
+        for (const o of FakeResizeObserver.all) o.cb();
+        await settle();
+      };
+      return { h, resize, overlay };
+    }
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay]]
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#Usable with the drawer open]]
+    it("lies over the top of the board, between the drawer's backdrop and the drawer", async () => {
+      const { h, overlay } = await setupOverlay();
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      expect(h.$(".sx-filterbar")!.parentElement).toBe(overlay);
+      expect(overlay.parentElement).toBe(h.$(".sx-body"));
+      expect(overlay.nextElementSibling).toBe(h.board);
+      expect(css(overlay).position).toBe("absolute");
+      await h.click(h.row("t0"));
+      const z = (sel: string) => Number(css(h.$(sel)!).zIndex);
+      expect(z(".sx-filterbar-overlay")).toBeGreaterThan(z(".sx-drawer-backdrop"));
+      expect(z(".sx-filterbar-overlay")).toBeLessThan(z(".sx-detail"));
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#At the top]]
+    it("pads the board by the bar's height, so the first task is below it at the top", async () => {
+      const { h, resize } = await setupOverlay();
+      const body = h.$(".sx-body")!;
+      expect(body.style.getPropertyValue("--sx-filterbar-h")).toBe("");
+      expect(css(h.board).paddingTop).toBe("14px");
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      await resize(32);
+      expect(body.style.getPropertyValue("--sx-filterbar-h")).toBe("32px");
+      expect(h.board.scrollTop).toBe(0);
+      // The board's own padding (14px) plus the bar
+      expect(css(h.board).paddingTop).toBe("46px");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#Scrolled down]]
+    it("scrolls a scrolled board along with the bar's height, so the tasks on screen stay put", async () => {
+      const { h, resize } = await setupOverlay();
+      h.board.scrollTop = 300;
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      await resize(32);
+      expect(h.board.scrollTop).toBe(332);
+      // A second row of pills
+      await resize(60);
+      expect(h.board.scrollTop).toBe(360);
+      await h.click(h.$(".sx-filterbar .sx-filter-pill")!);
+      await resize(0);
+      expect(h.board.scrollTop).toBe(300);
+      expect(h.$(".sx-body")!.style.getPropertyValue("--sx-filterbar-h")).toBe("0px");
     });
   });
 

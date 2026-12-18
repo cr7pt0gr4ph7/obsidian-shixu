@@ -16,6 +16,7 @@
   }
 }
 
+// The top padding of every board includes the height of the filter bar lying over it (see `header/overlay.ts`)
 .sx-board {
   flex: 1;
   display: flex;
@@ -23,7 +24,7 @@
   // Reserve the scrollbar's space so the layout does not shift when it appears; the right padding gives
   // that space back so the content stays centered (as in .sx-rail).
   scrollbar-gutter: stable;
-  padding: 10px calc(20px - var(--scrollbar-width)) 18px 20px;
+  padding: calc(10px + var(--sx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 18px 20px;
   overflow-x: auto;
   overflow-y: hidden;
   align-items: flex-start;
@@ -44,17 +45,17 @@
     align-items: flex-start;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 14px calc(24px - var(--scrollbar-width)) 28px 24px;
+    padding: calc(14px + var(--sx-filterbar-h, 0px)) calc(24px - var(--scrollbar-width)) 28px 24px;
   }
   &.sx-month-board {
     align-items: stretch;
     overflow: hidden;
-    padding: 12px calc(20px - var(--scrollbar-width)) 16px 20px;
+    padding: calc(12px + var(--sx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 16px 20px;
   }
   @include phone {
     // Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile
     // floating toolbar
-    padding: 10px 10px 96px !important;
+    padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
     @include contain-scroll;
     // "My month": compact green heatmap calendar fixed at the top (never scrolled away) + independently
     // scrolling detail feed below
@@ -62,7 +63,7 @@
       display: flex !important;
       flex-direction: column !important;
       overflow: hidden !important;
-      padding: 8px 10px 0 !important;
+      padding: calc(8px + var(--sx-filterbar-h, 0px)) 10px 0 !important;
       height: 100% !important;
     }
     // "Quadrants": remove fixed heights and nested scrolling inside each card, leaving a single smooth
@@ -71,7 +72,7 @@
       display: block !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      padding: 10px 10px 96px !important;
+      padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
     }
     // "Repeat" and kanban columns naturally fill a single vertical column on phones, no more dragging narrow
     // columns sideways
@@ -80,7 +81,7 @@
       overflow-x: hidden !important;
       overflow-y: auto !important;
       align-items: stretch !important;
-      padding: 10px 10px 96px !important;
+      padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
     }
   }
 }

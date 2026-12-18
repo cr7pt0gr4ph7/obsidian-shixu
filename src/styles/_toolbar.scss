@@ -107,6 +107,21 @@
   }
 }
 
+// The filter bar lies over the top of the board, which pads its content by the bar's height: showing or hiding
+// the bar doesn't move a scrolled board, and the board's content scrolls under the translucent bar
+.sx-filterbar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  // Above the drawer's backdrop, below the drawer itself, so the filters stay usable while a task is open
+  z-index: 26;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+}
+
 .sx-filterbar {
   // Lightweight filter bar (quiet and low-noise, not visually dominant)
   display: flex;

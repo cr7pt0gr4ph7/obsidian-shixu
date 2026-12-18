@@ -417,6 +417,29 @@ them.
 - **WHEN** "All" is shown
 - **THEN** a pill `Work ×` follows the tag pills
 
+### Requirement: Filter bar overlay
+
+The filter bar SHALL lie over the top of the board rather than above it, and the board SHALL pad its
+content by the bar's height: scrolled to the top, the board SHALL look as if the bar were above it,
+and when the bar appears, disappears or changes height while the board is scrolled down, the tasks on
+screen SHALL stay where they are. Scrolled content SHALL pass under the translucent bar.
+
+#### Scenario: At the top
+- **GIVEN** "My day" is scrolled to the top
+- **WHEN** the user clicks a tag chip and the filter bar appears
+- **THEN** the first task is shown below the filter bar
+
+#### Scenario: Scrolled down
+- **GIVEN** "My day" is scrolled down by 300 pixels
+- **WHEN** the filter bar appears, 32 pixels high
+- **THEN** the board is scrolled by 332 pixels, so the tasks on screen do not move
+- **WHEN** the filter bar disappears again
+- **THEN** the board is scrolled back by 300 pixels
+
+#### Scenario: Usable with the drawer open
+- **GIVEN** a task is open in the drawer
+- **THEN** the filter bar is shown above the drawer's backdrop, and below the drawer
+
 ### Requirement: Keyboard shortcuts
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"

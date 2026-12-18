@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Body of the main view: the board of the current section and the floating detail drawer of the selected task
+  // Body of the main view: the filter bar over the top of the board, the board of the current section and the
+  // floating detail drawer of the selected task
   import { untrack } from "svelte";
   import type { ShixuViewContext } from "./context.svelte";
   import MemoBoard from "./boards/MemoBoard.svelte";
@@ -18,6 +19,8 @@
   import TaskDetail from "./task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
+  import FilterBar from "./header/FilterBar.svelte";
+  import { filterBarOverlay } from "./header/overlay";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -125,6 +128,7 @@
 </script>
 
 <div class="sx-body" class:has-other-matches={belowBoard}>
+  <div class="sx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
   <div class="sx-board {boardClass}" bind:this={board}>
     {#if ctx.section === "list"}
       {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
