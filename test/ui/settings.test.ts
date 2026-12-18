@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/settings/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
-import { setup, text } from "./harness";
+import { TASKS, setup, text } from "./harness";
 
 const EN_FIELDS = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
 const ZH_FIELDS = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
@@ -29,6 +29,57 @@ function settingsTab(h: Harness) {
   };
 }
 
+/** Names of the settings (not headings) from the heading `heading` up to the next heading */
+function section(el: HTMLElement, heading: string): string[] {
+  const out: string[] = [];
+  let item = [...el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === heading)?.nextElementSibling;
+  while (item && !item.classList.contains("setting-item-heading")) {
+    if (item.classList.contains("setting-item")) out.push(text(item.querySelector(".setting-item-name")));
+    item = item.nextElementSibling;
+  }
+  return out;
+}
+
+/**
+ * Boot the plugin with Obsidian set to Chinese. The defaults of the interface language are fixed when the settings
+ * module loads, so the plugin is loaded anew.
+ */
+async function withChinese(opts: import("./harness").SetupOptions, check: (h: Harness) => void | Promise<void>) {
+  localStorage.setItem("language", "zh");
+  vi.resetModules();
+  try {
+    const fresh: typeof import("./harness") = await import("./harness");
+    const h = await fresh.setup({ lang: "zh", open: false, ...opts });
+    try {
+      await check(h);
+    } finally {
+      for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();
+      h.plugin.onunload();
+    }
+  } finally {
+    localStorage.removeItem("language");
+    vi.resetModules();
+  }
+}
+
+/** Press Enter in an input; like a browser, this commits a changed value with a "change" event */
+async function pressEnter(h: Harness, inp: HTMLInputElement) {
+  await h.press("Enter", {}, inp);
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+  await h.blur(inp);
+}
+
+/** Entries of "My favorites" (between its heading and the "My lists" heading) */
+function favorites(h: Harness): string[] {
+  const out: string[] = [];
+  let el = h.byText(".sx-rail-group-row", "My favorites").nextElementSibling as HTMLElement | null;
+  while (el && !el.classList.contains("sx-rail-group-row")) {
+    if (el.classList.contains("sx-rail-item")) out.push(text(el.querySelector(".sx-rail-label")));
+    el = el.nextElementSibling as HTMLElement | null;
+  }
+  return out;
+}
+
 describe("settings", () => {
   describe("general", () => {
     // @tg: verifies:: [[openspec:settings#General settings#Change the default view]]
@@ -40,6 +91,54 @@ describe("settings", () => {
       await h.closeView();
       await h.openView();
       expect(text(h.$(".sx-title"))).toContain("My week");
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#General section]]
+    it("offers Default view, both folders, Default sort order, Auto-postpone and the creation date under General", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(t.headings()[0]).toBe("General");
+      expect(section(t.el, "General")).toEqual([
+        "Default view",
+        "Task folder",
+        "Memo folder",
+        "Default sort order",
+        "Auto-postpone overdue tasks",
+        "Set creation date on new tasks",
+      ]);
+      expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#Toggle defaults]]
+    it("has Auto-postpone on and the creation date off in a new installation", async () => {
+      const h = await setup({ files: {}, rawData: undefined });
+      const t = settingsTab(h);
+      expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
+      expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#Sort order updates the open view]]
+    it("sorts the open All board by date after choosing Date first, without reopening it", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] late 📅 2026-12-09 [important::yes]\n- [ ] soon 📅 2026-12-06" },
+        settings: { defaultSection: "list", sortMode: "smart" },
+      });
+      expect(text(h.$(".sx-sort"))).toBe("Priority first");
+      expect(h.titles()).toEqual(["late", "soon"]);
+      const t = settingsTab(h);
+      await h.change(t.select("Default sort order"), "time");
+      expect(text(h.$(".sx-sort"))).toBe("Date first");
+      expect(h.titles()).toEqual(["soon", "late"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#Saved immediately]]
+    it("keeps Set creation date on after an immediate restart", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      t.toggle("Set creation date on new tasks").click(); // no waiting before the restart
+      await h.restart();
+      expect(h.settings.setCreatedDate).toBe(true);
+      expect(settingsTab(h).toggle("Set creation date on new tasks").checked).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings]]
@@ -78,6 +177,80 @@ describe("settings", () => {
       expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
     });
 
+    // @tg: verifies:: [[openspec:settings#Folder settings#Folder suggestions]]
+    it("suggests Projects and Projects/Tasks for Proj and saves a picked suggestion", async () => {
+      const h = await setup({ files: { Home: "", "Projects/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, folders: ["Projects"] });
+      const t = settingsTab(h);
+      await h.type(t.input("Task folder"), "Proj");
+      const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
+      expect(items.map(text)).toEqual(["Projects", "Projects/Tasks"]);
+      await h.click(items[1]);
+      expect(h.saved.folder).toBe("Projects/Tasks");
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Half-typed folder is not used]]
+    it("keeps reading the previous folder while Proj is being typed", async () => {
+      const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      await h.type(t.input("Task folder"), "Proj");
+      expect(h.saved.folder).toBe(TASKS);
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Home"]);
+      expect(h.queryRow("old")).not.toBeNull();
+      expect(h.vault.createdFolders).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Save with Enter]]
+    it("reads the lists from Projects/Tasks after pressing Enter", async () => {
+      const h = await setup({ files: { Home: "- [ ] old", "Projects/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      const inp = t.input("Task folder");
+      await h.type(inp, "Projects/Tasks");
+      await h.press("Escape", {}, inp); // close the suggestions, so Enter doesn't pick one
+      await pressEnter(h, inp);
+      expect(h.saved.folder).toBe("Projects/Tasks");
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+      expect(h.titles()).toEqual(["w"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Empty means the default]]
+    it("reads the memos from Shixu/Memos after clearing Memo folder", async () => {
+      const h = await setup({ files: { Home: "", "Notes/n.md": "", "Shixu/Memos/idea.md": "" }, settings: { memoFolder: "Notes" } });
+      const t = settingsTab(h);
+      const inp = t.input("Memo folder");
+      expect(inp.value).toBe("Notes");
+      await h.type(inp, "");
+      await h.blur(inp);
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+      await h.blur(inp);
+      expect(h.saved.memoFolder).toBe("Shixu/Memos");
+      await h.click(h.railItem("Memos"));
+      expect(h.$$(".sx-memo-item .sx-memo-title").map(text)).toEqual(["idea"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Vault root]]
+    it("uses the Markdown files of the whole vault as memos after entering /", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", "Root.md": "", "Sub/note.md": "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Memo folder"), "/");
+      expect(h.saved.memoFolder).toBe("/");
+      await h.click(h.railItem("Memos"));
+      expect(h.$$(".sx-memo-item .sx-memo-title").map(text).sort()).toEqual(["Root", "note"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Folder created on write]]
+    it("creates Projects/Tasks with the new list file when a list is created", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Task folder"), "Projects/Tasks");
+      expect(h.vault.has("Projects/Tasks")).toBe(false);
+      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Work");
+      await h.click(h.button("OK", h.modal.contentEl));
+      expect(h.vault.createdFolders).toEqual(["Projects/Tasks"]);
+      expect(h.vault.text("Projects/Tasks/Work.md")).toMatch(/^# Work\n*$/);
+    });
+
     // @tg: verifies:: [[openspec:settings#Folder settings]]
     it("suggests existing folders, saves a picked suggestion or Enter, and uses the default for an empty input and / for the root", async () => {
       const h = await setup({ files: { Home: "", "Areas/Work/Plan.md": "# Plan\n\n- [ ] p\n", "Root.md": "# Root\n\n- [ ] r\n" } });
@@ -110,6 +283,46 @@ describe("settings", () => {
       expect(t.input("Important field").value).toBe("important");
     });
 
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
+    it("has an input per field and for yes, each describing its English and Chinese default", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
+      const fields: [string, string, string][] = [
+        ["Important field", "important", "重要"],
+        ["Urgent field", "urgent", "紧急"],
+        ["Postponed days field", "postponed", "顺延"],
+        ["Order field", "order", "排序"],
+        ["Value for yes", "yes", "是"],
+      ];
+      for (const [name, en, zh] of fields) {
+        expect(t.input(name).value).toBe(en);
+        expect(desc(name)).toContain(`Default: ${en} (English), ${zh} (Chinese).`);
+      }
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename a field]]
+    it("writes [prio::yes] the next time the list is saved after renaming the important field", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Important field"), "prio");
+      expect(h.saved.fieldNames.important).toBe("prio");
+      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.lines("Home")).toEqual(["- [ ] a [prio::yes]", "- [x] b ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Cancel the reset]]
+    it("keeps prio when the reset is cancelled", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
+      const t = settingsTab(h);
+      await h.click(t.button("Reset field names to defaults"));
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.saved.fieldNames.important).toBe("prio");
+      expect(t.input("Important field").value).toBe("prio");
+    });
+
     // @tg: verifies:: [[openspec:settings#Markdown field settings]]
     it("lists the English and Chinese defaults in each description", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -131,6 +344,36 @@ describe("settings", () => {
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Urgent field").value).toBe("urgent");
       expect(h.saved.fieldNames.urgent).toBe("urgent");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Validating field names#Empty means the default name]]
+    it("uses important after clearing the important field name", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
+      const t = settingsTab(h);
+      await h.change(t.input("Important field"), "");
+      expect(h.saved.fieldNames.important).toBe("important");
+      expect(t.input("Important field").value).toBe("important");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Validating field names#Invalid characters]]
+    // An input element drops line breaks from its value, so a name with a line break cannot be entered here; the
+    // check itself is covered by isValidFieldName in test/settings.test.ts.
+    it.each(["pos]", "a::b", "[pos"])("rejects the order field name %s with a notice and restores order", async (bad) => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Order field"), bad);
+      expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
+      expect(t.input("Order field").value).toBe("order");
+      expect(h.saved.fieldNames.order).toBe("order");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Validating field names#Committed when leaving the input]]
+    it("leaves the important field name unchanged while prio is being typed", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.type(t.input("Important field"), "prio");
+      expect(h.saved.fieldNames.important).toBe("important");
+      expect(h.settings.fieldNames.important).toBe("important");
     });
 
     // @tg: verifies:: [[openspec:settings#Validating field names]]
@@ -165,6 +408,42 @@ describe("settings", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a ⏳ 2026-12-09", "- [x] b ✅ 2026-12-05"]);
     });
 
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Format settings offered]]
+    it("offers the format settings under Markdown fields", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Markdown fields")).toEqual(
+        expect.arrayContaining(["Use emoji shorthands", "Space after date emojis", "Date emoji"])
+      );
+      expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Emoji shorthands do not rewrite files]]
+    it("leaves the file unchanged after turning on emoji shorthands until the list is saved again", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      const writes = h.vault.writes.length;
+      await h.toggle(t.toggle("Use emoji shorthands"));
+      expect(h.saved.emojiShorthands).toBe(true);
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.lines("Home")[0]).not.toContain("[important::yes]");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Space setting does not rewrite files]]
+    it("leaves the file unchanged after turning off the space after date emojis until the list is saved again", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      const writes = h.vault.writes.length;
+      await h.toggle(t.toggle("Space after date emojis"));
+      expect(h.saved.insertSpaceAfterDateEmoji).toBe(false);
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b"]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅2026-12-05");
+    });
+
     // @tg: verifies:: [[openspec:settings#Markdown format settings]]
     it("offers emoji shorthands, the space after date emojis and both date emojis", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -186,6 +465,27 @@ describe("settings", () => {
       await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, "开会 明天");
       await h.click(h.button("Create task", h.modal.contentEl));
       expect(h.lines("Home")).toEqual(["- [ ] 开会 明天"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Language toggles]]
+    it("has a toggle for Chinese and one for English under Quick add parsing, each describing its keywords", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Quick add parsing")).toEqual(["Chinese (中文)", "English"]);
+      const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
+      expect(desc("Chinese (中文)")).toContain("明天");
+      expect(desc("English")).toContain("tomorrow");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]
+    it("ends with Help & quick syntax explaining quick syntax, tag filters, search, mouse, touch and shortcuts", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(t.headings().at(-1)).toBe("Help & quick syntax");
+      const help = text(t.el.querySelector(".sx-help-box"));
+      for (const topic of ["New tasks and quick syntax", "Tag filters", "search", "Right-click", "long-press", "N new task", "Space complete"]) {
+        expect(help).toContain(topic);
+      }
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help]]
@@ -214,6 +514,59 @@ describe("settings", () => {
       expect(h.$$(".sx-day-card")).toHaveLength(7);
     });
 
+    // @tg: verifies:: [[openspec:settings#View preferences#Board preferences survive a restart]]
+    it("keeps the kanban layout of All, the sort mode Manual and completed tasks in My day after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05", Work: "" } });
+      expect(h.queryRow("done")).toBeNull();
+      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      expect(h.queryRow("done")).not.toBeNull();
+      await h.click(h.railItem("All"));
+      await h.click(h.button("Board"));
+      while (text(h.$(".sx-sort")) !== "Manual") await h.click(h.$(".sx-sort")!);
+
+      await h.restart();
+      expect(h.queryRow("done")).not.toBeNull();
+      expect(text(h.$(".sx-sort"))).toBe("Manual");
+      await h.click(h.railItem("All"));
+      expect(h.$(".sx-col.sx-col-all")).not.toBeNull();
+      expect(h.$(".sx-list-section")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:settings#View preferences#Sidebar preferences survive a restart]]
+    it("keeps the sidebar width, tree display, list order, the appearance of Work and favorites after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #urgent", Work: "", "Area/Plan": "" } });
+      // resize
+      const rail = h.$(".sx-rail")!;
+      rail.getBoundingClientRect = () => ({ width: 196, height: 600, top: 0, left: 0, right: 196, bottom: 600, x: 0, y: 0, toJSON() {} }) as DOMRect;
+      const handle = h.$(".sx-rail-resizer")!;
+      for (const [type, clientX] of [["pointerdown", 196], ["pointermove", 260], ["pointerup", 260]] as const) {
+        const ev = new MouseEvent(type, { clientX, button: 0, bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "pointerId", { value: 1 });
+        handle.dispatchEvent(ev);
+      }
+      await h.advance(1000);
+      // tree display, order, appearance and pins
+      await h.click(h.$(".sx-rail-tree-toggle")!);
+      await h.drag(h.railItem("Work"), h.railItem("Home"));
+      await h.click(h.railItem("Work").querySelector(".sx-list-ic")!);
+      await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
+      await h.click(h.modal.contentEl.querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.button("Apply", h.modal.contentEl));
+      await h.click(h.railItem("Work").querySelector(".sx-rail-pin")!);
+      await h.click(h.railItem("urgent").querySelector(".sx-rail-pin")!);
+      const before = h.railLabels(".sx-rail-lists .sx-rail-item");
+      expect(before).toEqual(["Work", "Home", "Area", "Plan"]);
+
+      await h.restart();
+      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(before);
+      expect(h.$(".sx-rail-folder-item")).not.toBeNull();
+      const ic = h.railItem("Work").querySelector(".sx-list-ic")!;
+      expect(ic.classList).toContain("c-teal");
+      expect(ic.getAttribute("data-icon")).toBe("star");
+      expect(favorites(h)).toEqual(["Work", "urgent"]);
+    });
+
     // @tg: verifies:: [[openspec:settings#View preferences]]
     it("saves sort mode, Hide completed per group, the All layout, list order and pins", async () => {
       const h = await setup({ files: { A: "", B: "" }, settings: { defaultSection: "list" } });
@@ -236,6 +589,40 @@ describe("settings", () => {
       expect(h.saved.memoFolder).toBe("Shixu/Memos");
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
       expect(h.saved.quickAddLanguages).toEqual(["zh", "en"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings#Unreadable settings file]]
+    it("saves Shixu folders, English field names and both languages when the settings file cannot be read", async () => {
+      const err = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const h = await setup({ files: {}, unreadableData: true });
+        expect(h.saved.folder).toBe("Shixu/Tasks");
+        expect(h.saved.memoFolder).toBe("Shixu/Memos");
+        expect(h.saved.fieldNames).toEqual(EN_FIELDS);
+        expect(h.saved.quickAddLanguages).toEqual(["zh", "en"]);
+      } finally {
+        err.mockRestore();
+      }
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings#Saved values are kept]]
+    it("changes none of the saved folders, field names and quick-add languages", async () => {
+      const saved = { folder: "Work/Tasks", memoFolder: "Work/Notes", fieldNames: { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "y" }, quickAddLanguages: ["en"] };
+      const h = await setup({ files: {}, folders: ["时序/事项"], rawData: saved, open: false });
+      expect(h.data.saves).toBe(0);
+      expect(h.settings).toMatchObject(saved);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings#Language change does not change saved values]]
+    it("keeps Shixu/Tasks after switching Obsidian to Chinese and restarting", async () => {
+      const en = await setup({ files: {}, rawData: undefined, open: false });
+      expect(en.saved.folder).toBe("Shixu/Tasks");
+      const saved = en.saved;
+      await withChinese({ rawData: saved }, (h) => {
+        expect(h.saved.folder).toBe("Shixu/Tasks");
+        expect(h.settings.folder).toBe("Shixu/Tasks");
+        expect(h.settings.fieldNames).toEqual(EN_FIELDS);
+      });
     });
 
     // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings]]
@@ -266,6 +653,21 @@ describe("settings", () => {
       expect(h.saved.memoFolder).toBe("Shixu/Memos");
     });
 
+    // @tg: verifies:: [[openspec:settings#Initial folders#New Chinese vault]]
+    it("saves 时序/事项 and 时序/备忘录 in a new Chinese vault", async () => {
+      await withChinese({ files: {}, rawData: undefined }, (h) => {
+        expect(h.saved.folder).toBe("时序/事项");
+        expect(h.saved.memoFolder).toBe("时序/备忘录");
+      });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial folders#Existing Chinese memo folder in an English vault]]
+    it("saves 时序/备忘录 as the memo folder and Shixu/Tasks as the task folder", async () => {
+      const h = await setup({ files: {}, folders: ["时序/备忘录"], rawData: undefined });
+      expect(h.saved.memoFolder).toBe("时序/备忘录");
+      expect(h.saved.folder).toBe("Shixu/Tasks");
+    });
+
     // @tg: verifies:: [[openspec:settings#Initial folders]]
     // The defaults of a Chinese interface cannot be tested here: they are fixed when the settings module loads.
     it("uses 时序/备忘录 when it exists", async () => {
@@ -282,6 +684,24 @@ describe("settings", () => {
       expect(h.saved.fieldNames).toEqual(ZH_FIELDS);
     });
 
+    // @tg: verifies:: [[openspec:settings#Initial field names#New vault uses the interface language]]
+    it("saves the English field names in a new English vault", async () => {
+      const h = await setup({ files: {}, rawData: undefined });
+      expect(h.saved.fieldNames).toEqual(EN_FIELDS);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial field names#Older installation detected by folder]]
+    it("saves the Chinese field names in an English vault with 时序/事项", async () => {
+      const h = await setup({ files: {}, folders: ["时序/事项"], rawData: undefined });
+      expect(h.saved.fieldNames).toEqual(ZH_FIELDS);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial field names#Invalid saved name counts as unsaved]]
+    it("saves order for an invalid saved order name and keeps the other names", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { ...EN_FIELDS, order: "po[s" } } });
+      expect(h.saved.fieldNames).toEqual(EN_FIELDS);
+    });
+
     // @tg: verifies:: [[openspec:settings#Initial field names]]
     it("treats invalid saved names as unsaved and fills them from the built-in set", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "a::b", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" } } });
@@ -294,6 +714,24 @@ describe("settings", () => {
     it("adds 排序 and keeps the other names", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "重要", urgent: "紧急", postponed: "顺延", yes: "是" } } });
       expect(h.saved.fieldNames).toEqual(ZH_FIELDS);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#English names completed]]
+    it("adds order to saved English names", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" } } });
+      expect(h.saved.fieldNames).toEqual(EN_FIELDS);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
+    it("adds order in an English interface when the word for yes is custom", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", postponed: "delay", order: "order", yes: "y" });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
+    it("adds 排序 when order is already the important field name", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", postponed: "delay", order: "排序", yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
@@ -316,6 +754,18 @@ describe("settings", () => {
       await h.restart();
       expect(h.saved.quickAddLanguages).toEqual([]);
       expect(settingsTab(h).toggle("Chinese (中文)").checked).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#Unsupported value dropped]]
+    it("saves English only when English and fr were saved", async () => {
+      const h = await setup({ files: {}, rawData: { quickAddLanguages: ["en", "fr"] } });
+      expect(h.saved.quickAddLanguages).toEqual(["en"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#No saved languages]]
+    it("saves Chinese and English when other settings but no languages were saved", async () => {
+      const h = await setup({ files: {}, rawData: { folder: "Shixu/Tasks", sortMode: "time" } });
+      expect(h.saved.quickAddLanguages).toEqual(["zh", "en"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]

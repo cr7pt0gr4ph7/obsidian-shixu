@@ -22,6 +22,8 @@ export interface SetupOptions {
   settings?: Partial<ShixuSettings> & Record<string, unknown>;
   /** Use exactly this as data.json (undefined: no settings file) */
   rawData?: unknown;
+  /** The settings file exists but cannot be read (loading it throws) */
+  unreadableData?: boolean;
   /** Local date-time of "now", e.g. "2026-12-05T10:00" */
   now?: string;
   /** Interface language (default English) */
@@ -430,6 +432,11 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       : JSON.parse(JSON.stringify({ ...BASE_SETTINGS, ...(opts.settings ?? {}) }));
   const h = new Harness({ value, saves: 0 });
   currentHarness = h;
+  if (opts.unreadableData) {
+    h.app.__pluginData.load = async () => {
+      throw new SyntaxError("Unexpected token in JSON");
+    };
+  }
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
     const path = name.endsWith(".md") ? name : `${TASKS}/${name}.md`;
