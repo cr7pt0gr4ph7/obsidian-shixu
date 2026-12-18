@@ -1,5 +1,6 @@
 <script lang="ts">
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
+  import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
@@ -50,7 +51,7 @@
           openListMenu(ctx, ev, l);
         }}
       >
-        <span class="sx-list-ic c-{s.color}" {@attach icon(s.icon)}></span>
+        <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
       </div>

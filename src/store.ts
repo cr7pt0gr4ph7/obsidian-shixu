@@ -1,5 +1,5 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
-import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
+import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr } from "./i18n";
@@ -173,6 +173,54 @@ export function splitFrontmatter(text: string): { frontmatter: string; body: str
   const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
   if (!m) return { frontmatter: "", body: text };
   return { frontmatter: m[1], body: text.slice(m[1].length) };
+}
+
+/** Parsed frontmatter blocks, keyed by their raw text (`colorOf` / `iconOf` run for every row on every render) */
+const parsedFrontmatter = new Map<string, Record<string, unknown>>();
+
+/** Top-level properties of a raw frontmatter block (`---` … `---`); an empty object if there is none or it is not valid YAML */
+export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
+  if (!frontmatter) return {};
+  let parsed = parsedFrontmatter.get(frontmatter);
+  if (!parsed) {
+    const inner = frontmatter.replace(/^---\r?\n/, "").replace(/\r?\n?---\r?\n?$/, "");
+    try {
+      const value: unknown = parseYaml(inner);
+      parsed = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+    } catch {
+      parsed = {};
+    }
+    if (parsedFrontmatter.size > 500) parsedFrontmatter.clear();
+    parsedFrontmatter.set(frontmatter, parsed);
+  }
+  return parsed;
+}
+
+/**
+ * Set top-level properties in a raw frontmatter block by editing lines: an existing `<name>:` line gets the new value,
+ * a missing property is appended before the closing `---`, and a missing block is created. Other lines stay byte for byte.
+ * Values are written as given (quote them with `yamlScalar` where needed).
+ */
+// @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
+export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string][]): string {
+  if (!frontmatter) return `---\n${props.map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n`;
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const close = lines.length - 1; // the closing `---`
+  const added: string[] = [];
+  for (const [name, value] of props) {
+    const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`);
+    const i = lines.findIndex((l, idx) => idx > 0 && idx < close && re.test(l));
+    if (i >= 0) lines[i] = `${name}: ${value}`;
+    else added.push(`${name}: ${value}`);
+  }
+  lines.splice(close, 0, ...added);
+  return lines.join(eol) + eol;
+}
+
+/** A YAML scalar for a list color or icon: hex colors in double quotes (an unquoted `#` starts a comment), other values as they are */
+export function yamlScalar(value: string): string {
+  return value.startsWith("#") ? `"${value}"` : value;
 }
 
 const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
@@ -527,6 +575,33 @@ export function sortByDayOrder<T extends { task: TaskNode }>(rows: T[]): T[] {
 /** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
 
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** Whether a list color is a custom hex color (`#rgb` / `#rrggbb`) rather than a theme color name */
+export function isHexColor(color: string): boolean {
+  return HEX_COLOR_RE.test(color);
+}
+
+/** A list color as read from a file: a theme color name (lowercased) or a hex color (as written); null for anything else */
+// @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
+export function listColorValue(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const v = value.trim();
+  if (PALETTE.includes(v.toLowerCase())) return v.toLowerCase();
+  return isHexColor(v) ? v : null;
+}
+
+/** Class that shows a list color: `c-<name>` for a theme color; none for a hex color, which `listColorVar` sets inline */
+// @tg: implements:: [[openspec:task-lists#List color and icon]]
+export function listColorClass(color: string): string {
+  return isHexColor(color) ? "" : `c-${color}`;
+}
+
+/** Inline value of `--sx-c` for a hex list color (use with `style:--sx-c`); undefined for a theme color, which `listColorClass` sets */
+export function listColorVar(color: string): string | undefined {
+  return isHexColor(color) ? color : undefined;
+}
+
 /** 16 curated list icons (Shiguangxu-style category icons) */
 export const LIST_ICONS: { id: string; label: string }[] = [
   { id: "folder", label: tr("icon.folder") },
@@ -627,12 +702,40 @@ export class TaskStore extends Events {
     return entry.label;
   }
 
+  /** Names of the frontmatter properties that hold a list's icon and color */
+  listPropertyNames(): { icon: string; color: string } {
+    const s = this.getSettings();
+    return { icon: s.listIconField || DEFAULT_SETTINGS.listIconField, color: s.listColorField || DEFAULT_SETTINGS.listColorField };
+  }
+
+  /** Whether list colors and icons are read from and written to the list files' frontmatter (setting "Store list appearance in frontmatter") */
+  // @tg: implements:: [[openspec:settings#Storing the list appearance]]
+  appearanceInFrontmatter(): boolean {
+    return this.getSettings().storeListAppearanceInFrontmatter === true;
+  }
+
+  /** A top-level frontmatter property of a list file; undefined while the appearance is kept in the settings only */
+  private listProperty(name: string, key: string): unknown {
+    if (!this.appearanceInFrontmatter()) return undefined;
+    const list = this.lists.find((l) => l.name === name);
+    return list ? parseFrontmatter(list.frontmatter)[key] : undefined;
+  }
+
+  /** A list's color: from its file's frontmatter, then the settings; a list with neither gets the first unused theme color, saved in the settings */
   // @tg: implements:: [[openspec:task-lists#List color and icon]]
+  // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
   colorOf(name: string): string {
+    const fromFile = listColorValue(this.listProperty(name, this.listPropertyNames().color));
+    if (fromFile) return fromFile;
     const s = this.getSettings();
     if (!s.listColors) s.listColors = {};
     if (!s.listColors[name]) {
+      const key = this.listPropertyNames().color;
       const used = new Set(Object.values(s.listColors));
+      for (const l of this.appearanceInFrontmatter() ? this.lists : []) {
+        const c = listColorValue(parseFrontmatter(l.frontmatter)[key]);
+        if (c) used.add(c);
+      }
       s.listColors[name] = PALETTE.find((c) => !used.has(c)) || PALETTE[Object.keys(s.listColors).length % PALETTE.length];
       void this.saveSettings();
     }
@@ -640,8 +743,14 @@ export class TaskStore extends Events {
   }
 
   // @tg: implements:: [[openspec:task-lists#List color and icon]]
+  // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
   // @tg: implements:: [[openspec:task-lists#Default list icon]]
   iconOf(name: string): string {
+    const fromFile = this.listProperty(name, this.listPropertyNames().icon);
+    if (typeof fromFile === "string") {
+      const id = fromFile.trim().toLowerCase();
+      if (LIST_ICONS.some((ic) => ic.id === id)) return id;
+    }
     const s = this.getSettings();
     if (s.listIcons && s.listIcons[name]) return s.listIcons[name];
     // Pick a natural default icon from common Chinese/English list names
@@ -655,14 +764,33 @@ export class TaskStore extends Events {
     return "folder";
   }
 
+  /**
+   * Save a chosen color and icon: into the list file's frontmatter, dropping the list's entries from the settings;
+   * or, with "Store list appearance in frontmatter" off, into the settings only, leaving the file alone
+   */
+  // @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
+  // @tg: implements:: [[openspec:settings#Storing the list appearance]]
   async setListAppearance(name: string, color: string, icon: string) {
+    const list = this.list(name);
+    if (!list) return;
+    if (!this.appearanceInFrontmatter()) {
+      const s = this.getSettings();
+      s.listColors = { ...(s.listColors || {}), [name]: color };
+      s.listIcons = { ...(s.listIcons || {}), [name]: icon };
+      await this.saveSettings();
+      this.trigger("update");
+      return;
+    }
+    const keys = this.listPropertyNames();
+    list.frontmatter = setFrontmatterProps(list.frontmatter, [
+      [keys.icon, yamlScalar(icon)],
+      [keys.color, yamlScalar(color)],
+    ]);
     const s = this.getSettings();
-    if (!s.listColors) s.listColors = {};
-    if (!s.listIcons) s.listIcons = {};
-    s.listColors[name] = color;
-    s.listIcons[name] = icon;
+    if (s.listColors?.[name]) delete s.listColors[name];
+    if (s.listIcons?.[name]) delete s.listIcons[name];
     await this.saveSettings();
-    this.trigger("update");
+    await this.persist(list);
   }
 
   isListPinned(name: string): boolean {
@@ -708,14 +836,6 @@ export class TaskStore extends Events {
     if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedTags || []).filter((t) => t !== tag);
     s.pinnedTags = pinned ? [...rest, tag] : rest;
-    await this.saveSettings();
-    this.trigger("update");
-  }
-
-  async setListColor(name: string, color: string) {
-    const s = this.getSettings();
-    if (!s.listColors) s.listColors = {};
-    s.listColors[name] = color;
     await this.saveSettings();
     this.trigger("update");
   }

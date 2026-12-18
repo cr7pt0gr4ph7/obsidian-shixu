@@ -111,6 +111,24 @@ describe("task file format", () => {
       expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n");
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list with frontmatter and preamble]]
+    it("keeps the frontmatter and the preamble unchanged when saving the list", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: `---\nicon: briefcase\n---\n# Work\n\nNotes about this list\n\n- [ ] Prepare review\n- [ ] ${FILLER}\n` }, settings: ALL });
+      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      expect(h.file("Work")).toBe(`---\nicon: briefcase\n---\n# Work\n\nNotes about this list\n\n- [ ] Prepare review\n- [x] ${FILLER} ✅ 2026-12-05\n`);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#List file layout]]
+    it("changes only the icon and color lines of the frontmatter when an appearance is applied", async () => {
+      const fm = "---\naliases: [W]\ncolor: green # old\nicon:   rocket\ncssclasses:\n  - wide\n---\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: `${fm}# Work\n\n- [ ] a\n` }, settings: { ...ALL, storeListAppearanceInFrontmatter: true } });
+      await h.contextmenu(h.$('.sx-rail-lists [data-rail-key="lists:list:Work"]')!);
+      await h.chooseMenu("Icon & color");
+      await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
+      await h.click(h.button("Apply", h.modal.contentEl));
+      expect(h.file("Work")).toBe("---\naliases: [W]\ncolor: teal\nicon: rocket\ncssclasses:\n  - wide\n---\n# Work\n\n- [ ] a\n");
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#List file layout#Wrong heading is replaced]]
     it("replaces a heading that does not match the list name", async () => {
       const h = await boot(`# Old name\n\n- [ ] a\n- [ ] ${FILLER}\n`);

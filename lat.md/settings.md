@@ -19,12 +19,31 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown format settings]]
 - defines:: [[openspec:settings#Quick add settings and help]]
 - defines:: [[openspec:settings#Customizations]]
+- defines:: [[openspec:settings#Markdown field settings]]
 
 "Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
 
+### List property names
+
+The names of the frontmatter properties that hold a list's icon and color, under "Markdown fields". They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
+
+A name must not contain `:` or a line break, start with `#` or `-`, or equal the other one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
+
+- defines:: [[openspec:settings#List property names]]
+
+### Storing the list appearance
+
+The toggle "Store list appearance in frontmatter" at the end of "Markdown fields", off by default. It decides whether list colors and icons live in the list files or in the settings only.
+
+Switching it rewrites no file and moves no value. See [[decisions#List appearance in the frontmatter]].
+
+- defines:: [[openspec:settings#Storing the list appearance]]
+
 ### View preferences
 
-Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order, colors, icons and pins.
+Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
+
+The settings also keep automatic list colors, and colors and icons saved by earlier versions as a fallback (see [[data-model#List#List appearance]]).
 
 - defines:: [[openspec:settings#View preferences]]
 

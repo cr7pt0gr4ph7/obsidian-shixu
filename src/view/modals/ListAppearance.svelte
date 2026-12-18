@@ -1,7 +1,7 @@
 <script lang="ts">
   // Content of the list appearance modal: live preview, theme colors and icons
   import { tr } from "../../i18n";
-  import { LIST_ICONS, PALETTE, type TaskStore } from "../../store";
+  import { isHexColor, LIST_ICONS, listColorClass, listColorVar, PALETTE, type TaskStore } from "../../store";
   import { icon } from "../attach";
   import { colorName } from "./modals";
 
@@ -10,6 +10,10 @@
 
   // svelte-ignore state_referenced_locally
   let color = $state(store.colorOf(listName));
+  /** The list's custom hex color, offered as an extra swatch so that "Apply" keeps it unless a theme color is picked */
+  // svelte-ignore state_referenced_locally
+  const custom = isHexColor(color) ? color : null;
+  const choices = custom ? [...PALETTE, custom] : PALETTE;
   // svelte-ignore state_referenced_locally
   let iconId = $state(store.iconOf(listName));
 
@@ -26,7 +30,7 @@
 </script>
 
 <div class="sx-appear-preview">
-  <div class="sx-appear-badge c-{color}" {@attach icon(iconId)}></div>
+  <div class="sx-appear-badge {listColorClass(color)}" style:--sx-c={listColorVar(color)} {@attach icon(iconId)}></div>
   <div class="sx-appear-info">
     <div class="sx-appear-name">{listName}</div>
     <div class="sx-appear-sub">{tr("modal.colorLabel", { color: colorName(color) })}</div>
@@ -35,13 +39,13 @@
 
 <div class="sx-appear-sec-title">{tr("modal.color")}</div>
 <div class="sx-appear-colors">
-  {#each PALETTE as c (c)}
-    <button class="sx-appear-swatch c-{c}" class:is-on={c === color} title={swatchTitle(c)} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
+  {#each choices as c (c)}
+    <button class="sx-appear-swatch {listColorClass(c)}" style:--sx-c={listColorVar(c)} class:is-custom={c === custom} class:is-on={c === color} title={swatchTitle(c)} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
   {/each}
 </div>
 
 <div class="sx-appear-sec-title">{tr("modal.icon")}</div>
-<div class="sx-appear-icons c-{color}">
+<div class="sx-appear-icons {listColorClass(color)}" style:--sx-c={listColorVar(color)}>
   {#each LIST_ICONS as ic (ic.id)}
     <button class="sx-appear-icon-btn" class:is-on={ic.id === iconId} title={ic.label} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
   {/each}

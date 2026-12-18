@@ -1,5 +1,6 @@
 <script lang="ts">
   // Statistics board: KPI cards, completion trend, open tasks by quadrant, progress by list and this week's completed log
+  import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import { computeStats } from "../../stats";
   import { icon } from "../attach";
@@ -100,9 +101,9 @@
       {#each s.lists as l (l.name)}
         <div class="sx-list-stat-row">
           <div class="sx-list-stat-left">
-            <span class="sx-list-ic c-{l.color}" {@attach icon(l.icon)}></span><span class="sx-list-stat-name">{l.name}</span>
+            <span class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)} {@attach icon(l.icon)}></span><span class="sx-list-stat-name">{l.name}</span>
           </div>
-          <div class="sx-list-stat-track"><div class="sx-list-stat-fill c-{l.color}" style:width="{l.pct}%"></div></div>
+          <div class="sx-list-stat-track"><div class="sx-list-stat-fill {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)} style:width="{l.pct}%"></div></div>
           <span class="sx-list-stat-meta">{tr("stats.listProgress", { open: l.open, done30: l.done30, done: l.done })}</span>
         </div>
       {/each}
@@ -120,7 +121,7 @@
             <div class="sx-done-log-items">
               {#each day.items as it, i (i)}
                 <div class="sx-done-log-row">
-                  <span class="sx-done-log-check c-{it.color}">✓</span><span class="sx-done-log-title">{it.title}</span>
+                  <span class="sx-done-log-check {listColorClass(it.color)}" style:--sx-c={listColorVar(it.color)}>✓</span><span class="sx-done-log-title">{it.title}</span>
                 </div>
               {/each}
             </div>

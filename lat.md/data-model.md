@@ -12,7 +12,7 @@ All of it is plain Markdown in the user's vault; see [[decisions#Plain Markdown 
 
 A named collection of tasks, stored as one Markdown file in the task folder. Its name is the file path relative to that folder without `.md`, so `Work/Projects` is a list in a subfolder.
 
-A list also has a color (one of 12 theme colors), an icon (one of 16), a position in the list order and possibly a favorite pin. Those four are kept in the plugin settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a saved color or icon gets one automatically.
+A list also has a color (one of 12 theme colors or a custom hex color), an icon (one of 16), a position in the list order and possibly a favorite pin. Color and icon come from the list file's frontmatter if the user turned that on (see [[data-model#List#List appearance]]), otherwise from the plugin settings; order and pin are kept in the settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a color or icon from either source gets one automatically.
 
 When the vault has no list file at all, the plugin offers a placeholder "Inbox" whose file is only created with its first task.
 
@@ -22,11 +22,25 @@ When the vault has no list file at all, the plugin offers a placeholder "Inbox" 
 - defines:: [[openspec:task-lists#List color and icon]]
 - defines:: [[openspec:task-lists#Default list icon]]
 
+### List appearance
+
+A list's color and icon as written in its file's frontmatter, e.g. `color: teal` or `color: "#2563eb"` and `icon: star`. The property names default to `icon` and `color` and can be changed in the settings.
+
+This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
+
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, and it removes the list's old entries from the settings. A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[src/store.ts#listColorClass]], [[src/store.ts#listColorVar]]).
+
+- defines:: [[openspec:task-lists#List appearance in the frontmatter]]
+- defines:: [[openspec:task-lists#Writing the list appearance]]
+- defines:: [[openspec:task-lists#List appearance dialog]]
+- defines:: [[openspec:settings#List property names]]
+- defines:: [[openspec:settings#Storing the list appearance]]
+
 ### List file
 
 The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.
 
-The plugin keeps the frontmatter and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line.
+The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line.
 
 - defines:: [[openspec:task-file-format#List file layout]]
 - defines:: [[openspec:task-file-format#Reading the task section]]

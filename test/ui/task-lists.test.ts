@@ -6,6 +6,8 @@ import { setup, text, TASKS } from "./harness";
 import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "list" as const };
+/** "Store list appearance in frontmatter" turned on */
+const FM = { ...ALL, storeListAppearanceInFrontmatter: true };
 const listLabels = (h: Harness) => h.railLabels(".sx-rail-lists .sx-rail-item");
 const railEntry = (h: Harness, name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
 async function prompt(h: Harness, value: string) {
@@ -208,6 +210,7 @@ describe("task lists", () => {
       await prompt(h, "C");
       expect(h.saved.listColors.C).toBe("purple");
       expect(railEntry(h, "C").querySelector(".sx-list-ic")!.classList).toContain("c-purple");
+      expect(h.file("C")).toBe("# C\n\n");
     });
 
     // @tg: verifies:: [[openspec:task-lists#List color and icon]]
@@ -251,18 +254,38 @@ describe("task lists", () => {
   describe("list appearance dialog", () => {
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Apply appearance]]
     it("applies teal and the star icon everywhere and saves them", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: FM });
       await h.click(h.$(".sx-list-section[data-list='Home'] .sx-list-ic")!);
       expect(h.modal.titleEl.textContent).toBe("List appearance");
       await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
       await h.click(h.modal.contentEl.querySelector(".sx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
-      expect(h.saved.listColors.Home).toBe("teal");
-      expect(h.saved.listIcons.Home).toBe("star");
+      expect(h.file("Home")).toBe("---\nicon: star\ncolor: teal\n---\n# Home\n\n- [ ] a\n");
+      expect(h.saved.listColors.Home).toBeUndefined();
+      expect(h.saved.listIcons.Home).toBeUndefined();
       for (const ic of [railEntry(h, "Home").querySelector(".sx-list-ic")!, h.$(".sx-list-section[data-list='Home'] .sx-list-ic")!]) {
         expect(ic.classList).toContain("c-teal");
         expect(ic.getAttribute("data-icon")).toBe("star");
       }
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
+    it("shows a list's hex color as an extra, selected swatch and does not count a hex list as using a theme color", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n', Home: "" }, settings: { ...FM, listColors: { Home: "blue" } } });
+      await listMenu(h, "Work", "Icon & color");
+      const m = h.modal.contentEl;
+      const swatches = [...m.querySelectorAll<HTMLElement>(".sx-appear-swatch")];
+      expect(swatches).toHaveLength(13);
+      const custom = swatches[12];
+      expect(custom.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(custom.classList).toContain("is-on");
+      expect(m.querySelectorAll(".sx-appear-swatch.is-on")).toHaveLength(1);
+      expect(text(m.querySelector(".sx-appear-sub"))).toContain("#2563eb");
+      expect((m.querySelector(".sx-appear-badge") as HTMLElement).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      await h.click(h.button("Cancel", m));
+      await listMenu(h, "Home", "Icon & color");
+      expect(h.modal.contentEl.querySelectorAll(".sx-appear-swatch")).toHaveLength(12);
+      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("title")).not.toContain("Work");
     });
 
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
@@ -277,6 +300,144 @@ describe("task lists", () => {
       await h.click(h.button("Cancel", m));
       expect(h.saved.listColors.Home).toBe("blue");
     });
+  });
+
+  describe("list appearance in the frontmatter", () => {
+    const FM_WORK = "---\ncolor: teal\nicon: star\n---\n# Work\n\n- [ ] a\n";
+    const icon = (h: Harness, name: string) => railEntry(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Appearance from the frontmatter]]
+    it("shows Work with the teal star icon from its frontmatter", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: FM_WORK }, settings: FM });
+      for (const ic of [icon(h, "Work"), h.$(".sx-list-section[data-list='Work'] .sx-list-ic")!]) {
+        expect(ic.classList).toContain("c-teal");
+        expect(ic.getAttribute("data-icon")).toBe("star");
+      }
+      expect(h.$(".sx-circle", h.row("a"))!.classList).toContain("c-teal");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Frontmatter wins over the settings]]
+    it("prefers color: teal in the file over green in the settings", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: FM_WORK }, settings: { ...FM, listColors: { Work: "green" }, listIcons: { Work: "rocket" } } });
+      expect(icon(h, "Work").classList).toContain("c-teal");
+      expect(icon(h, "Work").classList).not.toContain("c-green");
+      expect(icon(h, "Work").getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Custom hex color]]
+    it("shows the icon, the pill and the task circles of a list with color: \"#2563eb\" in that color", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n' }, settings: FM });
+      const circle = h.$(".sx-circle", h.row("a"))!;
+      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      const pill = h.$(".sx-detail-listpill", h.detail!)!;
+      for (const el of [icon(h, "Work"), h.$(".sx-list-section[data-list='Work'] .sx-list-ic")!, circle, pill, h.$(".sx-list-ic", pill)!]) {
+        expect(el.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+        expect([...el.classList].filter((c) => c.startsWith("c-"))).toEqual([]);
+      }
+      expect(h.saved.listColors?.Work).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Unknown value]]
+    it("gives a list with color: red an automatic color and leaves the line unchanged", async () => {
+      const content = "---\ncolor: red\n---\n# Work\n\n- [ ] a\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: FM });
+      expect(h.saved.listColors.Work).toBe("blue");
+      expect(icon(h, "Work").classList).toContain("c-blue");
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.file("Work")!.startsWith("---\ncolor: red\n---\n# Work\n")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Edited outside the plugin]]
+    it("shows the rocket icon shortly after icon: star is changed in the editor", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: FM_WORK }, settings: FM });
+      await h.vault.externalModify(`${TASKS}/Work.md`, FM_WORK.replace("icon: star", "icon: rocket"));
+      await h.advance(250);
+      expect(icon(h, "Work").getAttribute("data-icon")).toBe("rocket");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter]]
+    it("reads theme colors, hex colors and icons case-insensitively and ignores invalid values and unquoted hex colors", async () => {
+      const files = {
+        [`${TASKS}/A.md`]: "---\ncolor: Teal\nicon: STAR\n---\n# A\n",
+        [`${TASKS}/B.md`]: "---\ncolor: '#ABC'\n---\n# B\n",
+        [`${TASKS}/C.md`]: "---\ncolor: #2563eb\nicon: unicorn\n---\n# C\n",
+        [`${TASKS}/D.md`]: "---\ncolor: \"#12345\"\n---\n# D\n",
+      };
+      const h = await setup({ files, settings: { ...FM, listColors: { C: "rose", D: "amber" }, listIcons: { C: "coffee" } } });
+      expect(icon(h, "A").classList).toContain("c-teal");
+      expect(icon(h, "A").getAttribute("data-icon")).toBe("star");
+      expect(icon(h, "B").style.getPropertyValue("--sx-c")).toBe("#ABC");
+      expect(icon(h, "C").classList).toContain("c-rose");
+      expect(icon(h, "C").getAttribute("data-icon")).toBe("coffee");
+      expect(icon(h, "D").classList).toContain("c-amber");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List color and icon]]
+    it("resolves color and icon independently: a file with only icon: keeps the color from the settings", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\n---\n# Work\n" }, settings: { ...FM, listColors: { Work: "rose" } } });
+      expect(icon(h, "Work").classList).toContain("c-rose");
+      expect(icon(h, "Work").getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List color and icon]]
+    it("counts theme colors from files, but not hex colors, as used when choosing an automatic color", async () => {
+      const files = { [`${TASKS}/A.md`]: "---\ncolor: blue\n---\n# A\n", [`${TASKS}/B.md`]: '---\ncolor: "#3b82f6"\n---\n# B\n', [`${TASKS}/C.md`]: "# C\n" };
+      const h = await setup({ files, settings: FM });
+      expect(h.saved.listColors).toEqual({ C: "green" });
+    });
+  });
+
+  describe("writing the list appearance", () => {
+    async function apply(h: Harness, name: string, color: string | null, iconId: string | null) {
+      await listMenu(h, name, "Icon & color");
+      if (color) await h.click(h.modal.contentEl.querySelector(`.sx-appear-swatch.c-${color}`)!);
+      if (iconId) await h.click(h.modal.contentEl.querySelector(`.sx-appear-icon-btn[data-icon='${iconId}']`)!);
+      await h.click(h.button("Apply", h.modal.contentEl));
+    }
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance#File without frontmatter]]
+    it("creates the frontmatter in Home.md when applying teal and the star icon", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: FM });
+      await apply(h, "Home", "teal", "star");
+      expect(h.file("Home")!.startsWith("---\nicon: star\ncolor: teal\n---\n# Home\n")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance#Other properties are kept]]
+    it("replaces color: green in place, appends icon: star and keeps the comment and tags", async () => {
+      const fm = "---\n# project notes\ntags: [work]\ncolor: green\n---\n";
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: `${fm}# Home\n\n- [ ] a\n` }, settings: FM });
+      await apply(h, "Home", "teal", "star");
+      expect(h.file("Home")).toBe("---\n# project notes\ntags: [work]\ncolor: teal\nicon: star\n---\n# Home\n\n- [ ] a\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance#Custom color is kept]]
+    it("keeps color: \"#2563eb\" when only the rocket icon is picked", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\nicon: star\n---\n# Work\n' }, settings: FM });
+      await apply(h, "Work", null, "rocket");
+      expect(h.file("Work")!.startsWith('---\ncolor: "#2563eb"\nicon: rocket\n---\n# Work\n')).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance]]
+    it("writes through the plugin's own save, keeps CRLF line endings and does not re-read the file", async () => {
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: "---\r\ntags: [a]\r\n---\r\n# Home\r\n\r\n- [ ] a\r\n" }, settings: FM });
+      const load = vi.spyOn(h.store, "load");
+      await apply(h, "Home", "rose", "zap");
+      expect(h.file("Home")!.startsWith("---\r\ntags: [a]\r\nicon: zap\r\ncolor: rose\r\n---\r\n# Home")).toBe(true);
+      await h.advance(1000);
+      expect(load).not.toHaveBeenCalled();
+      expect(icon(h, "Home").classList).toContain("c-rose");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance]]
+    it("uses the configured property names", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { ...FM, listIconField: "shixu-icon", listColorField: "shixu-color" } });
+      await apply(h, "Home", "teal", "star");
+      expect(h.file("Home")!.startsWith("---\nshixu-icon: star\nshixu-color: teal\n---\n")).toBe(true);
+    });
+
+    function icon(h: Harness, name: string) {
+      return railEntry(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+    }
   });
 
   describe("list menu", () => {

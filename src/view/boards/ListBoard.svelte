@@ -1,5 +1,6 @@
 <script lang="ts">
   // "All" board in list layout: one collapsible section per list
+  import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { ShixuViewContext } from "../context.svelte";
@@ -67,7 +68,7 @@
       >
         <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
         <span
-          class="sx-list-ic c-{s.color}"
+          class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)}
           onclick={(ev) => {
             ev.stopPropagation();
             new ListAppearanceModal(ctx.app, ctx.store, l.name).open();

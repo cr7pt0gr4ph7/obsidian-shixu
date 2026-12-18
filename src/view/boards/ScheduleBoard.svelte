@@ -4,7 +4,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { AddTaskModal } from "../modals/addTask";
-  import { taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+  import { taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
@@ -134,8 +134,8 @@
         >
           {#if hour.isNow}<div class="sx-tl-nowline" style:top={data.nowTop}></div>{/if}
           {#each hour.items as r (r.task.id)}
-            <div class="sx-tl-event c-{r.color}" class:is-done={r.status !== " "} onclick={(ev) => select(ev, r.task.id)} {@attach taskDrag(ctx, r.task.id)}>
-              <button class="sx-circle c-{r.color}" onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" ? "✓" : r.status === "-" ? "✕" : ""}</button>
+            <div class="sx-tl-event {listColorClass(r.color)}" style:--sx-c={listColorVar(r.color)} class:is-done={r.status !== " "} onclick={(ev) => select(ev, r.task.id)} {@attach taskDrag(ctx, r.task.id)}>
+              <button class="sx-circle {listColorClass(r.color)}" style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" ? "✓" : r.status === "-" ? "✕" : ""}</button>
               <span class="sx-tl-time">{r.time || hour.label}</span>
               <span class="sx-tl-title">{r.title}</span>
             </div>

@@ -693,3 +693,43 @@ export class Setting {
 }
 
 export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true };
+
+/**
+ * Minimal stand-in for Obsidian's `parseYaml` (js-yaml): top-level `key: value` pairs with plain, single- or
+ * double-quoted scalars, `#` comments, and nested or list values (kept as objects/arrays of strings). Throws on lines
+ * that are not `key: value`, like the real parser on invalid YAML.
+ */
+export function parseYaml(text: string): unknown {
+  const out: Record<string, unknown> = {};
+  let last: string | null = null;
+  for (const raw of text.split(/\r?\n/)) {
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    if (/^\s/.test(raw)) {
+      // Indented: part of the previous key's block value
+      if (last === null) throw new Error(`Invalid YAML: ${raw}`);
+      const item = /^\s*-\s*(.*)$/.exec(raw);
+      if (item) out[last] = [...(Array.isArray(out[last]) ? (out[last] as unknown[]) : []), scalar(item[1])];
+      else out[last] = typeof out[last] === "object" && out[last] ? out[last] : {};
+      continue;
+    }
+    const m = /^([^:#][^:]*?)\s*:(?:\s+(.*))?$/.exec(raw);
+    if (!m) throw new Error(`Invalid YAML: ${raw}`);
+    last = m[1];
+    out[m[1]] = m[2] === undefined ? null : scalar(m[2]);
+  }
+  return out;
+}
+
+function scalar(v: string): unknown {
+  const s = v.trim();
+  const dq = /^"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$/.exec(s);
+  if (dq) return dq[1].replace(/\\(.)/g, "$1");
+  const sq = /^'((?:[^']|'')*)'\s*(?:#.*)?$/.exec(s);
+  if (sq) return sq[1].replace(/''/g, "'");
+  const plain = s.replace(/(^|\s)#.*$/, "").trim();
+  if (plain === "" || plain === "~" || plain === "null") return null;
+  if (/^\[.*\]$/.test(plain)) return plain.slice(1, -1).split(",").map((x) => scalar(x)).filter((x) => x !== null);
+  if (plain === "true" || plain === "false") return plain === "true";
+  if (/^-?\d+(\.\d+)?$/.test(plain)) return Number(plain);
+  return plain;
+}

@@ -8,7 +8,7 @@
   import { autoSize, resizeTextarea } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";
-  import type { ListInfo, TaskNode } from "../../store";
+  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
   import type { ShixuViewContext } from "../context.svelte";
@@ -413,8 +413,8 @@
   <div class="sx-detail-head">
     <button class="sx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
     <!-- The list pill can be clicked to change the task's list directly -->
-    <div class="sx-detail-listpill sx-detail-list-picker c-{listInfo.color}" title={tr("view.clickToChangeList")}>
-      <span class="sx-list-ic sx-list-ic-sm c-{listInfo.color}" {@attach icon(listInfo.icon)}></span>
+    <div class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}" style:--sx-c={listColorVar(listInfo.color)} title={tr("view.clickToChangeList")}>
+      <span class="sx-list-ic sx-list-ic-sm {listColorClass(listInfo.color)}" style:--sx-c={listColorVar(listInfo.color)} {@attach icon(listInfo.icon)}></span>
       <select class="sx-detail-list-select" title={tr("view.changeList")} data-focus-key="list" value={list.name} onchange={onListChange}>
         {#each listInfo.names as name (name)}<option value={name}>{name}</option>{/each}
       </select>
