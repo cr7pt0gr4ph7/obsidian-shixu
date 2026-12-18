@@ -53,6 +53,8 @@ export interface AddTaskDefaults {
   note?: string[];
   status?: TaskStatus;
   completedAt?: string | null;
+  /** Subtasks created together with the task, each parsed with quick add like a subtask typed in the drawer */
+  subtasks?: { title: string; done?: boolean }[];
 }
 
 interface UndoEntry {
@@ -1547,6 +1549,23 @@ export class TaskStore extends Events {
       tags: mergedTags,
       note: defaults?.note ? [...defaults.note] : [],
     };
+    for (const sub of defaults?.subtasks || []) {
+      if (!sub.title.trim()) continue;
+      const sp = parseSmartInput(sub.title);
+      node.children.push({
+        ...blankNode(),
+        title: sp.title,
+        status: sub.done ? "x" : " ",
+        createdAt: node.createdAt,
+        due: sp.due,
+        time: sp.time,
+        repeat: sp.repeat,
+        important: sp.important,
+        urgent: sp.urgent,
+        completedAt: sub.done ? today() : null,
+        tags: sp.tags,
+      });
+    }
     this.pushUndo(tr("undo.add", { title: node.title }), [list]);
     if (parentId) {
       const parent = findTask(list.tasks, parentId);

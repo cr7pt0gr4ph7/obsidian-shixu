@@ -87,6 +87,45 @@ describe("AddTask", () => {
     expect(added[0][3]).toMatchObject({ status: "x", due: today(), completedAt: today() });
   });
 
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Checked and removed subtasks]]
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Enter in the subtask input]]
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Unfinished subtask input]]
+  it("adds subtasks with Enter, edits and removes them, and creates them with the task", async () => {
+    const { q, container, added } = setup();
+    await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Paint room" } });
+    const subAdd = q<HTMLInputElement>(".sx-sub-add");
+    for (const v of ["Buy paint", "Tape", "Paint wall"]) {
+      subAdd.value = v;
+      await fireEvent.keyDown(subAdd, { key: "Enter" });
+    }
+    // Enter in the empty subtask input neither adds a subtask nor creates the task
+    await fireEvent.keyDown(subAdd, { key: "Enter" });
+    expect(added).toEqual([]);
+    expect(subAdd.value).toBe("");
+    const rows = () => [...container.querySelectorAll<HTMLElement>(".sx-add-subs .sx-subtask")];
+    expect(rows().map((r) => r.querySelector<HTMLInputElement>("input[type=text]")!.value)).toEqual(["Buy paint", "Tape", "Paint wall"]);
+    await fireEvent.click(rows()[1].querySelector("button")!);
+    await fireEvent.click(rows()[0].querySelector("input[type=checkbox]")!);
+    const second = rows()[1].querySelector<HTMLInputElement>("input[type=text]")!;
+    second.value = "";
+    await fireEvent.change(second);
+    expect(second.value).toBe("Paint wall");
+    second.value = "Paint walls";
+    await fireEvent.change(second);
+    expect(q(".sx-add-subs .sx-col-count").textContent).toBe("1/2");
+    // Text left in the input becomes one more subtask
+    subAdd.value = "Clean up";
+    await fireEvent.keyDown(subAdd, { key: "Enter", ctrlKey: true });
+    expect(added).toHaveLength(1);
+    expect(added[0][3]).toMatchObject({
+      subtasks: [
+        { title: "Buy paint", done: true },
+        { title: "Paint walls", done: false },
+        { title: "Clean up", done: false },
+      ],
+    });
+  });
+
   it("closes with Escape in the title", async () => {
     const { q, added, closed } = setup();
     await fireEvent.keyDown(q(".sx-add-title-inp"), { key: "Escape" });

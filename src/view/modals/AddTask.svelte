@@ -13,13 +13,15 @@
 </script>
 
 <script lang="ts">
-  // Content of the "New task" modal: title with smart-parse preview, note, dates, priority, list, repeat and tags
+  // Content of the "New task" modal: title with smart-parse preview, note, subtasks, dates, priority, list, repeat and tags
   import { Notice, type App } from "obsidian";
+  import { icon } from "../attach";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
   import { autoSize } from "../controls/autoSize";
+  import ColCount from "../ColCount.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
   import { isImeEvent } from "../ime";
@@ -43,6 +45,34 @@
   let note = $state("");
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
+
+  // ---------- Subtasks ----------
+
+  // Subtasks are kept here until the task is created, then written together with it
+  let subs: { key: number; title: string; done: boolean }[] = $state([]);
+  let nextSubKey = 0;
+  let subAddEl: HTMLInputElement | undefined = $state();
+
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]]
+  function onAddSubKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
+    ev.preventDefault();
+    const v = (ev.currentTarget as HTMLInputElement).value.trim();
+    if (!v) return;
+    subs.push({ key: nextSubKey++, title: v, done: false });
+    (ev.currentTarget as HTMLInputElement).value = "";
+  }
+
+  function onSubTitleChange(ev: Event, i: number) {
+    const el = ev.currentTarget as HTMLInputElement;
+    if (el.value.trim()) subs[i].title = el.value.trim();
+    else el.value = subs[i].title;
+  }
+
+  function removeSub(i: number) {
+    subs.splice(i, 1);
+    subAddEl?.focus();
+  }
 
   // ---------- Dates ----------
 
@@ -122,6 +152,9 @@
       .map((x) => x.trim())
       .filter(Boolean);
     const finalDue = due || (markDone ? today() : null);
+    // Text left in the subtask input counts as one more subtask
+    const pending = subAddEl?.value.trim();
+    const subtasks = [...subs.map((x) => ({ title: x.title, done: x.done })), ...(pending ? [{ title: pending, done: false }] : [])];
 
     submitting = true;
     await store.addTask(list, v, undefined, {
@@ -135,6 +168,7 @@
       note: noteLines.length ? noteLines : undefined,
       status: markDone ? "x" : " ",
       completedAt: markDone ? finalDue || today() : null,
+      subtasks: subtasks.length ? subtasks : undefined,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     close();
@@ -147,6 +181,8 @@
       if (ev.key !== "Enter" || isImeEvent(ev)) return;
       const withMod = ev.ctrlKey || ev.metaKey;
       if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
+      // Enter in the subtask input adds a subtask instead
+      if (!withMod && ev.target === subAddEl) return;
       const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
       if (!withMod && !inSingleLine) return;
       ev.preventDefault();
@@ -179,7 +215,26 @@
   <textarea class="sx-add-note-inp sx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
 </div>
 
-<!-- 2. Quick date pills + precise start/end date/time (soft light sky blue) -->
+<!-- 2. Subtasks, added like in the detail drawer -->
+<div class="sx-add-sec sx-add-subs">
+  <div class="sx-add-sec-head">
+    <div class="sx-add-sec-lbl">{tr("view.subtasks")}</div>
+    {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
+  </div>
+  {#each subs as c, i (c.key)}
+    <div class="sx-subtask" class:is-done={c.done}>
+      <input type="checkbox" bind:checked={c.done} />
+      <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
+      <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
+    </div>
+  {/each}
+  <div class="sx-quickadd-box sx-sub-add-box">
+    <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+    <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} onkeydown={onAddSubKey} />
+  </div>
+</div>
+
+<!-- 3. Quick date pills + precise start/end date/time (soft light sky blue) -->
 <div class="sx-add-sec sx-prop-group sx-prop-date">
   <div class="sx-add-sec-head">
     <div class="sx-add-sec-lbl">{tr("modal.dateDuration")}</div>
@@ -202,7 +257,7 @@
   </div>
 </div>
 
-<!-- 3. One-click quadrant priority pills -->
+<!-- 4. One-click quadrant priority pills -->
 <div class="sx-add-sec">
   <div class="sx-add-sec-lbl">{tr("common.priority")}</div>
   <PillGroup
@@ -215,7 +270,7 @@
   />
 </div>
 
-<!-- 4. List (follows list theme color) · Repeat (light purple) · Tags (light cyan) -->
+<!-- 5. List (follows list theme color) · Repeat (light purple) · Tags (light cyan) -->
 <div class="sx-add-sec">
   <div class="sx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
   <div class="sx-add-row">

@@ -14,6 +14,8 @@ Adding a task SHALL parse the entered text with quick-add parsing, append the ne
 end of the chosen list (or to the subtasks of a parent task) and save the list. Values recognized
 in the text SHALL take precedence over the values given by the dialog or the context; tags from
 both SHALL be combined. If a start date later than the date is given, the two SHALL be swapped.
+Subtasks given with the task (from the "New task" dialog) SHALL be saved with it in the same change,
+each parsed with quick-add parsing.
 
 #### Scenario: Parsed values win
 - **GIVEN** today is 2026-12-05
