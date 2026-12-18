@@ -22,7 +22,7 @@ None.
 
 ### Modified Capabilities
 
-- `unscheduled-and-recurring-boards`: "Unscheduled board" excludes tasks that have a start date.
+- `unscheduled-board`: "Unscheduled board" excludes tasks that have a start date.
 - `matrix-board`: new requirement "Dated and undated filter" defines "Dated" and "No date" by date
   or start date, as the code already does.
 

@@ -120,7 +120,7 @@ An open task whose date is before today. Overdue tasks also appear on today; wit
 
 A task without a date. The "Unscheduled" board lists them for triage; its sidebar count only counts open tasks with neither a date nor a start date.
 
-- defines:: [[openspec:unscheduled-and-recurring-boards#Unscheduled board]]
+- defines:: [[openspec:unscheduled-board#Unscheduled board]]
 - defines:: [[openspec:sidebar#Section counts]]
 
 ## Postponed counter

@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, sidebar, list-boards, planning-boards, matrix-board, unscheduled-and-recurring-boards, task-rows, task-detail, mobile, statistics-and-reports, memos]
+openspec: [main-view, sidebar, list-boards, planning-boards, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos]
 ---
 # The Shixu view
 
@@ -68,8 +68,8 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 
 "Unscheduled" groups tasks without a date by list, for triage. "Recurring" puts repeating tasks into columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
 
-- defines:: [[openspec:unscheduled-and-recurring-boards#Unscheduled board]]
-- defines:: [[openspec:unscheduled-and-recurring-boards#Recurring board]]
+- defines:: [[openspec:unscheduled-board#Unscheduled board]]
+- defines:: [[openspec:recurring-board#Recurring board]]
 
 ### Memos
 
