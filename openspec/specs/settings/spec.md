@@ -74,6 +74,29 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 - **WHEN** the user creates a list
 - **THEN** the folder `Projects/Tasks` is created with the list file in it
 
+### Requirement: Grouping rule settings
+
+The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping rules
+(see list-boards "Grouping rules"): one row per rule, in order, with a "Header" field, a "Match"
+field, an "Enabled" toggle and buttons to move the rule up or down and to delete it, followed by an
+"Add group" button. A "Match" value that is not a supported expression SHALL be marked, with a hint
+that names the `#tag` form. Changes SHALL be saved immediately and SHALL update an open view.
+
+#### Scenario: Add a rule
+- **WHEN** the user clicks "Add group", types "Work" as header and `#Work` as match
+- **THEN** the setting `groupingRules` is `[{ enabled: true, header: "Work", match: "#Work" }]` and an open view with groups on shows "Work" above tasks tagged `#Work`
+
+#### Scenario: Reorder, disable and delete rules
+- **GIVEN** the rules "A" and "B"
+- **WHEN** the user moves "B" up
+- **THEN** the rules are "B", "A"
+- **WHEN** the user turns "Enabled" off for "B" and deletes "A"
+- **THEN** the only rule is "B", disabled
+
+#### Scenario: Unsupported match
+- **WHEN** the user types `Work` as match
+- **THEN** the field is marked and the row says to use a tag such as `#Work`
+
 ### Requirement: Markdown field settings
 
 Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, postponed
@@ -176,7 +199,7 @@ search, mouse/touch actions and keyboard shortcuts.
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
-earlier versions, and pinned lists and tags.
+earlier versions, pinned lists and tags, and the "Groups" toggle.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"

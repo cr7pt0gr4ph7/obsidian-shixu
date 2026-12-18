@@ -41,6 +41,19 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+/** Sections whose boards are made of task groups, where the "Groups" toggle has an effect */
+export function hasTaskGroups(ctx: ShixuViewContext): boolean {
+  return ctx.section === "list" || ctx.section === "single-list" || ctx.section === "undated" || ctx.section === "repeat";
+}
+
+// @tg: implements:: [[openspec:list-boards#Groups toggle]]
+export async function toggleGroupTasks(ctx: ShixuViewContext) {
+  const st = ctx.store.getSettings();
+  st.groupTasks = !ctx.groupTasks();
+  await ctx.saveSettings();
+  ctx.render();
+}
+
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
 export function moveMonth(ctx: ShixuViewContext, delta: number | null) {
   if (delta === null) {
@@ -149,6 +162,14 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     if (ctx.section !== "schedule") {
       menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
       menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
+      if (hasTaskGroups(ctx)) {
+        menu.addItem((m) =>
+          m
+            .setTitle(ctx.groupTasks() ? tr("view.hideGroups") : tr("view.showGroups"))
+            .setIcon("heading")
+            .onClick(() => void toggleGroupTasks(ctx))
+        );
+      }
     }
   }
 

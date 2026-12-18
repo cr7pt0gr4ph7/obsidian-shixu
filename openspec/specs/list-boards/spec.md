@@ -285,3 +285,67 @@ the list); see task-operations "Manual order within lists".
 #### Scenario: No dragging on touch devices
 - **GIVEN** a device with a coarse pointer only
 - **THEN** task rows in the list boards cannot be dragged
+
+### Requirement: Grouping rules
+
+Grouping SHALL be defined by the `groupingRules` setting, a list of rules, each with `enabled`,
+`header` and `match`. `match` is a search expression; the only supported form is `#tag`, which
+SHALL match tasks with that tag or a tag nested below it (`#Projects` matches `#Projects/External`),
+ignoring case. A task SHALL belong to the first enabled rule it matches. Disabled rules and rules
+whose `match` is not supported SHALL be ignored. A rule with an empty header SHALL use its `match` as
+header.
+
+#### Scenario: First matching rule wins
+- **GIVEN** the enabled rules "Work" (`#Work`) and "Urgent" (`#urgent`), in this order
+- **WHEN** a task is tagged `#urgent #Work`
+- **THEN** the task belongs to "Work"
+
+#### Scenario: Nested tags
+- **GIVEN** the enabled rule "Projects" (`#Projects`)
+- **THEN** tasks tagged `#Projects/External` and `#projects` belong to "Projects", and a task tagged `#ProjectsOld` does not
+
+#### Scenario: Disabled and unsupported rules
+- **GIVEN** the rule "Work" (`#Work`) is disabled and the rule "Words" has the match `Work`
+- **THEN** no task belongs to either rule
+
+### Requirement: Group headers in a task group
+
+While the "Groups" toggle is on, a group of task rows (in "All", a single list, "Unscheduled" and
+"Recurring") SHALL show a group header before every row whose group differs from the group of the row
+before it, among the open tasks and among the shown completed tasks. Rows that match no rule SHALL get
+no header at the start, and an "Other" header after rows of a group. Grouping SHALL NOT change the
+order of the tasks, so the same header can appear more than once.
+
+#### Scenario: Headers between runs of tasks
+- **GIVEN** the rules "Header 1" (`#one`) and "Header 2" (`#two`), the "Groups" toggle on, and the list `Home` with the tasks `Task 1`, `Task 2`, `Task 3` tagged `#one` and `Task 4` tagged `#two`, in this order
+- **THEN** the `Home` section shows "Header 1", `Task 1`, `Task 2`, `Task 3`, "Header 2", `Task 4`
+
+#### Scenario: Moving a task does not regroup
+- **GIVEN** the list from "Headers between runs of tasks" in manual order
+- **WHEN** the user drops `Task 4` on the row of `Task 2`
+- **THEN** the `Home` section shows "Header 1", `Task 1`, "Header 2", `Task 4`, "Header 1", `Task 2`, `Task 3`
+
+#### Scenario: Ungrouped tasks
+- **GIVEN** the rule "Work" (`#Work`) and the tasks `a`, `b` tagged `#Work` and `c`, in this order
+- **THEN** the section shows "Work", `a`, `b`, "Other", `c`
+- **GIVEN** instead the order `c`, `a`, `b`
+- **THEN** the section shows `c`, "Work", `a`, `b`
+
+#### Scenario: No headers while the toggle is off
+- **GIVEN** the rule "Work" (`#Work`) and the "Groups" toggle off
+- **THEN** no group headers are shown
+
+### Requirement: Groups toggle
+
+The header SHALL show a "Groups" button in "All", single lists, "Unscheduled" and "Recurring". It
+SHALL turn the group headers on and off, show whether they are on, and the choice SHALL be saved
+(`groupTasks`). The mobile "⋯" menu SHALL offer the same as "Show groups" / "Hide groups".
+
+#### Scenario: Turn groups on
+- **GIVEN** the rule "Work" (`#Work`) and a task tagged `#Work` in "All"
+- **WHEN** the user clicks "Groups"
+- **THEN** the header "Work" is shown above the task, the button is shown as active, and groups stay on after a restart
+
+#### Scenario: Not in the planning boards
+- **WHEN** "My day" is shown
+- **THEN** the header has no "Groups" button

@@ -77,7 +77,8 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule") and the "Undo" button (while undo is possible).
+"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled" and "Recurring"; see list-boards
+"Groups toggle") and the "Undo" button (while undo is possible).
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
@@ -100,7 +101,7 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
-- **THEN** the header shows the layout switch, the sort button and "Batch", and no date navigation or report buttons
+- **THEN** the header shows the layout switch, the sort button, "Batch" and "Groups", and no date navigation or report buttons
 
 #### Scenario: Header of Schedule
 - **WHEN** "Schedule" is shown

@@ -1,4 +1,4 @@
-// Settings tab help blocks.
+// Settings tab: help blocks and the grouping rule rows.
 
 .sx-help-box {
   margin-top: 8px;
@@ -32,5 +32,26 @@
   color: var(--text-normal);
   &:first-child {
     margin-top: 0;
+  }
+}
+
+// Grouping rules: header and match inputs side by side, the match input marked when it is not a #tag
+.sx-group-rule {
+  .setting-item-control {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sx-group-header-input {
+    width: 150px;
+  }
+  .sx-group-match-input {
+    width: 170px;
+    font-family: var(--font-monospace);
+    &.is-invalid {
+      border-color: var(--text-error);
+    }
+  }
+  .setting-item-description {
+    color: var(--text-error);
   }
 }

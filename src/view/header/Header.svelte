@@ -20,6 +20,8 @@
     setHideDone,
     sortLabel,
     toggleBatchMode,
+    hasTaskGroups,
+    toggleGroupTasks,
   } from "./actions";
 
   // @tg: implements:: [[openspec:main-view#Header]]
@@ -34,6 +36,7 @@
       daySpan: ctx.daySpan(),
       sortLabel: sortLabel(ctx),
       hideDone: ctx.hideDone(),
+      groupTasks: ctx.groupTasks(),
       canUndo: ctx.store.canUndo,
       undoLabel: ctx.store.lastUndoLabel,
     };
@@ -153,6 +156,15 @@
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx)
+        )}
+      {/if}
+      {#if hasTaskGroups(ctx)}
+        {@render iconBtn(
+          "sx-btn sx-groups-btn" + (info.groupTasks ? " is-active-btn" : ""),
+          "heading",
+          tr("view.groups"),
+          () => void toggleGroupTasks(ctx),
+          tr("view.groupsTitle")
         )}
       {/if}
       {#if info.canUndo}
