@@ -527,4 +527,97 @@ describe("list boards", () => {
       for (const row of h.$$(".sx-task")) expect(row.draggable).toBe(false);
     });
   });
+
+  describe("groups", () => {
+    const RULES = [
+      { enabled: true, header: "Header 1", match: "#one" },
+      { enabled: true, header: "Header 2", match: "#two" },
+    ];
+    const FOUR = "- [ ] Task 1 #one\n- [ ] Task 2 #one\n- [ ] Task 3 #one\n- [ ] Task 4 #two";
+    /** Group headers (`# Header`) and titles of the top-level task rows of a list section, in document order */
+    const layout = (h: Harness, list: string) =>
+      h
+        .$$(":scope > .sx-task-group-head, :scope > .sx-task", h$(h, ".sx-list-sec-body", section(h, list)))
+        .map((el) => (el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))));
+
+    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Headers between runs of tasks]]
+    it("shows a header before every run of tasks of the same group", async () => {
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: true, groupingRules: RULES } });
+      expect(layout(h, "Home")).toEqual(["# Header 1", "Task 1", "Task 2", "Task 3", "# Header 2", "Task 4"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Moving a task does not regroup]]
+    it("keeps the order of the tasks when a task is dragged into another group", async () => {
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, sortMode: "manual", groupTasks: true, groupingRules: RULES } });
+      await h.drag(h.row("Task 4"), h.row("Task 2"));
+      expect(h.lines("Home")).toEqual(["- [ ] Task 1 #one", "- [ ] Task 4 #two", "- [ ] Task 2 #one", "- [ ] Task 3 #one"]);
+      expect(layout(h, "Home")).toEqual(["# Header 1", "Task 1", "# Header 2", "Task 4", "# Header 1", "Task 2", "Task 3"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Ungrouped tasks]]
+    it("shows Other for ungrouped tasks after a group, but no header before the first group", async () => {
+      const rules = [{ enabled: true, header: "Work", match: "#Work" }];
+      const h = await setup({
+        files: { A: "- [ ] a #Work\n- [ ] b #Work\n- [ ] c", B: "- [ ] c2\n- [ ] a2 #Work\n- [ ] b2 #Work" },
+        settings: { ...ALL, sortMode: "manual", groupTasks: true, groupingRules: rules },
+      });
+      expect(layout(h, "A")).toEqual(["# Work", "a", "b", "# Other", "c"]);
+      expect(layout(h, "B")).toEqual(["c2", "# Work", "a2", "b2"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#No headers while the toggle is off]]
+    it("shows no headers while the toggle is off", async () => {
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupingRules: RULES } });
+      expect(h.$(".sx-task-group-head")).toBeNull();
+      expect(layout(h, "Home")).toEqual(["Task 1", "Task 2", "Task 3", "Task 4"]);
+    });
+
+    it("groups the shown completed tasks too", async () => {
+      const h = await setup({
+        files: { Home: "- [x] d1 #one ✅ 2026-12-03\n- [x] d2 #two ✅ 2026-12-02" },
+        settings: { ...ALL, groupTasks: true, groupingRules: RULES, hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h$(h, ".sx-done-head", section(h, "Home")));
+      expect(h.$$(".sx-done-group > .sx-task-group-head", section(h, "Home")).map(text)).toEqual(["Header 1", "Header 2"]);
+    });
+
+    it("shows group headers in the kanban layout and in a single list", async () => {
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, boardLayout: "kanban", groupTasks: true, groupingRules: RULES } });
+      expect(h.$$(".sx-col[data-list='Home'] .sx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
+      await h.click(h.railItem("Home"));
+      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Turn groups on]]
+    it("turns groups on from the header and keeps them on after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
+      const btn = () => h.button("Groups");
+      expect(btn().classList.contains("is-active-btn")).toBe(false);
+      await h.click(btn());
+      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
+      expect(btn().classList.contains("is-active-btn")).toBe(true);
+      expect(h.saved.groupTasks).toBe(true);
+      await h.restart();
+      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
+      await h.click(btn());
+      expect(h.$(".sx-task-group-head")).toBeNull();
+      expect(h.saved.groupTasks).toBe(false);
+    });
+
+    it("offers Show groups and Hide groups in the mobile menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
+      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      await h.chooseMenu("Show groups");
+      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
+      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      await h.chooseMenu("Hide groups");
+      expect(h.$(".sx-task-group-head")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Not in the planning boards]]
+    it("has no Groups button in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      expect(h.queryByText(".sx-header button", "Groups")).toBeNull();
+    });
+  });
 });

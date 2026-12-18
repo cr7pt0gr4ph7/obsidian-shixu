@@ -44,6 +44,18 @@ A section that shows tasks as rows, grouped in a way of its own. Boards share th
 - defines:: [[openspec:list-boards#Quick filters]]
 - defines:: [[openspec:list-boards#Completed tasks in a group]]
 
+#### Group headers
+
+Headers shown between the task rows of a list board while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
+
+A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them.
+
+- defines:: [[openspec:list-boards#Grouping rules]]
+- defines:: [[openspec:list-boards#Group headers in a task group]]
+- defines:: [[openspec:list-boards#Groups toggle]]
+
+Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
+
 ### Planning boards
 
 The date-based boards: "My day" (1, 3 or 7 day cards), "My week" (Monday to Sunday), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).

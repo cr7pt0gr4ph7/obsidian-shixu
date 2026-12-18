@@ -208,7 +208,7 @@ describe("main view", () => {
       const navTexts = () => h.$$(".sx-header .sx-nav > button").map((b) => text(b));
 
       await h.click(h.railItem("All"));
-      expect(navTexts()).toEqual(["Board", "Priority first", "Batch"]);
+      expect(navTexts()).toEqual(["Board", "Priority first", "Batch", "Groups"]);
 
       await h.click(h.railItem("My month"));
       expect(h.$(".sx-title")?.textContent).toBe("Dec 2026");
@@ -248,9 +248,9 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of All]]
-    it("shows the layout switch, sort and Batch, but no date navigation or report buttons, in All", async () => {
+    it("shows the layout switch, sort, Batch and Groups, but no date navigation or report buttons, in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Batch"]);
+      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Batch", "Groups"]);
       expect(h.queryByText(".sx-header button", "‹")).toBeNull();
       expect(h.queryByText(".sx-header button", "Report")).toBeNull();
     });

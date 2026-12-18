@@ -687,7 +687,7 @@ describe("settings", () => {
       expect(t.toggle(NAME).checked).toBe(false);
       expect(h.settings.batchClickSelectsOnly).toBe(false);
       // between General and Markdown fields; help stays last
-      expect(t.headings().slice(0, 3)).toEqual(["General", "Customizations", "Markdown fields"]);
+      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown fields"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -979,6 +979,113 @@ describe("settings", () => {
     it("drops unsupported saved languages", async () => {
       const h = await setup({ files: {}, rawData: { quickAddLanguages: ["de", "en", "fr"] } });
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
+    });
+  });
+
+  describe("task groups", () => {
+    /** The rows of the grouping rules: header and match inputs, Enabled toggle and buttons */
+    const ruleRows = (el: HTMLElement) =>
+      [...el.querySelectorAll<HTMLElement>(".sx-group-rule")].map((row) => ({
+        row,
+        header: row.querySelector(".sx-group-header-input") as HTMLInputElement,
+        match: row.querySelector(".sx-group-match-input") as HTMLInputElement,
+        enabled: row.querySelector("input[type=checkbox]") as HTMLInputElement,
+        button: (label: string) => row.querySelector(`button[aria-label='${label}']`) as HTMLButtonElement,
+      }));
+
+    it("comes right after Customizations", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(t.headings().slice(0, 3)).toEqual(["General", "Customizations", "Task groups"]);
+      expect(section(t.el, "Task groups")).toEqual(["Add group"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Add a rule]]
+    it("adds a rule that an open view with groups on uses right away", async () => {
+      const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "list", groupTasks: true } });
+      expect(h.$(".sx-task-group-head")).toBeNull();
+      const t = settingsTab(h);
+      await h.click(t.button("Add group"));
+      const [r] = ruleRows(t.el);
+      // Rules have no visible name, only an accessible one
+      expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
+      expect(r.row.getAttribute("aria-label")).toBe("Group 1");
+      await h.type(r.header, "Work");
+      await h.type(r.match, "#Work");
+      expect(h.saved.groupingRules).toEqual([{ enabled: true, header: "Work", match: "#Work" }]);
+      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work", "Other"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Reorder, disable and delete rules]]
+    it("moves, disables and deletes rules", async () => {
+      const h = await setup({
+        files: { Home: "" },
+        settings: {
+          groupingRules: [
+            { enabled: true, header: "A", match: "#a" },
+            { enabled: true, header: "B", match: "#b" },
+          ],
+        },
+      });
+      const t = settingsTab(h);
+      let rows = ruleRows(t.el);
+      expect(rows.map((r) => r.header.value)).toEqual(["A", "B"]);
+      expect(rows[0].button("Move up").disabled).toBe(true);
+      expect(rows[1].button("Move down").disabled).toBe(true);
+      await h.click(rows[1].button("Move up"));
+      rows = ruleRows(t.el);
+      expect(rows.map((r) => r.header.value)).toEqual(["B", "A"]);
+      await h.toggle(rows[0].enabled);
+      await h.click(rows[1].button("Delete"));
+      expect(ruleRows(t.el).map((r) => r.header.value)).toEqual(["B"]);
+      expect(h.saved.groupingRules).toEqual([{ enabled: false, header: "B", match: "#b" }]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Tag suggestions for the match]]
+    it("suggests the tasks' tags and their parents in the match field and fills in the picked one", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] b #Projects/External" },
+        settings: { groupingRules: [{ enabled: true, header: "P", match: "" }] },
+      });
+      const t = settingsTab(h);
+      const [r] = ruleRows(t.el);
+      const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
+      await h.type(r.match, "#");
+      expect(suggestions().sort()).toEqual(["#Projects", "#Projects/External", "#work"]);
+      await h.type(r.match, "#pro");
+      expect(suggestions()).toEqual(["#Projects", "#Projects/External"]);
+      await h.click([...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === "#Projects")!);
+      expect(r.match.value).toBe("#Projects");
+      expect(h.saved.groupingRules).toEqual([{ enabled: true, header: "P", match: "#Projects" }]);
+      expect(r.match.classList.contains("is-invalid")).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Unsupported match]]
+    it("marks a match that is not a tag", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#Work" }] } });
+      const t = settingsTab(h);
+      const [r] = ruleRows(t.el);
+      const hint = "Match a tag, such as #Work or #Projects/External.";
+      const hintEl = r.row.querySelector(".sx-group-hint")!;
+      // The hint is always there, so marking the match doesn't change the row's layout. The row itself is never marked:
+      // Obsidian's `.setting-item.is-invalid` style would rewrap its controls.
+      expect(text(hintEl)).toBe(hint);
+      expect(r.match.classList.contains("is-invalid")).toBe(false);
+      expect(hintEl.classList.contains("is-invalid")).toBe(false);
+      await h.type(r.match, "Work");
+      expect(r.match.classList.contains("is-invalid")).toBe(true);
+      expect(hintEl.classList.contains("is-invalid")).toBe(true);
+      expect(r.row.classList.contains("is-invalid")).toBe(false);
+      expect(text(hintEl)).toBe(hint);
+      await h.type(r.match, "#Work");
+      expect(r.match.classList.contains("is-invalid")).toBe(false);
+      expect(hintEl.classList.contains("is-invalid")).toBe(false);
+    });
+
+    it("keeps only well-formed saved rules", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ header: "W", match: "#Work" }, null, "x"] as never } });
+      expect(h.settings.groupingRules).toEqual([{ enabled: true, header: "W", match: "#Work" }]);
+      expect(h.settings.groupTasks).toBe(false);
     });
   });
 });

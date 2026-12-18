@@ -1,6 +1,7 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr } from "./i18n";
 import { QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import type { GroupingRule } from "./grouping";
 
 export type SortMode = "smart" | "time" | "manual";
 export type BoardLayout = "list" | "kanban";
@@ -75,6 +76,10 @@ export interface ShixuSettings {
   pinnedTags: string[];
   /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: boolean;
+  /** Show group headers in the task groups of the list boards (header toggle "Groups") */
+  groupTasks: boolean;
+  /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
+  groupingRules: GroupingRule[];
 }
 
 export type RailGroupKey = "favorites" | "lists" | "tags";
@@ -117,6 +122,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   batchClickSelectsOnly: false,
   pinnedLists: [],
   pinnedTags: [],
+  groupTasks: false,
+  groupingRules: [],
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */

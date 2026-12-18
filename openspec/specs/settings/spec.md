@@ -74,6 +74,40 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 - **WHEN** the user creates a list
 - **THEN** the folder `Projects/Tasks` is created with the list file in it
 
+### Requirement: Grouping rule settings
+
+The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping
+rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
+the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and buttons to move
+the rule up or down and to delete it, followed by an "Add group" button. While the user types in
+"Match", the tags of the tasks and their parent tags SHALL be suggested as in the task drawer (see
+task-detail "Tag suggestions"); picking one SHALL fill in `#tag`. Each row SHALL show a hint that names
+the `#tag` form; a "Match" value that is not a supported expression SHALL mark the field and the hint,
+without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an
+open view.
+
+#### Scenario: Add a rule
+- **WHEN** the user clicks "Add group", types "Work" as header and `#Work` as match
+- **THEN** the setting `groupingRules` is `[{ enabled: true, header: "Work", match: "#Work" }]` and an open view with groups on shows "Work" above tasks tagged `#Work`
+
+#### Scenario: Reorder, disable and delete rules
+- **GIVEN** the rules "A" and "B"
+- **WHEN** the user moves "B" up
+- **THEN** the rules are "B", "A"
+- **WHEN** the user turns "Enabled" off for "B" and deletes "A"
+- **THEN** the only rule is "B", disabled
+
+#### Scenario: Tag suggestions for the match
+- **GIVEN** tasks are tagged `#work` and `#Projects/External`
+- **WHEN** the user types `#` in a rule's "Match" field
+- **THEN** `#work`, `#Projects/External` and its parent `#Projects` are suggested
+- **WHEN** the user types `#pro` and picks `#Projects`
+- **THEN** the field holds `#Projects` and the rule is saved with that match
+
+#### Scenario: Unsupported match
+- **WHEN** the user types `Work` as match
+- **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
+
 ### Requirement: Markdown field settings
 
 Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, postponed
@@ -176,7 +210,7 @@ search, mouse/touch actions and keyboard shortcuts.
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
-earlier versions, and pinned lists and tags.
+earlier versions, pinned lists and tags, and the "Groups" toggle.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"

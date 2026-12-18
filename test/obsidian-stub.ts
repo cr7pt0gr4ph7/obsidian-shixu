@@ -599,6 +599,10 @@ export class ToggleComponent extends ValueComponent<boolean> {
     this.toggleEl.checked = v;
     return this;
   }
+  setTooltip(t: string) {
+    this.toggleEl.setAttribute("aria-label", t);
+    return this;
+  }
 }
 
 export class ButtonComponent extends BaseComponent {
@@ -614,6 +618,15 @@ export class ButtonComponent extends BaseComponent {
   }
   setIcon(icon: string) {
     this.buttonEl.setAttribute("data-icon", icon);
+    return this;
+  }
+  setTooltip(t: string) {
+    this.buttonEl.setAttribute("aria-label", t);
+    return this;
+  }
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    this.buttonEl.disabled = d;
     return this;
   }
   setCta() {

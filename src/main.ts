@@ -27,7 +27,9 @@ import {
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
 } from "./store";
+import { parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
+import { TagSuggest } from "./view/suggest/tag";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
 import type { Section } from "./view/sections";
 
@@ -58,6 +60,10 @@ export default class ShixuPlugin extends Plugin {
 
     this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     this.settings.emojiShorthands = loaded.emojiShorthands === true;
+    this.settings.groupTasks = loaded.groupTasks === true;
+    this.settings.groupingRules = Array.isArray(loaded.groupingRules)
+      ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
+      : [];
     this.settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
     // First launch: determine default folders and field names from the current UI language and save immediately; later changes of the Obsidian language won't change them
@@ -294,6 +300,7 @@ class ShixuSettingTab extends PluginSettingTab {
       });
 
     this.displayCustomizations(containerEl);
+    this.displayGroupingSettings(containerEl);
     this.displayFieldSettings(containerEl);
     this.displayKeywordSettings(containerEl);
 
@@ -508,6 +515,120 @@ class ShixuSettingTab extends PluginSettingTab {
     s[key] = value;
     await this.plugin.saveSettings();
     this.plugin.store.trigger("update");
+  }
+
+  /** Save the settings and redraw the view after a change to the grouping rules */
+  private saveGroupingRules() {
+    void (async () => {
+      await this.plugin.saveSettings();
+      this.plugin.store.trigger("update");
+    })();
+  }
+
+  /**
+   * Grouping rules: one row per rule with its header, match expression, an "Enabled" toggle and buttons to move or
+   * delete it, then an "Add group" button. Texts are saved as they are typed; rows are redrawn when rules are added,
+   * moved or deleted.
+   */
+  // @tg: implements:: [[openspec:settings#Grouping rule settings]]
+  private displayGroupingSettings(containerEl: HTMLElement) {
+    new Setting(containerEl).setName(tr("settings.groupsHeading")).setDesc(tr("settings.groupsDesc")).setHeading();
+    const rules = this.plugin.settings.groupingRules;
+    const redraw = () => {
+      this.saveGroupingRules();
+      this.display();
+    };
+
+    rules.forEach((rule, i) => {
+      // No visible name: the fields start at the left edge. Screen readers still hear the rule's number.
+      const row = new Setting(containerEl).setClass("sx-group-rule");
+      row.settingEl.setAttr("role", "group");
+      row.settingEl.setAttr("aria-label", tr("settings.groupRuleName", { n: i + 1 }));
+      // The hint is a line of its own below the fields, always shown and only turned red for an unsupported match, so
+      // the row keeps its layout. (Obsidian's own `.setting-item.is-invalid` would rewrap the controls, so the row itself
+      // is never marked.)
+      const hint = row.settingEl.createDiv({ cls: "sx-group-hint", text: tr("settings.groupMatchHint") });
+      const showValidity = (input: HTMLInputElement) => {
+        const bad = !!rule.match.trim() && !parseGroupMatch(rule.match);
+        input.toggleClass("is-invalid", bad);
+        hint.toggleClass("is-invalid", bad);
+      };
+      row.addText((text) => {
+        text.setPlaceholder(tr("settings.groupHeaderPlaceholder")).setValue(rule.header);
+        text.inputEl.setAttr("aria-label", tr("settings.groupHeader"));
+        text.inputEl.addClass("sx-group-header-input");
+        text.onChange((v) => {
+          rule.header = v;
+          this.saveGroupingRules();
+        });
+      });
+      row.addText((text) => {
+        text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(rule.match);
+        text.inputEl.setAttr("aria-label", tr("settings.groupMatch"));
+        text.inputEl.addClass("sx-group-match-input");
+        const setMatch = (v: string) => {
+          rule.match = v;
+          showValidity(text.inputEl);
+          this.saveGroupingRules();
+        };
+        text.onChange(setMatch);
+        showValidity(text.inputEl);
+        // Suggest the tags of the tasks (and their parents, which match nested tags too); picking one fills in `#tag`.
+        // The rule is updated directly: a synthetic "input" event would reach the closing suggester and keep it from
+        // suggesting again.
+        new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+          multi: false,
+          parents: true,
+          onPick: (tag) => {
+            text.setValue(`#${tag}`);
+            setMatch(`#${tag}`);
+          },
+        });
+      });
+      row.addToggle((toggle) => {
+        toggle.setValue(rule.enabled).setTooltip(tr("settings.groupEnabled"));
+        toggle.onChange((v) => {
+          rule.enabled = v;
+          this.saveGroupingRules();
+        });
+      });
+      const move = (to: number) => {
+        rules.splice(i, 1);
+        rules.splice(to, 0, rule);
+        redraw();
+      };
+      row.addButton((b) => {
+        b.setIcon("arrow-up").setTooltip(tr("settings.groupMoveUp")).onClick(() => move(i - 1));
+        b.setDisabled(i === 0);
+      });
+      row.addButton((b) => {
+        b.setIcon("arrow-down").setTooltip(tr("settings.groupMoveDown")).onClick(() => move(i + 1));
+        b.setDisabled(i === rules.length - 1);
+      });
+      row.addButton((b) =>
+        b
+          .setIcon("trash-2")
+          .setTooltip(tr("settings.groupDelete"))
+          .onClick(() => {
+            rules.splice(i, 1);
+            redraw();
+          })
+      );
+    });
+
+    new Setting(containerEl)
+      .setName(tr("settings.groupAdd"))
+      .setDesc(tr("settings.groupAddDesc"))
+      .addButton((b) =>
+        b
+          .setButtonText(tr("settings.groupAdd"))
+          .onClick(() => {
+            rules.push({ enabled: true, header: "", match: "" });
+            redraw();
+            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-group-header-input");
+            inputs[inputs.length - 1]?.focus();
+          })
+      );
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */

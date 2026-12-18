@@ -11,6 +11,7 @@ import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
+import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
@@ -217,6 +218,16 @@ export class ShixuViewContext {
   daySpan(): 1 | 3 | 7 {
     const s = this.store.getSettings().daySpan;
     return s === 1 || s === 7 ? s : 3;
+  }
+
+  /** Whether the "Groups" toggle in the header is on */
+  groupTasks(): boolean {
+    return this.store.getSettings().groupTasks === true;
+  }
+
+  /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
+  groupingRules(): ActiveGroupingRule[] {
+    return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
   }
 
   sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {

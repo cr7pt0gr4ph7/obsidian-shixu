@@ -5,6 +5,7 @@
   import { FIRST_PAINT_ROWS, type ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
+  import { groupRows } from "../../grouping";
   import { taskDropEnd } from "./dragDrop";
   import TaskRow from "./TaskRow.svelte";
 
@@ -37,6 +38,14 @@
     [...doneRows].sort((a, b) => (b.task.completedAt || b.task.due || "").localeCompare(a.task.completedAt || a.task.due || ""))
   );
 
+  // Group headers (header toggle "Groups"): inserted between the rows, without changing their order
+  const rules = $derived.by(() => {
+    void ctx.rev;
+    return ctx.groupingRules();
+  });
+  const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
+  const doneItems = $derived(groupRows(sortedDone.slice(0, limit), rules, tr("view.otherGroup")));
+
   // @tg: implements:: [[openspec:list-boards#Expanding the completed group]]
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
@@ -44,11 +53,19 @@
   }
 </script>
 
+{#snippet groupHead(header: string, other: boolean)}
+  <div class="sx-task-group-head" class:is-other={other} role="heading" aria-level={4}>{header}</div>
+{/snippet}
+
 {#if !openRows.length && !doneRows.length}
   <Empty text={tr("common.noTasks")} />
 {:else}
-  {#each shownOpen as r (r.task.id)}
-    <TaskRow {ctx} list={r.list} task={r.task} {inlineDropList} />
+  {#each openItems as it (it.kind === "row" ? it.row.task.id : it.key)}
+    {#if it.kind === "row"}
+      <TaskRow {ctx} list={it.row.list} task={it.row.task} {inlineDropList} />
+    {:else}
+      {@render groupHead(it.header, it.other)}
+    {/if}
   {/each}
   {#if inlineDropList && openRows.length}
     <div class="sx-task-drop-end" {@attach taskDropEnd(ctx, inlineDropList)}></div>
@@ -61,8 +78,12 @@
         <span>{tr("view.completedCount", { n: doneRows.length })}</span>
       </div>
       {#if expanded}
-        {#each sortedDone.slice(0, limit) as r (r.task.id)}
-          <TaskRow {ctx} list={r.list} task={r.task} />
+        {#each doneItems as it (it.kind === "row" ? it.row.task.id : it.key)}
+          {#if it.kind === "row"}
+            <TaskRow {ctx} list={it.row.list} task={it.row.task} />
+          {:else}
+            {@render groupHead(it.header, it.other)}
+          {/if}
         {/each}
         {#if sortedDone.length > limit}
           <button class="sx-load-more-btn" onclick={() => ctx.donePageLimits.set(colKey, limit + 30)}>

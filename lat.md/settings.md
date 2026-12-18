@@ -39,11 +39,21 @@ Switching it rewrites no file and moves no value. See [[decisions#List appearanc
 
 - defines:: [[openspec:settings#Storing the list appearance]]
 
+### Grouping rules
+
+The "Task groups" section of the settings tab: an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
+
+The match field suggests the tasks' tags and their parent tags while typing. Rules can be added, moved and deleted there; a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
+
+- defines:: [[openspec:settings#Grouping rule settings]]
+
 ### View preferences
 
 Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
 
 The settings also keep automatic list colors, and colors and icons saved by earlier versions as a fallback (see [[data-model#List#List appearance]]).
+
+The "Groups" toggle of the list boards is saved the same way.
 
 - defines:: [[openspec:settings#View preferences]]
 
