@@ -130,6 +130,15 @@ The bar above the board: the section title and the controls that apply to it, su
 
 - defines:: [[openspec:main-view#Header]]
 - defines:: [[openspec:main-view#Header search and toggles]]
+- defines:: [[openspec:main-view#Header stays on one line]]
+
+### Collapsing to one line
+
+Outside the phone layout the header never wraps: while it would, [[src/view/header/fit.ts#fitHeader]] collapses controls step by step, refitting on every resize and content change.
+
+The steps, in order: "Report", sort and "Batch" show only their icon; "Hide completed" becomes an icon button (`square` / `square-check-big`); the day span buttons read "1", "3", "7". Each step is a class on `.sx-header`, so the layout is measured synchronously; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+
+- defines:: [[openspec:main-view#Header stays on one line]]
 
 ## Task row
 

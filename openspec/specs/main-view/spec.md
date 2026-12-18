@@ -133,6 +133,35 @@ its own search box and "Statistics" none of these controls.
 - **WHEN** "Memos" is shown
 - **THEN** the header shows the memos' own search box, but no "Hide completed" toggle and no `+` button for tasks
 
+### Requirement: Header stays on one line
+
+Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
+as far as needed: first the "Report", sort and "Batch" buttons show only their icon, then "Hide
+completed" becomes an icon button showing an empty box (`square`) or a checked box
+(`square-check-big`) with the tooltip "Click to hide completed tasks" or "Click to show completed
+tasks", then the day span buttons read "1", "3" and "7". Each step keeps the earlier ones, and the
+steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
+their tooltip or accessible name.
+
+#### Scenario: Narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
+- **THEN** "Report", the sort button and "Batch" show only their icons, before "Hide completed" or the day span buttons change
+
+#### Scenario: Very narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort and "Batch" buttons and an icon-only "Hide completed" button
+- **THEN** the day span buttons read "1", "3" and "7"
+
+#### Scenario: Hide completed as an icon button
+- **GIVEN** "Hide completed" is collapsed to an icon button and completed tasks are shown
+- **THEN** it shows an empty box with the tooltip "Click to hide completed tasks"
+- **WHEN** the user clicks it
+- **THEN** completed tasks are hidden and it shows a checked box with the tooltip "Click to show completed tasks"
+
+#### Scenario: Wider pane
+- **GIVEN** the header is collapsed
+- **WHEN** the pane becomes wide enough for the full labels
+- **THEN** the header shows them again
+
 ### Requirement: Sort mode
 
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,

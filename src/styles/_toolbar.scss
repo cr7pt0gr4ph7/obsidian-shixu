@@ -556,3 +556,46 @@
     color: #cbd5e1 !important;
   }
 }
+
+// Collapse steps that keep the header on one line, set by fitHeader() (src/view/header/fit.ts)
+.sx-root .sx-header {
+  .sx-hide-done-btn {
+    display: none;
+  }
+  &.sx-cmp-btns .sx-collapsible {
+    padding: 0 8px;
+    .sx-btn-label {
+      display: none;
+    }
+  }
+  &.sx-cmp-toggle {
+    .sx-hide-done-toggle {
+      display: none;
+    }
+    button.sx-hide-done-btn {
+      display: inline-flex;
+      padding: 0 7px;
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+      &.is-on {
+        color: var(--sx-primary);
+      }
+    }
+  }
+  &.sx-cmp-span {
+    .sx-seg-long {
+      display: none;
+    }
+    // The short label ("1", "3", "7") is drawn from data-short, so it stays out of the button's text
+    .sx-seg-btn::after {
+      content: attr(data-short);
+    }
+  }
+  @include phone {
+    button.sx-hide-done-btn {
+      display: none !important;
+    }
+  }
+}

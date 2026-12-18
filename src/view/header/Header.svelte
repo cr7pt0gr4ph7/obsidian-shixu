@@ -9,6 +9,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import SearchBox from "./SearchBox.svelte";
+  import { fitHeader } from "./fit";
   import {
     copyDailyReport,
     copyMonthlyReport,
@@ -49,6 +50,29 @@
     return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.shixu");
   });
   const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
+
+  // How many collapse steps fitHeader() applied; only used for tooltips, the layout follows the classes it sets
+  let headerEl = $state<HTMLElement>();
+  let compact = $state(0);
+
+  // Refit after every change of the header's content ...
+  $effect(() => {
+    void info;
+    void title;
+    void ctx.section;
+    void ctx.batchMode;
+    if (headerEl) compact = fitHeader(headerEl);
+  });
+
+  // ... and of its size (a narrower pane, the sidebar opening, a wrap). Refitting gives the same result
+  // when only its height changed, so this ends after one round.
+  $effect(() => {
+    const el = headerEl;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => (compact = fitHeader(el)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
 
   // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:fe1167b5a619"}
   function toggleMobileNav() {
@@ -92,10 +116,10 @@
 {/snippet}
 
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string)}
-  <button class={cls} {title} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span>{label}</span></button>
+  <button class={cls} {title} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
 {/snippet}
 
-<div class="sx-header">
+<div class="sx-header" bind:this={headerEl}>
   <div class="sx-title-wrap">
     <button class="sx-mobile-menu-btn" title={tr("view.menu")} onclick={toggleMobileNav} {@attach icon("menu")}></button>
     {#if info.list}
@@ -124,19 +148,27 @@
       {@render navBtn("‹", () => moveMonth(ctx, -1))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
       {@render navBtn("›", () => moveMonth(ctx, 1))}
-      {@render iconBtn("sx-btn", "copy", tr("view.monthlyReportButton"), () => copyMonthlyReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyMonthlyReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
     {:else if ctx.section === "day"}
       {@render navBtn("‹", () => movePlan(ctx, -1))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 1))}
       <div class="sx-seg-group">
         {#each [1, 3, 7] as const as sp (sp)}
-          <button class="sx-seg-btn" class:is-on={info.daySpan === sp} onclick={() => setDaySpan(ctx, sp)}>
-            {sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp })}
+          {@const label = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp })}
+          <button
+            class="sx-seg-btn"
+            class:is-on={info.daySpan === sp}
+            title={compact >= 3 ? label : undefined}
+            aria-label={label}
+            data-short={sp}
+            onclick={() => setDaySpan(ctx, sp)}
+          >
+            <span class="sx-seg-long">{label}</span>
           </button>
         {/each}
       </div>
-      {@render iconBtn("sx-btn", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx), tr("common.copyDailyReport"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx), tr("common.copyDailyReport"))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
@@ -149,15 +181,21 @@
 
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
-        {@render iconBtn("sx-btn sx-sort", "arrow-up-down", info.sortLabel, () => cycleSortMode(ctx))}
+        {@render iconBtn(
+          "sx-btn sx-sort sx-collapsible",
+          "arrow-up-down",
+          info.sortLabel,
+          () => cycleSortMode(ctx),
+          compact >= 1 ? tr("view.changeSortCurrent", { sort: info.sortLabel }) : undefined
+        )}
       {/if}
       {#if ctx.section !== "month" && ctx.section !== "schedule"}
         {@render iconBtn(
-          "sx-btn" + (ctx.batchMode ? " is-active-btn" : ""),
+          "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),
-          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : undefined
+          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined
         )}
       {/if}
       {#if hasTaskGroups(ctx)}
@@ -191,10 +229,19 @@
           <span>{tr("view.completedOnly")}</span>
         </label>
       {:else}
-        <label class="sx-toggle">
+        <label class="sx-toggle sx-hide-done-toggle">
           <input type="checkbox" checked={info.hideDone} onchange={(ev) => setHideDone(ctx, ev.currentTarget.checked)} />
           <span>{tr("common.hideCompleted")}</span>
         </label>
+        <button
+          class="sx-btn sx-hide-done-btn"
+          class:is-on={info.hideDone}
+          title={info.hideDone ? tr("view.clickToShowCompleted") : tr("view.clickToHideCompleted")}
+          aria-label={tr("common.hideCompleted")}
+          aria-pressed={info.hideDone}
+          onclick={() => setHideDone(ctx, !info.hideDone)}
+          {@attach icon(info.hideDone ? "square-check-big" : "square")}
+        ></button>
       {/if}
       <button
         class="sx-mobile-more-btn"
