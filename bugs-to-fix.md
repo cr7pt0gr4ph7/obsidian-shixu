@@ -37,3 +37,12 @@ When the list shown in a single-list board no longer exists (for example after i
 - Failing test in `test/ui/list-boards.test.ts`, under "single list": "falls back to the first list, with its name in the header, when the shown list no longer exists".
 
 Likely fix: resolve the shown list (falling back to the first list) before the header is built, for example in a shared helper that both `Header.build` and `SingleListBoard.render` use.
+
+## Moving a memo with the selector shows no notice
+
+Moving a memo with the "Move to category…" selector in the memo's footer moves the file, but shows no notice. Dragging a memo onto a category shows the notice `Moved to "<category>"`. In `MemoBoard` (`src/view/boards/memo.ts`), the category's `drop` handler calls `new Notice(tr("view.movedToCategory", …))` after `renameFile`; the selector's `change` handler renames the file and redraws, but never shows the notice.
+
+- Spec: `openspec/specs/memos/spec.md`, requirement "Moving, opening and deleting memos", scenario "Move with the selector".
+- Failing test in `test/ui/memos.test.ts`, under "moving, opening and deleting": "moves a memo picked in the Move to category selector with a notice".
+
+Likely fix: in the selector's `change` handler, after `ctx.app.fileManager.renameFile(file, target)`, add `new Notice(tr("view.movedToCategory", { category: MemoBoard.categoryLabel(ctx, sel.value) }));`, as the `drop` handler does.

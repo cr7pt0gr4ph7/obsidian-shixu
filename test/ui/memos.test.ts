@@ -461,7 +461,7 @@ describe("memos", () => {
     });
 
     // Fails on the current implementation: moving with the selector shows no notice; only dragging
-    // a memo onto a category does.
+    // a memo onto a category does (see bugs-to-fix.md).
     // @tg: verifies:: [[openspec:memos#Moving, opening and deleting memos#Move with the selector]]
     it("moves a memo picked in the Move to category selector with a notice", async () => {
       const h = await memos({ "a.md": "x", "Ideas/b.md": "" });
