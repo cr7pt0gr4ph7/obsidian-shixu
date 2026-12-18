@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/mobile/spec.md
 // The phone layout itself (single-row header, sidebar as a drawer, full-screen detail drawer) is CSS
-// (`@media (max-width: 760px)`); these tests cover the behavior the view implements in code.
+// (`@media (max-width: 760px)`); tests of it use the harness's `width` option, which loads the stylesheet for that
+// width, and read computed styles.
 import { describe, expect, it } from "vitest";
 import { Menu } from "obsidian";
-import { setup, text } from "./harness";
+import { css, Harness, setup, text } from "./harness";
+
+/** A phone: a touch device with a view 400 pixels wide */
+const PHONE = { coarse: true, width: 400 };
+const isOpen = (h: Harness) => h.$(".sx-rail")!.classList.contains("is-mobile-open");
+const shown = (el: Element | null) => !!el && css(el).display !== "none";
+const taskLine = (h: Harness, title: string) => h.row(title).querySelector(":scope > .sx-task-line")!;
 
 describe("mobile", () => {
   describe("phone layout", () => {
@@ -18,6 +25,93 @@ describe("mobile", () => {
       expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
       expect(h.$(".sx-mobile-backdrop")).toBeNull();
       expect(h.titles(h.board)).toEqual(["dishes"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header]]
+    it("shows a single-row header with menu button, title, search and ⋯ buttons, and hides the sidebar", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      expect(css(h.header).flexWrap).toBe("nowrap");
+      const menu = h.$(".sx-mobile-menu-btn", h.header)!;
+      const title = h.$(".sx-title", h.header)!;
+      const search = h.$(".sx-mobile-search-btn", h.header)!;
+      const more = h.$(".sx-mobile-more-btn", h.header)!;
+      for (const el of [menu, title, search, more]) expect(shown(el)).toBe(true);
+      expect(text(title)).toBe("My day");
+      // in this order from left to right
+      const all = h.$$("*", h.header);
+      const pos = [menu, title, search, more].map((el) => all.indexOf(el));
+      expect(pos).toEqual([...pos].sort((a, b) => a - b));
+      // the desktop controls are tucked away
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(false);
+      expect(shown(h.$(".sx-toggle", h.header))).toBe(false);
+      // the sidebar is a closed drawer, moved out of view
+      expect(isOpen(h)).toBe(false);
+      expect(css(h.$(".sx-rail")!).position).toBe("absolute");
+      expect(css(h.$(".sx-rail")!).transform).toBe("translateX(-105%)");
+      expect(h.$(".sx-mobile-backdrop")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Search button]]
+    it("shows and focuses the search box after tapping the search button", async () => {
+      const h = await setup({ files: { Home: "- [ ] dishes 📅 2026-12-05\n- [ ] report 📅 2026-12-05" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-search-btn")!);
+      const wrap = h.$(".sx-search-wrap")!;
+      expect(wrap.classList).toContain("is-mobile-open");
+      expect(shown(wrap)).toBe(true);
+      expect(h.$(".sx-mobile-search-btn")!.classList).toContain("is-on");
+      const input = h.$(".sx-search", wrap) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+      await h.type(input, "dish");
+      expect(h.titles(h.board)).toEqual(["dishes"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Backdrop closes the drawer]]
+    it("closes the drawer and keeps the section when the backdrop is tapped", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });
+      expect(text(h.$(".sx-header .sx-title"))).toBe("My week");
+      await h.click(h.$(".sx-mobile-menu-btn")!);
+      expect(isOpen(h)).toBe(true);
+      expect(css(h.$(".sx-rail")!).transform).toBe("translateX(0px)");
+      const backdrop = h.$(".sx-mobile-backdrop")!;
+      expect(shown(backdrop)).toBe(true);
+      await h.click(backdrop);
+      expect(isOpen(h)).toBe(false);
+      expect(h.$(".sx-mobile-backdrop")).toBeNull();
+      expect(text(h.$(".sx-header .sx-title"))).toBe("My week");
+      expect(h.ctx.section).toBe("week");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Choose a section or tag in the drawer]]
+    it("closes the drawer and shows the matrix or the tag filter after tapping Matrix or a tag", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work [important::yes] [urgent::yes] 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-menu-btn")!);
+      await h.click(h.railItem("Matrix"));
+      expect(isOpen(h)).toBe(false);
+      expect(text(h.$(".sx-header .sx-title"))).toBe("Matrix");
+      expect(h.titles(h.$(".sx-quad-card.q1")!)).toEqual(["a"]);
+
+      await h.click(h.$(".sx-mobile-menu-btn")!);
+      await h.click(h.railItem("work"));
+      expect(isOpen(h)).toBe(false);
+      expect(h.ctx.activeTag).toBe("work");
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Desktop layout above 760 pixels]]
+    it("shows the sidebar beside the board and the desktop header controls in a view 1000 pixels wide", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      const rail = h.$(".sx-rail")!;
+      expect(css(rail).position).not.toBe("absolute");
+      expect(css(rail).transform).toBe("none");
+      expect(shown(rail)).toBe(true);
+      expect(shown(h.$(".sx-rail-resizer"))).toBe(true);
+      expect(rail.nextElementSibling?.nextElementSibling).toBe(h.$(".sx-main"));
+      expect(h.$(".sx-board", h.$(".sx-main")!)).not.toBeNull();
+      // desktop controls: search box and "Hide completed"; no phone buttons
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
+      expect(shown(h.$(".sx-toggle", h.header))).toBe(true);
+      expect(text(h.$(".sx-toggle", h.header))).toBe("Hide completed");
+      for (const sel of [".sx-mobile-menu-btn", ".sx-mobile-search-btn", ".sx-mobile-more-btn"]) expect(shown(h.$(sel))).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:mobile#Phone layout]]
@@ -53,6 +147,77 @@ describe("mobile", () => {
       await h.chooseMenu("Copy daily report");
       expect(h.clipboard.text).toContain("## Daily report · 2026-12-05 Sat");
       expect(h.notices.at(-1)).toBe("Daily report copied");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My day]]
+    it("offers day navigation, day spans, report, Hide/Show completed, sort, batch edit and undo in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, ...PHONE });
+      const open = () => h.click(h.$(".sx-mobile-more-btn")!);
+      await open();
+      expect(h.menu.titles().filter(Boolean)).toEqual([
+        "Previous day",
+        "Back to today",
+        "Next day",
+        "Today only",
+        "✓ 3 days",
+        "7 days",
+        "Copy daily report",
+        "Show completed",
+        "Change sort (current: Priority first)",
+        "Batch edit",
+      ]);
+      await h.chooseMenu("Show completed");
+      await open();
+      expect(h.menu.titles()).toContain("Hide completed");
+      expect(h.menu.titles()).not.toContain("Show completed");
+      expect(h.menu.titles().some((t) => t.startsWith("Undo"))).toBe(false);
+
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await open();
+      expect(h.menu.titles().filter(Boolean).at(-1)).toBe('Undo: complete "a"');
+      await h.chooseMenu('Undo: complete "a"');
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
+    it("offers week navigation in My week", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles().slice(0, 3)).toEqual(["Previous week", "Back to this week", "Next week"]);
+      await h.chooseMenu("Next week");
+      expect(h.ctx.planOffset).not.toBe(0);
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Back to this week");
+      expect(h.ctx.planOffset).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
+    it("offers month navigation, Completed only and the monthly report in My month", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-05 ✅ 2026-12-05" }, ...PHONE, settings: { defaultSection: "month" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      const titles = h.menu.titles().filter(Boolean);
+      expect(titles.slice(0, 3)).toEqual(["Previous month", "Back to this month", "Next month"]);
+      expect(titles).toEqual(expect.arrayContaining(["Completed only", "Copy monthly report"]));
+      await h.chooseMenu("Copy monthly report");
+      expect(h.clipboard.text).toContain("2026-12");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Batch mode from the menu]]
+    it("starts batch mode from ⋯ in All and then offers Exit batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, ...PHONE });
+      await h.click(h.railItem("All"));
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Batch edit");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$(".sx-batchbar")).not.toBeNull();
+      expect(h.$$(".sx-batch-chk")).toHaveLength(2);
+
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Exit batch mode");
+      expect(h.menu.titles()).not.toContain("Batch edit");
+      await h.chooseMenu("Exit batch mode");
+      expect(h.ctx.batchMode).toBe(false);
+      expect(h.$(".sx-batchbar")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu]]
@@ -104,6 +269,67 @@ describe("mobile", () => {
       expect(h.detail).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#Swipe the sidebar drawer left]]
+    it("closes the sidebar drawer after a 100 pixel swipe to the left", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-menu-btn")!);
+      // a swipe to the right doesn't close it
+      await h.touch(h.$(".sx-rail")!, { x: 100, y: 100 }, { x: 200, y: 110 });
+      expect(isOpen(h)).toBe(true);
+      await h.touch(h.$(".sx-rail")!, { x: 200, y: 100 }, { x: 100, y: 110 });
+      expect(isOpen(h)).toBe(false);
+      expect(text(h.$(".sx-header .sx-title"))).toBe("My day");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#Swipe the detail drawer right]]
+    it("closes the detail drawer after a 100 pixel swipe to the right", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.click(taskLine(h, "a"));
+      // a swipe to the left doesn't close it
+      await h.touch(h.detail!, { x: 200, y: 100 }, { x: 100, y: 110 });
+      expect(h.detail).not.toBeNull();
+      await h.touch(h.detail!, { x: 100, y: 100 }, { x: 200, y: 110 });
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#Short swipe]]
+    it("keeps the detail drawer open after a 40 pixel swipe to the right", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.click(taskLine(h, "a"));
+      await h.touch(h.detail!, { x: 100, y: 100 }, { x: 140, y: 100 });
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#Long-press a task]]
+    it("opens the task's menu on a long press", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.touch(taskLine(h, "a"), { x: 50, y: 50 }, { x: 50, y: 50 }, 600);
+      expect(h.menu.titles()).toEqual(expect.arrayContaining(["Delete"]));
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#No dragging on touch]]
+    it("doesn't drag a task to another list, day or quadrant on a touch device", async () => {
+      const files = { Home: "- [ ] h", Work: "- [ ] w 📅 2026-12-05" };
+      const list = await setup({ files, ...PHONE, settings: { defaultSection: "list" } });
+      expect(list.row("w").draggable).toBe(false);
+      await list.touch(taskLine(list, "w"), { x: 50, y: 50 }, { x: 50, y: 300 });
+      await list.drag(list.row("w"), list.$(".sx-list-section[data-list='Home']")!);
+      expect(list.lines("Home")).toEqual(["- [ ] h"]);
+      expect(list.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+
+      const day = await setup({ files, ...PHONE });
+      const tomorrow = day.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      expect(day.row("w").draggable).toBe(false);
+      await day.drag(day.row("w"), tomorrow);
+      expect(day.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+
+      const matrix = await setup({ files, ...PHONE, settings: { defaultSection: "quadrant" } });
+      expect(matrix.row("w").draggable).toBe(false);
+      await matrix.drag(matrix.row("w"), matrix.$(".sx-quad-card.q1")!);
+      expect(matrix.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+    });
+
     // @tg: verifies:: [[openspec:mobile#Touch gestures]]
     it("closes the sidebar drawer with a left swipe, opens the task menu on long press and disables dragging", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
@@ -134,6 +360,30 @@ describe("mobile", () => {
       await h.advance(0);
       expect(h.detail).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > typed"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Full screen drawer]]
+    it("covers the whole view, with ‹ Back at the top and the footer buttons above the mobile toolbar", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.click(taskLine(h, "a"));
+      const d = css(h.detail!);
+      expect(d.position).toBe("absolute");
+      expect(d.inset).toBe("0px");
+      expect(d.width).toBe("100%");
+      expect(d.height).toBe("100%");
+      // above the sidebar's backdrop layer and the board
+      expect(Number(d.zIndex)).toBeGreaterThan(100);
+
+      const back = h.$(".sx-mobile-back-btn", h.detail!)!;
+      expect(shown(back)).toBe(true);
+      expect(back.closest(".sx-detail-head")).toBe(h.detail!.firstElementChild);
+      expect(text(back)).toBe("‹ Back");
+
+      const btns = h.$(".sx-detail-btns", h.detail!)!;
+      expect(shown(btns)).toBe(true);
+      expect(h.detail!.lastElementChild).toBe(btns);
+      // room at the bottom for Obsidian's mobile toolbar
+      expect(parseFloat(css(btns).paddingBottom)).toBeGreaterThanOrEqual(60);
     });
 
     // @tg: verifies:: [[openspec:mobile#Detail drawer on phones]]
