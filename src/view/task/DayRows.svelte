@@ -16,7 +16,8 @@
   }: {
     ctx: ShixuViewContext;
     rows: { list: ListInfo; task: TaskNode }[];
-    contextDate: string;
+    /** The day the rows are shown for; none for the "Shelved tasks" card */
+    contextDate?: string;
     dayIds?: string[];
     emptyText: string;
   } = $props();

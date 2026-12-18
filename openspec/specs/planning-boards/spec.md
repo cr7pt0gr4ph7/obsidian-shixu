@@ -137,6 +137,58 @@ after a group for rows that match no rule, and no change to the order of the tas
 #### Scenario: No headers while the toggle is off
 - **GIVEN** the same rules and tasks with the "Groups" toggle off
 - **THEN** today's card shows no group headers
+### Requirement: Shelved tasks card
+
+While any top-level task is shelved, "My day" SHALL show a collapsible card "Shelved tasks" below the
+day cards, with the number of open shelved tasks and every shelved task whatever its date (also
+undated ones), sorted by the current sort mode, filtered by the search and "Hide completed", and
+with group headers while "Groups" is on, like a day card.
+Shelved tasks SHALL NOT appear on the day cards of "My day"; other boards show them as usual.
+
+#### Scenario: Shelved task leaves its day
+- **GIVEN** today is 2026-12-18 and the tasks `a 📅 2026-12-18` and `b 📅 2026-12-19 [shelved::yes]`
+- **WHEN** "My day" is shown
+- **THEN** today's card shows `a`, tomorrow's card shows no tasks and the card "Shelved tasks" below them shows `b` and the number 1
+
+#### Scenario: Any date
+- **GIVEN** the shelved tasks `a` without a date, `b 📅 2026-11-01` and `c 📅 2027-03-01`
+- **WHEN** "My day" is shown
+- **THEN** "Shelved tasks" shows `a`, `b` and `c`
+
+#### Scenario: No shelved tasks
+- **GIVEN** no task is shelved
+- **THEN** "My day" shows no "Shelved tasks" card
+
+#### Scenario: Collapse the shelf
+- **WHEN** the user clicks the header of "Shelved tasks"
+- **THEN** its tasks are hidden, and clicking again shows them
+
+#### Scenario: Other boards
+- **GIVEN** the shelved task `b 📅 2026-12-19 [shelved::yes]`
+- **THEN** "My week" shows `b` on 2026-12-19
+
+### Requirement: Shelving from My day
+
+In "My day", the menu of a top-level task SHALL offer "Move to shelf" just below "Move to tomorrow",
+or "Move out of shelf" for a shelved task. In batch mode, the batch bar SHALL offer "Shelve", or
+"Unshelve" when every selected task is shelved. Subtasks cannot be shelved.
+
+#### Scenario: Move to shelf
+- **WHEN** the user right-clicks the row of `a` on today's card and chooses "Move to shelf"
+- **THEN** `a` moves to "Shelved tasks" and keeps its date
+
+#### Scenario: Move out of shelf
+- **WHEN** the user right-clicks the row of `a` in "Shelved tasks" and chooses "Move out of shelf"
+- **THEN** `a` is shown on the card of its day again
+
+#### Scenario: Only in My day
+- **WHEN** the user right-clicks a task in a list board or "My week"
+- **THEN** the menu has no "Move to shelf"
+
+#### Scenario: Shelve a selection
+- **GIVEN** batch mode in "My day" with `a` and `b` selected
+- **WHEN** the user clicks "Shelve"
+- **THEN** both tasks are shelved and a notice "Moved 2 tasks to the shelf" is shown
 
 ### Requirement: Day progress
 

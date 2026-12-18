@@ -224,12 +224,13 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:c01e6519f6ee"}
   private fieldDefinitions(): SettingDefinitionGroup {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
       tr("common.listSeparator")
     );
     const rows: { key: keyof FieldNames; name: string; desc: string }[] = [
       { key: "important", name: tr("settings.fieldImportant"), desc: tr("settings.fieldImportantDesc") },
       { key: "urgent", name: tr("settings.fieldUrgent"), desc: tr("settings.fieldUrgentDesc") },
+      { key: "shelved", name: tr("settings.fieldShelved"), desc: tr("settings.fieldShelvedDesc") },
       { key: "postponed", name: tr("settings.fieldPostponed"), desc: tr("settings.fieldPostponedDesc") },
       { key: "order", name: tr("settings.fieldOrder"), desc: tr("settings.fieldOrderDesc") },
       { key: "yes", name: tr("settings.fieldYes"), desc: tr("settings.fieldYesDesc") },

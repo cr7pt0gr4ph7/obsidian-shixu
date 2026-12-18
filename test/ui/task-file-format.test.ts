@@ -7,7 +7,7 @@ import { TASKS, setup, text } from "./harness";
 
 /** The All view, showing completed tasks; overdue dates are kept as they are written */
 const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-const EN_FIELDS = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 /** A filler task: completing it makes the plugin save its list */
 const FILLER = "zz";
 
@@ -743,6 +743,20 @@ describe("task file format", () => {
       expect(await roundTrip("- [ ] a [important::yes] [urgent::yes] [postponed::2]", { settings: { emojiShorthands: true } })).toEqual([
         "- [ ] a ⏫ 🔺 [postponed::2]",
       ]);
+    });
+  });
+
+  describe("shelved marker", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Shelved marker#Shelved field]]
+    it("reads 📑 and writes the shelved field with emoji shorthands off", async () => {
+      const h = await boot("- [ ] a 📅 2026-12-03 📑\uFE0F");
+      expect(task(h, "a")).toMatchObject({ shelved: true, title: "a" });
+      expect(await roundTrip("- [ ] a 📅 2026-12-03 📑")).toEqual(["- [ ] a 📅 2026-12-03 [shelved::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Shelved marker#Shelved emoji]]
+    it("writes 📑 after urgent with emoji shorthands on", async () => {
+      expect(await roundTrip("- [ ] a [shelved::yes] [urgent::yes]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔺 📑"]);
     });
   });
 

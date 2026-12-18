@@ -188,8 +188,8 @@ whenever the new date is not later than the old one or the task had no date.
 ### Requirement: Automatic postponing of overdue tasks
 
 With the setting "Auto-postpone overdue tasks" on (the default), when the Shixu view opens and when
-the date changes while it is open, every open task (including subtasks) whose date is before today
-SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+the date changes while it is open, every open task (including subtasks) whose date is before today,
+except shelved tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
 This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
@@ -200,6 +200,11 @@ This SHALL NOT be added to the undo history.
 #### Scenario: Setting off
 - **GIVEN** the setting is off
 - **THEN** overdue tasks keep their dates and are shown as overdue
+
+#### Scenario: Shelved task keeps its date
+- **GIVEN** today is 2026-12-05 and the open shelved task `- [ ] a 📅 2026-12-03 [shelved::yes]`
+- **WHEN** the user opens the Shixu view
+- **THEN** the line stays unchanged
 
 #### Scenario: Overdue subtask
 - **GIVEN** today is 2026-12-05 and the open subtask `  - [ ] b 📅 2026-12-04`
@@ -328,6 +333,22 @@ only be shown, and the menu item only be enabled, while the day has ordered task
 - **GIVEN** no task of the day has an order field
 - **THEN** the day shows no "Reset manual order" button and the menu item is disabled
 
+### Requirement: Shelving tasks
+
+A top-level task SHALL be put on the shelf by marking it shelved, and taken off it by removing the
+mark. Shelving and unshelving SHALL change nothing else about the task: its date, start date, time,
+repeat rule, priority, postponed count, order, tags, notes and subtasks stay as they are. Both
+SHALL be one undo step, also for several tasks at once.
+
+#### Scenario: Shelving keeps the date
+- **GIVEN** the task `- [ ] a 📅 2026-12-03 ⏰ 09:00 [important::yes] [postponed::2]`
+- **WHEN** the user moves it to the shelf and then out of it again
+- **THEN** the line is first `- [ ] a 📅 2026-12-03 ⏰ 09:00 [important::yes] [shelved::yes] [postponed::2]` and then the original line again
+
+#### Scenario: Undo shelving
+- **WHEN** the user moves a task to the shelf and then undoes
+- **THEN** the task is no longer shelved
+
 ### Requirement: Deleting tasks
 
 Deleting a task SHALL remove it with its subtasks and note from the list file, without asking for
@@ -351,7 +372,8 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 In batch mode the user SHALL be able to select several top-level tasks and apply one action to all
 of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
-"Tomorrow" (reschedule), "Move to" a list (tasks already in it are skipped) and "Delete". After the
+"Tomorrow" (reschedule), in "My day" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
+(tasks already in it are skipped) and "Delete". After the
 action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
 action SHALL be one undo step.
 

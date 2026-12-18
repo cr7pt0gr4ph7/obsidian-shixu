@@ -144,6 +144,121 @@ describe("planning boards", () => {
     });
   });
 
+  describe("shelved tasks card", () => {
+    const shelf = (h: Harness) => cardFor(h, "Shelved tasks");
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Shelved task leaves its day]]
+    it("shows a shelved task in the card below the day cards instead of on its day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] b 📅 2026-12-19 [shelved::yes]" }, now: "2026-12-18T10:00" });
+      expect(cardTitles(h)).toEqual(["Today · Dec 18 Fri", "Tomorrow · Dec 19 Sat", "In 2 days · Dec 20 Sun", "Shelved tasks"]);
+      expect(bodyTitles(cardFor(h, "Today"))).toEqual(["a"]);
+      expect(bodyTitles(cardFor(h, "Tomorrow"))).toEqual([]);
+      expect(bodyTitles(shelf(h))).toEqual(["b"]);
+      expect(text(shelf(h).querySelector(".sx-col-count"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Any date]]
+    it("shows shelved tasks whatever their date", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📑\n- [ ] b 📅 2026-11-01 📑\n- [ ] c 📅 2027-03-01 📑" }, settings: { sortMode: "manual" } });
+      expect(bodyTitles(shelf(h)).sort()).toEqual(["a", "b", "c"]);
+      expect(bodyTitles(cardFor(h, "Today"))).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#No shelved tasks]]
+    it("shows no shelf card while no task is shelved", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+      expect(cardTitles(h)).not.toContain("Shelved tasks");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Collapse the shelf]]
+    it("collapses and expands the shelf card", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📑" } });
+      await h.click(h.$(".sx-day-card-head", shelf(h))!);
+      expect(shelf(h).querySelector(".sx-day-card-body")).toBeNull();
+      await h.click(h.$(".sx-day-card-head", shelf(h))!);
+      expect(bodyTitles(shelf(h))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card]]
+    it("filters the shelf by search and Hide completed", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] apple 📑\n- [ ] pear 📑\n- [x] plum ✅ 2026-12-01 📑" },
+        settings: { hideDoneByView: { tasks: true, plan: true, month: false } },
+      });
+      expect(bodyTitles(shelf(h)).sort()).toEqual(["apple", "pear"]);
+      expect(text(shelf(h).querySelector(".sx-col-count"))).toBe("2");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Other boards]]
+    it("shows a shelved task on its day in My week", async () => {
+      const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-06 [shelved::yes]" } });
+      await h.click(h.railItem("My week"));
+      expect(bodyTitles(cardFor(h, "Dec 6"))).toEqual(["b"]);
+      expect(cardTitles(h)).not.toContain("Shelved tasks");
+    });
+  });
+
+  describe("shelving from My day", () => {
+    const shelf = (h: Harness) => cardFor(h, "Shelved tasks");
+    const line = (row: Element) => row.querySelector(":scope > .sx-task-line")!;
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelving from My day#Move to shelf]]
+    // @tg: verifies:: [[openspec:planning-boards#Shelving from My day]]
+    it("offers Move to shelf below Move to tomorrow and moves the task to the shelf", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+      await h.contextmenu(line(h.row("a", cardFor(h, "Today"))));
+      const titles = h.menu.titles();
+      expect(titles[titles.indexOf("Move to tomorrow") + 1]).toBe("Move to shelf");
+      await h.chooseMenu("Move to shelf");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]"]);
+      expect(bodyTitles(cardFor(h, "Today"))).toEqual([]);
+      expect(bodyTitles(shelf(h))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelving from My day#Move out of shelf]]
+    it("takes a task out of the shelf back onto its day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06 📑" }, settings: { emojiShorthands: true } });
+      await h.contextmenu(line(h.row("a", shelf(h))));
+      expect(h.menu.titles()).not.toContain("Move to shelf");
+      await h.chooseMenu("Move out of shelf");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06"]);
+      expect(bodyTitles(cardFor(h, "Tomorrow"))).toEqual(["a"]);
+      expect(cardTitles(h)).not.toContain("Shelved tasks");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelving from My day#Only in My day]]
+    it("offers no Move to shelf in other boards or for subtasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" } });
+      if (!h.queryRow("sub")) await h.click(h.$(".sx-chevron", h.row("a"))!);
+      await h.contextmenu(line(h.row("sub")));
+      expect(h.menu.titles()).toContain("Move to tomorrow");
+      expect(h.menu.titles()).not.toContain("Move to shelf");
+      await h.click(h.railItem("My week"));
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).not.toContain("Move to shelf");
+      await h.click(h.railItem("Home"));
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).not.toContain("Move to shelf");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Shelving from My day#Shelve a selection]]
+    it("shelves and unshelves a batch selection", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "b"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Shelve", h.$(".sx-batchbar")!));
+      expect(h.notices.at(-1)).toBe("Moved 2 tasks to the shelf");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]", "- [ ] b 📅 2026-12-06 [shelved::yes]"]);
+      expect(bodyTitles(shelf(h)).sort()).toEqual(["a", "b"]);
+
+      await h.click(h.button(/^(Batch|Exit batch)$/));
+      for (const t of ["a", "b"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Unshelve", h.$(".sx-batchbar")!));
+      expect(h.notices.at(-1)).toBe("Moved 2 tasks out of the shelf");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-06"]);
+    });
+  });
+
   describe("day progress", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day progress#Expand the done list]]
     it("reads 1/4 (25%) and lists the completed task after a click", async () => {

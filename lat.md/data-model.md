@@ -147,7 +147,7 @@ A task with only a start date appears on its start date alone.
 
 ### Overdue task
 
-An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when the view opens or the day changes.
+An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when the view opens or the day changes, except those on the [[data-model#Shelf]].
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
@@ -181,6 +181,17 @@ The quadrants are Ⅰ important and urgent, Ⅱ important only, Ⅲ urgent only 
 - defines:: [[openspec:task-file-format#Status and field attributes]]
 - defines:: [[openspec:task-file-format#Emoji shorthands for priority]]
 - defines:: [[openspec:matrix-board#Quadrants]]
+
+## Shelf
+
+Top-level tasks set aside from the days of "My day", marked shelved with `[shelved::yes]` or the `📑` shorthand. They are shown in the "Shelved tasks" card whatever their date.
+
+Shelving only adds or removes the mark: the date and every other attribute stay, and auto-postpone skips shelved tasks. Other boards show shelved tasks as usual. See [[decisions#Shelving keeps the date]].
+
+- defines:: [[openspec:planning-boards#Shelved tasks card]]
+- defines:: [[openspec:planning-boards#Shelving from My day]]
+- defines:: [[openspec:task-operations#Shelving tasks]]
+- defines:: [[openspec:task-file-format#Shelved marker]]
 
 ## Tag
 
@@ -226,7 +237,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields for important, urgent, postponed and order, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+The keys of the inline fields for important, urgent, shelved, postponed and order, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
 
 - defines:: [[openspec:task-file-format#Configurable field names]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]

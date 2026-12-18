@@ -13,17 +13,18 @@ export type DayEmoji = "📅" | "⏳";
 export interface FieldNames {
   important: string;
   urgent: string;
+  shelved: string;
   postponed: string;
   order: string;
   yes: string;
 }
 
 /** Chinese field names hard-coded by older versions */
-export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
 /** Built-in English field names */
-export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
+export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "postponed", "order"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -93,6 +94,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   fieldNames: {
     important: tr("defaults.fields.important"),
     urgent: tr("defaults.fields.urgent"),
+    shelved: tr("defaults.fields.shelved"),
     postponed: tr("defaults.fields.postponed"),
     order: tr("defaults.fields.order"),
     yes: tr("defaults.fields.yes"),

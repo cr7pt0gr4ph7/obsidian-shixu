@@ -162,6 +162,7 @@ The plugin SHALL also read and remove these attributes:
 | `❌ YYYY-MM-DD` | failure date (stored as the completion date) |
 | `[important::yes]` or `⏫` | important |
 | `[urgent::yes]` or `🔺` | urgent |
+| `[shelved::yes]` or `📑` | shelved (see "Shelved marker") |
 | `[postponed::N]` | number of days the task was postponed |
 | `[order::N]` | manual position within a day (may be negative or fractional) |
 | `#tag` | tag |
@@ -457,7 +458,7 @@ between two lines of an indented code block (lines indented by four or more spac
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
 date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
-`[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
+shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
 failed tasks). Note lines SHALL be written as `  > text` and subtasks SHALL be indented by two
 spaces per level, notes before subtasks.
 
@@ -519,10 +520,10 @@ line, after all attributes. The next occurrence of a repeating task SHALL NOT ge
 
 ### Requirement: Configurable field names
 
-The names used for the important, urgent, postponed and order fields and the word for "yes" SHALL
+The names used for the important, urgent, shelved, postponed and order fields and the word for "yes" SHALL
 be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
-built-in English name (`important`, `urgent`, `postponed`, `order`) and Chinese name (`重要`, `紧急`,
-`顺延`, `排序`), case-insensitively, except built-in names that are configured for another field: a
+built-in English name (`important`, `urgent`, `shelved`, `postponed`, `order`) and Chinese name
+(`重要`, `紧急`, `搁置`, `顺延`, `排序`), case-insensitively, except built-in names that are configured for another field: a
 configured name SHALL only be recognized for the field it is configured for.
 
 #### Scenario: Built-in names are always read
@@ -606,6 +607,22 @@ U+FE0F). The postponed count SHALL always be written as a field.
 - **GIVEN** emoji shorthands are on
 - **WHEN** the plugin reads and writes `- [ ] a [important::yes] [urgent::yes] [postponed::2]`
 - **THEN** the written line is `- [ ] a ⏫ 🔺 [postponed::2]`
+
+### Requirement: Shelved marker
+
+A shelved task SHALL be written as `📑` with the setting "Use emoji shorthands" on, and as the
+`[shelved::yes]` field (with the configured field name) with it off. Both forms SHALL always be
+recognized when reading (the emoji with or without U+FE0F). It is written after urgent.
+
+#### Scenario: Shelved field
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a 📅 2026-12-03 📑`
+- **THEN** the task is shelved and the written line is `- [ ] a 📅 2026-12-03 [shelved::yes]`
+
+#### Scenario: Shelved emoji
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] a [shelved::yes] [urgent::yes]`
+- **THEN** the written line is `- [ ] a 🔺 📑`
 
 ### Requirement: Selectable date emoji
 
