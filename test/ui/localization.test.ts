@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/localization/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Harness } from "./harness";
 import { MEMOS, setup, text } from "./harness";
 
 /** Load a fresh copy of the i18n module with Obsidian's language set as in localStorage */
@@ -9,6 +10,34 @@ async function loadI18nWith(language: string | null) {
   else localStorage.setItem("language", language);
   vi.resetModules();
   return import("../../src/i18n");
+}
+
+/**
+ * Load fresh copies of all modules, as Obsidian does when it starts with the given language, and return that copy
+ * of the harness. Values computed when a module loads (like DEFAULT_SETTINGS) then follow that language.
+ */
+async function startObsidianWith(language: string | null): Promise<typeof import("./harness")> {
+  if (language === null) localStorage.removeItem("language");
+  else localStorage.setItem("language", language);
+  vi.resetModules();
+  return import("./harness");
+}
+
+/** Create a task in the new task dialog, optionally choosing a priority pill */
+async function addTask(h: Harness, title: string, create: string, priority?: string) {
+  await h.click(h.$(".sx-header-add")!);
+  await h.advance(30);
+  const m = h.modal.contentEl;
+  await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
+  if (priority) await h.click(h.byText(".sx-pri-pill", priority, m));
+  await h.click(h.button(create, m));
+}
+
+/** Dotted translation keys of a locale (plural suffixes removed) */
+function translationKeys(o: unknown, p = ""): string[] {
+  return typeof o === "object" && o !== null && !Array.isArray(o)
+    ? Object.entries(o).flatMap(([k, v]) => translationKeys(v, p ? `${p}.${k}` : k))
+    : [p.replace(/_(one|other|zero|two|few|many)$/, "")];
 }
 
 describe("localization", () => {
@@ -34,6 +63,43 @@ describe("localization", () => {
       const i18n = await loadI18nWith("en");
       expect(i18n.lang()).toBe("en");
       expect(i18n.tr("common.myDay")).toBe("My day");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Interface language#Traditional Chinese Obsidian]]
+    it("shows the interface in Chinese for a Traditional Chinese Obsidian", async () => {
+      const harness = await startObsidianWith("zh-TW");
+      const i18n = await import("../../src/i18n");
+      expect(i18n.lang()).toBe("zh");
+      // The harness sets the language it is given (English by default), so pass the detected one
+      const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
+      expect(harness.text(h.$(".sx-title"))).toBe("我的一天");
+      expect(h.railLabels()).toContain("我的一天");
+      await h.closeView();
+    });
+
+    // @tg: verifies:: [[openspec:localization#Interface language#Language change needs a restart]]
+    it("stays English after switching Obsidian to Chinese until Obsidian is restarted", async () => {
+      const harness = await startObsidianWith("en");
+      const i18n = await import("../../src/i18n");
+      const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
+      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+
+      // Switching Obsidian's language changes neither the open view, a reopened view nor a reloaded plugin
+      localStorage.setItem("language", "zh");
+      await h.closeView();
+      await h.openView();
+      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+      await h.restart();
+      expect(i18n.lang()).toBe("en");
+      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+      await h.closeView();
+
+      // Restarting Obsidian loads the modules again
+      const restarted = await startObsidianWith("zh");
+      const i18n2 = await import("../../src/i18n");
+      const h2 = await restarted.setup({ files: { Home: "" }, lang: i18n2.lang() });
+      expect(restarted.text(h2.$(".sx-title"))).toBe("我的一天");
+      await h2.closeView();
     });
 
     // @tg: verifies:: [[openspec:localization#Interface language]]
@@ -68,12 +134,8 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Complete translations]]
     it("has every English text in Chinese and the other way round, with interpolated values as plain text", async () => {
       const { resources } = await import("../../src/i18n");
-      const keys = (o: unknown, p = ""): string[] =>
-        typeof o === "object" && o !== null && !Array.isArray(o)
-          ? Object.entries(o).flatMap(([k, v]) => keys(v, p ? `${p}.${k}` : k))
-          : [p.replace(/_(one|other|zero|two|few|many)$/, "")];
-      const en = new Set(keys(resources.en.translation));
-      const zh = new Set(keys(resources.zh.translation));
+      const en = new Set(translationKeys(resources.en.translation));
+      const zh = new Set(translationKeys(resources.zh.translation));
       expect([...en].filter((k) => !zh.has(k))).toEqual([]);
       expect([...zh].filter((k) => !en.has(k))).toEqual([]);
 
@@ -82,6 +144,31 @@ describe("localization", () => {
       await h.chooseMenu("Delete list");
       expect(h.modal.contentEl.textContent).toContain('Delete the list "<b>x</b>" and its 1 task?');
       expect(h.modal.contentEl.querySelector("b")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:localization#Complete translations#Interpolated values as plain text]]
+    it("shows a list name with angle brackets as text in the Added to notice", async () => {
+      const h = await setup({ files: { "<b>Home</b>": "" }, settings: { defaultSection: "list" } });
+      await addTask(h, "a", "Create task");
+      expect(h.lines("<b>Home</b>")).toEqual(["- [ ] a"]);
+      expect(h.notices.at(-1)).toBe('Added to "<b>Home</b>"');
+    });
+
+    // @tg: verifies:: [[openspec:localization#Complete translations#Both languages complete]]
+    it.each(["en", "zh"] as const)("shows no translation key on any board or in the task detail (%s)", async (lang) => {
+      const { resources } = await import("../../src/i18n");
+      const keys = translationKeys(resources.en.translation);
+      const files = {
+        Home: "- [ ] a 📅 2026-12-05 [important::yes] #tag\n- [ ] b 🔁 every day 📅 2026-12-06\n- [x] c ✅ 2026-12-04\n- [ ] d",
+        [`${MEMOS}/m.md`]: "memo",
+      };
+      for (const section of ["day", "plan", "month", "list", "quadrant", "memo", "stats", "recurring", "unscheduled"]) {
+        const h = await setup({ files, settings: { defaultSection: section }, lang });
+        const row = h.queryRow("a");
+        if (row) await h.click(row.querySelector(".sx-title-text")!);
+        const shown = h.root.textContent ?? "";
+        expect(keys.filter((k) => shown.includes(k)), `section ${section}`).toEqual([]);
+      }
     });
   });
 
@@ -96,6 +183,40 @@ describe("localization", () => {
     it("titles My month for December 2026 Dec 2026 in English", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "month" } });
       expect(text(h.$(".sx-title"))).toBe("Dec 2026");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language-dependent defaults#English defaults]]
+    it("uses Shixu/Tasks, Shixu/Memos, [important::yes] and Inbox in a new English vault", async () => {
+      const harness = await startObsidianWith(null);
+      const h = await harness.setup({ rawData: undefined });
+      expect(h.saved).toMatchObject({ folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
+      await addTask(h, "a", "Create task", "Important");
+      expect(h.vault.text("Shixu/Tasks/Inbox.md")).toMatch(/^- \[ \] a .*\[important::yes\]$/m);
+      await h.closeView();
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language-dependent defaults#Chinese defaults]]
+    it("uses 时序/事项, 时序/备忘录, [重要::是] and 收件箱 in a new Chinese vault", async () => {
+      const harness = await startObsidianWith("zh-CN");
+      const h = await harness.setup({ rawData: undefined, lang: "zh" });
+      expect(h.saved).toMatchObject({ folder: "时序/事项", memoFolder: "时序/备忘录" });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
+      await addTask(h, "a", "创建事项", "重要");
+      expect(h.vault.text("时序/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
+      await h.closeView();
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language-dependent defaults#Dates and weekdays]]
+    it.each([
+      ["en", "Dec 9 Wed"],
+      ["zh", "12月9日 周三"],
+    ] as const)("shows December 9, 2026 in My day (%s) as %s", async (lang, title) => {
+      // Weekday names are computed when the modules load, so start Obsidian in that language
+      const harness = await startObsidianWith(lang);
+      const h = await harness.setup({ files: { Home: "" }, settings: { daySpan: 7 }, lang });
+      expect(h.$$(".sx-day-card-title").map(harness.text)[4]).toBe(title);
+      await h.closeView();
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults]]
