@@ -1,19 +1,691 @@
+// Minimal runtime stand-ins for the "obsidian" package, which only ships type declarations.
+// The parser and store tests (Node) only need the first few; the UI tests (jsdom, test/ui/) use the rest.
+// Nothing here touches `document` at import time, so the Node tests keep working.
+
 export function normalizePath(p: string) {
   return p.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/|\/$/g, "");
 }
-export class TFile {
-  path = "";
-  basename = "";
-}
-export class TFolder {
+
+export class TAbstractFile {
   path = "";
   name = "";
+  parent: TFolder | null = null;
+  // Set by the fake vault of the UI tests
+  vault: unknown = null;
 }
-export class Events {
-  on() {
-    return { unsubscribe() {} };
+
+export class TFile extends TAbstractFile {
+  basename = "";
+  extension = "md";
+  stat = { ctime: 0, mtime: 0, size: 0 };
+}
+
+export class TFolder extends TAbstractFile {
+  children: TAbstractFile[] = [];
+  isRoot() {
+    return this.path === "/" || this.path === "";
   }
-  off() {}
-  trigger() {}
+}
+
+type Handler = { name: string; fn: (...args: unknown[]) => unknown; ctx?: unknown; owner?: Events };
+
+/** Working event emitter (Obsidian's `Events`): the store's "update" event drives the view's re-render. */
+export class Events {
+  private _handlers: Handler[] = [];
+  on(name: string, fn: (...args: any[]) => unknown, ctx?: unknown) {
+    const ref = { name, fn, ctx, owner: this };
+    this._handlers.push(ref);
+    return ref;
+  }
+  off(name: string, fn: (...args: any[]) => unknown) {
+    this._handlers = this._handlers.filter((h) => !(h.name === name && h.fn === fn));
+  }
+  offref(ref: unknown) {
+    this._handlers = this._handlers.filter((h) => h !== ref);
+  }
+  trigger(name: string, ...args: unknown[]) {
+    for (const h of [...this._handlers]) if (h.name === name) h.fn.apply(h.ctx, args);
+  }
+  tryTrigger(evt: { name: string; fn: (...args: unknown[]) => unknown; ctx?: unknown }, args: unknown[]) {
+    evt.fn.apply(evt.ctx, args);
+  }
   registerEvent() {}
 }
+
+// ---------- Components ----------
+
+export class Component {
+  private _cleanups: (() => void)[] = [];
+  load() {}
+  onload() {}
+  unload() {
+    for (const c of this._cleanups.splice(0)) c();
+  }
+  onunload() {}
+  register(cb: () => void) {
+    this._cleanups.push(cb);
+  }
+  registerEvent(ref: unknown) {
+    this._cleanups.push(() => {
+      // Events refs from the store / vault
+      const r = ref as { name?: string; fn?: (...a: unknown[]) => unknown; owner?: Events };
+      r.owner?.offref(ref);
+    });
+  }
+  registerDomEvent(el: EventTarget, type: string, cb: (ev: any) => unknown, opts?: AddEventListenerOptions | boolean) {
+    el.addEventListener(type, cb as EventListener, opts);
+    this._cleanups.push(() => el.removeEventListener(type, cb as EventListener, opts));
+  }
+  registerInterval(id: number) {
+    this._cleanups.push(() => clearInterval(id));
+    return id;
+  }
+  addChild<T extends Component>(c: T) {
+    return c;
+  }
+}
+
+/** Keyboard scope: records registered hotkeys; the UI test harness dispatches matching key presses to them. */
+export class Scope {
+  keys: { modifiers: string[]; key: string; func: (ev: KeyboardEvent) => unknown }[] = [];
+  constructor(public parent?: Scope) {}
+  register(modifiers: string[] | null, key: string | null, func: (ev: KeyboardEvent) => unknown) {
+    const k = { modifiers: modifiers ?? [], key: key ?? "", func };
+    this.keys.push(k);
+    return k;
+  }
+  unregister(handler: unknown) {
+    this.keys = this.keys.filter((k) => k !== handler);
+  }
+  /** Test helper: run the handler matching a key press, like Obsidian's keymap does before element listeners. Returns true if one handled it. */
+  handle(ev: KeyboardEvent): boolean {
+    const mods: string[] = [];
+    if (ev.ctrlKey || ev.metaKey) mods.push("Mod");
+    if (ev.shiftKey) mods.push("Shift");
+    if (ev.altKey) mods.push("Alt");
+    const hit = this.keys.find(
+      (k) => k.key.toLowerCase() === ev.key.toLowerCase() && k.modifiers.length === mods.length && k.modifiers.every((m) => mods.includes(m))
+    );
+    if (!hit) return false;
+    const r = hit.func(ev);
+    if (r === false) ev.preventDefault();
+    return true;
+  }
+}
+
+// ---------- Icons, notices, menus ----------
+
+export function setIcon(el: HTMLElement, icon: string) {
+  el.setAttribute("data-icon", icon);
+}
+
+export function setTooltip(el: HTMLElement, tooltip: string) {
+  el.setAttribute("aria-label", tooltip);
+}
+
+export class Notice {
+  static shown: string[] = [];
+  noticeEl: { setText: (s: string) => void } = { setText: () => {} };
+  constructor(message: string | DocumentFragment) {
+    Notice.shown.push(typeof message === "string" ? message : (message.textContent ?? ""));
+  }
+  setMessage(message: string) {
+    Notice.shown.push(message);
+    return this;
+  }
+  hide() {}
+}
+
+export class MenuItem {
+  title = "";
+  icon: string | null = null;
+  disabled = false;
+  checked = false;
+  isSeparator = false;
+  submenu: Menu | null = null;
+  callback: ((ev?: unknown) => unknown) | null = null;
+  /** Undocumented element of a menu item, used by the plugin for a tooltip */
+  dom: HTMLElement | null = typeof document !== "undefined" ? document.createElement("div") : null;
+  setTitle(title: string | DocumentFragment) {
+    this.title = typeof title === "string" ? title : (title.textContent ?? "");
+    return this;
+  }
+  setIcon(icon: string | null) {
+    this.icon = icon;
+    return this;
+  }
+  setDisabled(disabled: boolean) {
+    this.disabled = disabled;
+    return this;
+  }
+  setChecked(checked: boolean | null) {
+    this.checked = !!checked;
+    return this;
+  }
+  setSection() {
+    return this;
+  }
+  setWarning() {
+    return this;
+  }
+  onClick(cb: (ev?: unknown) => unknown) {
+    this.callback = cb;
+    return this;
+  }
+  setSubmenu() {
+    this.submenu = new Menu();
+    return this.submenu;
+  }
+}
+
+/** Menu: records its items; the last shown menu is `Menu.last`, so tests can pick an item by its title. */
+export class Menu {
+  static last: Menu | null = null;
+  items: MenuItem[] = [];
+  shownAt: unknown = null;
+  addItem(cb: (item: MenuItem) => unknown) {
+    const item = new MenuItem();
+    cb(item);
+    this.items.push(item);
+    return this;
+  }
+  addSeparator() {
+    const item = new MenuItem();
+    item.isSeparator = true;
+    this.items.push(item);
+    return this;
+  }
+  showAtMouseEvent(ev: unknown) {
+    this.shownAt = ev;
+    Menu.last = this;
+    return this;
+  }
+  showAtPosition(pos: unknown) {
+    this.shownAt = pos;
+    Menu.last = this;
+    return this;
+  }
+  hide() {
+    if (Menu.last === this) Menu.last = null;
+    return this;
+  }
+  close() {
+    return this.hide();
+  }
+  onHide() {}
+  setNoIcon() {
+    return this;
+  }
+  setUseNativeMenu() {
+    return this;
+  }
+  /** Titles of the (non-separator) items */
+  titles(): string[] {
+    return this.items.filter((i) => !i.isSeparator).map((i) => i.title);
+  }
+}
+
+// ---------- Modals ----------
+
+export class Modal {
+  static openModals: Modal[] = [];
+  app: unknown;
+  containerEl!: HTMLElement;
+  modalEl!: HTMLElement;
+  titleEl!: HTMLElement;
+  contentEl!: HTMLElement;
+  scope = new Scope();
+  shouldRestoreSelection = false;
+  constructor(app: unknown) {
+    this.app = app;
+    if (typeof document !== "undefined") {
+      this.containerEl = document.createElement("div");
+      this.containerEl.className = "modal-container";
+      this.modalEl = document.createElement("div");
+      this.modalEl.className = "modal";
+      this.titleEl = document.createElement("div");
+      this.titleEl.className = "modal-title";
+      this.contentEl = document.createElement("div");
+      this.contentEl.className = "modal-content";
+      this.modalEl.append(this.titleEl, this.contentEl);
+      this.containerEl.append(this.modalEl);
+    }
+  }
+  open() {
+    document.body.appendChild(this.containerEl);
+    Modal.openModals.push(this);
+    this.onOpen();
+  }
+  close() {
+    const i = Modal.openModals.indexOf(this);
+    if (i < 0) return;
+    Modal.openModals.splice(i, 1);
+    this.onClose();
+    this.containerEl.remove();
+  }
+  setTitle(title: string) {
+    this.titleEl.textContent = title;
+    return this;
+  }
+  setContent(content: string) {
+    this.contentEl.textContent = content;
+    return this;
+  }
+  onOpen() {}
+  onClose() {}
+}
+
+// ---------- Suggestions ----------
+
+/**
+ * Input suggestions: computes suggestions on "input", shows them in a popup appended to the body, and handles
+ * ArrowUp/ArrowDown/Enter/Escape in a capturing document listener, i.e. before the input's own key handlers, like
+ * Obsidian's keymap does.
+ */
+export class AbstractInputSuggest<T> {
+  app: unknown;
+  limit = 100;
+  scope = new Scope();
+  suggestEl: HTMLElement | null = null;
+  protected textInputEl: HTMLInputElement | HTMLDivElement;
+  private _items: T[] = [];
+  private _selected = 0;
+  private _open = false;
+  private _onSelect: ((value: T, evt: MouseEvent | KeyboardEvent) => unknown) | null = null;
+
+  constructor(app: unknown, textInputEl: HTMLInputElement | HTMLDivElement) {
+    this.app = app;
+    this.textInputEl = textInputEl;
+    textInputEl.addEventListener("input", () => this._refresh());
+    textInputEl.addEventListener("focus", () => this._refresh());
+    textInputEl.addEventListener("blur", () => {
+      if (this._open) this.close();
+    });
+    textInputEl.ownerDocument.addEventListener(
+      "keydown",
+      (ev: KeyboardEvent) => {
+        if (ev.target !== textInputEl || !this._open) return;
+        if (this.scope.handle(ev)) {
+          ev.stopImmediatePropagation();
+          return;
+        }
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+          ev.preventDefault();
+          const n = this._items.length;
+          this._selected = (this._selected + (ev.key === "ArrowDown" ? 1 : n - 1)) % n;
+          this._render();
+        } else if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
+          ev.preventDefault();
+          const item = this._items[this._selected];
+          if (item !== undefined) this._choose(item, ev);
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          this.close();
+        }
+      },
+      true
+    );
+  }
+
+  getValue(): string {
+    return (this.textInputEl as HTMLInputElement).value ?? this.textInputEl.textContent ?? "";
+  }
+  setValue(value: string) {
+    if ("value" in this.textInputEl) (this.textInputEl as HTMLInputElement).value = value;
+    else (this.textInputEl as HTMLDivElement).textContent = value;
+  }
+  onSelect(cb: (value: T, evt: MouseEvent | KeyboardEvent) => unknown) {
+    this._onSelect = cb;
+    return this;
+  }
+  open() {
+    this._open = true;
+    if (!this.suggestEl) {
+      this.suggestEl = document.createElement("div");
+      this.suggestEl.className = "suggestion-container";
+      document.body.appendChild(this.suggestEl);
+    }
+  }
+  close() {
+    this._open = false;
+    this.suggestEl?.remove();
+    this.suggestEl = null;
+  }
+  protected getSuggestions(_query: string): T[] | Promise<T[]> {
+    return [];
+  }
+  renderSuggestion(_value: T, _el: HTMLElement) {}
+  selectSuggestion(value: T, evt: MouseEvent | KeyboardEvent) {
+    this._onSelect?.(value, evt);
+  }
+
+  /** Test helper: the rendered suggestion texts */
+  get shownSuggestions(): string[] {
+    return this._open ? this._items.map((_, i) => this.suggestEl?.children[i]?.textContent ?? "") : [];
+  }
+
+  private _choose(item: T, evt: MouseEvent | KeyboardEvent) {
+    this.selectSuggestion(item, evt);
+  }
+
+  private async _refresh() {
+    const items = await this.getSuggestions(this.getValue());
+    this._items = items.slice(0, this.limit);
+    this._selected = 0;
+    if (!this._items.length) {
+      if (this._open) this.close();
+      return;
+    }
+    if (!this._open) this.open();
+    this._render();
+  }
+
+  private _render() {
+    if (!this.suggestEl) return;
+    this.suggestEl.replaceChildren();
+    this._items.forEach((item, i) => {
+      const el = document.createElement("div");
+      el.className = "suggestion-item" + (i === this._selected ? " is-selected" : "");
+      this.renderSuggestion(item, el);
+      el.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        this._choose(item, ev);
+      });
+      this.suggestEl!.appendChild(el);
+    });
+  }
+}
+
+// ---------- Views and plugins ----------
+
+export class View extends Component {
+  app: any;
+  leaf: any;
+  containerEl!: HTMLElement;
+  scope: Scope | null = null;
+  icon = "";
+  navigation = false;
+  constructor(leaf: any) {
+    super();
+    this.leaf = leaf;
+    this.app = leaf.app;
+    if (typeof document !== "undefined") {
+      this.containerEl = document.createElement("div");
+      this.containerEl.className = "workspace-leaf-content";
+    }
+  }
+  getViewType() {
+    return "";
+  }
+  getDisplayText() {
+    return "";
+  }
+  getIcon() {
+    return this.icon;
+  }
+  async onOpen() {}
+  async onClose() {}
+}
+
+export class ItemView extends View {
+  contentEl!: HTMLElement;
+  constructor(leaf: any) {
+    super(leaf);
+    if (typeof document !== "undefined") {
+      const header = document.createElement("div");
+      header.className = "view-header";
+      this.contentEl = document.createElement("div");
+      this.contentEl.className = "view-content";
+      this.containerEl.append(header, this.contentEl);
+    }
+  }
+}
+
+export class MarkdownView extends ItemView {
+  file: TFile | null = null;
+  mode = "source";
+  editor = {
+    cursor: null as { line: number; ch: number } | null,
+    scrolledTo: null as unknown,
+    focused: false,
+    setCursor(pos: { line: number; ch: number }) {
+      this.cursor = pos;
+    },
+    scrollIntoView(range: unknown) {
+      this.scrolledTo = range;
+    },
+    focus() {
+      this.focused = true;
+    },
+  };
+  getMode() {
+    return this.mode;
+  }
+  getViewType() {
+    return "markdown";
+  }
+}
+
+export class WorkspaceLeaf {}
+
+export class Plugin extends Component {
+  app: any;
+  manifest: any;
+  constructor(app: any, manifest: any) {
+    super();
+    this.app = app;
+    this.manifest = manifest;
+  }
+  async loadData(): Promise<unknown> {
+    return this.app.__pluginData?.load();
+  }
+  async saveData(data: unknown) {
+    await this.app.__pluginData?.save(data);
+  }
+  addRibbonIcon(icon: string, title: string, cb: (ev: MouseEvent) => unknown) {
+    this.app.__ribbon?.push({ icon, title, cb });
+    return typeof document !== "undefined" ? document.createElement("div") : null;
+  }
+  addCommand(cmd: { id: string; name: string; callback?: () => unknown }) {
+    this.app.__commands?.push(cmd);
+    return cmd;
+  }
+  registerView(type: string, factory: (leaf: unknown) => View) {
+    this.app.__viewFactories?.set(type, factory);
+  }
+  addSettingTab(tab: PluginSettingTab) {
+    this.app.__settingTabs?.push(tab);
+  }
+}
+
+export class PluginSettingTab {
+  app: any;
+  plugin: unknown;
+  containerEl: HTMLElement;
+  constructor(app: any, plugin: unknown) {
+    this.app = app;
+    this.plugin = plugin;
+    this.containerEl = document.createElement("div");
+  }
+  display() {}
+  hide() {}
+}
+
+// ---------- Settings components ----------
+
+class BaseComponent {
+  disabled = false;
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    return this;
+  }
+}
+
+class ValueComponent<T> extends BaseComponent {
+  protected changeCb: ((v: T) => unknown) | null = null;
+  onChange(cb: (v: T) => unknown) {
+    this.changeCb = cb;
+    return this;
+  }
+}
+
+export class TextComponent extends ValueComponent<string> {
+  inputEl: HTMLInputElement;
+  constructor(containerEl: HTMLElement) {
+    super();
+    this.inputEl = containerEl.ownerDocument.createElement("input");
+    this.inputEl.type = "text";
+    containerEl.appendChild(this.inputEl);
+    this.inputEl.addEventListener("input", () => void this.changeCb?.(this.inputEl.value));
+  }
+  getValue() {
+    return this.inputEl.value;
+  }
+  setValue(v: string) {
+    this.inputEl.value = v;
+    return this;
+  }
+  setPlaceholder(p: string) {
+    this.inputEl.placeholder = p;
+    return this;
+  }
+}
+
+export class SearchComponent extends TextComponent {
+  constructor(containerEl: HTMLElement) {
+    super(containerEl);
+    this.inputEl.type = "search";
+  }
+}
+
+export class DropdownComponent extends ValueComponent<string> {
+  selectEl: HTMLSelectElement;
+  constructor(containerEl: HTMLElement) {
+    super();
+    this.selectEl = containerEl.ownerDocument.createElement("select");
+    containerEl.appendChild(this.selectEl);
+    this.selectEl.addEventListener("change", () => void this.changeCb?.(this.selectEl.value));
+  }
+  addOption(value: string, display: string) {
+    const o = this.selectEl.ownerDocument.createElement("option");
+    o.value = value;
+    o.textContent = display;
+    this.selectEl.appendChild(o);
+    return this;
+  }
+  getValue() {
+    return this.selectEl.value;
+  }
+  setValue(v: string) {
+    this.selectEl.value = v;
+    return this;
+  }
+}
+
+export class ToggleComponent extends ValueComponent<boolean> {
+  toggleEl: HTMLInputElement;
+  constructor(containerEl: HTMLElement) {
+    super();
+    this.toggleEl = containerEl.ownerDocument.createElement("input");
+    this.toggleEl.type = "checkbox";
+    this.toggleEl.className = "checkbox-container";
+    containerEl.appendChild(this.toggleEl);
+    this.toggleEl.addEventListener("change", () => void this.changeCb?.(this.toggleEl.checked));
+  }
+  getValue() {
+    return this.toggleEl.checked;
+  }
+  setValue(v: boolean) {
+    this.toggleEl.checked = v;
+    return this;
+  }
+}
+
+export class ButtonComponent extends BaseComponent {
+  buttonEl: HTMLButtonElement;
+  constructor(containerEl: HTMLElement) {
+    super();
+    this.buttonEl = containerEl.ownerDocument.createElement("button");
+    containerEl.appendChild(this.buttonEl);
+  }
+  setButtonText(t: string) {
+    this.buttonEl.textContent = t;
+    return this;
+  }
+  setIcon(icon: string) {
+    this.buttonEl.setAttribute("data-icon", icon);
+    return this;
+  }
+  setCta() {
+    return this;
+  }
+  setWarning() {
+    return this;
+  }
+  onClick(cb: (ev: MouseEvent) => unknown) {
+    this.buttonEl.addEventListener("click", (ev) => void cb(ev));
+    return this;
+  }
+}
+
+export class Setting {
+  settingEl: HTMLElement;
+  infoEl: HTMLElement;
+  nameEl: HTMLElement;
+  descEl: HTMLElement;
+  controlEl: HTMLElement;
+  constructor(containerEl: HTMLElement) {
+    const doc = containerEl.ownerDocument;
+    this.settingEl = doc.createElement("div");
+    this.settingEl.className = "setting-item";
+    this.infoEl = doc.createElement("div");
+    this.infoEl.className = "setting-item-info";
+    this.nameEl = doc.createElement("div");
+    this.nameEl.className = "setting-item-name";
+    this.descEl = doc.createElement("div");
+    this.descEl.className = "setting-item-description";
+    this.controlEl = doc.createElement("div");
+    this.controlEl.className = "setting-item-control";
+    this.infoEl.append(this.nameEl, this.descEl);
+    this.settingEl.append(this.infoEl, this.controlEl);
+    containerEl.appendChild(this.settingEl);
+  }
+  setName(name: string) {
+    this.nameEl.textContent = name;
+    return this;
+  }
+  setDesc(desc: string) {
+    this.descEl.textContent = desc;
+    return this;
+  }
+  setHeading() {
+    this.settingEl.classList.add("setting-item-heading");
+    return this;
+  }
+  setClass(cls: string) {
+    this.settingEl.classList.add(cls);
+    return this;
+  }
+  addText(cb: (c: TextComponent) => unknown) {
+    cb(new TextComponent(this.controlEl));
+    return this;
+  }
+  addSearch(cb: (c: SearchComponent) => unknown) {
+    cb(new SearchComponent(this.controlEl));
+    return this;
+  }
+  addDropdown(cb: (c: DropdownComponent) => unknown) {
+    cb(new DropdownComponent(this.controlEl));
+    return this;
+  }
+  addToggle(cb: (c: ToggleComponent) => unknown) {
+    cb(new ToggleComponent(this.controlEl));
+    return this;
+  }
+  addButton(cb: (c: ButtonComponent) => unknown) {
+    cb(new ButtonComponent(this.controlEl));
+    return this;
+  }
+}
+
+export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true };
