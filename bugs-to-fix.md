@@ -58,6 +58,15 @@ The two specs conflict: the recurrence spec computes from the task's date, while
 
 Possible fixes: remember the original date when auto-postpone moves a task (for example in a field) and count the next occurrence from it, or leave repeating tasks out of auto-postpone. Or, if the current behavior is intended, state in the recurrence spec that its scenarios assume auto-postpone is off and add a scenario for an auto-postponed task.
 
+## Clicking a tag group row doesn't collapse the group
+
+In tag tree display, a parent path that no task uses as a tag itself is shown as a group row. Only the row's chevron collapses or expands the group. A click on the rest of the row runs the handler meant for tag entries (`RailTags.renderItem` in `src/view/rail/tags.ts`): it sets `ctx.activeTag` to the row's empty tag and redraws, so nothing visible changes. Folder rows in "My lists" collapse when clicked anywhere, and the comment on `RailTags.renderTree` says clicking a group row collapses it.
+
+- Spec: `openspec/specs/sidebar/spec.md`, requirement "Tag tree display", scenario "Collapse a tag group".
+- Failing test in `test/ui/sidebar.test.ts`, under "tag tree display": "hides and shows a group's tags when its row is clicked".
+
+Likely fix: in the row's `click` handler, call `toggle.onToggle()` and return when the row has no tag of its own (`!tag && toggle`).
+
 # Limits of the UI tests
 
 Some scenarios can only be checked in part, because jsdom has no layout and does not move the focus on Tab. These are not bugs in the plugin. Check them in real Obsidian (see `docs/agents/testing-in-obsidian.md` on the `claude/agent-guide` branch) until the tests can cover them.
@@ -75,3 +84,15 @@ jsdom does not move the focus when Tab is pressed. The test checks the roving ta
 
 - Spec: `openspec/specs/new-task-dialog/spec.md`, requirement "Date presets and inputs", scenario "Keyboard navigation of pills".
 - Test in `test/ui/new-task-dialog.test.ts`, under "date presets and inputs": "moves the selection and the focus with → and keeps only the selected pill in the Tab order".
+
+## Sidebar layout is checked through styles only
+
+jsdom has no layout and no `:hover`. The sidebar tests load the plugin's stylesheet (`width: 1200`) and check computed styles instead:
+
+- "List entry": the pin and `⋯` buttons are hidden until the entry has the focus (`:focus-within`, which shares its CSS rules with `:hover`). The test doesn't hover.
+- "No matching tags": the placeholder row has the same padding, font size and line height as a tag entry. The test doesn't measure the height.
+- "Always visible": the footer with the gear is the sidebar's last child and `position: sticky` at the bottom. The test doesn't check that it stays on screen while scrolling.
+- "Pin from far down the list" and "Unpin from far down the list": every row of the sidebar gets a fake height of 30 px. The tests check the scroll correction, not the real row heights.
+
+- Spec: `openspec/specs/sidebar/spec.md`, requirements "My lists", "Sidebar search results", "Settings button" and "Stable position when favorites change".
+- Tests in `test/ui/sidebar.test.ts`.
