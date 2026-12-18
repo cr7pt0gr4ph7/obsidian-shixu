@@ -210,5 +210,7 @@ The memo folder defaults to `Shixu/Memos` (`时序/备忘录` in Chinese).
 
 The folder a memo is in, relative to the memo folder. Memos directly in the memo folder are "Uncategorized"; moving a memo to another category moves its file.
 
+A memo moves by dragging it onto a category or with the "Move to category…" selector below the editor; either way a notice names the new category.
+
 - defines:: [[openspec:memos#Memo categories]]
 - defines:: [[openspec:memos#Moving, opening and deleting memos]]

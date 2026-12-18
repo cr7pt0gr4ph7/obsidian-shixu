@@ -2,15 +2,6 @@
 
 Known bugs in the current implementation, found by the UI tests in `test/ui/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
-## Moving a memo with the selector shows no notice
-
-Moving a memo with the "Move to category…" selector in the memo's footer moves the file, but shows no notice. Dragging a memo onto a category shows the notice `Moved to "<category>"`. The category's `drop` handler (`onDrop` in `src/view/boards/MemoBoard.svelte`) calls `new Notice(tr("view.movedToCategory", …))` after moving the file; the selector's handler (`move` in `src/view/boards/MemoEditor.svelte`) moves the file and refreshes the view, but never shows the notice.
-
-- Spec: `openspec/specs/memos/spec.md`, requirement "Moving, opening and deleting memos", scenario "Move with the selector".
-- Failing test in `test/ui/memos.test.ts`, under "moving, opening and deleting": "moves a memo picked in the Move to category selector with a notice".
-
-Likely fix: in `move`, after `moveMemo(...)`, add `new Notice(tr("view.movedToCategory", { category: categoryLabel(sel.value) }));`, as the `drop` handler does.
-
 ## Overdue repeating tasks get their next date counted from today
 
 With auto-postpone on (the default), the view moves every overdue open task to today when it opens or the day changes (`applyAutoPostpone` in `src/store.ts`). When such a repeating task is completed, `spawnNextRepeatIfNeeded` computes the next occurrence from that new date, not from the task's old date. So `📅 2026-12-03 🔁 every 2 weeks`, completed on 2026-12-05, gets 2026-12-19 instead of 2026-12-17, and `📅 2024-02-29 🔁 every year` gets 2027-12-05 instead of 2027-02-28.
