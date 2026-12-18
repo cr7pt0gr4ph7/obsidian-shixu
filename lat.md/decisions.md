@@ -420,3 +420,23 @@ A `⋯` on every header, even where its menu only repeats the header's buttons: 
 - motivated_by:: [[view#Menu button]] {weight: primary}
 - motivated_by:: [[decisions#Two-row task rows by row width]] {weight: secondary, note: "the row button is an overlay so it takes no width from the title"}
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "a CSS mask instead of setIcon() per row"}
+
+## Group headers follow the row order
+
+Group headers are inserted between the rows as they are sorted; grouping never moves a task. A header appears before each run of rows of one group, so a group can be split into several runs.
+
+The order of a list is the user's (manual order) or the sort mode's, and dragging a task must put it exactly where it was dropped, also into the middle of another group. Headers are a reading aid, not a second sort key.
+
+<option outcome="rejected">
+
+Collect each group's tasks under a single header: the list would no longer show the file's or the sort mode's order, and a dropped task would jump back to its group.
+
+</option>
+
+<consequence kind="good">
+
+Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[src/grouping.ts#groupRows]], tested without a view.
+
+</consequence>
+
+- motivated_by:: [[view#Section#List boards#Group headers]] {weight: primary}
