@@ -55,6 +55,8 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
+Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first.
+
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
 
 Code: [[src/view/view.ts#ShixuView]], [[src/view/context.svelte.ts#ShixuViewContext]]; the root component is `src/view/ShixuApp.svelte`.

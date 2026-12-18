@@ -17,7 +17,7 @@
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
 
-  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:52a10e025ec0"}
+  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   let board: HTMLElement;
@@ -56,18 +56,11 @@
     if (drawerShown && !hit) ctx.selectedId = null;
   });
 
-  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
-  function closeDrawer() {
-    void ctx.flushPendingEdits().then(() => {
-      ctx.selectedId = null;
-    });
-  }
-
   /**
    * Scroll today's card of "My day" or "My week" into view: centered when it fits in the board,
    * otherwise with its top at the top of the board (inside the board's padding)
    */
-  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]] {reviewed: "fp:52a10e025ec0"}
+  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]] {reviewed: "fp:4d8127031cea"}
   function scrollTodayIntoView() {
     const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
     if (!card) return;
@@ -152,7 +145,7 @@
   </div>
   {#if hit}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="sx-drawer-backdrop" onclick={closeDrawer}></div>
+    <div class="sx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>
     {#key hit.task.id}
       <TaskDetail {ctx} list={hit.list} task={hit.task} />
     {/key}
