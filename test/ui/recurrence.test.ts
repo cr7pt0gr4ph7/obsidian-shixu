@@ -21,10 +21,11 @@ async function drawerRepeat(h: Harness, title: string) {
 
 /**
  * Complete the only task in Home and return the line of its next occurrence. Auto-postpone is off, so overdue
- * tasks keep their dates when the view opens (task-operations "Auto-postpone overdue tasks").
+ * tasks keep their dates when the view opens; with it on, the next date is counted from today (see bugs-to-fix.md,
+ * "Overdue repeating tasks get their next date counted from today").
  */
-async function completeAndGetNext(task: string) {
-  const h = await setup({ files: { Home: `- [ ] ${task}` }, settings: { ...ALL, autoPostpone: false } });
+async function completeAndGetNext(task: string, now?: string) {
+  const h = await setup({ files: { Home: `- [ ] ${task}` }, settings: { ...ALL, autoPostpone: false }, now });
   await h.click(h.$(".sx-circle", h.row(task.split(" ")[0]))!);
   const open = h.lines("Home").filter((l) => l.startsWith("- [ ] "));
   expect(open).toHaveLength(1);
@@ -33,6 +34,15 @@ async function completeAndGetNext(task: string) {
 
 describe("recurrence", () => {
   describe("standard repeat rules", () => {
+    // @tg: verifies:: [[openspec:recurrence#Standard repeat rules#Custom rule in the drawer]]
+    it("shows an every 2 weeks rule as the selected extra option in the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] payroll 📅 2026-12-11 🔁 every 2 weeks" }, settings: ALL });
+      const sel = await drawerRepeat(h, "payroll");
+      expect(sel.value).toBe("every 2 weeks");
+      expect(sel.selectedOptions[0].text).toBe("Every 2 weeks");
+      expect([...sel.options].map((o) => o.text)).toEqual([...REPEAT_LABELS, "Every 2 weeks"]);
+    });
+
     // @tg: verifies:: [[openspec:recurrence#Standard repeat rules#Options in the dialog]]
     it("offers No repeat and the five single-period rules in New task and in the drawer of a task without a rule", async () => {
       const h = await setup({ files: { Home: "- [ ] plain" }, settings: ALL });
@@ -53,7 +63,7 @@ describe("recurrence", () => {
     it("names every 3 weekdays and every 2 months and advances them by 3 weekdays and 2 months", async () => {
       const h = await setup({
         files: { Home: "- [ ] wd 📅 2026-12-04 🔁 every 3 weekdays\n- [ ] mo 📅 2026-12-10 🔁 every 2 months" },
-        settings: { ...ALL, autoPostpone: false },
+        settings: ALL,
       });
       expect(shownRule(h, "wd")).toBe("Every 3 weekdays");
       expect(shownRule(h, "mo")).toBe("Every 2 months");
@@ -75,6 +85,21 @@ describe("recurrence", () => {
   });
 
   describe("next occurrence date", () => {
+    // @tg: verifies:: [[openspec:recurrence#Next occurrence date#Overdue monthly task rolls into the future]]
+    it("advances an overdue monthly task by whole months until it lies after today", async () => {
+      expect(await completeAndGetNext("x 📅 2026-11-01 🔁 every month")).toBe("- [ ] x 📅 2027-01-01 🔁 every month");
+    });
+
+    // @tg: verifies:: [[openspec:recurrence#Next occurrence date#Month end]]
+    it("clamps January 31 plus one month to February 28", async () => {
+      expect(await completeAndGetNext("x 📅 2026-01-31 🔁 every month", "2026-01-01T10:00")).toBe("- [ ] x 📅 2026-02-28 🔁 every month");
+    });
+
+    // @tg: verifies:: [[openspec:recurrence#Next occurrence date#Weekday after Friday]]
+    it("moves an every weekday task from Friday to Monday", async () => {
+      expect(await completeAndGetNext("x 📅 2026-12-04 🔁 every weekday")).toBe("- [ ] x 📅 2026-12-07 🔁 every weekday");
+    });
+
     // @tg: verifies:: [[openspec:recurrence#Next occurrence date#Task without a date]]
     it("computes the next date of an undated task from today", async () => {
       expect(await completeAndGetNext("x 🔁 every day")).toBe("- [ ] x 📅 2026-12-06 🔁 every day");
@@ -107,6 +132,12 @@ describe("recurrence", () => {
   });
 
   describe("human-readable rule names", () => {
+    // @tg: verifies:: [[openspec:recurrence#Human-readable rule names#Interval of one]]
+    it("shows every 1 week like the single-period rule", async () => {
+      const h = await setup({ files: { Home: "- [ ] x 🔁 every 1 week" }, settings: ALL });
+      expect(shownRule(h, "x")).toBe("Weekly");
+    });
+
     // @tg: verifies:: [[openspec:recurrence#Human-readable rule names#English names]]
     it("shows standard rules with their English names", async () => {
       const h = await setup({
