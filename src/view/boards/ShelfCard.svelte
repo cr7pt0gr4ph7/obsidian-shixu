@@ -40,7 +40,7 @@
     </div>
     {#if !collapsed}
       <div class="sx-day-card-body">
-        <DayRows {ctx} rows={shelf.rows} emptyText={tr("common.noTasks")} />
+        <DayRows {ctx} rows={shelf.rows} subtaskDrop emptyText={tr("common.noTasks")} />
       </div>
     {/if}
   </div>

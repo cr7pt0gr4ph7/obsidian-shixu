@@ -6,6 +6,7 @@ import { humanDate } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
+import { findTask } from "../../store";
 
 const TASK = "text/shixu-task";
 const COL = "text/shixu-col";
@@ -33,7 +34,7 @@ function listeners(bind: (el: HTMLElement, on: On) => void | (() => void)): Atta
 }
 
 function clearDropMarks(ctx: ShixuViewContext) {
-  ctx.contentEl.querySelectorAll(".is-drag-over, .is-drop-before").forEach((el) => el.classList.remove("is-drag-over", "is-drop-before"));
+  ctx.contentEl.querySelectorAll(".is-drag-over, .is-drop-before, .is-drop-into").forEach((el) => el.classList.remove("is-drag-over", "is-drop-before", "is-drop-into"));
 }
 
 /** Switch to manual sort before a manual reorder */
@@ -221,4 +222,49 @@ async function reorderWithinDay(ctx: ShixuViewContext, dayIds: string[], dragged
   await ensureManualSort(ctx);
   // On success reorderDay triggers an update event; if the order didn't change the sort mode switch still needs to be reflected
   if (!(await ctx.store.reorderDay(dayIds, draggedId, beforeId))) ctx.refresh();
+}
+
+/**
+ * Task row on a planning board, as a drop target for a dragged subtask: a subtask row places it before that subtask
+ * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
+ * the other targets (day order, rescheduling)
+ */
+// @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  const accepts = () => {
+    const dragged = ctx.draggingTaskId;
+    if (!dragged || dragged === taskId || !ctx.store.parentOf(dragged)) return false;
+    // Not into its own subtasks
+    const hit = ctx.store.find(dragged);
+    return !!hit && !findTask(hit.task.children, taskId);
+  };
+  return listeners((row, on) => {
+    on("dragover", (ev) => {
+      if (!accepts()) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      // Rows are nested: only the innermost row under the pointer is marked (and not the day card around it)
+      const mark = isSubtask ? "is-drop-before" : "is-drop-into";
+      if (!row.classList.contains(mark)) {
+        clearDropMarks(ctx);
+        row.classList.add(mark);
+      }
+    });
+    on("dragleave", (ev) => {
+      if (!row.contains(ev.relatedTarget as Node)) row.classList.remove("is-drop-before", "is-drop-into");
+    });
+    on("drop", (ev) => {
+      row.classList.remove("is-drop-before", "is-drop-into");
+      if (!accepts()) return;
+      const draggedId = ctx.draggingTaskId!;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const parent = isSubtask ? ctx.store.parentOf(taskId) : ctx.store.find(taskId)?.task;
+      if (!parent) return;
+      // Show where the subtask went
+      ctx.expanded.add(parent.id);
+      void ctx.store.moveSubtask(draggedId, parent.id, isSubtask ? taskId : null);
+    });
+  });
 }

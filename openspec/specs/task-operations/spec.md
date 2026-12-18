@@ -310,6 +310,40 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **WHEN** the user drags b onto a
 - **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
 
+### Requirement: Manual order of subtasks
+
+In "My day", "My week" and "My month", a dragged subtask dropped onto another subtask SHALL be
+placed before it, under that subtask's parent, and a subtask dropped onto a task row SHALL become
+the last subtask of that task. The parent can be the same task, another task or a task in another
+list; the subtask keeps its own subtasks, note and attributes, and the parent it lands in is
+expanded. A subtask SHALL NOT be dropped into its own subtasks, top-level tasks dropped on rows
+keep their day order behavior, and the move SHALL be undoable in one step.
+
+#### Scenario: Reorder subtasks of a task
+- **GIVEN** today's task p with the subtasks a, b, c
+- **WHEN** the user drags c onto a
+- **THEN** p's subtasks are written and shown as c, a, b
+
+#### Scenario: Move a subtask to another task
+- **GIVEN** today's tasks p with the subtasks a, b and q with the subtask x, both expanded
+- **WHEN** the user drags a onto x
+- **THEN** p keeps the subtask b and q has the subtasks a, x
+
+#### Scenario: Drop a subtask on a task
+- **GIVEN** today's tasks p with the subtask a and q in another list, without subtasks
+- **WHEN** the user drags a onto q
+- **THEN** a is written under q in q's list, removed from p's list, and q is expanded
+
+#### Scenario: Not into its own subtasks
+- **GIVEN** today's task p with the subtask a, which has the subtask a1
+- **WHEN** the user drags a onto a1
+- **THEN** nothing changes
+
+#### Scenario: Undo a subtask move
+- **GIVEN** a subtask was moved to another task by drag and drop
+- **WHEN** the user undoes the last action
+- **THEN** both tasks have their previous subtasks again
+
 ### Requirement: Shared day order and reset
 
 A task SHALL have one

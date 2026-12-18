@@ -187,7 +187,7 @@
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />
         </div>
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={tr("view.noTasksOnThisDay")} />
+          <DayRows {ctx} rows={day.rows} contextDate={day.ds} subtaskDrop emptyText={tr("view.noTasksOnThisDay")} />
         </div>
       </div>
     {/each}

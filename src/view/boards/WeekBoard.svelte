@@ -59,7 +59,7 @@
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
       </div>
       <div class="sx-day-card-body">
-        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
+        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} subtaskDrop emptyText={tr("common.noTasks")} />
       </div>
     </div>
   {/each}

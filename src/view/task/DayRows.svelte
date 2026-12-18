@@ -13,6 +13,7 @@
     contextDate,
     dayIds,
     emptyText,
+    subtaskDrop = false,
   }: {
     ctx: ShixuViewContext;
     rows: { list: ListInfo; task: TaskNode }[];
@@ -20,6 +21,8 @@
     contextDate?: string;
     dayIds?: string[];
     emptyText: string;
+    /** Dragged subtasks can be dropped on the rows and their subtasks */
+    subtaskDrop?: boolean;
   } = $props();
 
   const rules = $derived.by(() => {
@@ -31,7 +34,7 @@
 
 {#each items as it (it.kind === "row" ? it.row.task.id : it.key)}
   {#if it.kind === "row"}
-    <TaskRow {ctx} list={it.row.list} task={it.row.task} {contextDate} {dayIds} />
+    <TaskRow {ctx} list={it.row.list} task={it.row.task} {contextDate} {dayIds} {subtaskDrop} />
   {:else}
     <div class="sx-task-group-head" class:is-other={it.other} role="heading" aria-level={4}>{it.header}</div>
   {/if}

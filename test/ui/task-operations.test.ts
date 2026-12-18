@@ -684,6 +684,78 @@ describe("task operations", () => {
     });
   });
 
+  describe("manual order of subtasks", () => {
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Reorder subtasks of a task]]
+    it("places a subtask dropped on another subtask before it", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n  - [ ] c" } });
+      await expand(h, "p");
+      await h.drag(h.row("c"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] c", "  - [ ] a", "  - [ ] b"]);
+      expect(h.titles(h.row("p"))).toEqual(["c", "a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Move a subtask to another task]]
+    it("moves a subtask before a subtask of another task, in My week too", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
+      await expand(h, "p");
+      await expand(h, "q");
+      await h.drag(h.row("a"), h.row("x"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] b", "- [ ] q 📅 2026-12-05", "  - [ ] a", "  - [ ] x"]);
+
+      // The expanded state carries over to My week
+      await h.click(h.railItem("My week"));
+      await h.drag(h.row("x"), h.row("b"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] x", "  - [ ] b", "- [ ] q 📅 2026-12-05", "  - [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Drop a subtask on a task]]
+    it("appends a subtask dropped on a task row of another list and expands that task", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n    > note", Work: "- [ ] q 📅 2026-12-05" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05", "  - [ ] a", "    > note"]);
+      expect(h.titles(h.row("q"))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not into its own subtasks]]
+    it("does not drop a subtask into its own subtasks", async () => {
+      const md = "- [ ] p 📅 2026-12-05\n  - [ ] a\n    - [ ] a1";
+      const h = await setup({ files: { Home: md } });
+      await expand(h, "p");
+      await expand(h, "a");
+      const writes = h.vault.writes.length;
+      await h.drag(h.row("a"), h.row("a1"));
+      expect(h.lines("Home")).toEqual(md.split("\n"));
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Undo a subtask move]]
+    it("undoes a subtask move in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a", Work: "- [ ] q 📅 2026-12-05" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), h.row("q"));
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] a"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]
+    it("works in My month and leaves top-level drops to the day order", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n- [ ] q 📅 2026-12-05" } });
+      await h.drag(h.row("q"), h.row("p"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] a", "  - [ ] b", "- [ ] q 📅 2026-12-05 [order::1]"]);
+
+      await h.click(h.railItem("My month"));
+      const card = h.$(".sx-month-day-card[data-date='2026-12-05']")!;
+      await h.click(h.$(".sx-chevron", h.row("p", card))!);
+      await h.drag(h.row("b", card), h.row("a", card));
+      expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] b", "  - [ ] a"]);
+    });
+  });
+
   describe("shared day order and reset", () => {
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Reset the order]]
     it("removes the order fields of the day's tasks", async () => {
