@@ -146,3 +146,18 @@ Obsidian as well ([`testing-in-obsidian.md`](testing-in-obsidian.md)).
 - esbuild sometimes exited with "all goroutines are asleep - deadlock" after a
   build; `esbuild.config.mjs` now disposes the context before exiting. Re-run
   the build if it happens anyway.
+- **The UI tests in `test/ui/` read the markup closely.** Keep inline parts
+  next to each other in templates: Svelte keeps the whitespace between inline
+  siblings, and the old DOM had none, so `textContent` checks break. Boards that
+  keep their scroll position need their `data-scroll-key`. Events a test
+  dispatches by hand must bubble (`new Event("change", { bubbles: true })`),
+  because Svelte delegates `onchange` and similar handlers to the mount target.
+
+## 9. Linking components to requirements with tg
+
+Put `// @tg: implements:: [[openspec:<capability>#<Requirement>]]` inside the
+`<script>` block, directly above the function that implements the requirement,
+or above the `let { ... } = $props()` line when the whole component does.
+`tg trace` and `tg edges` count these by file and line. Docs in `lat.md/`
+cannot link to `.svelte` files (`tg check` reports "no matching section");
+write the path in backticks and link the TypeScript helper next to it instead.
