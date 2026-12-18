@@ -77,6 +77,31 @@ describe("parseMarkdown / serializeTasks", () => {
   });
 });
 
+describe("block ids", () => {
+  it.each([
+    ["- [ ] a ^id", "a", "id"],
+    ["- [ ] a 📅 2026-12-05 ^id-2", "a", "id-2"],
+    ["- [ ] a ^id 📅 2026-12-05 #t", "a", "id"],
+    ["- [ ] ^only", "", "only"],
+    ["- [ ] a 🔁 每周一 ^id", "a", "id"],
+    ["- [ ] a 🔁 every week ^id ", "a", "id"],
+    ["- [ ] x^2", "x^2", undefined],
+    ["- [ ] a ^ b", "a ^ b", undefined],
+    ["- [ ] a ^id b", "a ^id b", undefined],
+    ["- [ ] a ^under_score", "a ^under_score", undefined],
+  ])("reads %s", (line, title, blockId) => {
+    const t = parse(line);
+    expect([t.title, t.blockId]).toEqual([title, blockId]);
+  });
+
+  it("writes the block id last and reads the written line back the same", () => {
+    const t = parse("- [x] a ^id ✅ 2026-12-05 [important::yes] #tag 📅 2026-12-04");
+    const line = serializeTask(t);
+    expect(line.endsWith(" ^id")).toBe(true);
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+});
+
 describe("isUnscheduled: neither a date nor a start date", () => {
   it.each([
     ["- [ ] no dates", true],

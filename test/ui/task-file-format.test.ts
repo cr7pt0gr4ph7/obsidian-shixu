@@ -597,6 +597,45 @@ describe("task file format", () => {
     });
   });
 
+  describe("block ids", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id kept at the end]]
+    it("keeps a block id out of the title and writes it last when the task is completed", async () => {
+      const h = await boot("- [ ] Review the plan 📅 2026-12-05 ^review");
+      expect(task(h, "Review the plan").blockId).toBe("review");
+      await h.click(h.$(".sx-circle", h.row("Review the plan"))!);
+      expect(h.lines("Home")).toEqual(["- [x] Review the plan 📅 2026-12-05 ✅ 2026-12-05 ^review"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id before the attributes]]
+    it("moves a block id written before the attributes to the end of the line", async () => {
+      const h = await boot(`- [ ] Pay rent ^rent-2026 📅 2026-12-07\n- [ ] ${FILLER}`);
+      expect(task(h, "Pay rent").blockId).toBe("rent-2026");
+      expect(await save(h)).toEqual(["- [ ] Pay rent 📅 2026-12-07 ^rent-2026"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id after a custom repeat rule]]
+    it("ends a custom repeat rule at a block id", async () => {
+      const h = await boot("- [ ] Gym 🔁 每周一 ^gym");
+      expect(task(h, "Gym")).toMatchObject({ repeat: "每周一", blockId: "gym" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Caret inside the title]]
+    it("keeps a caret that is not a trailing block id in the title", async () => {
+      const h = await boot("- [ ] Compute x^2 for ^ values");
+      expect(task(h, "Compute x^2 for ^ values").blockId).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Next occurrence without the block id]]
+    it("does not give the next occurrence of a repeating task the block id", async () => {
+      const h = await boot("- [ ] Water plants 📅 2026-12-05 🔁 every week ^water");
+      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Water plants 📅 2026-12-05 🔁 every week ✅ 2026-12-05 ^water",
+        "- [ ] Water plants 📅 2026-12-12 🔁 every week",
+      ]);
+    });
+  });
+
   describe("configurable field names", () => {
     const CUSTOM = { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "y" };
 

@@ -2,15 +2,6 @@
 
 Known bugs in the current implementation, found by the UI tests in `test/ui/` and the file change fixtures in `test/file-changes/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
-## A block id at the end of a task line moves before the attributes
-
-Obsidian only recognizes a block id (`^id`) at the very end of a line. `parseTaskLine` in `src/store.ts` keeps `^review` in the title, and `serializeTask` writes the attributes after the title. So saving `- [ ] Review the plan 📅 2026-12-05 ^review` gives `- [ ] Review the plan ^review 📅 2026-12-05`, and links such as `[[Home#^review]]` stop working. A task without attributes keeps its block id at the end, so this shows only once a task has a date, a priority or another attribute.
-
-- Spec: none yet. `openspec/specs/task-file-format/spec.md`, requirement "Writing task lines", fixes the order of the attributes but says nothing about block ids.
-- Test: the fixture `test/file-changes/fixtures/fuzz-block-ids.yaml` (marked `known_failure`).
-
-Possible fix: read a trailing `^id` into its own field (as the Tasks plugin does) and write it last, and add a scenario to "Writing task lines".
-
 ## Overdue repeating tasks get their next date counted from today
 
 With auto-postpone on (the default), the view moves every overdue open task to today when it opens or the day changes (`applyAutoPostpone` in `src/store.ts`). When such a repeating task is completed, `spawnNextRepeatIfNeeded` computes the next occurrence from that new date, not from the task's old date. So `📅 2026-12-03 🔁 every 2 weeks`, completed on 2026-12-05, gets 2026-12-19 instead of 2026-12-17, and `📅 2024-02-29 🔁 every year` gets 2027-12-05 instead of 2027-02-28.

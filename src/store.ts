@@ -24,6 +24,8 @@ export interface TaskNode {
   order: number | null;
   tags: string[];
   note: string[];
+  /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
+  blockId?: string;
   children: TaskNode[];
   id: string;
 }
@@ -256,11 +258,12 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 
 
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
-// @tg: implements:: [[openspec:task-file-format#Task lines]]
-// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]]
-// @tg: implements:: [[openspec:task-file-format#Status and field attributes]]
-// @tg: implements:: [[openspec:task-file-format#Attribute value formats]]
-// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]]
+// @tg: implements:: [[openspec:task-file-format#Task lines]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Status and field attributes]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Attribute value formats]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -269,6 +272,12 @@ export function parseTaskLine(line: string): TaskNode | null {
   const st = m[2] || " ";
   node.status = st === "x" || st === "X" ? "x" : st === "-" ? "-" : " ";
   let rest = m[3];
+  // A block id ends the line in Obsidian: take it off first, so no attribute (e.g. a custom repeat rule) takes it in
+  const trailingBlock = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/.exec(rest);
+  if (trailingBlock) {
+    node.blockId = trailingBlock[1];
+    rest = rest.slice(0, trailingBlock.index);
+  }
 
   const stripped = (re: RegExp) => {
     const before = rest;
@@ -359,6 +368,13 @@ export function parseTaskLine(line: string): TaskNode | null {
   node.tags = tags;
 
   node.title = rest.replace(/\s+/g, " ").trim();
+  // A line whose attributes were written after the block id (by earlier versions) has it at the end of the title:
+  // read it the same way, so the next save moves it back to the end of the line
+  const block = node.blockId ? null : /(?:^|\s)\^([A-Za-z0-9-]+)$/.exec(node.title);
+  if (block) {
+    node.blockId = block[1];
+    node.title = node.title.slice(0, block.index).trim();
+  }
   return node;
 }
 
@@ -391,7 +407,8 @@ function noteLines(note: string[], indent: string): string[] {
   return out;
 }
 
-// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:bf3310e7c617"}
+// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
+// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = "  ".repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -409,6 +426,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
+  if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));

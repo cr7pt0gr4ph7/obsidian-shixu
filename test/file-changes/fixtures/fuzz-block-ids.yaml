@@ -1,5 +1,5 @@
+# @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines]]
 description: A block id at the end of a task line stays at its end when the plugin writes the task's attributes
-known_failure: the plugin reads a block id as part of the title and writes the attributes after it (bugs-to-fix.md)
 changes:
   - type: complete
     text: Review the plan
@@ -20,20 +20,23 @@ files:
       - [x] Review the plan 📅 2026-12-05 ✅ 2026-12-05 ^review
       - [ ] Pay rent 📅 2026-12-07 ^rent-2026
       - [ ] Linked from [[Home#^review]]
-# The tasks as the plugin reads them today: the block ids are part of the titles
 tasks:
   before:
     Home.md:
-      - title: Review the plan ^review
+      - title: Review the plan
         due: 2026-12-05
-      - title: Pay rent ^rent-2026
+        blockId: review
+      - title: Pay rent
+        blockId: rent-2026
       - title: Linked from [[Home#^review]]
   after:
     Home.md:
-      - title: Review the plan ^review
+      - title: Review the plan
         status: x
         due: 2026-12-05
         completedAt: 2026-12-05
-      - title: Pay rent ^rent-2026
+        blockId: review
+      - title: Pay rent
         due: 2026-12-07
+        blockId: rent-2026
       - title: Linked from [[Home#^review]]

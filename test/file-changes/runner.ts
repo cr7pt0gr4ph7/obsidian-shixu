@@ -79,12 +79,13 @@ export function summarizeTasks(tasks: TaskNode[]): TaskSummary[] {
     if (t.order !== null && t.order !== undefined) s.order = t.order;
     if (t.tags.length) s.tags = [...t.tags];
     if (t.note.length) s.note = [...t.note];
+    if (t.blockId) s.blockId = t.blockId;
     if (t.children.length) s.subtasks = summarizeTasks(t.children);
     return s as unknown as TaskSummary;
   });
 }
 
-const TASK_FIELDS = ["title", "status", "createdAt", "startDate", "due", "time", "repeat", "important", "urgent", "completedAt", "postponed", "order", "tags", "note"];
+const TASK_FIELDS = ["title", "status", "createdAt", "startDate", "due", "time", "repeat", "important", "urgent", "completedAt", "postponed", "order", "tags", "note", "blockId"];
 /** Fields `addTask` takes as defaults; the others are set with a following `update` */
 const ADD_DEFAULTS = ["startDate", "due", "time", "repeat", "important", "urgent", "tags", "note", "status", "completedAt"];
 const LOCATOR_KEYS = ["text", "line", "file"];

@@ -81,7 +81,8 @@ tasks:
                 completedAt: 2026-12-01
       - title: trailing spaces for a line break
       - title: escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
-      - title: block reference ^block-1
+      - title: block reference
+        blockId: block-1
       - title: "- [ ] task line inside a task line"
   after:
     Inbox.md:
@@ -109,5 +110,6 @@ tasks:
                 completedAt: 2026-12-01
       - title: trailing spaces for a line break
       - title: escaped \#not-a-tag and `#code` and [[Note#heading]] and https://example.com/#frag
-      - title: block reference ^block-1
+      - title: block reference
+        blockId: block-1
       - title: "- [ ] task line inside a task line"

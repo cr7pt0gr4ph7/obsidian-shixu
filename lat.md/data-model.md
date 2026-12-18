@@ -83,12 +83,13 @@ If the memo folder lies inside the task folder, its files are memos, not lists, 
 
 One line of a list's task section, starting with `-` and an optional status box, followed by the title and attributes. Tasks nest: a task can hold subtasks and a note.
 
-The title is what remains of the line after the plugin has removed every attribute it recognizes. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
+The title is what remains of the line after the plugin has removed every attribute it recognizes. A block id at the end of the line (`^id`, which links like `[[List#^id]]` point to) is kept apart from the title and always written last, so the links keep working. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
 
 - defines:: [[openspec:task-file-format#Task lines]]
 - defines:: [[openspec:task-file-format#Date attributes in a task line]]
 - defines:: [[openspec:task-file-format#Status and field attributes]]
 - defines:: [[openspec:task-file-format#Writing task lines]]
+- defines:: [[openspec:task-file-format#Block ids at the end of task lines]]
 
 ### Top-level task
 

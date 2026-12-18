@@ -88,7 +88,7 @@ tasks:
 
 A task is listed with its `title` and only the fields that differ from a new open task: `status` (`x` or `"-"`),
 `createdAt`, `startDate`, `due`, `time`, `repeat`, `important`, `urgent`, `completedAt`, `postponed`, `order`, `tags`
-and `note`, then its `subtasks`. The `before` side is what the store read from the `before` texts. The `after` side
+`note` and `blockId`, then its `subtasks`. The `before` side is what the store read from the `before` texts. The `after` side
 is read by a new store from the files as the changes left them, so it also checks that the written files read back
 as intended.
 
@@ -127,7 +127,8 @@ A `text` that matches no task line or several task lines stops the test, and the
 | `undo` | none | `undo()`. It takes back the newest change that is not undone yet; there must be one. |
 
 `data` holds task fields, as in `TaskNode`: `title`, `status`, `createdAt`, `startDate`, `due`, `time`, `repeat`,
-`important`, `urgent`, `completedAt`, `postponed`, `order`, `tags` (without `#`) and `note` (a list of lines). Dates
+`important`, `urgent`, `completedAt`, `postponed`, `order`, `tags` (without `#`), `note` (a list of lines) and `blockId`
+(without `^`). Dates
 are `YYYY-MM-DD` and times `HH:MM`.
 
 ### `add`
