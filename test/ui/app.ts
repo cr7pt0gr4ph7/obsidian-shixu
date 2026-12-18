@@ -148,6 +148,13 @@ export class FakeVault extends Events {
     return this.entries.has(normalizePath(path) || "/");
   }
 
+  /** Replace an existing file's content without triggering events (a change the plugin has not seen yet) */
+  setSilently(path: string, content: string) {
+    const p = normalizePath(path);
+    if (!this.contents.has(p)) throw new Error(`No file ${path}`);
+    this.contents.set(p, content);
+  }
+
   /** Change a file's content as if edited outside the plugin, triggering "modify" */
   async externalModify(path: string, content: string) {
     const f = this.getAbstractFileByPath(path);
