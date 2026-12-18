@@ -22,7 +22,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 
 * **From Daily Focus to Monthly Reflection** — Seamlessly switch across **10 views**: My Day, All & Custom Lists (List + Kanban), Eisenhower Matrix, Hourly Schedule, My Week, My Month Heatmap, Unscheduled, Recurring, Memos, and Analytics.
 
-* **Built for Real-World Workflows** — Native support for **multi-day continuous tasks** (`🛫 Start` → `📅 Due` with live `Day 1/3` progress badges), hierarchical subtasks, sidebar `#Tag` overview & filtering, auto-postponing overdue tasks, one-click **Daily & Monthly Markdown Reports**, and **Create & Complete** for quick task backfilling.
+* **Built for Real-World Workflows** — Native support for **multi-day continuous tasks** (`🛫 Start` → `📅 Due` with live `Day 1/3` progress badges), hierarchical subtasks, sidebar `#Tag` overview & filtering, auto-postponing overdue tasks, one-click **Daily & Monthly Markdown Reports**, and **Create as done** for quick task backfilling.
 
 * **Crafted for Both Desktop & Mobile** — Keyboard-driven speed and drag-and-drop on Desktop; a purpose-built mobile UI with a 48px single-row header, slide-out drawer, 40×40px touch targets, long-press menus, swipe-to-close drawers, and pinned detail actions.
 
@@ -31,11 +31,11 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | View | What It Does | Highlights |
 | ----- | ----- | ----- |
 | **My Day** (`我的一天`) | Your daily command center | `Today / 3 Days / 7 Days` stacked cards, completion progress bar, auto-postpone overdue tasks, one-click **Copy Daily Report** |
-| **All & Custom Lists** (`全部 / 我的清单`) | Organize by project or area | Draggable list order, 16 icons × 12 colors, **List / Kanban** dual layout, quick filters (`Today / Overdue / Important / Urgent / Repeat / #Tag`) |
+| **All & Custom Lists** (`全部 / 我的清单`) | Organize by project or area | Draggable list order, 16 icons × 12 colors, **List / Kanban** dual layout, quick filters (`Today / Postponed / Important / Urgent / Recurring / #Tag`) |
 | **Eisenhower Matrix** (`四象限`) | Prioritize by impact & urgency | Unified 4-quadrant semantic palette (Q1 Rose, Q2 Amber, Q3 Sky, Q4 Slate), filter by List / `#Tag` / Date, single-quadrant zoom |
 | **Hourly Schedule** (`日程`) | Time-block your day | `07:00–23:00` timeline with live current-time line, All-Day strip, desktop drag-to-schedule |
 | **My Week** (`我的一周`) | See the week at a glance | Clean single-column 7-day vertical stream with multi-day task continuation |
-| **My Month** (`我的一月`) | Track consistency over time | 5-level GitHub-style **green completion heatmap** + independent continuous day stream + `Only Completed` filter + one-click **Copy Monthly Report** |
+| **My Month** (`我的一月`) | Track consistency over time | 5-level GitHub-style **green completion heatmap** + independent continuous day stream + `Completed only` filter + one-click **Copy Monthly Report** |
 | **Unscheduled** (`待排期`) | Triage your backlog | Surface tasks without dates and schedule them in one click |
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Shixu/Memos`, or `时序/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
@@ -51,7 +51,7 @@ Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. S
 
 * **Natural-Language Quick Add**: Type dates, times, priorities, repeat rules, and `#tags` with real-time parsed preview.
 
-* **Create & Complete (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
+* **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
 * **Content-First Detail Drawer**: **Notes** and **Subtasks** sit right at the top where you need them most. The note box starts at a crisp single-line height and **auto-expands** as you type.
 
@@ -152,7 +152,7 @@ Important and urgent are written as the `⏫` / `🔺` emojis shown above when *
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
-* **Default Sort Mode**: `Smart (Priority first)`, `Time first`, or `Manual drag order`. In **My Day** and **My Week**, dragging a task onto another task of the same day moves it there (dropping it on the day card moves it to the end) and switches to manual sorting; the day's open tasks are then numbered with an `[order::n]` field. Tasks without that field are listed after the numbered ones. A task has one position, shared by every day it appears on. To go back to the automatic order, use the **Reset manual order** button next to a day's `+` button (shown while the day has numbered tasks) or the same item in the day header's right-click menu.
+* **Default Sort Mode**: `Priority first`, `Date first`, or `Manual` (drag-and-drop order). In **My Day** and **My Week**, dragging a task onto another task of the same day moves it there (dropping it on the day card moves it to the end) and switches to manual sorting; the day's open tasks are then numbered with an `[order::n]` field. Tasks without that field are listed after the numbered ones. A task has one position, shared by every day it appears on. To go back to the automatic order, use the **Reset manual order** button next to a day's `+` button (shown while the day has numbered tasks) or the same item in the day header's right-click menu.
 
 * **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus.
 
