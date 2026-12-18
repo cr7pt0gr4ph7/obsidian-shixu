@@ -195,6 +195,7 @@
     "colorLabel": "主题色：{{color}}",
     "createAsDone": "✓ 创建并完成",
     "createTask": "创建事项",
+    "keepOpen": "保持打开",
     "dateDuration": "日期与持续天数",
     "customColor": "选择自定义颜色",
     "icon": "图标",

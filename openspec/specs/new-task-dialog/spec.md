@@ -3,7 +3,7 @@
 ## Purpose
 
 Defines the "New task" dialog used everywhere a task is created: its fields, presets from the
-context, "Create as done", keyboard submission and the "Quick add task" command.
+context, "Create as done", "Keep open", keyboard submission and the "Quick add task" command.
 
 ## Requirements
 
@@ -194,6 +194,24 @@ that date as completion date, for logging work already done.
 - **GIVEN** today is 2026-12-05 and the due date 2026-12-03 is chosen
 - **WHEN** the user clicks "Create as done" for `Called the bank`
 - **THEN** `- [x] Called the bank 📅 2026-12-03 ✅ 2026-12-03` is added and the notice "Added completed task to "<list>"" is shown
+
+### Requirement: Keep open
+
+The dialog SHALL have a "Keep open" checkbox at the left of its buttons. While it is checked,
+"Create task" and "Create as done" (also from the keyboard) SHALL add the task and show the notice
+but keep the dialog open: the title and note SHALL be cleared, all other fields SHALL keep their
+values and the title SHALL get the focus. The checkbox SHALL keep its state for the next dialogs
+until Obsidian is reloaded.
+
+#### Scenario: Create several tasks in a row
+- **GIVEN** "Keep open" is checked and the list `Work` and the due date 2026-12-20 are chosen
+- **WHEN** the user enters `First` with a note and presses Enter, then enters `Second` and clicks "Create task"
+- **THEN** both tasks are added to `Work` with the date 2026-12-20, the dialog stays open, and the title and note are empty with the focus in the title
+
+#### Scenario: Remembered for the next dialog
+- **GIVEN** the user checked "Keep open" and closed the dialog
+- **WHEN** the user opens "New task" again
+- **THEN** "Keep open" is checked
 
 ### Requirement: Keyboard submission
 

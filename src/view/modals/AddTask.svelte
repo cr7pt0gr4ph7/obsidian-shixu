@@ -10,6 +10,9 @@
     defaultTag?: string | null;
     onDone?: (listName: string) => void;
   }
+
+  /** "Keep open" stays checked for later dialogs until Obsidian is reloaded */
+  let keepOpenChoice = false;
 </script>
 
 <script lang="ts">
@@ -102,6 +105,12 @@
   // ---------- Submitting ----------
 
   let submitting = false;
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
+  let keepOpen = $state(keepOpenChoice);
+  $effect(() => {
+    keepOpenChoice = keepOpen;
+  });
+
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
   async function submit(markDone = false) {
@@ -138,8 +147,16 @@
       completedAt: markDone ? finalDue || today() : null,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
-    close();
     initial.onDone?.(list);
+    if (keepOpen) {
+      // Ready for the next task: clear the text, keep the other fields
+      title = "";
+      note = "";
+      submitting = false;
+      titleEl?.focus();
+    } else {
+      close();
+    }
   }
 
   // Keyboard submit: Enter in a single-line input, or Ctrl/Cmd+Enter anywhere in the modal; Ctrl/Cmd+Shift+Enter creates and completes
@@ -246,6 +263,10 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
+  <label class="sx-add-keep-open">
+    <input type="checkbox" bind:checked={keepOpen} />
+    <span>{tr("modal.keepOpen")}</span>
+  </label>
   <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
   <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
