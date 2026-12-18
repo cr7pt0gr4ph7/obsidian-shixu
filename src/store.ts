@@ -360,7 +360,7 @@ export function parseTaskLine(line: string): TaskNode | null {
   return node;
 }
 
-// @tg: implements:: [[openspec:task-file-format#Writing task lines]]
+// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:a589ff324b34"}
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = "  ".repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -521,10 +521,10 @@ function contentColumn(line: string, indent: number): number {
  * to its content column, lazy continuation lines of its paragraph, and empty lines inside it) become note lines of
  * that task, unless they are task lines themselves. All other lines are kept verbatim as text blocks.
  */
-// @tg: implements:: [[openspec:task-file-format#Reading the task section]]
+// @tg: implements:: [[openspec:task-file-format#Reading the task section]] {reviewed: "fp:8c0be1f2d7a8"}
 // @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
 // @tg: implements:: [[openspec:task-file-format#Text outside tasks is kept]]
-// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]]
+// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]] {reviewed: "fp:8c0be1f2d7a8"}
 export function parseTaskSection(
   text: string,
   idPrefix?: string,
@@ -1202,8 +1202,8 @@ export class TaskStore extends Events {
     return this.app.vault.create(path, content);
   }
 
-  // @tg: implements:: [[openspec:localization#Language-dependent defaults]]
-  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]]
+  // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:5aa654fbe75e"}
+  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:5aa654fbe75e"}
   async load(runAutoPostpone = true) {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();

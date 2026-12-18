@@ -21,15 +21,19 @@ The in-memory model of all lists and the only code that writes list files. It of
 
 It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[src/store.ts#TaskStore]].
 
+Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
+
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]].
 
 ### List file codec
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.
 
-Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]]; tags in [[src/tags.ts#extractTags]].
+The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines.
 
-Realizes: [[decisions#Read leniently, write canonically]].
+Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskSection]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]], [[src/store.ts#serializeTaskSection]], [[src/store.ts#collapseBlankLines]]; tags in [[src/tags.ts#extractTags]].
+
+Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
 ## Parsers
 
