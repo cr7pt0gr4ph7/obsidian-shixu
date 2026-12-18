@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-operations/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { setup, text } from "./harness";
+import { TASKS, settle, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 
@@ -16,6 +16,27 @@ async function addViaDialog(h: Harness, title: string, fields: { start?: string;
   if (fields.list !== undefined) await h.change(m.querySelector(".sx-field-list") as HTMLSelectElement, fields.list);
   await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
   await h.click(h.button("Create task", m));
+}
+
+/** A minimal DataTransfer, for drags that start and end on different boards */
+function dragData() {
+  const data = new Map<string, string>();
+  return {
+    get types() {
+      return [...data.keys()];
+    },
+    setData: (type: string, value: string) => void data.set(type, value),
+    getData: (type: string) => data.get(type) ?? "",
+    effectAllowed: "all",
+    dropEffect: "none",
+    setDragImage() {},
+  };
+}
+
+function fire(el: Element, type: string, dataTransfer: ReturnType<typeof dragData>) {
+  const ev = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(ev, "dataTransfer", { value: dataTransfer });
+  el.dispatchEvent(ev);
 }
 
 async function openDrawer(h: Harness, title: string) {
@@ -56,6 +77,46 @@ describe("task operations", () => {
       await h.press("Enter", {}, sub);
       expect(h.lines("Home")).toEqual(["- [ ] first #a", "  - [ ] child [important::yes] [urgent::yes]", "- [ ] second #dialog #parsed"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Adding a task#Appended to the end of the list]]
+    it("appends a new open task after the list's last task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "list" } });
+      await addViaDialog(h, "c", { list: "Home" });
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Adding a task#Added as a subtask]]
+    it("writes a new subtask after the parent's last subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "p");
+      const sub = drawer.querySelector(".sx-sub-add") as HTMLInputElement;
+      sub.value = "y";
+      await h.press("Enter", {}, sub);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "- [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Adding a task#Tags combined]]
+    it("combines the tags of the dialog's tags input with the tags parsed from the text", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-header-add")!);
+      const m = h.modal.contentEl;
+      await h.change(m.querySelector(".sx-add-tag-inp") as HTMLInputElement, "#family");
+      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "Plan trip #travel");
+      await h.click(h.button("Create task", m));
+      expect(h.lines("Home")).toEqual(["- [ ] Plan trip #family #travel"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Adding a task#Context values without parsed values]]
+    it("saves the dialog's date and priority when the text contains none", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-header-add")!);
+      const m = h.modal.contentEl;
+      await h.change(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1], "2026-12-10");
+      await h.click(h.byText(".sx-pri-pill", "Important", m));
+      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "Call Anna");
+      await h.click(h.button("Create task", m));
+      expect(h.lines("Home")).toEqual(["- [ ] Call Anna 📅 2026-12-10 [important::yes]"]);
+    });
   });
 
   describe("editing a task", () => {
@@ -90,6 +151,30 @@ describe("task operations", () => {
       await h.blur(note);
       expect(h.lines("Home")).toEqual(["- [ ] renamed #home 📅 2026-12-09 ⏰ 08:15 🔁 every month [urgent::yes]", "  > details"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Editing a task#Edits are saved to the file]]
+    it("writes a time and a tag set in the drawer to the task's line", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=time]") as HTMLInputElement, "14:00");
+      const tag = h.detail!.querySelector(".sx-tag-input") as HTMLInputElement;
+      tag.value = "#call";
+      await h.press("Enter", {}, tag);
+      const saved = h.lines("Home")[0];
+      expect(saved).toContain("#call");
+      expect(saved).toContain("⏰ 14:00");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Editing a task#Note saved to the file]]
+    it("writes the note as a quoted line below the task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      const note = drawer.querySelector(".sx-detail-note") as HTMLTextAreaElement;
+      note.focus();
+      await h.type(note, "bring receipt");
+      await h.blur(note);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  > bring receipt", "- [ ] b"]);
+    });
   });
 
   describe("completing, failing and reopening", () => {
@@ -115,6 +200,22 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Mark as failed]]
+    it("marks a task as failed with today's date from the task menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Mark failed");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Reopen a completed task]]
+    it("reopens a completed task and removes its completion date when its circle is clicked", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05" }, settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
     });
   });
 
@@ -176,6 +277,45 @@ describe("task operations", () => {
         "- [-] Fail me 📅 2026-12-05 🔁 every day ❌ 2026-12-05",
       ]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Copy keeps the attributes]]
+    it("copies tags, time, rule, priority, order and note, and reopens the subtasks in the copy", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]\n  > agenda\n  - [x] Notes ✅ 2026-12-05" },
+        settings: { defaultSection: "list" },
+      });
+      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2] ✅ 2026-12-05",
+        "  > agenda",
+        "  - [x] Notes ✅ 2026-12-05",
+        "- [ ] Review #work 📅 2026-12-12 ⏰ 09:00 🔁 every week [important::yes] [order::2]",
+        "  > agenda",
+        "  - [ ] Notes",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Undated repeating task]]
+    it("dates the next occurrence of an undated daily task from today", async () => {
+      const h = await setup({ files: { Home: "- [ ] Water plants 🔁 every day" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      expect(h.lines("Home")).toEqual(["- [x] Water plants 🔁 every day ✅ 2026-12-05", "- [ ] Water plants 📅 2026-12-06 🔁 every day"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Failing does not repeat]]
+    it("creates no copy when a repeating task is marked as failed", async () => {
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("Review")));
+      await h.chooseMenu("Mark failed");
+      expect(h.lines("Home")).toEqual(["- [-] Review 📅 2026-12-05 🔁 every week ❌ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Postponed count not copied]]
+    it("writes the copy without the postponed field", async () => {
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week [postponed::2]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      expect(h.lines("Home")).toEqual(["- [x] Review 📅 2026-12-05 🔁 every week [postponed::2] ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"]);
+    });
   });
 
   describe("postponed counter", () => {
@@ -204,6 +344,39 @@ describe("task operations", () => {
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b 📅 2026-12-08 [postponed::4]"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter#Remove the date]]
+    it("removes the postponed field when the date is cleared", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::4]" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "");
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter#Earlier future date keeps the count]]
+    it("keeps the count when the date moves earlier but stays after today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08 [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter#Later date in the past]]
+    it("adds the days to the count when an overdue task moves to a later date that is still past", async () => {
+      // Auto-postpone is off, so the overdue date is kept when the view opens
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01 [postponed::1]" }, settings: { defaultSection: "list", autoPostpone: false } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-03");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter#First date is not a postponement]]
+    it("adds no postponed field when an undated task gets its first date", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08"]);
+    });
   });
 
   describe("postponed counter on rescheduling", () => {
@@ -227,6 +400,37 @@ describe("task operations", () => {
       await h.click(h.button("Tomorrow", drawer));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Reschedule later]]
+    it("adds the days to the count when the task menu moves the task to tomorrow", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::1]" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::2]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Reschedule an undated task]]
+    it("removes the count of an undated task dropped on a day card", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [postponed::2]" }, settings: { defaultSection: "undated", daySpan: 7 } });
+      // No board shows undated tasks next to day cards: start the drag in Undated, then drop it in My day
+      const dt = dragData();
+      fire(h.row("a"), "dragstart", dt);
+      await h.click(h.railItem("My day"));
+      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 8"))!;
+      fire(card, "dragover", dt);
+      fire(card, "drop", dt);
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Batch reschedule earlier]]
+    it("removes the count when a batch action moves a later task to today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+    });
   });
 
   describe("automatic postponing", () => {
@@ -247,6 +451,37 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false } });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03"]);
       expect(h.$(".sx-meta-due", h.row("a"))!.classList).toContain("is-overdue");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Overdue subtask]]
+    it("moves an overdue open subtask to today when the view opens", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] b 📅 2026-12-04" } });
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] b 📅 2026-12-05 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Completed tasks are not postponed]]
+    it("leaves a completed task with a past date unchanged", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-03 ✅ 2026-12-03" } });
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-03 ✅ 2026-12-03"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Date change while open]]
+    it("moves today's open task to the new day when the date changes while the view is open", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, now: "2026-12-05T23:59" });
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+      await h.advance(60_000);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Not undoable]]
+    it("shows no Undo button after postponing on opening, and Ctrl+Z changes nothing", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" } });
+      const postponed = h.file("Home");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::2]"]);
+      expect(h.$(".sx-undo-btn")).toBeNull();
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.file("Home")).toBe(postponed);
     });
   });
 
@@ -273,6 +508,53 @@ describe("task operations", () => {
       expect(h.lines("A")).toEqual([]);
       expect(h.lines("B")).toEqual(["- [ ] b", "- [ ] t1", "- [ ] t2", "- [ ] t3", "- [ ] t4"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Move with the task menu]]
+    it("moves a task with its note and subtasks to the end of the list chosen in the task menu", async () => {
+      const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes\n  - [ ] rinse" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("report")));
+      await h.chooseMenu("Move to list", "Home");
+      expect(h.lines("Work")).toEqual(["- [ ] other"]);
+      expect(h.lines("Home")).toEqual(["- [ ] dishes", "  - [ ] rinse", "- [ ] report", "  > note", "  - [ ] draft"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Move with the drawer's list selector]]
+    it("moves a task to the end of the list picked in the drawer's list pill", async () => {
+      const h = await setup({ files: { Work: "- [ ] report", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "report");
+      await h.change(drawer.querySelector(".sx-detail-list-select") as HTMLSelectElement, "Home");
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] report"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a list section or column]]
+    it("moves a task dropped on a list's section in All or its column in the kanban board", async () => {
+      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2", Home: "- [ ] h" }, settings: { defaultSection: "list" } });
+      await h.drag(h.row("w1"), h.$(".sx-list-section[data-list='Home']")!);
+      expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1"]);
+      await h.click(h.button("Board"));
+      await h.drag(h.row("w2", h.$(".sx-col[data-list='Work']")!), h.$(".sx-col[data-list='Home']")!);
+      expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w2"]);
+      expect(h.lines("Work")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a task row of another list]]
+    it("places a task dropped on a row of another list before that row", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await h.drag(h.row("w"), h.row("b"));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] w", "- [ ] b"]);
+      expect(h.lines("Work")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Batch move]]
+    it("appends two tasks picked in the batch bar's Move to selector", async () => {
+      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2\n- [ ] w3", Home: "- [ ] h" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["w1", "w3"]) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
+      expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w3"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w2"]);
+    });
   });
 
   describe("manual order within lists", () => {
@@ -297,6 +579,34 @@ describe("task operations", () => {
       await h.click(h.$(".sx-chevron", h.row("a"))!);
       await h.drag(h.row("a"), h.row("a1"));
       expect(h.lines("Home")).toEqual(["- [ ] w", "- [ ] b", "- [ ] a", "  - [ ] a1"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Move to the end]]
+    it("moves a task dropped on the end zone to the end of the list and switches to Manual", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list", sortMode: "smart" } });
+      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] c", "- [ ] a"]);
+      expect(h.saved.sortMode).toBe("manual");
+      expect(text(h.$(".sx-sort"))).toBe("Manual");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Drop onto itself]]
+    it("changes nothing when a task is dropped onto its own row", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      const writes = h.vault.writes.length;
+      await h.drag(h.row("a"), h.row("a"));
+      expect(h.file("Home")).toBe(before);
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Drop onto own subtask]]
+    it("changes nothing when a task is dropped onto the row of its own subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.drag(h.row("p"), h.row("c"));
+      expect(h.file("Home")).toBe(before);
     });
   });
 
@@ -331,6 +641,41 @@ describe("task operations", () => {
       await h.drag(h.row("a", card), h.row("b", card));
       expect(h.titles(h.$(".sx-day-card.is-today .sx-day-card-body")!)).toEqual(["a", "b", "c"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Drop on the day card]]
+    it("numbers the day's tasks with the dropped task last when it is dropped on its own day card", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05" } });
+      const today = () => h.$(".sx-day-card.is-today")!;
+      expect(h.titles(h.$(".sx-day-card-body", today())!)).toEqual(["a", "b", "c"]);
+      await h.drag(h.row("a"), today());
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::3]", "- [ ] b 📅 2026-12-05 [order::1]", "- [ ] c 📅 2026-12-05 [order::2]"]);
+      expect(h.titles(h.$(".sx-day-card-body", today())!)).toEqual(["b", "c", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Only changed numbers rewritten]]
+    it("rewrites only the tasks whose number changes", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] a 📅 2026-12-05 [order::1]", Home: "- [ ] b 📅 2026-12-05 [order::2]\n- [ ] c 📅 2026-12-05 [order::3]" },
+        settings: { sortMode: "manual" },
+      });
+      const work = h.file("Work");
+      const writes = h.vault.writes.length;
+      await h.drag(h.row("c"), h.row("b"));
+      expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-05 [order::3]", "- [ ] c 📅 2026-12-05 [order::2]"]);
+      expect(h.file("Work")).toBe(work);
+      expect(h.vault.writes.slice(writes)).not.toContain(`${TASKS}/Work.md`);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day#In My week]]
+    it("numbers a day's tasks when they are reordered in My week and switches to Manual", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n- [ ] b 📅 2026-12-09" }, settings: { defaultSection: "week", sortMode: "smart" }, now: "2026-12-07T10:00" });
+      const wed = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Wed · Dec 9"))!;
+      expect(h.titles(wed())).toEqual(["a", "b"]);
+      await h.drag(h.row("b", wed()), h.row("a", wed()));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-09 [order::2]", "- [ ] b 📅 2026-12-09 [order::1]"]);
+      expect(h.titles(wed())).toEqual(["b", "a"]);
+      expect(h.saved.sortMode).toBe("manual");
+    });
   });
 
   describe("shared day order and reset", () => {
@@ -355,6 +700,42 @@ describe("task operations", () => {
       await h.chooseMenu("Reset manual order");
       expect(h.lines("Home")[0]).toBe("- [ ] trip 🛫 2026-12-05 📅 2026-12-06");
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Order shared by a multi-day task]]
+    it("places a multi-day task by its one order value on each of its days", async () => {
+      const h = await setup({
+        files: {
+          Home: [
+            "- [ ] x 📅 2026-12-08 [order::2]",
+            "- [ ] y 📅 2026-12-09 [order::2]",
+            "- [ ] z 📅 2026-12-10 [order::2]",
+            "- [ ] trip 🛫 2026-12-08 📅 2026-12-10 [order::1]",
+          ].join("\n"),
+        },
+        settings: { daySpan: 7, sortMode: "manual" },
+      });
+      const day = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      expect(h.titles(day("Dec 8"))).toEqual(["trip", "x"]);
+      expect(h.titles(day("Dec 9"))).toEqual(["trip", "y"]);
+      expect(h.titles(day("Dec 10"))).toEqual(["trip", "z"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Reset from the day menu]]
+    it("removes the order fields of the day's tasks with Reset manual order in the day header's menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [order::2]\n- [ ] b 📅 2026-12-05 [order::1]\n- [ ] c 📅 2026-12-06 [order::1]" } });
+      await h.contextmenu(h.$(".sx-day-card.is-today .sx-day-card-head")!);
+      await h.chooseMenu("Reset manual order");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-06 [order::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Nothing to reset]]
+    it("shows no reset button and disables the menu item for a day without order fields", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
+      const todayCard = h.$(".sx-day-card.is-today")!;
+      expect(h.$(".sx-reset-order-btn", todayCard)).toBeNull();
+      await h.contextmenu(h.$(".sx-day-card-head", todayCard)!);
+      expect(h.menuItem("Reset manual order").disabled).toBe(true);
+    });
   });
 
   describe("deleting tasks", () => {
@@ -375,6 +756,27 @@ describe("task operations", () => {
       expect(h.notices.at(-1)).toBe("Deleted");
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] gone"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deleting tasks#Delete with subtasks and note]]
+    it("removes the task, its note and subtasks without confirmation and shows Deleted", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("p")));
+      await h.chooseMenu("Delete");
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual(["- [ ] q"]);
+      expect(h.notices.at(-1)).toBe("Deleted");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deleting tasks#Undo a deletion]]
+    it("puts the deleted task's lines back with Undo", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      await h.contextmenu(line(h.row("p")));
+      await h.chooseMenu("Delete");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] q"]);
+      await h.click(h.button("Undo"));
+      expect(h.file("Home")).toBe(before);
     });
   });
 
@@ -421,6 +823,74 @@ describe("task operations", () => {
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("B")).toEqual(["- [ ] b1", "- [ ] a3"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch complete]]
+    it("completes the selected open tasks, creates the repeating task's next occurrence and skips completed ones", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] open\n- [x] done ✅ 2026-12-04\n- [ ] daily 📅 2026-12-05 🔁 every day" },
+        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.button("Batch"));
+      for (const t of ["open", "done", "daily"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual([
+        "- [x] open ✅ 2026-12-05",
+        "- [x] done ✅ 2026-12-04",
+        "- [x] daily 📅 2026-12-05 🔁 every day ✅ 2026-12-05",
+        "- [ ] daily 📅 2026-12-06 🔁 every day",
+      ]);
+      expect(h.notices.at(-1)).toBe("Completed 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch move skips tasks already in the list]]
+    it("moves only the selected tasks that are not yet in the target list", async () => {
+      const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w1\n- [ ] w2" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["h", "w1", "w2"]) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
+      expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w2"]);
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Home"');
+    });
+
+    // Fails on the current implementation for the same reason as "reschedules all selected tasks to tomorrow…":
+    // the batch bar stays visible after the action (see bugs-to-fix.md, "Batch mode stays on after a batch action").
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch delete]]
+    it("deletes the three selected tasks, reports it and ends batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Delete", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] d"]);
+      expect(h.notices.at(-1)).toBe("Deleted 3 tasks");
+      expect(h.$(".sx-batchbar")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#One undo step]]
+    it("restores the dates of all tasks moved to today with a single undo", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b 📅 2026-12-08\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-05"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.file("Home")).toBe(before);
+      expect(h.$(".sx-undo-btn")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Top-level tasks only]]
+    it("offers selection for top-level tasks only", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      expect(h.$$(".sx-batch-chk")).toHaveLength(2);
+      expect(h.$(".sx-batch-chk", h.row("c"))).toBeNull();
+      expect(h.$(".sx-batch-chk", line(h.row("p")))).not.toBeNull();
+      await h.click(line(h.row("c")));
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+    });
   });
 
   describe("undo", () => {
@@ -454,6 +924,39 @@ describe("task operations", () => {
       expect(h.lines("Home")[0]).toContain(`📅 ${dates[1]}`);
     });
 
+
+    // @tg: verifies:: [[openspec:task-operations#Undo#Thirty steps]]
+    it("undoes the last 30 of 31 changes and keeps the first", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const drawer = await openDrawer(h, "a");
+      const dates = Array.from({ length: 31 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
+      for (const d of dates) await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, d);
+      expect(h.lines("Home")[0]).toContain(`📅 ${dates[30]}`);
+      h.root.focus();
+      for (let i = 0; i < 31; i++) await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")[0]).toContain(`📅 ${dates[0]}`);
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo#Undo a move]]
+    it("restores both list files after undoing a move", async () => {
+      const h = await setup({ files: { Work: "- [ ] report\n  > note\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
+      const before = { Work: h.file("Work"), Home: h.file("Home") };
+      await h.contextmenu(line(h.row("report")));
+      await h.chooseMenu("Move to list", "Home");
+      expect(h.lines("Work")).toEqual(["- [ ] other"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual(before);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo#Undo a reorder]]
+    it("restores the list's order after undoing a reorder", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      await h.drag(h.row("c"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
   });
 
   describe("undo access and scope", () => {
@@ -484,6 +987,54 @@ describe("task operations", () => {
       expect(h.railLabels(".sx-rail-lists .sx-rail-item").sort()).toEqual(["Family", "Fresh"]);
       expect(h.$(".sx-undo-btn")).toBeNull();
       expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo button]]
+    it("reopens a completed task with the header's Undo button and names the undone step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".sx-undo-btn", h.header)!);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(h.notices.at(-1)).toBe('Undone: complete "a"');
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo from the mobile menu]]
+    it("reopens a task completed on a phone with Undo in the ⋯ menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true, width: 400 });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu(/^Undo: /);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#List changes are not undoable]]
+    it("keeps a renamed list's new name after Ctrl+Z", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.contextmenu(h.railItem("Home"));
+      await h.chooseMenu("Rename list");
+      await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Family");
+      await h.click(h.button("OK", h.modal.contentEl));
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Family"]);
+      expect(h.file("Family")).toBeDefined();
+      expect(h.file("Home")).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Settings are not undoable]]
+    it("keeps a changed setting after Ctrl+Z in the view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", sortMode: "smart" } });
+      const tab = h.app.__settingTabs[0];
+      document.body.appendChild(tab.containerEl);
+      tab.display();
+      const setting = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Default sort order")!;
+      await h.change(setting.querySelector("select") as HTMLSelectElement, "time");
+      expect(h.settings.sortMode).toBe("time");
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.settings.sortMode).toBe("time");
+      expect(h.saved.sortMode).toBe("time");
     });
   });
 
@@ -526,5 +1077,29 @@ describe("task operations", () => {
       expect(h.app.workspace.activeLeaf!.view.file?.path).toBe(path);
     });
 
+
+    // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Task line moved outside the plugin]]
+    it("places the cursor on the first line with the title after a line was inserted above it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "list" } });
+      const path = "Shixu/Tasks/Home.md";
+      h.vault.setSilently(path, "# Home\n\n- [ ] a\n- [ ] inserted\n- [ ] Pay rent\n");
+      await h.contextmenu(line(h.row("Pay rent")));
+      await h.chooseMenu("Open file");
+      const view = h.app.workspace.activeLeaf!.view as unknown as { file: { path: string }; editor: { cursor: { line: number } | null } };
+      expect(view.file.path).toBe(path);
+      expect(h.vault.text(path)!.split("\n")[view.editor.cursor!.line]).toBe("- [ ] Pay rent");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#No matching line]]
+    it("opens the list file without moving the cursor when the task's line was removed", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "list" } });
+      const path = "Shixu/Tasks/Home.md";
+      h.vault.setSilently(path, "# Home\n\n- [ ] a\n");
+      await h.contextmenu(line(h.row("Pay rent")));
+      await h.chooseMenu("Open file");
+      const view = h.app.workspace.activeLeaf!.view as unknown as { file: { path: string }; editor: { cursor: { line: number } | null } };
+      expect(view.file.path).toBe(path);
+      expect(view.editor.cursor).toBeNull();
+    });
   });
 });
