@@ -80,6 +80,7 @@ export class ShixuView extends ItemView {
     await this.ctx.store.load();
     this.contentEl.empty();
     this.contentEl.classList.add("sx-root");
+    this.ctx.deferRowsUntilPainted();
     this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
     // Svelte handles component events with listeners on this same element (event delegation): add the view's
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)

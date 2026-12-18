@@ -14,6 +14,9 @@ import { TaskNode, TaskStore, smartSort } from "../store";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter } from "./filters";
 
+/** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
+export const FIRST_PAINT_ROWS = 40;
+
 export class ShixuViewContext {
   readonly app: App;
   /** Root element of the view; everything is rendered into it */
@@ -77,6 +80,13 @@ export class ShixuViewContext {
   /** Bumped on every store update and by refresh(): components showing store data or settings recompute */
   rev = $state(0);
 
+  /**
+   * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
+   * and the rest once that frame is painted, so the new board shows up without waiting for hundreds of rows
+   */
+  firstPaint = $state(false);
+  private firstPaintToken = 0;
+
   constructor(
     app: App,
     contentEl: HTMLElement,
@@ -92,6 +102,7 @@ export class ShixuViewContext {
   }
 
   setSection(sec: Section) {
+    this.deferRowsUntilPainted();
     this.section = sec;
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "week") this.needScrollWeekToToday = true;
@@ -153,6 +164,18 @@ export class ShixuViewContext {
       defaultTag: this.activeTag,
       onDone: (l) => (this.lastAddList = l),
     }).open();
+  }
+
+  /** Mount only the rows of the first screen until the next frame is painted (see `firstPaint`) */
+  deferRowsUntilPainted() {
+    this.firstPaint = true;
+    const token = ++this.firstPaintToken;
+    const done = () => {
+      if (token === this.firstPaintToken) this.firstPaint = false;
+    };
+    // A timeout queued from requestAnimationFrame runs after that frame is painted
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(done));
+    else setTimeout(done);
   }
 
   /** Show changes to the store or the settings (state fields update the view by themselves) */

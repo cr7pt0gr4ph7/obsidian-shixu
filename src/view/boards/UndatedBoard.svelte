@@ -24,10 +24,20 @@
       })
       .filter((s) => s.rows.length);
   });
+
+  /** Open task rows above each section, for the rows mounted before the first paint (`ctx.firstPaint`) */
+  const rowsAbove = $derived.by(() => {
+    let n = 0;
+    return sections.map((s) => {
+      const above = n;
+      n += s.open;
+      return above;
+    });
+  });
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="undated:main">
-  {#each sections as s (s.list.name)}
+  {#each sections as s, i (s.list.name)}
     {@const l = s.list}
     <div class="sx-list-section">
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -44,7 +54,7 @@
         <ColCount n={s.open} />
       </div>
       <div class="sx-list-sec-body">
-        <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} />
+        <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
       </div>
     </div>
   {:else}
