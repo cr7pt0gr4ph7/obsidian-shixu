@@ -303,6 +303,8 @@
 
 .sx-root .sx-timeline-allday-head > input.sx-batch-all {
   margin-right: var(--sx-batch-space);
+  // Its small text is lower than the checkbox: keep the header (and the rows below it) from growing
+  margin-block: -4px;
 
   & + * {
     margin-right: auto;
