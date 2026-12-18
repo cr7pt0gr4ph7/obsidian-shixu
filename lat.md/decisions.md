@@ -259,3 +259,40 @@ The build needs `esbuild-svelte`, and `svelte-check` replaces plain `tsc`. tg ca
 
 - motivated_by:: [[decisions#One view with sections]] {weight: secondary, note: "one shared view state makes reactive components a good fit"}
 - motivated_by:: [[view#Shixu view]] {weight: primary}
+
+## Bundle for current engines
+
+The bundle targets Chrome 106 and Safari 15 instead of ES2018, so class fields and private members stay native in the output.
+
+Svelte's runtime and the view context keep their state in private class fields. Lowered to ES2018, esbuild turns every access into a WeakMap lookup, and every block Svelte creates into WeakMap entries for the garbage collector to trace. Switching to "All" with 500 open tasks spent about a fifth of its time there. Obsidian's desktop app runs a much newer Chromium, and Safari 15 already supports private fields and methods.
+
+<option outcome="rejected">
+
+Keep ES2018: runs on older mobile WebViews that Obsidian 1.7.2 does not support anyway, at the cost of the WeakMap helpers on every state read.
+
+</option>
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+
+## Cheap setup per task row
+
+Work done for every task row is kept small, because boards mount hundreds of rows at once.
+
+Drag and drop listeners are added and removed directly instead of through an `AbortController` per row, the coarse-pointer media query is created once instead of once per row, titles without `[[` are shown as plain text instead of going through the wikilink component, and translated strings are cached. Rows outside the viewport skip layout (`content-visibility: auto`).
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+
+## First paint before all rows
+
+After switching boards, task groups mount only the first rows of the board and the rest right after the first frame is painted.
+
+A board with hundreds of open tasks then shows up as fast as a short one, and the remaining rows follow before the user can scroll to them. Stacked boards ("All", Unscheduled) tell each group how many rows are above it; completed tasks are not limited, they are paged anyway. With 500 open tasks, switching to "All" paints after about 17 ms instead of 125 ms after the Svelte rewrite, and has all rows after about 60 ms; the handwritten view on `v2` took about 55 ms for both.
+
+<option outcome="rejected">
+
+Virtualize the lists (mount only visible rows while scrolling): less work in total, but keyboard navigation, drag and drop, in-page search and the UI tests all assume every row exists.
+
+</option>
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the same per-row cost, avoided for rows below the first screen"}

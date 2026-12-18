@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Text with clickable [[wikilinks]] (task titles)
+  // Text with clickable [[wikilinks]] (task titles; rows only use it for titles that contain "[[")
   import { splitWikiLinks } from "./markdown";
   let { text, onOpenLink }: { text: string; onOpenLink: (link: string) => void } = $props();
   const parts = $derived(splitWikiLinks(text));

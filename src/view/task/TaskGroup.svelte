@@ -2,7 +2,7 @@
   // Task group: the task rows of a column, with collapsible completed tasks
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import { FIRST_PAINT_ROWS, type ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import { taskDropEnd } from "./dragDrop";
@@ -14,6 +14,7 @@
     rows,
     colKey,
     inlineDropList,
+    rowsAbove = 0,
   }: {
     ctx: ShixuViewContext;
     rows: { list: ListInfo; task: TaskNode }[];
@@ -21,10 +22,15 @@
     colKey: string;
     /** List whose tasks can be reordered by dragging within the group */
     inlineDropList?: string;
+    /** Task rows shown above this group on a board that stacks groups (for `ctx.firstPaint`) */
+    rowsAbove?: number;
   } = $props();
 
   const openRows = $derived(rows.filter((r) => r.task.status === " "));
   const doneRows = $derived(rows.filter((r) => r.task.status !== " "));
+  /** Open rows mounted while the board's first frame is painted, the rest follow right after it (completed rows are paged anyway) */
+  const budget = $derived(ctx.firstPaint ? Math.max(0, FIRST_PAINT_ROWS - rowsAbove) : Infinity);
+  const shownOpen = $derived(budget < openRows.length ? openRows.slice(0, budget) : openRows);
   const expanded = $derived(!!ctx.query || ctx.expandedDoneCols.has(colKey));
   const limit = $derived(ctx.donePageLimits.get(colKey) || 20);
   const sortedDone = $derived(
@@ -41,7 +47,7 @@
 {#if !openRows.length && !doneRows.length}
   <Empty text={tr("common.noTasks")} />
 {:else}
-  {#each openRows as r (r.task.id)}
+  {#each shownOpen as r (r.task.id)}
     <TaskRow {ctx} list={r.list} task={r.task} {inlineDropList} />
   {/each}
   {#if inlineDropList && openRows.length}

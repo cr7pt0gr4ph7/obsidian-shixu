@@ -35,13 +35,23 @@
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
+
+  /** Open task rows above each section, for the rows mounted before the first paint (`ctx.firstPaint`) */
+  const rowsAbove = $derived.by(() => {
+    let n = 0;
+    return sections.map((s) => {
+      const above = n;
+      n += ctx.collapsedGroups.has(`all:${s.list.name}`) ? 0 : s.open;
+      return above;
+    });
+  });
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="all:list">
   {#if empty}
     <Empty text={tr("view.noPinnedLists")} icon="pin" />
   {/if}
-  {#each sections as s (s.list.name)}
+  {#each sections as s, i (s.list.name)}
     {@const l = s.list}
     {@const collapsed = ctx.collapsedGroups.has(`all:${l.name}`)}
     <div class="sx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
@@ -78,7 +88,7 @@
       </div>
       {#if !collapsed}
         <div class="sx-list-sec-body">
-          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} />
+          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
         </div>
       {/if}
     </div>

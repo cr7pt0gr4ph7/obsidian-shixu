@@ -53,6 +53,12 @@
   min-height: 44px;
   padding: 9px 14px;
   gap: 11px;
+  // Boards mount hundreds of rows at once: skip layout and paint of the rows outside the viewport. Most rows are
+  // one line high, so the placeholder size is close; once a row was shown, `auto` keeps its measured size.
+  // Nothing in a row draws outside it: drop markers are on `.sx-task`, the phone's larger tap target stays inside
+  // the padding
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
 }
 
 .sx-root .sx-task.sx-p3 > .sx-task-line {

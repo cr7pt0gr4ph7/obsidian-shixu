@@ -158,8 +158,11 @@ export function installDom() {
   if (!w.CSS) w.CSS = {};
   if (!w.CSS.escape) w.CSS.escape = (s: string) => String(s).replace(/(["\\\]\[#.:>+~*^$|=!'(){}\s/])/g, "\\$1");
   globalThis.CSS = w.CSS;
+  // `matches` is live, as on a real MediaQueryList: the plugin keeps the list it got and reads it again later
   w.matchMedia = (q: string) => ({
-    matches: /pointer:\s*coarse/.test(q) ? media.coarse : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false,
+    get matches() {
+      return /pointer:\s*coarse/.test(q) ? media.coarse : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false;
+    },
     media: q,
     addEventListener() {},
     removeEventListener() {},
