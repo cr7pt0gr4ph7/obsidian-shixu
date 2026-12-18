@@ -66,7 +66,6 @@ describe("task rows", () => {
       expect(h.$(".sx-meta-note-ic", noted)!.title).toBe("first line\nsecond line");
       expect(meta(noted)).toBe("Tomorrow 09:30");
       expect(h.$$(".sx-task-tag", h.row("tagged")).map((c) => c.textContent)).toEqual(["#a", "#b"]);
-      // The spec's example reads "↻ Every week"; the English label of `every week` is "Weekly"
       expect(meta(h.row("tagged"))).toBe("#a#b↻ WeeklyWedPostponed 3 days");
       expect(meta(h.row("range"))).toBe("12/8~12/10 · 3 days");
       expect(meta(h.row("later"))).toBe("From 12/20 Sun");

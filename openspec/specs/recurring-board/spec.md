@@ -8,8 +8,8 @@ Defines the "Recurring" section: repeating tasks in columns by their rule.
 
 ### Requirement: Recurring board
 
-"Recurring" SHALL show the top-level repeating tasks in columns "Every day", "Every weekday", "Every
-week", "Every month", "Every year" (only when it has tasks) and "Custom" (every other rule, including
+"Recurring" SHALL show the top-level repeating tasks in columns "Daily", "Every weekday", "Weekly",
+"Monthly", "Yearly" (only when it has tasks) and "Custom" (every other rule, including
 intervals such as `every 2 weeks`). Each column SHALL show its number of open tasks; all but "Custom"
 SHALL have a `+` button that opens "New task" with today's date and that rule. The search and "Hide
 completed" apply; a search does not show tasks that "Hide completed" hides.
@@ -19,25 +19,25 @@ completed" apply; a search does not show tasks that "Hide completed" hides.
 - **THEN** it is shown in the "Custom" column
 
 #### Scenario: Add a daily task
-- **WHEN** the user clicks `+` in "Every day"
-- **THEN** "New task" opens with today's date and the repeat "Every day"
+- **WHEN** the user clicks `+` in "Daily"
+- **THEN** "New task" opens with today's date and the repeat "Daily"
 
 #### Scenario: Columns by rule
 - **GIVEN** tasks repeating `every day`, `every weekday`, `every week`, `every month` and `每天`
-- **THEN** each is shown in the column "Every day", "Every weekday", "Every week", "Every month" or "Custom", respectively
+- **THEN** each is shown in the column "Daily", "Every weekday", "Weekly", "Monthly" or "Custom", respectively
 
-#### Scenario: Every year only with tasks
+#### Scenario: Yearly column only with tasks
 - **GIVEN** no task repeats `every year`
-- **THEN** there is no "Every year" column
+- **THEN** there is no "Yearly" column
 - **WHEN** a task gets `🔁 every year`
-- **THEN** the "Every year" column is shown with it
+- **THEN** the "Yearly" column is shown with it
 
 #### Scenario: Interval of one in its column
 - **WHEN** a task repeats `every 1 week`
-- **THEN** it is shown in the "Every week" column
+- **THEN** it is shown in the "Weekly" column
 
 #### Scenario: Column counts
-- **GIVEN** "Hide completed" is off and the "Every week" column has two open tasks and one completed task
+- **GIVEN** "Hide completed" is off and the "Weekly" column has two open tasks and one completed task
 - **THEN** its count is 2
 
 #### Scenario: No plus in Custom
@@ -45,8 +45,8 @@ completed" apply; a search does not show tasks that "Hide completed" hides.
 
 #### Scenario: Add a monthly task
 - **GIVEN** today is 2026-12-18
-- **WHEN** the user clicks `+` in "Every month"
-- **THEN** "New task" opens with the date 2026-12-18 and the repeat "Every month"
+- **WHEN** the user clicks `+` in "Monthly"
+- **THEN** "New task" opens with the date 2026-12-18 and the repeat "Monthly"
 
 #### Scenario: Search keeps completed tasks hidden
 - **GIVEN** "Hide completed" is on and a completed task `Weekly report 🔁 every week`

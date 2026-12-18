@@ -177,7 +177,7 @@ immediately.
 - **THEN** the task is saved with the start date and the date 2026-12-08
 
 #### Scenario: Repeat saves immediately
-- **WHEN** the user picks "Every week" in the repeat selector
+- **WHEN** the user picks "Weekly" in the repeat selector
 - **THEN** the task is saved with `🔁 every week`
 
 #### Scenario: Time saved when leaving

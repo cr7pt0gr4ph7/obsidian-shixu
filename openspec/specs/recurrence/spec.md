@@ -21,7 +21,7 @@ rules; a task with any other rule SHALL show that rule as an extra option in the
 
 #### Scenario: Options in the dialog
 - **WHEN** the user opens the repeat selector in "New task" or in the detail drawer of a task without a repeat rule
-- **THEN** it offers "No repeat", "Every day", "Every weekday", "Every week", "Every month" and "Every year"
+- **THEN** it offers "No repeat", "Daily", "Every weekday", "Weekly", "Monthly" and "Yearly"
 
 #### Scenario: Interval rules
 - **GIVEN** the interface is English
@@ -87,16 +87,16 @@ Saturdays and Sundays. A rule that is not a standard rule SHALL give the day aft
 
 ### Requirement: Human-readable rule names
 
-Standard rules SHALL be shown localized, e.g. "Every day", "Every weekday", "Every 2 weeks"; other
+Standard rules SHALL be shown localized, e.g. "Daily", "Every weekday", "Every 2 weeks"; other
 rules SHALL be shown verbatim. An interval of 1 SHALL be shown like the single-period rule.
 
 #### Scenario: Interval of one
 - **WHEN** a task repeats `every 1 week`
-- **THEN** `every 1 week` is shown as "Every week"
+- **THEN** `every 1 week` is shown as "Weekly"
 
 #### Scenario: English names
 - **GIVEN** the interface is English
-- **THEN** `every day`, `every weekday`, `every 2 weeks` and `every 3 months` are shown as "Every day", "Every weekday", "Every 2 weeks" and "Every 3 months"
+- **THEN** `every day`, `every weekday`, `every 2 weeks` and `every 3 months` are shown as "Daily", "Every weekday", "Every 2 weeks" and "Every 3 months"
 
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese

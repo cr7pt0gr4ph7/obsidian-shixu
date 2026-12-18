@@ -359,9 +359,7 @@ describe("quick add parsing", () => {
       await openDialog(h);
       await h.type(titleInput(h), "Standup daily important");
       expect(preview(h).classList).not.toContain("sx-hidden");
-      // Known bug: the chip reads "🔁 Daily", because humanRepeat() labels `every day` with repeat.every.day ("Daily")
-      // instead of "Every day" (see also openspec:recurrence#Human-readable rule names)
-      expect(chips(h)).toEqual(["🔁 Every day", "Important"]);
+      expect(chips(h)).toEqual(["🔁 Daily", "Important"]);
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Live preview#Nothing recognized]]

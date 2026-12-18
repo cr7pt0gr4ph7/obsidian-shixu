@@ -38,7 +38,7 @@ number of completed subtasks (`1/3`) if it has subtasks, and right-aligned meta 
 
 For an
 open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, the repeat rule
-(`↻ Every week`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
+(`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
 or is overdue. Overdue dates SHALL be highlighted.
 
@@ -53,7 +53,7 @@ or is overdue. Overdue dates SHALL be highlighted.
 
 #### Scenario: Tags and repeat rule
 - **GIVEN** the interface is English and the task `- [ ] a #work 🔁 every week`
-- **THEN** its row shows the chip `#work` and `↻ Every week`
+- **THEN** its row shows the chip `#work` and `↻ Weekly`
 
 #### Scenario: Relative dates
 - **GIVEN** the interface is English and today is Saturday 2026-12-05

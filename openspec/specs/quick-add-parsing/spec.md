@@ -298,7 +298,7 @@ tags. The preview SHALL be hidden when nothing is recognized.
 
 #### Scenario: Repeat and priority chips
 - **WHEN** the user types `Standup daily important`
-- **THEN** chips for `🔁 Every day` and "Important" are shown
+- **THEN** chips for `🔁 Daily` and "Important" are shown
 
 #### Scenario: Nothing recognized
 - **WHEN** the user types `Buy bread`

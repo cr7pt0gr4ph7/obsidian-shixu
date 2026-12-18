@@ -16,9 +16,8 @@ describe("recurring board", () => {
   });
 
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#Add a daily task]]
-  it("opens New task with today's date and Every day from + in Every day", async () => {
+  it("opens New task with today's date and Daily from + in Daily", async () => {
     const h = await setup({ files: { Home: "" }, settings: REPEAT });
-    // The implementation labels the column "Daily" (spec: "Every day")
     await h.click(column(h, "Daily").querySelector(".sx-sec-add-btn")!);
     const m = h.modal.contentEl;
     expect(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-05");
