@@ -287,6 +287,32 @@ Make it opt-in: the setting "Store list appearance in frontmatter" is off by def
 - motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
 - motivated_by:: [[decisions#Ignore own writes when syncing]] {weight: secondary}
 
+## Native color picker with a hex field
+
+The "Custom color" swatch opens the platform's own picker through a hidden `<input type="color">`, and a hex text field next to the swatches takes typed or pasted values. No color-picker library is added.
+
+The field covers platforms whose native picker is basic or cannot take a pasted value. The swatch keeps the last custom color while the dialog is open, so the user can try a theme color and switch back before applying.
+
+<option outcome="rejected">
+
+A picker drawn in the dialog (hue and saturation canvas): the same look everywhere, but much more code and accessibility work.
+
+</option>
+
+<option outcome="rejected">
+
+Keeping a list of recently used custom colors: more state in the settings for little gain, since each list keeps its own color in its file.
+
+</option>
+
+<consequence kind="risk">
+
+A custom color can be hard to read in the light or the dark theme; the preview shows it before "Apply", and no contrast check is made.
+
+</consequence>
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: primary, note: "hex colors in the file had no way to be chosen in the plugin"}
+
 ## One view with sections
 
 All boards live in one Obsidian tab that switches between sections, and only one such tab exists. Commands for a board open that tab on it.

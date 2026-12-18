@@ -36,6 +36,17 @@ A valid value in the file wins over one saved in the settings; color and icon ar
 - defines:: [[openspec:settings#List property names]]
 - defines:: [[openspec:settings#Storing the list appearance]]
 
+#### Custom list color
+
+A list color outside the 12 theme colors, written as a quoted hex value (`color: "#2563eb"`). The "List appearance" dialog offers it as a "Custom color" swatch after the theme colors and as a hex field.
+
+While the list appearance is not stored in the frontmatter, the hex value is kept in the settings instead.
+
+The swatch opens the system color picker; the field takes `#rgb` or `#rrggbb`, with or without `#`, in any case. Picked and typed values are saved as lowercase `#rrggbb` ([[src/store.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker with a hex field]].
+
+- defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+- defines:: [[openspec:task-lists#Hex color field]]
+
 ### List file
 
 The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.

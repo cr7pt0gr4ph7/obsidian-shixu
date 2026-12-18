@@ -198,6 +198,58 @@
   box-shadow: 0 0 0 2.5px #1c1e24, 0 0 0 4.5px var(--sx-c, #2997ff) !important;
 }
 
+// "Custom color" swatch: a neutral "+" until a custom color exists; the native color input sits hidden under it so
+// the system picker opens at the swatch
+.sx-appear-custom-wrap {
+  position: relative;
+  display: flex;
+}
+
+.modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom.is-empty,
+.sx-modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom.is-empty {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--text-muted) !important;
+  font-size: 18px;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1.5px var(--background-modifier-border) !important;
+}
+
+.sx-appear-picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sx-appear-hex-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.modal input.sx-appear-hex,
+.sx-modal input.sx-appear-hex {
+  width: 96px;
+  font-family: var(--font-monospace);
+  font-size: 13px;
+  &.is-invalid {
+    border-color: var(--text-error) !important;
+    box-shadow: 0 0 0 1px var(--text-error) !important;
+  }
+}
+
+.sx-appear-hex-hint {
+  font-size: 11px;
+  color: var(--text-error);
+}
+
 .sx-appear-icons {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
