@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-file-format/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TaskNode } from "../../src/store";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
@@ -16,12 +16,40 @@ function boot(content: string, opts: SetupOptions = {}) {
   return setup({ ...opts, files: { Home: content, ...(opts.files ?? {}) }, settings: { ...ALL, ...(opts.settings ?? {}) } });
 }
 
+/** Obsidian's interface languages, for tests of a new installation */
+const LANGUAGES = [
+  { obsidian: "English", language: "en" as const },
+  { obsidian: "Chinese", language: "zh" as const },
+];
+
 /**
- * Boot like a new installation of the English plugin: no saved settings apart from the view and the field names
- * (their defaults follow the interface language when the settings module loads)
+ * Run `check` on a new installation (no settings file) in Obsidian set to `language`, with the list Home holding
+ * `content` and a filler task, opened from the sidebar. The initial settings follow the interface language when the
+ * settings module loads, so the plugin is loaded anew. `save` saves Home through the view and returns its task
+ * lines without the filler.
  */
-function bootFresh(content: string) {
-  return setup({ files: { Home: content }, rawData: { ...ALL, fieldNames: EN_FIELDS } });
+async function newInstall(language: "en" | "zh", content: string, check: (h: Harness, save: () => Promise<string[]>) => Promise<void>) {
+  localStorage.setItem("language", language);
+  vi.resetModules();
+  try {
+    const fresh: typeof import("./harness") = await import("./harness");
+    const { DEFAULT_SETTINGS } = await import("../../src/settings");
+    const path = `${DEFAULT_SETTINGS.folder}/Home.md`;
+    const h = await fresh.setup({ lang: language, files: { [path]: `# Home\n\n${content}\n- [ ] ${FILLER}\n` }, rawData: undefined });
+    try {
+      await h.click(h.railItem("Home"));
+      await check(h, async () => {
+        await h.click(h.$(".sx-circle", h.row(FILLER))!);
+        return h.lines(path).filter((l) => !l.includes(FILLER));
+      });
+    } finally {
+      for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();
+      h.plugin.onunload();
+    }
+  } finally {
+    localStorage.removeItem("language");
+    vi.resetModules();
+  }
 }
 
 /** All tasks of a list, subtasks included, in file order */
@@ -349,10 +377,14 @@ describe("task file format", () => {
 
   describe("emoji shorthands for priority", () => {
     // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Off by default]]
-    it("writes important and urgent as fields in a new installation", async () => {
-      const h = await bootFresh(`- [ ] a ⏫ 🔺\n- [ ] ${FILLER}`);
-      expect(h.settings.emojiShorthands).toBe(false);
-      expect(await save(h)).toEqual(["- [ ] a [important::yes] [urgent::yes]"]);
+    it.each([
+      { ...LANGUAGES[0], line: "- [ ] a [important::yes] [urgent::yes]" },
+      { ...LANGUAGES[1], line: "- [ ] a [重要::是] [紧急::是]" },
+    ])("writes important and urgent as fields in a new installation of $obsidian Obsidian", async ({ language, line }) => {
+      await newInstall(language, "- [ ] a ⏫ 🔺", async (h, save) => {
+        expect(h.settings.emojiShorthands).toBe(false);
+        expect(await save()).toEqual([line]);
+      });
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Variation selector]]
@@ -371,10 +403,11 @@ describe("task file format", () => {
 
   describe("selectable date emoji", () => {
     // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Default date emoji]]
-    it("writes dates with 📅 in a new installation", async () => {
-      const h = await bootFresh(`- [ ] a ⏳ 2026-12-02\n- [ ] ${FILLER}`);
-      expect(h.settings.dayEmoji).toBe("📅");
-      expect(await save(h)).toEqual(["- [ ] a 📅 2026-12-02"]);
+    it.each(LANGUAGES)("writes dates with 📅 in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] a ⏳ 2026-12-12", async (h, save) => {
+        expect(h.settings.dayEmoji).toBe("📅");
+        expect(await save()).toEqual(["- [ ] a 📅 2026-12-12"]);
+      });
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Write with the scheduled emoji]]
@@ -385,11 +418,11 @@ describe("task file format", () => {
 
   describe("space after date emojis", () => {
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Default writing]]
-    it("writes a space after each date emoji in a new installation", async () => {
-      const h = await bootFresh(`- [ ] a ➕2026-12-01 📅2026-12-05 ⏰09:30\n- [ ] ${FILLER}`);
-      expect(h.settings.insertSpaceAfterDateEmoji).toBe(true);
-      const [line] = await save(h);
-      expect(line).toContain("➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30");
+    it.each(LANGUAGES)("writes a space after each date emoji in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] a ➕2026-12-01 📅2026-12-05 ⏰09:30", async (h, save) => {
+        expect(h.settings.insertSpaceAfterDateEmoji).toBe(true);
+        expect(await save()).toEqual(["- [ ] a ➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30"]);
+      });
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Compact completed task]]
