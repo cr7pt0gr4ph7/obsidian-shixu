@@ -9,6 +9,8 @@
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
+  import { groupRowIds } from "../task/group";
   import { listDropTarget } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
@@ -66,6 +68,7 @@
           openListMenu(ctx, ev, l);
         }}
       >
+        <SelectAll {ctx} ids={collapsed ? [] : groupRowIds(ctx, s.rows, `all:${l.name}`)} />
         <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
         <span
           class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)}

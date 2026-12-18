@@ -398,3 +398,44 @@ select the rows' text.
 - **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
+
+### Requirement: Select all tasks of a card
+
+In batch mode the header of every card that shows task rows (a day card, a list section, a kanban or
+recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
+be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
+unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
+were selected, without collapsing or expanding the card. Rows the card hides (a collapsed card,
+completed tasks in a collapsed or not yet loaded completed group) SHALL NOT be selected. Cards without
+rows and cards outside batch mode SHALL show no such checkbox. "My month" and the schedule offer no
+"Batch" button but keep batch mode when the user switches to them, so their cards show it too.
+
+#### Scenario: Select a whole day
+- **GIVEN** batch mode is on in "My week" with three tasks due on Sunday and one on Saturday
+- **WHEN** the user clicks the checkbox in Sunday's header
+- **THEN** Sunday's three rows are checked, Saturday's row is not and the bar shows "3 selected"
+
+#### Scenario: Deselect a whole card
+- **GIVEN** batch mode is on and all rows of a list section are selected
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** none of its rows is selected and its checkbox is unchecked
+
+#### Scenario: Partly selected card
+- **GIVEN** batch mode is on and one of a card's two rows is selected
+- **THEN** the card's checkbox is indeterminate
+- **WHEN** the user clicks it
+- **THEN** both rows are selected and the checkbox is checked
+
+#### Scenario: Selection across cards
+- **GIVEN** a task appears in two day cards of "My month"
+- **WHEN** the user selects all of the first card
+- **THEN** the task is selected in both cards, so the second card's checkbox shows its state
+
+#### Scenario: Hidden rows stay unselected
+- **GIVEN** batch mode is on and a list section has open tasks and a collapsed completed group
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** only the open tasks are selected, and the section stays expanded
+
+#### Scenario: Not outside batch mode
+- **GIVEN** batch mode is off
+- **THEN** no card header shows a checkbox, and none shows one for a card without tasks in batch mode

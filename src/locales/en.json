@@ -541,6 +541,7 @@
     "search": "Search",
     "searchLists": "Search lists",
     "searchTags": "Search tags",
+    "selectAllInSection": "Select all tasks here",
     "selectOrCreateAMemo": "Select or create a memo",
     "selectedCount": "{{n}} selected",
     "showCompleted": "Show completed",

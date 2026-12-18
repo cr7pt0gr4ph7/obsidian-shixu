@@ -7,6 +7,7 @@
   import Empty from "../Empty.svelte";
   import { groupRows } from "../../grouping";
   import { taskDropEnd } from "./dragDrop";
+  import { visibleGroupRows } from "./group";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:93b31d1ee57b"}
@@ -27,16 +28,10 @@
     rowsAbove?: number;
   } = $props();
 
-  const openRows = $derived(rows.filter((r) => r.task.status === " "));
-  const doneRows = $derived(rows.filter((r) => r.task.status !== " "));
+  const { openRows, doneRows, expanded, limit, sortedDone, shownDone } = $derived(visibleGroupRows(ctx, rows, colKey));
   /** Open rows mounted while the board's first frame is painted, the rest follow right after it (completed rows are paged anyway) */
   const budget = $derived(ctx.firstPaint ? Math.max(0, FIRST_PAINT_ROWS - rowsAbove) : Infinity);
   const shownOpen = $derived(budget < openRows.length ? openRows.slice(0, budget) : openRows);
-  const expanded = $derived(!!ctx.query || ctx.expandedDoneCols.has(colKey));
-  const limit = $derived(ctx.donePageLimits.get(colKey) || 20);
-  const sortedDone = $derived(
-    [...doneRows].sort((a, b) => (b.task.completedAt || b.task.due || "").localeCompare(a.task.completedAt || a.task.due || ""))
-  );
 
   // Group headers (header toggle "Groups"): inserted between the rows, without changing their order
   const rules = $derived.by(() => {
@@ -44,7 +39,7 @@
     return ctx.groupingRules();
   });
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
-  const doneItems = $derived(groupRows(sortedDone.slice(0, limit), rules, tr("view.otherGroup")));
+  const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
 
   // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:93b31d1ee57b"}
   function toggleDone() {

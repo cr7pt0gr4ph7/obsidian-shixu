@@ -8,6 +8,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { moveMonth } from "../header/actions";
@@ -177,6 +178,7 @@
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd)}>
+          <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
           <span class="sx-day-card-title">{day.title}</span>
           <ColCount n={day.rows.length} text={day.badge} />
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />

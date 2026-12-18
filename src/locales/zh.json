@@ -523,6 +523,7 @@
     "search": "搜索",
     "searchLists": "搜索清单",
     "searchTags": "搜索标签",
+    "selectAllInSection": "全选此处的任务",
     "selectOrCreateAMemo": "选择或新建一条备忘录",
     "selectedCount": "已选择 {{n}} 项",
     "showCompleted": "显示已完成",

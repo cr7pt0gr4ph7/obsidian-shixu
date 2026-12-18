@@ -232,13 +232,19 @@
   color: #6366f1;
 }
 
-.sx-batch-chk {
+// Row checkboxes, and the "select all" checkbox in card headers
+.sx-batch-chk,
+.sx-batch-all {
   width: 16px;
   height: 16px;
   margin: 2px 1px 0;
   cursor: pointer;
   accent-color: var(--sx-primary);
   flex: 0 0 16px;
+}
+
+.sx-batch-all {
+  margin: 0;
 }
 
 @include phone {

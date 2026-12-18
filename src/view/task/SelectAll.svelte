@@ -1,0 +1,29 @@
+<script lang="ts">
+  // Batch mode: card header checkbox that selects or deselects every task row the card shows
+  import { tr } from "../../i18n";
+  import type { ShixuViewContext } from "../context.svelte";
+
+  // @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
+  let { ctx, ids }: { ctx: ShixuViewContext; ids: string[] } = $props();
+
+  const selected = $derived(ids.filter((id) => ctx.batchIds.has(id)).length);
+  const all = $derived(ids.length > 0 && selected === ids.length);
+
+  function toggle() {
+    if (all) for (const id of ids) ctx.batchIds.delete(id);
+    else for (const id of ids) ctx.batchIds.add(id);
+  }
+</script>
+
+{#if ctx.batchMode && ids.length}
+  <input
+    class="sx-batch-all"
+    type="checkbox"
+    checked={all}
+    indeterminate={selected > 0 && !all}
+    aria-label={tr("view.selectAllInSection")}
+    title={tr("view.selectAllInSection")}
+    onclick={(ev) => ev.stopPropagation()}
+    onchange={toggle}
+  />
+{/if}

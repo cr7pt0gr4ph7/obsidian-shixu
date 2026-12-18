@@ -8,6 +8,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { taskDrag } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
@@ -103,6 +104,7 @@
   <!-- All-day / no specific time (can be dragged to an hour slot below to set the time) -->
   <div class="sx-timeline-allday">
     <div class="sx-timeline-allday-head">
+      <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
       <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} />
     </div>
     {#if data.allDay.length}

@@ -9,6 +9,8 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import TaskGroup from "../task/TaskGroup.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
+  import { groupRowIds } from "../task/group";
   import { matchesQuery } from "../filters";
 
   // @tg: implements:: [[openspec:recurring-board#Recurring board]]
@@ -45,6 +47,7 @@
   <div class="sx-col">
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="sx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
+      <SelectAll {ctx} ids={groupRowIds(ctx, b.items, `repeat:${b.key}`)} />
       <span class="sx-col-head-ic" {@attach icon(b.icon)}></span>
       <span class="sx-col-name">{b.label}</span>
       <ColCount n={b.open} />

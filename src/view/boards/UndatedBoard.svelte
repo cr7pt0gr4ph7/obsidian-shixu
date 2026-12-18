@@ -7,6 +7,8 @@
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
+  import { groupRowIds } from "../task/group";
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
   import { isUnscheduled } from "../../store";
@@ -51,6 +53,7 @@
           openListMenu(ctx, ev, l);
         }}
       >
+        <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `undated:${l.name}`)} />
         <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
