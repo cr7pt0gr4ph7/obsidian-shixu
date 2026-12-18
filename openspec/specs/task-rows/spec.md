@@ -12,7 +12,9 @@ batch mode.
 
 A task row SHALL show a completion circle in its list's color (`✓` for completed, `✕` for failed),
 the title with `[[wikilinks]]` rendered as clickable links (`[[target|alias]]` shows the alias), the
-number of completed subtasks (`1/3`) if it has subtasks, and right-aligned meta information.
+number of completed subtasks (`1/3`) if it has subtasks, and right-aligned meta information. Where the
+row is at most 480 pixels wide, or on phones, the meta information SHALL be shown on a second line below
+the title instead, so the title keeps the row's full width.
 
 #### Scenario: Wikilink with alias
 - **WHEN** a task is titled `Read [[Book notes|notes]]`

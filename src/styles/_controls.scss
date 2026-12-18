@@ -387,12 +387,6 @@
   }
 }
 
-@include phone {
-  .sx-root .sx-task-line > button.sx-chevron {
-    grid-column: 3;
-    grid-row: 1;
-  }
-}
 
 .sx-seg-group {
   // Top bar segmented toggle (today only / next 3 days / next 7 days)
