@@ -24,7 +24,7 @@ None.
 
 ## Impact
 
-- Code: `parseQuickAdd` in `src/parser/quickAdd.ts`. A new pattern built from the `every`/`weekly`
+- Code: `parseSmartInput` in `src/parser/quickAdd.ts`. A new pattern built from the `every`/`weekly`
   and weekday keyword lists runs before the plain repeat and weekday patterns. The examples in
   `QUICK_ADD_EXAMPLES` gain `每周一` and `every monday`.
 - Tests: `test/parser/quickAdd.test.ts`.

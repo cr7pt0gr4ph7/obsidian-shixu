@@ -298,6 +298,37 @@ describe("quick add parsing", () => {
     });
   });
 
+  describe("weekly repeat on a weekday", () => {
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Every Monday in Chinese]]
+    it("repeats 每周一 every week from the next Monday", async () => {
+      const h = await boot(["zh"]);
+      expect(await add(h, "每周一 例会")).toMatchObject({ title: "例会", repeat: "every week", due: "2026-12-07" });
+      expect(await add(h, "复盘 每星期天")).toMatchObject({ title: "复盘", repeat: "every week", due: "2026-12-06" });
+      expect(await add(h, "复盘 每周天")).toMatchObject({ title: "复盘", repeat: "every week", due: "2026-12-06" });
+      expect(h.lines("Home")[0]).toBe("- [ ] 例会 📅 2026-12-07 🔁 every week");
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Every Friday in English]]
+    it("repeats every friday every week from the next Friday with English enabled", async () => {
+      const h = await boot(["en"]);
+      expect(await add(h, "Team lunch every friday")).toMatchObject({ title: "Team lunch", repeat: "every week", due: "2026-12-11" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Today is that weekday]]
+    it("starts on today when today is that weekday", async () => {
+      const h = await boot(["zh"]);
+      expect(await add(h, "每周六 打扫")).toMatchObject({ title: "打扫", repeat: "every week", due: "2026-12-05" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Preview of a weekly repeat]]
+    it("previews the weekly repeat and the date while typing", async () => {
+      const h = await boot(["zh"]);
+      await openDialog(h);
+      await h.type(titleInput(h), "每周一 例会");
+      expect(chips(h)).toEqual(["📅 In 2 days", "🔁 Weekly"]);
+    });
+  });
+
   describe("priority", () => {
     const flags = async (h: Harness, input: string) => {
       const t = await add(h, input);
@@ -390,6 +421,13 @@ describe("quick add parsing", () => {
       const h = await boot();
       const d = desc(h, "Chinese (中文)");
       for (const k of ["明天", "下周五", "每3周", "重要", "下午3点半"]) expect(d, k).toContain(k);
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Listed in the keyword help]]
+    it("lists the weekly repeat on a weekday among the repeat examples", async () => {
+      const h = await boot();
+      expect(desc(h, "Chinese (中文)")).toContain("每周一");
+      expect(desc(h, "English")).toContain("every monday");
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#Help follows the keyword table]]
