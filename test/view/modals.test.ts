@@ -106,20 +106,13 @@ describe("AddTask", () => {
     expect(closed()).toBe(0);
   });
 
-  // @tg: verifies:: [[openspec:new-task-dialog#Keep open#Remembered for the next dialog]]
-  it("remembers Keep open for the next dialog", async () => {
-    const open = () => {
-      const r = setup();
-      return { ...r, box: r.q<HTMLInputElement>(".sx-add-keep-open input") };
-    };
-    let d = open();
-    if (!d.box.checked) await fireEvent.click(d.box);
-    d.unmount();
-    d = open();
-    expect(d.box.checked).toBe(true);
-    await fireEvent.click(d.box);
-    d.unmount();
-    expect(open().box.checked).toBe(false);
+  // @tg: verifies:: [[openspec:new-task-dialog#Keep open#Reset when the dialog closes]]
+  it("starts with Keep open unchecked, even after it was checked in an earlier dialog", async () => {
+    const first = setup();
+    await fireEvent.click(first.q<HTMLInputElement>(".sx-add-keep-open input"));
+    expect(first.q<HTMLInputElement>(".sx-add-keep-open input").checked).toBe(true);
+    first.unmount();
+    expect(setup().q<HTMLInputElement>(".sx-add-keep-open input").checked).toBe(false);
   });
 
   it("closes with Escape in the title", async () => {

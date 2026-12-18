@@ -10,9 +10,6 @@
     defaultTag?: string | null;
     onDone?: (listName: string) => void;
   }
-
-  /** "Keep open" stays checked for later dialogs until Obsidian is reloaded */
-  let keepOpenChoice = false;
 </script>
 
 <script lang="ts">
@@ -106,10 +103,8 @@
 
   let submitting = false;
   // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
-  let keepOpen = $state(keepOpenChoice);
-  $effect(() => {
-    keepOpenChoice = keepOpen;
-  });
+  // Unchecked whenever the dialog opens
+  let keepOpen = $state(false);
 
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
