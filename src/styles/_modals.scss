@@ -205,33 +205,18 @@
   display: flex;
 }
 
-// "+" on the swatch until the custom color is selected, then the check mark like the theme colors. It is drawn with
-// two bars rather than a text glyph, whose position in the line box differs between fonts, so it sits exactly in the
-// middle; it is white on a custom color and takes the ring's color on the empty swatch.
+// "+" (Lucide's plus icon) on the swatch until the custom color is selected, then the check mark like the theme
+// colors. It is white on a custom color and takes the swatch's ring color on the empty swatch.
 .sx-appear-plus {
-  position: relative;
-  width: 12px;
-  height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #fff;
   pointer-events: none;
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    background: currentColor;
-    border-radius: 1px;
-  }
-  &::before {
-    left: 0;
-    right: 0;
-    top: calc(50% - 0.75px);
-    height: 1.5px;
-  }
-  &::after {
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 0.75px);
-    width: 1.5px;
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2px;
   }
 }
 

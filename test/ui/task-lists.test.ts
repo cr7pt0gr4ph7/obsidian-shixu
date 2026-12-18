@@ -491,7 +491,7 @@ describe("task lists", () => {
       const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
       await openDialog(h, "Home");
       expect(customSwatch(h).classList).toContain("is-empty");
-      expect(customSwatch(h).querySelector(".sx-appear-plus")).not.toBeNull();
+      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
       expect(text(customSwatch(h))).toBe("");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
       expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color");
@@ -515,7 +515,7 @@ describe("task lists", () => {
       await openDialog(h, "Work");
       expect(text(customSwatch(h))).toBe("✓");
       await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
-      expect(customSwatch(h).querySelector(".sx-appear-plus")).not.toBeNull();
+      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
       expect(text(customSwatch(h))).toBe("");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
       expect(customSwatch(h).classList).not.toContain("is-empty");
