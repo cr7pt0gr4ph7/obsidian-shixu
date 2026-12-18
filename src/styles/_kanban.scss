@@ -20,7 +20,10 @@
   flex: 1;
   display: flex;
   gap: 14px;
-  padding: 10px 20px 18px;
+  // Reserve the scrollbar's space so the layout does not shift when it appears; the right padding gives
+  // that space back so the content stays centered (as in .sx-rail).
+  scrollbar-gutter: stable;
+  padding: 10px calc(20px - var(--scrollbar-width)) 18px 20px;
   overflow-x: auto;
   overflow-y: hidden;
   align-items: flex-start;
@@ -41,12 +44,12 @@
     align-items: flex-start;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 14px 24px 28px;
+    padding: 14px calc(24px - var(--scrollbar-width)) 28px 24px;
   }
   &.sx-month-board {
     align-items: stretch;
     overflow: hidden;
-    padding: 12px 20px 16px;
+    padding: 12px calc(20px - var(--scrollbar-width)) 16px 20px;
   }
   @include phone {
     // Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile
