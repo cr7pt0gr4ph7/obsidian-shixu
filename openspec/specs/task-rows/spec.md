@@ -411,7 +411,7 @@ recurring column, a matrix quadrant, the schedule's all-day section) SHALL show 
 be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
 were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
-and be lined up with them. A collapsed card SHALL keep its checkbox, which selects the rows the card
+and be lined up with them, with as much space after it as a row leaves between its checkbox and its title. A collapsed card SHALL keep its checkbox, which selects the rows the card
 shows when expanded. Completed tasks in a collapsed or not yet loaded completed group SHALL NOT be
 selected. Cards outside
 batch mode SHALL show no such checkbox, and neither SHALL cards without rows, except matrix quadrants (see
@@ -457,3 +457,4 @@ matrix-board). "My month" and the schedule offer no
 #### Scenario: Lined up with the rows
 - **GIVEN** batch mode is on, on a desktop or a phone
 - **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
+- **AND** the space between the header checkbox and what follows it equals the space between a row's checkbox and its title

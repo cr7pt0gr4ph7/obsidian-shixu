@@ -822,6 +822,12 @@ describe("task rows", () => {
         for (let el: Element | null = rowBox.parentElement; el && el !== card; el = el.parentElement) rowLeft += inset(el);
         expect(inset(head) + px(css(all).marginLeft), headClass).toBe(rowLeft);
         expect([css(all).width, css(all).height], headClass).toEqual([css(rowBox).width, css(rowBox).height]);
+        // Space after the checkbox: the row's gap (on phones its grid column is wider than the checkbox), and the
+        // header's gap plus the checkbox's right margin (the all-day header has no gap)
+        const row = css(rowBox.parentElement!);
+        const firstColumn = row.display === "grid" ? px(row.gridTemplateColumns.split(" ")[0]) - px(css(rowBox).width) : 0;
+        expect(px(css(head).columnGap) + px(css(all).marginRight), headClass).toBe(firstColumn + px(row.columnGap));
+        expect(px(css(all).marginRight), headClass).toBeGreaterThan(0);
       }
     });
   });

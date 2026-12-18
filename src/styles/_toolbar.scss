@@ -290,6 +290,25 @@
   margin-left: 7px;
 }
 
+// Leave as much room after the header checkbox as a row leaves between its checkbox and the title
+// (`--sx-batch-space`): the headers' own 8px gap plus this margin. The all-day header has no gap and spreads its
+// parts apart, so the label after the checkbox takes the free space instead.
+.sx-root {
+  --sx-batch-space: 11px;
+}
+
+.sx-root input.sx-batch-all {
+  margin-right: calc(var(--sx-batch-space) - 8px);
+}
+
+.sx-root .sx-timeline-allday-head > input.sx-batch-all {
+  margin-right: var(--sx-batch-space);
+
+  & + * {
+    margin-right: auto;
+  }
+}
+
 @include phone {
   .sx-root .sx-task-line > input.sx-batch-chk {
     grid-column: 1;
@@ -299,6 +318,10 @@
   }
 
   // Same size and position as the row checkboxes, whose cards and rows have smaller paddings on phones
+  .sx-root {
+    --sx-batch-space: 12px;
+  }
+
   .sx-root input.sx-batch-all {
     width: 20px;
     height: 20px;
