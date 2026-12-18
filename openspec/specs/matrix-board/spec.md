@@ -150,8 +150,9 @@ While any matrix filter is set, a "Reset" button and the number of matching task
 
 ### Requirement: New task in a quadrant
 
-The `+` button of a quadrant SHALL open "New task" with that quadrant's priority, the filtered list
-and, when the date filter is "Today" or a chosen day, that date.
+The `+` button of a quadrant SHALL open "New task" with that quadrant's priority pill selected (Ⅰ
+"Important & urgent", Ⅱ "Important", Ⅲ "Urgent", Ⅳ "Normal", which means no priority), the filtered
+list and, when the date filter is "Today" or a chosen day, that date.
 
 #### Scenario: Add in quadrant Ⅱ
 - **WHEN** the user clicks `+` in quadrant Ⅱ
@@ -160,14 +161,14 @@ and, when the date filter is "Today" or a chosen day, that date.
 #### Scenario: Add in quadrant Ⅰ with filters
 - **GIVEN** the matrix is filtered to the list `Work` and the date pill "Today", and today is 2026-12-18
 - **WHEN** the user clicks `+` in quadrant Ⅰ
-- **THEN** "New task" opens with the priorities "Important" and "Urgent", the list `Work` and the date 2026-12-18
+- **THEN** "New task" opens with the priority "Important & urgent" selected, the list `Work` and the date 2026-12-18
 
 #### Scenario: Add in quadrant Ⅳ with a chosen day
 - **GIVEN** the matrix is filtered to the day 2026-12-20
 - **WHEN** the user clicks `+` in quadrant Ⅳ
-- **THEN** "New task" opens with no priority and the date 2026-12-20
+- **THEN** "New task" opens with the priority "Normal" (no priority) selected and the date 2026-12-20
 
 #### Scenario: Other date pills set no date
 - **GIVEN** the date pill "This week" is active
 - **WHEN** the user clicks `+` in quadrant Ⅲ
-- **THEN** "New task" opens with the priority "Urgent" and no date
+- **THEN** "New task" opens with the priority "Urgent" selected and no date

@@ -272,7 +272,7 @@ describe("matrix board", () => {
     });
 
     // @tg: verifies:: [[openspec:matrix-board#New task in a quadrant#Add in quadrant Ⅰ with filters]]
-    it("pre-fills Important, Urgent, the filtered list and today", async () => {
+    it("pre-fills Important & urgent, the filtered list and today", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, ...DEC18 });
       await h.change(selects(h)[0], "Work");
       await h.click(pill(h, "Today"));
@@ -286,7 +286,7 @@ describe("matrix board", () => {
     });
 
     // @tg: verifies:: [[openspec:matrix-board#New task in a quadrant#Add in quadrant Ⅳ with a chosen day]]
-    it("pre-fills no priority and the chosen day", async () => {
+    it("pre-fills Normal (no priority) and the chosen day", async () => {
       const h = await setup({ files: { Home: "" }, settings: MATRIX });
       await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-20");
       await addIn(h, "q4");
