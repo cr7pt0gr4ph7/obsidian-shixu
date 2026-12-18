@@ -1,4 +1,4 @@
-# shiguangxu-import Specification
+# import Specification
 
 ## Purpose
 

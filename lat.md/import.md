@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [shiguangxu-import]
+openspec: [import]
 ---
 # Shiguangxu import
 
@@ -12,7 +12,7 @@ The JSON files the Shiguangxu app exports: `records_all.json` (tasks), `classify
 
 The export format belongs to that app; see [[constraints#Shiguangxu export format]].
 
-- defines:: [[openspec:shiguangxu-import#Invocation]]
+- defines:: [[openspec:import#Invocation]]
 
 ## Import mapping
 
@@ -20,6 +20,6 @@ Each category becomes a list file under `时序/事项`, each record a task line
 
 Open tasks come first by date, closed tasks follow newest first. Repeat, importance, remarks (as notes) and subtasks are carried over.
 
-- defines:: [[openspec:shiguangxu-import#Lists]]
-- defines:: [[openspec:shiguangxu-import#Task conversion]]
-- defines:: [[openspec:shiguangxu-import#Memos]]
+- defines:: [[openspec:import#Lists]]
+- defines:: [[openspec:import#Task conversion]]
+- defines:: [[openspec:import#Memos]]

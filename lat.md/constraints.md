@@ -82,12 +82,12 @@ The characters `\ / : * ? " < > |` are not allowed in file names on every system
 
 - constrains:: [[openspec:task-lists#Creating lists]] {strength: must, source: "file system rules"}
 - constrains:: [[openspec:memos#Creating memos and categories]] {strength: must}
-- constrains:: [[openspec:shiguangxu-import#Lists]] {strength: must}
-- constrains:: [[openspec:shiguangxu-import#Memos]] {strength: must}
+- constrains:: [[openspec:import#Lists]] {strength: must}
+- constrains:: [[openspec:import#Memos]] {strength: must}
 
 ## Shiguangxu export format
 
 The import tool reads whatever JSON the Shiguangxu app exports; its file names and fields are defined by that app and can change without notice. Source: Shiguangxu (时光序) app.
 
-- constrains:: [[openspec:shiguangxu-import#Invocation]] {strength: must, source: "Shiguangxu export"}
-- constrains:: [[openspec:shiguangxu-import#Task conversion]] {strength: must}
+- constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
+- constrains:: [[openspec:import#Task conversion]] {strength: must}
