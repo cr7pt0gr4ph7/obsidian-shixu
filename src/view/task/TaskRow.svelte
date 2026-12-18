@@ -210,7 +210,9 @@
             {@attach editInput}
           />
         {:else}
-          <span class="sx-title-text" ondblclick={startEdit}><LinkedText text={t.title} onOpenLink={(link) => ctx.openWikiLink(link)} /></span>
+          <span class="sx-title-text" ondblclick={startEdit}
+            >{#if t.title.includes("[[")}<LinkedText text={t.title} onOpenLink={(link) => ctx.openWikiLink(link)} />{:else}{t.title}{/if}</span
+          >
         {/if}
         {#if t.children.length}
           <span class="sx-task-prog">{doneChildren.length}/{t.children.length}</span>
