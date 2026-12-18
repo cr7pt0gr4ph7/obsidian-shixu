@@ -73,11 +73,20 @@ drawer and show a notice.
 The title SHALL be edited in a growing text area that does not accept line breaks (pasted line
 breaks become spaces); it SHALL be saved when leaving it, and an empty title SHALL be reverted. The
 note SHALL be edited in a growing text area and saved 600 ms after typing stops and when leaving it;
-each non-empty line SHALL become one note line.
+each line SHALL become one note line. Outside code blocks, each run of empty lines SHALL be saved as
+one empty note line, and empty lines at the start and the end of the note SHALL be dropped, so the
+note's paragraphs, code blocks and callouts stay apart as in the task file.
 
 #### Scenario: Note lines
-- **WHEN** the user types `first`, an empty line and `second` in the note
-- **THEN** the task is saved with the note lines `first` and `second`
+- **WHEN** the user types `first`, two empty lines and `second` in the note
+- **THEN** the task is saved with the note lines `first`, an empty line and `second`
+
+#### Scenario: Note blocks kept apart
+- **GIVEN** a task whose note has a paragraph, a code block with an empty line and a callout, each
+  after an empty line
+- **WHEN** the user edits the paragraph in the drawer
+- **THEN** the empty lines are written back as before, and the code block and the callout stay
+  apart from the paragraph
 
 #### Scenario: No line breaks in the title
 - **WHEN** the user pastes `Buy` and `milk` on two lines into the title
