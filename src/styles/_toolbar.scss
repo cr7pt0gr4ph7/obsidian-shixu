@@ -167,6 +167,11 @@
     background-color: var(--sx-primary-soft);
     color: var(--sx-primary);
   }
+  &.is-active.is-negated:not(.clickable-icon) {
+    // A negative filter (`-#tag`, `-List`)
+    background-color: rgba(239, 68, 68, 0.08);
+    color: var(--sx-red);
+  }
   &.sx-filter-reset:not(.clickable-icon) {
     background-color: rgba(239, 68, 68, 0.08);
     color: var(--sx-red);

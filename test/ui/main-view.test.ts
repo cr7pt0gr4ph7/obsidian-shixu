@@ -855,6 +855,90 @@ describe("main view", () => {
     });
   });
 
+  describe("filtering from a task row", () => {
+    const FILES = {
+      Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] parent 📅 2026-12-05\n\t- [ ] child #x",
+      Work: "- [ ] c 📅 2026-12-05",
+    };
+    const NEG_X = { kind: "tag", value: "x", negated: true };
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a tag]]
+    it("hides the tasks tagged with a Ctrl+clicked tag, but not those with only a tagged subtask", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+      expect(h.titles().filter((t) => t !== "child").sort()).toEqual(["b", "c", "parent"]);
+      const pill = h.byText(".sx-filterbar .sx-filter-pill", "-#x ×");
+      expect(pill.classList).toContain("is-negated");
+      expect(h.detail).toBeNull();
+      // The sidebar's tag entry stays off: it shows the tag filtered for, not against
+      expect(h.railItem("x").classList).not.toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a list]]
+    it("hides the tasks of a Ctrl+clicked list", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-list", h.row("c"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: true }]);
+      expect(h.titles().filter((t) => t !== "child").sort()).toEqual(["a", "b", "parent"]);
+      expect(h.byText(".sx-filterbar .sx-filter-pill", "-Work ×")).toBeTruthy();
+      // The negative list filter applies to every board
+      await h.click(h.railItem("All"));
+      expect(h.titles().filter((t) => t !== "child")).toEqual(["a", "b", "parent"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Cmd on macOS]]
+    it("negates with Cmd like with Ctrl", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!, { metaKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row]]
+    it("replaces a negative filter with the positive one on a plain click, and clears the only filter on a second Ctrl+click", async () => {
+      const h = await setup({ files: FILES });
+      const tag = () => h.$(".sx-task-tag", h.row("a"))!;
+      await h.click(tag(), { ctrlKey: true });
+      await h.click(h.$(".sx-filterbar .sx-filter-pill")!);
+      await h.click(tag());
+      expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+      await h.click(tag(), { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+      // `a` is hidden now: Ctrl+click the tag of the subtask, the only filter, to clear it
+      await h.click(h.$(".sx-chevron", h.row("parent"))!);
+      await h.click(h.$(".sx-task-tag", h.row("child"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Red while Ctrl is held]]
+    it("marks the tags and lists of the rows red while Ctrl is held", async () => {
+      const h = await setup({ files: FILES, width: 1200 });
+      const tag = h.$(".sx-task-tag", h.row("a"))!;
+      const list = h.$(".sx-task-list", h.row("a"))!;
+      expect(tag.classList).not.toContain("is-negating");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
+      await settle();
+      expect(tag.classList).toContain("is-negating");
+      expect(list.classList).toContain("is-negating");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
+      await settle();
+      expect(tag.classList).not.toContain("is-negating");
+      // Ctrl pressed while another window had the focus: the pointer entering the chip tells
+      tag.dispatchEvent(new MouseEvent("mouseenter", { ctrlKey: true }));
+      await settle();
+      expect(tag.classList).toContain("is-negating");
+      window.dispatchEvent(new Event("blur"));
+      await settle();
+      expect(tag.classList).not.toContain("is-negating");
+      // The hover color of a negating chip is red, the theme color otherwise
+      const rules = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]) as CSSStyleRule[];
+      const color = (sel: string) => rules.filter((r) => r.selectorText?.split(/,\s*/).includes(sel)).map((r) => r.style.color);
+      expect(color(".sx-root .sx-task .sx-task-tag.is-negating:hover")).toEqual(["var(--sx-red)"]);
+      expect(color(".sx-root .sx-task .sx-task-list.is-negating:hover")).toEqual(["var(--sx-red)"]);
+      expect(color(".sx-root .sx-task .sx-task-tag:hover")).toContain("var(--sx-primary)");
+    });
+  });
+
   describe("filter pills", () => {
     // @tg: verifies:: [[openspec:main-view#Filter pills#Pill per filter]]
     it("shows a removable pill per filter and removes only the clicked one", async () => {

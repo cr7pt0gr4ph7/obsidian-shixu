@@ -440,6 +440,14 @@ $task-two-rows-max: 480px;
   color: var(--sx-primary);
 }
 
+.sx-root .sx-task .sx-task-tag.is-negating:hover,
+.sx-root .sx-task .sx-task-list.is-negating:hover,
+.theme-dark .sx-root .sx-task .sx-task-tag.is-negating:hover,
+.theme-dark .sx-root .sx-task .sx-task-list.is-negating:hover {
+  // With Ctrl/Cmd held a click adds a negative filter: red instead of the theme color
+  color: var(--sx-red);
+}
+
 .sx-root .sx-task-meta > .sx-task-tag,
 .sx-root .sx-task-meta > .sx-task-list {
   align-self: stretch;

@@ -364,6 +364,33 @@ clear the filter. A new task SHALL get the filtered list as its list where no ot
 - **WHEN** the user presses `N`
 - **THEN** "New task" opens with the list `Work`
 
+### Requirement: Filtering from a task row
+
+A click on a tag chip or list name in a task row SHALL show only the tasks with that tag or in that
+list. A click with Ctrl (Cmd on macOS) held SHALL add a negative filter instead, shown as `-#tag` or
+`-List`, which hides the tasks tagged with the tag (not those with only a subtask tagged with it) or
+in the list. While Ctrl or Cmd is held, a tag or list name under the pointer SHALL be highlighted in
+red instead of the theme color.
+
+#### Scenario: Exclude a tag
+- **GIVEN** "My day" shows `a #x` and `b`
+- **WHEN** the user Ctrl+clicks `#x` on the row of `a`
+- **THEN** only `b` is shown and the filter bar shows `-#x ×`
+
+#### Scenario: Exclude a list
+- **GIVEN** "My day" shows tasks of the lists `Home` and `Work`
+- **WHEN** the user Ctrl+clicks `Work` on a task row
+- **THEN** only the tasks of `Home` are shown and the filter bar shows `-Work ×`
+
+#### Scenario: Red while Ctrl is held
+- **GIVEN** the pointer is over the chip `#x`
+- **WHEN** the user holds Ctrl
+- **THEN** the chip is red instead of the theme color, and returns to the theme color when Ctrl is released
+
+#### Scenario: Cmd on macOS
+- **WHEN** the user Cmd+clicks `#x` on a task row
+- **THEN** the filter `-#x` is set, as with Ctrl
+
 ### Requirement: Filter pills
 
 Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a

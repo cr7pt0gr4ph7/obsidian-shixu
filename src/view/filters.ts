@@ -34,11 +34,17 @@ export function filterLabel(f: ViewFilter): string {
   return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : "") + f.value;
 }
 
+/** Whether a click or key event has the modifier that negates a filter: Ctrl, or Cmd on macOS (where Ctrl+click opens the context menu) */
+export function negateKey(ev: MouseEvent | KeyboardEvent): boolean {
+  return ev.ctrlKey || ev.metaKey;
+}
+
 /**
  * A click on a tag or list in a task row: show only the tasks matching that filter, or clear the filters when
  * it is the only one active
  */
 // @tg: implements:: [[openspec:main-view#List filter]]
+// @tg: implements:: [[openspec:main-view#Filtering from a task row]]
 export function clickFilter(ctx: ShixuViewContext, f: ViewFilter) {
   ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
 }

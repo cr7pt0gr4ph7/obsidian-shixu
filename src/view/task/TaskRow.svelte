@@ -8,7 +8,7 @@
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, taskDrag } from "./dragDrop";
   import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
-  import { clickFilter, type ViewFilter } from "../filters";
+  import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
@@ -119,9 +119,15 @@
   }
 
   // @tg: implements:: [[openspec:main-view#List filter]]
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
-    clickFilter(ctx, { kind, value, negated: false });
+    clickFilter(ctx, { kind, value, negated: negateKey(ev) });
+  }
+
+  // Ctrl may have been pressed while another window had the focus: take it from the pointer
+  function trackNegate(ev: MouseEvent) {
+    ctx.negateHeld = negateKey(ev);
   }
 
   // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:71c6b2f4ef1b"}
@@ -270,8 +276,14 @@
       <div class="sx-task-meta">
         {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
               class="sx-task-tag"
+              class:is-negating={ctx.negateHeld}
+              onmouseenter={trackNegate}
               onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
-            >{/each}{#if showList}<span class="sx-task-list" onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
+            >{/each}{#if showList}<span
+              class="sx-task-list"
+              class:is-negating={ctx.negateHeld}
+              onmouseenter={trackNegate}
+              onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}<span

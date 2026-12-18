@@ -40,6 +40,8 @@ export class ShixuViewContext {
   quickFilter: QuickFilter = $state("all");
   /** Active tag and list filters, in the order they were added (see `filters.ts`) */
   filters: ViewFilter[] = $state([]);
+  /** Whether Ctrl/Cmd is held: a click on a tag or list in a task row then adds a negative filter */
+  negateHeld = $state(false);
   selectedId: string | null = $state(null);
   detailQuickIndex = $state(0);
   readonly expanded = new SvelteSet<string>();
