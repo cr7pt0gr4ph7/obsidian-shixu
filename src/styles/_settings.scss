@@ -80,3 +80,18 @@
     }
   }
 }
+
+// Obsidian 1.13 and later render the settings from their definitions, inside boxed setting groups (`.setting-group`).
+// A group's description is a row of its own there (older versions show it below the heading); the help is already
+// inside the group's box, so it doesn't get a second one.
+.setting-group {
+  .sx-group-description .setting-item-name:empty {
+    display: none;
+  }
+  .sx-help-box {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+}

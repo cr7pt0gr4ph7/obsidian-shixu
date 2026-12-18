@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/settings/spec.md
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { apiVersion } from "obsidian";
 import type { Harness } from "./harness";
 import { TASKS, setup, text } from "./harness";
 
@@ -997,7 +998,9 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings().slice(0, 3)).toEqual(["General", "Customizations", "Task groups"]);
-      expect(section(t.el, "Task groups")).toEqual(["Add group"]);
+      // Without rules, the list says what a rule does above "Add group"
+      expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
+      expect(t.el.textContent).toContain("Add a header with the tasks it groups.");
     });
 
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Add a rule]]
@@ -1086,6 +1089,86 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ header: "W", match: "#Work" }, null, "x"] as never } });
       expect(h.settings.groupingRules).toEqual([{ enabled: true, header: "W", match: "#Work" }]);
       expect(h.settings.groupTasks).toBe(false);
+    });
+  });
+
+  // Obsidian 1.13 and later render getSettingDefinitions() themselves; the tests above go through the compatibility
+  // display(), which renders the same definitions with `new Setting(...)`.
+  describe("setting definitions", () => {
+    type Item = { type?: string; heading?: string; id?: string; name?: string; render?: unknown; control?: { key: string }; action?: unknown; items?: Item[] };
+    const definitions = (h: Harness) => h.app.__settingTabs[0].getSettingDefinitions() as Item[];
+    const list = (h: Harness) => definitions(h).find((d) => d.type === "list") as Item & {
+      onReorder(from: number, to: number): void;
+      onDelete(i: number): void;
+      addItem: { name: string; action(el: HTMLElement): void };
+    };
+
+    afterEach(() => {
+      apiVersion.current = "1.12.0";
+    });
+
+    it("has groups in the order of the tab, each item one that Obsidian renders, with ids unique per group", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "A", match: "#a" }, { enabled: true, header: "B", match: "#b" }] } });
+      const defs = definitions(h);
+      expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
+        "group:General",
+        "group:Customizations",
+        "group:Task groups",
+        "list:",
+        "group:Markdown fields",
+        "group:Quick add parsing",
+        "group:Help & quick syntax",
+      ]);
+      for (const group of defs) {
+        // Obsidian skips definitions that have neither a name nor a control, render or action
+        for (const item of group.items ?? []) expect(item.name || item.render || item.control || item.action).toBeTruthy();
+        const ids = (group.items ?? []).map((item) => item.id ?? item.control?.key ?? item.name);
+        expect(new Set(ids).size).toBe(ids.length);
+      }
+      expect(list(h).items).toHaveLength(2);
+      expect(defs.find((d) => d.heading === "Quick add parsing")!.items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en"]);
+    });
+
+    it("reads and saves control values through the tab, with the side effects of each setting", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { quickAddLanguages: ["zh", "en"] } });
+      const tab = h.app.__settingTabs[0];
+      expect(tab.getControlValue("autoPostpone")).toBe(true);
+      expect(tab.getControlValue("quickAddLang.en")).toBe(true);
+      await tab.setControlValue("quickAddLang.zh", false);
+      expect(h.saved.quickAddLanguages).toEqual(["en"]);
+      expect(tab.getControlValue("quickAddLang.zh")).toBe(false);
+      await tab.setControlValue("sortMode", "time");
+      expect(h.saved.sortMode).toBe("time");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Reorder, disable and delete rules]]
+    it("moves, deletes and adds rules through the list and renders the tab again with update()", async () => {
+      apiVersion.current = "1.13.0";
+      const h = await setup({
+        files: { Home: "" },
+        settings: {
+          groupingRules: [
+            { enabled: true, header: "A", match: "#a" },
+            { enabled: true, header: "B", match: "#b" },
+          ],
+        },
+      });
+      const tab = h.app.__settingTabs[0];
+      const update = vi.spyOn(tab, "update");
+      const display = vi.spyOn(tab, "display");
+      list(h).onReorder(1, 0);
+      expect(h.settings.groupingRules.map((r) => r.header)).toEqual(["B", "A"]);
+      list(h).onDelete(1);
+      expect(h.settings.groupingRules.map((r) => r.header)).toEqual(["B"]);
+      expect(list(h).addItem.name).toBe("Add group");
+      list(h).addItem.action(document.createElement("div"));
+      await h.advance(0);
+      expect(h.saved.groupingRules).toEqual([
+        { enabled: true, header: "B", match: "#b" },
+        { enabled: true, header: "", match: "" },
+      ]);
+      expect(update).toHaveBeenCalledTimes(3);
+      expect(display).not.toHaveBeenCalled();
     });
   });
 });

@@ -554,3 +554,37 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 </option>
 
 - motivated_by:: [[view#Keyboard#Shortcut tooltips]] {weight: primary}
+
+## Settings tab from setting definitions
+
+The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
+
+[[src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
+
+[[src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list.
+
+<option outcome="rejected">
+
+Keep `display()` only: Obsidian 1.13 and later still call it while `getSettingDefinitions()` is empty, but the tab would not be searchable from Obsidian's settings search and would miss the native list controls.
+
+</option>
+
+<option outcome="rejected">
+
+Two implementations, definitions and the old `display()`: every setting would be written twice and could drift apart.
+
+</option>
+
+<consequence kind="good">
+
+Every setting is described once. Obsidian's settings search finds Shixu's settings.
+
+</consequence>
+
+<consequence kind="bad">
+
+The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: pages are shown inline, and group search, `cls` and `extraButtons` are ignored.
+
+</consequence>
+
+- motivated_by:: [[constraints#Settings tab rendering by Obsidian version]] {weight: primary}

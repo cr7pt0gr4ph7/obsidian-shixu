@@ -78,8 +78,11 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 
 The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping
 rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
-the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and buttons to move
-the rule up or down and to delete it, followed by an "Add group" button. While the user types in
+the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and controls to move
+and delete the rule, and a control to add one: in Obsidian 1.13 and later the list's drag handle (or
+Alt+Up/Down), delete button and "+" button labelled "Add group"; in older versions "Move up", "Move
+down" and "Delete" buttons and an "Add group" button below the rules. Without rules, the list SHALL say
+what a rule does. While the user types in
 "Match", the tags of the tasks and their parent tags SHALL be suggested as in the task drawer (see
 task-detail "Tag suggestions"); picking one SHALL fill in `#tag`. Each row SHALL show a hint that names
 the `#tag` form; a "Match" value that is not a supported expression SHALL mark the field and the hint,
