@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Unscheduled board (inbox): tasks without a date, grouped by list
+  // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
@@ -8,6 +8,7 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
+  import { isUnscheduled } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -18,7 +19,7 @@
     return ctx.store.lists
       .map((l) => {
         const rows = ctx.sortRows(
-          l.tasks.filter((t) => !t.due && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
+          l.tasks.filter((t) => isUnscheduled(t) && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
         );
         return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
       })

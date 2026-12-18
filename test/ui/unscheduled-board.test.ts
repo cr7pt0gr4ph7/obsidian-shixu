@@ -99,4 +99,12 @@ describe("unscheduled board", () => {
     await h.type(h.$(".sx-search") as HTMLInputElement, "bank");
     expect(h.titles(h.board)).toEqual(["Call bank"]);
   });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Task with only a start date]]
+  it("neither shows nor counts a task with only a start date", async () => {
+    const h = await setup({ files: { Home: "- [ ] planned 🛫 2026-12-08\n- [ ] loose" }, settings: UNDATED });
+    expect(h.queryRow("planned")).toBeNull();
+    expect(h.titles(h.board)).toEqual(["loose"]);
+    expect(h.railItem("Unscheduled").querySelector(".sx-rail-badge")?.textContent ?? null).toBe("1");
+  });
 });

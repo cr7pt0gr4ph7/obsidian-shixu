@@ -204,6 +204,15 @@ describe("matrix board", () => {
       expect(h.titles(quad(h, "q4"))).toEqual(["undated"]);
     });
 
+    // @tg: verifies:: [[openspec:matrix-board#Dated and undated filter#Task with only a start date]]
+    it("shows a task with only a start date with Dated, not with No date", async () => {
+      const h = await setup({ files: { Home: "- [ ] planned 🛫 2026-12-08\n- [ ] undated" }, settings: MATRIX });
+      await h.click(pill(h, "Dated"));
+      expect(h.titles(quad(h, "q4"))).toEqual(["planned"]);
+      await h.click(pill(h, "No date"));
+      expect(h.titles(quad(h, "q4"))).toEqual(["undated"]);
+    });
+
     // @tg: verifies:: [[openspec:matrix-board#Matrix filters#All pill]]
     it("stops filtering by date with All", async () => {
       const h = await setup({ files: { Home: "- [ ] today 📅 2026-12-18\n- [ ] later 📅 2026-12-30\n- [ ] undated" }, ...DEC18 });

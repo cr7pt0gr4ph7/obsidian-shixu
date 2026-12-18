@@ -118,10 +118,13 @@ An open task whose date is before today. Overdue tasks also appear on today; wit
 
 ### Unscheduled task
 
-A task without a date. The "Unscheduled" board lists them for triage; its sidebar count only counts open tasks with neither a date nor a start date.
+A task with neither a date (`📅`/`⏳`) nor a start date (`🛫`). The "Unscheduled" board lists them for triage, its sidebar count counts the open ones, and the matrix shows them under "No date".
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
 - defines:: [[openspec:sidebar#Section counts]]
+- defines:: [[openspec:matrix-board#Dated and undated filter]]
+
+All three use the one predicate [[src/store.ts#isUnscheduled]].
 
 ## Postponed counter
 

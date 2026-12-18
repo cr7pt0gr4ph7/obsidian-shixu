@@ -1,10 +1,11 @@
 // Date filter of the matrix board
 import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../parser/dates";
-import { taskCoversDate, TaskNode } from "../../store";
+import { isUnscheduled, taskCoversDate, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board */
 // @tg: implements:: [[openspec:matrix-board#Matrix filters]]
+// @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
 export function quadDateMatches(ctx: ShixuViewContext, t: TaskNode): boolean {
   if (ctx.quadDateFilter === "all") return true;
   const now = today();
@@ -30,9 +31,9 @@ export function quadDateMatches(ctx: ShixuViewContext, t: TaskNode): boolean {
     case "overdue":
       return t.status === " " && (t.postponed > 0 || overdueDays(t.due, now) > 0);
     case "dated":
-      return !!(t.due || t.startDate);
+      return !isUnscheduled(t);
     case "undated":
-      return !t.due && !t.startDate;
+      return isUnscheduled(t);
     case "custom":
       return !!ctx.quadCustomDate && taskCoversDate(t, ctx.quadCustomDate);
     default:
