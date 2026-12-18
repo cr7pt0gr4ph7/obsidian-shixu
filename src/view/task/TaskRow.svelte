@@ -122,7 +122,12 @@
   // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
-    clickFilter(ctx, { kind, value, negated: negateKey(ev) });
+    clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
+  // Shift+click adds a filter: don't select text
+  function onFilterMouseDown(ev: MouseEvent) {
+    if (ev.shiftKey) ev.preventDefault();
   }
 
   // Ctrl may have been pressed while another window had the focus: take it from the pointer
@@ -279,12 +284,14 @@
               class:is-negating={ctx.negateHeld}
               title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}
               onmouseenter={trackNegate}
+              onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
             >{/each}{#if showList}<span
               class="sx-task-list"
               class:is-negating={ctx.negateHeld}
               title={tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name })}
               onmouseenter={trackNegate}
+              onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span

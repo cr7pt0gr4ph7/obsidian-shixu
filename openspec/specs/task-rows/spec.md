@@ -106,8 +106,8 @@ marked by priority color.
 ### Requirement: Row actions
 
 Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
-drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip SHALL toggle that tag
-filter. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
+drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
+by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
 non-empty title, Escape cancels.
 
 #### Scenario: Rename in place

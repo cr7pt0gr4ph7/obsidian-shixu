@@ -366,13 +366,47 @@ clear the filter. A new task SHALL get the filtered list as its list where no ot
 
 ### Requirement: Filtering from a task row
 
-A click on a tag chip or list name in a task row SHALL show only the tasks with that tag or in that
-list. A click with Ctrl (Cmd on macOS) held SHALL add a negative filter instead, shown as `-#tag` or
-`-List`, which hides the tasks tagged with the tag (not those with only a subtask tagged with it) or
+A click on a tag chip or list name in a task row SHALL replace the active tag and list filters with
+that tag or list, showing only the tasks with that tag or in that list; while it is the only filter,
+the click SHALL clear it. A Shift+click SHALL instead add the filter to the active ones, replacing its
+opposite (`-#tag` for `#tag` and the other way round), or remove it if it is active already. A task
+SHALL be shown if it has all of the tags filtered for and is in one of the lists filtered for. With Ctrl (Cmd on macOS) held, a click and a Shift+click SHALL do the same
+with a negative filter, shown as `-#tag` or `-List`, which hides the tasks tagged with the tag (not those with only a subtask tagged with it) or
 in the list. While Ctrl or Cmd is held, a tag or list name under the pointer SHALL be highlighted in
 red instead of the theme color. On hover a tag chip SHALL show the tooltip "Show only tasks tagged
 with #tag" and a list name "Show only tasks from List"; while Ctrl or Cmd is held the tooltips SHALL
 read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
+
+#### Scenario: Add a filter with Shift
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user Shift+clicks the list `Work` on a task row
+- **THEN** both filters `#x` and `Work` are active, and only tasks tagged `#x` in `Work` are shown
+
+#### Scenario: Remove a filter with Shift
+- **GIVEN** "My day" is filtered to `#x` and `Work`
+- **WHEN** the user Shift+clicks `#x` on a task row
+- **THEN** only the filter `Work` stays active
+
+#### Scenario: A click replaces the filters
+- **GIVEN** "My day" is filtered to `#x` and `Work`
+- **WHEN** the user clicks `#y` on a task row
+- **THEN** only the filter `#y` is active
+
+#### Scenario: Ctrl+Shift+click adds a negative filter
+- **GIVEN** "My day" is filtered to `Work`
+- **WHEN** the user Ctrl+Shift+clicks `#x` on a task row
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Ctrl+Shift+click replaces the positive filter
+- **GIVEN** "My day" is filtered to `Work` and `#x`
+- **WHEN** the user Ctrl+Shift+clicks `#x` on a task row
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Several lists
+- **GIVEN** the list filters `Home` and `Work` are active
+- **THEN** the tasks of `Home` and of `Work` are shown
+- **WHEN** the user Shift+clicks `#x` on a task row
+- **THEN** only the tasks tagged `#x` in `Home` or `Work` are shown
 
 #### Scenario: Exclude a tag
 - **GIVEN** "My day" shows `a #x` and `b`

@@ -182,7 +182,7 @@ Ways to narrow the shown tasks. Search and the tag and list filters apply to eve
 
 A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away; a long list ends in a link that runs the search in "All".
 
-Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click in a task row) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[src/view/filters.ts#matchesFilters]].
+Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[src/view/filters.ts#matchesFilters]].
 
 The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
 

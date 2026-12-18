@@ -862,6 +862,90 @@ describe("main view", () => {
     };
     const NEG_X = { kind: "tag", value: "x", negated: true };
 
+    describe("with Shift", () => {
+      const SHIFT_FILES = {
+        Home: "- [ ] h1 #x 📅 2026-12-05\n- [ ] h2 #y 📅 2026-12-05",
+        Work: "- [ ] w1 #x 📅 2026-12-05\n- [ ] w2 📅 2026-12-05",
+        Errands: "- [ ] e1 #x 📅 2026-12-05",
+      };
+      const tag = (v: string, negated = false) => ({ kind: "tag", value: v, negated });
+      const list = (v: string, negated = false) => ({ kind: "list", value: v, negated });
+      const chip = (h: Awaited<ReturnType<typeof setup>>, row: string, sel = ".sx-task-tag") => h.$(sel, h.row(row))!;
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Add a filter with Shift]]
+      it("adds a filter to the active ones", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        await h.click(chip(h, "h1"));
+        await h.click(chip(h, "w1", ".sx-task-list"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([tag("x"), list("Work")]);
+        expect(h.titles()).toEqual(["w1"]);
+        expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+        expect(h.detail).toBeNull();
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Remove a filter with Shift]]
+      it("removes an active filter", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [tag("x"), list("Work")];
+        await settle();
+        await h.click(chip(h, "w1"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([list("Work")]);
+        expect(h.titles()).toEqual(["w1", "w2"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#A click replaces the filters]]
+      it("replaces the active filters on a click without Shift", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [tag("x"), list("Home")];
+        await settle();
+        await h.click(chip(h, "h1", ".sx-task-list"));
+        expect(h.ctx.filters).toEqual([list("Home")]);
+        await h.click(chip(h, "h2"));
+        expect(h.ctx.filters).toEqual([tag("y")]);
+        expect(h.titles()).toEqual(["h2"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Ctrl+Shift+click adds a negative filter]]
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Ctrl+Shift+click replaces the positive filter]]
+      it("adds a negative filter with Ctrl+Shift, replacing the positive one", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        await h.click(chip(h, "w1", ".sx-task-list"));
+        await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
+        expect(h.titles()).toEqual(["w2"]);
+        await h.click(h.byText(".sx-filterbar .sx-filter-pill", "-#x ×"));
+        await h.click(chip(h, "w1"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x")]);
+        await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
+        expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["Work ×", "-#x ×"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Several lists]]
+      it("shows the tasks of any of the lists filtered for, with all of the tags filtered for", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [list("Home"), list("Work")];
+        await settle();
+        expect(h.titles().sort()).toEqual(["h1", "h2", "w1", "w2"]);
+        await h.click(chip(h, "h1"), { shiftKey: true });
+        expect(h.titles().sort()).toEqual(["h1", "w1"]);
+        h.ctx.filters = [...h.ctx.filters, tag("y")];
+        await settle();
+        expect(h.titles()).toEqual([]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row]]
+      it("doesn't select text on Shift+click", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+        chip(h, "h1").dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true);
+        const plain = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+        chip(h, "h1").dispatchEvent(plain);
+        expect(plain.defaultPrevented).toBe(false);
+      });
+    });
+
     // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a tag]]
     it("hides the tasks tagged with a Ctrl+clicked tag, but not those with only a tagged subtask", async () => {
       const h = await setup({ files: FILES });

@@ -40,13 +40,20 @@ export function negateKey(ev: MouseEvent | KeyboardEvent): boolean {
 }
 
 /**
- * A click on a tag or list in a task row: show only the tasks matching that filter, or clear the filters when
- * it is the only one active
+ * A click on a tag or list in a task row. Without `add` (Shift): show only the tasks matching that filter, or
+ * clear the filters when it is the only one active. With `add`: add the filter to the active ones (replacing
+ * its opposite, e.g. `#x` for `-#x`), or remove it if it is active already
  */
 // @tg: implements:: [[openspec:main-view#List filter]]
 // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
-export function clickFilter(ctx: ShixuViewContext, f: ViewFilter) {
-  ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
+export function clickFilter(ctx: ShixuViewContext, f: ViewFilter, add = false) {
+  if (!add) {
+    ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
+  } else if (hasFilter(ctx, f)) {
+    removeFilter(ctx, f);
+  } else {
+    ctx.filters = [...ctx.filters.filter((g) => g.kind !== f.kind || g.value !== f.value), f];
+  }
 }
 
 export function hasFilter(ctx: ShixuViewContext, f: ViewFilter): boolean {
