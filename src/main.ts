@@ -208,9 +208,9 @@ class ShixuSettingTab extends PluginSettingTab {
     search.inputEl.addEventListener("change", save);
   }
 
-  // @tg: implements:: [[openspec:settings#General settings]]
-  // @tg: implements:: [[openspec:settings#Markdown format settings]]
-  // @tg: implements:: [[openspec:settings#View preferences]]
+  // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:540466ff641a"}
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:540466ff641a"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:540466ff641a"}
   display(): void {
     const { containerEl } = this;
     containerEl.empty();

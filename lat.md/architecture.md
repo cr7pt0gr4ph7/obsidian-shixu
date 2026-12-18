@@ -43,6 +43,8 @@ Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule
 
 The Obsidian view and everything drawn in it, written as Svelte 5 components. A reactive view context holds the view state (section, selection, filters, per-board state) and is passed to every component.
 
+Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[src/view/task/batchSelect.ts#batchClick]] and [[src/view/task/batchSelect.ts#setBatchMode]].
+
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
 
 Code: [[src/view/view.ts#ShixuView]], [[src/view/context.svelte.ts#ShixuViewContext]]; the root component is `src/view/ShixuApp.svelte`.

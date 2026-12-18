@@ -3,8 +3,8 @@ import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
 
-// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
-// @tg: implements:: [[openspec:main-view#Escape key]]
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
+// @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:280b9772f921"}
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
   // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it

@@ -6,7 +6,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { setBatchMode } from "../task/batchSelect";
 
-  // @tg: implements:: [[openspec:task-operations#Batch actions]]
+  // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const lists = $derived.by(() => {

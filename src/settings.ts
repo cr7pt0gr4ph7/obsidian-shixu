@@ -65,7 +65,7 @@ export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]]
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:fd32c505a50d"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   folder: tr("defaults.taskFolder"),
   memoFolder: tr("defaults.memoFolder"),

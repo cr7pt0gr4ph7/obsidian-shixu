@@ -11,7 +11,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]]
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:99477b61ff99"}
   let {
     ctx,
     list,
@@ -57,7 +57,7 @@
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]]
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:99477b61ff99"}
   // @tg: implements:: [[openspec:task-rows#Batch range selection]]
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
@@ -78,7 +78,7 @@
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]]
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:99477b61ff99"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -102,7 +102,7 @@
     openTaskMenu(ctx, ev, task, list);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Row actions]]
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:99477b61ff99"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void ctx.store.toggle(t.id);
@@ -113,7 +113,7 @@
     ctx.activeTag = ctx.activeTag === tg ? null : tg;
   }
 
-  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]]
+  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:99477b61ff99"}
   function toggleExpanded(ev: MouseEvent) {
     ev.stopPropagation();
     if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
@@ -167,7 +167,7 @@
       lpTimer = null;
     }
   }
-  // @tg: implements:: [[openspec:mobile#Touch gestures]]
+  // @tg: implements:: [[openspec:mobile#Touch gestures]] {reviewed: "fp:99477b61ff99"}
   function ontouchstart(ev: TouchEvent) {
     if (ev.touches.length !== 1) return;
     lpFired = false;
