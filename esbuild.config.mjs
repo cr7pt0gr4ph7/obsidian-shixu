@@ -44,7 +44,7 @@ const ctx = await esbuild.context({
     ...builtinModules,
   ],
   format: "cjs",
-  target: "es2018",
+  target: ["chrome106", "safari15"],
   logLevel: "info",
   sourcemap: prod ? false : "inline",
   treeShaking: true,
