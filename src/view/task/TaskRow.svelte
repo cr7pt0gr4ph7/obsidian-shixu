@@ -7,7 +7,7 @@
   import { icon } from "../attach";
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, taskDrag } from "./dragDrop";
-  import { batchClick, batchMods } from "./batchSelect";
+  import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
@@ -68,12 +68,16 @@
       toggleBatch(ev);
       return;
     }
+    if (ev.shiftKey && !ctx.batchMode && depth === 0) {
+      enterBatchWith(ctx, t.id, rowEl, batchMods(ev));
+      return;
+    }
     ctx.selectedId = t.id;
   }
 
-  // Shift+click in batch mode selects a range of rows, not text
+  // Shift+click on a top-level row selects rows (entering batch mode if needed), not text
   function onLineMouseDown(ev: MouseEvent) {
-    if (batchRow && ev.shiftKey) ev.preventDefault();
+    if (ev.shiftKey && depth === 0) ev.preventDefault();
   }
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the

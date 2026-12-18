@@ -112,6 +112,10 @@ Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and 
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
+Outside batch mode, Shift+Click on a top-level row turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
+
+- defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
+
 Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]) makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 
 ## Undo

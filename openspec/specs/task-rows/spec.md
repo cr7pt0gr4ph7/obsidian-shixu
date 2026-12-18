@@ -312,6 +312,29 @@ task-operations). Leaving batch mode SHALL clear the selection.
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
 
+### Requirement: Enter batch mode with Shift+click
+
+Outside batch mode, Shift+clicking a top-level row (or its frame) SHALL turn batch mode on and then act
+as a click on that row without Shift would in batch mode: by default the row is selected and becomes the
+anchor, so a later Shift+click selects a range from it. The detail drawer SHALL close as when batch mode
+is turned on from the header. Shift+clicking a subtask SHALL keep its usual behavior, and the click SHALL
+NOT select the row's text.
+
+#### Scenario: Shift+click starts batch mode
+- **GIVEN** batch mode is off with rows a to e and a open in the detail drawer
+- **WHEN** the user Shift+clicks b
+- **THEN** batch mode is on, the drawer is closed, only b is checked and the bar shows "1 selected"
+
+#### Scenario: The row becomes the anchor
+- **GIVEN** batch mode is off with rows a to e
+- **WHEN** the user Shift+clicks b, then Shift+clicks d
+- **THEN** b, c and d are checked
+
+#### Scenario: Shift+click on a subtask
+- **GIVEN** batch mode is off and an expanded task has a subtask
+- **WHEN** the user Shift+clicks the subtask
+- **THEN** batch mode stays off and the subtask opens in the detail drawer
+
 ### Requirement: Batch range selection
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking

@@ -82,3 +82,14 @@ export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
   ctx.batchIds.clear();
   ctx.batchRange = null;
 }
+
+/**
+ * Shift+Click on a top-level row outside batch mode: turn batch mode on and select the row as a Click would, so it
+ * becomes the anchor of later Shift+Clicks
+ */
+// @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click]]
+export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
+  setBatchMode(ctx, true);
+  batchClick(ctx, id, rowEl, { ...mods, shift: false });
+  ctx.render();
+}
