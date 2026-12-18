@@ -367,6 +367,24 @@ open and although Obsidian binds Ctrl/Cmd+Enter to a command.
 - **WHEN** the user presses Ctrl+Shift+Enter
 - **THEN** pending edits are saved, the task is completed and the drawer closes
 
+### Requirement: Shortcuts in tooltips
+
+As the main view requires ("Shortcuts in tooltips"), the drawer's close button SHALL have the
+tooltip "Close (Esc)", and the footer's "Complete" button "Complete
+(Ctrl+Shift+Enter)", the shortcut that saves, completes and closes. "Reopen" has no shortcut and no
+such tooltip. Each priority pill SHALL name its number key, as in "New task".
+
+#### Scenario: Close and Complete tooltips
+- **GIVEN** an open task in the drawer
+- **THEN** the close button's tooltip is "Close (Esc)" and the "Complete" button's tooltip is "Complete (Ctrl+Shift+Enter)"
+
+#### Scenario: No shortcut for Reopen
+- **GIVEN** a completed task in the drawer
+- **THEN** the "Reopen" button names no shortcut
+
+#### Scenario: Priority pill tooltips
+- **THEN** the priority pills have the tooltips "Important & urgent (1)", "Important (2)", "Urgent (3)" and "Normal (0)"
+
 ### Requirement: Drawer footer
 
 The drawer footer, always visible, SHALL have "Complete" (or "Reopen"), "Failed" (open tasks only),

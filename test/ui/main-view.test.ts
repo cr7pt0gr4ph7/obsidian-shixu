@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { setup, settle, text } from "./harness";
 import { expectFailure } from "../expect-failure";
+import { Platform } from "obsidian";
 
 describe("main view", () => {
   describe("opening the view", () => {
@@ -1333,6 +1334,28 @@ describe("main view", () => {
       expect(h.$(".sx-col-more", head)).toBeNull();
       await h.contextmenu(head);
       expect(h.menu.titles()).toEqual(["New task", "Reset manual order"]);
+    });
+  });
+
+  describe("shortcuts in tooltips", () => {
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Header plus names N]]
+    it("names N in the tooltip of the header's plus button", async () => {
+      const h = await setup({ files: { Home: "" } });
+      expect((h.$(".sx-header-add") as HTMLButtonElement).title).toBe("New task (N)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Cmd on macOS]]
+    it("names Cmd instead of Ctrl on macOS", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const platform = Platform as { isMacOS?: boolean };
+      platform.isMacOS = true;
+      try {
+        await h.click(h.$(".sx-header-add")!);
+        await h.advance(30);
+        expect(h.button("Create task", h.modal.contentEl).title).toBe("Create task (Cmd+Enter)");
+      } finally {
+        platform.isMacOS = false;
+      }
     });
   });
 });

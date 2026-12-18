@@ -234,3 +234,17 @@ progress SHALL be ignored.
 #### Scenario: Double submission
 - **WHEN** the user presses Enter twice quickly
 - **THEN** only one task is created
+
+### Requirement: Shortcuts in tooltips
+
+As the main view requires ("Shortcuts in tooltips"), the dialog's buttons SHALL name their
+shortcuts in their tooltips: "Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)" and "Create task
+(Ctrl+Enter)". Each date preset and priority pill SHALL name its number key: 1–9 by position, and 0
+for the last pill ("No date", "Normal").
+
+#### Scenario: Button tooltips
+- **THEN** the buttons have the tooltips "Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)" and "Create task (Ctrl+Enter)"
+
+#### Scenario: Pill tooltips
+- **THEN** the date presets have the tooltips "Today (1)", "Tomorrow (2)", "In 2 days (3)", "Next Monday (4)" and "No date (0)"
+- **AND** the priority pills have the tooltips "Important & urgent (1)", "Important (2)", "Urgent (3)" and "Normal (0)"

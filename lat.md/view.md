@@ -188,6 +188,16 @@ Keys an input method editor sends while it composes text are left to it and trig
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
 - defines:: [[openspec:main-view#Escape key]]
 
+### Shortcut tooltips
+
+A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)".
+
+The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill; see [[decisions#Shortcuts named in tooltips]].
+
+- defines:: [[openspec:main-view#Shortcuts in tooltips]]
+- defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+- defines:: [[openspec:task-detail#Shortcuts in tooltips]]
+
 ## Phone layout
 
 Below 760 pixels the view switches to a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.

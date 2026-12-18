@@ -1181,4 +1181,30 @@ describe("task detail", () => {
       expect(footer(h)).toEqual(["Complete", "Failed", "Open file", "Delete"]);
     });
   });
+
+  describe("shortcuts in tooltips", () => {
+    // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#Close and Complete tooltips]]
+    it("names Escape on the close button and Ctrl+Shift+Enter on Complete", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await open(h, "a");
+      expect(field(h, "close").title).toBe("Close (Esc)");
+      expect(field(h, "btn:done").title).toBe("Complete (Ctrl+Shift+Enter)");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#No shortcut for Reopen]]
+    it("names no shortcut on Reopen", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      await open(h, "a");
+      expect(text(field(h, "btn:done"))).toBe("Reopen");
+      expect(field(h, "btn:done").title).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#Priority pill tooltips]]
+    it("names the number key of every priority pill", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await open(h, "a");
+      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.title)).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+    });
+  });
 });

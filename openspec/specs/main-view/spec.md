@@ -496,3 +496,17 @@ order". On phones, where long-press is the gesture, row buttons MAY be hidden.
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** a day card in "My week" with manually ordered tasks
 - **THEN** its header shows `+` and "Reset manual order" buttons and no `⋯` button, and right-clicking it offers the same two actions
+
+### Requirement: Shortcuts in tooltips
+
+Every button or other control in the plugin's interface that has a keyboard shortcut SHALL name the
+shortcut in its tooltip, in parentheses after the tooltip's text, e.g. "Create task (Ctrl+Enter)".
+Ctrl SHALL read Cmd on macOS. A control whose shortcut only works while focus is in its group (such
+as the number keys of pill groups) SHALL name it too. Menu items, which have no tooltips, are exempt.
+
+#### Scenario: Header plus names N
+- **THEN** the tooltip of the header's `+` button is "New task (N)"
+
+#### Scenario: Cmd on macOS
+- **GIVEN** Obsidian runs on macOS
+- **THEN** the "Create task" button of "New task" has the tooltip "Create task (Cmd+Enter)"

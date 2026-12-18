@@ -705,7 +705,7 @@ export class Setting {
   }
 }
 
-export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true };
+export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true, isMacOS: false };
 
 /**
  * Minimal stand-in for Obsidian's `parseYaml` (js-yaml): top-level `key: value` pairs with plain, single- or

@@ -7,6 +7,7 @@
   import { tr } from "../../i18n";
   import { autoSize, resizeTextarea } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
+  import { withShortcut } from "../shortcuts";
   import { isImeEvent } from "../ime";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import { TagSuggest } from "../suggest/tag";
@@ -90,6 +91,13 @@
       if (ctx.selectedId === task.id) ctx.selectedId = null;
     });
   }
+
+  // Tooltips of the buttons name their shortcuts: Escape closes the drawer (see keyboard.ts), Ctrl/Cmd+Shift+Enter completes the task
+  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]]
+  const tips = {
+    close: withShortcut(tr("view.close"), "Esc"),
+    complete: withShortcut(tr("common.complete"), "Mod+Shift+Enter"),
+  };
 
   /**
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
@@ -420,7 +428,7 @@
       </select>
       <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
-    <button class="sx-icon-btn" title={tr("view.close")} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <button class="sx-icon-btn" title={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
 
   <div class="sx-detail-body">
@@ -559,7 +567,13 @@
   </div>
 
   <div class="sx-detail-btns">
-    <button class="sx-btn-primary" data-focus-key="btn:done" data-focus-group="bottom" onclick={() => void ctx.store.toggle(task.id)}>
+    <button
+      class="sx-btn-primary"
+      title={t.status === " " ? tips.complete : undefined}
+      data-focus-key="btn:done"
+      data-focus-group="bottom"
+      onclick={() => void ctx.store.toggle(task.id)}
+    >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
     {#if t.status === " "}
