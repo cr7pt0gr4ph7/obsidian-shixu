@@ -56,7 +56,7 @@
     if (drawerShown && !hit) ctx.selectedId = null;
   });
 
-  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
   function closeDrawer() {
     void ctx.flushPendingEdits().then(() => {
       ctx.selectedId = null;

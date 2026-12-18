@@ -76,6 +76,7 @@
   // ---------- Closing ----------
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
   function closeFlushed() {
     void ctx.flushPendingEdits().then(() => {
       ctx.selectedId = null;
