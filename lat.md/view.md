@@ -192,6 +192,7 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
 - defines:: [[openspec:main-view#Filter pills]]
+- defines:: [[openspec:main-view#Removing all filters]]
 - defines:: [[openspec:main-view#Filter bar overlay]]
 - defines:: [[openspec:main-view#Hide completed tasks]]
 - defines:: [[openspec:main-view#Completed only in My month]]

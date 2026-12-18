@@ -417,6 +417,32 @@ them.
 - **WHEN** "All" is shown
 - **THEN** a pill `Work ×` follows the tag pills
 
+### Requirement: Removing all filters
+
+Every filter bar SHALL start with a faint filter icon. While any filter of the shown board is active
+(the search, tag and list filters, the quick filter of the list boards, the list and date filters of
+the matrix), hovering it SHALL turn it into a "remove filters" icon with the tooltip "Remove all
+filters", and clicking it SHALL remove all of them. With no active filter it SHALL do nothing.
+
+#### Scenario: Remove all filters
+- **GIVEN** "My day" is filtered to `#x` and `-Work`, and the search holds `report`
+- **WHEN** the user clicks the filter icon at the start of the filter bar
+- **THEN** no filter is active, the search is empty and the filter bar is hidden
+
+#### Scenario: List boards
+- **GIVEN** "All" shows the quick filter "Urgent" and the tag filter `#x`
+- **WHEN** the user clicks the filter icon
+- **THEN** the quick filter "All" is selected and the tag filter is cleared
+
+#### Scenario: Matrix
+- **GIVEN** the matrix is filtered to the list `Work` and "Today"
+- **WHEN** the user clicks the filter icon
+- **THEN** the matrix shows all lists and dates
+
+#### Scenario: Nothing to remove
+- **GIVEN** "All" with the quick filter "All" and no other filter
+- **THEN** the filter icon is grayed out and disabled
+
 ### Requirement: Filter bar overlay
 
 The filter bar SHALL lie over the top of the board rather than above it, and the board SHALL pad its

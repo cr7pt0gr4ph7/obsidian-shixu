@@ -985,6 +985,76 @@ describe("main view", () => {
     });
   });
 
+  describe("removing all filters", () => {
+    const clearAll = (h: Awaited<ReturnType<typeof setup>>) => h.$(".sx-filterbar .sx-filter-clear-all") as HTMLButtonElement;
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Remove all filters]]
+    it("removes the tag and list filters and the search in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05\n- [ ] report b 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: false },
+        { kind: "list", value: "Work", negated: true },
+      ];
+      h.ctx.query = "report";
+      await settle();
+      const btn = clearAll(h);
+      expect(btn.previousElementSibling).toBeNull();
+      expect(btn.disabled).toBe(false);
+      expect(btn.title).toBe("Remove all filters");
+      expect(h.$(".sx-filter-clear-idle", btn)!.dataset.icon).toBe("filter");
+      expect(h.$(".sx-filter-clear-hover", btn)!.dataset.icon).toBe("filter-x");
+      await h.click(btn);
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.ctx.query).toBe("");
+      expect(h.$(".sx-filterbar")).toBeNull();
+      expect(h.titles().sort()).toEqual(["a", "c", "report b"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#List boards]]
+    it("resets the quick filter of the list boards", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x [urgent::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.byText(".sx-filter-pill", "Urgent"));
+      h.ctx.activeTag = "x";
+      await settle();
+      expect(h.titles()).toEqual(["a"]);
+      await h.click(clearAll(h));
+      expect(h.ctx.quickFilter).toBe("all");
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.byText(".sx-filter-pill", "All").classList).toContain("is-active");
+      expect(h.titles()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Matrix]]
+    it("resets the list and date filters of the matrix", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05", Work: "- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "quadrant" } });
+      await h.change(h.$(".sx-quad-filter-sel") as HTMLSelectElement, "Work");
+      await h.click(h.byText(".sx-quad-filterbar .sx-filter-pill", "Today"));
+      expect(h.titles()).toEqual(["b"]);
+      expect(clearAll(h).nextElementSibling?.classList).toContain("sx-quad-filter-sel");
+      await h.click(clearAll(h));
+      expect(h.ctx.quadListFilter).toBe("");
+      expect(h.ctx.quadDateFilter).toBe("all");
+      expect(h.titles().sort()).toEqual(["a", "b", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Nothing to remove]]
+    it("is disabled while there is nothing to remove", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" }, settings: { defaultSection: "list" }, width: 1200 });
+      expect(clearAll(h).disabled).toBe(true);
+      // Not hovered: the filter icon, not the "remove filters" one. Both lie in the same grid cell and only their
+      // visibility changes, so the icon doesn't shift on hover
+      const idle = css(h.$(".sx-filter-clear-idle", clearAll(h))!);
+      const hover = css(h.$(".sx-filter-clear-hover", clearAll(h))!);
+      expect(css(clearAll(h)).display).toMatch(/grid$/);
+      expect([idle.visibility, hover.visibility]).toEqual(["visible", "hidden"]);
+      expect([idle.display, hover.display]).toEqual(["flex", "flex"]);
+      expect([idle.gridArea, hover.gridArea]).toEqual([idle.gridArea, idle.gridArea]);
+      expect(clearAll(h).title).toBe("");
+      await h.click(h.byText(".sx-filter-pill", "#x"));
+      expect(clearAll(h).disabled).toBe(false);
+    });
+  });
+
   describe("filter bar overlay", () => {
     /** Resize observers that run when the test says so (jsdom has none) */
     class FakeResizeObserver {

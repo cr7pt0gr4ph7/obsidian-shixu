@@ -543,6 +543,7 @@
     "previousMonth": "Previous month",
     "previousWeek": "Previous week",
     "queryPill": "\"{{query}}\" ×",
+    "removeAllFilters": "Remove all filters",
     "renameList": "Rename list",
     "renameTitle": "Rename \"{{oldName}}\"",
     "renamedTo": "Renamed to \"{{name}}\"",

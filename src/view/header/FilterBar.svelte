@@ -1,7 +1,17 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
   import { tr } from "../../i18n";
-  import { filterLabel, hasFilter, QUICK_FILTERS, removeFilter, type QuickFilter, type ViewFilter } from "../filters";
+  import {
+    anyFilterActive,
+    clearAllFilters,
+    filterLabel,
+    hasFilter,
+    QUICK_FILTERS,
+    removeFilter,
+    type QuickFilter,
+    type ViewFilter,
+  } from "../filters";
+  import { icon } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
 
@@ -40,6 +50,13 @@
     ctx.render();
   }
 
+  const active = $derived(anyFilterActive(ctx));
+
+  function clearAll() {
+    clearAllFilters(ctx);
+    ctx.render();
+  }
+
   function clearQuery() {
     ctx.query = "";
     ctx.render();
@@ -49,6 +66,7 @@
 {#if ctx.section === "list" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="sx-filterbar">
+    {@render clearAllButton()}
     {#each filters as f (f.key)}
       <button class="sx-filter-pill" class:is-active={current === f.key && !ctx.filters.length} onclick={() => setQuick(f.key)}>{f.label}</button>
     {/each}
@@ -70,10 +88,11 @@
     {/if}
   </div>
 {:else if ctx.section === "quadrant"}
-  <div class="sx-filterbar sx-quad-filterbar"><QuadFilterBar {ctx} /></div>
+  <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
 {:else if ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
   <div class="sx-filterbar">
+    {@render clearAllButton()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query}
       <button class="sx-filter-pill is-active" onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
@@ -91,4 +110,17 @@
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
     >
   {/each}
+{/snippet}
+
+<!-- A faint filter icon, turning into "remove filters" on hover while there is something to remove -->
+{#snippet clearAllButton()}
+  <button
+    class="sx-filter-clear-all clickable-icon"
+    disabled={!active}
+    title={active ? tr("view.removeAllFilters") : undefined}
+    onclick={clearAll}
+  >
+    <span class="sx-filter-clear-idle" {@attach icon("filter")}></span>
+    <span class="sx-filter-clear-hover" {@attach icon("filter-x")}></span>
+  </button>
 {/snippet}

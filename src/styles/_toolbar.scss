@@ -193,6 +193,51 @@
   }
 }
 
+// "Remove all filters" at the start of the filter bar: a faint filter icon that turns into a "remove filters"
+// icon on hover, while there is a filter to remove
+.sx-root button.sx-filter-clear-all {
+  // Both icons share one grid cell and only their visibility changes on hover, so the icon doesn't shift
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0 2px 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  opacity: 0.7;
+  cursor: pointer;
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .sx-filter-clear-idle,
+  .sx-filter-clear-hover {
+    grid-area: 1 / 1;
+    display: flex;
+  }
+  .sx-filter-clear-hover {
+    visibility: hidden;
+  }
+  &:hover:not(:disabled) {
+    opacity: 1;
+    color: var(--sx-red);
+    background: var(--sx-hover);
+    .sx-filter-clear-idle {
+      visibility: hidden;
+    }
+    .sx-filter-clear-hover {
+      visibility: visible;
+    }
+  }
+  .svg-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .sx-root .sx-filter-pill {
   font-size: 12px;
   color: #78808f;
