@@ -259,3 +259,25 @@ The build needs `esbuild-svelte`, and `svelte-check` replaces plain `tsc`. tg ca
 
 - motivated_by:: [[decisions#One view with sections]] {weight: secondary, note: "one shared view state makes reactive components a good fit"}
 - motivated_by:: [[view#Shixu view]] {weight: primary}
+
+## Bundle for current engines
+
+The bundle targets Chrome 106 and Safari 15 instead of ES2018, so class fields and private members stay native in the output.
+
+Svelte's runtime and the view context keep their state in private class fields. Lowered to ES2018, esbuild turns every access into a WeakMap lookup, and every block Svelte creates into WeakMap entries for the garbage collector to trace. Switching to "All" with 500 open tasks spent about a fifth of its time there. Obsidian's desktop app runs a much newer Chromium, and Safari 15 already supports private fields and methods.
+
+<option outcome="rejected">
+
+Keep ES2018: runs on older mobile WebViews that Obsidian 1.7.2 does not support anyway, at the cost of the WeakMap helpers on every state read.
+
+</option>
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+
+## Cheap setup per task row
+
+Work done for every task row is kept small, because boards mount hundreds of rows at once.
+
+Drag and drop listeners are added and removed directly instead of through an `AbortController` per row, the coarse-pointer media query is created once instead of once per row, and titles without `[[` are shown as plain text instead of going through the wikilink component. Together with the build target this brought switching to "All" with 500 open tasks from about 125 ms to about 75 ms in Obsidian for Linux; the handwritten view on `v2` takes about 65 ms.
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
