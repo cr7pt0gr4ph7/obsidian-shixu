@@ -259,4 +259,15 @@ describe("statistics-and-reports: clipboard failure", () => {
     await h.click(h.byText(".sx-header button", "Report"));
     expect(h.notices.some((n) => /copied/i.test(n))).toBe(false);
   });
+
+  // Fails on the current implementation: the report items of the mobile ⋯ menu swallow clipboard
+  // errors without any notice.
+  // @tg: verifies:: [[openspec:statistics-and-reports#Clipboard failure]]
+  it("shows a generated notice when copying from the mobile menu fails", async () => {
+    const h = await setup({ files: { Home: "" }, coarse: true });
+    h.clipboard.failing = true;
+    await h.click(h.$(".sx-mobile-more-btn")!);
+    await h.chooseMenu("Copy daily report");
+    expect(h.notices.at(-1)).toBe("Daily report generated");
+  });
 });
