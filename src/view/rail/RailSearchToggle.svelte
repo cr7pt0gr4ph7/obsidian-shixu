@@ -15,6 +15,7 @@
   // While the group is collapsed, the search box isn't shown and the button isn't shown as open
   const shown = $derived(state.open && !collapsed);
 
+  // @tg: implements:: [[openspec:sidebar#Sidebar search]]
   async function toggle() {
     state.open = !shown;
     state.query = "";

@@ -8,6 +8,7 @@
   import { taskDropEnd } from "./dragDrop";
   import TaskRow from "./TaskRow.svelte";
 
+  // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]]
   let {
     ctx,
     rows,
@@ -30,6 +31,7 @@
     [...doneRows].sort((a, b) => (b.task.completedAt || b.task.due || "").localeCompare(a.task.completedAt || a.task.due || ""))
   );
 
+  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]]
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
     else ctx.expandedDoneCols.add(colKey);

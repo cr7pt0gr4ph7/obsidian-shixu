@@ -4,6 +4,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import SearchBox from "../header/SearchBox.svelte";
 
+  // @tg: implements:: [[openspec:sidebar#Sidebar search]]
   let { ctx, key }: { ctx: ShixuViewContext; key: "lists" | "tags" } = $props();
   const state = $derived(ctx.railSearch[key]);
 

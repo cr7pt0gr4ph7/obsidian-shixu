@@ -99,6 +99,7 @@ export class ShixuViewContext {
     this.refresh();
   }
 
+  // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]
   async flushPendingEdits() {
     if (this.pendingDetailFlush) {
       const fn = this.pendingDetailFlush;
@@ -112,11 +113,13 @@ export class ShixuViewContext {
     }
   }
 
+  // @tg: implements:: [[openspec:task-operations#Undo access and scope]]
   async doUndo() {
     const label = await this.store.undo();
     if (label) new Notice(tr("view.undone", { label }));
   }
 
+  // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]]
   openContextAddModal(overrides?: {
     dateStr?: string;
     timeStr?: string;
@@ -205,6 +208,7 @@ export class ShixuViewContext {
   }
 
   /** Open the task's list file, placing the cursor on and scrolling to the task's line */
+  // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
   async openTaskInFile(id: string) {
     const loc = await this.store.locateTask(id);
     if (!loc) return;

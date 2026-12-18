@@ -6,6 +6,12 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { copyDailyReport, copyWeeklyReport } from "../header/actions";
 
+  // @tg: implements:: [[openspec:statistics-and-reports#Statistics header]]
+  // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
+  // @tg: implements:: [[openspec:statistics-and-reports#This week's log]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const s = $derived.by(() => {

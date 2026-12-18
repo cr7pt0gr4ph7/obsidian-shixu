@@ -14,6 +14,7 @@
     return isRailGroupCollapsed(ctx, key);
   });
 
+  // @tg: implements:: [[openspec:sidebar#Collapsible groups]]
   async function toggle() {
     await setRailGroupCollapsed(ctx, key, !collapsed);
     ctx.render();

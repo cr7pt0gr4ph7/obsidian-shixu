@@ -3,6 +3,7 @@ import { tr } from "../i18n";
 
 export type Section = "list" | "single-list" | "quadrant" | "schedule" | "undated" | "repeat" | "memo" | "day" | "week" | "month" | "stats";
 
+// @tg: implements:: [[openspec:main-view#Sections]]
 export const SECTIONS: { key: Section; label: string; group: string; icon: string }[] = [
   { key: "list", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
   { key: "quadrant", label: tr("common.matrix"), group: tr("common.tasks"), icon: "layout-grid" },

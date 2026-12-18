@@ -5,6 +5,7 @@
   import { icon } from "../attach";
   import { colorName } from "./modals";
 
+  // @tg: implements:: [[openspec:task-lists#List appearance dialog]]
   let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();
 
   // svelte-ignore state_referenced_locally

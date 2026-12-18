@@ -18,6 +18,7 @@ export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "favorites", label: tr("common.favorites") },
 ];
 
+// @tg: implements:: [[openspec:main-view#Search]]
 export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
   if (ctx.activeTag && !hasTagDeep(t, ctx.activeTag)) return false;
   if (!ctx.query) return true;
@@ -29,6 +30,7 @@ export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: stri
   return t.children.some((c) => matchesQuery(ctx, c, listName));
 }
 
+// @tg: implements:: [[openspec:list-boards#Quick filters]]
 export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
   if ((ctx.section !== "list" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
@@ -48,6 +50,7 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
   }
 }
 
+// @tg: implements:: [[openspec:main-view#Tag filter]]
 function hasTagDeep(t: TaskNode, tag: string): boolean {
   if ((t.tags || []).includes(tag)) return true;
   return t.children.some((c) => hasTagDeep(c, tag));

@@ -4,6 +4,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { clampRailWidth, RAIL_DEFAULT_WIDTH } from "./rail";
 
+  // @tg: implements:: [[openspec:sidebar#Resizable sidebar]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
   let dragging = $state(false);
 

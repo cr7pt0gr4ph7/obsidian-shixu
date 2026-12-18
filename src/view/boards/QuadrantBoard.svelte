@@ -14,6 +14,8 @@
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
 
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]]
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
@@ -52,6 +54,7 @@
     if (!(ev.currentTarget as HTMLElement).contains(ev.relatedTarget as Node)) dragOver = null;
   }
 
+  // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]]
   async function ondrop(ev: DragEvent, q: (typeof QUADS)[number]) {
     dragOver = null;
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
@@ -62,6 +65,7 @@
     }
   }
 
+  // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]]
   function add(q: (typeof QUADS)[number]) {
     const dateStr = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
     ctx.openContextAddModal({ dateStr, important: q.imp, urgent: q.urg, defaultList: ctx.quadListFilter || null });

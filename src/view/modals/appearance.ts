@@ -5,6 +5,7 @@ import ListAppearance from "./ListAppearance.svelte";
 import { SvelteModal } from "./svelteModal";
 
 /** Shiguangxu-style: list icon and theme color customization modal (with live preview, 16 icons, 12 theme colors) */
+// @tg: implements:: [[openspec:task-lists#List appearance dialog]]
 export class ListAppearanceModal extends SvelteModal {
   constructor(app: App, private store: TaskStore, private listName: string) {
     super(app);

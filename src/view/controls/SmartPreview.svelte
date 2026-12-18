@@ -6,6 +6,7 @@
   import { parseSmartInput } from "../../parser/quickAdd";
   import { getDayEmoji } from "../../store";
 
+  // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]
   let { text }: { text: string } = $props();
 
   const chips = $derived.by(() => {

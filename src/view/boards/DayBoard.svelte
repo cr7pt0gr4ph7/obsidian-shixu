@@ -12,6 +12,7 @@
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
 
+  // @tg: implements:: [[openspec:planning-boards#My day]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -47,12 +48,14 @@
     return out;
   });
 
+  // @tg: implements:: [[openspec:planning-boards#Day cards]]
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
 
+  // @tg: implements:: [[openspec:planning-boards#Day progress]]
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }

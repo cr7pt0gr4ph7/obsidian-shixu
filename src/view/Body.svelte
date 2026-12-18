@@ -17,6 +17,7 @@
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
 
+  // @tg: implements:: [[openspec:main-view#Sections]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   let board: HTMLElement;
@@ -55,6 +56,7 @@
     if (drawerShown && !hit) ctx.selectedId = null;
   });
 
+  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
   function closeDrawer() {
     void ctx.flushPendingEdits().then(() => {
       ctx.selectedId = null;

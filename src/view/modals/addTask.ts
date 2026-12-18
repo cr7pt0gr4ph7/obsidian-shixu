@@ -9,6 +9,7 @@ import { SvelteModal } from "./svelteModal";
  * box + soft light-tinted attribute groups + multi-day start/end
  * dates + quadrants + create-and-complete.
  */
+// @tg: implements:: [[openspec:new-task-dialog#Opening the dialog]]
 export class AddTaskModal extends SvelteModal {
   constructor(app: App, private store: TaskStore, private opts: AddTaskOptions) {
     super(app);

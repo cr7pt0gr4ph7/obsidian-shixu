@@ -6,6 +6,7 @@ import zh from "./locales/zh.json";
 
 export type Lang = "zh" | "en";
 
+// @tg: implements:: [[openspec:localization#Complete translations]]
 export const resources = {
   en: { translation: en },
   zh: { translation: zh },
@@ -19,6 +20,7 @@ declare module "i18next" {
 }
 
 /** Map an Obsidian locale code (e.g. "zh", "zh-TW", "en", "de") to a supported UI language. */
+// @tg: implements:: [[openspec:localization#Interface language]]
 export function resolveLang(locale: string | null | undefined): Lang {
   return locale && /^zh\b/i.test(locale.trim()) ? "zh" : "en";
 }

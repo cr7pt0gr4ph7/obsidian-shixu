@@ -1,6 +1,8 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import type { ShixuViewContext } from "./context.svelte";
 
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {confidence: partial}
+// @tg: implements:: [[openspec:main-view#Escape key]]
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
   // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it

@@ -20,6 +20,9 @@ export interface TaskMeta {
 }
 
 /** Secondary info of a task row; `contextDate` is the day the row is shown for (multi-day tasks show "day n of m") */
+// @tg: implements:: [[openspec:planning-boards#Multi-day progress badge]]
+// @tg: implements:: [[openspec:task-rows#Row meta information]]
+// @tg: implements:: [[openspec:task-rows#Meta of completed tasks]]
 export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   if (t.status !== " ") {
     const d = parseDate(t.completedAt);
@@ -57,6 +60,7 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   };
 }
 
+// @tg: implements:: [[openspec:task-rows#Task menu]]
 export function openTaskMenu(ctx: ShixuViewContext, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => ctx.store.toggle(t.id)));

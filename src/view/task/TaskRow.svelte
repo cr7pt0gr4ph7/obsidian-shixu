@@ -10,6 +10,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
+  // @tg: implements:: [[openspec:task-rows#Row content]]
   let {
     ctx,
     list,
@@ -53,6 +54,7 @@
 
   let editing = $state(false);
 
+  // @tg: implements:: [[openspec:task-rows#Batch mode]]
   function toggleBatch() {
     if (ctx.batchIds.has(t.id)) ctx.batchIds.delete(t.id);
     else ctx.batchIds.add(t.id);
@@ -72,6 +74,7 @@
     openTaskMenu(ctx, ev, task, list);
   }
 
+  // @tg: implements:: [[openspec:task-rows#Row actions]]
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void ctx.store.toggle(t.id);
@@ -82,6 +85,7 @@
     ctx.activeTag = ctx.activeTag === tg ? null : tg;
   }
 
+  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]]
   function toggleExpanded(ev: MouseEvent) {
     ev.stopPropagation();
     if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
@@ -95,6 +99,7 @@
   }
 
   // Inline title editing (double-click the title)
+  // @tg: implements:: [[openspec:task-rows#Row actions]]
   function startEdit(ev: MouseEvent) {
     if (ctx.batchMode) return;
     ev.stopPropagation();
@@ -134,6 +139,7 @@
       lpTimer = null;
     }
   }
+  // @tg: implements:: [[openspec:mobile#Touch gestures]]
   function ontouchstart(ev: TouchEvent) {
     if (ev.touches.length !== 1) return;
     lpFired = false;

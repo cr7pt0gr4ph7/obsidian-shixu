@@ -5,6 +5,7 @@ import { WEEKDAYS, addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, pars
 import { tr } from "./i18n";
 import { TaskNode, TaskStore } from "./store";
 
+// @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
 export function buildDailyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -47,6 +48,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 export function buildWeeklyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -94,6 +96,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
 export function buildMonthlyMarkdownReport(store: TaskStore, year: number, monthIndex: number): string {
   const prefix = `${year}-${pad(monthIndex + 1)}-`;
   const doneByList = new Map<string, TaskNode[]>();
@@ -195,6 +198,11 @@ export interface StatsData {
 }
 
 /** Everything the statistics board shows, computed from the store as of `now` */
+// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]]
+// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
+// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
+// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
+// @tg: implements:: [[openspec:statistics-and-reports#This week's log]]
 export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = today()): StatsData {
   const nowDate = parseDateOrToday(now);
   const weekStartDate = addDays(nowDate, -((nowDate.getDay() + 6) % 7));

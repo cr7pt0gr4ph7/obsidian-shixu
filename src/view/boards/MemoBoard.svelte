@@ -9,6 +9,7 @@
   import MemoEditor from "./MemoEditor.svelte";
   import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemo, promptNewCategory, promptNewMemo } from "./memo";
 
+  // @tg: implements:: [[openspec:memos#Memo list]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const files = $derived.by(() => {
@@ -50,6 +51,7 @@
     dragOver = value;
   }
 
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
   async function onDrop(ev: DragEvent, value: string) {
     dragOver = null;
     const memoPath = ev.dataTransfer?.getData("text/shixu-memo");

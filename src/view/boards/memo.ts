@@ -9,6 +9,7 @@ import type { ShixuViewContext } from "../context.svelte";
 export const UNCATEGORIZED = "未分类";
 
 /** Memo categories: memos in the root folder go under the internal key UNCATEGORIZED (see categoryLabel for the display name) */
+// @tg: implements:: [[openspec:memos#Memo files and categories]]
 export function memoCategory(ctx: ShixuViewContext, f: TFile): string {
   return f.parent?.path === ctx.store.memoFolder ? UNCATEGORIZED : f.parent?.name || UNCATEGORIZED;
 }
@@ -18,6 +19,7 @@ export function categoryLabel(c: string): string {
 }
 
 /** All categories: those of the memos and the (possibly empty) subfolders, "Uncategorized" last */
+// @tg: implements:: [[openspec:memos#Memo categories]]
 export function memoCategories(ctx: ShixuViewContext, files: TFile[]): string[] {
   const names = new Set<string>(files.map((f) => memoCategory(ctx, f)));
   const rootFolder = getFolder(ctx.app.vault, ctx.store.memoFolder);
@@ -48,6 +50,7 @@ export async function moveMemo(ctx: ShixuViewContext, f: TFile, category: string
   return target;
 }
 
+// @tg: implements:: [[openspec:memos#Creating memos and categories]]
 export function promptNewCategory(ctx: ShixuViewContext) {
   new TextPromptModal(ctx.app, {
     title: tr("view.newMemoCategory"),
@@ -61,6 +64,7 @@ export function promptNewCategory(ctx: ShixuViewContext) {
   }).open();
 }
 
+// @tg: implements:: [[openspec:memos#Creating memos and categories]]
 export function promptNewMemo(ctx: ShixuViewContext) {
   const folder = ctx.store.memoFolder;
   const dir = ctx.memoFolder === null || ctx.memoFolder === UNCATEGORIZED ? folder : `${folder}/${ctx.memoFolder}`;

@@ -8,6 +8,7 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, moveMemo } from "./memo";
 
+  // @tg: implements:: [[openspec:memos#Editing memos]]
   let { ctx, file, categories }: { ctx: ShixuViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
@@ -30,12 +31,14 @@
     });
   });
 
+  // @tg: implements:: [[openspec:localization#Language-aware text measures]]
   const count = $derived.by(() => {
     const txt = content ?? "";
     // Count characters for Chinese, words for other languages
     return lang() === "zh" ? txt.replace(/\s/g, "").length : txt.trim() ? txt.trim().split(/\s+/).length : 0;
   });
 
+  // @tg: implements:: [[openspec:memos#Editing memos]]
   async function flushSave() {
     if (saveTimer !== null) {
       window.clearTimeout(saveTimer);
@@ -85,11 +88,13 @@
     ctx.refresh();
   }
 
+  // @tg: implements:: [[openspec:memos#Preview]]
   async function togglePreview() {
     await flushSave();
     ctx.memoPreview = !ctx.memoPreview;
   }
 
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {confidence: partial}
   async function move(ev: Event) {
     const sel = ev.currentTarget as HTMLSelectElement;
     if (!sel.value) return;
@@ -98,11 +103,13 @@
     ctx.refresh();
   }
 
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
   async function openNote() {
     await flushSave();
     ctx.openFile(file.path);
   }
 
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
   function remove() {
     new ConfirmModal(ctx.app, {
       title: tr("view.deleteMemo"),

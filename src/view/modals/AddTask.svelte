@@ -25,6 +25,8 @@
   import { isImeEvent } from "../ime";
   import { TagSuggest } from "../suggest/tag";
 
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]]
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]]
   let {
     app,
     store,
@@ -58,6 +60,7 @@
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
   function pickPreset(i: number) {
     due = datePresets[i].val;
     if (!due) start = "";
@@ -98,6 +101,8 @@
   // ---------- Submitting ----------
 
   let submitting = false;
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]]
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]]
   async function submit(markDone = false) {
     if (submitting) return;
     const v = title.trim();
@@ -152,6 +157,7 @@
     return () => modalEl.removeEventListener("keydown", onKey);
   });
 
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]]
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {

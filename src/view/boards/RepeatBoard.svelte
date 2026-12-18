@@ -11,6 +11,7 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import { matchesQuery } from "../filters";
 
+  // @tg: implements:: [[openspec:recurring-board#Recurring board]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const buckets = $derived.by(() => {

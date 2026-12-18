@@ -4,6 +4,7 @@ import type { ShixuViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 
 /** All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed" */
+// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function rowsForDay(ctx: ShixuViewContext, d: string, isToday: boolean): { list: ListInfo; task: TaskNode }[] {
   const rows: { list: ListInfo; task: TaskNode }[] = [];
   for (const l of ctx.store.lists) {
@@ -26,6 +27,7 @@ export function dayOrderIds(ctx: ShixuViewContext, d: string, isToday: boolean):
 }
 
 /** Reset-order options for the header of the day card of `d` */
+// @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
 export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean): ResetOrder {
   const ids = rowsForDay(ctx, d, isToday)
     .filter((r) => r.task.order !== null && r.task.order !== undefined)

@@ -21,6 +21,7 @@
     toggleBatchMode,
   } from "./actions";
 
+  // @tg: implements:: [[openspec:main-view#Header]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const info = $derived.by(() => {
@@ -44,22 +45,26 @@
   });
   const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
 
+  // @tg: implements:: [[openspec:mobile#Phone layout]]
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
+  // @tg: implements:: [[openspec:list-boards#Layout switch]]
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
     ctx.render();
   }
 
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]]
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
     if (ctx.mobileSearchOpen) ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search")?.focus();
   }
 
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]]
   function setQuery(v: string) {
     ctx.query = v;
     ctx.render();
@@ -70,6 +75,7 @@
     ctx.render();
   }
 
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]]
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();

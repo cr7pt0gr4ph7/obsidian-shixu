@@ -8,6 +8,7 @@ import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
 
+// @tg: implements:: [[openspec:task-lists#List menu]]
 export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo) {
   const railRow = railRowOf(ev);
   const menu = new Menu();
@@ -50,6 +51,7 @@ export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo)
   menu.showAtMouseEvent(ev);
 }
 
+// @tg: implements:: [[openspec:task-lists#Creating lists]]
 export function promptNewList(ctx: ShixuViewContext) {
   new TextPromptModal(ctx.app, {
     title: tr("common.newList"),
@@ -64,6 +66,7 @@ export function promptNewList(ctx: ShixuViewContext) {
   }).open();
 }
 
+// @tg: implements:: [[openspec:task-lists#Renaming lists]]
 function promptRenameList(ctx: ShixuViewContext, oldName: string) {
   new TextPromptModal(ctx.app, {
     title: tr("view.renameTitle", { oldName }),

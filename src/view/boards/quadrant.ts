@@ -4,6 +4,7 @@ import { taskCoversDate, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board */
+// @tg: implements:: [[openspec:matrix-board#Matrix filters]]
 export function quadDateMatches(ctx: ShixuViewContext, t: TaskNode): boolean {
   if (ctx.quadDateFilter === "all") return true;
   const now = today();

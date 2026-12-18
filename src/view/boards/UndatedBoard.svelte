@@ -9,6 +9,7 @@
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
 
+  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {

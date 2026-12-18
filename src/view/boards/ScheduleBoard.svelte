@@ -11,6 +11,8 @@
   import { taskDrag } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
+  // @tg: implements:: [[openspec:planning-boards#Schedule timeline]]
+  // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string };
@@ -61,6 +63,7 @@
   let dragOverHour = $state<number | null>(null);
 
   // Drag a task onto an hour slot → set it to this date + HH:00
+  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
   async function ondrop(ev: DragEvent, hourStr: string) {
     dragOverHour = null;
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
@@ -72,6 +75,7 @@
   }
 
   // Click an empty slot to create an event at that time directly
+  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
   function onSlotClick(ev: MouseEvent, hourStr: string) {
     if (ev.target !== ev.currentTarget) return;
     new AddTaskModal(ctx.app, ctx.store, {

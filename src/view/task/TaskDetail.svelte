@@ -15,6 +15,8 @@
   import { icon, swipeClose } from "../attach";
   import ColCount from "../ColCount.svelte";
 
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]]
   let { ctx, list, task }: { ctx: ShixuViewContext; list: ListInfo; task: TaskNode } = $props();
 
   let root: HTMLElement;
@@ -71,6 +73,7 @@
 
   // ---------- Closing ----------
 
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
   function closeFlushed() {
     void ctx.flushPendingEdits().then(() => {
       ctx.selectedId = null;
@@ -91,6 +94,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]]
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -148,6 +152,7 @@
     }
   }
 
+  // @tg: implements:: [[openspec:task-detail#Title and note]]
   function onTitleChange(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
@@ -169,6 +174,7 @@
   let noteEl: HTMLTextAreaElement;
   let noteTimer: number | null = null;
   let noteDirty = false;
+  // @tg: implements:: [[openspec:task-detail#Title and note]]
   async function flushNote(emit = false) {
     if (noteTimer !== null) {
       window.clearTimeout(noteTimer);
@@ -194,6 +200,8 @@
    * (or closing the drawer, Ctrl+Enter); changes made without focus (e.g. a touch picker) are still saved immediately.
    */
   const pendingFieldSaves = new Set<() => void>();
+  // @tg: implements:: [[openspec:task-detail#Dates, time and repeat]]
+  // @tg: implements:: [[openspec:task-detail#Saving date and time inputs]]
   function saveOnLeave(save: (inp: HTMLInputElement) => void): Attachment<HTMLInputElement> {
     return (inp) => {
       let dirty = false;
@@ -255,12 +263,14 @@
     if ((inp.value || null) !== (task.time || null)) void ctx.store.update(task.id, { time: inp.value || null });
   });
 
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
   function quickDate(date: string | null) {
     if (date === null) void ctx.store.update(task.id, { due: null, startDate: null });
     else void ctx.store.postpone(task.id, date);
   }
 
   /** Toolbar of the quick date buttons: arrow keys / Home / End only move focus, the whole group takes a single Tab stop */
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]]
   function onQuickKey(ev: KeyboardEvent) {
     const buttons = Array.from((ev.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>("button"));
     const cur = buttons.indexOf(ev.target as HTMLButtonElement);
@@ -297,12 +307,14 @@
     else ctx.expandedDoneSubs.add(doneKey);
   }
 
+  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
   function onSubTitleChange(ev: Event, id: string, title: string) {
     const el = ev.currentTarget as HTMLInputElement;
     if (el.value.trim()) void ctx.store.update(id, { title: el.value.trim() });
     else el.value = title;
   }
 
+  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
   async function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     const el = ev.currentTarget as HTMLInputElement;
@@ -316,6 +328,7 @@
 
   // ---------- List, tags and actions ----------
 
+  // @tg: implements:: [[openspec:task-detail#List selector]]
   async function onListChange(ev: Event) {
     const targetName = (ev.currentTarget as HTMLSelectElement).value;
     if (!targetName || targetName === list.name) return;
@@ -327,6 +340,7 @@
     }
   }
 
+  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
   function addTag(raw: string) {
     const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
     if (clean && !isValidTag(clean)) {
@@ -336,6 +350,7 @@
     if (clean && !(task.tags || []).includes(clean)) void ctx.store.update(task.id, { tags: [...(task.tags || []), clean] });
   }
 
+  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
   function removeTag(tg: string) {
     void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => x !== tg) });
   }
@@ -371,12 +386,14 @@
     }
   }
 
+  // @tg: implements:: [[openspec:task-detail#Drawer footer]]
   async function remove() {
     await ctx.store.remove(task.id);
     ctx.selectedId = null;
     new Notice(tr("common.deleted"));
   }
 
+  // @tg: implements:: [[openspec:task-detail#Drawer footer]]
   function openInFile() {
     void ctx.flushPendingEdits().then(() => ctx.openTaskInFile(task.id));
   }

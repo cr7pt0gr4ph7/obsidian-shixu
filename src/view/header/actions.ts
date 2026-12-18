@@ -10,6 +10,7 @@ export function sortLabel(ctx: ShixuViewContext): string {
   return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
 }
 
+// @tg: implements:: [[openspec:main-view#Sort mode]]
 export async function cycleSortMode(ctx: ShixuViewContext) {
   const st = ctx.store.getSettings();
   const cur = ctx.sortMode();
@@ -18,6 +19,7 @@ export async function cycleSortMode(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+// @tg: implements:: [[openspec:main-view#Hide completed tasks]]
 export async function setHideDone(ctx: ShixuViewContext, hide: boolean) {
   const st = ctx.store.getSettings();
   st.hideDoneByView = st.hideDoneByView || { tasks: true, plan: true, month: false };
@@ -32,6 +34,7 @@ export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
   ctx.render();
 }
 
+// @tg: implements:: [[openspec:task-rows#Batch mode]]
 export function toggleBatchMode(ctx: ShixuViewContext) {
   ctx.batchMode = !ctx.batchMode;
   ctx.batchIds.clear();
@@ -64,6 +67,8 @@ export function moveSchedule(ctx: ShixuViewContext, delta: number | null) {
   ctx.render();
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
 export async function copyDailyReport(ctx: ShixuViewContext, done = tr("common.dailyReportCopiedToClipboard")) {
   try {
     await navigator.clipboard.writeText(buildDailyMarkdownReport(ctx.store));
@@ -73,6 +78,8 @@ export async function copyDailyReport(ctx: ShixuViewContext, done = tr("common.d
   }
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
 export async function copyWeeklyReport(ctx: ShixuViewContext) {
   try {
     await navigator.clipboard.writeText(buildWeeklyMarkdownReport(ctx.store));
@@ -82,6 +89,9 @@ export async function copyWeeklyReport(ctx: ShixuViewContext) {
   }
 }
 
+// @tg: implements:: [[openspec:planning-boards#Month reports and drops]]
+// @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
 export async function copyMonthlyReport(ctx: ShixuViewContext, done?: string) {
   const y = ctx.monthCursor.getFullYear();
   const m = ctx.monthCursor.getMonth();
@@ -94,6 +104,7 @@ export async function copyMonthlyReport(ctx: ShixuViewContext, done?: string) {
 }
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
+// @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
 

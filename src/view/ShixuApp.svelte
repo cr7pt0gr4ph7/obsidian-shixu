@@ -9,6 +9,7 @@
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
 
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   $effect(() => {

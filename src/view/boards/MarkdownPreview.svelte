@@ -1,6 +1,7 @@
 <script lang="ts">
   // Preview of a memo: a small Markdown subset (see parseMarkdown)
   import { parseMarkdown, type InlineToken } from "../markdown";
+  // @tg: implements:: [[openspec:memos#Preview]]
   let { text }: { text: string } = $props();
   const blocks = $derived(parseMarkdown(text));
 </script>

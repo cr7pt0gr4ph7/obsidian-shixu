@@ -35,6 +35,7 @@
     return !!tag && ctx.store.isTagPinned(tag);
   });
 
+  // @tg: implements:: [[openspec:main-view#Tag filter]]
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();

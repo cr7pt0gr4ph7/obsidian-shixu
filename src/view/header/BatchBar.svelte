@@ -5,6 +5,7 @@
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
 
+  // @tg: implements:: [[openspec:task-operations#Batch actions]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const lists = $derived.by(() => {

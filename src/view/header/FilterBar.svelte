@@ -15,12 +15,14 @@
     return ctx.store.allTags().slice(0, 8);
   });
 
+  // @tg: implements:: [[openspec:list-boards#Quick filters]]
   function setQuick(key: QuickFilter) {
     ctx.quickFilter = key;
     ctx.activeTag = null;
     ctx.render();
   }
 
+  // @tg: implements:: [[openspec:list-boards#Tag pills]]
   function toggleTag(tag: string) {
     ctx.activeTag = ctx.activeTag === tag ? null : tag;
     ctx.render();

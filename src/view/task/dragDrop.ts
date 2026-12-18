@@ -36,6 +36,9 @@ async function ensureManualSort(ctx: ShixuViewContext) {
 }
 
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
+// @tg: implements:: [[openspec:task-rows#Dragging tasks]]
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
+// @tg: implements:: [[openspec:task-operations#Manual order within lists]]
 export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((row, signal) => {
@@ -95,6 +98,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
 }
 
 /** Drop zone at the end of a list: dragging a task here moves it to the end of that list (also within the same list) */
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
 export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((zone, signal) => {
@@ -128,6 +132,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
 }
 
 /** A list section or column: dropping a task moves it to the list, dropping a column reorders the lists */
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
 export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
   return listeners((col, signal) => {
     col.addEventListener(
@@ -169,6 +174,7 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
 }
 
 /** Header of a kanban column: dragging it reorders the lists */
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
 export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
   return listeners((head, signal) => {
     head.draggable = true;
@@ -194,6 +200,7 @@ export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<
 }
 
 /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
+// @tg: implements:: [[openspec:planning-boards#Month reports and drops]]
 export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: string[]): Attachment<HTMLElement> {
   return listeners((el, signal) => {
     el.addEventListener(
@@ -232,6 +239,7 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
 }
 
 /** Task row in a day card: dropping another task of the same day places it before this task; tasks from other dates are left to the day card (reschedule) */
+// @tg: implements:: [[openspec:task-operations#Manual order within a day]]
 export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: string[]): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   const accepts = () => !!ctx.draggingTaskId && ctx.draggingTaskId !== taskId && dayIds.includes(ctx.draggingTaskId);

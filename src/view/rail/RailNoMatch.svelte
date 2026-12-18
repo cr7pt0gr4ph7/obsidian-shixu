@@ -4,6 +4,7 @@
    * so when it replaces the last entry, the content below doesn't jump up or down.
    * The empty .sx-rail-trail is as tall as the button area on the right of regular entries
    */
+  // @tg: implements:: [[openspec:sidebar#Sidebar search results]]
   let { text }: { text: string } = $props();
 </script>
 

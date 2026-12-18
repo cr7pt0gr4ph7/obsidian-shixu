@@ -11,6 +11,7 @@
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
 
+  // @tg: implements:: [[openspec:planning-boards#My week]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {

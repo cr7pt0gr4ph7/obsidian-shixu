@@ -9,6 +9,7 @@ const RAIL_MIN_WIDTH = 150;
 const RAIL_MAX_WIDTH = 480;
 export const RAIL_DEFAULT_WIDTH = 196;
 
+// @tg: implements:: [[openspec:sidebar#Resizable sidebar]]
 export function clampRailWidth(w: unknown): number {
   const n = typeof w === "number" && isFinite(w) ? w : RAIL_DEFAULT_WIDTH;
   return Math.round(Math.min(RAIL_MAX_WIDTH, Math.max(RAIL_MIN_WIDTH, n)));
@@ -19,6 +20,7 @@ export function isRailGroupCollapsed(ctx: ShixuViewContext, key: RailGroupKey): 
 }
 
 /** Collapse or expand a sidebar group; the state is saved in the settings */
+// @tg: implements:: [[openspec:sidebar#Collapsible groups]]
 export async function setRailGroupCollapsed(ctx: ShixuViewContext, key: RailGroupKey, collapsed: boolean) {
   const st = ctx.store.getSettings();
   st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: collapsed };
@@ -29,6 +31,7 @@ export async function setRailGroupCollapsed(ctx: ShixuViewContext, key: RailGrou
  * Record the current screen position of an entry in the sidebar (subsequent redraws keep it in place).
  * Only recorded when the sidebar is currently scrollable (has a scrollbar); otherwise the entry moves naturally with the content.
  */
+// @tg: implements:: [[openspec:sidebar#Stable position when favorites change]]
 export function anchorRailRow(ctx: ShixuViewContext, row: HTMLElement | null) {
   const key = row?.dataset.railKey;
   const rail = row?.closest<HTMLElement>(".sx-rail");
@@ -37,6 +40,7 @@ export function anchorRailRow(ctx: ShixuViewContext, row: HTMLElement | null) {
 }
 
 /** After the height of "My favorites" changes, adjust the sidebar scroll so the recorded entry keeps its original screen position; if the entry no longer exists, keep the original scroll position */
+// @tg: implements:: [[openspec:sidebar#Stable position when favorites change]]
 export function applyRailAnchor(ctx: ShixuViewContext, rail: HTMLElement) {
   const anchor = ctx.railAnchor;
   if (!anchor) return;
@@ -53,12 +57,14 @@ export function railRowOf(ev: MouseEvent): HTMLElement | null {
 }
 
 /** Match a name against the input in the sidebar search box (case-insensitive) */
+// @tg: implements:: [[openspec:sidebar#Sidebar search results]]
 export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", name: string): boolean {
   const q = ctx.railSearch[key].query.toLowerCase();
   return !q || name.toLowerCase().includes(q);
 }
 
 /** Badge count of a section entry (open tasks), or null for none */
+// @tg: implements:: [[openspec:sidebar#Section counts]]
 export function sectionCount(ctx: ShixuViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
