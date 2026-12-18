@@ -1066,7 +1066,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-lists#List color and icon]]
   // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
-  // @tg: implements:: [[openspec:task-lists#Default list icon]]
+  // @tg: implements:: [[openspec:task-lists#Default list icon]] {reviewed: "fp:a7d948dc10d4"}
   iconOf(name: string): string {
     const fromFile = this.listProperty(name, this.listPropertyNames().icon);
     if (typeof fromFile === "string") {

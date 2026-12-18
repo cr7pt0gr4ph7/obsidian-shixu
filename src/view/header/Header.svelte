@@ -50,19 +50,19 @@
   });
   const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]]
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:a4e7709c6726"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]]
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:a4e7709c6726"}
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]]
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:a4e7709c6726"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -80,7 +80,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]]
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:a4e7709c6726"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();

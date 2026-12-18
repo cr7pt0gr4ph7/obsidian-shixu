@@ -53,8 +53,8 @@ export class ShixuView extends ItemView {
     this.ctx.setSection(sec);
   }
 
-  // @tg: implements:: [[openspec:main-view#Opening the view]]
-  // @tg: implements:: [[openspec:main-view#Day rollover]]
+  // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:3144ee1ec2f0"}
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:3144ee1ec2f0"}
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.render()));
     this.contentEl.tabIndex = -1;

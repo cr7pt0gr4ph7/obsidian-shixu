@@ -26,8 +26,8 @@
   import { withShortcut } from "../shortcuts";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]]
-  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]]
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
   let {
     app,
     store,
@@ -61,7 +61,7 @@
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:567eba0d9ce8"}
   function pickPreset(i: number) {
     due = datePresets[i].val;
     if (!due) start = "";
@@ -102,8 +102,8 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]]
-  // @tg: implements:: [[openspec:new-task-dialog#Create as done]]
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
   async function submit(markDone = false) {
     if (submitting) return;
     const v = title.trim();

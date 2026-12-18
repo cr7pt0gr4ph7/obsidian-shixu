@@ -17,7 +17,7 @@
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
 
-  // @tg: implements:: [[openspec:main-view#Sections]]
+  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:52a10e025ec0"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   let board: HTMLElement;
@@ -67,7 +67,7 @@
    * Scroll today's card of "My day" or "My week" into view: centered when it fits in the board,
    * otherwise with its top at the top of the board (inside the board's padding)
    */
-  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]]
+  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]] {reviewed: "fp:52a10e025ec0"}
   function scrollTodayIntoView() {
     const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
     if (!card) return;

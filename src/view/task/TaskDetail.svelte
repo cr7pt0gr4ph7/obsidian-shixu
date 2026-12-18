@@ -16,8 +16,8 @@
   import { icon, swipeClose } from "../attach";
   import ColCount from "../ColCount.svelte";
 
-  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
-  // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]]
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:1bfabd38c72f"}
+  // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:1bfabd38c72f"}
   let { ctx, list, task }: { ctx: ShixuViewContext; list: ListInfo; task: TaskNode } = $props();
 
   let root: HTMLElement;
@@ -52,7 +52,7 @@
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
 
-  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:1bfabd38c72f"}
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
@@ -104,7 +104,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
-  // @tg: implements:: [[openspec:task-detail#Keyboard saving]]
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:1bfabd38c72f"}
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -162,7 +162,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Title and note]]
+  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:1bfabd38c72f"}
   function onTitleChange(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
@@ -210,8 +210,8 @@
    * (or closing the drawer, Ctrl+Enter); changes made without focus (e.g. a touch picker) are still saved immediately.
    */
   const pendingFieldSaves = new Set<() => void>();
-  // @tg: implements:: [[openspec:task-detail#Dates, time and repeat]]
-  // @tg: implements:: [[openspec:task-detail#Saving date and time inputs]]
+  // @tg: implements:: [[openspec:task-detail#Dates, time and repeat]] {reviewed: "fp:1bfabd38c72f"}
+  // @tg: implements:: [[openspec:task-detail#Saving date and time inputs]] {reviewed: "fp:1bfabd38c72f"}
   function saveOnLeave(save: (inp: HTMLInputElement) => void): Attachment<HTMLInputElement> {
     return (inp) => {
       let dirty = false;
@@ -317,7 +317,7 @@
     else ctx.expandedDoneSubs.add(doneKey);
   }
 
-  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
+  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]] {reviewed: "fp:1bfabd38c72f"}
   function onSubTitleChange(ev: Event, id: string, title: string) {
     const el = ev.currentTarget as HTMLInputElement;
     if (el.value.trim()) void ctx.store.update(id, { title: el.value.trim() });
@@ -338,7 +338,7 @@
 
   // ---------- List, tags and actions ----------
 
-  // @tg: implements:: [[openspec:task-detail#List selector]]
+  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:1bfabd38c72f"}
   async function onListChange(ev: Event) {
     const targetName = (ev.currentTarget as HTMLSelectElement).value;
     if (!targetName || targetName === list.name) return;
@@ -350,7 +350,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
+  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]] {reviewed: "fp:1bfabd38c72f"}
   function addTag(raw: string) {
     const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
     if (clean && !isValidTag(clean)) {
@@ -396,7 +396,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Drawer footer]]
+  // @tg: implements:: [[openspec:task-detail#Drawer footer]] {reviewed: "fp:1bfabd38c72f"}
   async function remove() {
     await ctx.store.remove(task.id);
     ctx.selectedId = null;
