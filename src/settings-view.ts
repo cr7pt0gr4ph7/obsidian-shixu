@@ -515,8 +515,8 @@ export class ShixuSettingTab extends PluginSettingTab {
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
-  // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]]
-  // @tg: implements:: [[openspec:settings#Quick add settings and help]]
+  // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]] {reviewed: "fp:8bb9ac1b393f"}
+  // @tg: implements:: [[openspec:settings#Quick add settings and help]] {reviewed: "fp:8bb9ac1b393f"}
   private keywordDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
