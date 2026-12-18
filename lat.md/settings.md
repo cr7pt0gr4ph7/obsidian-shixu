@@ -20,7 +20,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Quick add settings and help]]
 - defines:: [[openspec:settings#Customizations]]
 
-"Customizations" holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
+"Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
 
 ### View preferences
 

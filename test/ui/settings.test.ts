@@ -517,7 +517,8 @@ describe("settings", () => {
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       expect(t.toggle(NAME).checked).toBe(false);
       expect(h.settings.batchClickSelectsOnly).toBe(false);
-      // help stays last
+      // between General and Markdown fields; help stays last
+      expect(t.headings().slice(0, 3)).toEqual(["General", "Customizations", "Markdown fields"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 

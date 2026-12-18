@@ -290,9 +290,9 @@ class ShixuSettingTab extends PluginSettingTab {
         });
       });
 
+    this.displayCustomizations(containerEl);
     this.displayFieldSettings(containerEl);
     this.displayKeywordSettings(containerEl);
-    this.displayCustomizations(containerEl);
 
     new Setting(containerEl).setName(tr("settings.helpQuickSyntax")).setHeading();
     const help = containerEl.createDiv("sx-help-box");
