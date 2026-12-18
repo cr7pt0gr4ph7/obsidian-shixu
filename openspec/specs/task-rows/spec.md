@@ -1,0 +1,273 @@
+# task-rows Specification
+
+## Purpose
+
+Defines how a task is shown as a row on every board and what the user can do with it there:
+complete it, open it, rename it, expand its subtasks, use its menu, drag it, and select it in
+batch mode.
+
+## Requirements
+
+### Requirement: Row content
+
+A task row SHALL show a completion circle in its list's color (`✓` for completed, `✕` for failed),
+the title with `[[wikilinks]]` rendered as clickable links (`[[target|alias]]` shows the alias), the
+number of completed subtasks (`1/3`) if it has subtasks, and right-aligned meta information.
+
+#### Scenario: Wikilink with alias
+- **WHEN** a task is titled `Read [[Book notes|notes]]`
+- **THEN** the row shows "Read notes" with "notes" as a link
+
+#### Scenario: Circle states
+- **GIVEN** the red list `Work` with an open, a completed and a failed task
+- **THEN** their circles are red, the completed one shows `✓` and the failed one `✕`
+
+#### Scenario: Plain wikilink
+- **WHEN** a task is titled `Read [[Book notes]]`
+- **THEN** the row shows "Read Book notes" with "Book notes" as a link
+
+#### Scenario: Subtask count
+- **GIVEN** a task with three subtasks, one of them completed
+- **THEN** its row shows `1/3`
+
+#### Scenario: No count without subtasks
+- **GIVEN** a task without subtasks
+- **THEN** its row shows no subtask count
+
+### Requirement: Row meta information
+
+For an
+open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, the repeat rule
+(`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
+a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
+or is overdue. Overdue dates SHALL be highlighted.
+
+#### Scenario: Overdue task
+- **GIVEN** today is 2026-12-05 and auto-postpone is off
+- **WHEN** the row of `- [ ] a 📅 2026-12-03` is shown
+- **THEN** its date is highlighted as overdue and it shows "Postponed 2 days"
+
+#### Scenario: Note icon
+- **GIVEN** a task with the note lines `first` and `second`
+- **THEN** its row shows a note icon with the tooltip `first` / `second`
+
+#### Scenario: Tags and repeat rule
+- **GIVEN** the interface is English and the task `- [ ] a #work 🔁 every week`
+- **THEN** its row shows the chip `#work` and `↻ Weekly`
+
+#### Scenario: Relative dates
+- **GIVEN** the interface is English and today is Saturday 2026-12-05
+- **THEN** a task dated 2026-12-05 shows "Today", one dated 2026-12-06 "Tomorrow", one dated 2026-12-09 "Wed" and one dated 2026-12-16 "12/16 Wed"
+
+#### Scenario: Date with time
+- **GIVEN** today is 2026-12-05
+- **WHEN** the row of `- [ ] a 📅 2026-12-06 ⏰ 09:30` is shown
+- **THEN** its meta shows "Tomorrow 09:30"
+
+#### Scenario: Multi-day range
+- **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10` is shown in "All"
+- **THEN** its meta shows `12/8~12/10 · 3 days`
+
+#### Scenario: Start date only
+- **GIVEN** today is 2026-12-05
+- **WHEN** the row of `- [ ] a 🛫 2026-12-06` is shown
+- **THEN** its meta shows "From Tomorrow"
+
+#### Scenario: Postponed task not overdue
+- **GIVEN** today is 2026-12-05
+- **WHEN** the row of `- [ ] a 📅 2026-12-05 [postponed::3]` is shown
+- **THEN** it shows "Postponed 3 days" and its date is not highlighted
+
+### Requirement: Meta of completed tasks
+
+For a completed or failed task the meta SHALL be
+"Completed <date> <weekday>" or "Failed <date> <weekday>". Open important and urgent tasks SHALL be
+marked by priority color.
+
+#### Scenario: Completed task
+- **WHEN** a task completed on Saturday 2026-12-05 is shown
+- **THEN** its meta reads "Completed 2026-12-05 Sat"
+
+#### Scenario: Failed task
+- **WHEN** a task failed on Saturday 2026-12-05 is shown
+- **THEN** its meta reads "Failed 2026-12-05 Sat"
+
+#### Scenario: No tags or dates for completed tasks
+- **WHEN** the row of `- [x] a #work 📅 2026-12-03 ✅ 2026-12-05` is shown
+- **THEN** its meta shows only "Completed 2026-12-05 Sat"
+
+#### Scenario: Priority color
+- **GIVEN** an open important and urgent task and an open normal task
+- **THEN** the first row is marked with the color of quadrant Ⅰ and the second has no priority color
+
+### Requirement: Row actions
+
+Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
+drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip SHALL toggle that tag
+filter. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
+non-empty title, Escape cancels.
+
+#### Scenario: Rename in place
+- **WHEN** the user double-clicks a title, types `New title` and presses Enter
+- **THEN** the task is saved with the title `New title`
+
+#### Scenario: Complete with the circle
+- **WHEN** the user clicks the circle of an open task
+- **THEN** the task is completed, and clicking the circle again reopens it
+
+#### Scenario: Open the drawer
+- **WHEN** the user clicks the row outside the circle, links and chips
+- **THEN** the task opens in the detail drawer
+
+#### Scenario: Open a wikilink
+- **WHEN** the user clicks the link "notes" in `Read [[Book notes|notes]]`
+- **THEN** the note `Book notes` opens and the drawer does not open
+
+#### Scenario: Tag chip toggles the filter
+- **WHEN** the user clicks the chip `#work` twice
+- **THEN** the tag filter `#work` is set and cleared again
+
+#### Scenario: Leave the field to save
+- **WHEN** the user double-clicks a title, types `New title` and clicks elsewhere
+- **THEN** the task is saved with the title `New title`
+
+#### Scenario: Escape cancels renaming
+- **WHEN** the user double-clicks the title `Old`, types `New` and presses Escape
+- **THEN** the task keeps the title `Old`
+
+#### Scenario: Empty title not saved
+- **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
+- **THEN** the task keeps the title `Old`
+
+### Requirement: Subtasks in rows
+
+A task with subtasks SHALL show a chevron that expands or collapses its subtasks for the session.
+Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
+"Completed subtasks (n)" toggle, which is open while a search is active.
+
+#### Scenario: Expand subtasks
+- **WHEN** the user clicks the chevron of a task with two open and one completed subtask
+- **THEN** the two open subtasks and a "Completed subtasks (1)" toggle are shown
+
+#### Scenario: Collapse subtasks
+- **GIVEN** the subtasks of a task are expanded
+- **WHEN** the user clicks the chevron
+- **THEN** the subtasks are hidden
+
+#### Scenario: Show completed subtasks
+- **GIVEN** a task's subtasks are expanded with "Completed subtasks (1)"
+- **WHEN** the user clicks the toggle
+- **THEN** the completed subtask is shown below the open ones
+
+#### Scenario: Search opens the completed subtasks
+- **GIVEN** a task with the completed subtask `Send invoice` and its subtasks expanded
+- **WHEN** the user searches for `invoice`
+- **THEN** the "Completed subtasks (1)" toggle is open and `Send invoice` is shown
+
+#### Scenario: Expanded state is not saved
+- **GIVEN** the user expanded the subtasks of a task
+- **WHEN** the user closes and reopens the Shixu view
+- **THEN** the subtasks are collapsed
+
+#### Scenario: No chevron without subtasks
+- **GIVEN** a task without subtasks
+- **THEN** its row shows no chevron
+
+### Requirement: Task menu
+
+Right-clicking a row or its circle, or long-pressing it for 500 ms on a touch device (cancelled if the
+finger moves more than 10 pixels; the device vibrates briefly), SHALL open a menu with: "Mark
+complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", "Postpone one
+week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
+
+#### Scenario: Postpone a week
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user chooses "Postpone one week"
+- **THEN** the task's date becomes 2026-12-12
+
+#### Scenario: Menu items of an open task
+- **WHEN** the user right-clicks an open task's row
+- **THEN** the menu offers "Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Open file" and "Delete"
+
+#### Scenario: Menu of a completed task
+- **WHEN** the user right-clicks a completed task's row
+- **THEN** the menu offers "Reopen" and no "Mark failed"
+
+#### Scenario: Move to list submenu
+- **GIVEN** the lists `Inbox`, `Work` and `Home`, and a task in `Inbox`
+- **WHEN** the user opens "Move to list"
+- **THEN** the submenu offers `Work` and `Home`
+
+#### Scenario: Move to today and tomorrow
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user chooses "Move to today" or "Move to tomorrow"
+- **THEN** the task's date becomes 2026-12-05 or 2026-12-06
+
+#### Scenario: Right-click the circle
+- **WHEN** the user right-clicks the circle of a task
+- **THEN** the task menu opens and the task is not completed
+
+#### Scenario: Long-press on a touch device
+- **GIVEN** a touch device
+- **WHEN** the user holds a task row for 500 ms without moving
+- **THEN** the device vibrates briefly and the task menu opens
+
+#### Scenario: Long-press cancelled by moving
+- **GIVEN** a touch device
+- **WHEN** the user touches a task row and moves the finger 20 pixels within 500 ms
+- **THEN** no menu opens
+
+### Requirement: Dragging tasks
+
+On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
+list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
+hour slots and matrix quadrants. While a task is dragged over a target, the target SHALL be
+highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
+
+#### Scenario: Touch device
+- **GIVEN** a device with a coarse pointer
+- **THEN** task rows are not draggable and long-press opens the menu
+
+#### Scenario: Drop target highlight
+- **GIVEN** a device with a fine pointer
+- **WHEN** the user drags a task over the list `Home` in the sidebar
+- **THEN** the entry of `Home` is highlighted until the task leaves it or is dropped
+
+#### Scenario: No dragging in batch mode
+- **GIVEN** batch mode is on
+- **THEN** task rows are not draggable
+
+#### Scenario: Drop targets
+- **GIVEN** a device with a fine pointer
+- **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, a day card, a calendar day, a schedule hour slot or a matrix quadrant
+
+### Requirement: Batch mode
+
+The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode top-level rows
+SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
+drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
+task-operations). Leaving batch mode SHALL clear the selection.
+
+#### Scenario: Select by clicking rows
+- **GIVEN** batch mode is on
+- **WHEN** the user clicks two rows
+- **THEN** both are checked and the bar shows "2 selected"
+
+#### Scenario: Checkboxes and closed drawer
+- **GIVEN** a task is open in the detail drawer
+- **WHEN** the user clicks "Batch"
+- **THEN** the drawer closes and top-level rows show checkboxes instead of circles
+
+#### Scenario: Deselect a row
+- **GIVEN** batch mode is on with two rows selected
+- **WHEN** the user clicks one of them again
+- **THEN** it is unchecked and the bar shows "1 selected"
+
+#### Scenario: Leave batch mode
+- **GIVEN** batch mode is on with two rows selected
+- **WHEN** the user clicks "Batch" again and then turns batch mode on once more
+- **THEN** no row is selected
+
+#### Scenario: Batch mode from the mobile menu
+- **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
+- **THEN** batch mode is on

@@ -1,0 +1,467 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/task-file-format/spec.md
+import { describe, expect, it, vi } from "vitest";
+import type { TaskNode } from "../../src/store";
+import type { Harness, SetupOptions } from "./harness";
+import { TASKS, setup, text } from "./harness";
+
+/** The All view, showing completed tasks; overdue dates are kept as they are written */
+const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
+const EN_FIELDS = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
+/** A filler task: completing it makes the plugin save its list */
+const FILLER = "zz";
+
+/** Boot with the list Home holding `content` (task section) in the All view */
+function boot(content: string, opts: SetupOptions = {}) {
+  return setup({ ...opts, files: { Home: content, ...(opts.files ?? {}) }, settings: { ...ALL, ...(opts.settings ?? {}) } });
+}
+
+/** Obsidian's interface languages, for tests of a new installation */
+const LANGUAGES = [
+  { obsidian: "English", language: "en" as const },
+  { obsidian: "Chinese", language: "zh" as const },
+];
+
+/**
+ * Run `check` on a new installation (no settings file) in Obsidian set to `language`, with the list Home holding
+ * `content` and a filler task, opened from the sidebar. The initial settings follow the interface language when the
+ * settings module loads, so the plugin is loaded anew. `save` saves Home through the view and returns its task
+ * lines without the filler.
+ */
+async function newInstall(language: "en" | "zh", content: string, check: (h: Harness, save: () => Promise<string[]>) => Promise<void>) {
+  localStorage.setItem("language", language);
+  vi.resetModules();
+  try {
+    const fresh: typeof import("./harness") = await import("./harness");
+    const { DEFAULT_SETTINGS } = await import("../../src/settings");
+    const path = `${DEFAULT_SETTINGS.folder}/Home.md`;
+    const h = await fresh.setup({ lang: language, files: { [path]: `# Home\n\n${content}\n- [ ] ${FILLER}\n` }, rawData: undefined });
+    try {
+      await h.click(h.railItem("Home"));
+      await check(h, async () => {
+        await h.click(h.$(".sx-circle", h.row(FILLER))!);
+        return h.lines(path).filter((l) => !l.includes(FILLER));
+      });
+    } finally {
+      for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();
+      h.plugin.onunload();
+    }
+  } finally {
+    localStorage.removeItem("language");
+    vi.resetModules();
+  }
+}
+
+/** All tasks of a list, subtasks included, in file order */
+function allTasks(h: Harness, list = "Home"): TaskNode[] {
+  const out: TaskNode[] = [];
+  const walk = (ts: TaskNode[]) => ts.forEach((t) => (out.push(t), walk(t.children)));
+  walk(h.store.list(list)!.tasks);
+  return out;
+}
+
+/** The task titled `title`, after checking that the view shows a row for it */
+function task(h: Harness, title: string, list = "Home"): TaskNode {
+  expect(h.queryRow(title)).not.toBeNull();
+  const t = allTasks(h, list).find((x) => x.title === title);
+  if (!t) throw new Error(`No task "${title}"`);
+  return t;
+}
+
+/** Complete the filler task in the view, so the plugin saves Home, and return the file's task lines without it */
+async function save(h: Harness) {
+  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  return h.lines("Home").filter((l) => !l.includes(FILLER));
+}
+
+/** Read `lines` (and a filler task) from Home, save the list through the view and return what was written */
+async function roundTrip(lines: string, opts: SetupOptions = {}) {
+  const h = await boot(`${lines}\n- [ ] ${FILLER}`, opts);
+  return save(h);
+}
+
+const m = (h: Harness) => h.modal.contentEl;
+
+/** Create the task `title` in the "New task" dialog */
+async function create(h: Harness, title: string) {
+  await h.click(h.$(".sx-header-add")!);
+  await h.advance(30);
+  await h.type(m(h).querySelector(".sx-add-title-inp") as HTMLInputElement, title);
+  await h.click(h.button("Create task", m(h)));
+  expect(h.modals).toHaveLength(0);
+}
+
+/** The input of a setting in the plugin's settings tab */
+function settingInput(h: Harness, name: string) {
+  const tab = h.app.__settingTabs[0];
+  document.body.appendChild(tab.containerEl);
+  tab.display();
+  const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
+  if (!s) throw new Error(`No setting "${name}"`);
+  return s.querySelector("input:not([type=checkbox])") as HTMLInputElement;
+}
+
+describe("task file format", () => {
+  describe("list file layout", () => {
+    // @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list without frontmatter or preamble]]
+    it("writes the heading, an empty line and the tasks", async () => {
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: `# Home\n- [ ] a\n- [ ] ${FILLER}\n` }, settings: ALL });
+      await h.contextmenu(h.row(FILLER).querySelector(":scope > .sx-task-line")!);
+      await h.chooseMenu("Delete");
+      expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#List file layout#Wrong heading is replaced]]
+    it("replaces a heading that does not match the list name", async () => {
+      const h = await boot(`# Old name\n\n- [ ] a\n- [ ] ${FILLER}\n`);
+      await save(h);
+      expect(h.file("Home")!.split("\n")[0]).toBe("# Home");
+      expect(h.file("Home")).not.toContain("Old name");
+    });
+  });
+
+  describe("reading the task section", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Reading the task section#Frontmatter, heading and preamble]]
+    it("keeps the frontmatter, drops the heading and keeps the text before the first task as the preamble", async () => {
+      const h = await setup({ files: { [`${TASKS}/T.md`]: "---\na: 1\n---\n# T\npre\n- [ ] x\n" }, settings: ALL });
+      const list = h.store.list("T")!;
+      expect(list.frontmatter).toBe("---\na: 1\n---\n");
+      expect(list.preamble).toBe("pre");
+      expect(list.tasks.map((t) => t.title)).toEqual(["x"]);
+      expect(h.titles()).toEqual(["x"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Reading the task section#Text after the first task]]
+    it("reads tasks after a line of text and does not add the text to the preamble", async () => {
+      const h = await setup({ files: { [`${TASKS}/T.md`]: "# T\n- [ ] a\nSome text\n- [ ] b\n" }, settings: ALL });
+      const list = h.store.list("T")!;
+      expect(list.tasks.map((t) => t.title)).toEqual(["a", "b"]);
+      expect(list.preamble).not.toContain("Some text");
+      expect(h.titles()).toEqual(["a", "b"]);
+    });
+  });
+
+  describe("task lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Box without a space]]
+    it("reads -[ ] a as the open task a", async () => {
+      const h = await boot("-[ ] a");
+      expect(task(h, "a").status).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Bare dash]]
+    it("reads a bare dash as an open task with an empty title", async () => {
+      const h = await boot("-");
+      expect(allTasks(h).map((t) => [t.title, t.status])).toEqual([["", " "]]);
+      expect(h.titles()).toEqual([""]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Other horizontal rules]]
+    it("does not read *** or ___ as tasks", async () => {
+      const h = await boot("- [ ] a\n***\n___");
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a"]);
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Indented task line]]
+    it("reads an indented - [x] line as a completed task", async () => {
+      const h = await boot("- [ ] p\n  - [x] b");
+      const b = allTasks(h).find((t) => t.title === "b")!;
+      expect(b.status).toBe("x");
+      expect(h.store.list("Home")!.tasks[0].children).toContain(b);
+    });
+  });
+
+  describe("date attributes", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Created date]]
+    it("reads ➕ as the created date and removes it from the title", async () => {
+      const h = await boot("- [ ] a ➕ 2026-12-01");
+      expect(task(h, "a").createdAt).toBe("2026-12-01");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Scheduled emoji as date]]
+    it("reads ⏳ as the date while 📅 is selected", async () => {
+      const h = await boot("- [ ] a ⏳ 2026-12-03", { settings: { dayEmoji: "📅" } });
+      expect(task(h, "a").due).toBe("2026-12-03");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Attributes in any order]]
+    it("reads the date attributes in any order", async () => {
+      const h = await boot("- [ ] t ⏰ 10:00 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01");
+      expect(task(h, "t")).toMatchObject({ createdAt: "2026-12-01", startDate: "2026-12-02", due: "2026-12-03", time: "10:00" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Whitespace collapsed]]
+    it("collapses runs of whitespace in the title", async () => {
+      const h = await boot("- [ ] Buy   milk 📅 2026-12-03   today");
+      expect(task(h, "Buy milk today").due).toBe("2026-12-03");
+    });
+  });
+
+  describe("status and field attributes", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Priority emojis]]
+    it("reads ⏫ as important and 🔺 as urgent", async () => {
+      const h = await boot("- [ ] a ⏫ 🔺");
+      expect(task(h, "a")).toMatchObject({ important: true, urgent: true });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Order field]]
+    it("reads [order::-1.5] as the manual position", async () => {
+      const h = await boot("- [ ] a [order::-1.5]");
+      expect(task(h, "a").order).toBe(-1.5);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Completion date]]
+    it("reads ✅ as the completion date of a completed task", async () => {
+      const h = await boot("- [x] a ✅ 2026-12-05");
+      expect(allTasks(h)[0]).toMatchObject({ title: "a", status: "x", completedAt: "2026-12-05" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Postponed field]]
+    it("reads [postponed::3] as 3 postponed days", async () => {
+      const h = await boot("- [ ] a [postponed::3]");
+      expect(task(h, "a").postponed).toBe(3);
+    });
+  });
+
+  describe("attribute value formats", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Attribute value formats#One-digit month]]
+    it("normalizes a one-digit month, day and hour", async () => {
+      const h = await boot("- [ ] a 📅 2026-1-5 ⏰ 9:05");
+      expect(task(h, "a")).toMatchObject({ due: "2026-01-05", time: "09:05" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Attribute value formats#Compact created and start dates]]
+    it("reads ➕ and 🛫 without a space before the date", async () => {
+      const h = await boot("- [ ] a ➕2026-12-01 🛫2026-12-02");
+      expect(task(h, "a")).toMatchObject({ createdAt: "2026-12-01", startDate: "2026-12-02" });
+    });
+  });
+
+  describe("repeat rule syntax", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Upper-case single-period rule]]
+    it("reads EVERY WEEKDAY as every weekday", async () => {
+      const h = await boot("- [ ] a 🔁 EVERY WEEKDAY");
+      expect(task(h, "a").repeat).toBe("every weekday");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Interval in days]]
+    it("reads every 3 days", async () => {
+      const h = await boot("- [ ] a 🔁 every 3 days");
+      expect(task(h, "a").repeat).toBe("every 3 days");
+    });
+  });
+
+  describe("tag recognition", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Duplicate tag]]
+    it("records a repeated tag once", async () => {
+      const h = await boot("- [ ] a #x #x");
+      expect(allTasks(h)[0].tags).toEqual(["x"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Allowed characters]]
+    it("allows letters, digits, _, -, / and emojis in tags", async () => {
+      const h = await boot("- [ ] a #ok_go-1/b #🎉");
+      expect(allTasks(h)[0].tags).toEqual(["ok_go-1/b", "🎉"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Numeric tag]]
+    it("does not read #2026 as a tag and keeps it in the title", async () => {
+      const h = await boot("- [ ] a #2026");
+      expect(task(h, "a #2026").tags).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag ends at General Punctuation]]
+    it("ends a tag at an em dash", async () => {
+      const h = await boot("- [ ] a #tag—more");
+      expect(allTasks(h)[0].tags).toEqual(["tag"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag at the start]]
+    it("reads a tag at the start of the text", async () => {
+      const h = await boot("- [ ] #urgent call");
+      expect(allTasks(h)[0].tags).toEqual(["urgent"]);
+    });
+  });
+
+  describe("subtasks and notes", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Tab indentation]]
+    it("reads a tab-indented task line as a subtask", async () => {
+      const h = await boot("- [ ] p\n\t- [ ] c");
+      expect(h.store.list("Home")!.tasks.map((t) => [t.title, t.children.map((c) => c.title)])).toEqual([["p", ["c"]]]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Empty line ends the note]]
+    it("ends a note at an empty line", async () => {
+      const h = await boot("- [ ] p\n  > n1\n\n  > n2");
+      expect(task(h, "p").note).toEqual(["n1"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Note after a subtask]]
+    it("adds a note line after a subtask to the subtask", async () => {
+      const h = await boot("- [ ] a\n  - [ ] c\n  > n");
+      const [a] = h.store.list("Home")!.tasks;
+      expect(a.note).toEqual([]);
+      expect(a.children[0]).toMatchObject({ title: "c", note: ["n"] });
+    });
+  });
+
+  describe("writing task lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Attribute order]]
+    it("writes the attributes in a fixed order", async () => {
+      expect(
+        await roundTrip("- [ ] t #a 🔺 ⏫ [postponed::2] [order::3] 🔁 every day ⏰ 10:00 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01", {
+          settings: { fieldNames: EN_FIELDS },
+        })
+      ).toEqual(["- [ ] t #a ➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 ⏰ 10:00 🔁 every day [important::yes] [urgent::yes] [postponed::2] [order::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Zero postponed days not written]]
+    it("does not write zero postponed days", async () => {
+      expect(await roundTrip("- [-] f ❌ 2026-12-05 [postponed::0]")).toEqual(["- [-] f ❌ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Notes before subtasks]]
+    it("writes notes before subtasks, indented by two spaces per level", async () => {
+      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d")).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Tab indentation is normalized]]
+    it("writes a tab-indented subtask with two spaces", async () => {
+      expect(await roundTrip("- [ ] p\n\t- [ ] c")).toEqual(["- [ ] p", "  - [ ] c"]);
+    });
+  });
+
+  describe("configurable field names", () => {
+    const CUSTOM = { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "y" };
+
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Configured names are read and written]]
+    it("reads and writes the configured field names", async () => {
+      const h = await boot(`- [ ] a [prio::y] [rush::yes] [delay::2] [pos::1]\n- [ ] ${FILLER}`, { settings: { fieldNames: CUSTOM } });
+      expect(task(h, "a")).toMatchObject({ important: true, urgent: true, postponed: 2, order: 1 });
+      expect(await save(h)).toEqual(["- [ ] a [prio::y] [rush::y] [delay::2] [pos::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Case-insensitive names]]
+    it("reads field names and values regardless of case", async () => {
+      const h = await boot("- [ ] a [Important::YES]");
+      expect(task(h, "a").important).toBe(true);
+    });
+  });
+
+  describe("field values and renaming", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Accepted values for yes]]
+    it("accepts true, 1, 是, yes and the configured word as yes", async () => {
+      const h = await boot(["a::true", "b::1", "c::是", "d::yes", "e::y"].map((v) => `- [ ] ${v[0]} [important${v.slice(1)}]`).join("\n"), {
+        settings: { fieldNames: { ...EN_FIELDS, yes: "y" } },
+      });
+      expect(allTasks(h).map((t) => [t.title, t.important])).toEqual(["a", "b", "c", "d", "e"].map((t) => [t, true]));
+      expect(h.titles()).toEqual(["a", "b", "c", "d", "e"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Written with the configured names]]
+    it("writes a field read under its built-in Chinese name with the configured name", async () => {
+      expect(await roundTrip("- [ ] a [重要::是]", { settings: { fieldNames: EN_FIELDS } })).toEqual(["- [ ] a [important::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Renaming does not rewrite files]]
+    it("leaves the file unchanged after renaming a field until the list is saved again", async () => {
+      const h = await boot(`- [ ] a [important::yes]\n- [ ] ${FILLER}`);
+      const before = h.file("Home");
+      const writes = h.vault.writes.length;
+      await h.change(settingInput(h, "Important field"), "prio");
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.file("Home")).toBe(before);
+      expect(await save(h)).toEqual(["- [ ] a [prio::yes]"]);
+    });
+  });
+
+  describe("emoji shorthands for priority", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Off by default]]
+    it.each([
+      { ...LANGUAGES[0], line: "- [ ] a [important::yes] [urgent::yes]" },
+      { ...LANGUAGES[1], line: "- [ ] a [重要::是] [紧急::是]" },
+    ])("writes important and urgent as fields in a new installation of $obsidian Obsidian", async ({ language, line }) => {
+      await newInstall(language, "- [ ] a ⏫ 🔺", async (h, save) => {
+        expect(h.settings.emojiShorthands).toBe(false);
+        expect(await save()).toEqual([line]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Variation selector]]
+    it("reads ⏫ and 🔺 followed by U+FE0F", async () => {
+      const h = await boot("- [ ] a ⏫\uFE0F 🔺\uFE0F");
+      expect(task(h, "a")).toMatchObject({ important: true, urgent: true });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Postponed stays a field]]
+    it("writes the postponed count as a field with emoji shorthands on", async () => {
+      expect(await roundTrip("- [ ] a [important::yes] [urgent::yes] [postponed::2]", { settings: { emojiShorthands: true } })).toEqual([
+        "- [ ] a ⏫ 🔺 [postponed::2]",
+      ]);
+    });
+  });
+
+  describe("selectable date emoji", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Default date emoji]]
+    it.each(LANGUAGES)("writes dates with 📅 in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] a ⏳ 2026-12-12", async (h, save) => {
+        expect(h.settings.dayEmoji).toBe("📅");
+        expect(await save()).toEqual(["- [ ] a 📅 2026-12-12"]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Write with the scheduled emoji]]
+    it("writes dates with ⏳ when it is selected", async () => {
+      expect(await roundTrip("- [ ] a 📅 2026-12-02", { settings: { dayEmoji: "⏳" } })).toEqual(["- [ ] a ⏳ 2026-12-02"]);
+    });
+  });
+
+  describe("space after date emojis", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Default writing]]
+    it.each(LANGUAGES)("writes a space after each date emoji in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] a ➕2026-12-01 📅2026-12-05 ⏰09:30", async (h, save) => {
+        expect(h.settings.insertSpaceAfterDateEmoji).toBe(true);
+        expect(await save()).toEqual(["- [ ] a ➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30"]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Compact completed task]]
+    it("writes ✅ without a space when the setting is off", async () => {
+      const [line] = await roundTrip("- [x] a ✅ 2026-12-05", { settings: { insertSpaceAfterDateEmoji: false } });
+      expect(line.endsWith("✅2026-12-05")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Both forms read]]
+    it("reads a date without a space while the setting is on", async () => {
+      const h = await boot("- [ ] a 📅2026-12-05", { settings: { insertSpaceAfterDateEmoji: true } });
+      expect(task(h, "a").due).toBe("2026-12-05");
+    });
+  });
+
+  describe("created date", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Created date#Setting off]]
+    it("writes a new task without ➕ when the setting is off", async () => {
+      const h = await boot("", { settings: { setCreatedDate: false } });
+      await create(h, "a");
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Created date#Next occurrence gets a created date]]
+    it("gives the next occurrence of a repeating task and its subtasks today's created date", async () => {
+      const h = await boot("- [ ] a 📅 2026-02-08 🔁 every day\n  - [ ] b", { now: "2026-02-08T10:00", settings: { setCreatedDate: true } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      const lines = h.lines("Home");
+      const next = lines.findIndex((l) => l.startsWith("- [ ] a "));
+      expect(next).toBeGreaterThanOrEqual(0);
+      expect(lines[next]).toContain("➕ 2026-02-08");
+      expect(lines[next + 1]).toBe("  - [ ] b ➕ 2026-02-08");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Created date#Existing tasks unchanged]]
+    it("does not add a created date to existing tasks", async () => {
+      const h = await boot("- [ ] old", { settings: { setCreatedDate: true } });
+      await create(h, "new");
+      expect(h.lines("Home")).toEqual(["- [ ] old", "- [ ] new ➕ 2026-12-05"]);
+    });
+  });
+});

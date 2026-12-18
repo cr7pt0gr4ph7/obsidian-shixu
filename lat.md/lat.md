@@ -1,0 +1,16 @@
+# Project
+
+This directory defines the high-level concepts, business logic and architecture of Shixu, an Obsidian task and planning plugin, in markdown, managed with the `tg` CLI (compatible with lat.md). Run `tg check` to validate it.
+
+The detailed, testable behavior lives in the OpenSpec specifications under `openspec/specs/`; the files here explain the concepts those specs share, the decisions behind them and the rules they must respect.
+
+- [[data-model]] — lists, tasks, subtasks, notes, dates, priority, tags, repeat rules and memos, and how they appear in the vault
+- [[task-lifecycle]] — creating, editing, closing, rescheduling, moving, deleting and undoing tasks
+- [[view]] — the Shixu view: sections and boards, sidebar, header, task rows, detail drawer, filters and the phone layout
+- [[settings]] — settings, first-launch defaults and the interface language
+- [[import]] — the Shiguangxu import tool
+- [[decisions]] — design choices and the alternatives they rule out
+- [[constraints]] — rules from Obsidian, other plugins and file systems that bind the design
+- [[architecture]] — the parts of the code and where each concept is realized
+- [[code-ontology]] — shared vocabulary of intent types and typed edges between intent and code
+- [[testing]] — how the UI is tested against the OpenSpec specifications

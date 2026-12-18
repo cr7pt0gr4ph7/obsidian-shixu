@@ -1,0 +1,174 @@
+---
+type: Concept
+openspec: [main-view, sidebar, list-boards, planning-boards, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos]
+---
+# The Shixu view
+
+The single Obsidian tab where the user works with tasks and memos: a sidebar, a header and one board at a time, with a detail drawer over it.
+
+The view only presents and edits what is in the list files; closing it loses nothing but session state such as collapsed sections. See [[architecture#View]].
+
+## Shixu view
+
+The plugin's one workspace tab, opened from the ribbon or a command. There is never more than one: opening it again reveals the existing tab and focuses it.
+
+On opening it loads the lists, runs auto-postpone and shows the default section. While open it checks for a new day every minute and redraws after every change, keeping scroll positions and focus.
+
+- defines:: [[openspec:main-view#Opening the view]]
+- defines:: [[openspec:main-view#Day rollover]]
+- defines:: [[openspec:main-view#Stable scroll and focus]]
+- defines:: [[openspec:main-view#Saving pending edits when leaving]]
+
+## Section
+
+One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos" and "Statistics" are not task boards and have no detail drawer.
+
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics"), plus one section per list.
+
+- defines:: [[openspec:main-view#Sections]]
+
+### Board
+
+A section that shows tasks as rows, grouped in a way of its own. Boards share the sort mode, search, tag filter, task rows and the detail drawer.
+
+- defines:: [[openspec:task-rows#Row content]]
+
+### List boards
+
+"All" (one section or kanban column per list) and the single-list section. They have quick filters, tag pills, a "Completed (n)" group per list and drop targets for manual order.
+
+- defines:: [[openspec:list-boards#Layout switch]]
+- defines:: [[openspec:list-boards#List layout]]
+- defines:: [[openspec:list-boards#Kanban layout]]
+- defines:: [[openspec:list-boards#Single list]]
+- defines:: [[openspec:list-boards#Quick filters]]
+- defines:: [[openspec:list-boards#Completed tasks in a group]]
+
+### Planning boards
+
+The date-based boards: "My day" (1, 3 or 7 day cards), "My week" (Monday to Sunday), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
+
+Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
+
+- defines:: [[openspec:planning-boards#Tasks on a day]]
+- defines:: [[openspec:planning-boards#My day]]
+- defines:: [[openspec:planning-boards#My week]]
+- defines:: [[openspec:planning-boards#My month heatmap]]
+- defines:: [[openspec:planning-boards#Schedule timeline]]
+
+### Matrix
+
+The Eisenhower board: top-level tasks of all lists in four quadrants by their important and urgent flags, with its own filter bar (list, tag, date) and a zoom into one quadrant.
+
+- defines:: [[openspec:matrix-board#Quadrants]]
+- defines:: [[openspec:matrix-board#Matrix filters]]
+- defines:: [[openspec:matrix-board#Zooming a quadrant]]
+
+### Unscheduled
+
+The board for triage: top-level tasks without a date, grouped by list.
+
+- defines:: [[openspec:unscheduled-board#Unscheduled board]]
+
+### Recurring
+
+The board of repeating tasks, in columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
+
+- defines:: [[openspec:recurring-board#Recurring board]]
+
+### Memos
+
+The section that edits memos: a category column, a memo list and an editor that saves 600 ms after typing stops, with a read-only preview.
+
+- defines:: [[openspec:memos#Memo list]]
+- defines:: [[openspec:memos#Editing memos]]
+- defines:: [[openspec:memos#Preview]]
+
+### Statistics
+
+A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open tasks per quadrant, progress per list and this week's log. All figures count top-level tasks only.
+
+- defines:: [[openspec:statistics-and-reports#KPI cards]]
+- defines:: [[openspec:statistics-and-reports#Trend chart]]
+
+## Sidebar
+
+The left column of the view: the sections with their open-task counts, then "My favorites", "My lists" and "Tags", each collapsible and searchable. Lists and tags can be shown as trees by `/`.
+
+Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
+
+- defines:: [[openspec:sidebar#Section entries and counts]]
+- defines:: [[openspec:sidebar#My lists]]
+- defines:: [[openspec:sidebar#List tree display]]
+- defines:: [[openspec:sidebar#Collapsible groups]]
+
+## Header
+
+The bar above the board: the section title and the controls that apply to it, such as date navigation, layout, reports, sort, batch, undo, search, "Hide completed" and `+` for a new task.
+
+- defines:: [[openspec:main-view#Header]]
+- defines:: [[openspec:main-view#Header search and toggles]]
+
+## Task row
+
+How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, postponed). Rows open the detail drawer, have a menu and can be dragged.
+
+- defines:: [[openspec:task-rows#Row content]]
+- defines:: [[openspec:task-rows#Row meta information]]
+- defines:: [[openspec:task-rows#Row actions]]
+- defines:: [[openspec:task-rows#Task menu]]
+
+## Detail drawer
+
+The panel that edits one selected task: list, title, note, subtasks, dates, time, repeat, priority and tags, with "Complete", "Failed", "Open file" and "Delete" in its footer.
+
+It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
+
+- defines:: [[openspec:task-detail#Opening and closing]]
+- defines:: [[openspec:task-detail#Drawer footer]]
+- defines:: [[openspec:mobile#Detail drawer on phones]]
+
+## Filters
+
+Ways to narrow the shown tasks. Search and the tag filter apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
+
+A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does.
+
+- defines:: [[openspec:main-view#Search]]
+- defines:: [[openspec:main-view#Tag filter]]
+- defines:: [[openspec:main-view#Hide completed tasks]]
+- defines:: [[openspec:main-view#Completed only in My month]]
+
+## Sort mode
+
+The order of tasks on every board: "Priority first", "Date first" or "Manual". Open tasks always come first. The mode is shared by all boards and saved.
+
+- defines:: [[openspec:main-view#Sort mode]]
+
+## Keyboard
+
+The view handles its own keys while it has focus: `N` new task, `/` search, `↑`/`↓` select, Space complete, Ctrl/Cmd+Z undo, and a layered Escape.
+
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]].
+
+- defines:: [[openspec:main-view#Keyboard shortcuts]]
+- defines:: [[openspec:main-view#Escape key]]
+
+## Phone layout
+
+Below 760 pixels the view switches to a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+
+On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off.
+
+- defines:: [[openspec:mobile#Phone layout]]
+- defines:: [[openspec:mobile#Mobile overflow menu]]
+- defines:: [[openspec:mobile#Touch gestures]]
+
+## Report
+
+A Markdown summary of completed and planned tasks, copied to the clipboard: daily, weekly or monthly. Reports are meant to be pasted into a note.
+
+- defines:: [[openspec:statistics-and-reports#Daily report]]
+- defines:: [[openspec:statistics-and-reports#Weekly report]]
+- defines:: [[openspec:statistics-and-reports#Monthly report]]
+- defines:: [[openspec:statistics-and-reports#Clipboard failure]]

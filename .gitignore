@@ -8,3 +8,6 @@ Thumbs.db
 main.js
 styles.css
 .test-build/
+
+# tg / lat.md cache
+lat.md/.cache/

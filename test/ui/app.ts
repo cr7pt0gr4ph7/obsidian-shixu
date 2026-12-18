@@ -1,0 +1,343 @@
+// A fake Obsidian `App` for the UI tests: an in-memory vault, the file manager, and a workspace with leaves
+// that host the real ShixuView. Only what the plugin calls is implemented.
+import { Events, MarkdownView, normalizePath, Scope, TAbstractFile, TFile, TFolder, View } from "obsidian";
+
+function parentPath(path: string): string {
+  const i = path.lastIndexOf("/");
+  return i < 0 ? "/" : path.slice(0, i);
+}
+
+export class FakeVault extends Events {
+  private root: TFolder;
+  private entries = new Map<string, TAbstractFile>();
+  private contents = new Map<string, string>();
+  /** Paths written by `modify`/`create`, in order */
+  writes: string[] = [];
+  /** Folders created with `createFolder` */
+  createdFolders: string[] = [];
+
+  constructor() {
+    super();
+    this.root = new TFolder();
+    this.root.path = "/";
+    this.root.name = "";
+    this.entries.set("/", this.root);
+  }
+
+  adapter = {
+    exists: async (p: string) => this.entries.has(normalizePath(p) || "/"),
+  };
+
+  getRoot() {
+    return this.root;
+  }
+  getName() {
+    return "Test vault";
+  }
+
+  getAbstractFileByPath(path: string): TAbstractFile | null {
+    const p = normalizePath(path) || "/";
+    return this.entries.get(p) ?? null;
+  }
+
+  getMarkdownFiles(): TFile[] {
+    return [...this.entries.values()].filter((f): f is TFile => f instanceof TFile && f.extension === "md");
+  }
+
+  getFiles(): TFile[] {
+    return [...this.entries.values()].filter((f): f is TFile => f instanceof TFile);
+  }
+
+  getAllFolders(includeRoot = false): TFolder[] {
+    return [...this.entries.values()].filter((f): f is TFolder => f instanceof TFolder && (includeRoot || f !== this.root));
+  }
+
+  async read(file: TFile): Promise<string> {
+    const c = this.contents.get(file.path);
+    if (c === undefined) throw new Error(`File not found: ${file.path}`);
+    return c;
+  }
+  async cachedRead(file: TFile) {
+    return this.read(file);
+  }
+
+  async modify(file: TFile, content: string) {
+    if (!this.contents.has(file.path)) throw new Error(`File not found: ${file.path}`);
+    this.contents.set(file.path, content);
+    file.stat.mtime = Date.now();
+    file.stat.size = content.length;
+    this.writes.push(file.path);
+    this.trigger("modify", file);
+  }
+
+  async create(path: string, content: string): Promise<TFile> {
+    const p = normalizePath(path);
+    if (this.entries.has(p)) throw new Error("File already exists.");
+    const parent = this.entries.get(parentPath(p));
+    if (!(parent instanceof TFolder)) throw new Error(`Parent folder does not exist: ${parentPath(p)}`);
+    const f = this.addFileEntry(p, content);
+    this.writes.push(p);
+    this.trigger("create", f);
+    return f;
+  }
+
+  async createFolder(path: string): Promise<TFolder> {
+    const p = normalizePath(path);
+    if (this.entries.has(p)) throw new Error("Folder already exists.");
+    const f = this.ensureFolder(p);
+    this.createdFolders.push(p);
+    this.trigger("create", f);
+    return f;
+  }
+
+  async rename(file: TAbstractFile, newPath: string) {
+    const p = normalizePath(newPath);
+    if (this.entries.has(p)) throw new Error("Destination file already exists!");
+    const parent = this.entries.get(parentPath(p));
+    if (!(parent instanceof TFolder)) throw new Error(`Parent folder does not exist: ${parentPath(p)}`);
+    const oldPath = file.path;
+    const moveEntry = (entry: TAbstractFile, from: string, to: string) => {
+      this.entries.delete(from);
+      entry.path = to;
+      this.entries.set(to, entry);
+      if (entry instanceof TFile) {
+        const c = this.contents.get(from);
+        this.contents.delete(from);
+        if (c !== undefined) this.contents.set(to, c);
+      } else if (entry instanceof TFolder) {
+        for (const ch of entry.children) moveEntry(ch, ch.path, `${to}/${ch.name}`);
+      }
+    };
+    this.detachFromParent(file);
+    const name = p.slice(p.lastIndexOf("/") + 1);
+    file.name = name;
+    if (file instanceof TFile) {
+      file.basename = name.replace(/\.[^.]+$/, "");
+      file.extension = name.includes(".") ? name.slice(name.lastIndexOf(".") + 1) : "";
+    }
+    moveEntry(file, oldPath, p);
+    file.parent = parent;
+    parent.children.push(file);
+    this.trigger("rename", file, oldPath);
+  }
+
+  async delete(file: TAbstractFile) {
+    this.removeEntry(file);
+    this.trigger("delete", file);
+  }
+
+  // ---------- Test helpers ----------
+
+  /** Add a file (and its folders) without triggering events */
+  seed(path: string, content: string, mtime = Date.now()) {
+    const f = this.addFileEntry(normalizePath(path), content);
+    f.stat.mtime = mtime;
+    return f;
+  }
+
+  seedFolder(path: string) {
+    return this.ensureFolder(normalizePath(path));
+  }
+
+  /** Current content of a file, or undefined */
+  text(path: string): string | undefined {
+    return this.contents.get(normalizePath(path));
+  }
+
+  has(path: string) {
+    return this.entries.has(normalizePath(path) || "/");
+  }
+
+  /** Replace an existing file's content without triggering events (a change the plugin has not seen yet) */
+  setSilently(path: string, content: string) {
+    const p = normalizePath(path);
+    if (!this.contents.has(p)) throw new Error(`No file ${path}`);
+    this.contents.set(p, content);
+  }
+
+  /** Change a file's content as if edited outside the plugin, triggering "modify" */
+  async externalModify(path: string, content: string) {
+    const f = this.getAbstractFileByPath(path);
+    if (!(f instanceof TFile)) throw new Error(`No file ${path}`);
+    await this.modify(f, content);
+  }
+
+  private ensureFolder(p: string): TFolder {
+    if (!p || p === "/") return this.root;
+    const existing = this.entries.get(p);
+    if (existing instanceof TFolder) return existing;
+    const parent = this.ensureFolder(parentPath(p));
+    const f = new TFolder();
+    f.path = p;
+    f.name = p.slice(p.lastIndexOf("/") + 1);
+    f.parent = parent;
+    f.vault = this;
+    parent.children.push(f);
+    this.entries.set(p, f);
+    return f;
+  }
+
+  private addFileEntry(p: string, content: string): TFile {
+    const parent = this.ensureFolder(parentPath(p));
+    const f = new TFile();
+    f.path = p;
+    f.name = p.slice(p.lastIndexOf("/") + 1);
+    f.basename = f.name.replace(/\.[^.]+$/, "");
+    f.extension = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".") + 1) : "";
+    f.parent = parent;
+    f.vault = this;
+    f.stat = { ctime: Date.now(), mtime: Date.now(), size: content.length };
+    parent.children.push(f);
+    this.entries.set(p, f);
+    this.contents.set(p, content);
+    return f;
+  }
+
+  private detachFromParent(file: TAbstractFile) {
+    const parent = file.parent;
+    if (parent) parent.children = parent.children.filter((c) => c !== file);
+  }
+
+  private removeEntry(file: TAbstractFile) {
+    this.detachFromParent(file);
+    this.entries.delete(file.path);
+    this.contents.delete(file.path);
+    if (file instanceof TFolder) for (const ch of [...file.children]) this.removeEntry(ch);
+  }
+}
+
+export class FakeFileManager {
+  /** Paths moved to the trash */
+  trashed: string[] = [];
+  constructor(private vault: FakeVault) {}
+  async renameFile(file: TAbstractFile, newPath: string) {
+    await this.vault.rename(file, newPath);
+  }
+  async trashFile(file: TAbstractFile) {
+    this.trashed.push(file.path);
+    await this.vault.delete(file);
+  }
+}
+
+/** A workspace leaf holding one view; `openFile` puts a fake Markdown view in it */
+export class FakeLeaf {
+  view: View | null = null;
+  /** Files opened in this leaf with their open state */
+  opened: { path: string; state?: unknown }[] = [];
+  constructor(public app: FakeApp) {}
+
+  async setViewState(state: { type: string; active?: boolean }) {
+    const factory = this.app.__viewFactories.get(state.type);
+    if (!factory) throw new Error(`No view registered for ${state.type}`);
+    if (this.view) await this.detachView();
+    const view = factory(this) as View & { contentEl?: HTMLElement };
+    this.view = view;
+    document.body.appendChild(view.containerEl);
+    await view.onOpen();
+    if (state.active) this.app.workspace.setActiveLeaf(this, { focus: true });
+  }
+
+  async openFile(file: TFile, state?: { active?: boolean; eState?: unknown }) {
+    if (this.view) await this.detachView();
+    const md = new MarkdownView(this);
+    md.file = file;
+    this.view = md;
+    this.opened.push({ path: file.path, state });
+    if (state?.active) this.app.workspace.setActiveLeaf(this, { focus: true });
+  }
+
+  getViewState() {
+    return { type: this.view?.getViewType() ?? "empty" };
+  }
+
+  /** Close the leaf, running the view's onClose */
+  async detach() {
+    await this.detachView();
+    this.app.workspace.leaves = this.app.workspace.leaves.filter((l) => l !== this);
+    if (this.app.workspace.activeLeaf === this) this.app.workspace.activeLeaf = null;
+  }
+
+  private async detachView() {
+    const view = this.view;
+    if (!view) return;
+    this.view = null;
+    await view.onClose();
+    view.unload();
+    view.containerEl.remove();
+  }
+}
+
+export class FakeWorkspace extends Events {
+  leaves: FakeLeaf[] = [];
+  activeLeaf: FakeLeaf | null = null;
+  revealed: FakeLeaf[] = [];
+  openedLinks: { link: string; source: string }[] = [];
+  constructor(private app: FakeApp) {
+    super();
+  }
+  getLeavesOfType(type: string) {
+    return this.leaves.filter((l) => l.view?.getViewType() === type);
+  }
+  getLeaf(_newLeaf?: boolean | string) {
+    if (_newLeaf === "tab" || _newLeaf === true || !this.activeLeaf) {
+      const leaf = new FakeLeaf(this.app);
+      this.leaves.push(leaf);
+      return leaf;
+    }
+    return this.activeLeaf;
+  }
+  async revealLeaf(leaf: FakeLeaf) {
+    this.revealed.push(leaf);
+  }
+  setActiveLeaf(leaf: FakeLeaf, _opts?: { focus?: boolean }) {
+    this.activeLeaf = leaf;
+    const el = (leaf.view as unknown as { contentEl?: HTMLElement })?.contentEl;
+    if (_opts?.focus && el) el.focus();
+  }
+  getActiveViewOfType<T>(type: abstract new (...args: never[]) => T): T | null {
+    const v = this.activeLeaf?.view;
+    return v instanceof (type as never) ? (v as T) : null;
+  }
+  async openLinkText(link: string, source: string) {
+    this.openedLinks.push({ link, source });
+  }
+  onLayoutReady(cb: () => void) {
+    cb();
+  }
+}
+
+export class FakeApp {
+  vault = new FakeVault();
+  fileManager = new FakeFileManager(this.vault);
+  workspace: FakeWorkspace;
+  scope = new Scope();
+  /** Obsidian's settings window (not public API): records which tab was opened */
+  setting = {
+    opened: false,
+    tabId: null as string | null,
+    open: () => {
+      this.setting.opened = true;
+    },
+    openTabById: (id: string) => {
+      this.setting.tabId = id;
+    },
+  };
+
+  // Plugin registrations (see the Plugin stand-in in test/obsidian-stub.ts)
+  __viewFactories = new Map<string, (leaf: unknown) => View>();
+  __commands: { id: string; name: string; callback?: () => unknown }[] = [];
+  __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown }[] = [];
+  __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
+  __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };
+
+  constructor(public data: { value: unknown; saves: number }) {
+    this.workspace = new FakeWorkspace(this);
+    this.__pluginData = {
+      load: async () => (data.value === undefined ? null : JSON.parse(JSON.stringify(data.value))),
+      save: async (d) => {
+        data.value = JSON.parse(JSON.stringify(d));
+        data.saves++;
+      },
+    };
+  }
+}

@@ -1,0 +1,481 @@
+# main-view Specification
+
+## Purpose
+
+Defines the Shixu view as a whole: how it is opened, its sections (boards), the header with its
+per-section controls, search and tag filtering, view preferences, keyboard shortcuts, the day
+rollover and how the view keeps scroll and focus when it updates.
+
+## Requirements
+
+### Requirement: Opening the view
+
+The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Shixu view, and
+commands that open it on a given section: "Open My day", "Open All tasks", "Open Eisenhower
+matrix", "Open My week", "Open My month", "Open schedule timeline" and "Open statistics & review".
+Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
+active, focused tab, so that keys such as Escape act on it.
+
+#### Scenario: Open a section by command
+- **GIVEN** the Shixu view is open on "My day" in a background tab
+- **WHEN** the user runs "Open Eisenhower matrix"
+- **THEN** the same tab comes to the front, becomes active and shows the matrix
+
+#### Scenario: Open from the ribbon
+- **GIVEN** no Shixu view is open
+- **WHEN** the user clicks the plugin's ribbon icon or runs "Open task panel"
+- **THEN** the Shixu view opens in a new tab, which becomes the active, focused tab
+
+#### Scenario: Section commands
+- **WHEN** the user runs "Open My day", "Open All tasks", "Open Eisenhower matrix", "Open My week", "Open My month", "Open schedule timeline" or "Open statistics & review"
+- **THEN** the Shixu view shows "My day", "All", "Matrix", "My week", "My month", "Schedule" or "Statistics", respectively
+
+#### Scenario: Only one view
+- **GIVEN** the Shixu view is open in a tab
+- **WHEN** the user clicks the ribbon icon
+- **THEN** that tab is revealed and no second Shixu view is opened
+
+#### Scenario: Escape acts on the opened view
+- **GIVEN** the user opened the Shixu view by a command and the search box holds `invoice`
+- **WHEN** the user presses Escape
+- **THEN** the search is cleared and Obsidian does not switch to another tab
+
+### Requirement: Sections
+
+The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
+"Unscheduled", "Recurring"; Notes — "Memos"; Planning — "My day", "My week", "My month"; Insights —
+"Statistics"; plus one section per list (opened from the sidebar). On opening, the view SHALL show
+the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
+
+#### Scenario: Default view
+- **GIVEN** the default view is "Matrix"
+- **WHEN** the user opens the view
+- **THEN** the matrix is shown
+
+#### Scenario: Sidebar groups
+- **WHEN** the view is shown
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled" and "Recurring", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics"
+
+#### Scenario: Default view by default
+- **GIVEN** the setting "Default view" was never changed
+- **WHEN** the user opens the view
+- **THEN** "My day" is shown
+
+#### Scenario: Section per list
+- **GIVEN** a list `Home`
+- **WHEN** the user clicks `Home` in the sidebar
+- **THEN** the view shows the section of the list `Home`
+
+#### Scenario: Lists are loaded on opening
+- **GIVEN** list files exist in the task folder
+- **WHEN** the user opens the view
+- **THEN** their lists and tasks are shown
+
+### Requirement: Header
+
+The header SHALL show the section's title (for a single list: its icon, which opens "List
+appearance", and its name; for "My month": the month and year) and, depending on the section:
+date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
+"My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
+"Schedule") and the "Undo" button (while undo is possible).
+
+#### Scenario: Header of My day
+- **WHEN** "My day" is shown
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", the search box, "Hide completed" and `+`
+
+#### Scenario: Undo button
+- **WHEN** the user completes a task
+- **THEN** the header shows "Undo" with the step's label as tooltip
+
+#### Scenario: Header of a single list
+- **WHEN** the list `Home` is shown
+- **THEN** the header title shows the icon and the name of `Home`
+- **WHEN** the user clicks the icon
+- **THEN** "List appearance" opens for `Home`
+
+#### Scenario: Header of My month
+- **GIVEN** the interface is English
+- **WHEN** "My month" is shown for December 2026
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, the search box, "Completed only" and `+`, but no "Batch" button
+
+#### Scenario: Header of All
+- **WHEN** "All" is shown
+- **THEN** the header shows the layout switch, the sort button and "Batch", and no date navigation or report buttons
+
+#### Scenario: Header of Schedule
+- **WHEN** "Schedule" is shown
+- **THEN** the header shows neither the sort button nor "Batch"
+
+#### Scenario: No Undo button without undo
+- **GIVEN** nothing can be undone
+- **THEN** the header shows no "Undo" button
+
+### Requirement: Header search and toggles
+
+The right side of the header SHALL show the search box, the "Hide completed" toggle (or "Completed
+only" in "My month") and the `+` button that opens the "New task" dialog. "Memos" SHALL only show
+its own search box and "Statistics" none of these controls.
+
+#### Scenario: Statistics header
+- **WHEN** "Statistics" is shown
+- **THEN** the header shows only its title
+
+#### Scenario: Plus opens New task
+- **WHEN** the user clicks `+` in the header of "All"
+- **THEN** the "New task" dialog opens
+
+#### Scenario: Completed only in My month
+- **WHEN** "My month" is shown
+- **THEN** the header shows "Completed only" instead of "Hide completed"
+
+#### Scenario: Memos header
+- **WHEN** "Memos" is shown
+- **THEN** the header shows the memos' own search box, but no "Hide completed" toggle and no `+` button for tasks
+
+### Requirement: Sort mode
+
+The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,
+important, urgent, normal, then by date, earliest first with undated last, then by time, earliest
+first with untimed last), "Date first" (open first, then by date, earliest first with undated last,
+then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day" and
+"My week" by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
+"Default sort order".
+
+#### Scenario: Cycle the sort mode
+- **GIVEN** the sort mode is "Priority first"
+- **WHEN** the user clicks the sort button twice
+- **THEN** the mode is "Manual" and stays so after a restart
+
+#### Scenario: Priority first order
+- **GIVEN** the sort mode is "Priority first" and the open tasks `A` (normal, 2026-12-10), `B` (urgent, 2026-12-12), `C` (important, no date), `D` (important and urgent, 2026-12-15), `E` (normal, 2026-12-09) and a completed task `F`
+- **THEN** they are listed as `D`, `C`, `B`, `E`, `A`, `F`
+
+#### Scenario: Priority first breaks ties by date and time
+- **GIVEN** the sort mode is "Priority first" and three normal open tasks: `A` on 2026-12-10 at 15:00, `B` on 2026-12-10 at 09:00 and `C` without a date
+- **THEN** they are listed as `B`, `A`, `C`
+
+#### Scenario: Date first order
+- **GIVEN** the sort mode is "Date first" and the open tasks `A` (important, 2026-12-12), `B` (normal, 2026-12-10) and `C` (normal, 2026-12-12) and a completed task `D` dated 2026-12-01
+- **THEN** they are listed as `B`, `A`, `C`, `D`
+
+#### Scenario: Manual order
+- **GIVEN** the sort mode is "Manual" and a list file with the tasks `A`, `B` (completed) and `C`, in this order
+- **THEN** the list board shows `A`, `C`, `B`
+
+#### Scenario: Manual order in My day
+- **GIVEN** the sort mode is "Manual" and two tasks on today, `A` with `[order::2]` and `B` with `[order::1]`
+- **THEN** "My day" lists `B` before `A`
+
+#### Scenario: Shared by all boards
+- **GIVEN** the user switched the sort mode to "Date first" in "All"
+- **WHEN** the user opens "Matrix"
+- **THEN** the matrix is sorted "Date first" and the setting "Default sort order" is "Date first"
+
+### Requirement: Hide completed tasks
+
+"Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
+groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on
+by default) and planning boards ("My day", "My week"; on by default). While a search query is
+entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
+regardless; a tag filter or quick filter SHALL NOT have this effect.
+
+#### Scenario: Separate per group
+- **WHEN** the user turns "Hide completed" off in "All"
+- **THEN** "My day" still hides completed tasks
+
+#### Scenario: Search shows completed tasks
+- **GIVEN** "Hide completed" is on in "All"
+- **WHEN** the user searches for `invoice`
+- **THEN** completed and failed tasks mentioning "invoice" are shown
+- **WHEN** the user clears the search and picks the tag `#billing` instead
+- **THEN** only open tasks with that tag are shown
+
+#### Scenario: Failed tasks are hidden too
+- **GIVEN** "Hide completed" is on in "All"
+- **THEN** neither completed tasks nor failed tasks such as `- [-] Call back` are shown
+
+#### Scenario: On by default
+- **GIVEN** a new installation
+- **THEN** "Hide completed" is on in the task boards and in "My day" and "My week"
+
+#### Scenario: Shared within a group
+- **WHEN** the user turns "Hide completed" off in "My day"
+- **THEN** "My week" shows completed tasks too, and "All" still hides them
+
+#### Scenario: Search in Matrix and Unscheduled
+- **GIVEN** "Hide completed" is on
+- **WHEN** the user searches for `invoice` in "Matrix" or "Unscheduled"
+- **THEN** completed and failed tasks mentioning "invoice" are shown
+
+#### Scenario: Quick filter does not show completed tasks
+- **GIVEN** "Hide completed" is on in "All"
+- **WHEN** the user picks the quick filter "Important"
+- **THEN** only open important tasks are shown
+
+### Requirement: Completed only in My month
+
+"My month" SHALL show a "Completed only" toggle instead of "Hide completed". It SHALL be off each time
+the view opens and SHALL NOT be saved in the settings. While it is on, the day stream SHALL show only
+completed tasks; failed tasks SHALL be left out.
+
+#### Scenario: Not remembered
+- **GIVEN** the user turned "Completed only" on in "My month"
+- **WHEN** the user closes and reopens the Shixu view
+- **THEN** "Completed only" is off
+
+#### Scenario: Only completed tasks
+- **GIVEN** in December 2026 an open task, a completed task and a failed task
+- **WHEN** the user turns "Completed only" on in "My month"
+- **THEN** the day stream shows only the completed task
+
+### Requirement: Search
+
+Typing in the header's search box SHALL filter the tasks of the current board to those whose title,
+note, `#tags` or list name contains the text (case-insensitive), or that have such a subtask. The
+search SHALL cover the full history, including completed tasks. The `×` button SHALL clear it, and `/`
+SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
+active query.
+
+#### Scenario: Search finds a completed task
+- **WHEN** the user types `invoice` in "All"
+- **THEN** open and completed tasks mentioning "invoice" are listed, with the completed group expanded
+
+#### Scenario: Search fields
+- **GIVEN** a task `Call bank` with the note `ask about invoice`, a task `Pay` tagged `#invoices`, a task `Review` in the list `Invoices` and a task `Taxes` with the subtask `Send invoice`
+- **WHEN** the user types `INVOICE` in "All"
+- **THEN** all four tasks are shown
+
+#### Scenario: Clear the search
+- **GIVEN** the search box holds `invoice`
+- **WHEN** the user clicks `×`
+- **THEN** the search is cleared and all tasks are shown again
+
+#### Scenario: Focus with slash
+- **GIVEN** the view has focus and no text field is focused
+- **WHEN** the user presses `/`
+- **THEN** the search box gets focus
+
+#### Scenario: Query pill
+- **GIVEN** "My day" is shown
+- **WHEN** the user searches for `invoice`
+- **THEN** a pill with the query is shown, and clicking it clears the search
+
+### Requirement: Tag filter
+
+Clicking a tag in the sidebar, a tag chip on a task or a tag pill SHALL filter the task boards to
+tasks that have that tag or have a subtask with it; clicking the same tag again SHALL clear the
+filter. Selecting a tag while "Memos" or "Statistics" is shown SHALL switch to "All". On boards
+without their own filter bar a removable `#tag ×` pill SHALL show the active tag, and the "Tags"
+group in the sidebar SHALL show a clear button.
+
+#### Scenario: Filter by tag across lists
+- **WHEN** the user clicks `#project` in the sidebar
+- **THEN** all boards show only tasks tagged `#project` (directly or through a subtask)
+
+#### Scenario: Tag chip on a task
+- **WHEN** the user clicks the chip `#project` on a task
+- **THEN** the boards show only tasks tagged `#project`
+
+#### Scenario: Click the same tag again
+- **GIVEN** the tag filter `#project` is active
+- **WHEN** the user clicks `#project` in the sidebar again
+- **THEN** the tag filter is cleared
+
+#### Scenario: Tag from Memos switches to All
+- **GIVEN** "Memos" is shown
+- **WHEN** the user clicks the tag `#project` in the sidebar
+- **THEN** "All" is shown, filtered to `#project`
+
+#### Scenario: Tag pill and clear button
+- **GIVEN** "My day" is shown
+- **WHEN** the user picks the tag `#project`
+- **THEN** a pill `#project ×` is shown and the "Tags" group in the sidebar shows a clear button
+- **WHEN** the user clicks the pill or the clear button
+- **THEN** the tag filter is cleared
+
+### Requirement: Keyboard shortcuts
+
+While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
+with defaults from the current section; `/` focuses the search; `↑`/`↓` select the previous/next
+visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
+selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL be ignored.
+
+#### Scenario: Select the next task
+- **WHEN** the user presses `↓` with no task selected
+- **THEN** the first visible task is opened in the detail drawer
+
+#### Scenario: New task with N
+- **GIVEN** the view has focus and "My day" is shown
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with today's date
+
+#### Scenario: Wrap around
+- **GIVEN** the last visible task is selected
+- **WHEN** the user presses `↓`
+- **THEN** the first visible task is selected and opened in the detail drawer
+- **WHEN** the user presses `↑`
+- **THEN** the last visible task is selected again
+
+#### Scenario: Complete with Space
+- **GIVEN** an open task is selected
+- **WHEN** the user presses Space
+- **THEN** the task is completed
+- **WHEN** the user presses Space again
+- **THEN** the task is open again
+
+#### Scenario: Undo with Ctrl+Z
+- **GIVEN** the user just deleted a task
+- **WHEN** the user presses Ctrl+Z (Cmd+Z on macOS)
+- **THEN** the task is restored
+
+#### Scenario: Keys in a text field
+- **GIVEN** the search box has focus
+- **WHEN** the user types `n`
+- **THEN** the letter is entered in the search box and "New task" does not open
+
+#### Scenario: Input method editor
+- **GIVEN** the user is composing text with an input method editor
+- **WHEN** a key such as Space or `N` is used to compose
+- **THEN** the plugin does not handle it as a shortcut
+
+### Requirement: Escape key
+
+Escape SHALL, in this order of precedence: leave a focused text
+field, leave the zoomed matrix quadrant, leave batch mode, close the detail drawer (saving pending
+edits), or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
+Obsidian switch to another tab.
+
+#### Scenario: Escape closes the drawer
+- **GIVEN** a task is open in the detail drawer and no field has focus
+- **WHEN** the user presses Escape
+- **THEN** pending edits are saved, the drawer closes and the Shixu tab stays active
+
+#### Scenario: Escape in a field
+- **GIVEN** the search box has focus
+- **WHEN** the user presses Escape
+- **THEN** the search box loses focus and nothing else changes
+
+#### Scenario: Escape leaves the zoomed quadrant first
+- **GIVEN** quadrant Ⅱ is zoomed, batch mode is on and a search is entered
+- **WHEN** the user presses Escape
+- **THEN** all four quadrants are shown, and batch mode and the search are unchanged
+
+#### Scenario: Escape leaves batch mode
+- **GIVEN** no field has focus, batch mode is on with two tasks selected and a search is entered
+- **WHEN** the user presses Escape
+- **THEN** batch mode ends, the selection is cleared and the search is unchanged
+
+#### Scenario: Escape clears the filters
+- **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active
+- **WHEN** the user presses Escape
+- **THEN** the search and the tag filter are cleared
+
+### Requirement: Context defaults for new tasks
+
+The `+` button of the header and `N` SHALL open "New task" with: today's date in "My day" and
+"Schedule", the selected day in "My month", today or the chosen day in "Matrix" when that date filter
+is active, the shown list in a list section, the matrix's list filter, otherwise the list used for
+the previous new task; and the active tag filled in.
+
+#### Scenario: New task in a list
+- **GIVEN** the list `Home` is shown and `#errand` is the active tag
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with the list `Home` and the tag `#errand` preset
+
+#### Scenario: My day and Schedule
+- **GIVEN** today is 2026-12-18
+- **WHEN** the user clicks `+` in the header of "My day" or "Schedule"
+- **THEN** "New task" opens with the date 2026-12-18
+
+#### Scenario: Selected day in My month
+- **GIVEN** 2026-12-22 is selected in "My month"
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with the date 2026-12-22
+
+#### Scenario: Matrix date and list filters
+- **GIVEN** the matrix is filtered to the list `Work` and the day 2026-12-20
+- **WHEN** the user clicks `+` in the header
+- **THEN** "New task" opens with the list `Work` and the date 2026-12-20
+
+#### Scenario: Previous list otherwise
+- **GIVEN** the user's previous new task went to the list `Errands`
+- **WHEN** the user clicks `+` in the header of "All"
+- **THEN** "New task" opens with the list `Errands` and no date
+
+### Requirement: Day rollover
+
+While the view is open, the plugin SHALL check every minute whether the date changed. On a new day
+it SHALL run the automatic postponing (if enabled) and redraw, and "My month"'s selected day SHALL
+follow if it was the previous day. Within a day it SHALL move the schedule's current-time line.
+
+#### Scenario: Open overnight
+- **GIVEN** the view is open on "My day" before midnight
+- **WHEN** the date changes
+- **THEN** within a minute "My day" shows the new day and overdue open tasks are postponed to it
+
+#### Scenario: My month follows the new day
+- **GIVEN** "My month" is open with 2026-12-18, today, selected
+- **WHEN** the date changes to 2026-12-19
+- **THEN** within a minute 2026-12-19 is selected
+
+#### Scenario: Other selected day stays
+- **GIVEN** "My month" is open with 2026-12-25 selected on 2026-12-18
+- **WHEN** the date changes to 2026-12-19
+- **THEN** 2026-12-25 stays selected
+
+#### Scenario: Current-time line
+- **GIVEN** "Schedule" is open
+- **WHEN** a minute passes
+- **THEN** the current-time line moves to the new time
+
+#### Scenario: No postponing when disabled
+- **GIVEN** automatic postponing is off and the view is open overnight
+- **WHEN** the date changes
+- **THEN** the view shows the new day and overdue tasks keep their dates
+
+### Requirement: Stable scroll and focus
+
+When the view redraws after a change, it SHALL keep the scroll positions of the board, its columns,
+the detail drawer (for the same task), the memo list and the sidebar, and SHALL return focus to the
+same control of the detail drawer or sidebar search box, with the same text selection.
+
+#### Scenario: Add a tag in the drawer
+- **GIVEN** the detail drawer is scrolled to the tags
+- **WHEN** the user adds a tag
+- **THEN** the drawer stays at the same scroll position and the tag input keeps focus
+
+#### Scenario: Board and columns keep their scroll
+- **GIVEN** "All" is shown in the kanban layout with the board and the `Work` column scrolled
+- **WHEN** the user completes a task
+- **THEN** the board and the `Work` column keep their scroll positions
+
+#### Scenario: Memo list and sidebar keep their scroll
+- **GIVEN** the memo list and the sidebar are scrolled down
+- **WHEN** the view redraws after a change
+- **THEN** both keep their scroll positions
+
+#### Scenario: Sidebar search keeps focus and selection
+- **GIVEN** the sidebar's list search box has focus with `wor` typed and the cursor at the end
+- **WHEN** the view redraws
+- **THEN** the search box still has focus with the cursor at the same position
+
+### Requirement: Saving pending edits when leaving
+
+Pending edits in the detail drawer and memo editor SHALL be saved before the view closes, before
+the drawer closes and before switching sections, lists or memos.
+
+#### Scenario: Close the tab while typing a note
+- **WHEN** the user types in a task's note and immediately closes the Shixu tab
+- **THEN** the note is saved to the list file
+
+#### Scenario: Close the drawer while typing
+- **WHEN** the user types in a task's title in the detail drawer and immediately closes the drawer
+- **THEN** the new title is saved
+
+#### Scenario: Switch sections while typing
+- **WHEN** the user types in a task's note and immediately clicks "Matrix" or another list in the sidebar
+- **THEN** the note is saved before the other section is shown
+
+#### Scenario: Switch memos while typing
+- **WHEN** the user types in a memo and immediately opens another memo
+- **THEN** the first memo is saved

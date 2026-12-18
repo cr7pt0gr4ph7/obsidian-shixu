@@ -1,0 +1,475 @@
+# task-file-format Specification
+
+## Purpose
+
+Defines how lists and tasks are stored as Markdown in the vault: the layout of a list file, the
+syntax of a task line, and how the plugin reads and writes it. Tasks, subtasks and notes stay
+readable and editable in any Markdown editor.
+
+## Requirements
+
+### Requirement: List file layout
+
+Each list SHALL be stored as one Markdown file. When the plugin writes a list file it SHALL write,
+in this order: the file's YAML frontmatter unchanged (if any), a level-1 heading with the list's
+name (the last path segment of the list name), an empty line, the preamble followed by an empty
+line (if any), and then all tasks of the list.
+
+#### Scenario: Writing a list with frontmatter and preamble
+- **GIVEN** a list file `Work.md` containing
+  ```
+  ---
+  icon: briefcase
+  ---
+  # Work
+
+  Notes about this list
+
+  - [ ] Prepare review
+  ```
+- **WHEN** the plugin saves the list after a change
+- **THEN** the frontmatter block and the line `Notes about this list` are kept unchanged
+- **AND** the file starts its body with `# Work`, followed by the preamble and the task lines
+
+#### Scenario: List in a subfolder
+- **WHEN** the plugin writes the list named `Work/Projects`
+- **THEN** the heading line is `# Projects`
+
+#### Scenario: Writing a list without frontmatter or preamble
+- **GIVEN** the list `Home` has no frontmatter, no preamble and the task `a`
+- **WHEN** the plugin saves the list
+- **THEN** the file reads `# Home`, an empty line and `- [ ] a`
+
+#### Scenario: Wrong heading is replaced
+- **GIVEN** the file `Home.md` starts with the heading `# Old name`
+- **WHEN** the plugin saves the list
+- **THEN** the heading line is `# Home`
+
+### Requirement: Reading the task section
+
+When reading a list file the plugin SHALL split off the YAML frontmatter (a block from a first
+line `---` to the next `---` line), drop the first heading line after it, and keep all text before
+the first task line as the preamble. Everything from the first task line on SHALL be read as the
+task section.
+
+#### Scenario: File without tasks
+- **WHEN** a list file contains only a heading and some text
+- **THEN** the text is kept as the preamble and the list has no tasks
+
+#### Scenario: Frontmatter, heading and preamble
+- **WHEN** a list file contains the frontmatter `---` / `a: 1` / `---`, the heading `# T`, the line `pre` and the task line `- [ ] x`
+- **THEN** the frontmatter is kept, the heading is dropped, `pre` is the preamble and `x` is the only task
+
+#### Scenario: Text after the first task
+- **WHEN** a list file contains `# T`, `- [ ] a`, a line `Some text` and `- [ ] b`
+- **THEN** both `a` and `b` are tasks and `Some text` is not part of the preamble
+
+### Requirement: Task lines
+
+A task line SHALL be a line starting (after optional indentation) with `-` followed by whitespace,
+`[` or the end of the line, optionally followed by a status box `[ ]`, `[x]`, `[X]` or `[-]`.
+Markdown horizontal rules such as `---`, `- - -`, `***` and `___` SHALL NOT be read as tasks. The
+status SHALL be read as open (`[ ]` or no box), completed (`[x]`, `[X]`) or failed (`[-]`).
+
+#### Scenario: Status boxes
+- **WHEN** the task section contains `- [ ] a`, `- [x] b`, `- [X] c`, `- [-] d` and `- e`
+- **THEN** `a` and `e` are open, `b` and `c` are completed and `d` is failed
+
+#### Scenario: Horizontal rule
+- **WHEN** the task section contains a line `---` or `- - -`
+- **THEN** it is not read as a task
+
+#### Scenario: Other bullets
+- **WHEN** a line starts with `-foo` or `* [ ] star`
+- **THEN** it is not read as a task
+
+#### Scenario: Box without a space
+- **WHEN** the task section contains `-[ ] a`
+- **THEN** it is read as the open task `a`
+
+#### Scenario: Bare dash
+- **WHEN** the task section contains a line `-`
+- **THEN** it is read as an open task with an empty title
+
+#### Scenario: Other horizontal rules
+- **WHEN** the task section contains a line `***` or `___`
+- **THEN** it is not read as a task
+
+#### Scenario: Indented task line
+- **WHEN** the task section contains `- [ ] p` followed by `  - [x] b`
+- **THEN** `b` is a completed task
+
+### Requirement: Date attributes in a task line
+
+The plugin SHALL read the following date attributes from a task line, remove them from the title, and
+treat the remaining text (with runs of whitespace collapsed) as the title:
+
+| Syntax | Attribute |
+| --- | --- |
+| `➕ YYYY-MM-DD` | created date |
+| `🛫 YYYY-MM-DD` | start date |
+| `📅 YYYY-MM-DD` or `⏳ YYYY-MM-DD` | date (due date) |
+| `⏰ H:MM` / `HH:MM` | time |
+| `🔁 <rule>` | repeat rule |
+
+#### Scenario: Full task line
+- **WHEN** the plugin reads `- [ ] Prepare review #work 🛫 2026-12-08 📅 2026-12-10 ⏰ 14:00 🔁 every week [important::yes] [postponed::2]`
+- **THEN** the title is `Prepare review`, the tag is `work`, the start date is 2026-12-08, the date is 2026-12-10, the time is 14:00, the repeat rule is `every week`, the task is important and was postponed 2 days
+
+#### Scenario: Created date
+- **WHEN** the plugin reads `- [ ] a ➕ 2026-12-01`
+- **THEN** the created date is 2026-12-01 and the title is `a`
+
+#### Scenario: Scheduled emoji as date
+- **GIVEN** the selected date emoji is `📅`
+- **WHEN** the plugin reads `- [ ] a ⏳ 2026-12-03`
+- **THEN** the date is 2026-12-03
+
+#### Scenario: Attributes in any order
+- **WHEN** the plugin reads `- [ ] t ⏰ 10:00 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01`
+- **THEN** the title is `t`, the created date 2026-12-01, the start date 2026-12-02, the date 2026-12-03 and the time 10:00
+
+#### Scenario: Whitespace collapsed
+- **WHEN** the plugin reads `- [ ] Buy   milk 📅 2026-12-03   today`
+- **THEN** the title is `Buy milk today`
+
+### Requirement: Status and field attributes
+
+The plugin SHALL also read and remove these attributes:
+
+| Syntax | Attribute |
+| --- | --- |
+| `✅ YYYY-MM-DD` | completion date |
+| `❌ YYYY-MM-DD` | failure date (stored as the completion date) |
+| `[important::yes]` or `⏫` | important |
+| `[urgent::yes]` or `🔺` | urgent |
+| `[postponed::N]` | number of days the task was postponed |
+| `[order::N]` | manual position within a day (may be negative or fractional) |
+| `#tag` | tag |
+
+#### Scenario: Failed task date
+- **WHEN** the plugin reads `- [-] a ❌ 2026-12-05`
+- **THEN** the task is failed and its completion date is 2026-12-05
+
+#### Scenario: Links stay in the title
+- **WHEN** the plugin reads `- [ ] Read [[Note#Section]] #123`
+- **THEN** the title is `Read [[Note#Section]] #123` and the task has no tags
+
+#### Scenario: Priority emojis
+- **WHEN** the plugin reads `- [ ] a ⏫ 🔺`
+- **THEN** the task is important and urgent and titled `a`
+
+#### Scenario: Order field
+- **WHEN** the plugin reads `- [ ] a [order::-1.5]`
+- **THEN** the task's manual position within its day is -1.5
+
+#### Scenario: Completion date
+- **WHEN** the plugin reads `- [x] a ✅ 2026-12-05`
+- **THEN** the task is completed with the completion date 2026-12-05
+
+#### Scenario: Postponed field
+- **WHEN** the plugin reads `- [ ] a [postponed::3]`
+- **THEN** the task was postponed 3 days and the title is `a`
+
+### Requirement: Attribute value formats
+
+The space between an emoji and its value SHALL be optional. One-digit months and days SHALL be
+accepted and normalized to two digits; a one-digit hour SHALL be normalized to two digits.
+
+#### Scenario: Compact dates
+- **WHEN** the plugin reads `- [ ] a 📅2026-12-5 ⏰9:30`
+- **THEN** the date is 2026-12-05 and the time is 09:30
+
+#### Scenario: One-digit month
+- **WHEN** the plugin reads `- [ ] a 📅 2026-1-5 ⏰ 9:05`
+- **THEN** the date is 2026-01-05 and the time is 09:05
+
+#### Scenario: Compact created and start dates
+- **WHEN** the plugin reads `- [ ] a ➕2026-12-01 🛫2026-12-02`
+- **THEN** the created date is 2026-12-01 and the start date 2026-12-02
+
+### Requirement: Repeat rule syntax
+
+A repeat rule of the standard form `every [N] day|weekday|week|month|year[s]` SHALL be read
+case-insensitively and stored in lower case. Any other text after `🔁` SHALL be kept verbatim as
+a custom rule, up to the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `⏰`, `✅`, `❌`, `⏫`, `🔺`,
+`[`) or tag (a `#` that starts a tag, see "Tag recognition").
+
+#### Scenario: Standard rule
+- **WHEN** the plugin reads `- [ ] a 🔁 Every 2 Weeks`
+- **THEN** the repeat rule is `every 2 weeks`
+
+#### Scenario: Custom rule ends at the next marker
+- **WHEN** the plugin reads `- [ ] a 🔁 每天 ⏳ 2026-12-05`
+- **THEN** the repeat rule is `每天` and the date is 2026-12-05
+
+#### Scenario: Custom rule ends at a tag or priority
+- **WHEN** the plugin reads `- [ ] a 🔁 每天 #work ⏫`
+- **THEN** the repeat rule is `每天`, the task has the tag `work` and is important
+
+#### Scenario: Upper-case single-period rule
+- **WHEN** the plugin reads `- [ ] a 🔁 EVERY WEEKDAY`
+- **THEN** the repeat rule is `every weekday`
+
+#### Scenario: Interval in days
+- **WHEN** the plugin reads `- [ ] a 🔁 every 3 days`
+- **THEN** the repeat rule is `every 3 days`
+
+### Requirement: Tag recognition
+
+Tags SHALL follow Obsidian's rules: `#` at the start of the text or after whitespace, followed by
+the longest run of characters that are not whitespace, not General or Supplemental Punctuation
+(U+2000–U+206F, U+2E00–U+2E7F) and not one of ``'!"#$%&()*+,.:;<=>?@^`{|}~[]\``. Purely numeric
+tags SHALL NOT be tags. Letters of any script, digits, emoji, `_`, `-` and `/` SHALL be allowed.
+A tag SHALL be recorded once per task even if it appears several times.
+
+#### Scenario: Tag ends at punctuation
+- **WHEN** the plugin reads `- [ ] a #tag, more`
+- **THEN** the task has the tag `tag`
+
+#### Scenario: Unicode and nested tags
+- **WHEN** the plugin reads `- [ ] a #Übung #项目/化学`
+- **THEN** the task has the tags `Übung` and `项目/化学`
+
+#### Scenario: `#` inside a word
+- **WHEN** the plugin reads `- [ ] see page#3`
+- **THEN** the task has no tags
+
+#### Scenario: Duplicate tag
+- **WHEN** the plugin reads `- [ ] a #x #x`
+- **THEN** the task has the tag `x` once
+
+#### Scenario: Allowed characters
+- **WHEN** the plugin reads `- [ ] a #ok_go-1/b #🎉`
+- **THEN** the task has the tags `ok_go-1/b` and `🎉`
+
+#### Scenario: Numeric tag
+- **WHEN** the plugin reads `- [ ] a #2026`
+- **THEN** the task has no tags and `#2026` stays in the title
+
+#### Scenario: Tag ends at General Punctuation
+- **WHEN** the plugin reads `- [ ] a #tag—more`
+- **THEN** the task has the tag `tag`
+
+#### Scenario: Tag at the start
+- **WHEN** the plugin reads `- [ ] #urgent call`
+- **THEN** the task has the tag `urgent`
+
+### Requirement: Subtasks and notes
+
+A task line indented deeper than the previous task line SHALL be a subtask of it; tabs SHALL count
+as two spaces. A line starting (after indentation) with `>` SHALL be a note line of the most
+recently read task, with the `>` and one following space removed. An empty line SHALL end the
+note of the previous task. Other lines in the task section SHALL be ignored.
+
+#### Scenario: Nested tasks and notes
+- **WHEN** the task section is
+  ```
+  - [ ] Parent
+    > first note line
+    - [ ] Child
+  ```
+- **THEN** `Parent` has the note `first note line` and the subtask `Child`
+
+#### Scenario: Plain text lines are not kept
+- **WHEN** the task section contains an indented line `    some text` that does not start with `-` or `>`
+- **THEN** the line is not part of any task
+- **AND** it is not written back the next time the plugin saves the list
+
+#### Scenario: Tab indentation
+- **WHEN** the task section contains `- [ ] p` and a line starting with a tab followed by `- [ ] c`
+- **THEN** `c` is a subtask of `p`
+
+#### Scenario: Empty line ends the note
+- **WHEN** the task section is `- [ ] p`, `  > n1`, an empty line and `  > n2`
+- **THEN** `p` has only the note line `n1`
+
+#### Scenario: Note after a subtask
+- **WHEN** the task section is `- [ ] a`, `  - [ ] c` and `  > n`
+- **THEN** `n` is a note line of `c`, the most recently read task
+
+### Requirement: Writing task lines
+
+When saving a list the plugin SHALL write each task as
+`- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
+date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
+`[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
+failed tasks). Note lines SHALL be written as `  > text` and subtasks SHALL be indented by two
+spaces per level, notes before subtasks.
+
+#### Scenario: Round trip
+- **WHEN** the plugin reads and writes `- [ ] a #t ➕ 2026-12-01 📅 2026-12-03 ⏰ 09:30 🔁 every month [important::yes]`
+- **THEN** the written line is identical
+
+#### Scenario: Completed task
+- **WHEN** a completed task with completion date 2026-12-05 is written
+- **THEN** the line ends with `✅ 2026-12-05`
+
+#### Scenario: Attribute order
+- **GIVEN** the default English field names
+- **WHEN** the plugin reads and writes `- [ ] t #a 🔺 ⏫ [postponed::2] [order::3] 🔁 every day ⏰ 10:00 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01`
+- **THEN** the written line is `- [ ] t #a ➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 ⏰ 10:00 🔁 every day [important::yes] [urgent::yes] [postponed::2] [order::3]`
+
+#### Scenario: Zero postponed days not written
+- **WHEN** the plugin reads and writes `- [-] f ❌ 2026-12-05 [postponed::0]`
+- **THEN** the written line is `- [-] f ❌ 2026-12-05`
+
+#### Scenario: Notes before subtasks
+- **GIVEN** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
+- **WHEN** the list is written
+- **THEN** the lines are `- [ ] p`, `  > n`, `  - [ ] c` and `    - [ ] d`
+
+#### Scenario: Tab indentation is normalized
+- **WHEN** the plugin reads and writes `- [ ] p` with the tab-indented subtask `- [ ] c`
+- **THEN** the subtask is written as `  - [ ] c`
+
+### Requirement: Configurable field names
+
+The names used for the important, urgent, postponed and order fields and the word for "yes" SHALL
+be configurable. When reading, the plugin SHALL recognize the configured names, the built-in
+English names (`important`, `urgent`, `postponed`, `order`, `yes`) and the built-in Chinese names
+(`重要`, `紧急`, `顺延`, `排序`, `是`), case-insensitively.
+
+#### Scenario: Built-in names are always read
+- **GIVEN** the field names are set to `prio-a`, `prio-b`, `delayed`, `pos`, `y`
+- **WHEN** the plugin reads `- [ ] a [重要::是] [urgent::true]`
+- **THEN** the task is important and urgent
+
+#### Scenario: Configured names are read and written
+- **GIVEN** the field names are set to `prio`, `rush`, `delay`, `pos` and `y`
+- **WHEN** the plugin reads and writes `- [ ] a [prio::y] [rush::yes] [delay::2] [pos::1]`
+- **THEN** the task is important and urgent, was postponed 2 days, has the position 1 and is written as `- [ ] a [prio::y] [rush::y] [delay::2] [pos::1]`
+
+#### Scenario: Case-insensitive names
+- **WHEN** the plugin reads `- [ ] a [Important::YES]`
+- **THEN** the task is important
+
+### Requirement: Field values and renaming
+
+As "yes" it SHALL accept the configured
+word, `是`, `true`, `yes` and `1`. When writing, only the configured names SHALL be used. Changing
+a name SHALL NOT rewrite existing files; a list is written with the new name the next time it is
+saved.
+
+#### Scenario: Other values are not flags
+- **WHEN** the plugin reads `- [ ] a [important::no]`
+- **THEN** the task is not important
+
+#### Scenario: Previous custom name is lost
+- **GIVEN** a file was written with the custom name `[prio::yes]` and the name is then changed to `weight`
+- **WHEN** the plugin reads the file
+- **THEN** `[prio::yes]` is no longer recognized and stays part of the title
+
+#### Scenario: Accepted values for yes
+- **GIVEN** the word for "yes" is `y`
+- **WHEN** the plugin reads `- [ ] a [important::true]`, `- [ ] b [important::1]`, `- [ ] c [important::是]`, `- [ ] d [important::yes]` and `- [ ] e [important::y]`
+- **THEN** all five tasks are important
+
+#### Scenario: Written with the configured names
+- **GIVEN** the field names are the English defaults
+- **WHEN** the plugin reads and writes `- [ ] a [重要::是]`
+- **THEN** the written line is `- [ ] a [important::yes]`
+
+#### Scenario: Renaming does not rewrite files
+- **GIVEN** a list file contains `- [ ] a [important::yes]`
+- **WHEN** the user changes the important field name to `prio`
+- **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a [prio::yes]`
+
+### Requirement: Emoji shorthands for priority
+
+With the setting "Use emoji shorthands" on, the plugin SHALL write important as `⏫` and urgent as
+`🔺`; with it off (the default) it SHALL write the `[important::yes]` / `[urgent::yes]` fields. Both
+forms SHALL always be recognized when reading (the emojis with or without the variation selector
+U+FE0F). The postponed count SHALL always be written as a field.
+
+#### Scenario: Switching the form
+- **GIVEN** a file contains `- [ ] a [important::yes]`
+- **WHEN** the user turns emoji shorthands on and the list is saved again
+- **THEN** the line becomes `- [ ] a ⏫`
+
+#### Scenario: Off by default
+- **GIVEN** a new installation
+- **WHEN** an important and urgent task `a` is written
+- **THEN** the line is `- [ ] a [important::yes] [urgent::yes]`
+
+#### Scenario: Variation selector
+- **WHEN** the plugin reads `- [ ] a ⏫️ 🔺️` (with U+FE0F after each emoji)
+- **THEN** the task is important and urgent
+
+#### Scenario: Postponed stays a field
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] a [important::yes] [urgent::yes] [postponed::2]`
+- **THEN** the written line is `- [ ] a ⏫ 🔺 [postponed::2]`
+
+### Requirement: Selectable date emoji
+
+The plugin SHALL write task dates with the selected date emoji, `📅` (default, "due date") or `⏳`
+("scheduled date", as in the Tasks plugin). Both SHALL be recognized when reading. When a line
+contains both, the selected emoji SHALL win and the other one SHALL stay in the title verbatim.
+
+#### Scenario: Both emojis present
+- **GIVEN** the selected date emoji is `⏳`
+- **WHEN** the plugin reads `- [ ] a 📅 2026-12-01 ⏳ 2026-12-02`
+- **THEN** the date is 2026-12-02 and the title is `a 📅 2026-12-01`
+
+#### Scenario: Default date emoji
+- **GIVEN** a new installation
+- **WHEN** a task with the date 2026-12-02 is written
+- **THEN** the line contains `📅 2026-12-02`
+
+#### Scenario: Write with the scheduled emoji
+- **GIVEN** the selected date emoji is `⏳`
+- **WHEN** the plugin reads and writes `- [ ] a 📅 2026-12-02`
+- **THEN** the written line is `- [ ] a ⏳ 2026-12-02`
+
+### Requirement: Space after date emojis
+
+With the setting "Space after date emojis" on (the default), the plugin SHALL write a space
+between `➕`, `🛫`, the date emoji, `⏰`, `✅` or `❌` and the value (`📅 2026-12-05`); with it off,
+none (`📅2026-12-05`). Both forms SHALL always be recognized.
+
+#### Scenario: Compact writing
+- **GIVEN** the setting is off
+- **WHEN** a task with date 2026-12-05 and time 09:30 is written
+- **THEN** the line contains `📅2026-12-05 ⏰09:30`
+
+#### Scenario: Default writing
+- **GIVEN** a new installation
+- **WHEN** a task with the created date 2026-12-01, the date 2026-12-05 and the time 09:30 is written
+- **THEN** the line contains `➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30`
+
+#### Scenario: Compact completed task
+- **GIVEN** the setting is off
+- **WHEN** a task completed on 2026-12-05 is written
+- **THEN** the line ends with `✅2026-12-05`
+
+#### Scenario: Both forms read
+- **GIVEN** the setting is on
+- **WHEN** the plugin reads `- [ ] a 📅2026-12-05`
+- **THEN** the date is 2026-12-05
+
+### Requirement: Created date
+
+With the setting "Set creation date on new tasks" on, the plugin SHALL give every newly created task (including
+the next occurrence of a repeating task and its subtasks) today's date as `➕` created date.
+Existing tasks SHALL NOT be changed.
+
+#### Scenario: New task gets a created date
+- **GIVEN** today is 2026-02-08 and the setting is on
+- **WHEN** the user creates the task `a`
+- **THEN** the line is written as `- [ ] a ➕ 2026-02-08`
+
+#### Scenario: Setting off
+- **GIVEN** the setting is off
+- **WHEN** the user creates the task `a`
+- **THEN** the line is written as `- [ ] a`, without `➕`
+
+#### Scenario: Next occurrence gets a created date
+- **GIVEN** today is 2026-02-08 and the setting is on
+- **WHEN** the user completes `- [ ] a 📅 2026-02-08 🔁 every day` with the subtask `- [ ] b`
+- **THEN** the next occurrence and its subtask `b` are written with `➕ 2026-02-08`
+
+#### Scenario: Existing tasks unchanged
+- **GIVEN** the setting is on and the list contains `- [ ] old`
+- **WHEN** the user adds a task to the list
+- **THEN** `- [ ] old` is written without a created date

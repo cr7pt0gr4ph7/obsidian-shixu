@@ -1,0 +1,363 @@
+# task-lists Specification
+
+## Purpose
+
+Defines how the plugin finds lists in the vault, how lists are created, renamed, deleted and
+ordered, their color and icon, pinning to favorites, and how the plugin stays in sync with
+changes made to list files outside the plugin.
+
+## Requirements
+
+### Requirement: List discovery
+
+Every Markdown file in the task folder (setting "Task folder", default `Shixu/Tasks`, or
+`时序/事项` with a Chinese interface; `/` means the vault root) and in all of its subfolders SHALL be
+a list. Files inside the memo folder SHALL NOT be lists when the memo folder lies inside the task
+folder. A list's name SHALL be the file path relative to the task folder without the `.md`
+extension, so lists in subfolders carry the path (`Work/Projects`).
+
+#### Scenario: Lists in subfolders
+- **GIVEN** the task folder is `Tasks` and contains `Inbox.md` and `Work/Projects.md`
+- **THEN** there are two lists, `Inbox` and `Work/Projects`
+
+#### Scenario: Memo folder nested in the task folder
+- **GIVEN** the task folder is `/` and the memo folder is `Memos`
+- **THEN** Markdown files under `Memos` are not lists
+
+#### Scenario: Default task folder
+- **GIVEN** the setting "Task folder" was never changed and the interface is English
+- **THEN** the lists are read from `Shixu/Tasks`
+
+#### Scenario: Chinese default task folder
+- **GIVEN** the setting "Task folder" was never changed and the interface is Chinese
+- **THEN** the lists are read from `时序/事项`
+
+#### Scenario: Vault root as task folder
+- **GIVEN** the task folder is `/` and the vault contains `Inbox.md` and `Work/Projects.md`
+- **THEN** there are two lists, `Inbox` and `Work/Projects`
+
+#### Scenario: Other files are not lists
+- **GIVEN** the task folder is `Tasks` and the vault contains `Notes/idea.md` and `Tasks/image.png`
+- **THEN** neither is a list
+
+### Requirement: Placeholder inbox
+
+When no list file exists, the plugin SHALL offer one empty list named "Inbox" (localized) without
+creating a file. The file and its folder SHALL be created when the first task is added to it.
+
+#### Scenario: First task in a new vault
+- **GIVEN** the task folder does not exist
+- **WHEN** the user adds a task to "Inbox"
+- **THEN** the task folder and `Inbox.md` are created with the task
+
+#### Scenario: Placeholder without a file
+- **GIVEN** the interface is English and the task folder contains no list file
+- **WHEN** the user opens the view
+- **THEN** one empty list "Inbox" is shown and no file is created
+
+#### Scenario: Chinese placeholder
+- **GIVEN** the interface is Chinese and the task folder contains no list file
+- **THEN** the empty list is named "收件箱"
+
+### Requirement: List order
+
+Lists SHALL be ordered by the saved list order; lists not in it SHALL follow, sorted by name. The
+user SHALL be able to reorder lists by dragging them in the sidebar or by dragging kanban column
+headers onto another list, and with the list menu items "Move up / left" and "Move down / right".
+The new order SHALL be saved in the settings.
+
+#### Scenario: Drag a list in the sidebar
+- **GIVEN** the lists are ordered A, B, C
+- **WHEN** the user drags C onto A in the sidebar
+- **THEN** the order becomes C, A, B and is kept after a restart
+
+#### Scenario: Lists not in the saved order
+- **GIVEN** the saved list order is `Work`, `Home` and the lists `Zoo` and `Errands` are not in it
+- **THEN** the lists are ordered `Work`, `Home`, `Errands`, `Zoo`
+
+#### Scenario: Drag a kanban column header
+- **GIVEN** the lists are ordered A, B, C
+- **WHEN** the user drags the column header of C onto column A
+- **THEN** the order becomes C, A, B
+
+#### Scenario: Move with the list menu
+- **GIVEN** the lists are ordered A, B, C
+- **WHEN** the user chooses "Move up / left" in the menu of C
+- **THEN** the order becomes A, C, B
+- **WHEN** the user chooses "Move down / right" in the menu of A
+- **THEN** the order becomes C, A, B
+
+### Requirement: Creating lists
+
+The user SHALL be able to create a list from the `+` button of the sidebar's "My lists" group or
+the "New list" column of the kanban board. The name SHALL be trimmed, `/` SHALL separate subfolder
+segments, the characters `\ : * ? " < > |` SHALL be replaced by `_`, and empty, `.` and `..`
+segments SHALL be dropped.
+
+#### Scenario: New list in a subfolder
+- **WHEN** the user creates the list `Work/Q1:Plan`
+- **THEN** the file `<task folder>/Work/Q1_Plan.md` is created with the content `# Q1_Plan`
+
+#### Scenario: From the sidebar
+- **WHEN** the user clicks `+` in the heading of "My lists" and enters `Garden`
+- **THEN** the list `Garden` is created
+
+#### Scenario: From the kanban board
+- **WHEN** the user clicks the "New list" column and enters `Garden`
+- **THEN** the list `Garden` is created
+
+#### Scenario: Name trimmed and segments dropped
+- **WHEN** the user creates the list `  Work//./../Admin  `
+- **THEN** the file `<task folder>/Work/Admin.md` is created
+
+### Requirement: Duplicate and new list files
+
+If a list with that name already exists, the plugin SHALL show a notice
+and create nothing. A new list file SHALL contain only its heading, the list SHALL get a color and
+SHALL be appended to the list order.
+
+#### Scenario: Duplicate name
+- **GIVEN** a list `Home` exists
+- **WHEN** the user creates the list `Home`
+- **THEN** a notice says that a list with this name already exists and no file is changed
+
+#### Scenario: New list file
+- **GIVEN** the lists `Inbox` and `Work`
+- **WHEN** the user creates the list `Garden`
+- **THEN** `Garden.md` contains only `# Garden`, the list gets a color and is shown after `Work`
+
+### Requirement: Renaming lists
+
+The user SHALL be able to rename a list from its menu ("Rename list"). The file SHALL be moved to
+the new name's path (creating folders as needed) and its first heading line SHALL be replaced with
+the new name. The list's color, icon, position in the list order and favorite pin SHALL carry over.
+Renaming SHALL be refused if the target file exists.
+
+#### Scenario: Rename keeps appearance
+- **GIVEN** the list `Home` has the color green and is pinned
+- **WHEN** the user renames it to `Family`
+- **THEN** `Family.md` exists with the heading `# Family`, is green and pinned, and `Home.md` is gone
+
+#### Scenario: Rename into a subfolder
+- **WHEN** the user renames the list `Home` to `Private/Home`
+- **THEN** the folder `Private` is created, `Private/Home.md` holds the list with the heading `# Home` and its position in the list order is kept
+
+#### Scenario: Rename keeps the icon
+- **GIVEN** the list `Home` has the star icon
+- **WHEN** the user renames it to `Family`
+- **THEN** `Family` has the star icon
+
+#### Scenario: Target exists
+- **GIVEN** the lists `Home` and `Family` exist
+- **WHEN** the user renames `Home` to `Family`
+- **THEN** a notice is shown and no file is changed
+
+### Requirement: Deleting lists
+
+The user SHALL be able to delete a list from its menu ("Delete list") after confirming a dialog
+that names the list and its number of tasks. The file SHALL be moved to the trash according to
+Obsidian's settings, and the list's color, icon, order entry and pin SHALL be removed. If the
+deleted list was open, the view SHALL switch to "All".
+
+#### Scenario: Delete the open list
+- **GIVEN** the list `Old` is shown
+- **WHEN** the user deletes it and confirms
+- **THEN** `Old.md` is moved to the trash, a notice confirms it and the view shows "All"
+
+#### Scenario: Confirmation dialog
+- **GIVEN** the interface is English and the list `Old` has 3 tasks
+- **WHEN** the user chooses "Delete list" in its menu
+- **THEN** the dialog asks "Delete the list "Old" and its 3 tasks?"
+
+#### Scenario: Cancel deleting
+- **WHEN** the user chooses "Delete list" and cancels the dialog
+- **THEN** the list and its file are kept
+
+#### Scenario: Appearance and pin removed
+- **GIVEN** the list `Old` is pinned and has a saved color and icon
+- **WHEN** the user deletes it and confirms
+- **THEN** `Old` is no longer in "My favorites", and a new list `Old` created later gets a default color and icon
+
+#### Scenario: Delete another list
+- **GIVEN** "Matrix" is shown
+- **WHEN** the user deletes the list `Old` from the sidebar and confirms
+- **THEN** "Matrix" stays shown
+
+### Requirement: List color and icon
+
+Each list SHALL have one of 12 theme colors (blue, green, purple, orange, teal, rose, indigo, amber,
+pink, sky, emerald, slate) and one of 16 icons. A list without a saved color SHALL get the first
+color no other list uses (cycling through the palette when all are used), and the color SHALL be
+saved.
+
+#### Scenario: Default color
+- **GIVEN** the existing lists use blue and green
+- **WHEN** a new list is created
+- **THEN** it gets purple
+
+#### Scenario: Palette cycles
+- **GIVEN** 12 lists use all 12 colors
+- **WHEN** a new list is created
+- **THEN** it gets blue
+
+#### Scenario: Default color is saved
+- **GIVEN** a list without a saved color
+- **WHEN** the plugin assigns it a color
+- **THEN** the list keeps that color after another list is deleted and Obsidian restarts
+
+#### Scenario: Sixteen icons
+- **WHEN** the user opens "List appearance"
+- **THEN** it offers 12 colors and 16 icons
+
+### Requirement: Default list icon
+
+A list without a saved icon SHALL get an icon from its name: rocket for project names,
+briefcase for work, book-open for study and reading, home for home and family, trending-up for
+investing, flame for passions and hobbies, heart for health and fitness, and folder otherwise
+(English and Chinese keywords).
+
+#### Scenario: Default icon from the name
+- **WHEN** a list is named `Fitness`
+- **THEN** it shows the heart icon until the user picks another one
+
+#### Scenario: Icons from English names
+- **THEN** `Side project` shows the rocket icon, `Work` the briefcase, `Reading` book-open, `Family` home, `Investing` trending-up, `Hobbies` flame and `Misc` folder
+
+#### Scenario: Icons from Chinese names
+- **THEN** `项目` shows the rocket icon, `工作` the briefcase, `学习` book-open, `家庭` home, `理财` trending-up, `兴趣` flame and `健身` heart
+
+### Requirement: List appearance dialog
+
+The user SHALL be able to change color and icon in the "List
+appearance" dialog, opened from a list's icon or from the list menu ("Icon & color"); it shows a
+live preview and, for each color, which lists already use it.
+
+#### Scenario: Apply appearance
+- **WHEN** the user picks teal and the star icon and clicks "Apply"
+- **THEN** the list shows the teal star icon everywhere and the choice is saved
+
+#### Scenario: Open from the list menu
+- **WHEN** the user chooses "Icon & color" in a list's menu
+- **THEN** the "List appearance" dialog opens for that list
+
+#### Scenario: Live preview
+- **WHEN** the user picks a color or an icon in the dialog
+- **THEN** the preview shows the new color and icon before "Apply" is clicked
+
+#### Scenario: Colors in use
+- **GIVEN** the list `Work` is blue
+- **WHEN** the user opens "List appearance" for `Home`
+- **THEN** blue is marked as used by `Work`
+
+#### Scenario: Cancel the dialog
+- **WHEN** the user picks teal and closes the dialog without "Apply"
+- **THEN** the list keeps its color
+
+### Requirement: List menu
+
+A list's menu (right-click or `⋯` on a sidebar entry or a list section/column header) SHALL offer:
+"New task" in that list, "Icon & color", "Rename list", "Move up / left", "Move down / right",
+"Pin to favorites" or "Unpin from favorites", "Open file" (opens the list file in the editor) and
+"Delete list".
+
+#### Scenario: Open the list file
+- **WHEN** the user chooses "Open file" in a list's menu
+- **THEN** the list's Markdown file opens in the current editor tab
+
+#### Scenario: Menu items
+- **WHEN** the user right-clicks the list `Work` in the sidebar
+- **THEN** the menu offers "New task", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
+
+#### Scenario: Pinned list menu
+- **GIVEN** the list `Work` is pinned
+- **WHEN** the user opens its menu
+- **THEN** it offers "Unpin from favorites" instead of "Pin to favorites"
+
+#### Scenario: Menu of a section header
+- **WHEN** the user clicks `⋯` in the header of the `Work` column of the kanban board
+- **THEN** the same list menu opens
+
+### Requirement: Pinning to favorites
+
+The user SHALL be able to pin and unpin lists and tags to the sidebar's "My favorites" group, from
+the pin button that appears on a sidebar entry or from its menu. Pinned entries SHALL be kept in
+the settings in the order they were pinned. Pinning an entry while "My favorites" is collapsed and
+has no visible entries SHALL expand it.
+
+#### Scenario: First pin expands favorites
+- **GIVEN** "My favorites" is collapsed and empty
+- **WHEN** the user pins the list `Work`
+- **THEN** "My favorites" expands and shows `Work`
+
+#### Scenario: Pin a tag from its menu
+- **WHEN** the user chooses "Pin to favorites" in the `⋯` menu of `#work`
+- **THEN** `work` is shown in "My favorites"
+
+#### Scenario: Unpin with the pin button
+- **GIVEN** the list `Work` is pinned
+- **WHEN** the user clicks its pin button
+- **THEN** `Work` is removed from "My favorites"
+
+#### Scenario: Pin order is saved
+- **GIVEN** the user pinned `Home`, then `Work`
+- **WHEN** Obsidian restarts
+- **THEN** "My favorites" shows `Home` before `Work`
+
+#### Scenario: Collapsed favorites with entries stay collapsed
+- **GIVEN** "My favorites" is collapsed and holds `Home`
+- **WHEN** the user pins the list `Work`
+- **THEN** "My favorites" stays collapsed
+
+### Requirement: Sync with external changes
+
+When a file in the task folder or memo folder is created, modified, deleted or renamed outside the
+plugin, the plugin SHALL re-read the lists (for task-folder changes) and refresh the view, at most
+once per 250 ms burst of changes. Changes the plugin wrote itself in the last 1.2 seconds SHALL NOT
+trigger a re-read.
+
+#### Scenario: Edit a list file in the editor
+- **GIVEN** the Shixu view is open
+- **WHEN** the user adds `- [ ] New` to a list file in the Markdown editor
+- **THEN** the task appears in the view shortly after
+
+#### Scenario: File deleted outside the plugin
+- **GIVEN** the Shixu view is open
+- **WHEN** the user deletes a list file in Obsidian's file explorer
+- **THEN** the list disappears from the view
+
+#### Scenario: File renamed outside the plugin
+- **WHEN** the user renames `Home.md` to `Family.md` in the file explorer
+- **THEN** the view shows the list `Family` instead of `Home`
+
+#### Scenario: Memo changed outside the plugin
+- **GIVEN** "Memos" is shown
+- **WHEN** a memo file is created in the memo folder by another plugin
+- **THEN** the memo appears in the memo list
+
+#### Scenario: Burst of changes
+- **WHEN** a sync tool changes 20 list files within 100 ms
+- **THEN** the plugin re-reads the lists once
+
+#### Scenario: Own writes are ignored
+- **WHEN** the user completes a task in the view
+- **THEN** the plugin's own write of the list file does not cause a re-read
+
+### Requirement: Stable task identity across reloads
+
+When lists are re-read, a task SHALL keep its identity (and therefore stay selected and expanded in
+the view) if a task with the same list, title, date and status existed before.
+
+#### Scenario: Selection survives an external edit
+- **GIVEN** the task `a` is open in the detail drawer
+- **WHEN** another line of its list file is edited outside the plugin
+- **THEN** the detail drawer still shows `a`
+
+#### Scenario: Expanded task stays expanded
+- **GIVEN** the subtasks of `a` are expanded
+- **WHEN** another line of its list file is edited outside the plugin
+- **THEN** the subtasks of `a` are still expanded
+
+#### Scenario: Changed task gets a new identity
+- **GIVEN** the task `a` is open in the detail drawer
+- **WHEN** its title is changed to `b` outside the plugin
+- **THEN** the detail drawer closes

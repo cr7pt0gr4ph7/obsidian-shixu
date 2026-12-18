@@ -1,0 +1,662 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/new-task-dialog/spec.md
+import { describe, expect, it } from "vitest";
+import type { Harness } from "./harness";
+import { settle, setup, text } from "./harness";
+
+const ALL = { defaultSection: "list" as const };
+const m = (h: Harness) => h.modal.contentEl;
+const title = (h: Harness) => m(h).querySelector(".sx-add-title-inp") as HTMLInputElement;
+const dates = (h: Harness) => m(h).querySelectorAll<HTMLInputElement>("input[type=date]");
+const presets = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-add-pills")[0].querySelectorAll<HTMLElement>(".sx-add-pill")];
+const selectedPresets = (h: Harness) => presets(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
+const priPills = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-pri-pill")];
+const selectedPri = (h: Harness) => priPills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
+const tagInput = (h: Harness) => m(h).querySelector(".sx-add-tag-inp") as HTMLInputElement;
+const list = (h: Harness) => m(h).querySelector(".sx-field-list") as HTMLSelectElement;
+
+const slot = (h: Harness, hour: string) =>
+  h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hour)!.querySelector(".sx-tl-slot") as HTMLElement;
+const REPEAT_LABELS = ["No repeat", "Daily", "Every weekday", "Weekly", "Monthly", "Yearly"];
+
+async function openDialog(h: Harness) {
+  await h.click(h.$(".sx-header-add")!);
+  await h.advance(30);
+  return m(h);
+}
+
+describe("new task dialog", () => {
+  describe("opening", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Command without the view]]
+    it("opens from Quick add task without the view, with the first list selected", async () => {
+      const h = await setup({ files: { Alpha: "", Beta: "" }, open: false });
+      expect(h.leaf).toBeNull();
+      await h.runCommand("Quick add task");
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(list(h).value).toBe("Alpha");
+      await h.type(title(h), "from anywhere");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Alpha")).toEqual(["- [ ] from anywhere"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Title has focus]]
+    it("focuses the title input when opened from the header +", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".sx-header-add")!);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      await h.advance(30);
+      expect(document.activeElement).toBe(title(h));
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Sidebar plus]]
+    it("opens from the + in the sidebar", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".sx-logo-add")!);
+      expect(h.modals).toHaveLength(1);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Menu item of a section]]
+    it("opens with the list Home from the ⋯ menu of its section", async () => {
+      const h = await setup({ files: { Alpha: "", Home: "" }, settings: ALL });
+      await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
+      await h.chooseMenu("New task");
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(list(h).value).toBe("Home");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Empty schedule slot]]
+    it("opens from an empty slot of the schedule", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.click(h.railItem("Schedule"));
+      await h.click(slot(h, "10:00"));
+      expect(h.modals).toHaveLength(1);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog]]
+    it("opens from the header +, N, the sidebar + and section menus with the title focused", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      expect(document.activeElement).toBe(title(h));
+      h.modal.close();
+
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      expect(h.modals).toHaveLength(1);
+      h.modal.close();
+
+      await h.click(h.$(".sx-logo-add")!);
+      expect(h.modals).toHaveLength(1);
+      h.modal.close();
+
+      await h.contextmenu(h.$(".sx-list-sec-head")!);
+      await h.chooseMenu("New task");
+      expect(h.modal.titleEl.textContent).toBe("New task");
+    });
+  });
+
+  describe("fields", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Next Monday]]
+    it("sets the due date to the coming Monday, a week ahead on a Monday", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-07T10:00" });
+      await openDialog(h);
+      await h.click(presets(h)[3]);
+      expect(dates(h)[1].value).toBe("2026-12-14");
+      h.modal.close();
+
+      const s = await setup({ files: { Home: "" }, settings: ALL }); // Saturday 2026-12-05
+      await openDialog(s);
+      await s.click(presets(s)[3]);
+      expect(dates(s)[1].value).toBe("2026-12-07");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Presets]]
+    it("sets the due date from Today, Tomorrow, In 2 days and Next Monday, and clears it with No date", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-18T10:00" });
+      await openDialog(h);
+      const expected = ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"];
+      for (const [i, date] of expected.entries()) {
+        await h.click(presets(h)[i]);
+        expect(dates(h)[1].value).toBe(date);
+      }
+      await h.click(presets(h)[4]);
+      expect(dates(h)[1].value).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Next Monday on a Sunday]]
+    it("sets the due date to the following day on a Sunday", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-13T10:00" });
+      await openDialog(h);
+      await h.click(presets(h)[3]);
+      expect(dates(h)[1].value).toBe("2026-12-14");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Live parsing preview]]
+    it("previews the date and time recognized in the title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      const preview = m(h).querySelector(".sx-smart-preview")!;
+      expect(preview.classList).toContain("sx-hidden");
+      await h.type(title(h), "Call mom tomorrow 3pm");
+      expect(preview.classList).not.toContain("sx-hidden");
+      expect(text(preview)).toContain("Tomorrow");
+      expect(text(preview)).toContain("15:00");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Growing note field]]
+    it("grows the note field with its content", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      // jsdom has no layout: let the content height follow the number of lines
+      Object.defineProperty(note, "scrollHeight", { configurable: true, get: () => note.value.split("\n").length * 22 });
+      await h.type(note, "one");
+      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("34px");
+      await h.type(note, "one\ntwo\nthree\nfour");
+      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("88px");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Inputs and priority pills]]
+    it("shows the start date, due date and time inputs and the four priority pills", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      const caps = [...m(h).querySelectorAll(".sx-add-date-grid .sx-add-field-cap")].map((c) => text(c));
+      expect(caps).toHaveLength(3);
+      expect(dates(h)).toHaveLength(2);
+      expect(m(h).querySelector(".sx-add-date-grid input[type=time]")).not.toBeNull();
+      expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#List selector in the list's color]]
+    it("shows the list selector in the color of the picked list", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Work: "red" } } });
+      await openDialog(h);
+      expect(list(h).value).toBe("Home");
+      expect(list(h).classList).not.toContain("c-red");
+      await h.change(list(h), "Work");
+      expect(list(h).classList).toContain("c-red");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Repeat selector]]
+    it("offers No repeat and every day, weekday, week, month and year", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      const options = [...(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement).options];
+      expect(options.map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
+      expect(options.map((o) => o.text)).toEqual(REPEAT_LABELS);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Tag suggestions complete the tag under the cursor]]
+    it("replaces only the tag under the cursor with the picked suggestion", async () => {
+      const h = await setup({ files: { Home: "- [ ] x #travel #family" }, settings: ALL });
+      await openDialog(h);
+      await h.type(tagInput(h), "#fam #tra");
+      const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
+      expect(items.map((i) => text(i))).toEqual(["#travel"]);
+      await h.click(items[0]);
+      expect(tagInput(h).value.trim()).toBe("#fam #travel");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields]]
+    it("has title with preview, note, presets, date and time inputs, priority, list, repeat and tags", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Work: "red" } } });
+      await openDialog(h);
+      expect(presets(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Today", "Tomorrow", "In 2 days", "Next Monday", "No date"]);
+      expect(dates(h)).toHaveLength(2);
+      expect(m(h).querySelector("input[type=time]")).not.toBeNull();
+      expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
+      expect([...(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
+      expect(m(h).querySelector(".sx-add-note-inp")).not.toBeNull();
+
+      await h.type(title(h), "Call Anna tomorrow !!");
+      expect(m(h).querySelector(".sx-smart-preview")!.classList).not.toContain("sx-hidden");
+      expect(text(m(h).querySelector(".sx-smart-preview"))).toBe("📅 TomorrowImportant & urgent");
+
+      await h.change(list(h), "Work");
+      expect(list(h).classList).toContain("c-red");
+
+      // the tag suggestions complete the tag under the cursor
+      h.modal.close();
+      const t = await setup({ files: { Home: "- [ ] x #travel #family" }, settings: ALL });
+      await openDialog(t);
+      const inp = tagInput(t);
+      await t.type(inp, "#work #tr");
+      inp.setSelectionRange(inp.value.length, inp.value.length);
+      await t.type(inp, "#work #tr");
+      const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
+      expect(items.map((i) => text(i))).toEqual(["#travel"]);
+      await t.click(items[0]);
+      expect(tagInput(t).value.trim()).toBe("#work #travel");
+    });
+  });
+
+  describe("date presets and inputs", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Range badge]]
+    it("shows 3 days for a range from 2026-12-08 to 2026-12-10", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.change(dates(h)[0], "2026-12-08");
+      await h.change(dates(h)[1], "2026-12-10");
+      const badge = m(h).querySelector(".sx-add-span-badge")!;
+      expect(badge.classList).not.toContain("sx-hidden");
+      expect(text(badge)).toBe("3 days");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Preset selected]]
+    it("shows Tomorrow as selected when picked without a start date", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.click(presets(h)[1]);
+      expect(selectedPresets(h)).toEqual(["Tomorrow"]);
+      expect(presets(h)[1].classList).toContain("is-on");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#No preset selected with a start date]]
+    it("selects no preset once a start date is set", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.click(presets(h)[1]);
+      expect(selectedPresets(h)).toEqual(["Tomorrow"]);
+      await h.change(dates(h)[0], "2026-12-05");
+      expect(dates(h)[1].value).toBe("2026-12-06");
+      expect(selectedPresets(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#No date clears the start date]]
+    it("clears both the start and the due date with No date", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.change(dates(h)[0], "2026-12-08");
+      await h.change(dates(h)[1], "2026-12-10");
+      await h.click(presets(h)[4]);
+      expect(dates(h)[0].value).toBe("");
+      expect(dates(h)[1].value).toBe("");
+      expect(m(h).querySelector(".sx-add-span-badge")!.classList).toContain("sx-hidden");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Start date sets the due date]]
+    it("copies the start date to an empty due date", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      expect(dates(h)[1].value).toBe("");
+      await h.change(dates(h)[0], "2026-12-08");
+      expect(dates(h)[1].value).toBe("2026-12-08");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Keyboard navigation of pills]]
+    it("moves the selection and the focus with → and keeps only the selected pill in the Tab order", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.click(presets(h)[0]);
+      expect(document.activeElement).toBe(presets(h)[0]);
+      await h.press("ArrowRight", {}, presets(h)[0]);
+      expect(selectedPresets(h)).toEqual(["Tomorrow"]);
+      expect(dates(h)[1].value).toBe("2026-12-06");
+      expect(document.activeElement).toBe(presets(h)[1]);
+      // roving tabindex: Tab leaves the group from the selected pill and lands in the next group
+      expect(presets(h).map((p) => p.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+      expect(priPills(h).filter((p) => p.tabIndex === 0)).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs]]
+    it("selects a preset only without start date, clears the start date with No date and is keyboard-navigable", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      expect(selectedPresets(h)).toEqual(["No date"]);
+      await h.change(dates(h)[0], "2026-12-08");
+      expect(dates(h)[1].value).toBe("2026-12-08");
+      expect(selectedPresets(h)).toEqual([]);
+      await h.click(presets(h)[4]);
+      expect(dates(h)[0].value).toBe("");
+      expect(dates(h)[1].value).toBe("");
+      expect(selectedPresets(h)).toEqual(["No date"]);
+
+      presets(h)[4].focus();
+      await h.press("Home", {}, presets(h)[4]);
+      expect(selectedPresets(h)).toEqual(["Today"]);
+      expect(dates(h)[1].value).toBe("2026-12-05");
+      await h.press("ArrowRight", {}, presets(h)[0]);
+      expect(selectedPresets(h)).toEqual(["Tomorrow"]);
+      priPills(h)[3].focus();
+      await h.press("1", {}, priPills(h)[3]);
+      expect(selectedPri(h)).toEqual(["Important & urgent"]);
+    });
+  });
+
+  describe("presets from the context", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#From a day card]]
+    it("presets the due date of a day card in My week", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
+      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"));
+      // Dec 9 is in the next week of Saturday 2026-12-05
+      expect(card).toBeUndefined();
+      await h.click(h.byText(".sx-header button", "›"));
+      const next = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"))!;
+      await h.click(h.$$(".sx-sec-add-btn", next).at(-1)!);
+      expect(dates(h)[1].value).toBe("2026-12-09");
+      expect(selectedPresets(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#Missing list]]
+    it("selects the first list when the preset list no longer exists", async () => {
+      const h = await setup({ files: { Alpha: "", Beta: "" }, settings: ALL });
+      h.ctx.lastAddList = "Old";
+      await openDialog(h);
+      expect(list(h).value).toBe("Alpha");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#Remember the list]]
+    it("selects the list of the last created task the next time", async () => {
+      const h = await setup({ files: { Alpha: "", Errands: "" }, settings: ALL });
+      await openDialog(h);
+      expect(list(h).value).toBe("Alpha");
+      await h.type(title(h), "Buy stamps");
+      await h.change(list(h), "Errands");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Errands")).toEqual(["- [ ] Buy stamps"]);
+      await openDialog(h);
+      expect(list(h).value).toBe("Errands");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#Priority and tag presets]]
+    it("presets Important and the active tag from quadrant Ⅱ of the Matrix", async () => {
+      const h = await setup({ files: { Home: "- [ ] x #errand" }, settings: ALL });
+      await h.click(h.railItem("errand"));
+      await h.click(h.railItem("Matrix"));
+      await h.click(h.$(".sx-quad-card.q2 .sx-sec-add-btn")!);
+      expect(selectedPri(h)).toEqual(["Important"]);
+      expect(tagInput(h).value).toBe("#errand");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#From a schedule slot]]
+    it("presets today and 15:00 from the empty 15:00 slot of the schedule", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.click(h.railItem("Schedule"));
+      await h.click(slot(h, "15:00"));
+      expect(dates(h)[1].value).toBe("2026-12-05");
+      expect((m(h).querySelector("input[type=time]") as HTMLInputElement).value).toBe("15:00");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context]]
+    it("presets list, tag, time and priority, falls back to the first list and remembers the last list", async () => {
+      const h = await setup({ files: { Alpha: "", Beta: "- [ ] x #t" }, settings: ALL });
+      await h.click(h.$(".sx-list-section[data-list='Beta'] .sx-sec-add-btn")!);
+      expect(list(h).value).toBe("Beta");
+      await h.type(title(h), "one");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Beta")).toEqual(["- [ ] x #t", "- [ ] one"]);
+      expect(h.notices.at(-1)).toBe('Added to "Beta"');
+
+      await h.click(h.railItem("My day"));
+      await openDialog(h);
+      expect(list(h).value).toBe("Beta");
+      h.modal.close();
+
+      await h.click(h.railItem("t"));
+      await openDialog(h);
+      expect(tagInput(h).value).toBe("#t");
+      h.modal.close();
+
+      h.view.ctx.lastAddList = "Gone";
+      await h.click(h.railItem("Matrix"));
+      await h.click(h.$(".sx-quad-card.q3 .sx-sec-add-btn")!);
+      expect(list(h).value).toBe("Alpha");
+      expect(selectedPri(h)).toEqual(["Urgent"]);
+    });
+  });
+
+  describe("creating the task", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Create with tags]]
+    it("appends the task with the tags split at whitespace and commas", async () => {
+      const h = await setup({ files: { Home: "- [ ] first" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Plan trip");
+      await h.change(tagInput(h), "#travel, family");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] first", "- [ ] Plan trip #travel #family"]);
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Notice and close]]
+    it("adds the task, shows Added to \"Home\" and closes", async () => {
+      const h = await setup({ files: { Alpha: "", Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      await h.change(list(h), "Home");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
+      expect(h.lines("Alpha")).toEqual([]);
+      expect(h.notices.at(-1)).toBe('Added to "Home"');
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Parsed values take precedence]]
+    it("uses the date parsed from the title over the due date input", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-18T10:00" });
+      await openDialog(h);
+      await h.change(dates(h)[1], "2026-12-20");
+      await h.type(title(h), "Dentist tomorrow");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] Dentist 📅 2026-12-19"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Tags split at Chinese commas]]
+    it("splits the tags at full-width commas and runs of spaces and drops repeated #", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Pack");
+      await h.change(tagInput(h), "##travel，family  work");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] Pack #travel #family #work"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Empty note lines dropped]]
+    it("writes only the non-empty note lines", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Read");
+      await h.type(m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement, "first\n\nsecond");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] Read", "  > first", "  > second"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Empty title]]
+    it("adds nothing, stays open and focuses the title for an empty title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "   ");
+      (m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement).focus();
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual([]);
+      expect(h.modals).toHaveLength(1);
+      expect(document.activeElement).toBe(title(h));
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Creating the task]]
+    it("splits tags at full-width commas, drops empty note lines, prefers parsed values and keeps the dialog open for an empty title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.click(h.button("Create task", m(h)));
+      expect(h.modals).toHaveLength(1);
+      expect(document.activeElement).toBe(title(h));
+
+      await h.type(title(h), "Pay rent every month");
+      await h.change(tagInput(h), "a，b ##c");
+      await h.type(m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement, "line 1\n\n  \nline 2");
+      await h.change(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement, "every week");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] Pay rent #a #b #c 🔁 every month", "  > line 1", "  > line 2"]);
+    });
+  });
+
+  describe("create as done", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Create as done#Backfill today]]
+    it("adds the task completed today", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Called the bank");
+      await h.click(h.button("✓ Create as done", m(h)));
+      expect(h.lines("Home")).toEqual(["- [x] Called the bank 📅 2026-12-05 ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Create as done#Backfill a past day]]
+    it("dates the completed task with a past due date and shows the notice", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Called the bank");
+      await h.change(dates(h)[1], "2026-12-03");
+      await h.click(h.button("✓ Create as done", m(h)));
+      expect(h.lines("Home")).toEqual(["- [x] Called the bank 📅 2026-12-03 ✅ 2026-12-03"]);
+      expect(h.notices.at(-1)).toBe('Added completed task to "Home"');
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Create as done]]
+    it("uses the chosen due date as date and completion date", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Filed report");
+      await h.change(dates(h)[1], "2026-12-01");
+      await h.click(h.button("✓ Create as done", m(h)));
+      expect(h.lines("Home")).toEqual(["- [x] Filed report 📅 2026-12-01 ✅ 2026-12-01"]);
+    });
+  });
+
+  describe("keyboard submission", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Pick a suggestion with Enter]]
+    it("inserts the highlighted tag on Enter and keeps the dialog open", async () => {
+      const h = await setup({ files: { Home: "- [ ] x #travel" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Trip");
+      await h.type(tagInput(h), "#tr");
+      expect(document.querySelector(".suggestion-container")).not.toBeNull();
+      await h.press("Enter", {}, tagInput(h));
+      expect(h.modals).toHaveLength(1);
+      expect(tagInput(h).value.trim()).toBe("#travel");
+      expect(h.lines("Home")).toEqual(["- [ ] x #travel"]);
+      await h.press("Enter", {}, tagInput(h));
+      expect(h.lines("Home")).toEqual(["- [ ] x #travel", "- [ ] Trip #travel"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Enter in the title]]
+    it("creates the task and closes on Enter in the title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      await h.press("Enter", {}, title(h));
+      expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Shift+Enter in the title]]
+    it("does not create the task on Shift+Enter or Alt+Enter in the title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      await h.press("Enter", { shift: true }, title(h));
+      await h.press("Enter", { alt: true }, title(h));
+      expect(h.lines("Home")).toEqual([]);
+      expect(h.modals).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Enter in the note]]
+    it("does not create the task on Enter in the note", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      note.dispatchEvent(ev);
+      await settle();
+      // the default action (a new line) is not prevented
+      expect(ev.defaultPrevented).toBe(false);
+      expect(h.lines("Home")).toEqual([]);
+      expect(h.modals).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Ctrl+Enter in the note]]
+    it.each([
+      ["Ctrl+Enter", { ctrl: true }],
+      ["Cmd+Enter", { meta: true }],
+    ])("creates the task on %s in the note", async (_, mods) => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      await h.press("Enter", mods, m(h).querySelector(".sx-add-note-inp"));
+      expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Ctrl+Shift+Enter creates as done]]
+    it.each([
+      ["Ctrl+Shift+Enter", { ctrl: true, shift: true }],
+      ["Cmd+Shift+Enter", { meta: true, shift: true }],
+    ])("creates the task as done on %s", async (_, mods) => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Called the bank");
+      await h.press("Enter", mods, m(h).querySelector(".sx-add-note-inp"));
+      expect(h.lines("Home")).toEqual(["- [x] Called the bank 📅 2026-12-05 ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Escape in the title]]
+    it("closes without creating a task on Escape in the title", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      await h.press("Escape", {}, title(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission#Double submission]]
+    it("creates only one task when Enter is pressed twice quickly", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Buy bread");
+      for (let i = 0; i < 2; i++) title(h).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission]]
+    it("submits with Enter in the title, Ctrl+Enter in the note, creates as done with Ctrl+Shift+Enter and closes with Escape", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "one");
+      await h.press("Enter", { shift: true }, title(h));
+      expect(h.modals).toHaveLength(1);
+      await h.press("Enter", {}, title(h));
+      expect(h.lines("Home")).toEqual(["- [ ] one"]);
+
+      await openDialog(h);
+      await h.type(title(h), "two");
+      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      await h.press("Enter", {}, note);
+      expect(h.modals).toHaveLength(1);
+      await h.press("Enter", { ctrl: true }, note);
+      expect(h.lines("Home")).toEqual(["- [ ] one", "- [ ] two"]);
+
+      await openDialog(h);
+      await h.type(title(h), "three");
+      await h.press("Enter", { ctrl: true, shift: true }, title(h));
+      expect(h.lines("Home")[2]).toBe("- [x] three 📅 2026-12-05 ✅ 2026-12-05");
+
+      await openDialog(h);
+      await h.press("Escape", {}, title(h));
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Keyboard submission]]
+    it("ignores a second submission while the first is in progress", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "once");
+      const create = h.button("Create task", m(h));
+      create.click();
+      create.click();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] once"]);
+    });
+  });
+});

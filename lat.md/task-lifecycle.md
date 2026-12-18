@@ -1,0 +1,107 @@
+---
+type: Concept
+openspec: [task-operations, quick-add-parsing, new-task-dialog]
+---
+# Task lifecycle
+
+What can happen to a task from its creation to its deletion, and what each step writes to the list file.
+
+Every operation here changes one or more list files through the task store and, unless stated otherwise, becomes one undo step. See [[architecture#Task store]].
+
+## Creating a task
+
+A task is created from the "New task" dialog, a subtask input or an import. The entered text is parsed with quick add first; recognized values win over the dialog's and the context's values, and tags from both are combined.
+
+The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done.
+
+- defines:: [[openspec:task-operations#Adding a task]]
+- defines:: [[openspec:new-task-dialog#Creating the task]]
+- defines:: [[openspec:new-task-dialog#Create as done]]
+
+### Quick add
+
+Natural-language parsing of a new task's text: tags, dates, weekdays, times, repeat rules and priority words are recognized, removed from the title and applied to the task.
+
+Keywords exist in English and Chinese and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
+
+- defines:: [[openspec:quick-add-parsing#Recognized languages]]
+- defines:: [[openspec:quick-add-parsing#Whole-word keywords]]
+- defines:: [[openspec:quick-add-parsing#Title fallback]]
+- defines:: [[openspec:quick-add-parsing#Live preview]]
+
+### Context defaults
+
+The values a new task starts with, taken from where it was created: the shown day, list, quadrant, hour slot, repeat column or active tag, otherwise the list used for the previous new task.
+
+- defines:: [[openspec:main-view#Context defaults for new tasks]]
+- defines:: [[openspec:new-task-dialog#Presets from the context]]
+- defines:: [[openspec:matrix-board#New task in a quadrant]]
+
+## Editing a task
+
+Changing any attribute in the detail drawer, by renaming a row in place or from a menu saves the list file at once. An empty title is ignored.
+
+Date and time inputs save only when they are left, so a half-typed date is never written.
+
+- defines:: [[openspec:task-operations#Editing a task]]
+- defines:: [[openspec:task-detail#Saving date and time inputs]]
+
+## Closing and reopening
+
+Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
+
+- defines:: [[openspec:task-operations#Completing, failing and reopening]]
+- defines:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+
+## Rescheduling
+
+Giving a task another date: from the task menu, the drawer's quick date buttons, a drop on a day, calendar day or hour slot, or a batch action. Moving later adds to the postponed counter; moving earlier resets it.
+
+- defines:: [[openspec:task-operations#Postponed counter on rescheduling]]
+- defines:: [[openspec:task-detail#Quick date buttons]]
+- defines:: [[openspec:planning-boards#Schedule interactions]]
+
+### Auto-postpone
+
+When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
+
+It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]].
+
+Because the view postpones overdue tasks as it opens, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
+
+- defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+- defines:: [[openspec:main-view#Day rollover]]
+- -contradicts:: [[openspec:recurrence#Next occurrence date]] {reason: "overdue repeating tasks are moved to today before completion, so their next date is counted from today", ticket: "bugs-to-fix.md"}
+
+## Moving and reordering
+
+A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
+
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags.
+
+- defines:: [[openspec:task-operations#Moving tasks between lists]]
+- defines:: [[openspec:task-operations#Manual order within lists]]
+- defines:: [[openspec:task-operations#Manual order within a day]]
+- defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
+
+## Deleting a task
+
+Deleting removes the task's lines, subtasks and note included, without asking; undo is the safety net.
+
+- defines:: [[openspec:task-operations#Deleting tasks]]
+
+## Batch actions
+
+In batch mode the user selects several top-level tasks and completes, reschedules ("Today", "Tomorrow"), moves or deletes them at once, as a single undo step.
+
+- defines:: [[openspec:task-operations#Batch actions]]
+- defines:: [[openspec:task-rows#Batch mode]]
+
+## Undo
+
+Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.
+
+List management (create, rename, delete), settings and auto-postpone are not undoable. See [[decisions#Undo by file snapshots]].
+
+- defines:: [[openspec:task-operations#Undo]]
+- defines:: [[openspec:task-operations#Undo access and scope]]

@@ -1,0 +1,240 @@
+---
+type: Decision
+---
+# Decisions
+
+The design choices behind Shixu's behavior, with the alternatives they rule out. They are read from the specs and the code; where a reason is inferred, the section says so.
+
+## Plain Markdown as the only data store
+
+All tasks and memos live in ordinary Markdown files in the vault; the plugin keeps no database. The only other state is `data.json` with the settings and view preferences.
+
+Tasks stay readable and editable in any Markdown editor, sync with the vault and survive uninstalling the plugin. In exchange every feature must be expressible in a task line, and the files can change under the plugin at any time.
+
+<option id="markdown-files" outcome="chosen">
+
+Lists as Markdown files in a folder of the vault, written in a syntax users already know.
+
+</option>
+
+<option id="plugin-database" outcome="rejected">
+
+A JSON or database file owned by the plugin: easier to query and to keep ids in, but tasks would be locked away from the editor, search, links and other plugins.
+
+</option>
+
+<consequence kind="bad">
+
+The plugin has to re-read files after outside edits and identify tasks without stored ids; see [[decisions#Task identity from content]].
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[data-model#List#List file]]
+
+## One file per list
+
+Each list is one Markdown file; nested lists are subfolders, and the list name is the file path. Frontmatter and the preamble are kept, so a list file can also be a normal note.
+
+<option id="file-per-list" outcome="chosen">
+
+A file holds all tasks of a list, with subtasks and notes as indented lines, so a list reads as one document.
+
+</option>
+
+<option id="file-per-task" outcome="rejected">
+
+One file per task with properties in frontmatter: richer metadata, but hundreds of tiny files and no overview in the editor. Inferred, not stated in the specs.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#List]]
+
+## Tasks plugin emoji syntax with inline fields
+
+Dates, time, repeat and status dates use the Tasks plugin's emoji markers; flags without an emoji (important, urgent, postponed, order) use Dataview-style `[key::value]` fields.
+
+Users can switch priorities to `⏫`/`🔺` shorthands and the date to `⏳`, so files can match a vault already using the Tasks plugin. Both forms are always read.
+
+<option outcome="chosen">
+
+Emoji markers where the Tasks plugin has one, inline fields elsewhere.
+
+</option>
+
+<option outcome="rejected">
+
+A syntax of Shixu's own: shorter, but unfamiliar and unreadable to other task tools.
+
+</option>
+
+- motivated_by:: [[constraints#Tasks plugin task format]] {weight: primary}
+- motivated_by:: [[constraints#Inline field syntax]] {weight: secondary}
+
+## Read leniently, write canonically
+
+The parser accepts every variant it knows: both date emojis, both priority forms, spaces or none after emojis, one-digit dates, any letter case of field names. Saving a list always writes one canonical form chosen by the settings.
+
+A file edited by hand keeps working, and a list converges on the configured form the next time it is saved. A read-then-write round trip of a canonical line is lossless.
+
+<consequence kind="risk">
+
+Everything in the task section that the parser does not recognize is dropped when the list is saved, such as plain indented text under a task. The pending change `preserve-plain-text-notes` turns such lines into note lines instead.
+
+</consequence>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
+
+## Configurable field names
+
+The names of the four inline fields and the word for "yes" are settings, so users can write them in their own language. The built-in English and Chinese names are recognized as well, whatever is configured.
+
+Reading the built-ins keeps files written under the other language, or by the importer, working.
+
+<consequence kind="bad">
+
+A previous custom name is not remembered: after renaming a field, lines still using the old custom name are no longer recognized.
+
+</consequence>
+
+- motivated_by:: [[data-model#Field names]]
+- motivated_by:: [[settings#Initial settings#Older installation]] {weight: secondary}
+
+## Settings never rewrite list files
+
+Changing folders, field names, the date emoji or the format options re-reads the lists but rewrites no file. A list takes the new form only the next time the plugin saves it for another reason.
+
+A settings change can never damage or mass-edit the vault, and is easy to revert.
+
+<option outcome="rejected">
+
+Migrating every list file at once: consistent files immediately, but a large, surprising edit across the vault and its sync history.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Freeze defaults on first launch
+
+Settings without a saved value get an initial value on first launch, and it is saved at once. Existing vaults keep the Chinese folders and field names; new ones get those of the interface language.
+
+Later changes of Obsidian's language never move a user's data to other folders or field names.
+
+<option outcome="rejected">
+
+Deriving defaults from the interface language on every start: switching Obsidian to another language would make existing lists disappear.
+
+</option>
+
+- motivated_by:: [[settings#Initial settings#Older installation]] {weight: primary}
+- motivated_by:: [[constraints#Obsidian language is read at load]]
+
+## Task identity from content
+
+Tasks get in-memory ids when lists are read. After a re-read, a task keeps its old id if a task with the same list, title, date and status existed before.
+
+The selection, the open detail drawer and expanded rows survive outside edits without writing ids into the files.
+
+<option outcome="rejected">
+
+Writing a block id or an id field into every task line: exact identity, but clutter in every line the user reads.
+
+</option>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Ignore own writes when syncing
+
+Vault events for files in the task and memo folders trigger a re-read, batched over 250 ms. Events for files the plugin wrote itself within the last 1.2 seconds are ignored.
+
+The view picks up outside edits within moments without re-reading after each of its own saves.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+## Next occurrence as a new copy
+
+Completing a repeating task keeps it as a completed line and inserts the next occurrence as a new open line right after it. No copy is made if an open sibling with the same title, date and rule already exists.
+
+<option outcome="chosen">
+
+A new copy: completions stay in the file, so the heatmap, statistics, streak and reports count them.
+
+</option>
+
+<option outcome="rejected">
+
+Moving the same task to its next date: a shorter file, but the completion would leave no trace.
+
+</option>
+
+- motivated_by:: [[data-model#Repeat rule]] {weight: primary}
+
+## Auto-postpone overdue tasks
+
+By default, open tasks whose date has passed are moved to today when the view opens or the day changes, and the days are added to their postponed counter. Users who prefer overdue dates can turn it off.
+
+Today's boards then show everything still to do, and the counter keeps track of how often a task slipped.
+
+<option outcome="rejected">
+
+Leaving overdue tasks on their old date only: their date stays true, but they pile up on past days nobody looks at. Overdue tasks are still shown on today, so this remains a setting.
+
+</option>
+
+- motivated_by:: [[data-model#Postponed counter]] {weight: primary}
+- motivated_by:: [[data-model#Task dates#Overdue task]]
+
+## Undo by file snapshots
+
+Before a task change, the plugin snapshots the full content of every list file it will touch. Undo writes the snapshots back. The history holds 30 steps.
+
+Any operation, batch actions included, is undone exactly without an inverse for each kind of change.
+
+<option outcome="rejected">
+
+Inverse operations per action: less memory, but every new operation needs a correct inverse and multi-file batches are hard to get right.
+
+</option>
+
+<consequence kind="bad">
+
+List creation, renaming and deletion, settings and auto-postpone are outside the history, because they change file names or settings rather than list content.
+
+</consequence>
+
+- motivated_by:: [[decisions#One file per list]] {weight: primary}
+
+## List appearance in the settings
+
+A list's color, icon, order position and pin are stored in the settings, keyed by the list's name, and moved along when the list is renamed in the plugin.
+
+<consequence kind="bad">
+
+Copying, renaming or moving a list file outside the plugin loses its color and icon. The pending change `list-appearance-in-frontmatter` moves color and icon into the list file's frontmatter.
+
+</consequence>
+
+- -contradicts:: [[decisions#Plain Markdown as the only data store]] {reason: "appearance is list data kept outside the list file", ticket: "openspec change list-appearance-in-frontmatter"}
+
+## One view with sections
+
+All boards live in one Obsidian tab that switches between sections, and only one such tab exists. Commands for a board open that tab on it.
+
+The sidebar, filters, sort mode, undo and the detail drawer are shared by all boards, and keys such as Escape always reach the same view.
+
+<option outcome="rejected">
+
+One Obsidian view per board: users could place boards side by side, but filters, undo and the sidebar would be duplicated.
+
+</option>
+
+- motivated_by:: [[view#Section]]
+
+## Count top-level tasks in statistics
+
+Statistics, reports, counts and progress bars count top-level tasks only; subtasks are steps of their parent, not work items of their own.
+
+- motivated_by:: [[data-model#Task#Top-level task]] {weight: primary}

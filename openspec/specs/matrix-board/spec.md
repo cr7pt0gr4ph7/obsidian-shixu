@@ -1,0 +1,174 @@
+# matrix-board Specification
+
+## Purpose
+
+Defines the "Matrix" section: the four Eisenhower quadrants, their filters, zooming into one
+quadrant, and changing a task's priority by dragging it between quadrants.
+
+## Requirements
+
+### Requirement: Quadrants
+
+"Matrix" SHALL show the top-level tasks of all lists in four quadrants: Ⅰ "Important & urgent", Ⅱ
+"Important, not urgent", Ⅲ "Urgent, not important" and Ⅳ "Neither important nor urgent", each with its number of open
+tasks, a `+` button and a zoom button, sorted by the current sort mode. An empty quadrant SHALL show
+"No tasks".
+
+#### Scenario: Task placement
+- **WHEN** a task is `[urgent::yes]` but not important
+- **THEN** it is shown in quadrant Ⅲ
+
+#### Scenario: Four quadrants
+- **WHEN** "Matrix" is shown
+- **THEN** it shows the quadrants Ⅰ "Important & urgent", Ⅱ "Important, not urgent", Ⅲ "Urgent, not important" and Ⅳ "Neither important nor urgent", each with its number of open tasks, a `+` button and a zoom button
+
+#### Scenario: Tasks of all lists
+- **GIVEN** an important and urgent task in `Work` and one in `Home`
+- **THEN** both are shown in quadrant Ⅰ
+
+#### Scenario: Subtasks are not placed
+- **GIVEN** a task that is neither important nor urgent with an important and urgent subtask
+- **THEN** the task is shown in quadrant Ⅳ and the subtask is not shown as a task of its own in quadrant Ⅰ
+
+#### Scenario: Sorted by the sort mode
+- **GIVEN** the sort mode is "Date first" and two tasks in quadrant Ⅳ dated 2026-12-20 and 2026-12-10
+- **THEN** the task dated 2026-12-10 is listed first
+
+#### Scenario: Empty quadrant
+- **GIVEN** no task is important and urgent
+- **THEN** quadrant Ⅰ shows "No tasks"
+
+### Requirement: Changing priority by drag and drop
+
+Dropping a task on a quadrant SHALL set its important and urgent flags to that quadrant's and show a
+notice.
+
+#### Scenario: Drag to quadrant Ⅰ
+- **WHEN** the user drops a quadrant Ⅳ task on quadrant Ⅰ
+- **THEN** the task is saved with both the important and the urgent field
+
+#### Scenario: Drag to quadrant Ⅳ
+- **GIVEN** the task `- [ ] a [important::yes] [urgent::yes]`
+- **WHEN** the user drops it on quadrant Ⅳ
+- **THEN** the line is saved as `- [ ] a` and a notice is shown
+
+#### Scenario: Drag to quadrant Ⅱ
+- **WHEN** the user drops a quadrant Ⅲ task on quadrant Ⅱ
+- **THEN** the task is saved as important and no longer urgent
+
+### Requirement: Zooming a quadrant
+
+The zoom button ("Focus this quadrant") SHALL show only that quadrant over the whole board; the
+button ("Back to 2×2") or Escape SHALL return to the four quadrants.
+
+#### Scenario: Leave with Escape
+- **GIVEN** quadrant Ⅱ is zoomed
+- **WHEN** the user presses Escape
+- **THEN** all four quadrants are shown again
+
+#### Scenario: Zoom in
+- **WHEN** the user clicks the zoom button "Focus this quadrant" of quadrant Ⅱ
+- **THEN** only quadrant Ⅱ is shown, over the whole board
+
+#### Scenario: Back to 2×2
+- **GIVEN** quadrant Ⅱ is zoomed
+- **WHEN** the user clicks "Back to 2×2"
+- **THEN** all four quadrants are shown again
+
+### Requirement: Matrix filters
+
+The matrix SHALL have its own filter bar with: a list selector ("All lists" or one list), a tag
+selector ("All tags" or a tag with its open count; shared with the tag filter), date pills "All",
+"Today" (on today or overdue and open), "This week" (overlapping the current Monday–Sunday week, or
+overdue and open), "This month" (overlapping the current month), "Postponed" (open and postponed or
+overdue), "Dated" and "No date", and a date input that shows the tasks on a chosen day.
+
+#### Scenario: Only one list
+- **WHEN** the user picks the list `Work`
+- **THEN** the quadrants only show tasks of `Work`
+
+#### Scenario: Tag selector
+- **GIVEN** three open tasks tagged `#work`
+- **WHEN** the user opens the tag selector
+- **THEN** it offers "All tags" and `#work (3)`
+- **WHEN** the user picks `#work (3)`
+- **THEN** the quadrants show only tasks tagged `#work`, and the tag filter of the other boards is `#work` too
+
+#### Scenario: Today pill
+- **GIVEN** today is 2026-12-18, an open task dated 2026-12-18, an open task dated 2026-12-15, a completed task dated 2026-12-15 and an open task dated 2026-12-19
+- **WHEN** the user picks "Today"
+- **THEN** only the open tasks dated 2026-12-18 and 2026-12-15 are shown
+
+#### Scenario: This week pill
+- **GIVEN** today is Friday 2026-12-18, open tasks dated 2026-12-14, 2026-12-20, 2026-12-21 and 2026-12-10, and a completed task dated 2026-12-10
+- **WHEN** the user picks "This week"
+- **THEN** the tasks dated 2026-12-14, 2026-12-20 and the open task dated 2026-12-10 are shown
+
+#### Scenario: This month pill
+- **GIVEN** today is 2026-12-18, a task dated 2026-12-02, a task `🛫 2026-11-28 📅 2026-12-03` and a task dated 2026-11-20
+- **WHEN** the user picks "This month"
+- **THEN** only the first two tasks are shown
+
+#### Scenario: Postponed pill
+- **WHEN** the user picks "Postponed"
+- **THEN** only open tasks that were postponed or are overdue are shown
+
+#### Scenario: Dated and No date pills
+- **GIVEN** a task with a date and a task without a date
+- **WHEN** the user picks "Dated"
+- **THEN** only the task with a date is shown
+- **WHEN** the user picks "No date"
+- **THEN** only the task without a date is shown
+
+#### Scenario: All pill
+- **GIVEN** the date pill "Today" is active
+- **WHEN** the user picks "All"
+- **THEN** the tasks are no longer filtered by date
+
+### Requirement: Resetting matrix filters
+
+While any matrix filter is set, a "Reset" button and the number of matching tasks SHALL be shown;
+"Reset" SHALL clear the list, tag and date filters.
+
+#### Scenario: Filter by a day
+- **WHEN** the user picks 2026-12-20 in the date input
+- **THEN** only tasks on that day are shown and "Reset" clears the filter
+
+#### Scenario: Match count
+- **GIVEN** five tasks in the list `Work`
+- **WHEN** the user picks the list `Work`
+- **THEN** "Reset" is shown with the number of matching tasks, 5
+
+#### Scenario: Reset clears all filters
+- **GIVEN** the list `Work`, the tag `#billing` and the date pill "This week" are selected
+- **WHEN** the user clicks "Reset"
+- **THEN** "All lists", "All tags" and the date pill "All" are selected and "Reset" is no longer shown
+
+#### Scenario: No filter
+- **GIVEN** no matrix filter is set
+- **THEN** neither "Reset" nor a number of matching tasks is shown
+
+### Requirement: New task in a quadrant
+
+The `+` button of a quadrant SHALL open "New task" with that quadrant's priority pill selected (Ⅰ
+"Important & urgent", Ⅱ "Important", Ⅲ "Urgent", Ⅳ "Normal", which means no priority), the filtered
+list and, when the date filter is "Today" or a chosen day, that date.
+
+#### Scenario: Add in quadrant Ⅱ
+- **WHEN** the user clicks `+` in quadrant Ⅱ
+- **THEN** "New task" opens with the priority "Important" selected
+
+#### Scenario: Add in quadrant Ⅰ with filters
+- **GIVEN** the matrix is filtered to the list `Work` and the date pill "Today", and today is 2026-12-18
+- **WHEN** the user clicks `+` in quadrant Ⅰ
+- **THEN** "New task" opens with the priority "Important & urgent" selected, the list `Work` and the date 2026-12-18
+
+#### Scenario: Add in quadrant Ⅳ with a chosen day
+- **GIVEN** the matrix is filtered to the day 2026-12-20
+- **WHEN** the user clicks `+` in quadrant Ⅳ
+- **THEN** "New task" opens with the priority "Normal" (no priority) selected and the date 2026-12-20
+
+#### Scenario: Other date pills set no date
+- **GIVEN** the date pill "This week" is active
+- **WHEN** the user clicks `+` in quadrant Ⅲ
+- **THEN** "New task" opens with the priority "Urgent" selected and no date

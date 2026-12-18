@@ -1,0 +1,350 @@
+# sidebar Specification
+
+## Purpose
+
+Defines the left sidebar of the Shixu view: the section entries with their counts, "My
+favorites", "My lists" and "Tags" groups with search, tree display and collapsing, and the
+sidebar's width.
+
+## Requirements
+
+### Requirement: Sidebar header
+
+The sidebar SHALL show the plugin's name with a `+` button that opens the "New task" dialog preset
+with the shown list (or the list used last).
+
+#### Scenario: Quick add from the sidebar
+- **WHEN** the user clicks `+` next to the plugin's name
+- **THEN** the "New task" dialog opens
+
+#### Scenario: Preset with the shown list
+- **GIVEN** the list `Home` is shown
+- **WHEN** the user clicks `+` next to the plugin's name
+- **THEN** the "New task" dialog opens with the list `Home`
+
+#### Scenario: Preset with the last list
+- **GIVEN** "Matrix" is shown and the user's previous new task went to `Errands`
+- **WHEN** the user clicks `+` next to the plugin's name
+- **THEN** the "New task" dialog opens with the list `Errands`
+
+### Requirement: Section entries and counts
+
+The sidebar SHALL list the sections under their group headings and mark the shown section.
+
+#### Scenario: Switch section
+- **WHEN** the user clicks "Matrix"
+- **THEN** the matrix is shown and its entry is marked active
+
+#### Scenario: Group headings
+- **WHEN** the sidebar is shown
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" under Insights
+
+### Requirement: Section counts
+
+Entries
+SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
+"Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
+— open tasks with neither date nor start date; "My day" — open tasks on today or overdue;
+"Recurring" — open repeating tasks; "Memos" — the number of memos. "My week", "My month" and
+"Statistics" SHALL show no count.
+
+#### Scenario: Count of My day
+- **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
+- **THEN** "My day" shows the badge 3
+
+#### Scenario: Counts of the task sections
+- **GIVEN** today is 2026-12-18 and the open top-level tasks `A` (important, no date), `B` (dated today at `⏰ 09:00`), `C` (`🔁 every week`, dated 2026-12-20) and `D` (start date 2026-12-22 only), and a completed task `E` without a date
+- **THEN** "All" shows 4, "Matrix" 1, "Schedule" 1, "Unscheduled" 1 and "Recurring" 1
+
+#### Scenario: Subtasks are not counted
+- **GIVEN** an open task with two open subtasks
+- **THEN** "All" counts it as 1
+
+#### Scenario: Memo count
+- **GIVEN** the memo folder holds 5 memos
+- **THEN** "Memos" shows 5
+
+#### Scenario: Zero hidden
+- **GIVEN** no open task is recurring
+- **THEN** "Recurring" shows no badge
+
+#### Scenario: Sections without a count
+- **THEN** "My week", "My month" and "Statistics" never show a badge
+
+### Requirement: My lists
+
+"My lists" SHALL show every list with its icon in its color, its name, the number of open top-level
+tasks, a pin button and a `⋯` menu button (both shown on hover; a pinned entry always shows its pin).
+Clicking a list SHALL show it; clicking its icon SHALL open "List appearance"; right-click or `⋯`
+SHALL open the list menu. Lists SHALL be draggable to reorder them, and tasks dropped on a list
+SHALL move to it. The group header SHALL have buttons for search, tree display and "New list".
+
+#### Scenario: Open a list
+- **WHEN** the user clicks the list `Home`
+- **THEN** the board shows the tasks of `Home` and the entry is marked active
+
+#### Scenario: List entry
+- **GIVEN** the red list `Work` with 3 open top-level tasks
+- **THEN** its entry shows its icon in red, the name `Work` and 3
+- **WHEN** the user hovers over the entry
+- **THEN** a pin button and a `⋯` button are shown
+
+#### Scenario: Pinned entry shows its pin
+- **GIVEN** the list `Work` is pinned
+- **THEN** its entry shows the pin also without hovering
+
+#### Scenario: Icon opens List appearance
+- **WHEN** the user clicks the icon of `Work` in "My lists"
+- **THEN** "List appearance" opens for `Work`
+
+#### Scenario: List menu
+- **WHEN** the user right-clicks `Work` or clicks its `⋯` button
+- **THEN** the list menu of `Work` opens
+
+#### Scenario: Reorder lists
+- **GIVEN** the lists `Inbox`, `Work` and `Home`
+- **WHEN** the user drags `Home` onto `Inbox`
+- **THEN** the order becomes `Home`, `Inbox`, `Work`, also in "All"
+
+#### Scenario: Drop a task on a list
+- **WHEN** the user drops a task of `Inbox` on `Home` in the sidebar
+- **THEN** the task is moved to `Home`
+
+#### Scenario: Group header buttons
+- **THEN** the heading of "My lists" has a search button, a tree display button and a "New list" button
+
+### Requirement: List tree display
+
+With tree display on (saved setting), lists SHALL be grouped by the subfolders in their names. In
+each level lists SHALL come before folders; folders SHALL be ordered by their first list. A folder
+row SHALL show the number of open tasks in it and below it, and clicking it SHALL collapse or expand
+it for the session. Without tree display the full list names SHALL be shown in one flat list.
+
+#### Scenario: Tree of nested lists
+- **GIVEN** the lists `Inbox`, `Work/Projects` and `Work/Admin`
+- **WHEN** tree display is on
+- **THEN** `Inbox` is shown first, then the folder `Work` with `Projects` and `Admin` indented below it
+
+#### Scenario: Folder order
+- **GIVEN** the lists `B/x`, `A/y` and `C`, in this order
+- **WHEN** tree display is on
+- **THEN** `C` is shown first, then the folder `B`, then the folder `A`
+
+#### Scenario: Folder count
+- **GIVEN** the lists `Work/Projects` with 2 and `Work/Admin/Tax` with 1 open tasks
+- **THEN** the folder row `Work` shows 3
+
+#### Scenario: Collapse a folder
+- **WHEN** the user clicks the folder row `Work`
+- **THEN** its lists are hidden, and clicking again shows them
+
+#### Scenario: Flat display
+- **GIVEN** the lists `Inbox` and `Work/Projects`
+- **WHEN** tree display is off
+- **THEN** the entries `Inbox` and `Work/Projects` are shown in one flat list
+
+#### Scenario: Tree display is saved
+- **GIVEN** the user turned tree display on
+- **WHEN** Obsidian restarts
+- **THEN** the lists are still shown as a tree
+
+### Requirement: Tags group
+
+"Tags" SHALL list every tag used by any task (at any depth) with the number of open tasks that have
+it (hidden when zero), sorted by that number, highest first, and then by name, alphabetically; with no tags it SHALL show a hint on
+how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
+favorites").
+
+#### Scenario: Tag counts
+- **GIVEN** `#a` is used by two open tasks and `#b` only by a completed task
+- **THEN** `a` is listed first with 2 and `b` without a badge
+
+#### Scenario: Tags of subtasks
+- **GIVEN** only an open subtask has the tag `#deep`
+- **THEN** `deep` is listed in "Tags" with 1
+
+#### Scenario: Order by count and name
+- **GIVEN** `#b` and `#a` each have one open task and `#c` has two
+- **THEN** the tags are listed as `c`, `a`, `b`
+
+#### Scenario: No tags
+- **GIVEN** no task has a tag
+- **THEN** "Tags" shows the hint "No tags yet (type #tag in a task)"
+
+#### Scenario: Pin a tag
+- **WHEN** the user clicks the pin button of `#work`, or chooses "Pin to favorites" in its `⋯` menu
+- **THEN** `work` is shown in "My favorites", and the menu then offers "Unpin from favorites"
+
+### Requirement: Tag tree display
+
+With tree display on, tags SHALL be nested by `/`; parent paths that are not used as
+tags themselves SHALL be shown as collapsible group rows, and in each level tags without children
+SHALL come before groups. Within the tags without children and within the groups, the order of
+"Tags" SHALL be kept: a group is placed by its first tag in that order (the one with the most open
+tasks, then by name).
+
+#### Scenario: Nested tags
+- **GIVEN** the tags `project/a` and `project/b`
+- **WHEN** tree display is on
+- **THEN** a group row `project` is shown with `a` and `b` below it
+
+#### Scenario: Tags before groups
+- **GIVEN** the tags `project/a`, `home` and `area/x`
+- **WHEN** tree display is on
+- **THEN** `home` is shown first, then the groups `area` and `project`
+
+#### Scenario: Group order
+- **GIVEN** `#area/x` has one open task and `#project/a` has two
+- **WHEN** tree display is on
+- **THEN** the group `project` is shown before the group `area`
+
+#### Scenario: Collapse a tag group
+- **GIVEN** tree display is on and the tags `project/a` and `project/b`
+- **WHEN** the user clicks the group row `project`
+- **THEN** `a` and `b` are hidden, and clicking again shows them
+
+#### Scenario: Flat tags
+- **GIVEN** the tags `project/a` and `project/b`
+- **WHEN** tree display is off
+- **THEN** `project/a` and `project/b` are listed without a group row
+
+### Requirement: My favorites
+
+"My favorites" SHALL show the pinned lists that still exist, then the pinned tags that are still in
+use, each in pin order and behaving like the entries in "My lists" and "Tags". With nothing pinned
+it SHALL show a hint.
+
+#### Scenario: Pinned tag no longer in use
+- **GIVEN** the tag `old` is pinned
+- **WHEN** no task has `#old` anymore
+- **THEN** `old` is not shown in "My favorites" but stays pinned
+
+#### Scenario: Lists before tags
+- **GIVEN** the user pinned `#urgent`, then the list `Home`, then the list `Work`
+- **THEN** "My favorites" shows `Home`, `Work`, then `urgent`
+
+#### Scenario: Favorite entries behave like the originals
+- **GIVEN** the list `Home` is pinned
+- **WHEN** the user clicks `Home` in "My favorites"
+- **THEN** the list `Home` is shown
+
+#### Scenario: Deleted list
+- **GIVEN** the list `Old` is pinned
+- **WHEN** the list `Old` is deleted
+- **THEN** `Old` is not shown in "My favorites"
+
+#### Scenario: Nothing pinned
+- **GIVEN** nothing is pinned
+- **THEN** "My favorites" shows the hint "Nothing pinned yet (right-click a list or tag → Pin to favorites)"
+
+### Requirement: Collapsible groups
+
+Clicking the heading of "My favorites", "My lists" or "Tags" SHALL collapse or expand the group; the
+state SHALL be saved in the settings.
+
+#### Scenario: Collapse tags
+- **WHEN** the user clicks the "Tags" heading
+- **THEN** the tags are hidden, also after restarting Obsidian
+
+#### Scenario: Expand again
+- **GIVEN** "My lists" is collapsed
+- **WHEN** the user clicks the "My lists" heading
+- **THEN** the lists are shown again
+
+#### Scenario: Collapse favorites
+- **WHEN** the user clicks the "My favorites" heading
+- **THEN** the favorites are hidden
+
+### Requirement: Sidebar search
+
+The search buttons of "My lists" and "Tags" SHALL open a filter box below the group heading (expanding
+a collapsed group); typing SHALL filter the entries by name, case-insensitively, without losing focus.
+
+#### Scenario: Filter lists
+- **WHEN** the user opens the list search and types `pro`
+- **THEN** only lists whose name contains "pro" are shown
+
+#### Scenario: Search in a collapsed group
+- **GIVEN** "Tags" is collapsed
+- **WHEN** the user clicks the search button of "Tags"
+- **THEN** "Tags" is expanded and a filter box is shown below its heading
+
+#### Scenario: Case-insensitive filter keeps focus
+- **WHEN** the user types `WOR` in the tag search
+- **THEN** only tags whose name contains "wor" are shown and the filter box keeps focus
+
+### Requirement: Sidebar search results
+
+In tree display, matching entries SHALL be shown at their place in the tree with their parents, with
+all folders and tag groups expanded. With no match, a "No matching lists" / "No matching tags" row of
+the same height as an entry SHALL be shown. Escape or the search button SHALL close the box and clear
+the filter.
+
+#### Scenario: No match
+- **WHEN** the user types a name no list has
+- **THEN** a "No matching lists" row is shown
+
+#### Scenario: Matches in the tree
+- **GIVEN** tree display is on, the folder `Work` is collapsed and contains the list `Work/Projects`
+- **WHEN** the user searches the lists for `proj`
+- **THEN** the folder `Work` is shown expanded with `Projects` below it
+
+#### Scenario: Matching tags in the tree
+- **GIVEN** tree display is on and the tags `project/alpha` and `project/beta`
+- **WHEN** the user searches the tags for `alp`
+- **THEN** the group `project` is shown expanded with only `alpha` below it
+
+#### Scenario: No matching tags
+- **WHEN** the user types a name no tag has
+- **THEN** a "No matching tags" row of the same height as a tag entry is shown
+
+#### Scenario: Close the search
+- **GIVEN** the list search holds `pro`
+- **WHEN** the user presses Escape in the box or clicks the search button
+- **THEN** the box closes and all lists are shown again
+
+### Requirement: Stable position when favorites change
+
+When pinning or unpinning changes the height of "My favorites" while the sidebar is scrolled, the
+entry that was clicked SHALL stay at the same place on screen.
+
+#### Scenario: Pin from far down the list
+- **GIVEN** the sidebar is scrolled down to a list
+- **WHEN** the user pins it
+- **THEN** the list's entry does not jump on screen although "My favorites" grew
+
+#### Scenario: Unpin from far down the list
+- **GIVEN** the sidebar is scrolled down to a pinned list
+- **WHEN** the user unpins it
+- **THEN** the list's entry does not jump on screen although "My favorites" shrank
+
+### Requirement: Resizable sidebar
+
+Dragging the sidebar's right border SHALL resize it between 150 and 480 pixels; the width SHALL be
+saved in the settings, and double-clicking the border SHALL restore the default width of 196 pixels.
+
+#### Scenario: Reset the width
+- **WHEN** the user double-clicks the sidebar border
+- **THEN** the sidebar is 196 pixels wide
+
+#### Scenario: Resize within limits
+- **WHEN** the user drags the sidebar border to 100 pixels, then to 600 pixels
+- **THEN** the sidebar is 150 pixels wide, then 480 pixels wide
+
+#### Scenario: Width is saved
+- **GIVEN** the user resized the sidebar to 260 pixels
+- **WHEN** Obsidian restarts
+- **THEN** the sidebar is 260 pixels wide
+
+### Requirement: Settings button
+
+A gear button at the bottom of the sidebar, always visible, SHALL open Obsidian's settings on the
+plugin's tab.
+
+#### Scenario: Open the settings
+- **WHEN** the user clicks the gear button
+- **THEN** the Shixu settings tab opens
+
+#### Scenario: Always visible
+- **GIVEN** the sidebar is scrolled to the end of a long list of tags
+- **THEN** the gear button is still visible at the bottom of the sidebar
