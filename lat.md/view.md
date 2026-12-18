@@ -53,6 +53,7 @@ Which task shows on which day follows one rule for all of them, including multi-
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
 - defines:: [[openspec:planning-boards#My week]]
+- defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
 
