@@ -65,7 +65,7 @@
   }
 </script>
 
-<div class="sx-stream-wrap">
+<div class="sx-stream-wrap" data-scroll-key="day:stack">
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}

@@ -207,7 +207,7 @@ describe("task detail", () => {
       await h.type(title, "two\nlines");
       expect(title.value).toBe("two lines");
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
-      title.dispatchEvent(new Event("change"));
+      title.dispatchEvent(new Event("change", { bubbles: true }));
       await h.blur(title);
       expect(h.lines("Home")).toEqual(["- [ ] two lines"]);
 

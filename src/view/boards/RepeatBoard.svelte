@@ -49,6 +49,6 @@
       <ColCount n={b.open} />
       {#if onAdd}<SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} />{/if}
     </div>
-    <div class="sx-col-body"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
+    <div class="sx-col-body" data-scroll-key="repeat:{b.key}"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
   </div>
 {/each}

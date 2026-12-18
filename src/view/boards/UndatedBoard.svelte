@@ -25,7 +25,7 @@
   });
 </script>
 
-<div class="sx-stream-wrap">
+<div class="sx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s (s.list.name)}
     {@const l = s.list}
     <div class="sx-list-section">

@@ -90,7 +90,7 @@
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>
       </div>
-      <div class="sx-quad-body">
+      <div class="sx-quad-body" data-scroll-key="quad:{q.cls}">
         {#each rows as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} />
         {:else}

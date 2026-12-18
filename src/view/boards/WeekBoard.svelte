@@ -40,7 +40,7 @@
   });
 </script>
 
-<div class="sx-stream-wrap">
+<div class="sx-stream-wrap" data-scroll-key="week:stream">
   {#each days as day (day.d)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
     <div class="sx-day-card" class:is-today={day.isToday} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>

@@ -149,8 +149,7 @@
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >
-          <span class="sx-hm-num">{c.d}</span>
-          {#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}
+          <span class="sx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}
         </div>
       {/each}
     </div>
@@ -163,7 +162,7 @@
   </div>
 
   <!-- Right: continuously scrolling detail feed for the whole month (selected day centered, previous day above, next day below) -->
-  <div class="sx-month-stream">
+  <div class="sx-month-stream" data-scroll-key="month-stream:{y}-{m}">
     {#each data.feed as day (day.ds)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.ds })}
       <div

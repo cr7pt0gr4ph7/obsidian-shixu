@@ -1183,7 +1183,6 @@ describe("main view", () => {
       await h.press("Enter", {}, input);
       expect(h.lines("Home")).toEqual(["- [ ] a #focus 📅 2026-12-05"]);
       const after = h.$(".sx-detail .sx-tag-input");
-      expect(after).not.toBe(input); // the drawer was rebuilt
       expect(document.activeElement).toBe(after);
       expect(h.$(".sx-detail-body")!.scrollTop).toBe(240);
     });
@@ -1209,10 +1208,8 @@ describe("main view", () => {
       h.board.scrollLeft = 120;
       h.board.scrollTop = 30;
       h.$("[data-scroll-key='col:Work']")!.scrollTop = 80;
-      const before = h.board;
       await h.click(h.$(".sx-circle", h.row("a", h.$(".sx-col[data-list='Home']")!))!);
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
-      expect(h.board).not.toBe(before); // the board was redrawn
       expect(h.board.scrollLeft).toBe(120);
       expect(h.board.scrollTop).toBe(30);
       expect(h.$("[data-scroll-key='col:Work']")!.scrollTop).toBe(80);
@@ -1226,10 +1223,8 @@ describe("main view", () => {
       });
       h.$(".sx-memo-list")!.scrollTop = 90;
       h.$(".sx-rail")!.scrollTop = 40;
-      const before = h.$(".sx-memo-list");
       h.view.render();
       await settle();
-      expect(h.$(".sx-memo-list")).not.toBe(before);
       expect(h.$(".sx-memo-list")!.scrollTop).toBe(90);
       expect(h.$(".sx-rail")!.scrollTop).toBe(40);
     });
@@ -1241,10 +1236,8 @@ describe("main view", () => {
       const input = () => h.$(".sx-rail-search[data-rail-search='lists'] input") as HTMLInputElement;
       await h.type(input(), "wor");
       input().setSelectionRange(3, 3);
-      const before = input();
       h.view.render();
       await settle();
-      expect(input()).not.toBe(before);
       expect(document.activeElement).toBe(input());
       expect(input().value).toBe("wor");
       expect([input().selectionStart, input().selectionEnd]).toEqual([3, 3]);

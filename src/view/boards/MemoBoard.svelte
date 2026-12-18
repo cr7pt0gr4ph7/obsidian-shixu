@@ -34,11 +34,14 @@
     await flushMemo(ctx);
     ctx.memoFolder = value;
     ctx.selectedMemo = null;
+    // Re-read the memo folder, like every other click on the board
+    ctx.refresh();
   }
 
   async function selectMemo(f: TFile) {
     await flushMemo(ctx);
     ctx.selectedMemo = f.path;
+    ctx.refresh();
   }
 
   function onDragOver(ev: DragEvent, value: string) {

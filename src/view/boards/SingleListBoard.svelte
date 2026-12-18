@@ -21,7 +21,7 @@
 </script>
 
 {#if l}
-  <div class="sx-stream-wrap">
+  <div class="sx-stream-wrap" data-scroll-key="single:{l.name}">
     <div class="sx-list-section" data-list={l.name}>
       <div class="sx-list-sec-body">
         <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} />

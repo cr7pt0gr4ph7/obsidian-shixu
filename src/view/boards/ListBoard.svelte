@@ -36,7 +36,7 @@
   }
 </script>
 
-<div class="sx-stream-wrap">
+<div class="sx-stream-wrap" data-scroll-key="all:list">
   {#if empty}
     <Empty text={tr("view.noPinnedLists")} icon="pin" />
   {/if}

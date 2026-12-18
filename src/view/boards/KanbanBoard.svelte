@@ -43,7 +43,7 @@
       <span class="sx-col-name">{tr("common.all")}</span>
       <ColCount n={data.allOpen} />
     </div>
-    <div class="sx-col-body"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
+    <div class="sx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
   </div>
 
   {#each data.cols as c (c.list.name)}
@@ -74,7 +74,7 @@
           {@attach icon("ellipsis")}
         ></span>
       </div>
-      <div class="sx-col-body"><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} /></div>
+      <div class="sx-col-body" data-scroll-key="col:{l.name}"><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} /></div>
     </div>
   {/each}
 

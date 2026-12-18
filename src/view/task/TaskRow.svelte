@@ -214,20 +214,16 @@
 
     <!-- Symmetric single-row layout: all secondary info is right-aligned, so all task rows have exactly the same height -->
     {#if hasMeta}
+      <!-- No whitespace between the parts: they are inline -->
       <div class="sx-task-meta">
-        {#if t.note.length}
-          <span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>
-        {/if}
-        {#if open}
-          {#each t.tags as tg (tg)}
-            <span class="sx-task-tag" onclick={(ev) => toggleTag(ev, tg)}>#{tg}</span>
-          {/each}
-          {#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}
-          {#if meta.date}<span class={meta.date.cls}>{meta.date.text}</span>{/if}
-          {#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}
-        {:else}
-          <span>{meta.completed}</span>
-        {/if}
+        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
+              class="sx-task-tag"
+              onclick={(ev) => toggleTag(ev, tg)}>#{tg}</span
+            >{/each}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
+              >{meta.date.text}</span
+            >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}<span
+            >{meta.completed}</span
+          >{/if}
       </div>
     {/if}
 

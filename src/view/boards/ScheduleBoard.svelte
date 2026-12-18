@@ -93,14 +93,13 @@
   }
 </script>
 
-<div class="sx-timeline-wrap">
+<div class="sx-timeline-wrap" data-scroll-key="schedule:timeline">
   <div class="sx-timeline-datebar"><span class="sx-timeline-date">{data.title}</span></div>
 
   <!-- All-day / no specific time (can be dragged to an hour slot below to set the time) -->
   <div class="sx-timeline-allday">
     <div class="sx-timeline-allday-head">
-      <span>{tr("view.allDayNoTime")}</span>
-      <ColCount n={data.allDay.length} />
+      <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} />
     </div>
     {#if data.allDay.length}
       <div class="sx-timeline-allday-body">
