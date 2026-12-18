@@ -679,7 +679,7 @@ describe("main view", () => {
     // Fails on the current implementation: typing in the header's search box only redraws the board, so the
     // filter banner with the query pill appears only after the next full redraw (e.g. switching sections).
     // @tg: verifies:: [[openspec:main-view#Search#Query pill]]
-    it("shows the query as a pill in My day that clears the search when clicked", expectFailure("typing in the search box redraws only the board, not the filter banner with the query pill"), async () => {
+    it("shows the query as a pill in My day that clears the search when clicked", async () => {
       const h = await setup({ files: { Home: "- [ ] Send invoice 📅 2026-12-05\n- [ ] Other 📅 2026-12-05" } });
       await h.type(h.$(".sx-search") as HTMLInputElement, "invoice");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["Send invoice"]);
