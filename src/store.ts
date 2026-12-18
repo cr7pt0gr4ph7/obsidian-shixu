@@ -36,6 +36,8 @@ export interface ListInfo {
   tasks: TaskNode[];
   /** Text of the task section that belongs to no task, kept in place when the list is saved */
   texts?: TextBlock[];
+  /** The file's text as the store last read or wrote it; undo snapshots restore exactly this */
+  source?: string;
 }
 
 export interface AddTaskDefaults {
@@ -935,12 +937,14 @@ export class TaskStore extends Events {
     return `${list.frontmatter}# ${listTitle(list.name)}\n\n${pre}` + serializeTaskSection(list.tasks, list.texts);
   }
 
+  // @tg: implements:: [[openspec:task-operations#Undo]]
   private pushUndo(label: string, lists: ListInfo[]) {
     const unique = [...new Set(lists)];
     const snapshots = unique.map((l) => ({
       path: l.path,
       name: l.name,
-      content: this.formatListFile(l),
+      // The file as it is, not as the plugin would write it, so text edited by hand comes back unchanged
+      content: l.source ?? this.formatListFile(l),
     }));
     this.undoStack.push({ label, snapshots });
     if (this.undoStack.length > 30) this.undoStack.shift();
@@ -1232,7 +1236,7 @@ export class TaskStore extends Events {
           oldIdBySig.delete(sig);
         }
       });
-      lists.push({ name, path: f.path, frontmatter, preamble, tasks, texts });
+      lists.push({ name, path: f.path, frontmatter, preamble, tasks, texts, source: text });
     }
     if (lists.length === 0) {
       // No lists yet: offer an "Inbox" not yet written to disk; the file (and list folder) is created when the first task is added
@@ -1380,6 +1384,7 @@ export class TaskStore extends Events {
     const file = this.app.vault.getAbstractFileByPath(list.path);
     if (file instanceof TFile) await this.app.vault.modify(file, text);
     else await this.createFile(list.path, text);
+    list.source = text;
     if (emit) this.trigger("update");
   }
 

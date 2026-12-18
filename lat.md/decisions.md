@@ -278,6 +278,8 @@ Before a task change, the plugin snapshots the full content of every list file i
 
 Any operation, batch actions included, is undone exactly without an inverse for each kind of change.
 
+A snapshot is the file's text as the store last read or wrote it, not the list formatted from memory. So undoing the first change to a file edited by hand brings back exactly what the user wrote, even the lines the plugin would rewrite on save.
+
 <option outcome="rejected">
 
 Inverse operations per action: less memory, but every new operation needs a correct inverse and multi-file batches are hard to get right.
