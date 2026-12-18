@@ -47,6 +47,17 @@ Moving a memo with the "Move to category…" selector in the memo's footer moves
 
 Likely fix: in the selector's `change` handler, after `ctx.app.fileManager.renameFile(file, target)`, add `new Notice(tr("view.movedToCategory", { category: MemoBoard.categoryLabel(ctx, sel.value) }));`, as the `drop` handler does.
 
+## Batch mode stays on after a batch action
+
+After a batch action (for example "Tomorrow" or "Delete" in the batch bar), the batch bar and the header's "Exit batch" button stay visible. The `run` helper in `BatchBar.build` (`src/view/header/batchBar.ts`) clears `ctx.batchIds` and `ctx.batchMode` only after the store action has finished, and the store has already redrawn the view while batch mode was still on.
+
+- Spec: `openspec/specs/task-operations/spec.md`, requirement "Batch actions", scenarios "Batch reschedule" and "Batch delete".
+- Failing tests in `test/ui/task-operations.test.ts`, under "batch actions":
+  - "reschedules all selected tasks to tomorrow, reports it and ends batch mode"
+  - "deletes the three selected tasks, reports it and ends batch mode"
+
+Likely fix: clear the selection and leave batch mode before running the store action (keeping a copy of the ids), or redraw the view after clearing it.
+
 ## Overdue repeating tasks get their next date counted from today
 
 With auto-postpone on (the default), the view moves every overdue open task to today when it opens or the day changes (`applyAutoPostpone` in `src/store.ts`). When such a repeating task is completed, `spawnNextRepeatIfNeeded` computes the next occurrence from that new date, not from the task's old date. So `📅 2026-12-03 🔁 every 2 weeks`, completed on 2026-12-05, gets 2026-12-19 instead of 2026-12-17, and `📅 2024-02-29 🔁 every year` gets 2027-12-05 instead of 2027-02-28.
