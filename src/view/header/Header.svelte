@@ -50,19 +50,19 @@
   });
   const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:a4e7709c6726"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:fe1167b5a619"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:a4e7709c6726"}
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:fe1167b5a619"}
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:a4e7709c6726"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:fe1167b5a619"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -80,7 +80,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:a4e7709c6726"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:fe1167b5a619"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();

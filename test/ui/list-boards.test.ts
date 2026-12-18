@@ -604,6 +604,7 @@ describe("list boards", () => {
       expect(h.saved.groupTasks).toBe(false);
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Groups from the menu]]
     it("offers Show groups and Hide groups in the mobile menu", async () => {
       const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
       await h.click(h$(h, ".sx-mobile-more-btn", h.header));

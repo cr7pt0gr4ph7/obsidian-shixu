@@ -12,8 +12,8 @@
   import { matchesQuery } from "../filters";
   import { moveMonth } from "../header/actions";
 
-  // @tg: implements:: [[openspec:planning-boards#My month heatmap]]
-  // @tg: implements:: [[openspec:planning-boards#My month day stream]]
+  // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
+  // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const weekdaysMin = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
@@ -117,7 +117,7 @@
     };
   });
 
-  // @tg: implements:: [[openspec:planning-boards#My month selection]]
+  // @tg: implements:: [[openspec:planning-boards#My month selection]] {reviewed: "fp:7c6b84937719"}
   function selectDay(ds: string) {
     ctx.monthSelectedDate = ds;
     ctx.needScrollMonthToSelected = true;
