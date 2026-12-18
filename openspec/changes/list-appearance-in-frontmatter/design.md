@@ -22,7 +22,7 @@ heading. The plugin does not parse it.
 
 - Colors other than palette names and hex values (CSS names, `rgb()`, …), and icons outside the 16
   offered ones.
-- A color picker for custom colors in the "List appearance" dialog (see Open Questions).
+- A color picker for custom colors in the "List appearance" dialog (see Follow-up).
 - Writing automatically assigned colors or name-based default icons into files.
 - Moving every saved color and icon into the files at once.
 
@@ -77,7 +77,7 @@ heading. The plugin does not parse it.
   is tracked as the plugin's own change and does not trigger a re-read. Like other list operations,
   it is not undoable.
 
-## Open Questions
+## Follow-up
 
-- Should the "List appearance" dialog get a color picker to choose a custom hex color, or is
-  editing the frontmatter the way to set one?
+- A color picker for custom hex colors in the "List appearance" dialog is proposed separately in
+  `list-color-picker`.
