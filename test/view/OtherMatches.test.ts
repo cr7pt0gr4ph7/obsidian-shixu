@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import Body from "../../src/view/Body.svelte";
 import { OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
 import { tr } from "../../src/i18n";
+import { today } from "../../src/parser/dates";
 import { makeContext } from "./context";
 
 const titles = (c: HTMLElement) => [...c.querySelectorAll(".sx-other-match-title")].map((e) => e.textContent);
@@ -35,8 +36,20 @@ describe("Matches in other views", () => {
     expect(container.querySelector(".sx-body.has-other-matches > .sx-other-matches")).not.toBeNull();
   });
 
-  // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with matches]]
-  it("isn't shown while the board shows a match, or without a search", () => {
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with some matches]]
+  it("lists only the matches the board doesn't show", () => {
+    const { ctx } = makeContext({ Work: `- [ ] Send invoice 📅 ${today()}\n- [ ] Check invoice\n- [ ] Call bank` });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(container.querySelector(".sx-day-card.is-today")?.textContent).toContain("Send invoice");
+    expect(titles(container)).toEqual(["Check invoice"]);
+    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe("1");
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with every match]]
+  it("isn't shown while the board shows every match, or without a search", () => {
     const { ctx } = makeContext({ Work: "- [ ] Send invoice\n- [ ] Call bank" });
     ctx.setSection("list");
     const { container } = render(Body, { props: { ctx } });

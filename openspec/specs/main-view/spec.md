@@ -263,24 +263,29 @@ active query.
 
 ### Requirement: Matches in other views
 
-When a search leaves the current task board without any task, the view SHALL list the top-level tasks
-of all lists that match the search text after the board's cards (at the end of the stream of cards on
-boards that have one, otherwise below the board), in a compact, grayed out style under the
-header "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the
-quick filters and "Hide completed", show open tasks first, show each task's list and date, and list at
-most 30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
-drawer. The list SHALL NOT be shown while the board shows a matching task, or on the notes and
-statistics boards.
+During a search, the view SHALL list the top-level tasks of all lists that match the search text but
+that the current task board doesn't show, after the board's cards (at the end of the stream of cards
+on boards that have one, otherwise below the board), in a compact, grayed out style under the header
+"Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
+filters and "Hide completed", show open tasks first, show each task's list and date, and list at most
+30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
+drawer. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics
+boards.
 
 #### Scenario: Board without matches
 - **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
 - **WHEN** the user types `invoice` in "My day"
 - **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through, after the day cards
 
-#### Scenario: Board with matches
+#### Scenario: Board with some matches
+- **GIVEN** the task `Send invoice` is due today and the task `Check invoice` has no date
+- **WHEN** the user types `invoice` in "My day"
+- **THEN** today's card shows `Send invoice`, and "Matches in other views (1)" lists only `Check invoice`
+
+#### Scenario: Board with every match
 - **GIVEN** "All" is shown and the task `Send invoice` exists
 - **WHEN** the user types `invoice`
-- **THEN** no other matches are listed below the board
+- **THEN** no other matches are listed
 
 #### Scenario: Open a match
 - **GIVEN** `Send invoice` is listed under "Matches in other views"

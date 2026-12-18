@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { reportBoardMatches } from "../searchMatches.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -40,7 +40,7 @@
       .map((b) => ({ ...b, items: ctx.sortRows(b.items), open: b.items.filter((x) => x.task.status === " ").length }));
   });
 
-  reportBoardMatches(() => ctx, () => buckets.reduce((n, b) => n + b.items.length, 0));
+  reportBoardTasks(() => ctx, () => buckets.flatMap((b) => b.items));
 </script>
 
 {#each buckets as b (b.key)}

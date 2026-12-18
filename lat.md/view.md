@@ -176,7 +176,7 @@ The input shows the chosen list's name and selects it on focus, so typing replac
 
 Ways to narrow the shown tasks. Search and the tag filter apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
 
-A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does. When a board shows nothing for a search, the matches of all tasks are listed after its cards, grayed out, so a task filed elsewhere is one click away.
+A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away.
 
 - defines:: [[openspec:main-view#Search]]
 - defines:: [[openspec:main-view#Matches in other views]]

@@ -3,7 +3,7 @@
   import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { reportBoardMatches } from "../searchMatches.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
@@ -70,7 +70,7 @@
     }
   }
 
-  reportBoardMatches(() => ctx, () => days.reduce((n, d) => n + d.total, 0));
+  reportBoardTasks(() => ctx, () => days.flatMap((d) => [...d.rows, ...d.doneRows]));
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="day:stack">

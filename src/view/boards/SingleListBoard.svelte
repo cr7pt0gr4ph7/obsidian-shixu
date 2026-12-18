@@ -1,7 +1,7 @@
 <script lang="ts">
   // Board of a single list (opened from the sidebar)
   import type { ShixuViewContext } from "../context.svelte";
-  import { reportBoardMatches } from "../searchMatches.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listRows } from "./lists";
@@ -22,7 +22,7 @@
     if (l && ctx.activeListName !== l.name) ctx.activeListName = l.name;
   });
 
-  reportBoardMatches(() => ctx, () => rows.length);
+  reportBoardTasks(() => ctx, () => rows);
 </script>
 
 {#if l}

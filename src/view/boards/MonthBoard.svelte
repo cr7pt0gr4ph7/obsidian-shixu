@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { reportBoardMatches } from "../searchMatches.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -124,7 +124,7 @@
     ctx.needScrollMonthToSelected = true;
   }
 
-  reportBoardMatches(() => ctx, () => data.feed.reduce((n, d) => n + d.rows.length, 0));
+  reportBoardTasks(() => ctx, () => data.feed.flatMap((d) => d.rows));
 </script>
 
 <div class="sx-month-split">

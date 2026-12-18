@@ -17,7 +17,7 @@
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
-  import { boardHasStream, noBoardMatches } from "./searchMatches.svelte";
+  import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -48,10 +48,10 @@
     }
   });
 
-  // A search that the board shows no task for lists the matches of all tasks below the board's cards: boards with a
+  // A search lists the matches the board doesn't show below the board's cards: boards with a
   // `.sx-stream-wrap` show them at its end themselves, the others below the board
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
-  const belowBoard = $derived(noBoardMatches(ctx) && !boardHasStream(ctx, kanban));
+  const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
 
   // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view)
   const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memo" && ctx.section !== "stats" && !ctx.batchMode);
