@@ -11,8 +11,9 @@
 
 ## 2. Check in Obsidian
 
-- [ ] 2.1 In a test vault, type `- [ ] a 🔁 每天 #work` into a list file in the editor. Verify: the
+- [x] 2.1 In a test vault, type `- [ ] a 🔁 每天 #work` into a list file in the editor. Verify: the
       sidebar's "Tags" lists `work`, the task shows the repeat "每天" without the tag, and completing
       it creates the next occurrence with the tag. The same steps run in jsdom in
-      `test/ui/task-file-format.test.ts` ("lists the tag, shows the rule without it ..."); not yet
-      checked in real Obsidian.
+      `test/ui/task-file-format.test.ts` ("lists the tag, shows the rule without it ..."). Checked in
+      Obsidian 1.15.1 for Linux: the sidebar listed `work`, the row showed "每天", and completing it
+      wrote `- [ ] a #work 📅 2026-12-19 🔁 每天`.
