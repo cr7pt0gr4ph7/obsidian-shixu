@@ -206,7 +206,7 @@
 }
 
 // "+" (Lucide's plus icon) on the swatch until the custom color is selected, then the check mark like the theme
-// colors. It is white on a custom color and takes the swatch's ring color on the empty swatch.
+// colors. It is white on a custom color and a faint text gray on the empty swatch, darker than its ring so it stays visible.
 .sx-appear-plus {
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
   background-color: transparent !important;
   box-shadow: inset 0 0 0 1.5px var(--background-modifier-border) !important;
   .sx-appear-plus {
-    color: var(--background-modifier-border);
+    color: var(--text-faint);
   }
 }
 
