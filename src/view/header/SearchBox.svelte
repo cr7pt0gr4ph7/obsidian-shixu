@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import { icon } from "../attach";
 
-  // @tg: implements:: [[openspec:main-view#Search]]
+  // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:2c41decec04a"}
   let {
     value,
     onChange,

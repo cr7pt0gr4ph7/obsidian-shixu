@@ -94,7 +94,7 @@
   }
 
   // Tooltips of the buttons name their shortcuts: Escape closes the drawer (see keyboard.ts), Ctrl/Cmd+Shift+Enter completes the task
-  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]]
+  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:5f251df052e5"}
   const tips = {
     close: withShortcut(tr("view.close"), "Esc"),
     complete: withShortcut(tr("common.complete"), "Mod+Shift+Enter"),
