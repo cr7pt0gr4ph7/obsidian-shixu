@@ -67,8 +67,11 @@ When the view opens and when the day changes while it is open, every open overdu
 
 It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]].
 
+Because the view postpones overdue tasks as it opens, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
+
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 - defines:: [[openspec:main-view#Day rollover]]
+- -contradicts:: [[openspec:recurrence#Next occurrence date]] {reason: "overdue repeating tasks are moved to today before completion, so their next date is counted from today", ticket: "bugs-to-fix.md"}
 
 ## Moving and reordering
 
