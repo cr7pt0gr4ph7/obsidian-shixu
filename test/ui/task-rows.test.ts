@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { Harness, settle, setup, text } from "./harness";
+import { Harness, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
@@ -397,12 +397,10 @@ describe("task rows", () => {
   describe("batch range selection", () => {
     const FIVE = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "list" as const } };
     const SHIFT = { shiftKey: true };
+    const CTRL = { ctrlKey: true };
+    const CTRL_SHIFT = { ctrlKey: true, shiftKey: true };
     const box = (h: Harness, title: string) => h.$(".sx-batch-chk", h.row(title)) as HTMLInputElement;
     const checked = (h: Harness) => ["a", "b", "c", "d", "e"].filter((x) => box(h, x).checked);
-    const releaseShift = async () => {
-      document.body.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift", bubbles: true }));
-      await settle();
-    };
     async function batch() {
       const h = await setup(FIVE);
       await h.click(h.button("Batch"));
@@ -426,56 +424,63 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["b", "c", "d"]);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Deselect a range]]
-    it("deselects the range when the anchor was deselected", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Shift+click replaces the selection]]
+    it("deselects the rows outside the range on Shift+click", async () => {
       const h = await batch();
-      for (const x of ["a", "b", "c", "d", "e"]) await h.click(line(h.row(x)));
-      await h.click(line(h.row("b")));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("e")));
+      await h.click(line(h.row("c")));
       await h.click(line(h.row("d")), SHIFT);
-      expect(checked(h)).toEqual(["a", "e"]);
+      expect(checked(h)).toEqual(["c", "d"]);
       expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Adjust the range while Shift is held]]
-    it("restores rows that leave the range while Shift is held", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Shift+click again from the same anchor]]
+    it("keeps the anchor on Shift+click, so a second Shift+click replaces the first range", async () => {
       const h = await batch();
-      await h.click(line(h.row("e")));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("e")), SHIFT);
       expect(checked(h)).toEqual(["a", "b", "c", "d", "e"]);
       await h.click(line(h.row("c")), SHIFT);
-      expect(checked(h)).toEqual(["a", "b", "c", "e"]);
+      expect(checked(h)).toEqual(["a", "b", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Ctrl+click toggles like a click]]
+    it("toggles a row and moves the anchor on Ctrl+click and on Cmd+click", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("a")), CTRL);
+      await h.click(line(h.row("c")), CTRL);
+      expect(checked(h)).toEqual(["c"]);
+      await h.click(line(h.row("e")), SHIFT);
+      expect(checked(h)).toEqual(["c", "d", "e"]);
+      // Cmd on macOS
+      await h.click(line(h.row("a")), { metaKey: true });
+      expect(checked(h)).toEqual(["a", "c", "d", "e"]);
+      await h.click(line(h.row("b")), { metaKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["a", "b", "c", "d", "e"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Ctrl+Shift+click adds a range]]
+    it("adds a range to the selection on Ctrl+Shift+click", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("c")));
+      await h.click(line(h.row("e")), CTRL_SHIFT);
+      expect(checked(h)).toEqual(["a", "c", "d", "e"]);
       expect(text(h.$(".sx-batch-count"))).toBe("4 selected");
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Releasing Shift commits the range]]
-    it("keeps the range once Shift is released", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Ctrl+Shift+click removes a range]]
+    it("removes a range from the selection on Ctrl+Shift+click when the anchor is deselected", async () => {
       const h = await batch();
-      await h.click(line(h.row("a")));
-      await h.click(line(h.row("e")), SHIFT);
-      await releaseShift();
-      await h.click(line(h.row("b")), SHIFT);
-      // the new range starts from the committed selection: c, d and e are no longer restored to unchecked
-      expect(checked(h)).toEqual(["a", "b", "c", "d", "e"]);
-      // a plain click sets a new anchor, here deselecting: its ranges deselect
-      await h.click(line(h.row("c")));
-      await h.click(line(h.row("e")), SHIFT);
-      await releaseShift();
-      expect(checked(h)).toEqual(["a", "b"]);
-      await h.click(line(h.row("a")));
-      await h.click(line(h.row("b")), SHIFT);
-      expect(checked(h)).toEqual([]);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Leaving the window commits the range]]
-    it("commits the range when the window loses focus", async () => {
-      const h = await batch();
-      await h.click(line(h.row("a")));
-      await h.click(line(h.row("c")), SHIFT);
-      window.dispatchEvent(new Event("blur"));
-      await settle();
-      await h.click(line(h.row("b")), SHIFT);
-      expect(checked(h)).toEqual(["a", "b", "c"]);
+      for (const x of ["a", "b", "c", "d", "e"]) await h.click(line(h.row(x)));
+      await h.click(line(h.row("b")));
+      await h.click(line(h.row("d")), CTRL_SHIFT);
+      expect(checked(h)).toEqual(["a", "e"]);
+      // the anchor stays b: extending the other way removes a too
+      await h.click(line(h.row("a")), CTRL_SHIFT);
+      expect(checked(h)).toEqual(["e"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection#Range with the checkboxes]]
@@ -486,7 +491,9 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["a", "b", "c"]);
       await h.click(box(h, "b"), SHIFT);
       expect(checked(h)).toEqual(["a", "b"]);
-      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      await h.click(box(h, "e"), CTRL_SHIFT);
+      expect(checked(h)).toEqual(["a", "b", "c", "d", "e"]);
+      expect(text(h.$(".sx-batch-count"))).toBe("5 selected");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection#Shift+click without an anchor]]
@@ -496,8 +503,11 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["c"]);
       await h.click(h.button("Exit batch"));
       await h.click(h.button("Batch"));
-      await h.click(line(h.row("e")), SHIFT);
+      await h.click(line(h.row("e")), CTRL_SHIFT);
       expect(checked(h)).toEqual(["e"]);
+      // e became the anchor
+      await h.click(line(h.row("c")), SHIFT);
+      expect(checked(h)).toEqual(["c", "d", "e"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection]]

@@ -1,16 +1,20 @@
-// Batch mode selection: toggling single rows and Shift+click ranges
+// Batch mode selection, modelled on Nautilus (GTK list views): Click and Ctrl+Click toggle a row, Shift+Click selects
+// a range instead of the selection, Ctrl+Shift+Click gives a range the anchor's state
 import type { ShixuViewContext } from "../context.svelte";
 
-/**
- * Range selection in progress. `anchor` is the row the user last toggled without Shift and `checked` the state it
- * got; a Shift+click gives every row between the anchor and the clicked row that state. `base` is the selection
- * before the first Shift+click while Shift is held: each further Shift+click starts again from it, so rows that
- * fall out of the range get their earlier state back. Releasing Shift commits the range (`base` becomes null).
- */
+/** The row the user last clicked without Shift: ranges start there */
 export interface BatchRange {
   anchor: string;
-  checked: boolean;
-  base: Set<string> | null;
+}
+
+/** Modifier keys of a click; `ctrl` is Ctrl, or Cmd on macOS */
+export interface BatchClickMods {
+  shift: boolean;
+  ctrl: boolean;
+}
+
+export function batchMods(ev: MouseEvent): BatchClickMods {
+  return { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey };
 }
 
 /** Top-level rows with a batch checkbox, in display order */
@@ -20,48 +24,49 @@ function batchRows(ctx: ShixuViewContext): HTMLElement[] {
   );
 }
 
-/** Toggle one row and make it the anchor of later Shift+click ranges */
-function toggleOne(ctx: ShixuViewContext, id: string) {
-  const checked = !ctx.batchIds.has(id);
-  if (checked) ctx.batchIds.add(id);
-  else ctx.batchIds.delete(id);
-  ctx.batchRange = { anchor: id, checked, base: null };
+/** Make the selection exactly `ids`, touching only rows whose state changes */
+function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
+  for (const id of [...ctx.batchIds]) if (!ids.has(id)) ctx.batchIds.delete(id);
+  for (const id of ids) if (!ctx.batchIds.has(id)) ctx.batchIds.add(id);
 }
 
 /**
- * Click on the row `rowEl` (task `id`) in batch mode. Without Shift, or without an anchor on the board, the row is
- * toggled. With Shift, the rows from the anchor to this row get the anchor's state; rows outside the range keep the
- * state they had before Shift was pressed.
+ * Click on the row `rowEl` (task `id`) in batch mode.
+ *
+ * - Click or Ctrl+Click: toggle the row; it becomes the anchor.
+ * - Shift+Click: select the rows from the anchor to this row and deselect all others; the anchor stays.
+ * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
+ *   selected, deselect them if not); other rows keep theirs and the anchor stays.
+ *
+ * Without an anchor on the board (none clicked yet, or it is no longer shown), a Shift+Click toggles the row and
+ * makes it the anchor, like a Click.
  */
 // @tg: implements:: [[openspec:task-rows#Batch range selection]]
-export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, shift: boolean) {
-  const range = ctx.batchRange;
-  if (!shift || !range) {
-    toggleOne(ctx, id);
-    return;
+export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
+  const anchor = ctx.batchRange?.anchor;
+  if (mods.shift && anchor) {
+    const rows = batchRows(ctx);
+    const from = rows.findIndex((el) => el.dataset.id === anchor);
+    const to = rows.indexOf(rowEl);
+    if (from >= 0 && to >= 0) {
+      const range = rows.slice(Math.min(from, to), Math.max(from, to) + 1).map((el) => el.dataset.id!);
+      if (!mods.ctrl) {
+        setSelection(ctx, new Set(range));
+      } else {
+        const next = new Set(ctx.batchIds);
+        const on = next.has(anchor);
+        for (const rid of range) {
+          if (on) next.add(rid);
+          else next.delete(rid);
+        }
+        setSelection(ctx, next);
+      }
+      return;
+    }
   }
-  const rows = batchRows(ctx);
-  const from = rows.findIndex((el) => el.dataset.id === range.anchor);
-  const to = rows.indexOf(rowEl);
-  if (from < 0 || to < 0) {
-    toggleOne(ctx, id);
-    return;
-  }
-  if (!range.base) range.base = new Set(ctx.batchIds);
-  const inRange = new Set(rows.slice(Math.min(from, to), Math.max(from, to) + 1).map((el) => el.dataset.id!));
-  const next = new Set(range.base);
-  for (const rid of inRange) {
-    if (range.checked) next.add(rid);
-    else next.delete(rid);
-  }
-  for (const rid of [...ctx.batchIds]) if (!next.has(rid)) ctx.batchIds.delete(rid);
-  for (const rid of next) if (!ctx.batchIds.has(rid)) ctx.batchIds.add(rid);
-}
-
-/** Shift was released (or the window lost focus): keep the current range */
-// @tg: implements:: [[openspec:task-rows#Batch range selection]]
-export function commitBatchRange(ctx: ShixuViewContext) {
-  if (ctx.batchRange) ctx.batchRange.base = null;
+  if (ctx.batchIds.has(id)) ctx.batchIds.delete(id);
+  else ctx.batchIds.add(id);
+  ctx.batchRange = { anchor: id };
 }
 
 /** Turn batch mode on or off; either way nothing is selected afterwards */

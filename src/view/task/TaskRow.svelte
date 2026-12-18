@@ -7,7 +7,7 @@
   import { icon } from "../attach";
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, taskDrag } from "./dragDrop";
-  import { batchClick } from "./batchSelect";
+  import { batchClick, batchMods } from "./batchSelect";
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
@@ -59,13 +59,13 @@
 
   // @tg: implements:: [[openspec:task-rows#Batch mode]]
   // @tg: implements:: [[openspec:task-rows#Batch range selection]]
-  function toggleBatch(shift: boolean) {
-    batchClick(ctx, t.id, rowEl, shift);
+  function toggleBatch(ev: MouseEvent) {
+    batchClick(ctx, t.id, rowEl, batchMods(ev));
   }
 
   function onLineClick(ev: MouseEvent) {
     if (batchRow) {
-      toggleBatch(ev.shiftKey);
+      toggleBatch(ev);
       return;
     }
     ctx.selectedId = t.id;
@@ -92,7 +92,7 @@
   function onBatchCheckboxClick(ev: MouseEvent) {
     ev.stopPropagation();
     const box = ev.currentTarget as HTMLInputElement;
-    toggleBatch(ev.shiftKey);
+    toggleBatch(ev);
     box.checked = ctx.batchIds.has(t.id);
   }
 
