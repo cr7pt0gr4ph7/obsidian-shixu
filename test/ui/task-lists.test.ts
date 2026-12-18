@@ -494,7 +494,7 @@ describe("task lists", () => {
       expect(customSwatch(h).querySelector(".sx-appear-plus")).not.toBeNull();
       expect(text(customSwatch(h))).toBe("");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
-      expect(customSwatch(h).getAttribute("title")).toBe("Custom color");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color");
       await h.click(customSwatch(h));
       await pick(h, "#a855f7");
       expect(customSwatch(h).classList).not.toContain("is-empty");
@@ -550,17 +550,17 @@ describe("task lists", () => {
       };
       const h = await setup({ files, settings: FM });
       await openDialog(h, "Work");
-      expect(customSwatch(h).getAttribute("title")).toBe("Custom color: #2563eb (used by Side)");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#2563eb (used by Side)");
       await h.click(h.button("Cancel", m(h)));
       await openDialog(h, "Gray");
-      expect(customSwatch(h).getAttribute("title")).toBe("Custom color: #aabbcc (used by Other)");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc (used by Other)");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
     it("shows a hex color from the file on the custom swatch and writes it back as it is when it is not changed", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#ABC"\n---\n# Work\n' }, settings: FM });
       await openDialog(h, "Work");
-      expect(customSwatch(h).getAttribute("title")).toBe("Custom color: #aabbcc");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc");
       await h.click(m(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith('---\ncolor: "#ABC"\nicon: star\n---\n')).toBe(true);

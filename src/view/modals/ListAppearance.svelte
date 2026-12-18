@@ -28,12 +28,12 @@
     return colorName(c) + usedBy((other) => other === c);
   }
 
-  /** Tooltip of the custom swatch: "Custom color", its value and the lists with the same hex color */
+  /** Tooltip of the custom swatch: "Choose a custom color", then the custom color and the lists with the same hex color on a second line */
   // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
   function customTitle(): string {
     if (!custom) return tr("modal.customColor");
     const hex = normalizeHexColor(custom);
-    return `${tr("modal.customColor")}: ${hex}` + usedBy((other) => normalizeHexColor(other) === hex);
+    return `${tr("modal.customColor")}\n${hex}` + usedBy((other) => normalizeHexColor(other) === hex);
   }
 
   /** Select a custom color (lowercase #rrggbb, or a hex color from the file as it is) */
