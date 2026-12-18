@@ -23,7 +23,7 @@
 
 ## 3. Check in Obsidian and document
 
-- [ ] 3.1 In a test vault, add indented text under a task and a paragraph after an empty line
+- [x] 3.1 In a test vault, add indented text under a task and a paragraph after an empty line
       between two tasks, then complete a task in the plugin. Verify: the indented text is a `  > `
       note of its task and shows in the detail drawer, and the paragraph is unchanged.
 - [x] 3.2 Describe in the "Pure Markdown Syntax" section of `README.md` which lines become notes
