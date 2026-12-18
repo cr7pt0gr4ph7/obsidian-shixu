@@ -151,6 +151,8 @@ The view handles its own keys while it has focus: `N` new task, `/` search, `↑
 
 Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]].
 
+Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
+
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
 - defines:: [[openspec:main-view#Escape key]]
 

@@ -810,10 +810,8 @@ describe("main view", () => {
       expect(h.modal.titleEl.textContent).toBe("New task");
     });
 
-    // Fails on the current implementation: onGlobalKey never checks isImeEvent, so Escape pressed to
-    // cancel a composition in the search box leaves the search box instead.
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts]]
-    it("ignores keys typed with an input method editor", expectFailure("onGlobalKey never checks isImeEvent"), async () => {
+    it("ignores keys typed with an input method editor", async () => {
       const h = await setup({ files: { Home: "- [ ] first 📅 2026-12-05" } });
       const search = h.$(".sx-search") as HTMLInputElement;
       search.focus();
@@ -886,13 +884,11 @@ describe("main view", () => {
       expect(search.value).toBe("n");
     });
 
-    // Fails on the current implementation: onGlobalKey never checks isImeEvent, so keys used to compose text
-    // are handled as shortcuts.
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Input method editor]]
     it.each([
       ["Space", " "],
       ["N", "n"],
-    ])("does not handle %s as a shortcut while composing", expectFailure("onGlobalKey never checks isImeEvent"), async (_name, key) => {
+    ])("does not handle %s as a shortcut while composing", async (_name, key) => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       h.root.focus();
       await h.press("ArrowDown", {}, h.root);

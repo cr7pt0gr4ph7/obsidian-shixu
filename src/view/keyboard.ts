@@ -1,12 +1,15 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import type { ShixuViewContext } from "./context.svelte";
+import { isImeEvent } from "./ime";
 
-// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {confidence: partial}
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
 // @tg: implements:: [[openspec:main-view#Escape key]]
 export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
   // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it
   if (ev.cancelBubble) return;
+  // An input method editor uses these keys to compose text (Space picks a candidate, Escape cancels): leave them to it
+  if (isImeEvent(ev)) return;
   const target = ev.target as HTMLElement | null;
   const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 

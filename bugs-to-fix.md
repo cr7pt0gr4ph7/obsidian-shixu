@@ -2,24 +2,6 @@
 
 Known bugs in the current implementation, found by the UI tests in `test/ui/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
-## Keys typed with an input method editor are handled as shortcuts
-
-The view's keyboard handler (`onGlobalKey` in `src/view/keyboard.ts`) never checks `isImeEvent` (`src/view/ime.ts`). So keys that an input method editor (for example a Chinese input method) uses to compose text are handled as shortcuts:
-
-- Space completes the selected task.
-- `N` opens "New task".
-- Escape, pressed to cancel a composition in the search box, leaves the search box.
-
-This breaks the constraint [[lat.md/constraints#Constraints#Input method editors]].
-
-- Spec: `openspec/specs/main-view/spec.md`, requirement "Keyboard shortcuts", scenario "Input method editor".
-- Failing tests in `test/ui/main-view.test.ts`, under "keyboard shortcuts":
-  - "ignores keys typed with an input method editor"
-  - "does not handle Space as a shortcut while composing"
-  - "does not handle N as a shortcut while composing"
-
-Likely fix: return early from `onGlobalKey` when `isImeEvent(ev)` is true, as the task row, detail drawer and dialogs already do.
-
 ## Moving a memo with the selector shows no notice
 
 Moving a memo with the "Move to category…" selector in the memo's footer moves the file, but shows no notice. Dragging a memo onto a category shows the notice `Moved to "<category>"`. The category's `drop` handler (`onDrop` in `src/view/boards/MemoBoard.svelte`) calls `new Notice(tr("view.movedToCategory", …))` after moving the file; the selector's handler (`move` in `src/view/boards/MemoEditor.svelte`) moves the file and refreshes the view, but never shows the notice.
