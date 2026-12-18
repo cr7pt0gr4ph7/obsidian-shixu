@@ -13,6 +13,7 @@ import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter } from "./filters";
+import type { BatchRange } from "./task/batchSelect";
 
 export class ShixuViewContext {
   readonly app: App;
@@ -63,6 +64,8 @@ export class ShixuViewContext {
   // Batch management state
   batchMode = $state(false);
   readonly batchIds = new SvelteSet<string>();
+  /** Anchor of Shift+click ranges and the selection before the current one (see `task/batchSelect.ts`) */
+  batchRange: BatchRange | null = null;
 
   // Memo state
   memoFolder: string | null = $state(null);

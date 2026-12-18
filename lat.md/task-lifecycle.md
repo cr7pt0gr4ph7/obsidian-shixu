@@ -97,6 +97,14 @@ In batch mode the user selects several top-level tasks and completes, reschedule
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
 
+### Range selection
+
+A Shift+click selects or deselects every row between the last plainly clicked row (the anchor) and the clicked row, in display order, like the anchor.
+
+- defines:: [[openspec:task-rows#Batch range selection]]
+
+While Shift is held, each Shift+click replaces the previous range and rows that leave it get back the state they had before the first Shift+click. Releasing Shift, or the window losing focus, commits the selection. The anchor, the state it got and that snapshot live in `ctx.batchRange`; rows are taken from the DOM, so the range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]] and [[src/view/task/batchSelect.ts#commitBatchRange]], called from `TaskRow.svelte` and the view's `keyup` and `blur` listeners.
+
 ## Undo
 
 Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.

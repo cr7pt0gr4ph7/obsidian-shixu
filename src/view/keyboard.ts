@@ -1,6 +1,7 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
+import { setBatchMode } from "./task/batchSelect";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
 // @tg: implements:: [[openspec:main-view#Escape key]]
@@ -33,8 +34,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
       ctx.expandedQuad = null;
       ctx.render();
     } else if (ctx.batchMode) {
-      ctx.batchMode = false;
-      ctx.batchIds.clear();
+      setBatchMode(ctx, false);
       ctx.render();
     } else if (ctx.selectedId) {
       void ctx.flushPendingEdits().then(() => {

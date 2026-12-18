@@ -9,6 +9,7 @@ import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
+import { commitBatchRange } from "./task/batchSelect";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -67,6 +68,12 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
+    // A Shift+click range in batch mode stays adjustable while Shift is held; releasing Shift (or leaving the window,
+    // which may swallow the key release) commits it
+    this.registerDomEvent(document, "keyup", (ev) => {
+      if (ev.key === "Shift") commitBatchRange(this.ctx);
+    });
+    this.registerDomEvent(window, "blur", () => commitBatchRange(this.ctx));
     this.lastRenderedDay = today();
     const defSec = this.ctx.store.getSettings().defaultSection as Section | undefined;
     if (defSec && SECTIONS.some((x) => x.key === defSec)) {

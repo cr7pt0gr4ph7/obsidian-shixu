@@ -7,6 +7,7 @@
   import { icon } from "../attach";
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, taskDrag } from "./dragDrop";
+  import { batchClick } from "./batchSelect";
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
@@ -54,18 +55,34 @@
 
   let editing = $state(false);
 
+  let rowEl: HTMLElement;
+
   // @tg: implements:: [[openspec:task-rows#Batch mode]]
-  function toggleBatch() {
-    if (ctx.batchIds.has(t.id)) ctx.batchIds.delete(t.id);
-    else ctx.batchIds.add(t.id);
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]]
+  function toggleBatch(shift: boolean) {
+    batchClick(ctx, t.id, rowEl, shift);
   }
 
-  function onLineClick() {
+  function onLineClick(ev: MouseEvent) {
     if (batchRow) {
-      toggleBatch();
+      toggleBatch(ev.shiftKey);
       return;
     }
     ctx.selectedId = t.id;
+  }
+
+  // Shift+click in batch mode selects a range of rows, not text
+  function onLineMouseDown(ev: MouseEvent) {
+    if (batchRow && ev.shiftKey) ev.preventDefault();
+  }
+
+  // The checkbox toggles itself before `change`, which carries no modifier keys: handle the click instead and show
+  // the resulting state, which for a Shift+click can differ from the toggled one
+  function onBatchCheckboxClick(ev: MouseEvent) {
+    ev.stopPropagation();
+    const box = ev.currentTarget as HTMLInputElement;
+    toggleBatch(ev.shiftKey);
+    box.checked = ctx.batchIds.has(t.id);
   }
 
   function openMenu(ev: MouseEvent) {
@@ -172,6 +189,7 @@
   class:is-fail={t.status === "-"}
   class:is-selected={selected}
   data-id={t.id}
+  bind:this={rowEl}
   {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
 >
@@ -179,6 +197,7 @@
   <div
     class="sx-task-line"
     onclick={onLineClick}
+    onmousedown={onLineMouseDown}
     oncontextmenu={openMenu}
     {ontouchstart}
     {ontouchmove}
@@ -190,8 +209,7 @@
         class="sx-batch-chk"
         type="checkbox"
         checked={ctx.batchIds.has(t.id)}
-        onclick={(ev) => ev.stopPropagation()}
-        onchange={toggleBatch}
+        onclick={onBatchCheckboxClick}
       />
     {:else}
       <button class="sx-circle c-{color}" onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" ? "✓" : t.status === "-" ? "✕" : ""}</button>
