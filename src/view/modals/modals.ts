@@ -2,4 +2,4 @@
 import { parseDate } from "../../parser/dates";
 import { tr } from "../../i18n";
 
-export const colorName = (c: string): string => tr(`color.${c}`, { defaultValue: c });
+export const colorName = (c: string): string => (c.startsWith("#") ? c : tr(`color.${c}`, { defaultValue: c }));

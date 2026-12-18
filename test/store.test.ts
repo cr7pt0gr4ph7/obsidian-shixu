@@ -3,6 +3,12 @@ import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
   isTaskLine,
   isUnscheduled,
+  listColorClass,
+  listColorValue,
+  listColorVar,
+  parseFrontmatter,
+  setFrontmatterProps,
+  yamlScalar,
   parseMarkdown,
   parseTaskLine,
   recognizedFieldNames,
@@ -392,5 +398,58 @@ describe("space after date and time emojis", () => {
 
   it("writes with a space when enabled", () => {
     expect(serializeTask(parse(compact))).toBe(spaced);
+  });
+});
+
+describe("list appearance in the frontmatter", () => {
+  it.each([
+    ["teal", "teal"],
+    ["Teal", "teal"],
+    ["#2563EB", "#2563EB"],
+    ["#abc", "#abc"],
+    [" #abc ", "#abc"],
+    ["red", null],
+    ["#12345", null],
+    ["2563eb", null],
+    [null, null],
+    [3, null],
+  ])("reads the color %j as %j", (value, expected) => {
+    expect(listColorValue(value)).toBe(expected);
+  });
+
+  it("gives hex colors an inline --sx-c and theme colors a class", () => {
+    expect([listColorClass("teal"), listColorVar("teal")]).toEqual(["c-teal", undefined]);
+    expect([listColorClass("#2563eb"), listColorVar("#2563eb")]).toEqual(["", "#2563eb"]);
+  });
+
+  it("parses top-level properties and ignores missing or broken blocks", () => {
+    expect(parseFrontmatter('---\ncolor: "#2563eb"\nicon: star\n---\n')).toMatchObject({ color: "#2563eb", icon: "star" });
+    expect(parseFrontmatter("---\r\ncolor: teal\r\n---\r\n")).toMatchObject({ color: "teal" });
+    expect(parseFrontmatter("---\ncolor: #2563eb\n---\n").color).toBeNull();
+    expect(parseFrontmatter("")).toEqual({});
+    expect(parseFrontmatter("---\nnot yaml\n---\n")).toEqual({});
+  });
+
+  it("creates a frontmatter block in the given order", () => {
+    expect(setFrontmatterProps("", [["icon", "star"], ["color", yamlScalar("teal")]])).toBe("---\nicon: star\ncolor: teal\n---\n");
+  });
+
+  it("replaces existing top-level lines, appends missing ones and keeps every other line byte for byte", () => {
+    const fm = "---\n# notes\ntags: [work]\ncolor:   green  # old\n  icon: nested\nkey: |\n  color: inside\n---\n";
+    expect(setFrontmatterProps(fm, [["icon", "star"], ["color", yamlScalar("#2563eb")]])).toBe(
+      '---\n# notes\ntags: [work]\ncolor: "#2563eb"\n  icon: nested\nkey: |\n  color: inside\nicon: star\n---\n'
+    );
+  });
+
+  it("does not take a property whose name only starts with the same letters", () => {
+    expect(setFrontmatterProps("---\ncolors: x\n---\n", [["color", "teal"]])).toBe("---\ncolors: x\ncolor: teal\n---\n");
+  });
+
+  it("keeps CRLF line endings", () => {
+    expect(setFrontmatterProps("---\r\na: 1\r\n---\r\n", [["icon", "star"]])).toBe("---\r\na: 1\r\nicon: star\r\n---\r\n");
+  });
+
+  it("quotes hex colors only", () => {
+    expect([yamlScalar("#abc"), yamlScalar("teal"), yamlScalar("book-open")]).toEqual(['"#abc"', "teal", "book-open"]);
   });
 });

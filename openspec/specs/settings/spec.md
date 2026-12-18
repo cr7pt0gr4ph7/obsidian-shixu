@@ -77,12 +77,14 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 ### Requirement: Markdown field settings
 
 Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, postponed
-and order fields and the word for "yes" (each description lists the English and Chinese defaults), with
-a "Reset to defaults" button that restores the defaults after confirmation.
+and order fields and the word for "yes" (each description lists the English and Chinese defaults),
+and the names of the list icon and list color frontmatter properties (see "List property names"),
+with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
-- **THEN** the field names of the interface language are restored
+- **THEN** the field names of the interface language and the property names `icon` and `color` are
+  restored
 
 #### Scenario: Field inputs
 - **WHEN** the user opens "Markdown fields"
@@ -173,7 +175,8 @@ search, mouse/touch actions and keyboard shortcuts.
 
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
-groups, sidebar width, list order, colors and icons, and pinned lists and tags.
+groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
+earlier versions, and pinned lists and tags.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"
@@ -337,3 +340,45 @@ languages turned off) SHALL be kept.
 - **GIVEN** the settings file contains other settings but no quick-add languages
 - **WHEN** the plugin starts
 - **THEN** Chinese and English are saved as quick-add languages
+
+### Requirement: List property names
+
+The list icon and list color property names SHALL default to `icon` and `color` in every interface
+language. Only the configured property names SHALL be read; changing them SHALL NOT rewrite existing
+files. A property name SHALL be committed when the input is left; empty means the default. Names
+containing `:` or a line break, starting with `#` or `-`, or equal to the other property name
+(case-insensitive) SHALL be rejected with a notice and the previous value restored.
+
+#### Scenario: Rename the color property
+- **GIVEN** a list file has `color: teal` and the color property is renamed to `shixu-color`
+- **THEN** the list no longer reads `color: teal` and the file is not changed
+
+#### Scenario: Name used by the other property
+- **GIVEN** the icon property is named `icon`
+- **WHEN** the user enters `Icon` as the color property name and leaves the input
+- **THEN** a notice is shown and the color property name stays `color`
+
+### Requirement: Storing the list appearance
+
+"Markdown fields" SHALL end with the toggle "Store list appearance in frontmatter", off by default.
+While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
+write the ones applied in "List appearance" there (see task-lists "List appearance in the
+frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
+icon in the settings only, list files SHALL NOT be changed for them, and the icon and color
+properties in list files SHALL be ignored. Switching the toggle SHALL NOT rewrite files or move
+values between the files and the settings.
+
+#### Scenario: Off by default
+- **GIVEN** a new installation
+- **WHEN** the user applies teal and the star icon to the list `Home`
+- **THEN** `Home` is shown teal with the star icon, the choice is saved in the settings and
+  `Home.md` is unchanged
+
+#### Scenario: Frontmatter ignored while off
+- **GIVEN** the toggle is off, the settings save green for `Work` and `Work.md` has `color: teal`
+- **THEN** `Work` is green
+
+#### Scenario: Turn it on
+- **GIVEN** `Work.md` has `color: teal` and the settings save green for `Work`
+- **WHEN** the user turns on "Store list appearance in frontmatter"
+- **THEN** `Work` is teal and no file is changed

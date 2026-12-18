@@ -2,7 +2,7 @@
   // Task row: checkbox, title, meta chips, subtasks and context menu
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
-  import type { ListInfo, TaskNode } from "../../store";
+  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import LinkedText from "../LinkedText.svelte";
@@ -226,7 +226,7 @@
         onclick={onBatchCheckboxClick}
       />
     {:else}
-      <button class="sx-circle c-{color}" onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" ? "✓" : t.status === "-" ? "✕" : ""}</button>
+      <button class="sx-circle {listColorClass(color)}" style:--sx-c={listColorVar(color)} onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}
 
     <div class="sx-task-text">

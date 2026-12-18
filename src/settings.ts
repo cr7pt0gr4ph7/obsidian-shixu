@@ -32,6 +32,16 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
+/** Settings that name the frontmatter properties of a list's icon and color */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField"] as const;
+export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
+
+/** List property names must not break a top-level `name: value` frontmatter line */
+// @tg: implements:: [[openspec:settings#List property names]]
+export function isValidPropertyName(name: string): boolean {
+  return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
+}
+
 export interface ShixuSettings {
   folder: string;
   memoFolder: string;
@@ -49,6 +59,12 @@ export interface ShixuSettings {
   daySpan: 1 | 3 | 7;
   railWidth: number;
   fieldNames: FieldNames;
+  /** Frontmatter property that holds a list's icon */
+  listIconField: string;
+  /** Frontmatter property that holds a list's color */
+  listColorField: string;
+  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
+  storeListAppearanceInFrontmatter: boolean;
   emojiShorthands: boolean;
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
@@ -76,6 +92,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
     order: tr("defaults.fields.order"),
     yes: tr("defaults.fields.yes"),
   },
+  listIconField: "icon",
+  listColorField: "color",
+  storeListAppearanceInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,

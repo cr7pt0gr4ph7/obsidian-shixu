@@ -283,6 +283,29 @@ describe("settings", () => {
       expect(t.input("Important field").value).toBe("important");
     });
 
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
+    it("also restores the list property names icon and color", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon", listColorField: "shixu-color" } });
+      const t = settingsTab(h);
+      await h.click(t.button("Reset field names to defaults"));
+      expect(h.modal.contentEl.textContent).toContain("icon");
+      await h.click(h.button("Reset to defaults", h.modal.contentEl));
+      expect(h.saved).toMatchObject({ listIconField: "icon", listColorField: "color" });
+      expect(t.input("List icon property").value).toBe("icon");
+      expect(t.input("List color property").value).toBe("color");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown field settings]]
+    it("has inputs for the list icon and color properties, each describing its default", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Markdown fields")).toEqual(expect.arrayContaining(["List icon property", "List color property"]));
+      expect(t.input("List icon property").value).toBe("icon");
+      expect(t.input("List color property").value).toBe("color");
+      expect(text(t.setting("List icon property").querySelector(".setting-item-description"))).toContain("Default: icon.");
+      expect(text(t.setting("List color property").querySelector(".setting-item-description"))).toContain("Default: color.");
+    });
+
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
     it("has an input per field and for yes, each describing its English and Chinese default", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -332,6 +355,140 @@ describe("settings", () => {
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
       expect(t.input("Order field").value).toBe("order");
       expect(t.input("Value for yes").value).toBe("yes");
+    });
+  });
+
+  describe("list property names", () => {
+    const INVALID = "Property names must not be empty, must differ from each other, must not contain : and must not start with # or -";
+
+    // @tg: verifies:: [[openspec:settings#List property names#Rename the color property]]
+    it("stops reading color: teal after renaming the color property to shixu-color, without changing the file", async () => {
+      const content = "---\ncolor: teal\n---\n# Work\n\n- [ ] a\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: { defaultSection: "list", storeListAppearanceInFrontmatter: true } });
+      const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
+      expect(ic().classList).toContain("c-teal");
+      const writes = h.vault.writes.length;
+      const t = settingsTab(h);
+      await h.change(t.input("List color property"), "shixu-color");
+      expect(h.saved.listColorField).toBe("shixu-color");
+      expect(ic().classList).not.toContain("c-teal");
+      expect(h.file("Work")).toBe(content);
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:settings#List property names#Name used by the other property]]
+    it("rejects Icon as the color property name with a notice and keeps color", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("List color property"), "Icon");
+      expect(h.notices.at(-1)).toBe(INVALID);
+      expect(t.input("List color property").value).toBe("color");
+      expect(h.settings.listColorField).toBe("color");
+    });
+
+    // @tg: verifies:: [[openspec:settings#List property names]]
+    it.each(["a:b", "#icon", "-icon"])("rejects the icon property name %s with a notice and restores the previous value", async (bad) => {
+      const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon" } });
+      const t = settingsTab(h);
+      await h.change(t.input("List icon property"), bad);
+      expect(h.notices.at(-1)).toBe(INVALID);
+      expect(t.input("List icon property").value).toBe("shixu-icon");
+      expect(h.saved.listIconField).toBe("shixu-icon");
+    });
+
+    // @tg: verifies:: [[openspec:settings#List property names]]
+    it("reads the renamed property, uses the default for an empty name and commits only when the input is left", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\nsymbol: rocket\n---\n# Work\n" }, settings: { defaultSection: "list", storeListAppearanceInFrontmatter: true } });
+      const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
+      const t = settingsTab(h);
+      await h.type(t.input("List icon property"), "symbol");
+      expect(h.settings.listIconField).toBe("icon");
+      await h.change(t.input("List icon property"), "symbol");
+      expect(ic().getAttribute("data-icon")).toBe("rocket");
+      await h.change(t.input("List icon property"), "");
+      expect(h.saved.listIconField).toBe("icon");
+      expect(t.input("List icon property").value).toBe("icon");
+      expect(ic().getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:settings#List property names]]
+    it("defaults to icon and color in every interface language and for settings saved without them", async () => {
+      await withChinese({ files: { Home: "" }, rawData: undefined }, (h) => {
+        expect(h.settings).toMatchObject({ listIconField: "icon", listColorField: "color" });
+      });
+      const h = await setup({ files: { Home: "" }, rawData: { folder: TASKS, listColors: { Home: "rose" } } });
+      expect(h.settings).toMatchObject({ listIconField: "icon", listColorField: "color" });
+    });
+  });
+
+  describe("storing the list appearance", () => {
+    const TOGGLE = "Store list appearance in frontmatter";
+    const ic = (h: Harness, name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"] .sx-list-ic`)!;
+    async function apply(h: Harness, name: string) {
+      await h.click(ic(h, name));
+      await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
+      await h.click(h.modal.contentEl.querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.button("Apply", h.modal.contentEl));
+    }
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance#Off by default]]
+    it("keeps teal and the star icon applied to Home in the settings on a new installation and leaves Home.md unchanged", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, rawData: undefined });
+      const t = settingsTab(h);
+      expect(t.toggle(TOGGLE).checked).toBe(false);
+      const before = h.file("Home");
+      await apply(h, "Home");
+      expect(h.saved).toMatchObject({ listColors: { Home: "teal" }, listIcons: { Home: "star" } });
+      expect(h.file("Home")).toBe(before);
+      expect(ic(h, "Home").classList).toContain("c-teal");
+      expect(ic(h, "Home").getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance#Frontmatter ignored while off]]
+    it("shows Work green from the settings although Work.md has color: teal", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\ncolor: teal\nicon: rocket\n---\n# Work\n" }, settings: { listColors: { Work: "green" } } });
+      expect(ic(h, "Work").classList).toContain("c-green");
+      expect(ic(h, "Work").getAttribute("data-icon")).toBe("briefcase");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance#Turn it on]]
+    it("shows Work teal after the toggle is turned on, without changing any file", async () => {
+      const content = "---\ncolor: teal\n---\n# Work\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: { listColors: { Work: "green" } } });
+      const writes = h.vault.writes.length;
+      const t = settingsTab(h);
+      await h.toggle(t.toggle(TOGGLE));
+      expect(h.saved.storeListAppearanceInFrontmatter).toBe(true);
+      expect(ic(h, "Work").classList).toContain("c-teal");
+      expect(h.file("Work")).toBe(content);
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.saved.listColors.Work).toBe("green");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
+    it("is the last setting under Markdown fields and describes both modes", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Markdown fields").at(-1)).toBe(TOGGLE);
+      const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
+      expect(desc).toContain("frontmatter");
+      expect(desc).toContain("settings only");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
+    it("leaves values where they are when switching: settings stay after turning it on, file lines stay after turning it off", async () => {
+      const content = "---\ncolor: teal\n---\n# Work\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: content, Home: "" }, settings: { storeListAppearanceInFrontmatter: true, listColors: { Home: "rose" } } });
+      await apply(h, "Home");
+      expect(h.file("Home")!.startsWith("---\nicon: star\ncolor: teal\n---\n")).toBe(true);
+      const t = settingsTab(h);
+      await h.toggle(t.toggle(TOGGLE));
+      expect(h.saved.storeListAppearanceInFrontmatter).toBe(false);
+      expect(h.file("Work")).toBe(content);
+      expect(h.file("Home")!.startsWith("---\nicon: star\ncolor: teal\n---\n")).toBe(true);
+      // Home's color was removed from the settings when it was written to the file, so it now gets an automatic one
+      expect(ic(h, "Home").classList).not.toContain("c-teal");
+      expect(ic(h, "Work").classList).not.toContain("c-teal");
     });
   });
 

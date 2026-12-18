@@ -236,15 +236,56 @@ List creation, renaming and deletion, settings and auto-postpone are outside the
 
 ## List appearance in the settings
 
-A list's color, icon, order position and pin are stored in the settings, keyed by the list's name, and moved along when the list is renamed in the plugin.
+A list's color, icon, order position and pin were stored in the settings, keyed by the list's name, and moved along when the list was renamed in the plugin. This is still the default; color and icon go into the list file once the user turns that on.
 
 <consequence kind="bad">
 
-Copying, renaming or moving a list file outside the plugin loses its color and icon. The pending change `list-appearance-in-frontmatter` moves color and icon into the list file's frontmatter.
+Copying, renaming or moving a list file outside the plugin lost its color and icon.
 
 </consequence>
 
-- -contradicts:: [[decisions#Plain Markdown as the only data store]] {reason: "appearance is list data kept outside the list file", ticket: "openspec change list-appearance-in-frontmatter"}
+## List appearance in the frontmatter
+
+A color and icon the user applies in "List appearance" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
+
+Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
+
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#setListAppearance]].
+
+<option outcome="rejected">
+
+Move every saved color and icon into the files on the first start: each list file would change at once, noisily in Git and sync, without the user doing anything.
+
+</option>
+
+<option outcome="rejected">
+
+Rewrite the frontmatter with `stringifyYaml` or `FileManager.processFrontMatter`: both reformat the block (comments, quoting, key order), and the latter writes outside the plugin's own-write tracking.
+
+</option>
+
+<option outcome="rejected">
+
+Built-in alternative property names as for task fields: a single configurable name per property lets users avoid a clash with another plugin that uses `icon`.
+
+</option>
+
+<consequence kind="risk">
+
+Old values stay in the settings as a fallback until the user applies an appearance to the list, so there are two sources for a while; the file always wins.
+
+</consequence>
+
+<option id="frontmatter-opt-in" outcome="chosen">
+
+Make it opt-in: the setting "Store list appearance in frontmatter" is off by default, and while it is off the plugin neither reads nor writes these properties. Users who don't want the plugin to touch their list files' frontmatter keep the old behavior; switching moves no values.
+
+</option>
+
+- supersedes:: [[decisions#List appearance in the settings]] {reason: "appearance travels with the list file", since: "openspec change list-appearance-in-frontmatter"}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
+- motivated_by:: [[decisions#Ignore own writes when syncing]] {weight: secondary}
 
 ## One view with sections
 

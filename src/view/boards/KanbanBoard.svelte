@@ -2,7 +2,7 @@
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
-  import type { ListInfo, TaskNode } from "../../store";
+  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
@@ -55,7 +55,7 @@
       <div class="sx-col-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd)} {@attach columnDrag(ctx, l.name)}>
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
-          class="sx-list-ic c-{c.color}"
+          class="sx-list-ic {listColorClass(c.color)}" style:--sx-c={listColorVar(c.color)}
           onclick={(ev) => {
             ev.stopPropagation();
             new ListAppearanceModal(ctx.app, ctx.store, l.name).open();

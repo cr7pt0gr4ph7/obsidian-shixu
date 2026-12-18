@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
-  import type { ListInfo } from "../../store";
+  import { listColorClass, listColorVar, type ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import PinButton from "./PinButton.svelte";
@@ -110,7 +110,7 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs c-{info.color}" title={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} title={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
     <span class="sx-rail-label">{label}</span>
   </div>
   <span class="sx-rail-trail">

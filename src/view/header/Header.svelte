@@ -1,5 +1,6 @@
 <script lang="ts">
   // Header: title, date navigation, search, daily/monthly reports, undo, batch mode, sort/hide/layout options and the mobile menu
+  import { listColorClass, listColorVar } from "../../store";
   import { fmtMonth } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
@@ -97,7 +98,7 @@
       {@const l = info.list}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span
-        class="sx-list-ic c-{l.color}"
+        class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)}
         title={tr("view.changeIconColor")}
         onclick={() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()}
         {@attach icon(l.icon)}

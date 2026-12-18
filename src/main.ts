@@ -13,6 +13,9 @@ import {
   SortMode,
   isValidFieldName,
   resolveInitialSettings,
+  isValidPropertyName,
+  LIST_PROPERTY_KEYS,
+  ListPropertyKey,
 } from "./settings";
 import {
   DAY_EMOJIS,
@@ -313,7 +316,10 @@ class ShixuSettingTab extends PluginSettingTab {
 
     const inputs: Partial<Record<keyof FieldNames, HTMLInputElement>> = {};
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.postponed, defaults.yes].join(tr("common.listSeparator"));
+    const defaultList = [defaults.important, defaults.urgent, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
+      tr("common.listSeparator")
+    );
+    const propInputs: Partial<Record<ListPropertyKey, HTMLInputElement>> = {};
     new Setting(containerEl)
       .setName(tr("settings.fieldsReset"))
       .setDesc(tr("settings.fieldsResetDesc", { names: defaultList }))
@@ -323,7 +329,7 @@ class ShixuSettingTab extends PluginSettingTab {
             title: tr("settings.fieldsReset"),
             message: tr("settings.fieldsResetConfirm", { names: defaultList }),
             confirmText: tr("settings.fieldsResetButton"),
-            onConfirm: () => this.resetFieldNames(inputs),
+            onConfirm: () => this.resetFieldNames(inputs, propInputs),
           }).open();
         })
       );
@@ -344,6 +350,21 @@ class ShixuSettingTab extends PluginSettingTab {
         inputs[row.key] = text.inputEl;
         text.inputEl.addEventListener("change", () => {
           void this.commitFieldName(row.key, text.inputEl);
+        });
+      });
+    }
+
+    const props: { key: ListPropertyKey; name: string; desc: string }[] = [
+      { key: "listIconField", name: tr("settings.listIconField"), desc: tr("settings.listIconFieldDesc") },
+      { key: "listColorField", name: tr("settings.listColorField"), desc: tr("settings.listColorFieldDesc") },
+    ];
+    for (const row of props) {
+      const desc = `${row.desc} ${tr("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] })}`;
+      new Setting(containerEl).setName(row.name).setDesc(desc).addText((text) => {
+        text.setPlaceholder(DEFAULT_SETTINGS[row.key]).setValue(this.plugin.settings[row.key] || DEFAULT_SETTINGS[row.key]);
+        propInputs[row.key] = text.inputEl;
+        text.inputEl.addEventListener("change", () => {
+          void this.commitPropertyName(row.key, text.inputEl);
         });
       });
     }
@@ -386,13 +407,41 @@ class ShixuSettingTab extends PluginSettingTab {
           })();
         });
       });
+
+    new Setting(containerEl)
+      .setName(tr("settings.storeListAppearanceInFrontmatter"))
+      .setDesc(tr("settings.storeListAppearanceInFrontmatterDesc"))
+      .addToggle((toggle) => {
+        toggle.setValue(this.plugin.settings.storeListAppearanceInFrontmatter === true);
+        toggle.onChange(async (on) => {
+          this.plugin.settings.storeListAppearanceInFrontmatter = on;
+          await this.plugin.saveSettings();
+          this.plugin.store.trigger("update");
+        });
+      });
   }
 
-  private async resetFieldNames(inputs: Partial<Record<keyof FieldNames, HTMLInputElement>>) {
+  private async resetFieldNames(
+    inputs: Partial<Record<keyof FieldNames, HTMLInputElement>>,
+    propInputs: Partial<Record<ListPropertyKey, HTMLInputElement>> = {}
+  ) {
     const next: FieldNames = { ...DEFAULT_SETTINGS.fieldNames };
     for (const key of Object.keys(next) as (keyof FieldNames)[]) {
       const input = inputs[key];
       if (input) input.value = next[key];
+    }
+    let propsChanged = false;
+    for (const key of LIST_PROPERTY_KEYS) {
+      const input = propInputs[key];
+      if (input) input.value = DEFAULT_SETTINGS[key];
+      if (this.plugin.settings[key] !== DEFAULT_SETTINGS[key]) {
+        this.plugin.settings[key] = DEFAULT_SETTINGS[key];
+        propsChanged = true;
+      }
+    }
+    if (propsChanged) {
+      await this.plugin.saveSettings();
+      this.plugin.store.trigger("update");
     }
     const current = getFieldNames();
     if ((Object.keys(next) as (keyof FieldNames)[]).every((k) => next[k] === current[k])) return;
@@ -437,6 +486,28 @@ class ShixuSettingTab extends PluginSettingTab {
           void this.plugin.saveSettings();
         });
       });
+  }
+
+  /** List icon / color property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance */
+  // @tg: implements:: [[openspec:settings#List property names]]
+  private async commitPropertyName(key: ListPropertyKey, input: HTMLInputElement) {
+    const s = this.plugin.settings;
+    const current = s[key] || DEFAULT_SETTINGS[key];
+    const value = input.value.trim() || DEFAULT_SETTINGS[key];
+    if (value === current) {
+      input.value = value;
+      return;
+    }
+    const other = LIST_PROPERTY_KEYS.find((k) => k !== key)!;
+    if (!isValidPropertyName(value) || value.toLowerCase() === (s[other] || DEFAULT_SETTINGS[other]).toLowerCase()) {
+      new Notice(tr("settings.propertyInvalid"));
+      input.value = current;
+      return;
+    }
+    input.value = value;
+    s[key] = value;
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */

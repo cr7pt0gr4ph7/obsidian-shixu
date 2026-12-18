@@ -18,7 +18,7 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
-  import type { TaskStore } from "../../store";
+  import { listColorClass, listColorVar, type TaskStore } from "../../store";
   import { autoSize } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
@@ -219,7 +219,7 @@
 <div class="sx-add-sec">
   <div class="sx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
   <div class="sx-add-row">
-    <select class="sx-add-field sx-field-list c-{store.colorOf(listName)}" bind:value={listName}>
+    <select class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}" style:--sx-c={listColorVar(store.colorOf(listName))} bind:value={listName}>
       {#each store.lists as l (l.name)}<option value={l.name}>{l.name}</option>{/each}
     </select>
     <select class="sx-add-field sx-field-repeat" bind:value={repeat}>
