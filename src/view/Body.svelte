@@ -1,8 +1,6 @@
 <script lang="ts">
   // Body of the main view: the board of the current section and the floating detail drawer of the selected task
   import { untrack } from "svelte";
-  import type { Attachment } from "svelte/attachments";
-  import { renderStatsView } from "../stats";
   import type { ShixuViewContext } from "./context.svelte";
   import MemoBoard from "./boards/MemoBoard.svelte";
   import DayBoard from "./boards/DayBoard.svelte";
@@ -13,6 +11,7 @@
   import RepeatBoard from "./boards/RepeatBoard.svelte";
   import ScheduleBoard from "./boards/ScheduleBoard.svelte";
   import SingleListBoard from "./boards/SingleListBoard.svelte";
+  import StatsBoard from "./boards/StatsBoard.svelte";
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
@@ -90,32 +89,6 @@
       }
     });
   });
-
-  /** Rebuild an imperatively rendered board on every refresh, keeping the scroll positions of the board and `inner` */
-  function imperative(render: (el: HTMLElement) => void, inner?: string): Attachment<HTMLElement> {
-    return (el) => {
-      void ctx.rev;
-      untrack(() => {
-        const top = board.scrollTop;
-        const innerTop = inner ? (el.querySelector(inner)?.scrollTop ?? 0) : 0;
-        render(el);
-        board.scrollTop = top;
-        const innerEl = inner ? el.querySelector(inner) : null;
-        if (innerEl) innerEl.scrollTop = innerTop;
-      });
-    };
-  }
-
-  const stats = imperative((el) => {
-    el.empty();
-    renderStatsView(el, ctx.store, {
-      trendDays: ctx.statsTrendDays,
-      onChangeTrendDays: (d) => {
-        ctx.statsTrendDays = d;
-        ctx.refresh();
-      },
-    });
-  });
 </script>
 
 <div class="sx-body">
@@ -141,7 +114,7 @@
     {:else if ctx.section === "memo"}
       <MemoBoard {ctx} />
     {:else if ctx.section === "stats"}
-      <div style="display: contents" {@attach stats}></div>
+      <StatsBoard {ctx} />
     {/if}
   </div>
   {#if hit}

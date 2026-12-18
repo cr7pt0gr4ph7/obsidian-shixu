@@ -2,7 +2,7 @@
 import { Menu, Notice } from "obsidian";
 import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport } from "../../stats";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport } from "../../stats";
 import type { ShixuViewContext } from "../context.svelte";
 
 export function sortLabel(ctx: ShixuViewContext): string {
@@ -70,6 +70,15 @@ export async function copyDailyReport(ctx: ShixuViewContext, done = tr("common.d
     new Notice(done);
   } catch {
     new Notice(tr("common.dailyReportGenerated"));
+  }
+}
+
+export async function copyWeeklyReport(ctx: ShixuViewContext) {
+  try {
+    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(ctx.store));
+    new Notice(tr("stats.weeklyReportCopiedToClipboard"));
+  } catch {
+    new Notice(tr("stats.weeklyReportGenerated"));
   }
 }
 
