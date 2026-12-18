@@ -5,8 +5,8 @@
   import type { Attachment } from "svelte/attachments";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { PillGroup } from "../controls/pills";
-  import { Textarea } from "../controls/textarea";
+  import { autoSize, resizeTextarea } from "../controls/autoSize";
+  import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";
   import type { ListInfo, TaskNode } from "../../store";
   import { TagSuggest } from "../suggest/tag";
@@ -48,7 +48,6 @@
     { label: tr("common.urgent"), imp: false, urg: true, cls: "is-q3" },
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
-  const priIndex = $derived(Math.max(0, PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)));
 
   const quickDates = $derived.by(() => {
     void ctx.rev;
@@ -140,23 +139,6 @@
 
   // ---------- Title and note ----------
 
-  /** Resize a textarea to its content, now and whenever `value` changes */
-  function autoSize(min: number, max: number, value: string): Attachment<HTMLTextAreaElement> {
-    return (el) => {
-      void value;
-      const resize = () => Textarea.autoSize(el, min, max);
-      const frame = window.requestAnimationFrame(resize);
-      // The title only gets its final width a little later
-      const timer = window.setTimeout(() => el.isConnected && resize(), 60);
-      el.addEventListener("input", resize);
-      return () => {
-        window.cancelAnimationFrame(frame);
-        window.clearTimeout(timer);
-        el.removeEventListener("input", resize);
-      };
-    };
-  }
-
   function onTitleInput(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     if (/[\r\n]/.test(el.value)) {
@@ -171,7 +153,7 @@
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
     if (!v) {
       el.value = task.title;
-      Textarea.autoSize(el, 36, 220);
+      resizeTextarea(el, 36, 220);
     } else if (v !== task.title) {
       void ctx.store.update(task.id, { title: v });
     }
@@ -534,26 +516,16 @@
       <span class="sx-detail-label">{tr("common.priority")}</span>
       {#if t.postponed > 0}<span class="sx-detail-od-badge">{tr("view.postponedBadge", { count: t.postponed })}</span>{/if}
     </div>
-    <div class="sx-detail-pri-pills" {@attach (el) => PillGroup.init(el)}>
-      {#each PRIORITIES as o, i (o.cls)}
-        {@const on = t.important === o.imp && t.urgent === o.urg}
-        <button
-          class="sx-add-pill sx-pri-pill {o.cls}"
-          class:is-on={on}
-          role="radio"
-          aria-checked={on}
-          tabindex={i === priIndex ? 0 : -1}
-          data-focus-key="pri:{o.label}"
-          data-focus-group="pri"
-          onclick={() => {
-            if (!on) void ctx.store.update(task.id, { important: o.imp, urgent: o.urg });
-          }}
-        >
-          <span class="sx-pri-dot"></span>
-          <span class="sx-pill-label" data-text={o.label}>{o.label}</span>
-        </button>
-      {/each}
-    </div>
+    <PillGroup
+      class="sx-detail-pri-pills"
+      pills={PRIORITIES.map((o) => ({ label: o.label, cls: `sx-pri-pill ${o.cls}`, dot: true }))}
+      selected={PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)}
+      focusGroup="pri"
+      onSelect={(i) => {
+        const o = PRIORITIES[i];
+        if (o.imp !== t.important || o.urg !== t.urgent) void ctx.store.update(task.id, { important: o.imp, urgent: o.urg });
+      }}
+    />
 
     <div class="sx-detail-label">{tr("common.tags")}</div>
     <div class="sx-detail-tags sx-field-tag-box">

@@ -2,6 +2,12 @@ import { Modal, App } from "obsidian";
 import { tr } from "../../i18n";
 import { isImeEvent } from "../ime";
 
+/**
+ * Dialog asking for one line of text (e.g. a new list or category name)
+ *
+ * Unlike the other modals, this one isn't a Svelte component (see SvelteModal): it is only one text input and two buttons,
+ * built once when it opens, with no state to keep in sync, so Obsidian's DOM helpers are simpler here.
+ */
 export class TextPromptModal extends Modal {
   constructor(
     app: App,
