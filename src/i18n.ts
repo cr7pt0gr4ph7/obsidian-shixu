@@ -46,8 +46,37 @@ void i18n.init({
   interpolation: { escapeValue: false }, // texts go through setText / textContent, never innerHTML
 });
 
+const translate = i18n.t.bind(i18n) as (key: string, options?: Record<string, unknown>) => unknown;
+
+/**
+ * Translated strings by key and options. A board calls `tr` a few times for each of hundreds of task rows, and
+ * i18next resolves every call anew; the resources are bundled, so a result only changes with the language.
+ */
+const cache = new Map<string, string>();
+
+function cachedTranslate(key: string, options?: Record<string, unknown>): unknown {
+  let id = key;
+  if (options) {
+    for (const k in options) {
+      const v = options[k];
+      // Objects (e.g. returnObjects results' options) aren't part of the cache key: translate them uncached
+      if (v !== null && typeof v === "object") return translate(key, options);
+      id += "\u0000" + k + "\u0000" + String(v);
+    }
+  }
+  const hit = cache.get(id);
+  if (hit !== undefined) return hit;
+  const res = translate(key, options);
+  // Only strings: `returnObjects` arrays and objects are handed out fresh, so callers may keep or change them
+  if (typeof res === "string") {
+    if (cache.size >= 5000) cache.clear();
+    cache.set(id, res);
+  }
+  return res;
+}
+
 /** Translate a key (i18next `t`). Named `tr` because `t` is the usual local name for tasks in this codebase. */
-export const tr: typeof i18n.t = i18n.t.bind(i18n);
+export const tr = cachedTranslate as typeof i18n.t;
 
 export function lang(): Lang {
   return i18n.language === "zh" ? "zh" : "en";
@@ -55,5 +84,6 @@ export function lang(): Lang {
 
 /** Switch the UI language (used by tests; Obsidian itself restarts on a language change). */
 export function setLang(l: Lang) {
+  cache.clear();
   void i18n.changeLanguage(l);
 }
