@@ -104,7 +104,8 @@ The plugin SHALL recognize these dates relative to today:
 | `tomorrow`, `tmr` | `明天` | +1 day |
 | `day after tomorrow` | `后天` | +2 days |
 | `in 3 days` | `大后天` | +3 days |
-| `weekend`, `this weekend` | `周末` | the coming Saturday (today if Saturday) |
+| `weekend` | `周末` | the coming Saturday (today if Saturday) |
+| `this weekend` | `本周末`, `这周末` | today on a Saturday or Sunday, otherwise the coming Saturday |
 | `coming weekend` | | the next Saturday after today (1–7 days ahead) |
 | `next weekend` | `下周末`, `下个周末` | the same as `next saturday`: Saturday of the following week (7–13 days ahead) |
 | `end of month`, `eom` | `月底` | last day of the month |
@@ -120,7 +121,15 @@ The plugin SHALL recognize these dates relative to today:
 
 #### Scenario: Weekend on a Saturday
 - **GIVEN** today is Saturday 2026-12-05
-- **THEN** `weekend`, `this weekend` and `周末` give 2026-12-05
+- **THEN** `weekend`, `this weekend`, `周末`, `本周末` and `这周末` give 2026-12-05
+
+#### Scenario: This weekend on a Sunday
+- **GIVEN** today is Sunday 2026-12-06
+- **THEN** `this weekend`, `本周末` and `这周末` give 2026-12-06, while `weekend` and `周末` give 2026-12-12
+
+#### Scenario: This weekend on a weekday
+- **GIVEN** today is Wednesday 2026-12-09
+- **THEN** `this weekend`, `本周末` and `这周末` give 2026-12-12, the same as `weekend`
 
 #### Scenario: Weekend on a weekday
 - **GIVEN** today is Wednesday 2026-12-09

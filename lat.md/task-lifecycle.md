@@ -65,6 +65,8 @@ Giving a task another date: from the task menu, the drawer's quick date buttons,
 
 Quick add also knows `next weekend` / `下周末`, the same day as `next saturday` (7–13 days ahead), and `coming weekend`, the next Saturday after today (1–7 days ahead). On a Saturday both give the Saturday a week later, while `weekend` gives today.
 
+`this weekend` / `本周末` / `这周末` in quick add differs from `weekend` only on a Sunday: Sunday still belongs to this weekend, so it gives today, while `weekend` gives the next Saturday.
+
 ### Auto-postpone
 
 When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.

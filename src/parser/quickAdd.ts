@@ -19,7 +19,7 @@ interface ParsedInput {
 
 /** Keyword categories recognized by quick add (each category has several synonyms) */
 type KeywordKey =
-  | "today" | "tomorrow" | "dayAfterTomorrow" | "inThreeDays" | "weekend" | "comingWeekend" | "nextWeekend" | "endOfMonth"
+  | "today" | "tomorrow" | "dayAfterTomorrow" | "inThreeDays" | "weekend" | "thisWeekend" | "comingWeekend" | "nextWeekend" | "endOfMonth"
   | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
   | "next" | "this"
   | "daily" | "weekdays" | "weekly" | "monthly" | "yearly"
@@ -30,7 +30,7 @@ type QuickAddKeywords = Record<KeywordKey, string[]>;
 
 /** Keyword groups (used to list each language's recognized keywords in the settings description) */
 const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [
-  { group: "dates", keys: ["today", "tomorrow", "dayAfterTomorrow", "inThreeDays", "weekend", "comingWeekend", "nextWeekend", "endOfMonth"] },
+  { group: "dates", keys: ["today", "tomorrow", "dayAfterTomorrow", "inThreeDays", "weekend", "thisWeekend", "comingWeekend", "nextWeekend", "endOfMonth"] },
   { group: "weekdays", keys: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next", "this"] },
   { group: "repeat", keys: ["daily", "weekdays", "weekly", "monthly", "yearly", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"] },
   { group: "priority", keys: ["important", "urgent", "importantAndUrgent"] },
@@ -45,6 +45,7 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     dayAfterTomorrow: ["后天"],
     inThreeDays: ["大后天"],
     weekend: ["周末"],
+    thisWeekend: ["本周末", "这周末"],
     comingWeekend: [],
     nextWeekend: ["下周末", "下个周末"],
     endOfMonth: ["月底"],
@@ -76,7 +77,8 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     tomorrow: ["tomorrow", "tmr"],
     dayAfterTomorrow: ["day after tomorrow"],
     inThreeDays: ["in 3 days"],
-    weekend: ["weekend", "this weekend"],
+    weekend: ["weekend"],
+    thisWeekend: ["this weekend"],
     comingWeekend: ["coming weekend"],
     nextWeekend: ["next weekend"],
     endOfMonth: ["end of month", "eom"],
@@ -204,7 +206,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   };
 
   /** Date keywords (weekend, end of month, weekday names): used to avoid splitting "每周一", "每周末", "每月底" into "每周 + 一" etc. */
-  const dateWords = [...kw.weekend, ...kw.comingWeekend, ...kw.nextWeekend, ...kw.endOfMonth, ...WEEKDAY_KEYS.flatMap((k) => kw[k])];
+  const dateWords = [...kw.weekend, ...kw.thisWeekend, ...kw.comingWeekend, ...kw.nextWeekend, ...kw.endOfMonth, ...WEEKDAY_KEYS.flatMap((k) => kw[k])];
   const formsDateWord = (matched: string, rest: string) => {
     for (let i = 1; i < matched.length; i++) {
       const joined = (matched.slice(-i) + rest).toLowerCase();
@@ -308,7 +310,11 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   takeWords(kw.today, () => {
     due = now;
   });
-  // "next weekend" and "coming weekend" contain "weekend", so they are matched first
+  // "this weekend", "next weekend" and "coming weekend" contain "weekend", so they are matched first
+  takeWords(kw.thisWeekend, () => {
+    // Sunday is still part of this weekend: today; otherwise the coming Saturday (today on a Saturday)
+    due = t.getDay() === 0 ? now : fmtDate(nextSaturday(t));
+  });
   takeWords(kw.nextWeekend, () => {
     // Same as "next saturday": Saturday of the following week, 7–13 days ahead
     due = fmtDate(addDays(nextSaturday(t), 7));
