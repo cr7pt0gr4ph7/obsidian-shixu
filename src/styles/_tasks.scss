@@ -163,6 +163,66 @@ $task-two-rows-max: 480px;
   padding: 4px 10px;
 }
 
+// "More options" button of a task row: an overlay at the row's right end, shown while the row is hovered or has the
+// focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
+// row's backgrounds are translucent tints. Left of the chevron when there is one. Phones use long-press instead.
+// Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
+// @tg: implements:: [[decisions#Menu button for every context menu]]
+.sx-root .sx-task-line {
+  position: relative;
+}
+
+.sx-root button.sx-task-more {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  // Transparent rather than hidden, so Tab still reaches it
+  display: inline-flex;
+  opacity: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-muted);
+  cursor: pointer;
+  z-index: 1;
+  &::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  &:hover {
+    color: var(--text-normal);
+    background: var(--background-primary-alt);
+  }
+}
+
+.sx-root .sx-task-line.has-chevron > button.sx-task-more {
+  right: 36px;
+}
+
+.sx-root .sx-task-line:hover > button.sx-task-more,
+.sx-root .sx-task-line:focus-within > button.sx-task-more {
+  opacity: 1;
+}
+
+@include phone {
+  .sx-root .sx-task-line > button.sx-task-more {
+    display: none !important;
+  }
+}
+
 @include phone {
   .sx-root .sx-task.sx-is-subtask > .sx-task-line {
     grid-template-columns: 18px 1fr auto !important;

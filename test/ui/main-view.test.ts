@@ -1313,4 +1313,26 @@ describe("main view", () => {
       expect((h.$(".sx-memo-content") as HTMLTextAreaElement).value).toBe("other");
     });
   });
+
+  describe("menu buttons for context menus", () => {
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
+    it("gives sidebar entries, task rows and list headers a ⋯ button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work" }, settings: { defaultSection: "list" } });
+      expect(h.$(".sx-rail-list-item .sx-rail-more")).not.toBeNull();
+      expect(h.$(".sx-rail-tags .sx-rail-item .sx-rail-more")).not.toBeNull();
+      expect(h.$(".sx-task-more", h.row("a"))).not.toBeNull();
+      expect(h.$(".sx-list-sec-head .sx-col-more")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Section header whose menu repeats its buttons]]
+    it("shows + and Reset manual order instead of ⋯ on a day card header with the same menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09 [order::1]" }, settings: { defaultSection: "week" }, now: "2026-12-07T10:00" });
+      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"))!;
+      const head = h.$(".sx-day-card-head", card)!;
+      expect(h.$$("button", head).map((b) => b.title)).toEqual(["Reset manual order", expect.stringContaining("New task")]);
+      expect(h.$(".sx-col-more", head)).toBeNull();
+      await h.contextmenu(head);
+      expect(h.menu.titles()).toEqual(["New task", "Reset manual order"]);
+    });
+  });
 });

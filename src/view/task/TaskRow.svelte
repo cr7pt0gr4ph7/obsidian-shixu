@@ -96,6 +96,7 @@
     box.checked = ctx.batchIds.has(t.id);
   }
 
+  // @tg: implements:: [[openspec:task-rows#Task menu]]
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -210,6 +211,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     class="sx-task-line"
+    class:has-chevron={t.children.length > 0}
     onclick={onLineClick}
     onmousedown={onLineMouseDown}
     oncontextmenu={openMenu}
@@ -273,6 +275,12 @@
         class:is-open={expanded}
         aria-label={expanded ? tr("common.collapse") : tr("common.expand")}
         onclick={toggleExpanded} {@attach icon(expanded ? "chevron-down" : "chevron-right")}></button>
+    {/if}
+
+    <!-- Shown on hover or focus as an overlay at the right end, so the row's layout does not change. Its icon is a
+         CSS mask rather than setIcon(), to keep the setup per row cheap -->
+    {#if !editing}
+      <button class="sx-task-more" aria-label={tr("view.moreOptions")} title={tr("view.moreOptions")} onclick={openMenu}></button>
     {/if}
   </div>
 

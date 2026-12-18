@@ -218,6 +218,30 @@ describe("task rows", () => {
       expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Menu button on hover]]
+    it("shows a ⋯ button over the row's right end while it has the focus, which opens the menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
+      const more = h.$<HTMLButtonElement>(".sx-task-more", line(h.row("a")))!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      // jsdom has no :hover; the button is hidden until the row is hovered or has the focus
+      expect(getComputedStyle(more).opacity).toBe("0"); // not hidden, so Tab reaches it
+      expect(getComputedStyle(more).position).toBe("absolute"); // an overlay: the row's layout doesn't change
+      expect(getComputedStyle(more).right).toBe("36px"); // left of the subtask chevron
+      more.focus();
+      expect(getComputedStyle(more).opacity).toBe("1");
+      await h.click(more);
+      expect(h.menu.titles()[0]).toBe("Mark complete");
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#No menu button on phones]]
+    it("hides the ⋯ button on phones", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width: 400 });
+      const more = h.$<HTMLButtonElement>(".sx-task-more", line(h.row("a")))!;
+      more.focus();
+      expect(getComputedStyle(more).display).toBe("none");
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
     it("opens the menu on a 500 ms long-press, vibrating briefly, unless the finger moves", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, coarse: true });
