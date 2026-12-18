@@ -110,6 +110,8 @@ Free text attached to a task: the lines a CommonMark parser puts into the task's
 
 That covers `>` lines and plain text indented to the task's content column (two spaces for `- [ ] a`), a lazy continuation line directly below the task line, and nested list items that are not tasks. Note lines are stored relative to the content column. In the detail drawer each non-empty line of the note becomes one note line.
 
+An empty note line is written as an empty line (as `>` inside code), and a callout after other note text starts a new quote, so the note's blocks and callouts render as they did before the save.
+
 - defines:: [[openspec:task-file-format#Subtasks and note lines]]
 - defines:: [[openspec:task-detail#Title and note]]
 

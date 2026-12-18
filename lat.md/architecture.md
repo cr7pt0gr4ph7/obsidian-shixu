@@ -31,9 +31,9 @@ Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.
 
-The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines.
+The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before.
 
-Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskSection]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]], [[src/store.ts#serializeTaskSection]], [[src/store.ts#collapseBlankLines]]; tags in [[src/tags.ts#extractTags]].
+Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskSection]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]], [[src/store.ts#noteLines]], [[src/store.ts#serializeTaskSection]], [[src/store.ts#collapseBlankLines]]; tags in [[src/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 

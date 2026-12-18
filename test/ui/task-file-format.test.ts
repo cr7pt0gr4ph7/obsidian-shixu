@@ -426,11 +426,33 @@ describe("task file format", () => {
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note lines after an empty line]]
-    it("keeps one empty note line between note lines and writes it as >", async () => {
+    it("keeps one empty note line between note lines and writes it as an empty line", async () => {
       const h = await boot(`- [ ] p\n  > n1\n\n\n  > n2\n- [ ] ${FILLER}`);
       expect(task(h, "p").note).toEqual(["n1", "", "n2"]);
       await save(h);
-      expect(h.file("Home")).toContain("- [ ] p\n  > n1\n  >\n  > n2\n");
+      expect(h.file("Home")).toContain("- [ ] p\n  > n1\n\n  > n2\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Empty line in a code block of a note]]
+    it("writes an empty line in a code block of a note as >, keeping the block in one quote", async () => {
+      const h = await boot(`- [ ] p\n  > ~~~\n  > a\n\n  > b\n  > ~~~\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["~~~", "a", "", "b", "~~~"]);
+      expect(await save(h)).toEqual(["- [ ] p", "  > ~~~", "  > a", "  >", "  > b", "  > ~~~"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Callout after note text]]
+    it("starts a new quote for a callout that follows other note text", async () => {
+      const h = await boot(`- [ ] p\n    some text\n    > [!TIP] Hint\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["some text", "[!TIP] Hint"]);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] p\n  > some text\n\n  > [!TIP] Hint\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#HTML block ends the task]]
+    it("does not read an HTML block line below a task line as its note, and keeps it", async () => {
+      const h = await boot(`- [ ] a\n</details>\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(task(h, "a").note).toEqual([]);
+      expect(await save(h)).toEqual(["- [ ] a", "</details>", "- [ ] b"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Unindented quote ends the task]]

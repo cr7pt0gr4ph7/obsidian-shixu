@@ -34,7 +34,9 @@ Every other line, including every empty line, is dropped. The model keeps no raw
 2. **Lines that belong to a task become note lines.** They go into the task's `note` relative to
    its content column and are written back as `  > ` lines, as notes are today. A nested list item
    that is not a task (`* item`, `1. item`) keeps its relative indentation inside the note. Empty
-   lines inside a note are kept as one empty note line (written as `  >`) and dropped at its ends.
+   lines inside a note are kept as one empty note line and dropped at its ends. An empty note line is
+   written as an empty line (as `  >` inside code), and a callout after other note text gets an empty line
+   before it, so the note's blocks and callouts render as they did before the save.
    This reuses the existing note model, editor and writer, and the text shows up in the detail
    drawer where the user can see and edit it.
    - *Alternative:* store the item's lines raw and write them back unchanged. More faithful in

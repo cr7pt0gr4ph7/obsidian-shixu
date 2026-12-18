@@ -302,8 +302,11 @@ removed from a `>` line, and the indentation of other lines is removed, except u
 the note, in a code block and in an indented code block, where the indentation beyond the content
 column is kept.
 
-Empty lines inside a task's list item SHALL be kept as one empty note line, written as `  >`, but not
-at the start or the end of the note.
+Empty lines inside a task's list item SHALL be kept as one empty note line, but not at the start or
+the end of the note. The plugin SHALL write an empty note line as an empty line, so the blocks around
+it stay apart, except inside a code block, where it SHALL write `  >`. A note line that starts a
+callout (e.g. `[!TIP]`) after other note text SHALL be written after an empty line, so it starts a
+new quote and stays a callout.
 
 #### Scenario: Nested tasks and notes
 - **WHEN** the task section is
@@ -348,7 +351,20 @@ at the start or the end of the note.
 #### Scenario: Note lines after an empty line
 - **WHEN** the task section is `- [ ] p`, `  > n1`, an empty line and `  > n2`
 - **THEN** `p` has the note lines `n1`, an empty line and `n2`
-- **AND** the next save writes them as `  > n1`, `  >` and `  > n2`
+- **AND** the next save writes them as `  > n1`, an empty line and `  > n2`
+
+#### Scenario: Empty line in a code block of a note
+- **WHEN** the task section is `- [ ] p`, `  > ~~~`, `  > a`, an empty line, `  > b` and `  > ~~~`
+- **THEN** the next save writes the empty line as `  >`, so the code block stays in one quote
+
+#### Scenario: Callout after note text
+- **WHEN** the task section is `- [ ] p`, `    some text` and `    > [!TIP] Hint`
+- **THEN** `p` has the note lines `some text` and `[!TIP] Hint`
+- **AND** the next save writes `  > some text`, an empty line and `  > [!TIP] Hint`
+
+#### Scenario: HTML block ends the task
+- **WHEN** the task section is `- [ ] a`, `</details>` and `- [ ] b`
+- **THEN** `a` has no note and `</details>` belongs to no task
 
 #### Scenario: Unindented quote ends the task
 - **WHEN** the task section is `- [ ] a`, `> quote` and `- [ ] b`

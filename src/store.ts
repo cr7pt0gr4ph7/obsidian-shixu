@@ -362,7 +362,36 @@ export function parseTaskLine(line: string): TaskNode | null {
   return node;
 }
 
-// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:a589ff324b34"}
+/**
+ * Write a task's note lines as `> ` lines with the given indentation. An empty note line is written as an empty line,
+ * so the blocks around it stay apart, except inside code, where it is written as `>`. A callout that follows other
+ * note text starts a new quote, so it stays a callout.
+ */
+// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
+function noteLines(note: string[], indent: string): string[] {
+  const out: string[] = [];
+  let fence: Fence | null = null;
+  note.forEach((n, i) => {
+    if (fence) {
+      out.push(n ? `${indent}> ${n}` : `${indent}>`);
+      if (fenceCloses(n, fence)) fence = null;
+      return;
+    }
+    if (!n) {
+      const prev = note[i - 1];
+      const next = note.slice(i + 1).find((x) => x);
+      const inIndentedCode = !!prev && !!next && indentWidth(prev) >= 4 && indentWidth(next) >= 4;
+      out.push(inIndentedCode ? `${indent}>` : "");
+      return;
+    }
+    if (i > 0 && note[i - 1] && CALLOUT_RE.test(n)) out.push("");
+    out.push(`${indent}> ${n}`);
+    fence = fenceOpen(n);
+  });
+  return out;
+}
+
+// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:bf3310e7c617"}
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = "  ".repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -381,7 +410,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   const lines = [s];
-  for (const n of t.note) lines.push(n ? `${pad}  > ${n}` : `${pad}  >`);
+  lines.push(...noteLines(t.note, `${pad}  `));
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));
   return lines.join("\n");
 }
@@ -421,11 +450,23 @@ function fenceCloses(line: string, f: Fence): boolean {
 }
 
 const ATX_HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]|$)/;
+/** The start of a CommonMark HTML block that can interrupt a paragraph (kinds 1 to 6) */
+const HTML_BLOCK_START_RE =
+  /^ {0,3}(?:<(?:script|pre|style|textarea)(?:[\s>]|$)|<!--|<\?|<![A-Za-z]|<!\[CDATA\[|<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[\s/>]|$))/i;
+/** The first line of an Obsidian callout, e.g. `[!TIP]` or `[!warning]- Title` (inside a quote) */
+const CALLOUT_RE = /^\[![^\]\s]+\][+-]?(?:\s|$)/;
 const LIST_MARKER_RE = /^\s*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
 
 /** Whether a line can continue the paragraph above it lazily (a CommonMark lazy continuation line) */
 function canContinueLazily(line: string): boolean {
-  return !THEMATIC_BREAK_RE.test(line) && !ATX_HEADING_RE.test(line) && !fenceOpen(line.trimStart()) && !/^\s*>/.test(line) && !LIST_MARKER_RE.test(line);
+  return (
+    !THEMATIC_BREAK_RE.test(line) &&
+    !ATX_HEADING_RE.test(line) &&
+    !fenceOpen(line.trimStart()) &&
+    !/^\s*>/.test(line) &&
+    !LIST_MARKER_RE.test(line) &&
+    !HTML_BLOCK_START_RE.test(line.trimStart())
+  );
 }
 
 /** Whether a line is paragraph text that a lazy continuation line can continue */
