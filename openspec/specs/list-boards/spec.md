@@ -337,8 +337,9 @@ order of the tasks, so the same header can appear more than once.
 
 ### Requirement: Groups toggle
 
-The header SHALL show a "Groups" button in "All", single lists, "Unscheduled" and "Recurring". It
-SHALL turn the group headers on and off, show whether they are on, and the choice SHALL be saved
+The header SHALL show a "Groups" button in "All", single lists, "Unscheduled" and "Recurring", and
+in the planning boards "My day", "My week" and "My month" (see the planning-boards spec), with
+Lucide's `group` icon. It SHALL turn the group headers on and off, show whether they are on, and the choice SHALL be saved
 (`groupTasks`). The mobile "⋯" menu SHALL offer the same as "Show groups" / "Hide groups".
 
 #### Scenario: Turn groups on
@@ -346,6 +347,10 @@ SHALL turn the group headers on and off, show whether they are on, and the choic
 - **WHEN** the user clicks "Groups"
 - **THEN** the header "Work" is shown above the task, the button is shown as active, and groups stay on after a restart
 
-#### Scenario: Not in the planning boards
-- **WHEN** "My day" is shown
+#### Scenario: In the planning boards
+- **WHEN** "My day", "My week" or "My month" is shown
+- **THEN** the header has a "Groups" button
+
+#### Scenario: Not in the schedule
+- **WHEN** "Schedule" is shown
 - **THEN** the header has no "Groups" button

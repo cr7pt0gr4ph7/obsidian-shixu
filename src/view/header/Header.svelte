@@ -163,7 +163,7 @@
       {#if hasTaskGroups(ctx)}
         {@render iconBtn(
           "sx-btn sx-groups-btn" + (info.groupTasks ? " is-active-btn" : ""),
-          "heading",
+          "group",
           tr("view.groups"),
           () => void toggleGroupTasks(ctx),
           tr("view.groupsTitle")

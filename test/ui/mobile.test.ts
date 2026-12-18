@@ -165,6 +165,7 @@ describe("mobile", () => {
         "Show completed",
         "Change sort (current: Priority first)",
         "Batch edit",
+        "Show groups",
       ]);
       await h.chooseMenu("Show completed");
       await open();
@@ -235,6 +236,7 @@ describe("mobile", () => {
         "Show completed",
         "Change sort (current: Priority first)",
         "Batch edit",
+        "Show groups",
       ]);
       await h.chooseMenu("Next day");
       expect(text(h.$(".sx-day-card-title"))).toContain("Tomorrow");

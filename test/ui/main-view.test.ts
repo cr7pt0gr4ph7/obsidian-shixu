@@ -187,7 +187,7 @@ describe("main view", () => {
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Batch"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Batch", "Groups"]);
       expect(h.$(".sx-header .sx-search")).not.toBeNull();
       expect(text(h.$(".sx-header .sx-toggle"))).toBe("Hide completed");
       expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
@@ -213,7 +213,7 @@ describe("main view", () => {
 
       await h.click(h.railItem("My month"));
       expect(h.$(".sx-title")?.textContent).toBe("Dec 2026");
-      expect(navTexts()).toEqual(["‹", "This month", "›", "Report", "Priority first"]);
+      expect(navTexts()).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups"]);
 
       await h.click(h.railItem("Schedule"));
       expect(navTexts()).toEqual(["‹", "Today", "›"]);
@@ -241,7 +241,7 @@ describe("main view", () => {
     it("shows the month, date navigation, report, sort, search, Completed only and + but no Batch in My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: "month" } });
       expect(h.$(".sx-title")?.textContent).toBe("Dec 2026");
-      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["‹", "This month", "›", "Report", "Priority first"]);
+      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups"]);
       expect(h.$(".sx-header-right .sx-search")).not.toBeNull();
       expect(text(h.$(".sx-header-right .sx-toggle"))).toBe("Completed only");
       expect(h.$(".sx-header-right .sx-header-add")).not.toBeNull();

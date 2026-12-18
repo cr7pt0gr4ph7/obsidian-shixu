@@ -77,12 +77,12 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled" and "Recurring"; see list-boards
-"Groups toggle") and the "Undo" button (while undo is possible).
+"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month"; see list-boards "Groups toggle") and the "Undo" button (while undo is possible).
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", the search box, "Hide completed" and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", "Groups", the search box, "Hide completed" and `+`
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
@@ -97,7 +97,7 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
 - **WHEN** "My month" is shown for December 2026
-- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, the search box, "Completed only" and `+`, but no "Batch" button
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only" and `+`, but no "Batch" button
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown

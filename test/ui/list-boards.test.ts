@@ -614,9 +614,32 @@ describe("list boards", () => {
       expect(h.$(".sx-task-group-head")).toBeNull();
     });
 
-    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Not in the planning boards]]
-    it("has no Groups button in My day", async () => {
+    it("shows the Groups button with the group icon", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      expect(h.button("Groups").querySelector(".sx-btn-ic")?.getAttribute("data-icon")).toBe("group");
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups toggle#In the planning boards]]
+    it("has a Groups button in My day, My week and My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      for (const board of ["My day", "My week", "My month"]) {
+        await h.click(h.railItem(board));
+        expect(h.queryByText(".sx-header button", "Groups")).not.toBeNull();
+      }
+    });
+
+    it("offers Show groups in the mobile menu of My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      await h.click(h.railItem("My month"));
+      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      await h.chooseMenu("Show groups");
+      expect(h.saved.groupTasks).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Not in the schedule]]
+    it("has no Groups button in Schedule", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      await h.click(h.railItem("Schedule"));
       expect(h.queryByText(".sx-header button", "Groups")).toBeNull();
     });
   });

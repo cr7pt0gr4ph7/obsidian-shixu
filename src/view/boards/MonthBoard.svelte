@@ -7,7 +7,7 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
-  import TaskRow from "../task/TaskRow.svelte";
+  import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { moveMonth } from "../header/actions";
@@ -182,11 +182,7 @@
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />
         </div>
         <div class="sx-day-card-body">
-          {#each day.rows as r (r.task.id)}
-            <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.ds} />
-          {:else}
-            <div class="sx-empty sx-empty-compact">{tr("view.noTasksOnThisDay")}</div>
-          {/each}
+          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={tr("view.noTasksOnThisDay")} />
         </div>
       </div>
     {/each}
