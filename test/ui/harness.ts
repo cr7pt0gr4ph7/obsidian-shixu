@@ -108,7 +108,7 @@ export class Harness {
   }
 
   async openView() {
-    await this.runCommand("Open task panel");
+    await this.runCommand("open");
   }
 
   async closeView() {
