@@ -109,7 +109,8 @@ column SHALL reorder the lists; dropping a task on a column SHALL move it to tha
 ### Requirement: Single list
 
 Clicking a list in the sidebar SHALL show only that list's tasks in one column, with the list's name
-and icon in the header. If the list no longer exists, the first list SHALL be shown.
+and icon in the header. If the list no longer exists, the first list SHALL be shown, with its name and
+icon in the header.
 
 #### Scenario: Show a list
 - **WHEN** the user clicks the list `Home` in the sidebar
@@ -122,7 +123,7 @@ and icon in the header. If the list no longer exists, the first list SHALL be sh
 #### Scenario: List no longer exists
 - **GIVEN** the list `Home` is shown
 - **WHEN** the file of `Home` is deleted
-- **THEN** the board shows the first list
+- **THEN** the board shows the first list, and the header shows its icon and name
 
 ### Requirement: Quick filters
 

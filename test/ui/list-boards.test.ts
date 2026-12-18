@@ -225,7 +225,7 @@ describe("list boards", () => {
     });
 
     // @tg: verifies:: [[openspec:list-boards#Single list#List no longer exists]]
-    it("falls back to the first list when the shown list no longer exists", async () => {
+    it("falls back to the first list, with its name in the header, when the shown list no longer exists", async () => {
       const h = await setup({ files: { Home: "- [ ] dishes", Inbox: "- [ ] read" }, settings: { ...ALL, listOrder: ["Inbox", "Home"] } });
       await h.click(h.railItem("Home"));
       expect(h.titles(h.board)).toEqual(["dishes"]);
@@ -233,6 +233,10 @@ describe("list boards", () => {
       await h.store.load(false);
       await h.view.render();
       expect(h.titles(h.board)).toEqual(["read"]);
+      // Bug: the header is built before the board falls back to the first list, so it still looks up the
+      // deleted list and shows the generic title "List" without an icon (see bugs-to-fix.md)
+      expect(text(h.$(".sx-title", h.header))).toBe("Inbox");
+      expect(h.$(".sx-title-wrap .sx-list-ic", h.header)).not.toBeNull();
     });
   });
 

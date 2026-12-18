@@ -28,3 +28,12 @@ Typing in the header's search box only redraws the board (the search box's `onCh
 - Failing test in `test/ui/main-view.test.ts`, under "search": "shows the query as a pill in My day that clears the search when clicked".
 
 Likely fix: redraw the filter banner too when the query changes, or redraw the whole view when the search box turns empty or non-empty.
+
+## The header shows "List" after the shown list is deleted
+
+When the list shown in a single-list board no longer exists (for example after its file was deleted), the board falls back to the first list, but the header still shows the generic title "List" without an icon. `renderView` (`src/view/render.ts`) builds the header before the board. The header (`Header.build` in `src/view/header/header.ts`) looks up `ctx.activeListName`, which still names the deleted list. Only afterwards does `SingleListBoard.render` (`src/view/boards/list.ts`) switch `ctx.activeListName` to the first list.
+
+- Spec: `openspec/specs/list-boards/spec.md`, requirement "Single list", scenario "List no longer exists".
+- Failing test in `test/ui/list-boards.test.ts`, under "single list": "falls back to the first list, with its name in the header, when the shown list no longer exists".
+
+Likely fix: resolve the shown list (falling back to the first list) before the header is built, for example in a shared helper that both `Header.build` and `SingleListBoard.render` use.
