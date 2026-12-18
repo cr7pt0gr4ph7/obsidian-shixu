@@ -76,13 +76,15 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 
 ### Requirement: Grouping rule settings
 
-The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping rules
-(see list-boards "Grouping rules"): one row per rule, in order, with a "Header" field, a "Match"
-field, an "Enabled" toggle and buttons to move the rule up or down and to delete it, followed by an
-"Add group" button. While the user types in "Match", the tags of the tasks and their parent tags SHALL be
-suggested as in the task drawer (see task-detail "Tag suggestions"); picking one SHALL fill in `#tag`.
-Each row SHALL show a hint that names the `#tag` form; a "Match" value that is not
-a supported expression SHALL mark the field and the hint, without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an open view.
+The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping
+rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
+the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and buttons to move
+the rule up or down and to delete it, followed by an "Add group" button. While the user types in
+"Match", the tags of the tasks and their parent tags SHALL be suggested as in the task drawer (see
+task-detail "Tag suggestions"); picking one SHALL fill in `#tag`. Each row SHALL show a hint that names
+the `#tag` form; a "Match" value that is not a supported expression SHALL mark the field and the hint,
+without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an
+open view.
 
 #### Scenario: Add a rule
 - **WHEN** the user clicks "Add group", types "Work" as header and `#Work` as match

@@ -540,7 +540,10 @@ class ShixuSettingTab extends PluginSettingTab {
     };
 
     rules.forEach((rule, i) => {
-      const row = new Setting(containerEl).setName(tr("settings.groupRuleName", { n: i + 1 })).setClass("sx-group-rule");
+      // No visible name: the fields start at the left edge. Screen readers still hear the rule's number.
+      const row = new Setting(containerEl).setClass("sx-group-rule");
+      row.settingEl.setAttr("role", "group");
+      row.settingEl.setAttr("aria-label", tr("settings.groupRuleName", { n: i + 1 }));
       // The hint is a line of its own below the fields, always shown and only turned red for an unsupported match, so
       // the row keeps its layout. (Obsidian's own `.setting-item.is-invalid` would rewrap the controls, so the row itself
       // is never marked.)

@@ -1007,7 +1007,9 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.click(t.button("Add group"));
       const [r] = ruleRows(t.el);
-      expect(section(t.el, "Task groups")).toEqual(["Group 1", "Add group"]);
+      // Rules have no visible name, only an accessible one
+      expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
+      expect(r.row.getAttribute("aria-label")).toBe("Group 1");
       await h.type(r.header, "Work");
       await h.type(r.match, "#Work");
       expect(h.saved.groupingRules).toEqual([{ enabled: true, header: "Work", match: "#Work" }]);
