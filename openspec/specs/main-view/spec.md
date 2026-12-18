@@ -137,8 +137,9 @@ its own search box and "Statistics" none of these controls.
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
 as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show only their icon, then
-"Hide completed" becomes an icon button showing an empty box (`square`) or a checked box
-(`square-check-big`) with the tooltip "Hide completed" or "Show completed", then the day span
+"Hide completed" becomes an icon button showing a checked box (`square-check-big`) while completed
+tasks are shown and an empty box (`square`) while they are hidden, with the tooltip "Hide
+completed" or "Show completed", then the day span
 buttons read "1", "3" and "7". Each step keeps the earlier ones, and the steps are undone as soon
 as the header fits without them. Collapsed buttons keep their label as their tooltip.
 
@@ -152,9 +153,9 @@ as the header fits without them. Collapsed buttons keep their label as their too
 
 #### Scenario: Hide completed as an icon button
 - **GIVEN** "Hide completed" is collapsed to an icon button and completed tasks are shown
-- **THEN** it shows an empty box with the tooltip "Hide completed"
+- **THEN** it shows a checked box with the tooltip "Hide completed"
 - **WHEN** the user clicks it
-- **THEN** completed tasks are hidden and it shows a checked box with the tooltip "Show completed"
+- **THEN** completed tasks are hidden and it shows an empty box with the tooltip "Show completed"
 
 #### Scenario: Wider pane
 - **GIVEN** the header is collapsed

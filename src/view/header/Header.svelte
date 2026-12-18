@@ -238,7 +238,7 @@
           title={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
           aria-pressed={info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
-          {@attach icon(info.hideDone ? "square-check-big" : "square")}
+          {@attach icon(info.hideDone ? "square" : "square-check-big")}
         ></button>
       {/if}
       <button
