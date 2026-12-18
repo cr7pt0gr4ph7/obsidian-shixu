@@ -215,6 +215,19 @@ a custom rule, up to the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `�
 - **WHEN** the plugin reads `- [ ] a 🔁 every 3 days`
 - **THEN** the repeat rule is `every 3 days`
 
+#### Scenario: Tag at the end of the line
+- **WHEN** the plugin reads `- [ ] a 🔁 每天 #work`
+- **THEN** the repeat rule is `每天` and the task has the tag `work`
+- **AND** the next save writes `- [ ] a #work 🔁 每天`
+
+#### Scenario: Text after a tag that ends a custom rule
+- **WHEN** the plugin reads `- [ ] a 🔁 每天 #work 晚上`
+- **THEN** the repeat rule is `每天`, the task has the tag `work` and its title is `a 晚上`
+
+#### Scenario: `#` that does not start a tag
+- **WHEN** the plugin reads `- [ ] a 🔁 每周 C# 课 #3`
+- **THEN** the repeat rule is `每周 C# 课 #3` and the task has no tags
+
 ### Requirement: Tag recognition
 
 Tags SHALL follow Obsidian's rules: `#` at the start of the text or after whitespace, followed by
