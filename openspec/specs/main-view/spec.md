@@ -86,7 +86,7 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows "Undo" with the step's label as tooltip
+- **THEN** the header shows "Undo" with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -506,6 +506,17 @@ as the number keys of pill groups) SHALL name it too. Menu items, which have no 
 
 #### Scenario: Header plus names N
 - **THEN** the tooltip of the header's `+` button is "New task (N)"
+
+#### Scenario: Header and board controls
+- **GIVEN** the user just completed the task `a`
+- **THEN** the "Undo" button's tooltip is `complete "a" (Ctrl+Z)` and the search box and the phone layout's search button have the tooltip "Search (/)"
+- **AND** in batch mode the "Exit batch" button has the tooltip "Exit batch (Esc)"
+- **AND** in a zoomed matrix quadrant the zoom button has the tooltip "Back to 2×2 (Esc)"
+- **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
+
+#### Scenario: Dialog buttons
+- **THEN** "Cancel" in the confirmation, text prompt and "List appearance" dialogs has the tooltip "Cancel (Esc)"
+- **AND** the confirming button of the confirmation and text prompt dialogs names Enter, e.g. "OK (Enter)" or "Delete (Enter)"
 
 #### Scenario: Cmd on macOS
 - **GIVEN** Obsidian runs on macOS

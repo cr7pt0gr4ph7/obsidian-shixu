@@ -1,5 +1,6 @@
 import { Modal, App } from "obsidian";
 import { tr } from "../../i18n";
+import { withShortcut } from "../shortcuts";
 
 /**
  * Confirmation dialog (e.g. before deleting a list or memo)
@@ -28,10 +29,12 @@ export class ConfirmModal extends Modal {
     this.contentEl.createDiv("sx-modal-msg").setText(this.opts.message);
 
     const btns = this.contentEl.createDiv("sx-modal-btns");
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel") }).addEventListener("click", () => this.close());
+    btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { title: withShortcut(tr("common.cancel"), "Esc") } }).addEventListener("click", () => this.close());
     const okBtn = btns.createEl("button", {
       cls: this.opts.danger ? "sx-btn sx-btn-danger-solid" : "sx-btn-primary",
       text: this.opts.confirmText || tr("common.ok"),
+      // It has the focus when the dialog opens, so Enter presses it
+      attr: { title: withShortcut(this.opts.confirmText || tr("common.ok"), "Enter") },
     });
     okBtn.addEventListener("click", () => {
       this.close();

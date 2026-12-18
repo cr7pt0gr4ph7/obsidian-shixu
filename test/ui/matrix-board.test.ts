@@ -132,7 +132,7 @@ describe("matrix board", () => {
       const h = await setup({ files: { Home: TASKS }, settings: MATRIX });
       await zoomIn(h, "q2");
       const back = quad(h, "q2").querySelector(".sx-quad-zoom")!;
-      expect(back.getAttribute("title")).toBe("Back to 2×2");
+      expect(back.getAttribute("title")).toBe("Back to 2×2 (Esc)");
       await h.click(back);
       expect(h.$(".sx-quad-grid")!.classList).not.toContain("is-zoomed");
       expect(quadTitles(h)).toEqual({ q1: ["both"], q2: ["imp"], q3: ["urg"], q4: ["none"] });

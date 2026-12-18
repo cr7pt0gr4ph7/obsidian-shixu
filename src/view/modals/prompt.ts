@@ -1,5 +1,6 @@
 import { Modal, App } from "obsidian";
 import { tr } from "../../i18n";
+import { withShortcut } from "../shortcuts";
 import { isImeEvent } from "../ime";
 
 /**
@@ -53,8 +54,11 @@ export class TextPromptModal extends Modal {
     });
 
     const btns = this.contentEl.createDiv("sx-modal-btns");
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel") }).addEventListener("click", () => this.close());
-    btns.createEl("button", { cls: "sx-btn-primary", text: this.opts.confirmText || tr("common.ok") }).addEventListener("click", () => void submit());
+    const cancelBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { title: withShortcut(tr("common.cancel"), "Esc") } });
+    cancelBtn.addEventListener("click", () => this.close());
+    const okText = this.opts.confirmText || tr("common.ok");
+    const okBtn = btns.createEl("button", { cls: "sx-btn-primary", text: okText, attr: { title: withShortcut(okText, "Enter") } });
+    okBtn.addEventListener("click", () => void submit());
 
     window.setTimeout(() => {
       input.focus();

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { setup, settle, text } from "./harness";
+import { MEMOS, setup, settle, text } from "./harness";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
 
@@ -200,7 +200,7 @@ describe("main view", () => {
       await h.click(h.$(".sx-circle", h.row("a"))!);
       const undo = h.$(".sx-undo-btn")!;
       expect(text(undo)).toBe("Undo");
-      expect(undo.title).toBe('complete "a"');
+      expect(undo.title).toBe('complete "a" (Ctrl+Z)');
     });
 
     // @tg: verifies:: [[openspec:main-view#Header]]
@@ -1342,6 +1342,51 @@ describe("main view", () => {
     it("names N in the tooltip of the header's plus button", async () => {
       const h = await setup({ files: { Home: "" } });
       expect((h.$(".sx-header-add") as HTMLButtonElement).title).toBe("New task (N)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Header and board controls]]
+    it("names the shortcuts of Undo, search, Exit batch, Back to 2×2 and the memo preview", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b !!" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect((h.$(".sx-undo-btn") as HTMLButtonElement).title).toBe('complete "a" (Ctrl+Z)');
+      expect((h.$(".sx-header .sx-search") as HTMLInputElement).title).toBe("Search (/)");
+      expect((h.$(".sx-mobile-search-btn") as HTMLButtonElement).title).toBe("Search (/)");
+      expect(h.$$(".sx-header button").map((b) => b.title)).toContain("New task (N)");
+
+      await h.click(h.button("Batch"));
+      expect(h.button("Exit batch").title).toBe("Exit batch (Esc)");
+
+      await h.click(h.railItem("Matrix"));
+      await h.click(h.$(".sx-quad-zoom")!);
+      expect(h.$(".sx-quad-zoom")!.title).toBe("Back to 2×2 (Esc)");
+
+      const m = await setup({ files: { Home: "", [`${MEMOS}/a.md`]: "hello" }, settings: { defaultSection: "memo" } });
+      await m.click(m.$$(".sx-memo-item")[0]);
+      const preview = m.$$(".sx-memo-head button")[0];
+      expect(preview.title).toBe("Preview (Ctrl+E)");
+      await m.click(preview);
+      expect(m.$$(".sx-memo-head button")[0].title).toBe("Edit (Ctrl+E)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Dialog buttons]]
+    it("names Escape on Cancel and Enter on the confirming button of dialogs", async () => {
+      const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const entry = (name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
+      const titles = () => [...h.modal.contentEl.querySelectorAll<HTMLButtonElement>(".sx-modal-btns button")].map((b) => b.title);
+
+      await h.contextmenu(entry("Work"));
+      await h.chooseMenu("Rename list");
+      expect(titles()).toEqual(["Cancel (Esc)", "OK (Enter)"]);
+      h.modal.close();
+
+      await h.contextmenu(entry("Work"));
+      await h.chooseMenu("Delete list");
+      expect(titles()).toEqual(["Cancel (Esc)", "Delete (Enter)"]);
+      h.modal.close();
+
+      await h.click(h.$(".sx-list-ic", h.$$(".sx-list-section > .sx-list-sec-head").find((e) => text(e).includes("Work")))!);
+      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(titles()).toEqual(["Cancel (Esc)", ""]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Cmd on macOS]]
