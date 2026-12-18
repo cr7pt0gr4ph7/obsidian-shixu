@@ -23,6 +23,8 @@ It reads the task folder, parses each file, keeps ids stable across re-reads and
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
+It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
+
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]].
 
 ### List file codec

@@ -1206,8 +1206,8 @@ export class TaskStore extends Events {
     return this.app.vault.create(path, content);
   }
 
-  // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:5aa654fbe75e"}
-  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:5aa654fbe75e"}
+  // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
+  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:d905558d59df"}
   async load(runAutoPostpone = true) {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
