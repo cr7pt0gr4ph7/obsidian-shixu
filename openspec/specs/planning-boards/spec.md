@@ -304,7 +304,7 @@ statistics-and-reports).
 "Schedule" SHALL show one day (today, shifted by ‹ and ›, reset by "Today") with an "All day / no
 time" area for the day's tasks without a time and an hourly timeline from 07:00 to 23:00. Timed tasks
 SHALL be placed in their hour, with times before 07:00 shown at 07:00 and after 23:00 at 23:00, sorted
-by time. Each event SHALL show a completion circle, its time and title, in its list's color.
+by time, earliest first. Each event SHALL show a completion circle, its time and title, in its list's color.
 
 #### Scenario: Untimed task
 - **WHEN** a task today has no time

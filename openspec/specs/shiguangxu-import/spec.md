@@ -30,7 +30,7 @@ both arguments it SHALL print its usage and exit with status 1.
 
 The tool SHALL write one list file per category to `<vaultPath>/时序/事项/<category>.md` (illegal
 file name characters replaced by `_`), in the categories' order, followed by categories that only
-appear in records. Each file SHALL contain `# <category>`, the open tasks ordered by their date, and
+appear in records. Each file SHALL contain `# <category>`, the open tasks ordered by their date, earliest first with undated last, and
 then the completed and failed tasks, newest first.
 
 #### Scenario: Category file

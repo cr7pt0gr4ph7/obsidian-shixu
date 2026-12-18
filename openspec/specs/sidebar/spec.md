@@ -151,7 +151,7 @@ it for the session. Without tree display the full list names SHALL be shown in o
 ### Requirement: Tags group
 
 "Tags" SHALL list every tag used by any task (at any depth) with the number of open tasks that have
-it (hidden when zero), sorted by that number and then by name; with no tags it SHALL show a hint on
+it (hidden when zero), sorted by that number, highest first, and then by name, alphabetically; with no tags it SHALL show a hint on
 how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
 favorites").
 

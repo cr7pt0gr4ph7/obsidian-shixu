@@ -135,8 +135,9 @@ its own search box and "Statistics" none of these controls.
 ### Requirement: Sort mode
 
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,
-important, urgent, normal, then by date with undated last, then by time), "Date first" (open first,
-then date, then priority, then time) and "Manual" (open first, otherwise file order; in "My day" and
+important, urgent, normal, then by date, earliest first with undated last, then by time, earliest
+first with untimed last), "Date first" (open first, then by date, earliest first with undated last,
+then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day" and
 "My week" by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
 "Default sort order".
 

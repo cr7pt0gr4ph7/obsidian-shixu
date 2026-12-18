@@ -192,7 +192,7 @@ clicking a tag pill SHALL toggle the tag filter.
 In each list section or column, open tasks SHALL be listed first. Completed and failed tasks SHALL
 never be mixed in with them: when they are shown ("Hide completed" off, or a search query entered;
 see main-view "Hide completed tasks"), they SHALL follow in a "Completed (n)" group, newest completion
-first and tasks without a completion date by their date. The groups of "Unscheduled" and the columns
+first and tasks without a completion date by their date, newest date first. The groups of "Unscheduled" and the columns
 of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be shown.
 
 #### Scenario: Hidden by default
@@ -212,7 +212,7 @@ of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be sho
 #### Scenario: Undated completed tasks by their date
 - **GIVEN** "Hide completed" is off and two completed tasks without a completion date, dated 2026-12-12 and 2026-12-08
 - **WHEN** the user expands the "Completed (2)" group
-- **THEN** they are ordered by their dates
+- **THEN** the task dated 2026-12-12 is listed first, then the one dated 2026-12-08
 
 #### Scenario: Failed tasks in the group
 - **GIVEN** "Hide completed" is off and a list with an open task and a failed task `- [-] Call back`

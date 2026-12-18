@@ -221,7 +221,7 @@ in the next week (`- [ ] [<list>] <title> (<date>)`).
 
 The monthly report of a month SHALL be Markdown headed `## Monthly report · <month>` with the number
 of tasks completed in the month and of active days, and the completed tasks grouped by list, sorted by
-completion date (`  - [x] <title> (<date>)`). It SHALL be copied from "My month" for the shown month.
+completion date, oldest first (`  - [x] <title> (<date>)`). It SHALL be copied from "My month" for the shown month.
 
 #### Scenario: Report of a past month
 - **GIVEN** "My month" shows November 2026
