@@ -532,3 +532,25 @@ Sort mode, manual order and drag and drop work the same with groups on or off; t
 </consequence>
 
 - motivated_by:: [[view#Section#List boards#Group headers]] {weight: primary}
+
+## Shortcuts named in tooltips
+
+Every control that has a keyboard shortcut names it in its tooltip, after the tooltip's text in parentheses, so shortcuts can be learned where they are used.
+
+A shortcut that is only listed in the settings' help text is rarely found; the tooltip shows it right when the user reaches for the control with the mouse. The format follows the existing "New task (N)" and Obsidian's own tooltips. Keys are written as text (Ctrl, Shift, Enter, Esc), with Cmd for Ctrl on macOS, like the rest of the interface's texts.
+
+Where a key works only while focus is in a group, such as the number keys of pill groups, the pills still name it: it is the only place the user can learn it. The last pill names 0, the key the specs give for the default ("No date", "Normal"), not its position. A button whose action has no key of its own, such as "Reopen" in the drawer, names none, even where a nearby shortcut does something similar.
+
+<option outcome="rejected">
+
+A shortcut list in a help panel or the settings only: it is out of sight while the user works, and the settings' help text already lists only the view's keys.
+
+</option>
+
+<option outcome="rejected">
+
+Key caps drawn next to each button's text: they would take width in narrow dialogs and the drawer, for something only keyboard users need.
+
+</option>
+
+- motivated_by:: [[view#Keyboard#Shortcut tooltips]] {weight: primary}

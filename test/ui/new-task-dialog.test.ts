@@ -659,4 +659,22 @@ describe("new task dialog", () => {
       expect(h.lines("Home")).toEqual(["- [ ] once"]);
     });
   });
+
+  describe("shortcuts in tooltips", () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Shortcuts in tooltips#Button tooltips]]
+    it("names the shortcuts of Cancel, Create as done and Create task", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".sx-add-btns button")];
+      expect(btns.map((b) => b.title)).toEqual(["Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)", "Create task (Ctrl+Enter)"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Shortcuts in tooltips#Pill tooltips]]
+    it("names the number key of every date preset and priority pill", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      expect(presets(h).map((p) => p.title)).toEqual(["Today (1)", "Tomorrow (2)", "In 2 days (3)", "Next Monday (4)", "No date (0)"]);
+      expect(priPills(h).map((p) => p.title)).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+    });
+  });
 });

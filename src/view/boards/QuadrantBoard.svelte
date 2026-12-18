@@ -3,6 +3,7 @@
   import { Notice } from "obsidian";
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
+  import { withShortcut } from "../shortcuts";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
@@ -89,7 +90,7 @@
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
         <button
           class="sx-icon-btn sx-quad-zoom"
-          title={ctx.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant")}
+          title={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>

@@ -23,6 +23,7 @@
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
   import { isImeEvent } from "../ime";
+  import { withShortcut } from "../shortcuts";
   import { TagSuggest } from "../suggest/tag";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]]
@@ -157,6 +158,14 @@
     return () => modalEl.removeEventListener("keydown", onKey);
   });
 
+  // Tooltips of the buttons name their shortcuts
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+  const tips = {
+    cancel: withShortcut(tr("common.cancel"), "Esc"),
+    createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
+    create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
+  };
+
   // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]]
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
@@ -237,7 +246,7 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
-  <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>

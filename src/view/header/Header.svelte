@@ -3,6 +3,7 @@
   import { listColorClass, listColorVar } from "../../store";
   import { fmtMonth } from "../../parser/dates";
   import { tr } from "../../i18n";
+  import { withShortcut } from "../shortcuts";
   import { ListAppearanceModal } from "../modals/appearance";
   import { SECTIONS } from "../sections";
   import type { ShixuViewContext } from "../context.svelte";
@@ -155,7 +156,8 @@
           "sx-btn" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
-          () => toggleBatchMode(ctx)
+          () => toggleBatchMode(ctx),
+          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : undefined
         )}
       {/if}
       {#if hasTaskGroups(ctx)}
@@ -168,7 +170,7 @@
         )}
       {/if}
       {#if info.canUndo}
-        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), info.undoLabel)}
+        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z"))}
       {/if}
     {/if}
   </div>
@@ -178,11 +180,11 @@
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
-        title={tr("view.search")}
+        title={withShortcut(tr("view.search"), "/")}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} />
+      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if ctx.section === "month"}
         <label class="sx-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
@@ -200,7 +202,7 @@
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}
       ></button>
-      <button class="sx-header-add" title={tr("view.newTaskN")} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <button class="sx-header-add" title={withShortcut(tr("common.newTask"), "N")} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memo"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} />
     {/if}

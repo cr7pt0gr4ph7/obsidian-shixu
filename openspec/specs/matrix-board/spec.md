@@ -59,7 +59,7 @@ notice.
 ### Requirement: Zooming a quadrant
 
 The zoom button ("Focus this quadrant") SHALL show only that quadrant over the whole board; the
-button ("Back to 2×2") or Escape SHALL return to the four quadrants.
+button ("Back to 2×2", with the tooltip "Back to 2×2 (Esc)") or Escape SHALL return to the four quadrants.
 
 #### Scenario: Leave with Escape
 - **GIVEN** quadrant Ⅱ is zoomed

@@ -3,6 +3,7 @@
   import { normalizePath, Notice, type TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
   import { lang, tr } from "../../i18n";
+  import { withShortcut } from "../shortcuts";
   import { ConfirmModal } from "../modals/confirm";
   import type { ShixuViewContext } from "../context.svelte";
   import MarkdownPreview from "./MarkdownPreview.svelte";
@@ -134,7 +135,7 @@
 {#if content !== null}
   <div class="sx-memo-head">
     <input class="sx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
-    <button class="sx-btn sx-btn-xs" title="Ctrl/Cmd + E" onclick={() => void togglePreview()}>
+    <button class="sx-btn sx-btn-xs" title={withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E")} onclick={() => void togglePreview()}>
       {ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview")}
     </button>
   </div>
