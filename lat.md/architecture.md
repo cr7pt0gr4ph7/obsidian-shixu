@@ -11,7 +11,7 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders.
 
-Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]].
+Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingDefinitions]].
 
 Realizes: [[openspec:main-view#Opening the view]], [[openspec:settings#Initial values of unsaved settings]].
 

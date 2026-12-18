@@ -12,6 +12,8 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 The plugin's options in Obsidian's settings tab: general behavior (default view, folders, sort order, auto-postpone, created dates), Markdown fields and format, quick-add languages and customizations of input handling.
 
+The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
+
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 
 - defines:: [[openspec:settings#General settings]]
@@ -43,7 +45,7 @@ Switching it rewrites no file and moves no value. See [[decisions#List appearanc
 
 The "Task groups" section of the settings tab: an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
 
-The match field suggests the tasks' tags and their parent tags while typing. Rules can be added, moved and deleted there; a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
+The match field suggests the tasks' tags and their parent tags while typing. Rules can be added, moved and deleted there (in Obsidian 1.13 and later with the list's "+", drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
