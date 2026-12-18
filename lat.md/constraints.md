@@ -1,0 +1,93 @@
+---
+type: Constraint
+---
+# Constraints
+
+Rules Shixu has to live with because they come from Obsidian, other plugins, browsers or file systems. Each names its source and what it binds.
+
+## Vault files change outside the plugin
+
+The list and memo files belong to the user's vault: the Markdown editor, other plugins, sync tools and other devices can change, rename or delete them at any time. Source: Obsidian vault model.
+
+The plugin can never assume its in-memory lists are the latest state, and cannot store hidden ids in the files without cluttering them.
+
+- constrains:: [[openspec:task-lists#Sync with external changes]] {strength: must, source: "Obsidian vault events"}
+- constrains:: [[openspec:task-lists#Stable task identity across reloads]] {strength: must}
+- constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
+- constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
+
+## Obsidian tag syntax
+
+Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Shixu's tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.
+
+- constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
+- constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+
+## Tasks plugin task format
+
+The Obsidian Tasks plugin defines the common emoji format for task lines: `📅` due, `⏳` scheduled, `🛫` start, `➕` created, `✅` done, `❌` cancelled, `🔁` recurrence, `⏫`/`🔺` priority. Source: Tasks plugin documentation.
+
+Shixu should stay readable by the Tasks plugin and by users who know it.
+
+- constrains:: [[openspec:task-file-format#Date attributes in a task line]] {strength: should, source: "Obsidian Tasks plugin"}
+- constrains:: [[openspec:task-file-format#Selectable date emoji]] {strength: should}
+- constrains:: [[openspec:task-file-format#Emoji shorthands for priority]] {strength: should}
+- constrains:: [[decisions#Tasks plugin emoji syntax with inline fields]] {strength: should}
+
+## Inline field syntax
+
+Dataview's inline fields are written `[key::value]`, so a field name cannot contain `[`, `]`, `::` or a line break. Source: Dataview inline field syntax.
+
+- constrains:: [[openspec:task-file-format#Status and field attributes]] {strength: must, source: "Dataview inline fields"}
+- constrains:: [[openspec:settings#Validating field names]] {strength: must}
+
+## Obsidian keymap runs first
+
+Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs and Ctrl/Cmd+Enter is bound to a command. The view must claim those keys through its own scope. Source: Obsidian app behavior.
+
+- constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
+- constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
+- constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
+
+## Input method editors
+
+Chinese and other input methods send key events while a character is being composed. Those keys must not trigger shortcuts or submit forms. Source: browser composition events.
+
+- constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
+
+## Obsidian language is read at load
+
+Obsidian exposes its interface language to plugins when they load; a change only reaches the plugin after a restart. Source: Obsidian app behavior.
+
+- constrains:: [[openspec:localization#Interface language]] {strength: must}
+
+## Touch devices and small screens
+
+Obsidian runs on phones and tablets, where HTML drag and drop does not work with touch and the window can be under 400 pixels wide. Source: Obsidian mobile app.
+
+- constrains:: [[openspec:mobile#Phone layout]] {strength: must, source: "Obsidian mobile"}
+- constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
+- constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
+
+## Trash follows Obsidian
+
+Deleted files go to the trash chosen in Obsidian's "Files and links" settings (system trash, vault `.trash` or permanent). Source: Obsidian file manager.
+
+- constrains:: [[openspec:task-lists#Deleting lists]] {strength: must, source: "Obsidian fileManager.trashFile"}
+- constrains:: [[openspec:memos#Moving, opening and deleting memos]] {strength: must}
+
+## Portable file names
+
+The characters `\ / : * ? " < > |` are not allowed in file names on every system a vault may sync to. Names typed by the user or imported must be cleaned. Source: Windows, macOS and mobile file systems.
+
+- constrains:: [[openspec:task-lists#Creating lists]] {strength: must, source: "file system rules"}
+- constrains:: [[openspec:memos#Creating memos and categories]] {strength: must}
+- constrains:: [[openspec:shiguangxu-import#Lists]] {strength: must}
+- constrains:: [[openspec:shiguangxu-import#Memos]] {strength: must}
+
+## Shiguangxu export format
+
+The import tool reads whatever JSON the Shiguangxu app exports; its file names and fields are defined by that app and can change without notice. Source: Shiguangxu (时光序) app.
+
+- constrains:: [[openspec:shiguangxu-import#Invocation]] {strength: must, source: "Shiguangxu export"}
+- constrains:: [[openspec:shiguangxu-import#Task conversion]] {strength: must}

@@ -1,0 +1,212 @@
+---
+type: Concept
+openspec: [task-file-format, task-lists, recurrence, memos]
+---
+# Data model
+
+The things Shixu manages and how each one appears in the vault. Every term here has one meaning across specs, code and tests.
+
+All of it is plain Markdown in the user's vault; see [[decisions#Plain Markdown as the only data store]].
+
+## List
+
+A named collection of tasks, stored as one Markdown file in the task folder. Its name is the file path relative to that folder without `.md`, so `Work/Projects` is a list in a subfolder.
+
+A list also has a color (one of 12 theme colors), an icon (one of 16), a position in the list order and possibly a favorite pin. Those four are kept in the plugin settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a saved color or icon gets one automatically.
+
+When the vault has no list file at all, the plugin offers a placeholder "Inbox" whose file is only created with its first task.
+
+- defines:: [[openspec:task-lists#List discovery]]
+- defines:: [[openspec:task-lists#Placeholder inbox]]
+- defines:: [[openspec:task-lists#List order]]
+- defines:: [[openspec:task-lists#List color and icon]]
+- defines:: [[openspec:task-lists#Default list icon]]
+
+### List file
+
+The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.
+
+The plugin keeps the frontmatter and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line.
+
+- defines:: [[openspec:task-file-format#List file layout]]
+- defines:: [[openspec:task-file-format#Reading the task section]]
+
+### Preamble
+
+Free text between a list file's heading and its first task line. It belongs to the list, not to any task, and is written back unchanged.
+
+- defines:: [[openspec:task-file-format#Reading the task section]]
+
+### Task folder
+
+The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Shixu/Tasks` (`时序/事项` in Chinese); `/` means the vault root.
+
+If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round.
+
+- defines:: [[openspec:task-lists#List discovery]]
+- defines:: [[openspec:settings#Folder settings]]
+
+## Task
+
+One line of a list's task section, starting with `-` and an optional status box, followed by the title and attributes. Tasks nest: a task can hold subtasks and a note.
+
+The title is what remains of the line after the plugin has removed every attribute it recognizes. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
+
+- defines:: [[openspec:task-file-format#Task lines]]
+- defines:: [[openspec:task-file-format#Date attributes in a task line]]
+- defines:: [[openspec:task-file-format#Status and field attributes]]
+- defines:: [[openspec:task-file-format#Writing task lines]]
+
+### Top-level task
+
+A task directly in the list, not a subtask. Boards, counts, quick filters, statistics and batch actions work on top-level tasks; subtasks travel with their parent.
+
+- defines:: [[openspec:planning-boards#Tasks on a day]]
+- defines:: [[openspec:statistics-and-reports#KPI cards]]
+- defines:: [[openspec:task-operations#Batch actions]]
+
+### Subtask
+
+A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written two spaces deeper per level, and move, copy and delete together with their parent.
+
+- defines:: [[openspec:task-file-format#Subtasks and notes]]
+
+### Note
+
+Free text attached to a task, written as `>` lines right below it (before its subtasks). In the detail drawer each non-empty line of the note becomes one note line.
+
+Other plain lines inside the task section are not part of any task and are dropped on the next save.
+
+- defines:: [[openspec:task-file-format#Subtasks and notes]]
+- defines:: [[openspec:task-detail#Title and note]]
+
+## Task status
+
+Every task is open (`[ ]` or no box), completed (`[x]`, with a `✅` date) or failed (`[-]`, with a `❌` date). "Done" in progress bars and statistics means completed; failed tasks count as closed but not done.
+
+Hiding completed tasks hides both completed and failed tasks.
+
+- defines:: [[openspec:task-file-format#Task lines]]
+- defines:: [[openspec:task-operations#Completing, failing and reopening]]
+- defines:: [[openspec:main-view#Hide completed tasks]]
+
+## Task dates
+
+A task has up to four dates: created (`➕`), start (`🛫`), date (`📅` or `⏳`) and completion (`✅`/`❌`). The date is the one every board plans by; a time (`⏰`) refines it.
+
+"The date" is the due date or scheduled date, depending on the selected date emoji; both mean the same to the plugin. See [[decisions#Tasks plugin emoji syntax with inline fields]].
+
+- defines:: [[openspec:task-file-format#Date attributes in a task line]]
+- defines:: [[openspec:task-file-format#Selectable date emoji]]
+- defines:: [[openspec:task-file-format#Created date]]
+
+### Multi-day task
+
+A task with a start date and an equal or later date. It appears on every day of its range and shows its position, e.g. `12/8~12/10 · day 2/3`.
+
+A task with only a start date appears on its start date alone.
+
+- defines:: [[openspec:planning-boards#Tasks on a day]]
+- defines:: [[openspec:planning-boards#Multi-day progress badge]]
+
+### Overdue task
+
+An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when the view opens or the day changes.
+
+- defines:: [[openspec:planning-boards#Tasks on a day]]
+- defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+
+### Unscheduled task
+
+A task without a date. The "Unscheduled" board lists them for triage; its sidebar count only counts open tasks with neither a date nor a start date.
+
+- defines:: [[openspec:unscheduled-and-recurring-boards#Unscheduled board]]
+- defines:: [[openspec:sidebar#Section counts]]
+
+## Postponed counter
+
+The number of days a task has been pushed back, kept in `[postponed::N]`. Moving a task to a later date adds the difference; giving it no date, or a date today or earlier, resets it.
+
+Rows and the detail drawer show it as "Postponed N days"; the quick filter and matrix filter "Postponed" also include overdue tasks.
+
+- defines:: [[openspec:task-operations#Postponed counter]]
+- defines:: [[openspec:task-operations#Postponed counter on rescheduling]]
+- defines:: [[openspec:task-detail#Priority and postponed badge]]
+
+## Priority
+
+Two independent flags, important and urgent, that place a task in one of the four Eisenhower quadrants. They are written as `[important::yes]` / `[urgent::yes]` fields or as `⏫` / `🔺` shorthands.
+
+The quadrants are Ⅰ important and urgent, Ⅱ important only, Ⅲ urgent only and Ⅳ neither. "Priority first" sorting orders open tasks Ⅰ, Ⅱ, Ⅲ, Ⅳ.
+
+- defines:: [[openspec:task-file-format#Status and field attributes]]
+- defines:: [[openspec:task-file-format#Emoji shorthands for priority]]
+- defines:: [[openspec:matrix-board#Quadrants]]
+
+## Tag
+
+A `#tag` in a task's line, following Obsidian's tag rules: letters of any script, digits, `_`, `-` and `/`, but not purely numeric. `/` nests tags into a tree.
+
+Tags are stored in the title text and written right after the title. A task matches a tag filter if it or one of its subtasks has the tag.
+
+- defines:: [[openspec:task-file-format#Tag recognition]]
+- defines:: [[openspec:main-view#Tag filter]]
+- defines:: [[openspec:sidebar#Tags group]]
+- defines:: [[openspec:sidebar#Tag tree display]]
+
+## Repeat rule
+
+The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
+
+Completing a repeating task inserts its next occurrence as a new open copy, so the completed one stays as history. See [[decisions#Next occurrence as a new copy]].
+
+- defines:: [[openspec:task-file-format#Repeat rule syntax]]
+- defines:: [[openspec:recurrence#Standard repeat rules]]
+- defines:: [[openspec:recurrence#Human-readable rule names]]
+
+### Next occurrence
+
+The open copy of a repeating task created when it is completed. Its date is the old date advanced by whole periods of the rule until it lies after today, with month-end clamping.
+
+- defines:: [[openspec:recurrence#Next occurrence date]]
+- defines:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+
+## Manual order
+
+The user's own order of tasks. Within a list it is the order of lines in the file; within a day it is the `[order::N]` field, one value per task shared by every day the task appears on.
+
+Dragging a task into place switches the sort mode to "Manual". "Reset manual order" removes the order fields of a day.
+
+- defines:: [[openspec:task-operations#Manual order within lists]]
+- defines:: [[openspec:task-operations#Manual order within a day]]
+- defines:: [[openspec:task-operations#Shared day order and reset]]
+
+## Field names
+
+The keys of the inline fields for important, urgent, postponed and order, and the word for "yes". They are configurable; the built-in English (`important`, `yes`) and Chinese (`重要`, `是`) names are always read too.
+
+- defines:: [[openspec:task-file-format#Configurable field names]]
+- defines:: [[openspec:task-file-format#Field values and renaming]]
+- defines:: [[openspec:settings#Markdown field settings]]
+
+## Favorites
+
+Lists and tags the user pinned to the sidebar's "My favorites" group, kept in pin order in the settings. The "Favorites" quick filter of "All" shows only pinned lists.
+
+- defines:: [[openspec:task-lists#Pinning to favorites]]
+- defines:: [[openspec:sidebar#My favorites]]
+
+## Memo
+
+A free-form Markdown note in the memo folder, edited in the "Memos" section. Memos are not tasks and have no syntax of their own.
+
+The memo folder defaults to `Shixu/Memos` (`时序/备忘录` in Chinese).
+
+- defines:: [[openspec:memos#Memo files and categories]]
+
+### Memo category
+
+The folder a memo is in, relative to the memo folder. Memos directly in the memo folder are "Uncategorized"; moving a memo to another category moves its file.
+
+- defines:: [[openspec:memos#Memo categories]]
+- defines:: [[openspec:memos#Moving, opening and deleting memos]]
