@@ -1,0 +1,30 @@
+# Bugs to fix
+
+Known bugs in the current implementation, found by the UI tests in `test/ui/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+
+## Keys typed with an input method editor are handled as shortcuts
+
+The view's keyboard handler (`onGlobalKey` in `src/view/keyboard.ts`) never checks `isImeEvent` (`src/view/ime.ts`). So keys that an input method editor (for example a Chinese input method) uses to compose text are handled as shortcuts:
+
+- Space completes the selected task.
+- `N` opens "New task".
+- Escape, pressed to cancel a composition in the search box, leaves the search box.
+
+This breaks the constraint [[lat.md/constraints#Constraints#Input method editors]].
+
+- Spec: `openspec/specs/main-view/spec.md`, requirement "Keyboard shortcuts", scenario "Input method editor".
+- Failing tests in `test/ui/main-view.test.ts`, under "keyboard shortcuts":
+  - "ignores keys typed with an input method editor"
+  - "does not handle Space as a shortcut while composing"
+  - "does not handle N as a shortcut while composing"
+
+Likely fix: return early from `onGlobalKey` when `isImeEvent(ev)` is true, as the task row, detail drawer and dialogs already do.
+
+## The query pill in My day appears only after the next full redraw
+
+Typing in the header's search box only redraws the board (the search box's `onChange` in `src/view/header/header.ts` calls `CurrentBoard.render`). On boards without their own filter bar, such as "My day", the pill that shows the query is part of the filter banner (`renderFilterBar` in `src/view/render.ts`). The banner sits outside the board, so the pill only appears after the next full redraw, for example after switching sections.
+
+- Spec: `openspec/specs/main-view/spec.md`, requirement "Search", scenario "Query pill".
+- Failing test in `test/ui/main-view.test.ts`, under "search": "shows the query as a pill in My day that clears the search when clicked".
+
+Likely fix: redraw the filter banner too when the query changes, or redraw the whole view when the search box turns empty or non-empty.
