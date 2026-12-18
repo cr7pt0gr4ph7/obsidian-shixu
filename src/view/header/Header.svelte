@@ -199,7 +199,7 @@
       {/if}
       {#if hasTaskGroups(ctx)}
         {@render iconBtn(
-          "sx-btn sx-groups-btn" + (info.groupTasks ? " is-active-btn" : ""),
+          "sx-btn sx-groups-btn sx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
           "group",
           tr("view.groups"),
           () => void toggleGroupTasks(ctx),

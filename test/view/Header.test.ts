@@ -79,11 +79,11 @@ describe("Header", () => {
     expect(container.querySelector<HTMLInputElement>(".sx-hide-done-toggle input")!.checked).toBe(!before);
   });
 
-  it("marks the Report, sort and Batch buttons as collapsible", () => {
+  it("marks the Report, sort, Batch and Groups buttons as collapsible", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
     ctx.section = "day";
     const { container } = render(Header, { props: { ctx } });
     const labels = [...container.querySelectorAll(".sx-collapsible .sx-btn-label")].map((e) => e.textContent);
-    expect(labels).toEqual(["Report", "Priority first", "Batch"]);
+    expect(labels).toEqual(["Report", "Priority first", "Batch", "Groups"]);
   });
 });

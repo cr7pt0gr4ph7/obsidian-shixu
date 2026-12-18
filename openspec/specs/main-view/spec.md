@@ -136,18 +136,18 @@ its own search box and "Statistics" none of these controls.
 ### Requirement: Header stays on one line
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
-as far as needed: first the "Report", sort and "Batch" buttons show only their icon, then "Hide
-completed" becomes an icon button showing an empty box (`square`) or a checked box
+as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show only their icon, then
+"Hide completed" becomes an icon button showing an empty box (`square`) or a checked box
 (`square-check-big`) with the tooltip "Hide completed" or "Show completed", then the day span
 buttons read "1", "3" and "7". Each step keeps the earlier ones, and the steps are undone as soon
 as the header fits without them. Collapsed buttons keep their label as their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
-- **THEN** "Report", the sort button and "Batch" show only their icons, before "Hide completed" or the day span buttons change
+- **THEN** "Report", the sort button, "Batch" and "Groups" show only their icons, before "Hide completed" or the day span buttons change
 
 #### Scenario: Very narrow pane
-- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort and "Batch" buttons and an icon-only "Hide completed" button
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Batch" and "Groups" buttons and an icon-only "Hide completed" button
 - **THEN** the day span buttons read "1", "3" and "7"
 
 #### Scenario: Hide completed as an icon button

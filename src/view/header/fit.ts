@@ -2,7 +2,7 @@
 
 /**
  * Classes set on `.sx-header`, one per collapse step, in the order they are applied:
- * 1. "Report", sort and "Batch" buttons show only their icon,
+ * 1. "Report", sort, "Batch" and "Groups" buttons show only their icon,
  * 2. "Hide completed" becomes an icon button,
  * 3. the day span buttons read "1", "3", "7".
  * Step n keeps the classes of all steps before it.
