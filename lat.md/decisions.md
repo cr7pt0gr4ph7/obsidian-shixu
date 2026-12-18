@@ -78,42 +78,71 @@ The parser accepts every variant it knows: both date emojis, both priority forms
 
 A file edited by hand keeps working, and a list converges on the configured form the next time it is saved. A read-then-write round trip of a canonical line is lossless.
 
-Lines of the task section the parser does not recognize are not dropped: they become note lines, see [[decisions#Unknown lines become note lines]].
+Lines of the task section the parser does not recognize are not dropped: they become note lines or stay as they are, see [[decisions#Notes follow Markdown list items]] and [[decisions#Text outside tasks stays in place]].
 
 - motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
 
-## Unknown lines become note lines
+## Notes follow Markdown list items
 
-Every non-empty line of the task section that is not a task line, such as indented plain text, a paragraph, a heading or a horizontal rule, is read as a note line of the task above it and written back as a `>` line.
+A task's note is what a CommonMark parser puts into the task's list item: lines indented to its content column, lazy continuation lines and nested list items that are not tasks. They are read as note lines and written back as `>` lines.
 
-A task manager that keeps its data in the user's own Markdown files must never delete what the user wrote. Before, such lines were dropped on the next save, e.g. after ticking off any task of the list.
+The plugin should not claim text that Markdown renders outside the task, and must not lose text that Markdown renders inside it. Task lines stay tasks wherever they are, except in fenced code blocks.
 
-<option id="lines-as-notes" outcome="chosen">
+<option id="markdown-list-items" outcome="chosen">
 
-Read unknown lines as note lines of the task above, without their indentation. This reuses the note model, editor and writer, and the text shows up in the detail drawer where the user can edit or delete it.
+Follow the CommonMark list item rules, and store the item's lines as note lines relative to the content column. Reuses the note model, editor and writer; the text shows up in the detail drawer.
 
 </option>
 
-<option id="raw-extra-lines" outcome="rejected">
+<option id="all-lines-as-notes" outcome="rejected">
 
-Store unknown lines raw on the task and write them back unchanged. More faithful in other Markdown viewers, but a second, invisible kind of content that cannot be edited in the plugin and has to survive moving, reordering, copying and deleting tasks.
+Every non-task line belongs to the task above it. Simpler, but pulls headings, rules and paragraphs that Markdown renders outside the list into a task's note and rewrites them as quotes.
+
+</option>
+
+<option id="raw-item-lines" outcome="rejected">
+
+Store the item's lines raw and write them back unchanged. More faithful in other Markdown viewers, but a second, invisible kind of content that cannot be edited in the plugin and has to survive moving, copying and deleting tasks.
 
 </option>
 
 <consequence kind="bad">
 
-The first save rewrites such lines as `  > ` note lines, which other Markdown viewers render as quotes. Empty lines between tasks are still not kept.
-
-</consequence>
-
-<consequence kind="risk">
-
-A long free-form section between two tasks becomes one large note of the task above it.
+The first save rewrites a task's plain lines as `  > ` note lines, which other Markdown viewers render as quotes. Unindented `>` lines directly below a task are no longer its note; they are kept as text outside tasks.
 
 </consequence>
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[data-model#Task#Note]] {weight: secondary}
+
+## Text outside tasks stays in place
+
+Lines of the task section that belong to no task are kept verbatim as text blocks on the list, each anchored to its position among the top-level tasks, and written back there on every save.
+
+Runs of empty lines outside code blocks are collapsed into one.
+
+A task manager that keeps its data in the user's own Markdown files must never delete or rewrite what the user wrote around the tasks.
+
+<option id="anchor-by-position" outcome="chosen">
+
+Anchor each text block to the index of the top-level task that followed it when the list was read; text after the last task stays at the end. Reordering, deleting or moving tasks away never moves or drops the text.
+
+</option>
+
+<option id="anchor-to-task" outcome="rejected">
+
+Attach the text to the task above or below it. The text would travel with that task to another list, and need a fallback when the task is deleted.
+
+</option>
+
+<consequence kind="bad">
+
+A task moved within its list can end up away from the text that described it.
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#List#Text outside tasks]] {weight: secondary}
 
 ## Configurable field names
 

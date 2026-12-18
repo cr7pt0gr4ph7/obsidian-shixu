@@ -2,46 +2,65 @@
 
 `parseMarkdown` in `src/store.ts` reads the task section line by line. A task line starts a task.
 A `>` line is added to the note of the most recently read task, but only until an empty line.
-Every other line resets that task and is dropped. The model (`TaskNode`) keeps no raw text, so
+Every other line, including every empty line, is dropped. The model keeps no raw text, so
 `serializeTasks` cannot write such a line back, and each save loses it.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- No non-empty line of the task section is lost by a save.
-- Indented plain text under a task behaves like the note the user meant it to be.
+- A task's note holds exactly the lines a Markdown parser would put into that task's list item.
+- No line of the task section that belongs to no task is changed or lost by a save, apart from
+  collapsing runs of empty lines.
 
 **Non-Goals:**
 
-- Reproducing the file byte for byte. Unknown lines may be rewritten as `>` note lines.
-- Changing how the preamble (text before the first task) is read or written.
-- Keeping empty lines between tasks.
+- Reproducing a task's own lines byte for byte. Lines that belong to a task may be rewritten as `>`
+  note lines, and its note lines are written before its subtasks.
+- Keeping text next to a task that is moved: the text keeps its place in the file instead.
+- Changing how the preamble (text before the first task) is read, apart from fenced code blocks.
 
 ## Decisions
 
-1. **Unknown lines become note lines of the task above.** Every non-empty line that is neither a
-   task line nor a `>` line goes into the `note` of the most recently read task, with its leading
-   whitespace removed. The same happens to a `>` line after an empty line, which is dropped today.
+1. **The CommonMark list item decides what belongs to a task.** A line belongs to the deepest open
+   task whose content column (the column after `- `, so 2 for `- [ ] a`) it is indented to. A
+   lazy continuation line directly below the task's paragraph belongs to it too, and so do empty
+   lines followed by such a line. Any other line ends all open tasks: it and the lines up to the
+   next task line belong to no task. Task lines remain tasks wherever they are, except inside a
+   fenced code block.
+   - *Alternative:* every non-task line belongs to the task above it, as in the first version of
+     this change. Rejected: it pulls headings, rules and paragraphs that Markdown renders outside
+     the list into a task's note, and rewrites them as quotes.
+2. **Lines that belong to a task become note lines.** They go into the task's `note` relative to
+   its content column and are written back as `  > ` lines, as notes are today. A nested list item
+   that is not a task (`* item`, `1. item`) keeps its relative indentation inside the note. Empty
+   lines inside a note are kept as one empty note line (written as `  >`) and dropped at its ends.
    This reuses the existing note model, editor and writer, and the text shows up in the detail
    drawer where the user can see and edit it.
-   - *Alternative:* store unknown lines raw on the task (e.g. `TaskNode.extraLines`) and write them
-     back unchanged. This is more faithful in other Markdown viewers, but it adds a second,
-     invisible kind of content that cannot be edited in the plugin and has to survive moving,
-     reordering, copying and deleting tasks. Rejected for now.
-2. **Horizontal rules and headings are kept as notes too.** They still never become tasks (as
-   specified in "Task lines"), but `---` between two tasks becomes the note `---` of the task above
-   and is written as `  > ---`. Keeping them is consistent with the no-loss rule. In a blockquote
-   they still render as a rule or a heading.
-3. **Indentation decides the parent for indented text only.** Indented text is a note of the most
-   recently read task, whatever its depth. There is always a task above, because the task section
-   starts at the first task line.
+   - *Alternative:* store the item's lines raw and write them back unchanged. More faithful in
+     other Markdown viewers, but a second, invisible kind of content that cannot be edited in the
+     plugin and has to survive moving, copying and deleting tasks. Rejected for now.
+3. **Text outside tasks is kept as text blocks anchored by position.** Each run of lines that
+   belongs to no task is stored on the list (`ListInfo.texts`) with the number of top-level tasks
+   before it, and written back before the top-level task with that index; text after the last task
+   stays at the end. Reordering, deleting or moving a task away therefore leaves the text where it
+   was among the tasks.
+   - *Alternative:* attach the text to the task above or below it. The text would then travel with
+     a moved task to another list, or need a fallback when that task is deleted. Rejected.
+4. **Runs of empty lines are collapsed on save**, in the preamble, between tasks and in notes,
+   except inside fenced code blocks and between lines of an indented code block. Their number has
+   no meaning in rendered Markdown, and collapsing them keeps files from growing blank gaps as
+   tasks are moved around.
+5. **Fenced code blocks are opaque.** A task line inside a fenced code block, at the top level or
+   in a task's note, is not a task, and its empty lines are not collapsed.
 
 ## Risks / Trade-offs
 
-- [The first save rewrites the user's lines as `>` notes] → The text is kept. The README explains
+- [The first save rewrites a task's plain lines as `>` notes] → The text is kept. The README explains
   the note format, so a user can see why the file changed.
-- [Notes can grow unexpectedly, e.g. a long free-form section between tasks becomes one large
-  note] → It is visible in the detail drawer and can be moved or deleted there.
+- [Unindented `>` lines directly under a task were its note until now] → They are kept in place
+  as text, but no longer shown as the task's note. The plugin itself always writes notes indented.
+- [Moving a task leaves the text that described it behind] → Accepted for now: the text is not lost
+  and can be moved by hand.
 - [Task row signatures used to keep ids across reloads include no notes] → Not affected: ids keep
   matching on list, title, date and status.

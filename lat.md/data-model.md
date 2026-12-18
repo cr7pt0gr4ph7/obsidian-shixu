@@ -50,10 +50,19 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.
 
-The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line.
+The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line outside a fenced code block. Runs of empty lines outside code blocks are collapsed into one on save.
 
 - defines:: [[openspec:task-file-format#List file layout]]
 - defines:: [[openspec:task-file-format#Reading the task section]]
+- defines:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
+
+### Text outside tasks
+
+Lines of the task section that belong to no task's list item: a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule, and the empty lines between tasks.
+
+The plugin keeps them verbatim, each run at its position among the top-level tasks (before the task that followed it when the list was read, or at the end). Reordering, deleting or moving tasks away leaves the text in place.
+
+- defines:: [[openspec:task-file-format#Text outside tasks is kept]]
 
 ### Preamble
 
@@ -97,12 +106,11 @@ A task line indented deeper than the task line above it. Subtasks have the same 
 
 ### Note
 
-Free text attached to a task, written as `>` lines right below it (before its subtasks). In the detail drawer each non-empty line of the note becomes one note line.
+Free text attached to a task: the lines a CommonMark parser puts into the task's list item, other than its subtasks, written as `>` lines right below the task line (before its subtasks).
 
-Every other non-empty line of the task section that is not a task line, such as indented plain text, a paragraph, a heading or a horizontal rule, is read as a note line of the task above it and written back as a `>` line, so no text is lost on save. Empty lines are not kept.
+That covers `>` lines and plain text indented to the task's content column (two spaces for `- [ ] a`), a lazy continuation line directly below the task line, and nested list items that are not tasks. Note lines are stored relative to the content column. In the detail drawer each non-empty line of the note becomes one note line.
 
 - defines:: [[openspec:task-file-format#Subtasks and note lines]]
-- defines:: [[openspec:task-file-format#No text is lost on save]]
 - defines:: [[openspec:task-detail#Title and note]]
 
 ## Task status
