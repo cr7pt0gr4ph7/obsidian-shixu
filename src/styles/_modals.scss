@@ -205,19 +205,44 @@
   display: flex;
 }
 
-// "+" on the swatch until the custom color is selected, then the check mark like the theme colors
-.modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom:not(.is-on),
-.sx-modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom:not(.is-on) {
-  font-size: 18px;
-  font-weight: 400;
+// "+" on the swatch until the custom color is selected, then the check mark like the theme colors. It is drawn with
+// two bars rather than a text glyph, whose position in the line box differs between fonts, so it sits exactly in the
+// middle; it is white on a custom color and takes the ring's color on the empty swatch.
+.sx-appear-plus {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  color: #fff;
+  pointer-events: none;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  &::before {
+    left: 0;
+    right: 0;
+    top: calc(50% - 0.75px);
+    height: 1.5px;
+  }
+  &::after {
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 0.75px);
+    width: 1.5px;
+  }
 }
 
 .modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom.is-empty,
 .sx-modal .sx-appear-colors button.sx-appear-swatch.sx-appear-custom.is-empty {
   background: transparent !important;
   background-color: transparent !important;
-  color: var(--text-muted) !important;
   box-shadow: inset 0 0 0 1.5px var(--background-modifier-border) !important;
+  .sx-appear-plus {
+    color: var(--background-modifier-border);
+  }
 }
 
 .sx-appear-picker {

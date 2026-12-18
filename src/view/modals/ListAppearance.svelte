@@ -90,7 +90,8 @@
       class:is-on={custom !== null && color === custom}
       style:--sx-c={custom ?? undefined}
       title={customTitle()}
-      onclick={openPicker}>{custom !== null && color === custom ? "✓" : "+"}</button
+      onclick={openPicker}
+      >{#if custom !== null && color === custom}✓{:else}<span class="sx-appear-plus"></span>{/if}</button
     >
     <input class="sx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
   </span>
