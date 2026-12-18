@@ -1,5 +1,6 @@
-// Batch mode selection, modelled on Nautilus (GTK list views): Click and Ctrl+Click toggle a row, Shift+Click selects
-// a range instead of the selection, Ctrl+Shift+Click gives a range the anchor's state
+// Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
+// instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
+// or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
 import type { ShixuViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
@@ -7,14 +8,15 @@ export interface BatchRange {
   anchor: string;
 }
 
-/** Modifier keys of a click; `ctrl` is Ctrl, or Cmd on macOS */
+/** Modifier keys of a click; `ctrl` is Ctrl, or Cmd on macOS. `checkbox`: the click was on the row's checkbox */
 export interface BatchClickMods {
   shift: boolean;
   ctrl: boolean;
+  checkbox?: boolean;
 }
 
-export function batchMods(ev: MouseEvent): BatchClickMods {
-  return { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey };
+export function batchMods(ev: MouseEvent, checkbox = false): BatchClickMods {
+  return { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey, checkbox };
 }
 
 /** Top-level rows with a batch checkbox, in display order */
@@ -33,13 +35,14 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
 /**
  * Click on the row `rowEl` (task `id`) in batch mode.
  *
- * - Click or Ctrl+Click: toggle the row; it becomes the anchor.
+ * - Ctrl+Click, a click on the checkbox, or (by default) a Click: toggle the row; it becomes the anchor.
+ * - Click with the "batchClickSelectsOnly" setting: select only this row; it becomes the anchor.
  * - Shift+Click: select the rows from the anchor to this row and deselect all others; the anchor stays.
  * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
  *   selected, deselect them if not); other rows keep theirs and the anchor stays.
  *
  * Without an anchor on the board (none clicked yet, or it is no longer shown), a Shift+Click toggles the row and
- * makes it the anchor, like a Click.
+ * makes it the anchor, like a Ctrl+Click.
  */
 // @tg: implements:: [[openspec:task-rows#Batch range selection]]
 export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
@@ -64,9 +67,13 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
       return;
     }
   }
+  ctx.batchRange = { anchor: id };
+  if (!mods.shift && !mods.ctrl && !mods.checkbox && ctx.store.getSettings().batchClickSelectsOnly) {
+    setSelection(ctx, new Set([id]));
+    return;
+  }
   if (ctx.batchIds.has(id)) ctx.batchIds.delete(id);
   else ctx.batchIds.add(id);
-  ctx.batchRange = { anchor: id };
 }
 
 /** Turn batch mode on or off; either way nothing is selected afterwards */

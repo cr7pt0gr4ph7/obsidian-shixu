@@ -99,11 +99,11 @@ In batch mode the user selects several top-level tasks and completes, reschedule
 
 ### Range selection
 
-Batch selection follows the Nautilus file manager: Click and Ctrl+Click toggle a row and make it the anchor, Shift+Click selects only the rows from the anchor to the clicked row.
+Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and makes it the anchor, Shift+Click selects only the rows from the anchor to the clicked row.
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
-Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. Unlike Nautilus, a plain Click toggles instead of replacing the selection, because batch mode has no other way to pick one row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]) makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 
 ## Undo
 

@@ -59,8 +59,8 @@
 
   // @tg: implements:: [[openspec:task-rows#Batch mode]]
   // @tg: implements:: [[openspec:task-rows#Batch range selection]]
-  function toggleBatch(ev: MouseEvent) {
-    batchClick(ctx, t.id, rowEl, batchMods(ev));
+  function toggleBatch(ev: MouseEvent, checkbox = false) {
+    batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
 
   function onLineClick(ev: MouseEvent) {
@@ -92,7 +92,7 @@
   function onBatchCheckboxClick(ev: MouseEvent) {
     ev.stopPropagation();
     const box = ev.currentTarget as HTMLInputElement;
-    toggleBatch(ev);
+    toggleBatch(ev, true);
     box.checked = ctx.batchIds.has(t.id);
   }
 

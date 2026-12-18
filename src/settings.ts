@@ -57,6 +57,8 @@ export interface ShixuSettings {
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
+  /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
+  batchClickSelectsOnly: boolean;
 }
 
 export type RailGroupKey = "favorites" | "lists" | "tags";
@@ -93,6 +95,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   daySpan: 3,
   railWidth: 196,
   collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  batchClickSelectsOnly: false,
   pinnedLists: [],
   pinnedTags: [],
 };

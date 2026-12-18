@@ -510,6 +510,30 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["c", "d", "e"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click selects only one task]]
+    it("selects only the clicked row with the single-selection setting, while Ctrl+click and checkboxes still toggle", async () => {
+      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: true } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")), CTRL);
+      expect(checked(h)).toEqual(["a", "b"]);
+      await h.click(line(h.row("d")));
+      expect(checked(h)).toEqual(["d"]);
+      await h.click(line(h.row("b")), CTRL);
+      expect(checked(h)).toEqual(["b", "d"]);
+      await h.click(box(h, "e"));
+      expect(checked(h)).toEqual(["b", "d", "e"]);
+      await h.click(box(h, "e"));
+      expect(checked(h)).toEqual(["b", "d"]);
+      // the click made d the anchor, the Ctrl+click b, the checkbox e; ranges start there
+      await h.click(line(h.row("c")), SHIFT);
+      expect(checked(h)).toEqual(["c", "d", "e"]);
+      // clicking a selected row keeps only it
+      await h.click(line(h.row("d")));
+      expect(checked(h)).toEqual(["d"]);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Batch range selection]]
     it("doesn't start a text selection on Shift+click", async () => {
       const h = await batch();

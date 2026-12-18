@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (default view, folders, sort order, auto-postpone, created dates), Markdown fields and format, and quick-add languages.
+The plugin's options in Obsidian's settings tab: general behavior (default view, folders, sort order, auto-postpone, created dates), Markdown fields and format, quick-add languages and customizations of input handling.
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 
@@ -18,6 +18,9 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Folder settings]]
 - defines:: [[openspec:settings#Markdown format settings]]
 - defines:: [[openspec:settings#Quick add settings and help]]
+- defines:: [[openspec:settings#Customizations]]
+
+"Customizations" holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
 
 ### View preferences
 

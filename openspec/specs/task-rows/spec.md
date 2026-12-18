@@ -301,8 +301,10 @@ task-operations). Leaving batch mode SHALL clear the selection.
 
 ### Requirement: Batch range selection
 
-Selection in batch mode SHALL follow the Nautilus file manager. Clicking a top-level row or its checkbox,
-with or without Ctrl, SHALL toggle that row and make it the anchor. Shift+clicking a row SHALL select
+Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
+its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same by
+default; with the setting "Click selects only one task in batch mode" (see settings) it SHALL instead
+select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
 anchor is selected, all deselected if not) and leave the other rows as they are. Neither Shift+click nor
@@ -355,3 +357,8 @@ select the rows' text.
 - **GIVEN** batch mode has just been turned on
 - **WHEN** the user Shift+clicks c
 - **THEN** only c is checked
+
+#### Scenario: Click selects only one task
+- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
+- **WHEN** the user clicks d
+- **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b

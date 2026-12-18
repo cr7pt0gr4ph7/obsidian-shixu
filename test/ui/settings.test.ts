@@ -503,6 +503,43 @@ describe("settings", () => {
     });
   });
 
+  describe("customizations", () => {
+    const NAME = "Click selects only one task in batch mode";
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
+    it("has a described Customizations section with the batch click setting, off by default", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(t.headings()).toContain("Customizations");
+      const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
+      expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
+      expect(section(t.el, "Customizations")).toEqual([NAME]);
+      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
+      expect(t.toggle(NAME).checked).toBe(false);
+      expect(h.settings.batchClickSelectsOnly).toBe(false);
+      // help stays last
+      expect(t.headings().at(-1)).toBe("Help & quick syntax");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Turning on single selection by click]]
+    it("makes a click select only one task in the open view and keeps the setting after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+      await h.click(h.button("Batch"));
+      await h.click(line("a"));
+      await h.click(line("b"));
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      const t = settingsTab(h);
+      t.toggle(NAME).click();
+      await h.click(line("c"));
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      expect((h.$(".sx-batch-chk", h.row("c")) as HTMLInputElement).checked).toBe(true);
+      await h.restart();
+      expect(h.settings.batchClickSelectsOnly).toBe(true);
+      expect(settingsTab(h).toggle(NAME).checked).toBe(true);
+    });
+  });
+
   describe("view preferences", () => {
     // @tg: verifies:: [[openspec:settings#View preferences#Preferences survive a restart]]
     it("keeps Tags collapsed and 7 days in My day after a restart", async () => {
