@@ -54,6 +54,7 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 Chinese and other input methods send key events while a character is being composed. Those keys must not trigger shortcuts or submit forms. Source: browser composition events.
 
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
+- constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
 
 ## Obsidian language is read at load
 
