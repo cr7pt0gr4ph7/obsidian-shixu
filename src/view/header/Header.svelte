@@ -28,7 +28,7 @@
     toggleGroupTasks,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]]
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:008d4d895398"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const info = $derived.by(() => {
@@ -103,19 +103,19 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:fe1167b5a619"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:008d4d895398"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:fe1167b5a619"}
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:008d4d895398"}
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:fe1167b5a619"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:008d4d895398"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -133,7 +133,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:fe1167b5a619"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:008d4d895398"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();

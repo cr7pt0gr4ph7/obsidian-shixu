@@ -69,7 +69,7 @@ export function widthBesideRail(root: HTMLElement, railWidth: number): number {
  * on the widths alone and hiding the sidebar can't switch it back; the sidebar becomes a drawer once the header
  * is the phone header and the view is at most `PHONE_MAX_WIDTH` wide.
  */
-// @tg: implements:: [[openspec:mobile#Phone layout]]
+// @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:e3b276ff24d1"}
 export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: readonly number[], railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
   const level = phoneWindow ? HEADER_COMPACT_CLASSES.length : headerLevel(breakpoints, widthBesideRail(root, railWidth));
   const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && root.clientWidth <= PHONE_MAX_WIDTH);
