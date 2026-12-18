@@ -10,7 +10,7 @@ const columns = (h: Harness) => h.$$(".sx-col[data-list]").map((c) => c.dataset.
 const pill = (h: Harness, label: string) => h.byText(".sx-filter-pill", label);
 const search = (h: Harness, q: string) => h.type(h.$(".sx-search") as HTMLInputElement, q);
 
-describe("list-boards", () => {
+describe("list boards", () => {
   describe("layout switch", () => {
     // @tg: verifies:: [[openspec:list-boards#Layout switch#Switch to the board]]
     it("switches to the kanban layout and keeps it after a restart", async () => {

@@ -10,7 +10,7 @@ const sections = (h: Harness) => h.$$(".sx-list-section").map((s) => text(s.quer
 const columns = (h: Harness) => h.$$(".sx-col").map((c) => text(c.querySelector(".sx-col-name")));
 const column = (h: Harness, name: string) => h.$$(".sx-col").find((c) => text(c.querySelector(".sx-col-name")) === name)!;
 
-describe("unscheduled-and-recurring-boards", () => {
+describe("unscheduled and recurring boards", () => {
   describe("unscheduled", () => {
     // @tg: verifies:: [[openspec:unscheduled-and-recurring-boards#Unscheduled board#Task gets a date]]
     it("removes a task from Unscheduled after Move to today", async () => {

@@ -23,7 +23,7 @@ async function openDrawer(h: Harness, title: string) {
   return h.detail!;
 }
 
-describe("task-operations", () => {
+describe("task operations", () => {
   describe("adding a task", () => {
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Parsed values win]]
     it("prefers the date parsed from the text over the dialog's date", async () => {

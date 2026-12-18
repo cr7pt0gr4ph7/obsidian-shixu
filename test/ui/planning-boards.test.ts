@@ -13,7 +13,7 @@ const hmCell = (h: Harness, day: number) => h.$$(".sx-hm-cell:not(.is-blank)").f
 const tlRow = (h: Harness, hour: string) => h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hour)!;
 const dateInputs = (h: Harness) => h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]");
 
-describe("planning-boards", () => {
+describe("planning boards", () => {
   describe("tasks on a day", () => {
     // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Multi-day task]]
     it("shows a multi-day task on every day it covers in My day and My week", async () => {

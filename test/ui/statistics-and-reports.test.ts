@@ -10,7 +10,7 @@ const kpiVal = (h: Harness, label: string) => text(kpi(h, label).querySelector("
 const kpiSub = (h: Harness, label: string) => text(kpi(h, label).querySelector(".sx-kpi-sub"));
 const card = (h: Harness, title: string) => h.$$(".sx-stats-card").find((c) => text(c.querySelector(".sx-stats-card-title")).startsWith(title))!;
 
-describe("statistics-and-reports", () => {
+describe("statistics and reports", () => {
   describe("header", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics header#Copy the weekly report]]
     it("copies the weekly report and confirms it", async () => {

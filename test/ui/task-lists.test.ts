@@ -25,7 +25,7 @@ function favorites(h: Harness): string[] {
   return out;
 }
 
-describe("task-lists", () => {
+describe("task lists", () => {
   describe("discovery", () => {
     // @tg: verifies:: [[openspec:task-lists#List discovery#Lists in subfolders]]
     it("names lists by their path relative to the task folder", async () => {

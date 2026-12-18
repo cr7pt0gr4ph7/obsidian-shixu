@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { setup, settle, text } from "./harness";
 
-describe("main-view", () => {
+describe("main view", () => {
   describe("opening the view", () => {
     // @tg: verifies:: [[openspec:main-view#Opening the view#Open a section by command]]
     it("brings the existing tab to the front, activates it and shows the requested section", async () => {

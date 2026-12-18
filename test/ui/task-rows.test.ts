@@ -7,7 +7,7 @@ import { setup, text } from "./harness";
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
 
-describe("task-rows", () => {
+describe("task rows", () => {
   describe("row content", () => {
     // @tg: verifies:: [[openspec:task-rows#Row content#Wikilink with alias]]
     it("renders [[target|alias]] as a link showing the alias", async () => {

@@ -15,7 +15,7 @@ async function open(h: Harness, title: string) {
 const d = (h: Harness) => h.detail!;
 const field = <T extends HTMLElement = HTMLInputElement>(h: Harness, key: string) => h.$(`[data-focus-key="${key}"]`, d(h)) as unknown as T;
 
-describe("task-detail", () => {
+describe("task detail", () => {
   describe("opening and closing", () => {
     // @tg: verifies:: [[openspec:task-detail#Opening and closing#Close with the backdrop]]
     it("saves the note and closes when the backdrop is clicked", async () => {

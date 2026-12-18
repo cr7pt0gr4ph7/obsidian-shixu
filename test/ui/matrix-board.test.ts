@@ -17,7 +17,7 @@ const TASKS = [
   "- [ ] none",
 ].join("\n");
 
-describe("matrix-board", () => {
+describe("matrix board", () => {
   describe("quadrants", () => {
     // @tg: verifies:: [[openspec:matrix-board#Quadrants#Task placement]]
     it("shows an urgent, not important task in quadrant Ⅲ", async () => {

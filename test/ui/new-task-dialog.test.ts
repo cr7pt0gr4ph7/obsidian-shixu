@@ -21,7 +21,7 @@ async function openDialog(h: Harness) {
   return m(h);
 }
 
-describe("new-task-dialog", () => {
+describe("new task dialog", () => {
   describe("opening", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Command without the view]]
     it("opens from Quick add task without the view, with the first list selected", async () => {
