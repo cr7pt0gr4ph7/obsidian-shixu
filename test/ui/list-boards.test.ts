@@ -186,6 +186,17 @@ describe("list boards", () => {
       expect(text(cols[cols.length - 1])).toBe("New list");
     });
 
+    // @tg: verifies:: [[openspec:list-boards#Kanban layout#Column menu]]
+    it("opens the list menu from the ⋯ button or a right-click on a column header", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a", Work: "- [ ] b" }, settings: KANBAN });
+      const head = h.$(".sx-col[data-list='Work'] .sx-col-head")!;
+      await h.contextmenu(head);
+      expect(h.menu.titles()[0]).toBe("New task");
+      expect(h.menu.titles()).toContain("Rename list");
+      await h.click(h.$(".sx-col-more", head)!);
+      expect(h.menu.titles()).toContain("Rename list");
+    });
+
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#New list column]]
     it("creates a list from the New list column and shows it as a new column", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a" }, settings: KANBAN });

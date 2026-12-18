@@ -204,8 +204,9 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 
 ### Requirement: Task menu
 
-Right-clicking a row or its circle, or long-pressing it for 500 ms on a touch device (cancelled if the
-finger moves more than 10 pixels; the device vibrates briefly), SHALL open a menu with: "Mark
+Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
+touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
+open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", "Postpone one
 week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
 
@@ -235,6 +236,16 @@ week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open f
 #### Scenario: Right-click the circle
 - **WHEN** the user right-clicks the circle of a task
 - **THEN** the task menu opens and the task is not completed
+
+#### Scenario: Menu button on hover
+- **WHEN** the user hovers over a task row, or the focus is in it
+- **THEN** a `⋯` button is shown over the right end of the row, left of the subtask chevron, without moving the title or the meta information
+- **WHEN** the user clicks it
+- **THEN** the task menu opens and the drawer does not open
+
+#### Scenario: No menu button on phones
+- **GIVEN** a view narrower than 760 pixels
+- **THEN** task rows show no `⋯` button, and long-press opens the menu
 
 #### Scenario: Long-press on a touch device
 - **GIVEN** a touch device

@@ -71,6 +71,14 @@ describe("unscheduled board", () => {
     expect(text(h.modal.contentEl)).not.toContain("Inbox");
   });
 
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Group menu]]
+  it("opens the list menu of Work from the ⋯ button of its group heading", async () => {
+    const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1" }, settings: UNDATED });
+    const work = h.$$(".sx-list-section").find((s) => text(s.querySelector(".sx-col-name")) === "Work")!;
+    await h.click(work.querySelector(".sx-list-sec-head .sx-col-more")!);
+    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
+  });
+
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Scheduled emoji counts as a date]]
   it("does not show a task with only a scheduled date", async () => {
     const h = await setup({ files: { Home: "- [ ] a ⏳ 2026-12-10\n- [ ] b" }, settings: UNDATED });

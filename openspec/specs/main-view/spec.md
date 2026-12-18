@@ -479,3 +479,19 @@ the drawer closes and before switching sections, lists or memos.
 #### Scenario: Switch memos while typing
 - **WHEN** the user types in a memo and immediately opens another memo
 - **THEN** the first memo is saved
+
+### Requirement: Menu buttons for context menus
+
+Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
+that opens the same menu, so the menu can be found without guessing and reached without a right
+mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
+entries, task rows). A header MAY go without one when every entry of its menu is also a visible
+button next to it, as on section headers whose menu holds only "New task" (`+`) and "Reset manual
+order". On phones, where long-press is the gesture, row buttons MAY be hidden.
+
+#### Scenario: Items with a menu button
+- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", and Kanban column headers each have a `⋯` button that opens their menu
+
+#### Scenario: Section header whose menu repeats its buttons
+- **GIVEN** a day card in "My week" with manually ordered tasks
+- **THEN** its header shows `+` and "Reset manual order" buttons and no `⋯` button, and right-clicking it offers the same two actions

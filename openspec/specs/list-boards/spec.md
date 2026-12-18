@@ -86,7 +86,8 @@ matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which m
 
 The kanban layout SHALL show an "All" column with the tasks of all lists, one column per list (with
 icon, name, open count, `+` and `⋯`) and a "New list" column. Dragging a column header onto another
-column SHALL reorder the lists; dropping a task on a column SHALL move it to that list.
+column SHALL reorder the lists; dropping a task on a column SHALL move it to that list. Clicking `⋯`
+or right-clicking a column header SHALL open the list menu.
 
 #### Scenario: Reorder columns
 - **WHEN** the user drags the header of column C onto column A
@@ -96,6 +97,10 @@ column SHALL reorder the lists; dropping a task on a column SHALL move it to tha
 - **GIVEN** the lists `Inbox` and `Work`
 - **WHEN** "All" is shown in the kanban layout
 - **THEN** the board shows an "All" column with the tasks of both lists, a column for `Inbox` and one for `Work`, each with its icon, name, number of open tasks, `+` and `⋯`, and a "New list" column at the end
+
+#### Scenario: Column menu
+- **WHEN** the user right-clicks the header of the `Work` column or clicks its `⋯` button
+- **THEN** the list menu of `Work` opens, starting with "New task"
 
 #### Scenario: New list column
 - **WHEN** the user clicks the "New list" column and enters `Garden`

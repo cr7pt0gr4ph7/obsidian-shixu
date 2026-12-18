@@ -384,3 +384,39 @@ Virtualize the lists (mount only visible rows while scrolling): less work in tot
 
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the same per-row cost, avoided for rows below the first screen"}
+
+## Menu button for every context menu
+
+An item that has a context menu also shows a `⋯` button that opens the same menu, unless every entry of the menu is already a visible button next to it.
+
+A right-click menu cannot be seen, so without a button users don't know it exists, and it needs a right mouse button or a long-press. The button shows it is there and is reachable with the keyboard. Where an item is one of many (sidebar entries, task rows), the button appears only while the item is hovered or has the focus, to keep long lists calm.
+
+Where it applies:
+
+- Sidebar lists and tags: in place of the count, on hover or focus.
+- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
+
+Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).
+
+<option outcome="rejected">
+
+No button, right-click and long-press only: the menu stays undiscoverable and needs a right mouse button.
+
+</option>
+
+<option outcome="rejected">
+
+A `⋯` in its own column of every task row: it would take width from titles, which the two-row layout exists to protect, and add a column of icons to every board.
+
+</option>
+
+<option outcome="rejected">
+
+A `⋯` on every header, even where its menu only repeats the header's buttons: a second way to reach the same two actions, with nothing more behind it.
+
+</option>
+
+- motivated_by:: [[view#Menu button]] {weight: primary}
+- motivated_by:: [[decisions#Two-row task rows by row width]] {weight: secondary, note: "the row button is an overlay so it takes no width from the title"}
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "a CSS mask instead of setIcon() per row"}

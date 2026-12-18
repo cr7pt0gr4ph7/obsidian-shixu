@@ -10,9 +10,9 @@ Defines the "Unscheduled" section: tasks with neither a date nor a start date, g
 
 "Unscheduled" SHALL show the top-level tasks with neither a date (`📅`/`⏳`) nor a start date (`🛫`),
 by the same rule as its sidebar count (see sidebar "Section counts") and the matrix's "No date"
-filter, grouped by list, each group with the list's icon, name,
-number of open tasks and the list menu on right-click. Lists without such tasks SHALL be hidden;
-with none at all, "No unscheduled tasks" SHALL be shown. The search applies.
+filter, grouped by list, each group with the list's icon, name, number of open tasks and a `⋯`
+button; the `⋯` button and a right-click on the heading SHALL open the list menu. Lists without such
+tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown. The search applies.
 
 #### Scenario: Task gets a date
 - **GIVEN** an undated task is shown in "Unscheduled"
@@ -21,10 +21,10 @@ with none at all, "No unscheduled tasks" SHALL be shown. The search applies.
 
 #### Scenario: Grouped by list
 - **GIVEN** undated tasks in the lists `Inbox` and `Work`, and only dated tasks in `Home`
-- **THEN** "Unscheduled" shows a group for `Inbox` and one for `Work`, each with the list's icon, name and number of open tasks, and no group for `Home`
+- **THEN** "Unscheduled" shows a group for `Inbox` and one for `Work`, each with the list's icon, name, number of open tasks and a `⋯` button, and no group for `Home`
 
 #### Scenario: Group menu
-- **WHEN** the user right-clicks the heading of the `Work` group
+- **WHEN** the user right-clicks the heading of the `Work` group or clicks its `⋯` button
 - **THEN** the list menu of `Work` opens
 
 #### Scenario: Scheduled emoji counts as a date

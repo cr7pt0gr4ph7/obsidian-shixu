@@ -54,6 +54,16 @@
         <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <span
+          class="sx-col-more"
+          title={tr("view.moreOptions")}
+          onclick={(ev) => {
+            ev.stopPropagation();
+            openListMenu(ctx, ev, l);
+          }}
+          {@attach icon("ellipsis")}
+        ></span>
       </div>
       <div class="sx-list-sec-body">
         <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />

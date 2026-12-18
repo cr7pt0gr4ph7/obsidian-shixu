@@ -8,7 +8,6 @@
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
-  import { openSectionMenu } from "../widgets";
   import TaskGroup from "../task/TaskGroup.svelte";
   import { columnDrag, listDropTarget } from "../task/dragDrop";
   import { openListMenu, promptNewList } from "../rail/menus";
@@ -52,7 +51,15 @@
     {@const onAdd = () => ctx.openContextAddModal({ defaultList: l.name })}
     <div class="sx-col" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-col-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd)} {@attach columnDrag(ctx, l.name)}>
+      <div
+        class="sx-col-head"
+        oncontextmenu={(ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openListMenu(ctx, ev, l);
+        }}
+        {@attach columnDrag(ctx, l.name)}
+      >
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="sx-list-ic {listColorClass(c.color)}" style:--sx-c={listColorVar(c.color)}

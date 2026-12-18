@@ -120,6 +120,8 @@ How a task appears on every board: a completion circle in its list's color, the 
 
 Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
 
+On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
+
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
 - defines:: [[openspec:task-rows#Row actions]]
@@ -127,6 +129,14 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 - defines:: [[openspec:task-rows#Row frame]]
 
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
+
+## Menu button
+
+The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section and column headers it is always shown.
+
+Anything with a right-click menu gets one unless every entry of that menu is already a visible button next to it; see [[decisions#Menu button for every context menu]].
+
+- defines:: [[openspec:main-view#Menu buttons for context menus]]
 
 ## Detail drawer
 
