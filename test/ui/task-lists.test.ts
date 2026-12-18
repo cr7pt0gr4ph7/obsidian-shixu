@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-lists/spec.md
 import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
-import { setup, text, TASKS } from "./harness";
+import { settle, setup, text, TASKS } from "./harness";
 import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "list" as const };
@@ -224,7 +224,7 @@ describe("task lists", () => {
 
       await h.contextmenu(railEntry(h, "Z"));
       await h.chooseMenu("Icon & color");
-      expect(h.modal.contentEl.querySelectorAll(".sx-appear-swatch")).toHaveLength(12);
+      expect(h.modal.contentEl.querySelectorAll(".sx-appear-swatch:not(.sx-appear-custom)")).toHaveLength(12);
       expect(h.modal.contentEl.querySelectorAll(".sx-appear-icon-btn")).toHaveLength(16);
     });
   });
@@ -270,13 +270,14 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
-    it("shows a list's hex color as an extra, selected swatch and does not count a hex list as using a theme color", async () => {
+    it("ends the colors with the Custom color swatch, selected for a hex list, and does not count a hex list as using a theme color", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n', Home: "" }, settings: { ...FM, listColors: { Home: "blue" } } });
       await listMenu(h, "Work", "Icon & color");
       const m = h.modal.contentEl;
       const swatches = [...m.querySelectorAll<HTMLElement>(".sx-appear-swatch")];
       expect(swatches).toHaveLength(13);
       const custom = swatches[12];
+      expect(custom.classList).toContain("sx-appear-custom");
       expect(custom.style.getPropertyValue("--sx-c")).toBe("#2563eb");
       expect(custom.classList).toContain("is-on");
       expect(m.querySelectorAll(".sx-appear-swatch.is-on")).toHaveLength(1);
@@ -284,7 +285,6 @@ describe("task lists", () => {
       expect((m.querySelector(".sx-appear-badge") as HTMLElement).style.getPropertyValue("--sx-c")).toBe("#2563eb");
       await h.click(h.button("Cancel", m));
       await listMenu(h, "Home", "Icon & color");
-      expect(h.modal.contentEl.querySelectorAll(".sx-appear-swatch")).toHaveLength(12);
       expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("title")).not.toContain("Work");
     });
 
@@ -438,6 +438,148 @@ describe("task lists", () => {
     function icon(h: Harness, name: string) {
       return railEntry(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
     }
+  });
+
+  describe("custom color", () => {
+    const m = (h: Harness) => h.modal.contentEl;
+    const customSwatch = (h: Harness) => m(h).querySelector<HTMLElement>(".sx-appear-custom")!;
+    const picker = (h: Harness) => m(h).querySelector<HTMLInputElement>("input[type=color]")!;
+    const selected = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-appear-swatch.is-on")];
+    /** Choose `value` in the system color picker, which reports it as lowercase #rrggbb with input and change events */
+    async function pick(h: Harness, value: string) {
+      picker(h).value = value;
+      picker(h).dispatchEvent(new Event("input", { bubbles: true }));
+      picker(h).dispatchEvent(new Event("change", { bubbles: true }));
+      await settle();
+    }
+    async function openDialog(h: Harness, name: string) {
+      await listMenu(h, name, "Icon & color");
+      // The system picker can't be shown in jsdom: record that it was asked for
+      const opened: string[] = [];
+      picker(h).showPicker = () => void opened.push(picker(h).value);
+      return opened;
+    }
+    const WORK_HEX = '---\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n';
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog#Pick a custom color]]
+    it("saves #2563EB picked for the blue list Work as color: \"#2563eb\" and shows the list in it", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" }, settings: { ...FM, listColors: { Work: "blue" } } });
+      const opened = await openDialog(h, "Work");
+      await h.click(customSwatch(h));
+      expect(opened).toHaveLength(1);
+      await pick(h, "#2563EB");
+      await h.click(h.button("Apply", m(h)));
+      expect(h.file("Work")).toBe('---\nicon: briefcase\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n');
+      for (const el of [railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!, h.$<HTMLElement>(".sx-circle", h.row("a"))!]) {
+        expect(el.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+        expect(el.classList).not.toContain("c-blue");
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog#Back to a theme color]]
+    it("writes color: green after green is selected for a list with color: \"#2563eb\"", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
+      await openDialog(h, "Work");
+      await h.click(m(h).querySelector(".sx-appear-swatch.c-green")!);
+      await h.click(h.button("Apply", m(h)));
+      expect(h.file("Work")!.startsWith("---\ncolor: green\nicon: briefcase\n---\n")).toBe(true);
+      expect(railEntry(h, "Work").querySelector(".sx-list-ic")!.classList).toContain("c-green");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("shows a neutral + swatch without a custom color, and a picked color at once in the preview, its label and the icon grid", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
+      await openDialog(h, "Home");
+      expect(customSwatch(h).classList).toContain("is-empty");
+      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
+      expect(text(customSwatch(h))).toBe("");
+      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color");
+      await h.click(customSwatch(h));
+      await pick(h, "#a855f7");
+      expect(customSwatch(h).classList).not.toContain("is-empty");
+      expect(selected(h)).toEqual([customSwatch(h)]);
+      expect(text(customSwatch(h))).toBe("✓");
+      expect(customSwatch(h).querySelector(".sx-appear-plus")).toBeNull();
+      for (const sel of [".sx-appear-badge", ".sx-appear-icons"]) {
+        const el = m(h).querySelector<HTMLElement>(sel)!;
+        expect(el.style.getPropertyValue("--sx-c")).toBe("#a855f7");
+        expect(el.classList).not.toContain("c-teal");
+      }
+      expect(text(m(h).querySelector(".sx-appear-sub"))).toBe("Color: #a855f7");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("shows + on the custom swatch, also on a custom color, and a check mark only while the custom color is selected", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
+      await openDialog(h, "Work");
+      expect(text(customSwatch(h))).toBe("✓");
+      await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
+      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
+      expect(text(customSwatch(h))).toBe("");
+      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(customSwatch(h).classList).not.toContain("is-empty");
+      expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
+      await h.click(customSwatch(h));
+      expect(text(customSwatch(h))).toBe("✓");
+      expect(customSwatch(h).hasAttribute("aria-label")).toBe(false);
+      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("keeps the custom color while a theme color is selected, so the user can switch back before applying", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
+      const opened = await openDialog(h, "Work");
+      await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
+      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(customSwatch(h).classList).not.toContain("is-on");
+      await h.click(customSwatch(h));
+      expect(opened).toEqual(["#2563eb"]);
+      expect(selected(h)).toEqual([customSwatch(h)]);
+      await h.click(h.button("Apply", m(h)));
+      expect(h.file("Work")!.startsWith('---\ncolor: "#2563eb"\n')).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("names the other lists with the same hex color in the custom swatch's tooltip, ignoring case and short forms", async () => {
+      const files = {
+        [`${TASKS}/Work.md`]: WORK_HEX,
+        [`${TASKS}/Side.md`]: '---\ncolor: "#2563EB"\n---\n# Side\n',
+        [`${TASKS}/Gray.md`]: '---\ncolor: "#abc"\n---\n# Gray\n',
+        [`${TASKS}/Other.md`]: '---\ncolor: "#aabbcc"\n---\n# Other\n',
+      };
+      const h = await setup({ files, settings: FM });
+      await openDialog(h, "Work");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#2563eb (used by Side)");
+      await h.click(h.button("Cancel", m(h)));
+      await openDialog(h, "Gray");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc (used by Other)");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("shows a hex color from the file on the custom swatch and writes it back as it is when it is not changed", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#ABC"\n---\n# Work\n' }, settings: FM });
+      await openDialog(h, "Work");
+      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc");
+      await h.click(m(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.button("Apply", m(h)));
+      expect(h.file("Work")!.startsWith('---\ncolor: "#ABC"\nicon: star\n---\n')).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("keeps a picked custom color in the settings while Store list appearance in frontmatter is off", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" }, settings: { ...ALL, listColors: { Work: "blue" } } });
+      const before = h.file("Work");
+      await openDialog(h, "Work");
+      await h.click(customSwatch(h));
+      await pick(h, "#2563EB");
+      await h.click(h.button("Apply", m(h)));
+      expect(h.saved.listColors.Work).toBe("#2563eb");
+      expect(h.file("Work")).toBe(before);
+      expect(railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      await openDialog(h, "Work");
+      expect(selected(h)).toEqual([customSwatch(h)]);
+    });
   });
 
   describe("list menu", () => {

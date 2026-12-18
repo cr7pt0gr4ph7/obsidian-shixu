@@ -582,6 +582,15 @@ export function isHexColor(color: string): boolean {
   return HEX_COLOR_RE.test(color);
 }
 
+/** A hex color (`#rgb` / `#rrggbb`, the `#` optional, any case) as lowercase `#rrggbb`, e.g. a picked one or one to compare; null if it is not one */
+// @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+export function normalizeHexColor(value: string): string | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
+  if (!m) return null;
+  const hex = m[1].toLowerCase();
+  return "#" + (hex.length === 3 ? [...hex].map((d) => d + d).join("") : hex);
+}
+
 /** A list color as read from a file: a theme color name (lowercased) or a hex color (as written); null for anything else */
 // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
 export function listColorValue(value: unknown): string | null {
