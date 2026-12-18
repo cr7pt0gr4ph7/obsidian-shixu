@@ -11,8 +11,9 @@ What is Svelte and what isn't:
 | Part | How it is built |
 | --- | --- |
 | The `ItemView` (`src/view/view.ts`) | Plain TypeScript. Mounts `ShixuApp.svelte` into `contentEl` and unmounts it on close. |
-| Sidebar, header, filter bars, batch bar, all boards, task rows, detail drawer, memo board | Svelte components under `src/view/**`. |
-| Modals (`src/view/modals/*`), the statistics board (`src/stats.ts`), controls in `src/view/controls/*`, suggestions in `src/view/suggest/*` | Still imperative. The statistics board is mounted through an attachment in `Body.svelte`. |
+| Sidebar, header, filter bars, batch bar, all boards, task rows, detail drawer, memo and statistics boards | Svelte components under `src/view/**`. |
+| Figures of the statistics board and the Markdown reports | Plain functions in `src/stats.ts` (`computeStats()`, `build*MarkdownReport()`), unit tested in Node; `StatsBoard.svelte` only displays them. |
+| Modals (`src/view/modals/*`), controls in `src/view/controls/*`, suggestions in `src/view/suggest/*` | Still imperative. |
 | Styles | Separate SCSS in `src/styles/`, built to `styles.css`. Components have no `<style>` blocks (the compiler runs with `css: "external"`). |
 
 ## 1. Build and type check

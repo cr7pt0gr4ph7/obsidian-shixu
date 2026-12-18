@@ -74,7 +74,7 @@ What it covers:
 
 [`svelte-views.md`](svelte-views.md) explains the main view after its rewrite in
 Svelte 5 (`v2` and later): which parts are components and which are still
-imperative (modals, statistics board), and how to change them.
+imperative (modals, controls, suggestions), and how to change them.
 
 What it covers:
 

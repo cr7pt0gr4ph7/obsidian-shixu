@@ -90,6 +90,7 @@ Compare failures with the base branch before blaming your change.
 | `test/store.test.ts` | `src/store.ts`: parsing and serializing task lines and lists, field names, `[order::n]` and `TaskStore` day ordering, emoji shorthands, date emojis, spacing after date emojis, horizontal rules. |
 | `test/settings.test.ts` | `resolveInitialSettings`: defaults on first launch and migration of saved settings. |
 | `test/i18n.test.ts` | `src/i18n.ts` and `src/locales/*.json`: language resolution, matching keys in both locales, plurals, interpolation. |
+| `test/stats.test.ts` | `computeStats()` in `src/stats.ts`: KPI values, quadrants, the 14/30-day trend, list progress, this week's log, the streak (Svelte view branches only). |
 | `test/lunar.test.ts` | `src/lunar.ts`: lunar dates and day labels (holidays, solar terms, 除夕). |
 | `test/view/*.test.ts` | Svelte component smoke tests in jsdom (branches with the Svelte view only, see [section 6](#component-tests)). |
 
@@ -149,6 +150,7 @@ components with `@testing-library/svelte`:
 | `test/view/TaskRow.test.ts` | Title and tags, following in-place store changes, selection, batch checkbox, completion, inline edit cancelled by Escape. |
 | `test/view/FilterBar.test.ts` | Quick filter and tag pills, the favorites filter only on the All board, removable tag and search pills. |
 | `test/view/TaskDetail.test.ts` | Fields shown, title saved or restored, priority pills, adding a subtask. |
+| `test/view/StatsBoard.test.ts` | KPI cards, list rows and log, switching the trend between 14 and 30 days, following store updates. |
 
 How they work:
 
