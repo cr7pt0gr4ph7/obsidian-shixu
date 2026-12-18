@@ -1,6 +1,12 @@
 import { Modal, App } from "obsidian";
 import { tr } from "../../i18n";
 
+/**
+ * Confirmation dialog (e.g. before deleting a list or memo)
+ *
+ * Unlike the other modals, this one isn't a Svelte component (see SvelteModal): it is only a message and two buttons,
+ * built once when it opens, with no state to keep in sync, so Obsidian's DOM helpers are simpler here.
+ */
 export class ConfirmModal extends Modal {
   constructor(
     app: App,

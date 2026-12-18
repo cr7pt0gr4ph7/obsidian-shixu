@@ -1,0 +1,123 @@
+<script lang="ts">
+  // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
+  import { Notice } from "obsidian";
+  import { tr } from "../../i18n";
+  import { ListAppearanceModal } from "../modals/appearance";
+  import type { RailGroupKey } from "../../settings";
+  import type { ListInfo } from "../../store";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import PinButton from "./PinButton.svelte";
+  import { openListMenu } from "./menus";
+
+  let {
+    ctx,
+    list,
+    label,
+    depth,
+    group = "lists",
+  }: { ctx: ShixuViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey } = $props();
+
+  let row: HTMLElement;
+  let dragging = $state(false);
+  let dropBefore = $state(false);
+  let dragOver = $state(false);
+
+  const info = $derived.by(() => {
+    void ctx.rev;
+    return {
+      color: ctx.store.colorOf(list.name),
+      icon: ctx.store.iconOf(list.name),
+      open: list.tasks.filter((t) => t.status === " ").length,
+      pinned: ctx.store.isListPinned(list.name),
+    };
+  });
+  const isActive = $derived(ctx.section === "single-list" && ctx.activeListName === list.name);
+
+  function ondragstart(ev: DragEvent) {
+    ev.dataTransfer?.setData("text/shixu-col", list.name);
+    if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+    dragging = true;
+  }
+
+  function ondragover(ev: DragEvent) {
+    if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+      ev.preventDefault();
+      dropBefore = true;
+    } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
+      ev.preventDefault();
+      dragOver = true;
+    }
+  }
+
+  async function ondrop(ev: DragEvent) {
+    dropBefore = dragOver = false;
+    const fromList = ev.dataTransfer?.getData("text/shixu-col");
+    if (fromList && fromList !== list.name) {
+      ev.preventDefault();
+      await ctx.store.reorderList(fromList, list.name);
+      return;
+    }
+    const taskId = ev.dataTransfer?.getData("text/shixu-task");
+    if (taskId) {
+      ev.preventDefault();
+      await ctx.store.moveTask(taskId, list.name);
+      new Notice(tr("view.movedToList", { name: list.name }));
+    }
+  }
+
+  async function onclick() {
+    if (ctx.pendingMemoFlush) {
+      await ctx.pendingMemoFlush();
+      ctx.pendingMemoFlush = null;
+    }
+    ctx.mobileNavOpen = false;
+    ctx.activeListName = list.name;
+    ctx.section = "single-list";
+    ctx.render();
+  }
+
+  function openAppearance(ev: MouseEvent) {
+    ev.stopPropagation();
+    new ListAppearanceModal(ctx.app, ctx.store, list.name).open();
+  }
+
+  function openMenu(ev: MouseEvent) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openListMenu(ctx, ev, list);
+  }
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div
+  bind:this={row}
+  class="sx-rail-item sx-rail-list-item"
+  class:is-active={isActive}
+  class:is-dragging={dragging}
+  class:is-drop-before={dropBefore}
+  class:is-drag-over={dragOver}
+  class:is-pinned={info.pinned}
+  data-rail-key="{group}:list:{list.name}"
+  title={depth > 0 ? list.name : undefined}
+  draggable="true"
+  {ondragstart}
+  ondragend={() => (dragging = dropBefore = dragOver = false)}
+  {ondragover}
+  ondragleave={() => (dropBefore = dragOver = false)}
+  {ondrop}
+  {onclick}
+  oncontextmenu={openMenu}
+>
+  <div class="sx-rail-left" style:--sx-depth={String(depth)}>
+    <span class="sx-list-ic sx-list-ic-xs c-{info.color}" title={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-rail-label">{label}</span>
+  </div>
+  <span class="sx-rail-trail">
+    <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
+    <span class="sx-rail-slot">
+      {#if info.open > 0}<span class="sx-rail-badge">{info.open}</span>{/if}
+      <button class="sx-rail-more clickable-icon" aria-label={tr("view.moreOptions")} onclick={openMenu} {@attach icon("ellipsis")}></button>
+    </span>
+  </span>
+</div>

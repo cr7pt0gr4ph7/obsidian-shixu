@@ -1,0 +1,132 @@
+<script lang="ts">
+  // Memo board: Markdown notes in the memo folder, grouped by subfolder (drag to categorize), with an editor and preview (Ctrl/Cmd+E)
+  import { Notice, TFile } from "obsidian";
+  import { fmtDate, humanDate } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import { icon } from "../attach";
+  import type { ShixuViewContext } from "../context.svelte";
+  import Empty from "../Empty.svelte";
+  import MemoEditor from "./MemoEditor.svelte";
+  import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemo, promptNewCategory, promptNewMemo } from "./memo";
+
+  // @tg: implements:: [[openspec:memos#Memo list]]
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const files = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.memoFiles();
+  });
+  const categories = $derived(memoCategories(ctx, files));
+  const shown = $derived.by(() => {
+    const q = ctx.memoQuery.toLowerCase();
+    return files
+      .filter((f) => (ctx.memoFolder === null || memoCategory(ctx, f) === ctx.memoFolder) && (!q || f.basename.toLowerCase().includes(q)))
+      .sort((a, b) => b.stat.mtime - a.stat.mtime);
+  });
+  const file = $derived(shown.find((f) => f.path === ctx.selectedMemo) ?? shown[0]);
+  // The first memo is selected when none is
+  $effect.pre(() => {
+    if (file && ctx.selectedMemo !== file.path) ctx.selectedMemo = file.path;
+  });
+
+  let dragOver: string | null = $state(null);
+
+  async function selectCategory(value: string | null) {
+    await flushMemo(ctx);
+    ctx.memoFolder = value;
+    ctx.selectedMemo = null;
+    // Re-read the memo folder, like every other click on the board
+    ctx.refresh();
+  }
+
+  async function selectMemo(f: TFile) {
+    await flushMemo(ctx);
+    ctx.selectedMemo = f.path;
+    ctx.refresh();
+  }
+
+  function onDragOver(ev: DragEvent, value: string) {
+    if (!ev.dataTransfer?.types.includes("text/shixu-memo")) return;
+    ev.preventDefault();
+    dragOver = value;
+  }
+
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+  async function onDrop(ev: DragEvent, value: string) {
+    dragOver = null;
+    const memoPath = ev.dataTransfer?.getData("text/shixu-memo");
+    if (!memoPath) return;
+    ev.preventDefault();
+    const f = ctx.app.vault.getAbstractFileByPath(memoPath);
+    if (!(f instanceof TFile)) return;
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
+    const from = f.path;
+    const target = await moveMemo(ctx, f, value);
+    if (target === from) return;
+    if (ctx.selectedMemo === from) ctx.selectedMemo = target;
+    new Notice(tr("view.movedToCategory", { category: categoryLabel(value) }));
+    ctx.refresh();
+  }
+</script>
+
+{#snippet category(label: string, value: string | null, count: number)}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div
+    class="sx-rail-item"
+    class:is-active={ctx.memoFolder === value}
+    class:is-drag-over={value !== null && dragOver === value}
+    onclick={() => void selectCategory(value)}
+    ondragover={value !== null ? (ev) => onDragOver(ev, value) : undefined}
+    ondragleave={value !== null ? () => (dragOver = null) : undefined}
+    ondrop={value !== null ? (ev) => void onDrop(ev, value) : undefined}
+  >
+    <span>{label}</span>
+    <span class="sx-col-count">{count}</span>
+  </div>
+{/snippet}
+
+<div class="sx-memo">
+  <div class="sx-memo-side">
+    {@render category(tr("common.all"), null, files.length)}
+    {#each categories as c (c)}
+      {@render category(categoryLabel(c), c, files.filter((x) => memoCategory(ctx, x) === c).length)}
+    {/each}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="sx-rail-item sx-rail-add" onclick={() => promptNewCategory(ctx)}>{tr("view.newCategory")}</div>
+  </div>
+
+  <div class="sx-memo-list" data-scroll-key="memo:list">
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="sx-memo-add" onclick={() => promptNewMemo(ctx)}>
+      <span class="sx-btn-ic" {@attach icon("plus")}></span><span>{tr("common.newMemo")}</span>
+    </div>
+    {#each shown as f (f.path)}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div
+        class="sx-memo-item"
+        class:is-selected={ctx.selectedMemo === f.path}
+        draggable="true"
+        ondragstart={(ev) => {
+          ev.dataTransfer?.setData("text/shixu-memo", f.path);
+          if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+        }}
+        onclick={() => void selectMemo(f)}
+      >
+        <div class="sx-memo-title">{f.basename}</div>
+        <div class="sx-memo-meta">{categoryLabel(memoCategory(ctx, f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime)))}</div>
+      </div>
+    {:else}
+      <Empty text={tr("view.noMemos")} />
+    {/each}
+  </div>
+
+  <div class="sx-memo-detail">
+    {#if file}
+      {#key file.path}
+        <MemoEditor {ctx} {file} categories={categories.filter((c) => c !== memoCategory(ctx, file))} />
+      {/key}
+    {:else}
+      <Empty text={tr("view.selectOrCreateAMemo")} />
+    {/if}
+  </div>
+</div>

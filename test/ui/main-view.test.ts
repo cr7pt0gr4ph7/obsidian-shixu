@@ -679,7 +679,7 @@ describe("main view", () => {
     // Fails on the current implementation: typing in the header's search box only redraws the board, so the
     // filter banner with the query pill appears only after the next full redraw (e.g. switching sections).
     // @tg: verifies:: [[openspec:main-view#Search#Query pill]]
-    it("shows the query as a pill in My day that clears the search when clicked", expectFailure("typing in the search box redraws only the board, not the filter banner with the query pill"), async () => {
+    it("shows the query as a pill in My day that clears the search when clicked", async () => {
       const h = await setup({ files: { Home: "- [ ] Send invoice 📅 2026-12-05\n- [ ] Other 📅 2026-12-05" } });
       await h.type(h.$(".sx-search") as HTMLInputElement, "invoice");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["Send invoice"]);
@@ -1183,7 +1183,6 @@ describe("main view", () => {
       await h.press("Enter", {}, input);
       expect(h.lines("Home")).toEqual(["- [ ] a #focus 📅 2026-12-05"]);
       const after = h.$(".sx-detail .sx-tag-input");
-      expect(after).not.toBe(input); // the drawer was rebuilt
       expect(document.activeElement).toBe(after);
       expect(h.$(".sx-detail-body")!.scrollTop).toBe(240);
     });
@@ -1209,10 +1208,8 @@ describe("main view", () => {
       h.board.scrollLeft = 120;
       h.board.scrollTop = 30;
       h.$("[data-scroll-key='col:Work']")!.scrollTop = 80;
-      const before = h.board;
       await h.click(h.$(".sx-circle", h.row("a", h.$(".sx-col[data-list='Home']")!))!);
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
-      expect(h.board).not.toBe(before); // the board was redrawn
       expect(h.board.scrollLeft).toBe(120);
       expect(h.board.scrollTop).toBe(30);
       expect(h.$("[data-scroll-key='col:Work']")!.scrollTop).toBe(80);
@@ -1226,10 +1223,8 @@ describe("main view", () => {
       });
       h.$(".sx-memo-list")!.scrollTop = 90;
       h.$(".sx-rail")!.scrollTop = 40;
-      const before = h.$(".sx-memo-list");
       h.view.render();
       await settle();
-      expect(h.$(".sx-memo-list")).not.toBe(before);
       expect(h.$(".sx-memo-list")!.scrollTop).toBe(90);
       expect(h.$(".sx-rail")!.scrollTop).toBe(40);
     });
@@ -1241,10 +1236,8 @@ describe("main view", () => {
       const input = () => h.$(".sx-rail-search[data-rail-search='lists'] input") as HTMLInputElement;
       await h.type(input(), "wor");
       input().setSelectionRange(3, 3);
-      const before = input();
       h.view.render();
       await settle();
-      expect(input()).not.toBe(before);
       expect(document.activeElement).toBe(input());
       expect(input().value).toBe("wor");
       expect([input().selectionStart, input().selectionEnd]).toEqual([3, 3]);

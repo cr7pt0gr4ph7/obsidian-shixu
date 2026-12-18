@@ -117,6 +117,7 @@ function mergeKeywords(langs: QuickAddLang[]): QuickAddKeywords {
 }
 
 /** Set the enabled quick-add parsing languages (multiple allowed; with all disabled only generic formats such as #tag, 15:30, 12/9, 2026-12-09 are recognized) */
+// @tg: implements:: [[openspec:quick-add-parsing#Recognized languages]]
 export function setQuickAddLanguages(langs: QuickAddLang[]) {
   quickAddLangs = QUICK_ADD_LANGS.filter((l) => langs.includes(l));
   keywords = mergeKeywords(quickAddLangs);
@@ -127,6 +128,7 @@ export function getQuickAddLanguages(): QuickAddLang[] {
 }
 
 /** Settings description for a quick-add language, generated from the built-in keyword table so it matches the keywords actually recognized */
+// @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]]
 export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
   const kw = QUICK_ADD_KEYWORDS[l];
   const sep = tr("common.listSeparator");
@@ -164,6 +166,14 @@ const alt = (words: string[]) =>
  * - Tags: #项目 #化学 #复盘
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
+// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]]
+// @tg: implements:: [[openspec:quick-add-parsing#Dates]]
+// @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]]
+// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]]
+// @tg: implements:: [[openspec:quick-add-parsing#Times]]
+// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]]
+// @tg: implements:: [[openspec:quick-add-parsing#Priority]]
+// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
   let due: string | null = null;

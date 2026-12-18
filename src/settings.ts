@@ -27,6 +27,7 @@ export const NAMED_FIELDS = ["important", "urgent", "postponed", "order"] as con
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
 /** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
+// @tg: implements:: [[openspec:settings#Validating field names]]
 export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
@@ -62,6 +63,7 @@ export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]]
 export const DEFAULT_SETTINGS: ShixuSettings = {
   folder: tr("defaults.taskFolder"),
   memoFolder: tr("defaults.memoFolder"),
@@ -107,6 +109,11 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames
  * - Quick-add parsing languages: Chinese and English both enabled by default
  * Returns the fields that need filling in (fields already fully saved are not returned).
  */
+// @tg: implements:: [[openspec:settings#Initial values of unsaved settings]]
+// @tg: implements:: [[openspec:settings#Initial folders]]
+// @tg: implements:: [[openspec:settings#Initial field names]]
+// @tg: implements:: [[openspec:settings#Completing partly saved field names]]
+// @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
 export async function resolveInitialSettings(
   saved: Partial<ShixuSettings>,
   exists: (path: string) => Promise<boolean>

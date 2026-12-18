@@ -4,6 +4,7 @@ import { AbstractInputSuggest, App, TFolder } from "obsidian";
  * Folder input in the settings page: fuzzy-matches existing vault folders by path
  * while typing, calls onPick on selection
  */
+// @tg: implements:: [[openspec:settings#Folder settings]]
 export class FolderSuggest extends AbstractInputSuggest<TFolder> {
   constructor(
     app: App,

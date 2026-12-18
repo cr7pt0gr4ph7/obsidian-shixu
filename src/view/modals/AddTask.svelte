@@ -1,0 +1,243 @@
+<script lang="ts" module>
+  export interface AddTaskOptions {
+    dateStr?: string;
+    startDateStr?: string;
+    timeStr?: string;
+    repeat?: string;
+    important?: boolean;
+    urgent?: boolean;
+    defaultList?: string | null;
+    defaultTag?: string | null;
+    onDone?: (listName: string) => void;
+  }
+</script>
+
+<script lang="ts">
+  // Content of the "New task" modal: title with smart-parse preview, note, dates, priority, list, repeat and tags
+  import { Notice, type App } from "obsidian";
+  import type { Attachment } from "svelte/attachments";
+  import { tr } from "../../i18n";
+  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+  import type { TaskStore } from "../../store";
+  import { autoSize } from "../controls/autoSize";
+  import PillGroup from "../controls/PillGroup.svelte";
+  import SmartPreview from "../controls/SmartPreview.svelte";
+  import { isImeEvent } from "../ime";
+  import { TagSuggest } from "../suggest/tag";
+
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]]
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]]
+  let {
+    app,
+    store,
+    opts,
+    modalEl,
+    close,
+  }: { app: App; store: TaskStore; opts: AddTaskOptions; modalEl: HTMLElement; close: () => void } = $props();
+
+  // The options only give the initial values
+  // svelte-ignore state_referenced_locally
+  const initial = opts;
+
+  let title = $state("");
+  let note = $state("");
+  let titleEl: HTMLInputElement | undefined = $state();
+  let tagEl: HTMLInputElement | undefined = $state();
+
+  // ---------- Dates ----------
+
+  const nowStr = today();
+  const nowDate = parseDateOrToday(nowStr);
+  const datePresets = [
+    { label: tr("common.today"), val: nowStr },
+    { label: tr("common.tomorrow"), val: fmtDate(addDays(nowDate, 1)) },
+    { label: tr("common.in2Days"), val: fmtDate(addDays(nowDate, 2)) },
+    { label: tr("modal.nextMonday"), val: fmtDate(addDays(nowDate, (8 - nowDate.getDay()) % 7 || 7)) },
+    { label: tr("common.noDate"), val: "" },
+  ];
+  let due = $state(initial.dateStr ?? "");
+  let start = $state(initial.startDateStr ?? "");
+  let time = $state(initial.timeStr || "");
+  const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
+
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
+  function pickPreset(i: number) {
+    due = datePresets[i].val;
+    if (!due) start = "";
+  }
+
+  function onStartChange(ev: Event) {
+    start = (ev.currentTarget as HTMLInputElement).value;
+    if (start && !due) due = start;
+  }
+
+  // ---------- Priority ----------
+
+  const PRIORITIES = [
+    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "sx-pri-pill is-q1", dot: true },
+    { label: tr("common.important"), imp: true, urg: false, cls: "sx-pri-pill is-q2", dot: true },
+    { label: tr("common.urgent"), imp: false, urg: true, cls: "sx-pri-pill is-q3", dot: true },
+    { label: tr("common.normal"), imp: false, urg: false, cls: "sx-pri-pill is-q4", dot: true },
+  ];
+  let important = $state(!!initial.important);
+  let urgent = $state(!!initial.urgent);
+
+  // ---------- List, repeat, tags ----------
+
+  // svelte-ignore state_referenced_locally
+  let listName = $state(initial.defaultList && store.list(initial.defaultList) ? initial.defaultList : store.lists[0]?.name || "");
+  const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
+  let repeat = $state(initial.repeat && REPEATS.includes(initial.repeat) ? initial.repeat : "");
+
+  let tagSuggest: TagSuggest | null = null;
+  const tagInput: Attachment<HTMLInputElement> = (el) => {
+    tagSuggest = new TagSuggest(app, el, store, { multi: true });
+    return () => {
+      tagSuggest?.close();
+      tagSuggest = null;
+    };
+  };
+
+  // ---------- Submitting ----------
+
+  let submitting = false;
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]]
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]]
+  async function submit(markDone = false) {
+    if (submitting) return;
+    const v = title.trim();
+    if (!v) {
+      titleEl?.focus();
+      return;
+    }
+    const list = listName || store.lists[0]?.name;
+    if (!list) return;
+
+    const extraTags = (tagEl?.value ?? "")
+      .split(/[\s,，]+/)
+      .map((x) => x.replace(/^#+/, "").trim())
+      .filter(Boolean);
+    const noteLines = note
+      .split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const finalDue = due || (markDone ? today() : null);
+
+    submitting = true;
+    await store.addTask(list, v, undefined, {
+      startDate: start || null,
+      due: finalDue,
+      time: time || null,
+      repeat: repeat || null,
+      important,
+      urgent,
+      tags: extraTags.length ? extraTags : undefined,
+      note: noteLines.length ? noteLines : undefined,
+      status: markDone ? "x" : " ",
+      completedAt: markDone ? finalDue || today() : null,
+    });
+    new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
+    close();
+    initial.onDone?.(list);
+  }
+
+  // Keyboard submit: Enter in a single-line input, or Ctrl/Cmd+Enter anywhere in the modal; Ctrl/Cmd+Shift+Enter creates and completes
+  $effect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== "Enter" || isImeEvent(ev)) return;
+      const withMod = ev.ctrlKey || ev.metaKey;
+      if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
+      const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
+      if (!withMod && !inSingleLine) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      void submit(withMod && ev.shiftKey && !ev.altKey);
+    };
+    modalEl.addEventListener("keydown", onKey);
+    return () => modalEl.removeEventListener("keydown", onKey);
+  });
+
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]]
+  function onTitleKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      close();
+    }
+  }
+
+  $effect(() => {
+    const timer = window.setTimeout(() => titleEl?.focus(), 30);
+    return () => window.clearTimeout(timer);
+  });
+</script>
+
+<!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
+<div class="sx-add-editor-card">
+  <input class="sx-add-title-inp" type="text" placeholder="" bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
+  <SmartPreview text={title} />
+  <textarea class="sx-add-note-inp sx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
+</div>
+
+<!-- 2. Quick date pills + precise start/end date/time (soft light sky blue) -->
+<div class="sx-add-sec sx-prop-group sx-prop-date">
+  <div class="sx-add-sec-head">
+    <div class="sx-add-sec-lbl">{tr("modal.dateDuration")}</div>
+    <span class="sx-add-span-badge" class:sx-hidden={!spanDays}>{spanDays ? tr("common.durationDays", { days: spanDays }) : ""}</span>
+  </div>
+  <PillGroup pills={datePresets} selected={start ? -1 : datePresets.findIndex((p) => p.val === due)} onSelect={pickPreset} />
+  <div class="sx-add-row sx-add-date-grid">
+    <div class="sx-add-field-col">
+      <span class="sx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
+      <input class="sx-add-field sx-field-date" type="date" value={start} onchange={onStartChange} />
+    </div>
+    <div class="sx-add-field-col">
+      <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
+      <input class="sx-add-field sx-field-date" type="date" value={due} onchange={(ev) => (due = ev.currentTarget.value)} />
+    </div>
+    <div class="sx-add-field-col sx-add-time-col">
+      <span class="sx-add-field-cap">{tr("modal.timeOptional")}</span>
+      <input class="sx-add-field sx-field-date" type="time" bind:value={time} />
+    </div>
+  </div>
+</div>
+
+<!-- 3. One-click quadrant priority pills -->
+<div class="sx-add-sec">
+  <div class="sx-add-sec-lbl">{tr("common.priority")}</div>
+  <PillGroup
+    pills={PRIORITIES}
+    selected={PRIORITIES.findIndex((o) => o.imp === important && o.urg === urgent)}
+    onSelect={(i) => {
+      important = PRIORITIES[i].imp;
+      urgent = PRIORITIES[i].urg;
+    }}
+  />
+</div>
+
+<!-- 4. List (follows list theme color) · Repeat (light purple) · Tags (light cyan) -->
+<div class="sx-add-sec">
+  <div class="sx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
+  <div class="sx-add-row">
+    <select class="sx-add-field sx-field-list c-{store.colorOf(listName)}" bind:value={listName}>
+      {#each store.lists as l (l.name)}<option value={l.name}>{l.name}</option>{/each}
+    </select>
+    <select class="sx-add-field sx-field-repeat" bind:value={repeat}>
+      {#each REPEATS as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
+    </select>
+    <input
+      class="sx-add-field sx-add-tag-inp sx-field-tag"
+      type="text"
+      placeholder={tr("modal.tagPlaceholder")}
+      value={initial.defaultTag ? `#${initial.defaultTag}` : ""}
+      bind:this={tagEl}
+      {@attach tagInput}
+    />
+  </div>
+</div>
+
+<div class="sx-modal-btns sx-add-btns">
+  <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+</div>

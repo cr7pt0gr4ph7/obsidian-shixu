@@ -33,6 +33,7 @@ export default class ShixuPlugin extends Plugin {
   store!: TaskStore;
   private reloadTimer: number | null = null;
 
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]]
   async onload() {
     let loaded: Partial<ShixuSettings> = {};
     try {
@@ -153,6 +154,7 @@ export default class ShixuPlugin extends Plugin {
     setting.openTabById(this.manifest.id);
   }
 
+  // @tg: implements:: [[openspec:main-view#Opening the view]]
   private async activate(section?: Section) {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = null;
@@ -188,6 +190,7 @@ class ShixuSettingTab extends PluginSettingTab {
    * Folder input: while typing only offer completion suggestions; save and reload only on blur, Enter or picking a suggestion,
    * to avoid creating half-typed folders by saving on every keystroke.
    */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
   private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder") {
     const save = () => {
       const value = search.getValue().trim() || DEFAULT_SETTINGS[key];
@@ -205,6 +208,9 @@ class ShixuSettingTab extends PluginSettingTab {
     search.inputEl.addEventListener("change", save);
   }
 
+  // @tg: implements:: [[openspec:settings#General settings]]
+  // @tg: implements:: [[openspec:settings#Markdown format settings]]
+  // @tg: implements:: [[openspec:settings#View preferences]]
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
@@ -300,6 +306,7 @@ class ShixuSettingTab extends PluginSettingTab {
   }
 
   /** Markdown inline field name settings: committed only on leaving the input (change event), rewriting affected list files */
+  // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private displayFieldSettings(containerEl: HTMLElement) {
     new Setting(containerEl).setName(tr("settings.fieldsHeading")).setDesc(tr("settings.fieldsDesc")).setHeading();
 
@@ -393,6 +400,7 @@ class ShixuSettingTab extends PluginSettingTab {
     await this.plugin.store.applyFieldFormat({ names: next });
   }
 
+  // @tg: implements:: [[openspec:settings#Validating field names]]
   private async commitFieldName(key: keyof FieldNames, input: HTMLInputElement) {
     const current = getFieldNames();
     const value = input.value.trim() || DEFAULT_SETTINGS.fieldNames[key];
@@ -414,6 +422,8 @@ class ShixuSettingTab extends PluginSettingTab {
   }
 
   /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
+  // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]]
+  // @tg: implements:: [[openspec:settings#Quick add settings and help]]
   private displayKeywordSettings(containerEl: HTMLElement) {
     new Setting(containerEl).setName(tr("settings.quickAddHeading")).setDesc(tr("settings.quickAddDesc")).setHeading();
 

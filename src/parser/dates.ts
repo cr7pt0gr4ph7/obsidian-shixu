@@ -95,6 +95,7 @@ export function overdueDays(dateStr: string | null, now: string = today()): numb
 }
 
 /** Compute the next date from a repeat rule: advance from the original date by the period, clamping to month end; if still not after today, advance into the future */
+// @tg: implements:: [[openspec:recurrence#Next occurrence date]] {confidence: partial}
 export function nextOccurrence(rule: string, from: string, now: string = today()): string | null {
   const base = parseDate(from) || parseDate(now);
   const n = parseDate(now);
@@ -137,6 +138,7 @@ export function nextOccurrence(rule: string, from: string, now: string = today()
   return fmtDate(next);
 }
 
+// @tg: implements:: [[openspec:recurrence#Human-readable rule names]]
 export function humanRepeat(rule: string | null): string {
   if (!rule) return "";
   const m = /^every\s+(?:(\d+)\s+)?(day|weekday|week|month|year)s?$/.exec(rule.trim().toLowerCase());
@@ -147,6 +149,7 @@ export function humanRepeat(rule: string | null): string {
 }
 
 /** Standard single-period repeat rules (every day / weekday / week / month / year); others (including every 2 weeks etc.) return null */
+// @tg: implements:: [[openspec:recurrence#Standard repeat rules]]
 export function canonicalRepeat(rule: string | null): string | null {
   if (!rule) return null;
   const m = /^every\s+(?:(\d+)\s+)?(day|weekday|week|month|year)s?$/.exec(rule.trim().toLowerCase());

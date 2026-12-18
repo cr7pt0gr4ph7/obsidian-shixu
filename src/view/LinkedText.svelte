@@ -1,0 +1,15 @@
+<script lang="ts">
+  // Text with clickable [[wikilinks]] (task titles)
+  import { splitWikiLinks } from "./markdown";
+  let { text, onOpenLink }: { text: string; onOpenLink: (link: string) => void } = $props();
+  const parts = $derived(splitWikiLinks(text));
+</script>
+
+{#each parts as p, i (i)}{#if p.link}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span
+      class="sx-wikilink"
+      title={p.link}
+      onclick={(ev) => {
+        ev.stopPropagation();
+        onOpenLink(p.link!);
+      }}>{p.text}</span
+    >{:else}{p.text}{/if}{/each}

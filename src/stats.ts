@@ -1,9 +1,11 @@
-// Stats and review dashboard v3.2: four KPI cards (with week-over-week and 30-day daily average) + 14/30-day trend toggle + quadrant distribution + list progress + this week's completed log + one-click copy of daily/weekly/monthly report + history archive
-import { Notice, setIcon } from "obsidian";
+// Stats and review dashboard data: four KPI cards (with week-over-week and 30-day daily average), 14/30-day trend,
+// quadrant distribution, list progress and this week's completed log (shown by StatsBoard.svelte), plus the
+// Markdown daily/weekly/monthly reports
 import { WEEKDAYS, addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today } from "./parser/dates";
 import { tr } from "./i18n";
 import { TaskNode, TaskStore } from "./store";
 
+// @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
 export function buildDailyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -46,6 +48,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 export function buildWeeklyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -93,6 +96,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
 export function buildMonthlyMarkdownReport(store: TaskStore, year: number, monthIndex: number): string {
   const prefix = `${year}-${pad(monthIndex + 1)}-`;
   const doneByList = new Map<string, TaskNode[]>();
@@ -134,17 +138,72 @@ export function buildMonthlyMarkdownReport(store: TaskStore, year: number, month
   return lines.join("\n");
 }
 
-export function renderStatsView(
-  board: HTMLElement,
-  store: TaskStore,
-  opts?: { trendDays?: 14 | 30; onChangeTrendDays?: (d: 14 | 30) => void }
-) {
-  board.classList.add("sx-stats-board");
-  const wrap = board.createDiv("sx-stats");
-  wrap.dataset.scrollKey = "stats:main";
+export interface StatsKpi {
+  label: string;
+  value: string;
+  sub: string;
+  icon: string;
+  tone: "green" | "purple" | "orange" | "blue";
+}
 
-  const trendDays = opts?.trendDays === 30 ? 30 : 14;
-  const now = today();
+export interface StatsTrendDay {
+  date: string;
+  /** Axis label; empty for the days between labels on the 30-day chart */
+  label: string;
+  count: number;
+  /** Whether the count is printed above the bar */
+  showValue: boolean;
+  /** CSS height of the bar */
+  height: string;
+}
+
+export interface StatsQuadrant {
+  name: string;
+  count: number;
+  color: string;
+  /** Share of the open tasks, in percent */
+  pct: number;
+  /** Width in the stacked bar, in percent */
+  width: number;
+}
+
+export interface StatsList {
+  name: string;
+  color: string;
+  icon: string;
+  open: number;
+  done: number;
+  done30: number;
+  /** Tasks completed in the last 30 days out of those plus the open ones, in percent */
+  pct: number;
+}
+
+export interface StatsLogDay {
+  date: string;
+  /** "MM-DD weekday" */
+  label: string;
+  items: { title: string; color: string }[];
+}
+
+export interface StatsData {
+  now: string;
+  subtitle: string;
+  kpis: StatsKpi[];
+  trendDays: 14 | 30;
+  trend: StatsTrendDay[];
+  quadrants: StatsQuadrant[];
+  lists: StatsList[];
+  /** Days of the current week with completed tasks, newest first */
+  log: StatsLogDay[];
+}
+
+/** Everything the statistics board shows, computed from the store as of `now` */
+// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]]
+// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
+// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
+// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
+// @tg: implements:: [[openspec:statistics-and-reports#This week's log]]
+export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = today()): StatsData {
   const nowDate = parseDateOrToday(now);
   const weekStartDate = addDays(nowDate, -((nowDate.getDay() + 6) % 7));
   const weekStart = fmtDate(weekStartDate);
@@ -192,6 +251,7 @@ export function renderStatsView(
     }
   }
 
+  // Days in a row with completed tasks, ending today (or yesterday, while nothing is done today yet)
   let streak = 0;
   for (let i = 0; i < 365; i++) {
     const dStr = fmtDate(addDays(nowDate, -i));
@@ -202,44 +262,7 @@ export function renderStatsView(
 
   const avg30 = (doneLast30 / 30).toFixed(1);
   const weekday = WEEKDAYS[nowDate.getDay()];
-  const topBar = wrap.createDiv("sx-stats-top");
-  const intro = topBar.createDiv("sx-stats-intro");
-  intro.createDiv("sx-stats-heading").setText(tr("stats.productivityReview"));
-  intro.createDiv("sx-stats-sub").setText(
-    tr("stats.subtitle", { now, weekday, avg30, totalDone })
-  );
 
-  const topBtns = topBar.createDiv("sx-stats-actions");
-
-  const copyDay = topBtns.createEl("button", { cls: "sx-btn" });
-  setIcon(copyDay.createSpan("sx-btn-ic"), "copy");
-  copyDay.createSpan().setText(tr("stats.copyDailyReport"));
-  copyDay.addEventListener("click", () => {
-    void (async () => {
-    try {
-      await navigator.clipboard.writeText(buildDailyMarkdownReport(store));
-      new Notice(tr("common.dailyReportCopiedToClipboard"));
-    } catch {
-      new Notice(tr("common.dailyReportGenerated"));
-    }
-    })();
-  });
-
-  const copyWeek = topBtns.createEl("button", { cls: "sx-btn-primary" });
-  setIcon(copyWeek.createSpan("sx-btn-ic"), "copy");
-  copyWeek.createSpan().setText(tr("stats.copyWeeklyReport"));
-  copyWeek.addEventListener("click", () => {
-    void (async () => {
-    try {
-      await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store));
-      new Notice(tr("stats.weeklyReportCopiedToClipboard"));
-    } catch {
-      new Notice(tr("stats.weeklyReportGenerated"));
-    }
-    })();
-  });
-
-  const kpiGrid = wrap.createDiv("sx-kpi-grid");
   const todayTotal = doneToday + openToday;
   const todayRate = todayTotal ? Math.round((doneToday / todayTotal) * 100) : 0;
   const weekDiff = doneThisWeek - doneLastWeek;
@@ -251,46 +274,26 @@ export function renderStatsView(
         ? tr("stats.weekSame", { doneLast30 })
         : tr("stats.weekDiff", { diff, doneLast30 });
 
-  const mkKpi = (label: string, value: string, sub: string, icon: string, tone: string) => {
-    const card = kpiGrid.createDiv(`sx-kpi-card is-${tone}`);
-    const head = card.createDiv("sx-kpi-head");
-    head.createSpan("sx-kpi-label").setText(label);
-    setIcon(head.createSpan("sx-kpi-ic"), icon);
-    card.createDiv("sx-kpi-val").setText(value);
-    card.createDiv("sx-kpi-sub").setText(sub);
-  };
+  const kpis: StatsKpi[] = [
+    { label: tr("stats.doneToday"), value: `${doneToday}`, sub: tr("stats.todayProgress", { todayRate, openToday }), icon: "check-circle-2", tone: "green" },
+    { label: tr("stats.doneThisWeek"), value: `${doneThisWeek}`, sub: weekSub, icon: "calendar-days", tone: "purple" },
+    {
+      label: tr("stats.streak"),
+      value: tr("stats.streakDays", { count: streak }),
+      sub: streak > 0 ? tr("stats.keepUpTheSteadyPace") : tr("stats.streakEmpty"),
+      icon: "flame",
+      tone: "orange",
+    },
+    {
+      label: tr("stats.openTasks"),
+      value: `${totalOpen}`,
+      sub: overdueCount > 0 ? tr("stats.postponedCount", { overdueCount }) : tr("stats.noBacklog"),
+      icon: "inbox",
+      tone: "blue",
+    },
+  ];
 
-  mkKpi(tr("stats.doneToday"), `${doneToday}`, tr("stats.todayProgress", { todayRate, openToday }), "check-circle-2", "green");
-  mkKpi(tr("stats.doneThisWeek"), `${doneThisWeek}`, weekSub, "calendar-days", "purple");
-  mkKpi(
-    tr("stats.streak"),
-    tr("stats.streakDays", { count: streak }),
-    streak > 0 ? tr("stats.keepUpTheSteadyPace") : tr("stats.streakEmpty"),
-    "flame",
-    "orange"
-  );
-  mkKpi(
-    tr("stats.openTasks"),
-    `${totalOpen}`,
-    overdueCount > 0 ? tr("stats.postponedCount", { overdueCount }) : tr("stats.noBacklog"),
-    "inbox",
-    "blue"
-  );
-
-  const midGrid = wrap.createDiv("sx-stats-grid");
-
-  const trendCard = midGrid.createDiv("sx-stats-card");
-  const trendHead = trendCard.createDiv("sx-stats-card-head");
-  trendHead.createDiv("sx-stats-card-title").setText(tr("stats.trendTitle", { trendDays }));
-  if (opts?.onChangeTrendDays) {
-    const seg = trendHead.createDiv("sx-seg-group sx-stats-range-seg");
-    for (const d of [14, 30] as const) {
-      const b = seg.createEl("button", { cls: "sx-seg-btn" + (trendDays === d ? " is-on" : ""), text: tr("stats.trendRangeDays", { d }) });
-      b.addEventListener("click", () => opts.onChangeTrendDays?.(d));
-    }
-  }
-
-  const daysArr: { date: string; label: string; count: number }[] = [];
+  const days: { date: string; label: string; count: number }[] = [];
   let maxDay = 1;
   for (let i = trendDays - 1; i >= 0; i--) {
     const d = addDays(nowDate, -i);
@@ -298,90 +301,41 @@ export function renderStatsView(
     const c = doneByDay.get(ds) || 0;
     if (c > maxDay) maxDay = c;
     const showLbl = trendDays === 14 || i % 5 === 0 || i === 0;
-    daysArr.push({ date: ds, label: showLbl ? `${d.getMonth() + 1}/${d.getDate()}` : "", count: c });
+    days.push({ date: ds, label: showLbl ? `${d.getMonth() + 1}/${d.getDate()}` : "", count: c });
   }
+  const trend = days.map((d) => ({
+    ...d,
+    showValue: d.count > 0 && (trendDays === 14 || d.count >= maxDay * 0.6),
+    height: d.count > 0 ? `${Math.max(10, Math.round((d.count / maxDay) * 100))}%` : "4px",
+  }));
 
-  const chartBox = trendCard.createDiv("sx-bar-chart" + (trendDays === 30 ? " is-dense" : ""));
-  for (const item of daysArr) {
-    const col = chartBox.createDiv("sx-bar-col" + (item.date === now ? " is-today" : ""));
-    col.title = tr("stats.trendBarTooltip", { date: item.date, count: item.count });
-    const val = col.createDiv("sx-bar-val");
-    if (item.count > 0 && (trendDays === 14 || item.count >= maxDay * 0.6)) val.setText(String(item.count));
-    const track = col.createDiv("sx-bar-track");
-    const fill = track.createDiv("sx-bar-fill");
-    fill.style.height = item.count > 0 ? `${Math.max(10, Math.round((item.count / maxDay) * 100))}%` : "4px";
-    if (item.count === 0) fill.classList.add("is-zero");
-    col.createDiv("sx-bar-lbl").setText(item.label);
-  }
-
-  const quadCard = midGrid.createDiv("sx-stats-card");
-  quadCard.createDiv("sx-stats-card-title").setText(tr("stats.openTasksByQuadrant"));
-  const quadMeta = [
+  const quadTotal = quadCounts.reduce((a, b) => a + b, 0) || 1;
+  const quadrants = [
     { name: tr("stats.quadrant1"), count: quadCounts[0], color: "#e11d48" },
     { name: tr("stats.quadrant2"), count: quadCounts[1], color: "#d97706" },
     { name: tr("stats.quadrant3"), count: quadCounts[2], color: "#2563eb" },
     { name: tr("stats.quadrant4"), count: quadCounts[3], color: "#94a3b8" },
-  ];
-  const quadTotal = quadCounts.reduce((a, b) => a + b, 0) || 1;
-  const stackBar = quadCard.createDiv("sx-stack-bar");
-  for (const q of quadMeta) {
-    if (!q.count) continue;
-    const seg = stackBar.createDiv("sx-stack-seg");
-    seg.style.width = `${(q.count / quadTotal) * 100}%`;
-    seg.style.background = q.color;
-    seg.title = tr("stats.quadrantTooltip", { name: q.name, count: q.count });
-  }
-  const quadList = quadCard.createDiv("sx-quad-stat-list");
-  for (const q of quadMeta) {
-    const pct = totalOpen ? Math.round((q.count / totalOpen) * 100) : 0;
-    const row = quadList.createDiv("sx-quad-stat-row");
-    const dot = row.createSpan("sx-quad-stat-dot");
-    dot.style.background = q.color;
-    row.createSpan("sx-quad-stat-name").setText(q.name);
-    row.createSpan("sx-quad-stat-val").setText(tr("stats.quadrantCount", { count: q.count, pct }));
-  }
+  ].map((q) => ({ ...q, pct: totalOpen ? Math.round((q.count / totalOpen) * 100) : 0, width: (q.count / quadTotal) * 100 }));
 
-  const listCard = wrap.createDiv("sx-stats-card");
-  listCard.createDiv("sx-stats-card-title").setText(tr("stats.progressByList"));
-  const listRows = listCard.createDiv("sx-list-stat-rows");
-  for (const l of store.lists) {
+  const lists = store.lists.map((l) => {
     const open = l.tasks.filter((t) => t.status === " ").length;
     const done = l.tasks.filter((t) => t.status === "x").length;
     const done30 = l.tasks.filter((t) => t.status === "x" && t.completedAt && t.completedAt >= cutoff30).length;
     const total = open + done30;
     const pct = total ? Math.round((done30 / total) * 100) : done > 0 ? 100 : 0;
+    return { name: l.name, color: store.colorOf(l.name), icon: store.iconOf(l.name), open, done, done30, pct };
+  });
 
-    const r = listRows.createDiv("sx-list-stat-row");
-    const left = r.createDiv("sx-list-stat-left");
-    const ic = left.createSpan("sx-list-ic c-" + store.colorOf(l.name));
-    setIcon(ic, store.iconOf(l.name));
-    left.createSpan("sx-list-stat-name").setText(l.name);
+  const log = [...recentDoneByDay.keys()]
+    .sort((a, b) => b.localeCompare(a))
+    .map((date) => {
+      const dObj = parseDate(date);
+      return {
+        date,
+        label: `${date.slice(5)} ${dObj ? WEEKDAYS[dObj.getDay()] : ""}`,
+        items: (recentDoneByDay.get(date) ?? []).map((it) => ({ title: it.task.title, color: store.colorOf(it.list) })),
+      };
+    });
 
-    const track = r.createDiv("sx-list-stat-track");
-    const fill = track.createDiv("sx-list-stat-fill c-" + store.colorOf(l.name));
-    fill.style.width = `${pct}%`;
-
-    r.createSpan("sx-list-stat-meta").setText(tr("stats.listProgress", { open, done30, done }));
-  }
-
-  // Timeline of tasks completed this week
-  const logCard = wrap.createDiv("sx-stats-card");
-  logCard.createDiv("sx-stats-card-title").setText(tr("stats.completedThisWeek"));
-  const sortedDays = [...recentDoneByDay.keys()].sort((a, b) => b.localeCompare(a));
-  if (!sortedDays.length) {
-    logCard.createDiv("sx-empty sx-empty-compact").setText(tr("stats.nothingCompletedThisWeek"));
-  } else {
-    const logWrap = logCard.createDiv("sx-done-log");
-    for (const dStr of sortedDays) {
-      const dObj = parseDate(dStr);
-      const dayBlock = logWrap.createDiv("sx-done-log-day");
-      dayBlock.createDiv("sx-done-log-date").setText(`${dStr.slice(5)} ${dObj ? WEEKDAYS[dObj.getDay()] : ""}`);
-      const itemsBox = dayBlock.createDiv("sx-done-log-items");
-      for (const it of recentDoneByDay.get(dStr) ?? []) {
-        const row = itemsBox.createDiv("sx-done-log-row");
-        row.createSpan("sx-done-log-check c-" + store.colorOf(it.list)).setText("✓");
-        row.createSpan("sx-done-log-title").setText(it.task.title);
-      }
-    }
-  }
+  return { now, subtitle: tr("stats.subtitle", { now, weekday, avg30, totalDone }), kpis, trendDays, trend, quadrants, lists, log };
 }

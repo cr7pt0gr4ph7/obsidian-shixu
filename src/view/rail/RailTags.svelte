@@ -1,0 +1,103 @@
+<script lang="ts">
+  // "Tags": shown flat or as a tree, filtered by the input in the search box
+  import { tr } from "../../i18n";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { railSearchMatches } from "./rail";
+  import RailNoMatch from "./RailNoMatch.svelte";
+  import RailTagItem from "./RailTagItem.svelte";
+
+  // @tg: implements:: [[openspec:sidebar#Tags group]]
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  interface TagNode {
+    path: string;
+    name: string;
+    /** The original tag and incomplete count when this path itself is used as a tag, otherwise null (pure group) */
+    tag: string | null;
+    count: number | null;
+    children: Map<string, TagNode>;
+  }
+
+  const allTags = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.allTags();
+  });
+  const treeOn = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.getSettings().tagTreeView === true;
+  });
+  const matched = $derived(allTags.filter((t) => railSearchMatches(ctx, "tags", t.tag)));
+
+  /**
+   * Tree display: layered by #parent/child path. In tree mode while searching, keep the parent tags
+   * of matches so they still appear at their original level.
+   */
+  const root = $derived.by(() => {
+    const tags = ctx.railSearch.tags.query
+      ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
+      : allTags;
+    const root: TagNode = { path: "", name: "", tag: null, count: null, children: new Map() };
+    for (const { tag, count } of tags) {
+      let node = root;
+      for (const seg of tag.split("/")) {
+        if (!seg) continue;
+        let child = node.children.get(seg);
+        if (!child) {
+          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, tag: null, count: null, children: new Map() };
+          node.children.set(seg, child);
+        }
+        node = child;
+      }
+      // When forms like "a/" or "a//b" equal the normalized path, keep the original tag that appeared first (with more incomplete tasks)
+      if (node !== root && node.tag === null) {
+        node.tag = tag;
+        node.count = count;
+      }
+    }
+    return root;
+  });
+
+  // Within one level, tags without children come first and groups with children after (consistent with the list tree)
+  const ordered = (node: TagNode) => {
+    const kids = [...node.children.values()];
+    return [...kids.filter((c) => !c.children.size), ...kids.filter((c) => c.children.size)];
+  };
+  const isCollapsed = (path: string) => !ctx.railSearch.tags.query && ctx.collapsedTagGroups.has(path);
+
+  // @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial}
+  function toggleGroup(path: string) {
+    if (isCollapsed(path)) ctx.collapsedTagGroups.delete(path);
+    else ctx.collapsedTagGroups.add(path);
+  }
+</script>
+
+{#snippet tree(node: TagNode, depth: number)}
+  {#each ordered(node) as child (child.path)}
+    {#if !child.children.size}
+      <RailTagItem {ctx} tag={child.tag} label={child.name} count={child.count || 0} {depth} toggle={null} />
+    {:else}
+      {@const collapsed = isCollapsed(child.path)}
+      <RailTagItem
+        {ctx}
+        tag={child.tag}
+        label={child.name}
+        count={child.count || 0}
+        {depth}
+        toggle={{ collapsed, onToggle: () => toggleGroup(child.path) }}
+      />
+      {#if !collapsed}{@render tree(child, depth + 1)}{/if}
+    {/if}
+  {/each}
+{/snippet}
+
+{#if !allTags.length}
+  <div class="sx-rail-empty-tag">{tr("view.noTagsYetTypeTagIn")}</div>
+{:else if !matched.length}
+  <RailNoMatch text={tr("view.noMatchingTags")} />
+{:else if treeOn}
+  {@render tree(root, 0)}
+{:else}
+  {#each matched as item (item.tag)}
+    <RailTagItem {ctx} tag={item.tag} label={item.tag} count={item.count} depth={0} />
+  {/each}
+{/if}

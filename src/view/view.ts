@@ -1,11 +1,13 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
+import { mount, unmount } from "svelte";
+import ShixuApp from "./ShixuApp.svelte";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { isImeEvent } from "./ime";
 import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
-import { ShixuViewContext } from "./context";
+import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
@@ -15,6 +17,7 @@ export class ShixuView extends ItemView {
   readonly ctx: ShixuViewContext;
   private lastRenderedDay: string = today();
   private dayTickTimer: number | null = null;
+  private app_: ReturnType<typeof mount> | null = null;
 
   private keyHandler = (ev: KeyboardEvent) => onGlobalKey(this.ctx, ev);
 
@@ -50,9 +53,10 @@ export class ShixuView extends ItemView {
     this.ctx.setSection(sec);
   }
 
+  // @tg: implements:: [[openspec:main-view#Opening the view]]
+  // @tg: implements:: [[openspec:main-view#Day rollover]]
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.render()));
-    this.contentEl.addEventListener("keydown", this.keyHandler);
     this.contentEl.tabIndex = -1;
     // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
     // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
@@ -74,7 +78,12 @@ export class ShixuView extends ItemView {
     if (this.ctx.section === "week") this.ctx.needScrollWeekToToday = true;
     if (this.ctx.section === "schedule") this.ctx.needScrollScheduleToNow = true;
     await this.ctx.store.load();
-    this.render();
+    this.contentEl.empty();
+    this.contentEl.classList.add("sx-root");
+    this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    // Svelte handles component events with listeners on this same element (event delegation): add the view's
+    // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
+    this.contentEl.addEventListener("keydown", this.keyHandler);
     // Prevent day-rollover drift in long-running sessions: every 60 seconds check for a new day to auto-postpone and refresh, and sync the schedule's current-time line
     this.dayTickTimer = window.setInterval(() => {
       const cur = today();
@@ -111,9 +120,14 @@ export class ShixuView extends ItemView {
       await this.ctx.pendingMemoFlush();
       this.ctx.pendingMemoFlush = null;
     }
+    if (this.app_) {
+      void unmount(this.app_);
+      this.app_ = null;
+    }
   }
 
+  /** Show changes to the store or settings */
   render() {
-    this.ctx.render();
+    this.ctx.refresh();
   }
 }

@@ -41,27 +41,35 @@ Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule
 
 ## View
 
-The Obsidian view and everything drawn in it. A view context holds the view state (section, selection, filters, per-board state) and is passed to every component; each change re-renders the whole view and restores scroll and focus.
+The Obsidian view and everything drawn in it, written as Svelte 5 components. A reactive view context holds the view state (section, selection, filters, per-board state) and is passed to every component.
 
-Code: [[src/view/view.ts#ShixuView]], [[src/view/context.ts#ShixuViewContext]], [[src/view/render.ts#renderView]].
+The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
+
+Code: [[src/view/view.ts#ShixuView]], [[src/view/context.svelte.ts#ShixuViewContext]]; the root component is `src/view/ShixuApp.svelte`.
 
 Realizes: [[view#Shixu view]].
 
 ### View components
 
-The view is built from imperative component classes, one folder per area of the screen.
+The view is built from Svelte components, one folder per area of the screen; small helper modules next to them hold the logic that is not markup.
 
-The sidebar is in `src/view/rail/`, the header and filter bars in `src/view/header/`, one class per board in `src/view/boards/`, task rows, groups, drag and drop and the detail drawer in `src/view/task/`, and modals in `src/view/modals/`.
+The sidebar is in `src/view/rail/`, the header and filter bars in `src/view/header/`, one component per board in `src/view/boards/`, task rows, groups, drag and drop and the detail drawer in `src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `src/view/controls/`, and modals in `src/view/modals/`.
 
-Entry points: [[src/view/rail/rail.ts#Rail]], [[src/view/header/header.ts#Header]], [[src/view/boards/boards.ts#CurrentBoard]], [[src/view/task/row.ts#TaskRow]], [[src/view/task/detail.ts#TaskDetail]], [[src/view/modals/addTask.ts#AddTaskModal]].
+Entry points: `src/view/rail/Rail.svelte`, `src/view/header/Header.svelte`, `src/view/Body.svelte` (picks the board), `src/view/task/TaskRow.svelte` and `src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[src/view/rail/rail.ts#sectionCount]], [[src/view/header/actions.ts#cycleSortMode]], [[src/view/task/row.ts#taskMeta]], [[src/view/task/dragDrop.ts#taskDrag]], [[src/view/modals/addTask.ts#AddTaskModal]].
 
 Realizes: [[view#Section]].
 
+### Modals
+
+The new task and list appearance dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
+
+Code: [[src/view/modals/svelteModal.ts#SvelteModal]], [[src/view/modals/appearance.ts#ListAppearanceModal]], [[src/view/modals/confirm.ts#ConfirmModal]], [[src/view/modals/prompt.ts#TextPromptModal]].
+
 ### Statistics and reports
 
-The statistics board and the Markdown report builders read the store and compute counts over top-level tasks.
+The statistics board and the Markdown report builders read the store and compute counts over top-level tasks. The figures of the board are computed apart from its markup, so they can be tested without a DOM.
 
-Code: [[src/stats.ts#renderStatsView]], [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]].
+Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte`), [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]].
 
 Realizes: [[view#Report]].
 

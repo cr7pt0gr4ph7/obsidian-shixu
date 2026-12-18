@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 
+// @tg: implements:: [[openspec:import#Invocation]]
 const [exportDir, vaultPath] = process.argv.slice(2);
 if (!exportDir || !vaultPath) {
   console.error("用法: node tools/import-shiguangxu.cjs <exportDir> <vaultPath>");
@@ -18,6 +19,7 @@ const t = (s) => (/^\d{14}$/.test(s || "") && !/000000$/.test(s) ? `${s.slice(8,
 const IMPORTANCE = { 3: [true, true], 2: [true, false], 1: [false, true], 0: [false, false] };
 const REPEAT = { 1: "every day", 2: "every week", 3: "every month", 4: "every year" };
 
+// @tg: implements:: [[openspec:import#Task conversion]]
 function taskLine(r, indent) {
   const pad = "  ".repeat(indent);
   const status = r.finishState === 1 ? "x" : r.finishState === 2 ? "-" : " ";
@@ -49,6 +51,7 @@ for (const r of rows) (byList[r.todoClassifyId] = byList[r.todoClassifyId] || []
 const outDir = path.join(vaultPath, "时序", "事项");
 fs.mkdirSync(outDir, { recursive: true });
 let total = 0;
+// @tg: implements:: [[openspec:import#Lists]]
 const order = [...cls.sort((a, b) => a.grade - b.grade).map((c) => [c.classifyId, c.classifyName]), ...Object.keys(byList).filter((k) => !cls.some((c) => c.classifyId === k)).map((k) => [k, k])];
 for (const [id, name] of order) {
   const list = byList[id] || [];
@@ -63,6 +66,7 @@ for (const [id, name] of order) {
 }
 
 // Memos
+// @tg: implements:: [[openspec:import#Memos]]
 const memoDir = path.join(vaultPath, "时序", "备忘录");
 let memoCount = 0;
 for (const m of memos.details) {

@@ -1,0 +1,53 @@
+<script lang="ts">
+  // Unscheduled board (inbox): tasks without a date, grouped by list
+  import { tr } from "../../i18n";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import ColCount from "../ColCount.svelte";
+  import Empty from "../Empty.svelte";
+  import TaskGroup from "../task/TaskGroup.svelte";
+  import { openListMenu } from "../rail/menus";
+  import { matchesQuery } from "../filters";
+
+  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const sections = $derived.by(() => {
+    void ctx.rev;
+    const hideDone = !ctx.query && ctx.hideDone();
+    return ctx.store.lists
+      .map((l) => {
+        const rows = ctx.sortRows(
+          l.tasks.filter((t) => !t.due && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
+        );
+        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+      })
+      .filter((s) => s.rows.length);
+  });
+</script>
+
+<div class="sx-stream-wrap" data-scroll-key="undated:main">
+  {#each sections as s (s.list.name)}
+    {@const l = s.list}
+    <div class="sx-list-section">
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="sx-list-sec-head"
+        oncontextmenu={(ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openListMenu(ctx, ev, l);
+        }}
+      >
+        <span class="sx-list-ic c-{s.color}" {@attach icon(s.icon)}></span>
+        <span class="sx-col-name">{l.name}</span>
+        <ColCount n={s.open} />
+      </div>
+      <div class="sx-list-sec-body">
+        <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} />
+      </div>
+    </div>
+  {:else}
+    <Empty text={tr("view.noUnscheduledTasks")} />
+  {/each}
+</div>

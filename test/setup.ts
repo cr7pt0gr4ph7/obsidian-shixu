@@ -14,3 +14,9 @@ beforeEach(() => {
   setDayEmoji("📅");
   setInsertSpaceAfterDateEmoji(true);
 });
+
+// Tests in jsdom (test/ui, test/view): give the elements Obsidian's DOM helpers (installs only once)
+if (typeof document !== "undefined") {
+  const { installDom } = await import("./ui/dom");
+  installDom();
+}

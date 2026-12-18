@@ -238,3 +238,24 @@ One Obsidian view per board: users could place boards side by side, but filters,
 Statistics, reports, counts and progress bars count top-level tasks only; subtasks are steps of their parent, not work items of their own.
 
 - motivated_by:: [[data-model#Task#Top-level task]] {weight: primary}
+
+## Svelte components for the view
+
+The view is written as Svelte 5 components that derive their content from the store, instead of classes that build the DOM by hand and rebuild it on every change.
+
+Rebuilding the whole view lost scroll positions, focus and half-typed input, so every board needed code to save and restore them, and bugs such as a stale header after deleting a list came from parts that were not rebuilt. With Svelte the DOM is patched in place and each part shows what the store holds now. The styles stay in `src/styles/` as before. Simple dialogs that are built once and keep no state, the confirmation and the text prompt, stay plain Obsidian modals.
+
+<option outcome="rejected">
+
+Keep the imperative components: no new build step, but every new board must keep restoring scroll and focus by hand.
+
+</option>
+
+<consequence kind="bad">
+
+The build needs `esbuild-svelte`, and `svelte-check` replaces plain `tsc`. tg cannot link to `.svelte` files from docs, so docs link to the TypeScript helpers next to the components; annotations inside components still count for `tg trace`.
+
+</consequence>
+
+- motivated_by:: [[decisions#One view with sections]] {weight: secondary, note: "one shared view state makes reactive components a good fit"}
+- motivated_by:: [[view#Shixu view]] {weight: primary}

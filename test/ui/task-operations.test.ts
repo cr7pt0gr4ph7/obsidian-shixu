@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { TASKS, settle, setup, text } from "./harness";
-import { expectFailure } from "../expect-failure";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 
@@ -785,7 +784,7 @@ describe("task operations", () => {
     // Fails on the current implementation: BatchBar clears batch mode only after the store has
     // already triggered the re-render, so the batch bar and "Exit batch" stay visible.
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch reschedule]]
-    it("reschedules all selected tasks to tomorrow, reports it and ends batch mode", expectFailure("batch mode ends only after the store has redrawn the view"), async () => {
+    it("reschedules all selected tasks to tomorrow, reports it and ends batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "list" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
@@ -858,7 +857,7 @@ describe("task operations", () => {
     // Fails on the current implementation for the same reason as "reschedules all selected tasks to tomorrow…":
     // the batch bar stays visible after the action (see bugs-to-fix.md, "Batch mode stays on after a batch action").
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch delete]]
-    it("deletes the three selected tasks, reports it and ends batch mode", expectFailure("batch mode ends only after the store has redrawn the view"), async () => {
+    it("deletes the three selected tasks, reports it and ends batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "list" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));

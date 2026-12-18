@@ -1,0 +1,570 @@
+<script lang="ts">
+  // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
+  import { Notice } from "obsidian";
+  import { untrack } from "svelte";
+  import type { Attachment } from "svelte/attachments";
+  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import { autoSize, resizeTextarea } from "../controls/autoSize";
+  import PillGroup from "../controls/PillGroup.svelte";
+  import { isImeEvent } from "../ime";
+  import type { ListInfo, TaskNode } from "../../store";
+  import { TagSuggest } from "../suggest/tag";
+  import { isValidTag } from "../../tags";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon, swipeClose } from "../attach";
+  import ColCount from "../ColCount.svelte";
+
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]]
+  let { ctx, list, task }: { ctx: ShixuViewContext; list: ListInfo; task: TaskNode } = $props();
+
+  let root: HTMLElement;
+
+  // The store changes tasks in place: copy the fields on every update so the drawer follows them
+  const t = $derived.by(() => {
+    void ctx.rev;
+    return {
+      ...task,
+      tags: [...(task.tags || [])],
+      subs: task.children.map((c) => ({ id: c.id, title: c.title, done: c.status !== " " })),
+    };
+  });
+  const listInfo = $derived.by(() => {
+    void ctx.rev;
+    return { color: ctx.store.colorOf(list.name), icon: ctx.store.iconOf(list.name), names: ctx.store.lists.map((l) => l.name) };
+  });
+  const titleText = $derived(t.title);
+  const noteText = $derived(t.note.join("\n"));
+  const openSubs = $derived(t.subs.filter((c) => !c.done));
+  const doneSubs = $derived(t.subs.filter((c) => c.done));
+  const doneKey = $derived("detail:" + t.id);
+  const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
+
+  const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
+  const repeatOptions = $derived(t.repeat && !REPEATS.includes(t.repeat) ? [...REPEATS, t.repeat] : REPEATS);
+
+  const PRIORITIES = [
+    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "is-q1" },
+    { label: tr("common.important"), imp: true, urg: false, cls: "is-q2" },
+    { label: tr("common.urgent"), imp: false, urg: true, cls: "is-q3" },
+    { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
+  ];
+
+  const quickDates = $derived.by(() => {
+    void ctx.rev;
+    const base = parseDateOrToday(today());
+    const nextMonth = new Date(
+      base.getFullYear(),
+      base.getMonth() + 1,
+      Math.min(base.getDate(), new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate())
+    );
+    const q: { label: string; date: string | null }[] = [
+      { label: tr("common.today"), date: today() },
+      { label: tr("common.tomorrow"), date: fmtDate(addDays(base, 1)) },
+      { label: tr("view.weekend"), date: fmtDate(addDays(base, (6 - base.getDay() + 7) % 7 || 6)) },
+      { label: tr("view.nextWeek"), date: fmtDate(addDays(base, 7)) },
+      { label: tr("view.nextMonth"), date: fmtDate(nextMonth) },
+    ];
+    if (t.due || t.startDate) q.push({ label: tr("common.clear"), date: null });
+    return q;
+  });
+  const quickTabStop = $derived(Math.min(Math.max(ctx.detailQuickIndex, 0), quickDates.length - 1));
+
+  // ---------- Closing ----------
+
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  function closeFlushed() {
+    void ctx.flushPendingEdits().then(() => {
+      ctx.selectedId = null;
+    });
+  }
+
+  /** Save and close: blur the current input first to trigger its change/blur save (markDone: also complete the task) */
+  function saveAndClose(markDone: boolean) {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && root.contains(active) && active.matches("input, textarea")) active.blur();
+    void ctx.flushPendingEdits().then(async () => {
+      if (markDone && task.status === " ") await ctx.store.toggle(task.id);
+      if (ctx.selectedId === task.id) ctx.selectedId = null;
+    });
+  }
+
+  /**
+   * Enter in a single-line input (and the title) commits that field and closes the drawer;
+   * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
+   */
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]]
+  function onkeydown(ev: KeyboardEvent) {
+    if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
+    const target = ev.target as HTMLElement;
+    if (!(ev.ctrlKey || ev.metaKey)) {
+      if (ev.shiftKey) return;
+      if (!target.matches(".sx-detail-title")) {
+        if (!(target instanceof HTMLInputElement)) return;
+        if (!["text", "date", "time"].includes(target.type)) return;
+        if (target.matches(".sx-sub-add, .sx-tag-input")) return;
+      }
+      ev.preventDefault();
+      saveAndClose(false);
+      return;
+    }
+    ev.preventDefault();
+    ev.stopPropagation();
+    saveAndClose(ev.shiftKey);
+  }
+
+  // ---------- Keeping focus when the focused control is replaced (e.g. "Clear", a subtask moving to the completed ones) ----------
+
+  let focusSnap: { key: string; group: string | null } | null = null;
+  $effect.pre(() => {
+    void t;
+    untrack(() => {
+      const a = document.activeElement;
+      focusSnap = root && a instanceof HTMLElement && root.contains(a) && a.dataset.focusKey ? { key: a.dataset.focusKey, group: a.dataset.focusGroup ?? null } : null;
+    });
+  });
+  $effect(() => {
+    void t;
+    untrack(() => {
+      const snap = focusSnap;
+      focusSnap = null;
+      if (!snap || !root) return;
+      if (document.activeElement instanceof HTMLElement && root.contains(document.activeElement)) return;
+      let target = root.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(snap.key)}"]`);
+      if (!target && snap.group) {
+        // The original control is gone: return to the group's current Tab stop
+        const sel = `[data-focus-group="${CSS.escape(snap.group)}"]`;
+        target = root.querySelector<HTMLElement>(`${sel}[tabindex="0"]`) ?? root.querySelector<HTMLElement>(sel);
+      }
+      target?.focus({ preventScroll: true });
+    });
+  });
+
+  // ---------- Title and note ----------
+
+  function onTitleInput(ev: Event) {
+    const el = ev.currentTarget as HTMLTextAreaElement;
+    if (/[\r\n]/.test(el.value)) {
+      const pos = el.selectionStart ?? el.value.length;
+      el.value = el.value.replace(/[\r\n]+/g, " ");
+      el.setSelectionRange(pos, pos);
+    }
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Title and note]]
+  function onTitleChange(ev: Event) {
+    const el = ev.currentTarget as HTMLTextAreaElement;
+    const v = el.value.replace(/[\r\n]+/g, " ").trim();
+    if (!v) {
+      el.value = task.title;
+      resizeTextarea(el, 36, 220);
+    } else if (v !== task.title) {
+      void ctx.store.update(task.id, { title: v });
+    }
+  }
+
+  function onTitleKey(ev: KeyboardEvent) {
+    if (!isImeEvent(ev) && ev.key === "Enter") {
+      ev.preventDefault();
+      (ev.currentTarget as HTMLElement).blur();
+    }
+  }
+
+  let noteEl: HTMLTextAreaElement;
+  let noteTimer: number | null = null;
+  let noteDirty = false;
+  // @tg: implements:: [[openspec:task-detail#Title and note]]
+  async function flushNote(emit = false) {
+    if (noteTimer !== null) {
+      window.clearTimeout(noteTimer);
+      noteTimer = null;
+    }
+    if (!noteDirty) return;
+    noteDirty = false;
+    const nextNote = noteEl.value.split(/\r?\n/).filter((x) => x.trim());
+    if (nextNote.join("\n") !== task.note.join("\n")) await ctx.store.update(task.id, { note: nextNote }, emit);
+  }
+
+  function onNoteInput() {
+    noteDirty = true;
+    if (noteTimer !== null) window.clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => void flushNote(false), 600);
+  }
+
+  // ---------- Dates ----------
+
+  /**
+   * Date/time inputs: typing segment by segment fires change for every segment; saving immediately would redraw the drawer mid-input,
+   * interrupting the input and storing an incomplete date (e.g. year 0002). So while focused only the change is noted, and it is saved on leaving the input
+   * (or closing the drawer, Ctrl+Enter); changes made without focus (e.g. a touch picker) are still saved immediately.
+   */
+  const pendingFieldSaves = new Set<() => void>();
+  // @tg: implements:: [[openspec:task-detail#Dates, time and repeat]]
+  // @tg: implements:: [[openspec:task-detail#Saving date and time inputs]]
+  function saveOnLeave(save: (inp: HTMLInputElement) => void): Attachment<HTMLInputElement> {
+    return (inp) => {
+      let dirty = false;
+      // Track focus ourselves: when typing segment by segment, Chromium reports document.activeElement as body in the change event
+      let focused = false;
+      const flush = () => {
+        if (!dirty) return;
+        dirty = false;
+        save(inp);
+      };
+      const ac = new AbortController();
+      inp.addEventListener("focus", () => (focused = true), { signal: ac.signal });
+      inp.addEventListener(
+        "blur",
+        () => {
+          focused = false;
+          flush();
+        },
+        { signal: ac.signal }
+      );
+      inp.addEventListener(
+        "change",
+        () => {
+          if (focused) dirty = true;
+          else save(inp);
+        },
+        { signal: ac.signal }
+      );
+      pendingFieldSaves.add(flush);
+      return () => {
+        ac.abort();
+        pendingFieldSaves.delete(flush);
+      };
+    };
+  }
+
+  async function flushAll() {
+    for (const save of pendingFieldSaves) save();
+    await flushNote(false);
+  }
+
+  // Let the view save pending edits (closing the drawer, switching boards) and handle Ctrl/Cmd+Enter
+  $effect.pre(() => {
+    ctx.pendingDetailFlush = flushAll;
+    ctx.detailSaveAndClose = saveAndClose;
+  });
+
+  const startSave = saveOnLeave((inp) => {
+    const nextStart = inp.value || null;
+    if (nextStart === (task.startDate || null)) return;
+    const patch: Partial<TaskNode> = { startDate: nextStart };
+    if (nextStart && !task.due) patch.due = nextStart;
+    void ctx.store.update(task.id, patch);
+  });
+  const dueSave = saveOnLeave((inp) => {
+    if ((inp.value || null) !== (task.due || null)) void ctx.store.update(task.id, { due: inp.value || null });
+  });
+  const timeSave = saveOnLeave((inp) => {
+    if ((inp.value || null) !== (task.time || null)) void ctx.store.update(task.id, { time: inp.value || null });
+  });
+
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
+  function quickDate(date: string | null) {
+    if (date === null) void ctx.store.update(task.id, { due: null, startDate: null });
+    else void ctx.store.postpone(task.id, date);
+  }
+
+  /** Toolbar of the quick date buttons: arrow keys / Home / End only move focus, the whole group takes a single Tab stop */
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]]
+  function onQuickKey(ev: KeyboardEvent) {
+    const buttons = Array.from((ev.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>("button"));
+    const cur = buttons.indexOf(ev.target as HTMLButtonElement);
+    if (cur < 0 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    let next: number;
+    switch (ev.key) {
+      case "ArrowLeft":
+      case "ArrowUp":
+        next = (cur - 1 + buttons.length) % buttons.length;
+        break;
+      case "ArrowRight":
+      case "ArrowDown":
+        next = (cur + 1) % buttons.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = buttons.length - 1;
+        break;
+      default:
+        return;
+    }
+    ev.preventDefault();
+    // Keep the outer view from treating arrow keys as moving up/down in the task list
+    ev.stopPropagation();
+    buttons[next].focus();
+  }
+
+  // ---------- Subtasks ----------
+
+  function toggleDoneSubs() {
+    if (ctx.expandedDoneSubs.has(doneKey)) ctx.expandedDoneSubs.delete(doneKey);
+    else ctx.expandedDoneSubs.add(doneKey);
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
+  function onSubTitleChange(ev: Event, id: string, title: string) {
+    const el = ev.currentTarget as HTMLInputElement;
+    if (el.value.trim()) void ctx.store.update(id, { title: el.value.trim() });
+    else el.value = title;
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
+  async function onAddSubKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    const el = ev.currentTarget as HTMLInputElement;
+    if (ev.key === "Enter" && el.value.trim()) {
+      ev.preventDefault();
+      const title = el.value.trim();
+      el.value = "";
+      await ctx.store.addTask(list.name, title, task.id);
+    }
+  }
+
+  // ---------- List, tags and actions ----------
+
+  // @tg: implements:: [[openspec:task-detail#List selector]]
+  async function onListChange(ev: Event) {
+    const targetName = (ev.currentTarget as HTMLSelectElement).value;
+    if (!targetName || targetName === list.name) return;
+    await ctx.flushPendingEdits();
+    const movedId = await ctx.store.moveTask(task.id, targetName);
+    if (movedId) {
+      ctx.selectedId = movedId;
+      new Notice(tr("view.movedToListDetail", { targetName }));
+    }
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
+  function addTag(raw: string) {
+    const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
+    if (clean && !isValidTag(clean)) {
+      new Notice(tr("view.invalidTag"));
+      return;
+    }
+    if (clean && !(task.tags || []).includes(clean)) void ctx.store.update(task.id, { tags: [...(task.tags || []), clean] });
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
+  function removeTag(tg: string) {
+    void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => x !== tg) });
+  }
+
+  let tagSuggest: TagSuggest | null = null;
+  const tagInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new TagSuggest(ctx.app, el, ctx.store, { multi: false, exclude: () => task.tags || [], onPick: addTag });
+    // While the suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
+    const onModEnter = (ev: KeyboardEvent) => {
+      if (isImeEvent(ev)) return;
+      s.close();
+      saveAndClose(ev.shiftKey);
+      return false;
+    };
+    s.scope.register(["Mod"], "Enter", onModEnter);
+    s.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    tagSuggest = s;
+    return () => {
+      s.close();
+      tagSuggest = null;
+    };
+  };
+
+  function onTagKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    const el = ev.currentTarget as HTMLInputElement;
+    const plainEnter = ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey;
+    // While the suggestion list is open, Enter / Escape are handled by the list and no tag is added
+    if ((plainEnter || ev.key === "Escape") && tagSuggest?.consumes(ev)) return;
+    if (ev.key === "Enter") {
+      addTag(el.value);
+      el.value = "";
+    }
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Drawer footer]]
+  async function remove() {
+    await ctx.store.remove(task.id);
+    ctx.selectedId = null;
+    new Notice(tr("common.deleted"));
+  }
+
+  // @tg: implements:: [[openspec:task-detail#Drawer footer]]
+  function openInFile() {
+    void ctx.flushPendingEdits().then(() => ctx.openTaskInFile(task.id));
+  }
+</script>
+
+{#snippet subtask(c: { id: string; title: string; done: boolean })}
+  <div class="sx-subtask" class:is-done={c.done}>
+    <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
+    <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
+    <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
+  </div>
+{/snippet}
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="sx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)}>
+  <div class="sx-detail-head">
+    <button class="sx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
+    <!-- The list pill can be clicked to change the task's list directly -->
+    <div class="sx-detail-listpill sx-detail-list-picker c-{listInfo.color}" title={tr("view.clickToChangeList")}>
+      <span class="sx-list-ic sx-list-ic-sm c-{listInfo.color}" {@attach icon(listInfo.icon)}></span>
+      <select class="sx-detail-list-select" title={tr("view.changeList")} data-focus-key="list" value={list.name} onchange={onListChange}>
+        {#each listInfo.names as name (name)}<option value={name}>{name}</option>{/each}
+      </select>
+      <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
+    </div>
+    <button class="sx-icon-btn" title={tr("view.close")} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+  </div>
+
+  <div class="sx-detail-body">
+    <textarea
+      class="sx-detail-title sx-auto-ta"
+      placeholder={tr("view.taskName")}
+      data-focus-key="title"
+      rows="1"
+      value={titleText}
+      oninput={onTitleInput}
+      onchange={onTitleChange}
+      onkeydown={onTitleKey}
+      {@attach autoSize(36, 220, titleText)}
+    ></textarea>
+
+    <div class="sx-detail-label">{tr("view.note")}</div>
+    <textarea
+      bind:this={noteEl}
+      class="sx-detail-note sx-auto-ta"
+      placeholder={tr("view.addANote")}
+      data-focus-key="note"
+      rows="1"
+      value={noteText}
+      oninput={onNoteInput}
+      onblur={() => void flushNote(true)}
+      {@attach autoSize(38, 320, noteText)}
+    ></textarea>
+
+    <div class="sx-detail-subhead">
+      <div class="sx-detail-label">{tr("view.subtasks")}</div>
+      {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
+    </div>
+    {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
+    {#if doneSubs.length}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
+        <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+        <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
+      </div>
+      {#if showDoneSubs}
+        {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
+      {/if}
+    {/if}
+
+    <div class="sx-quickadd-box sx-sub-add-box">
+      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+      <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
+    </div>
+
+    <!-- Grouped card for date, time and repeat attributes -->
+    <div class="sx-detail-sec sx-prop-group sx-prop-date">
+      <div class="sx-detail-date-head">
+        <span class="sx-detail-label">{tr("view.dateRepeat")}</span>
+        {#if t.startDate && t.due && t.startDate < t.due}
+          <span class="sx-add-span-badge">{tr("common.durationDays", { days: diffDays(t.startDate, t.due) + 1 })}</span>
+        {/if}
+      </div>
+      <div class="sx-detail-row sx-detail-pair">
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
+          <input
+            class="sx-field-date"
+            type="date"
+            value={t.startDate || ""}
+            title={tr("view.startDateOptionalForMultiDay")}
+            data-focus-key="start"
+            {@attach startSave}
+          />
+        </div>
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
+          <input class="sx-field-date" type="date" value={t.due || ""} title={tr("common.dueDate")} data-focus-key="due" {@attach dueSave} />
+        </div>
+      </div>
+      <div class="sx-detail-row sx-detail-pair">
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("view.time")}</span>
+          <input class="sx-field-date" type="time" value={t.time || ""} title={tr("view.timeOptional")} data-focus-key="time" {@attach timeSave} />
+        </div>
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("view.repeat")}</span>
+          <select
+            class="sx-field-repeat"
+            data-focus-key="repeat"
+            value={t.repeat || ""}
+            onchange={(ev) => void ctx.store.update(task.id, { repeat: ev.currentTarget.value || null })}
+          >
+            {#each repeatOptions as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
+          </select>
+        </div>
+      </div>
+      {#if t.status === " "}
+        <!-- svelte-ignore a11y_interactive_supports_focus -->
+        <div class="sx-detail-row sx-detail-quick" role="toolbar" onkeydown={onQuickKey}>
+          {#each quickDates as q, i (q.label)}
+            <button
+              class="sx-btn sx-btn-xs"
+              data-focus-key="quick:{q.label}"
+              data-focus-group="quick"
+              tabindex={i === quickTabStop ? 0 : -1}
+              onfocus={() => (ctx.detailQuickIndex = i)}
+              onclick={() => quickDate(q.date)}>{q.label}</button
+            >
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <!-- Priority: colored quadrant pills consistent with the "New task" modal -->
+    <div class="sx-detail-date-head sx-detail-pri-head">
+      <span class="sx-detail-label">{tr("common.priority")}</span>
+      {#if t.postponed > 0}<span class="sx-detail-od-badge">{tr("view.postponedBadge", { count: t.postponed })}</span>{/if}
+    </div>
+    <PillGroup
+      class="sx-detail-pri-pills"
+      pills={PRIORITIES.map((o) => ({ label: o.label, cls: `sx-pri-pill ${o.cls}`, dot: true }))}
+      selected={PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)}
+      focusGroup="pri"
+      onSelect={(i) => {
+        const o = PRIORITIES[i];
+        if (o.imp !== t.important || o.urg !== t.urgent) void ctx.store.update(task.id, { important: o.imp, urgent: o.urg });
+      }}
+    />
+
+    <div class="sx-detail-label">{tr("common.tags")}</div>
+    <div class="sx-detail-tags sx-field-tag-box">
+      {#each t.tags as tg (tg)}
+        <span class="sx-detail-tag-pill">
+          <span>#{tg}</span>
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <span class="sx-tag-rm" onclick={() => removeTag(tg)}>×</span>
+        </span>
+      {/each}
+      <input class="sx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
+    </div>
+  </div>
+
+  <div class="sx-detail-btns">
+    <button class="sx-btn-primary" data-focus-key="btn:done" data-focus-group="bottom" onclick={() => void ctx.store.toggle(task.id)}>
+      {t.status === " " ? tr("common.complete") : tr("common.reopen")}
+    </button>
+    {#if t.status === " "}
+      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => void ctx.store.toggle(task.id, true)}>{tr("view.failed")}</button>
+    {/if}
+    <button class="sx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
+    <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
+  </div>
+</div>

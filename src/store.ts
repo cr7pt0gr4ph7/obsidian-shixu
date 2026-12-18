@@ -84,6 +84,7 @@ let emojiShorthands = false;
  * When enabled, "important" and "urgent" are written as ⏫ / 🔺, otherwise as fields. Both forms are always recognized when reading,
  * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
  */
+// @tg: implements:: [[openspec:task-file-format#Emoji shorthands for priority]]
 export function setEmojiShorthands(on: boolean) {
   emojiShorthands = on;
 }
@@ -93,6 +94,7 @@ export function getEmojiShorthands(): boolean {
 }
 
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names) */
+// @tg: implements:: [[openspec:task-file-format#Configurable field names]]
 export function setFieldNames(names: FieldNames) {
   fieldNames = { ...names };
   buildFieldRegexes();
@@ -108,6 +110,7 @@ export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
 let dayEmoji: DayEmoji = "📅";
 
 /** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */
+// @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
 export function setDayEmoji(e: DayEmoji) {
   dayEmoji = DAY_EMOJIS.includes(e) ? e : "📅";
 }
@@ -119,6 +122,7 @@ export function getDayEmoji(): DayEmoji {
 /** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
 let insertSpaceAfterDateEmoji = true;
 
+// @tg: implements:: [[openspec:task-file-format#Space after date emojis]]
 export function setInsertSpaceAfterDateEmoji(space: boolean) {
   insertSpaceAfterDateEmoji = space;
 }
@@ -165,6 +169,7 @@ const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
 const THEMATIC_BREAK_RE = /^\s*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 
 /** Whether the line is a task/list item (excluding horizontal rules) */
+// @tg: implements:: [[openspec:task-file-format#Task lines]]
 export function isTaskLine(line: string): boolean {
   return !THEMATIC_BREAK_RE.test(line) && TASK_LINE_RE.test(line);
 }
@@ -173,6 +178,7 @@ export function isTaskLine(line: string): boolean {
  * Split a list file into frontmatter, the descriptive text before the first task, and the task section;
  * taskLineOffset is the line number (0-based) of the task section's first line within the whole file.
  */
+// @tg: implements:: [[openspec:task-file-format#List file layout]]
 export function splitListFile(text: string): { frontmatter: string; preamble: string; taskText: string; taskLineOffset: number } {
   const { frontmatter, body: afterFm } = splitFrontmatter(text);
   const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
@@ -187,6 +193,11 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 
 
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
+// @tg: implements:: [[openspec:task-file-format#Task lines]]
+// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]]
+// @tg: implements:: [[openspec:task-file-format#Status and field attributes]]
+// @tg: implements:: [[openspec:task-file-format#Attribute value formats]]
+// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -284,6 +295,7 @@ export function parseTaskLine(line: string): TaskNode | null {
   return node;
 }
 
+// @tg: implements:: [[openspec:task-file-format#Writing task lines]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = "  ".repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -307,6 +319,9 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:task-file-format#Reading the task section]]
+// @tg: implements:: [[openspec:task-file-format#Subtasks and notes]]
+// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]]
 export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
   const roots: TaskNode[] = [];
   const stack: { node: TaskNode; indent: number }[] = [];
@@ -430,6 +445,7 @@ interface ListFile {
 }
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
+// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.startDate && t.due && t.startDate <= t.due) {
     return dateStr >= t.startDate && dateStr <= t.due;
@@ -545,6 +561,7 @@ export class TaskStore extends Events {
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "zh"));
   }
 
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]]
   isSelfWrite(path: string): boolean {
     const ts = this.selfWriteTimestamps.get(normalizePath(path));
     if (!ts) return false;
@@ -573,6 +590,7 @@ export class TaskStore extends Events {
     if (this.undoStack.length > 30) this.undoStack.shift();
   }
 
+  // @tg: implements:: [[openspec:task-operations#Undo]]
   async undo(): Promise<string | null> {
     const entry = this.undoStack.pop();
     if (!entry) return null;
@@ -587,6 +605,7 @@ export class TaskStore extends Events {
     return entry.label;
   }
 
+  // @tg: implements:: [[openspec:task-lists#List color and icon]]
   colorOf(name: string): string {
     const s = this.getSettings();
     if (!s.listColors) s.listColors = {};
@@ -598,6 +617,8 @@ export class TaskStore extends Events {
     return s.listColors[name];
   }
 
+  // @tg: implements:: [[openspec:task-lists#List color and icon]]
+  // @tg: implements:: [[openspec:task-lists#Default list icon]]
   iconOf(name: string): string {
     const s = this.getSettings();
     if (s.listIcons && s.listIcons[name]) return s.listIcons[name];
@@ -648,6 +669,7 @@ export class TaskStore extends Events {
   }
 
   /** Pin / unpin a list to the sidebar's "My favorites" */
+  // @tg: implements:: [[openspec:task-lists#Pinning to favorites]]
   async setListPinned(name: string, pinned: boolean) {
     const s = this.getSettings();
     if (pinned) this.expandEmptyFavorites();
@@ -658,6 +680,7 @@ export class TaskStore extends Events {
   }
 
   /** Pin / unpin a tag to the sidebar's "My favorites" */
+  // @tg: implements:: [[openspec:task-lists#Pinning to favorites]]
   async setTagPinned(tag: string, pinned: boolean) {
     const s = this.getSettings();
     if (pinned) this.expandEmptyFavorites();
@@ -675,6 +698,7 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
+  // @tg: implements:: [[openspec:task-lists#List order]]
   private sortLists(entries: ListFile[]): ListFile[] {
     const order = this.getSettings().listOrder || [];
     const idx = (n: string) => {
@@ -688,6 +712,7 @@ export class TaskStore extends Events {
    * List files: Markdown files under the list folder; with recursion enabled this includes all subfolders (but skips memo folders nested inside).
    * The list name is the path relative to the list folder (without .md), so lists in subfolders carry the path, e.g. "Work/Projects".
    */
+  // @tg: implements:: [[openspec:task-lists#List discovery]]
   private listFiles(): ListFile[] {
     const folder = this.folder;
     const memo = this.memoFolder;
@@ -712,6 +737,7 @@ export class TaskStore extends Events {
   }
 
   /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
+  // @tg: implements:: [[openspec:memos#Memo files and categories]]
   memoFiles(): TFile[] {
     const memo = this.memoFolder;
     const tasks = this.folder;
@@ -719,6 +745,7 @@ export class TaskStore extends Events {
     return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)));
   }
 
+  // @tg: implements:: [[openspec:task-lists#List order]]
   async moveList(name: string, delta: number) {
     const s = this.getSettings();
     const names = this.sortLists(this.listFiles()).map((e) => e.name);
@@ -734,6 +761,7 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
+  // @tg: implements:: [[openspec:task-lists#List order]]
   async reorderList(fromName: string, toName: string) {
     if (fromName === toName) return;
     const s = this.getSettings();
@@ -773,6 +801,8 @@ export class TaskStore extends Events {
     return this.app.vault.create(path, content);
   }
 
+  // @tg: implements:: [[openspec:localization#Language-dependent defaults]]
+  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]]
   async load(runAutoPostpone = true) {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
@@ -828,6 +858,7 @@ export class TaskStore extends Events {
     }
   }
 
+  // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   async applyAutoPostpone(): Promise<number> {
     const now = today();
     let totalCount = 0;
@@ -848,6 +879,7 @@ export class TaskStore extends Events {
     return totalCount;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   async postponeAllOverdue(): Promise<number> {
     const now = today();
     const affected: ListInfo[] = [];
@@ -893,6 +925,7 @@ export class TaskStore extends Events {
    * Maps the task's pre-order position in the tree to the re-parsed file content; if the file was changed externally and no longer matches,
    * falls back to matching by title, returning null if still not found.
    */
+  // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
   async locateTask(id: string): Promise<{ path: string; line: number | null } | null> {
     const hit = this.find(id);
     if (!hit) return null;
@@ -924,6 +957,7 @@ export class TaskStore extends Events {
    * Change of field names or emoji shorthand setting: don't rewrite existing files, just re-read lists with the new settings.
    * Files only use the new form the next time the plugin saves that list.
    */
+  // @tg: implements:: [[openspec:task-file-format#Field values and renaming]]
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
     if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
@@ -932,6 +966,7 @@ export class TaskStore extends Events {
   }
 
   /** Re-parse lists after switching the date emoji (files are written with the new emoji on their next save) */
+  // @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
   async applyDayEmoji(next: DayEmoji) {
     setDayEmoji(next);
     await this.load(false);
@@ -947,6 +982,8 @@ export class TaskStore extends Events {
     if (emit) this.trigger("update");
   }
 
+  // @tg: implements:: [[openspec:task-lists#Creating lists]]
+  // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<boolean> {
     const target = this.listTarget(name);
     if (!target) return false;
@@ -963,6 +1000,7 @@ export class TaskStore extends Events {
     return true;
   }
 
+  // @tg: implements:: [[openspec:task-lists#Deleting lists]]
   async deleteList(name: string): Promise<boolean> {
     const list = this.list(name);
     if (!list) return false;
@@ -982,6 +1020,7 @@ export class TaskStore extends Events {
     return true;
   }
 
+  // @tg: implements:: [[openspec:task-lists#Renaming lists]]
   async renameList(oldName: string, newName: string): Promise<boolean> {
     const target = this.listTarget(newName);
     if (!target || target.name === oldName) return false;
@@ -1017,6 +1056,7 @@ export class TaskStore extends Events {
     return true;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Adding a task]]
   async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults): Promise<string | null> {
     const list = this.list(listName);
     if (!list || !input.trim()) return null;
@@ -1054,6 +1094,8 @@ export class TaskStore extends Events {
     return node.id;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Editing a task]]
+  // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
   async update(id: string, patch: Partial<TaskNode>, emit = true) {
     const hit = this.find(id);
     if (!hit) return;
@@ -1076,6 +1118,7 @@ export class TaskStore extends Events {
     await this.persist(hit.list, emit);
   }
 
+  // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
   async toggle(id: string, fail = false) {
     const hit = this.find(id);
     if (!hit) return;
@@ -1100,6 +1143,7 @@ export class TaskStore extends Events {
     await this.persist(hit.list);
   }
 
+  // @tg: implements:: [[openspec:task-operations#Deleting tasks]]
   async remove(id: string) {
     const hit = this.find(id);
     if (!hit) return;
@@ -1108,6 +1152,7 @@ export class TaskStore extends Events {
     await this.persist(hit.list);
   }
 
+  // @tg: implements:: [[openspec:task-operations#Postponed counter]]
   async postpone(id: string, dateStr: string) {
     const hit = this.find(id);
     if (!hit) return;
@@ -1128,6 +1173,8 @@ export class TaskStore extends Events {
    * - beforeTaskId: insert before that task;
    * - toEnd: move to the end even within the same list (used for dragging to the end of a list).
    */
+  // @tg: implements:: [[openspec:task-operations#Moving tasks between lists]]
+  // @tg: implements:: [[openspec:task-operations#Manual order within lists]]
   async moveTask(id: string, targetName: string, beforeTaskId?: string | null, toEnd = false): Promise<string | null> {
     if (beforeTaskId === id) return id;
     const hit = this.find(id);
@@ -1168,6 +1215,7 @@ export class TaskStore extends Events {
    * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
    * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
    */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
   async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
     if (id === beforeId || !dayIds.includes(id)) return false;
     const ids = dayIds.filter((x) => x !== id);
@@ -1191,6 +1239,7 @@ export class TaskStore extends Events {
   }
 
   /** Remove the `[order::n]` field from these tasks (resetting the day view's manual sort); undoable in one step */
+  // @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
   async clearOrder(ids: string[]): Promise<number> {
     const hits = ids
       .map((id) => this.find(id))
@@ -1205,11 +1254,13 @@ export class TaskStore extends Events {
   }
 
   /** Returns today when "Set created date" is enabled, otherwise null */
+  // @tg: implements:: [[openspec:task-file-format#Created date]]
   private createdDate(): string | null {
     return this.getSettings().setCreatedDate ? today() : null;
   }
 
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
+  // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -1250,6 +1301,7 @@ export class TaskStore extends Events {
 
   // ---------- Batch operations (all undoable in one step) ----------
 
+  // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchComplete(ids: string[]) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
@@ -1266,6 +1318,7 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchPostpone(ids: string[], dateStr: string) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
     if (!hits.length) return 0;
@@ -1283,6 +1336,7 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchMove(ids: string[], targetName: string) {
     const target = this.list(targetName);
     if (!target) return 0;
@@ -1299,6 +1353,7 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchDelete(ids: string[]) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
     if (!hits.length) return 0;

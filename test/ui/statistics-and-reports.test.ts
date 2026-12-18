@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
-import { expectFailure } from "../expect-failure";
 
 const STATS = { defaultSection: "stats" as const };
 const kpi = (h: Harness, label: string) => h.$$(".sx-kpi-card").find((c) => text(c.querySelector(".sx-kpi-label")) === label)!;
@@ -570,7 +569,7 @@ describe("statistics and reports", () => {
     // Fails on the current implementation: the report items of the mobile ⋯ menu swallow clipboard
     // errors without any notice.
     // @tg: verifies:: [[openspec:statistics-and-reports#Clipboard failure]]
-    it("shows a generated notice when copying from the mobile menu fails", expectFailure("the mobile menu's report items swallow clipboard errors without a notice"), async () => {
+    it("shows a generated notice when copying from the mobile menu fails", async () => {
       const h = await setup({ files: { Home: "" }, coarse: true });
       h.clipboard.failing = true;
       await h.click(h.$(".sx-mobile-more-btn")!);
