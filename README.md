@@ -76,9 +76,9 @@ color: "#2563eb"
 ---
 
 - [ ] Prepare Q4 architecture review ⏫ 🔺 🛫 2026-12-08 📅 2026-12-10 ⏰ 14:00 #work #review
-    Confirm benchmark numbers with backend team before Friday
-    - [x] Collect latency metrics ✅ 2026-12-08
-    - [ ] Draft executive summary slides #slides
+  > Confirm benchmark numbers with backend team before Friday
+  - [x] Collect latency metrics ✅ 2026-12-08
+  - [ ] Draft executive summary slides #slides
 - [ ] Weekly team sync 🔁 every week 📅 2026-12-11 ⏰ 10:00 #team
 - [x] Publish plugin release notes ✅ 2026-12-07 #release
 - [-] Cancelled vendor demo #archive
@@ -97,7 +97,8 @@ color: "#2563eb"
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |
 | `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields**) |
-| 4-space indent | Subtasks (`- [ ] ...`) or multi-line task notes |
+| 2-space indent | Subtasks (`- [ ] ...`), one level deeper per 2 spaces (deeper indents and tabs are also read) |
+| `  > text` | Task note, one `>` line per note line |
 
 The field names are configurable under **Settings → Markdown fields**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
 
