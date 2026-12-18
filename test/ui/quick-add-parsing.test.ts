@@ -118,10 +118,36 @@ describe("quick add parsing", () => {
     // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Weekend on a Saturday]]
     it("gives today for the weekend on a Saturday", async () => {
       const h = await boot();
-      expect(await dues(h, ["weekend", "this weekend", "周末"])).toEqual({
+      expect(await dues(h, ["weekend", "this weekend", "周末", "本周末", "这周末"])).toEqual({
         weekend: "2026-12-05",
         "this weekend": "2026-12-05",
         周末: "2026-12-05",
+        本周末: "2026-12-05",
+        这周末: "2026-12-05",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates#This weekend on a Sunday]]
+    it("gives today for this weekend but the next Saturday for weekend on a Sunday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
+      expect(await dues(h, ["this weekend", "本周末", "这周末", "weekend", "周末"])).toEqual({
+        "this weekend": "2026-12-06",
+        本周末: "2026-12-06",
+        这周末: "2026-12-06",
+        weekend: "2026-12-12",
+        周末: "2026-12-12",
+      });
+      expect(h.store.list("Home")!.tasks.map((t) => t.title)).toEqual(["x", "x", "x", "x", "x"]);
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates#This weekend on a weekday]]
+    it("gives the coming Saturday for this weekend on a Wednesday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["this weekend", "本周末", "这周末", "weekend"])).toEqual({
+        "this weekend": "2026-12-12",
+        本周末: "2026-12-12",
+        这周末: "2026-12-12",
+        weekend: "2026-12-12",
       });
     });
 
@@ -129,6 +155,48 @@ describe("quick add parsing", () => {
     it("gives the coming Saturday for the weekend on a Wednesday", async () => {
       const h = await boot(["zh", "en"], { now: "2026-12-09T10:00" });
       expect(await add(h, "x weekend")).toMatchObject({ title: "x", due: "2026-12-12" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Saturday]]
+    it("gives the Saturday a week later for next weekend and coming weekend on a Saturday", async () => {
+      const h = await boot();
+      expect(await dues(h, ["next weekend", "下周末", "下个周末", "coming weekend", "next saturday"])).toEqual({
+        "next weekend": "2026-12-12",
+        下周末: "2026-12-12",
+        下个周末: "2026-12-12",
+        "coming weekend": "2026-12-12",
+        "next saturday": "2026-12-12",
+      });
+      expect(h.store.list("Home")!.tasks.map((t) => t.title)).toEqual(["x", "x", "x", "x", "x"]);
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a weekday]]
+    it("gives next week's Saturday for next weekend and this week's for coming weekend on a Wednesday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["next weekend", "下周末", "下个周末", "next saturday", "coming weekend"])).toEqual({
+        "next weekend": "2026-12-19",
+        下周末: "2026-12-19",
+        下个周末: "2026-12-19",
+        "next saturday": "2026-12-19",
+        "coming weekend": "2026-12-12",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Sunday]]
+    it("gives the Saturday six days later for coming weekend and 13 days later for next weekend on a Sunday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
+      expect(await dues(h, ["next weekend", "下周末", "coming weekend", "weekend"])).toEqual({
+        "next weekend": "2026-12-19",
+        下周末: "2026-12-19",
+        "coming weekend": "2026-12-12",
+        weekend: "2026-12-12",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Dates]]
+    it("recognizes 下周末 joined to the title", async () => {
+      const h = await boot();
+      expect(await add(h, "下周末开会")).toMatchObject({ title: "开会", due: "2026-12-12" });
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Dates#End of month in Chinese]]
@@ -435,8 +503,8 @@ describe("quick add parsing", () => {
       const h = await boot();
       const en = desc(h, "English");
       const zh = desc(h, "Chinese (中文)");
-      for (const k of ["eom", "end of month", "tmr", "every weekday", "urgent and important"]) expect(en, k).toContain(k);
-      for (const k of ["月底", "大后天", "星期天", "每个工作日", "紧急且重要"]) expect(zh, k).toContain(k);
+      for (const k of ["eom", "end of month", "tmr", "this weekend", "next weekend", "coming weekend", "every weekday", "urgent and important"]) expect(en, k).toContain(k);
+      for (const k of ["月底", "大后天", "本周末", "这周末", "下周末", "下个周末", "星期天", "每个工作日", "紧急且重要"]) expect(zh, k).toContain(k);
       expect(en).not.toContain("月底");
       expect(zh).not.toContain("eom");
 

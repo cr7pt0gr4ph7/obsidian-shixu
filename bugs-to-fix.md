@@ -13,15 +13,6 @@ The two specs conflict: the recurrence spec computes from the task's date, while
 
 Possible fixes: remember the original date when auto-postpone moves a task (for example in a field) and count the next occurrence from it, or leave repeating tasks out of auto-postpone. Or, if the current behavior is intended, state in the recurrence spec that its scenarios assume auto-postpone is off and add a scenario for an auto-postponed task.
 
-## "Weekend" in the detail drawer picks a Friday on Saturdays
-
-The "Weekend" quick date button should move a task to the coming Saturday. The drawer's `quickDates` (`src/view/task/TaskDetail.svelte`) computes the offset as `(6 - base.getDay() + 7) % 7 || 6`. On a Saturday the first part is 0, so it adds 6 days and picks the next Friday (2026-12-11 for Saturday 2026-12-05) instead of a Saturday.
-
-- Spec: `openspec/specs/task-detail/spec.md`, requirement "Quick date buttons".
-- Failing test in `test/ui/task-detail.test.ts`, under "quick date buttons": "picks a Saturday with Weekend when today is a Saturday".
-
-Likely fix: use `|| 7` instead of `|| 6`, or decide whether "the coming Saturday" on a Saturday means today and state it in the spec.
-
 ## The note field's growth is faked
 
 jsdom computes no layout, so a textarea's `scrollHeight` is always 0. The test makes `scrollHeight` follow the number of lines, then checks the height that `resizeTextarea` (`src/view/controls/autoSize.ts`) sets in `--sx-ta-h`. It does not check that the field really grows on screen, for example that the CSS uses `--sx-ta-h` or that long text scrolls once the field reaches its maximum height.

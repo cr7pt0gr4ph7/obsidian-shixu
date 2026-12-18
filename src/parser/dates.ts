@@ -35,6 +35,12 @@ export function addDays(d: Date, n: number): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 }
 
+/** The coming Saturday: `d` itself on a Saturday, otherwise the next Saturday after it (6 days ahead on a Sunday) */
+// @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
+export function nextSaturday(d: Date): Date {
+  return addDays(d, (6 - d.getDay() + 7) % 7);
+}
+
 /** Compute b - a in calendar days (uses UTC to avoid DST errors) */
 export function diffDays(aStr: string, bStr: string): number {
   const a = parseDate(aStr);

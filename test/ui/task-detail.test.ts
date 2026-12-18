@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, setup, text } from "./harness";
-import { expectFailure } from "../expect-failure";
+import { parseSmartInput } from "../../src/parser/quickAdd";
 
 const ALL = { defaultSection: "list" as const };
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
@@ -580,14 +580,34 @@ describe("task detail", () => {
       expect(h.lines("Home")[0]).toBe("- [ ] fri 📅 2026-12-05");
     });
 
-    // Fails on the current implementation: on a Saturday, "Weekend" adds `0 || 6` days and picks the
-    // next Friday instead of a Saturday.
+    // @tg: verifies:: [[openspec:task-detail#Quick date buttons#Weekend on a Saturday]]
+    it("keeps today with Weekend when today is Saturday 2026-12-05", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2026-12-05T10:00" });
+      await open(h, "a");
+      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Quick date buttons#Weekend on a Sunday]]
+    it("moves to the next Saturday with Weekend when today is Sunday 2026-12-06", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2026-12-06T10:00" });
+      await open(h, "a");
+      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12"]);
+    });
+
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons]]
-    it("picks a Saturday with Weekend when today is a Saturday", expectFailure("on a Saturday, Weekend adds 6 days and picks the next Friday"), async () => {
-      const s = await setup({ files: { Home: "- [ ] sat" }, settings: ALL }); // Saturday 2026-12-05
-      await open(s, "sat");
-      await s.click(s.byText(".sx-detail-quick button", "Weekend", d(s)));
-      expect(s.lines("Home")[0]).toBe("- [ ] sat 📅 2026-12-12");
+    it.each([
+      ["Saturday", "2026-12-05", "2026-12-05"],
+      ["Sunday", "2026-12-06", "2026-12-12"],
+      ["Monday", "2026-12-07", "2026-12-12"],
+      ["Friday", "2026-12-11", "2026-12-12"],
+    ])("agrees with the quick-add word weekend on a %s (%s → %s)", async (_name, day, sat) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: `${day}T10:00` });
+      await open(h, "a");
+      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      expect(h.lines("Home")).toEqual([`- [ ] a 📅 ${sat}`]);
+      expect(parseSmartInput("a weekend", day).due).toBe(sat);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons]]
