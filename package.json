@@ -22,7 +22,8 @@
     "svelte-check": "^4.8.1",
     "tslib": "^2",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "i18next": "^27.2.13"

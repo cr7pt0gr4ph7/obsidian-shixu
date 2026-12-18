@@ -1,0 +1,37 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Moving a task to another list keeps the text]]
+description: A task moved to the end of another list takes its note and subtasks, the text around it stays
+changes:
+  - type: move
+    text: report
+    to: { file: Work.md }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] dishes
+
+      ## Later
+      - [ ] report #work
+        > numbers from Q3
+        - [ ] draft
+      - [ ] laundry
+    after: |
+      # Home
+
+      - [ ] dishes
+
+      ## Later
+      - [ ] laundry
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] standup
+    after: |
+      # Work
+
+      - [ ] standup
+      - [ ] report #work
+        > numbers from Q3
+        - [ ] draft

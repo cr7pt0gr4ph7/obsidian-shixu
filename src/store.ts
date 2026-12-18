@@ -619,11 +619,11 @@ export function parseTaskSection(
       blanks.forEach(() => addNote(owner!, ""));
       blanks = [];
       const quoted = /^\s*>/.test(line) && indent - owner.col <= 3;
-      const content = owner === para && indent < owner.col ? line.trimStart() : noteText(owner, line, true);
+      const content: string = owner === para && indent < owner.col ? line.trimStart() : noteText(owner, line, true);
       addNote(owner, content);
       const f = fenceOpen(content);
       if (f) fence = { ...f, owner, quoted };
-      const indentedCode = !para && indent - owner.col >= 4;
+      const indentedCode: boolean = !para && indent - owner.col >= 4;
       para = !f && !indentedCode && isParagraphText(content) ? owner : null;
     } else {
       // The list ends here: this line and everything up to the next task line belong to no task

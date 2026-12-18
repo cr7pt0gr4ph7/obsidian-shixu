@@ -1,0 +1,26 @@
+description: Several changes in a row; each one finds its task in the file as the changes before it left it
+changes:
+  - type: add
+    data: { title: c }
+  - type: move
+    text: "- [ ] c"
+    before: { text: "- [ ] a" }
+  # c is now on line 3, a on line 4
+  - type: complete
+    line: 4
+  - type: update
+    line: 3
+    data: { title: c (first) }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] c (first)
+      - [x] a ✅ 2026-12-05
+      - [ ] b

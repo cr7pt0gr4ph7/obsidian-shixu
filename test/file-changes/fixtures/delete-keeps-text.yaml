@@ -1,0 +1,22 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Deleting a task keeps the text]]
+description: Deleting a task removes its own lines only; the text below it stays
+changes:
+  - type: delete
+    text: "- [ ] a"
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+        > note of a
+        - [ ] subtask of a
+
+      Later:
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] b
+
+      Later:

@@ -1,0 +1,32 @@
+description: A task moved before a task of another list lands right above it
+changes:
+  - type: move
+    text: report
+    before: { text: retro, file: Work.md }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] report
+      - [ ] dishes
+    after: |
+      # Home
+
+      - [ ] dishes
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] standup
+
+      Friday:
+      - [ ] retro
+    after: |
+      # Work
+
+      - [ ] standup
+
+      Friday:
+      - [ ] report
+      - [ ] retro

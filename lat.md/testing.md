@@ -18,3 +18,26 @@ The harness's `lang` option only switches the translations. Default folders, fie
 The phone layout is pure CSS, so `setup({ width })` loads the compiled stylesheet with each `@media (max-width: …)` block kept or dropped for that width (jsdom ignores media queries), and tests read `getComputedStyle`.
 
 The [[import]] tool is a Node script rather than a view, so `test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
+
+## File change fixtures
+
+How the store rewrites list files is tested with data files: each fixture in `test/file-changes/fixtures/` holds the list files before, a list of changes and the files after.
+
+The runner (`test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. The format is described in `test/file-changes/README.md`.
+
+A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code.
+
+<option id="yaml-fixtures" outcome="chosen">
+
+YAML fixtures with whole files before and after. Every save shows up as an exact diff, including empty lines and text outside tasks, and a new case needs no code.
+
+</option>
+
+<option id="inline-tests" outcome="rejected">
+
+Vitest tests that build store state in code. They tend to check only the lines a test is about, and the long Markdown strings with escaped line breaks are hard to read.
+
+</option>
+
+- motivated_by:: [[decisions#Text outside tasks stays in place]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary}

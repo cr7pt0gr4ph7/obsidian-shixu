@@ -1,0 +1,20 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Reordering keeps the text in place]]
+description: Moving a task above another leaves the text between them in place
+changes:
+  - type: move
+    text: "- [ ] b"
+    before: { text: "- [ ] a" }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      ---
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] b
+      ---
+      - [ ] a

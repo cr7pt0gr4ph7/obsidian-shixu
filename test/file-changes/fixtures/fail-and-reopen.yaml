@@ -1,0 +1,42 @@
+# @tg: verifies:: [[openspec:task-file-format#Repeated empty lines are collapsed#Empty lines in a fenced code block]]
+# @tg: verifies:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
+description: Failing and reopening tasks; a code block's empty lines stay, other runs of empty lines collapse
+now: 2026-12-08T09:00
+changes:
+  - type: fail
+    text: "- [ ] vendor demo"
+  - type: reopen
+    text: "release notes"
+files:
+  Home.md:
+    before: |
+      # Home
+
+      Intro
+
+
+      - [ ] vendor demo
+      - [x] release notes ✅ 2026-12-07
+
+
+
+      ```sh
+      npm run build
+
+
+      npm test
+      ```
+    after: |
+      # Home
+
+      Intro
+
+      - [-] vendor demo ❌ 2026-12-08
+      - [ ] release notes
+
+      ```sh
+      npm run build
+
+
+      npm test
+      ```

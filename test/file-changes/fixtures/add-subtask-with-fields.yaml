@@ -1,0 +1,25 @@
+description: A subtask is added below its parent's note and subtasks; fields addTask does not take are set by an update
+settings:
+  setCreatedDate: true
+changes:
+  - type: add
+    parent: { text: Parent }
+    data:
+      title: new step
+      important: true
+      order: 2
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] Parent
+          indented note
+        - [ ] first step
+    after: |
+      # Home
+
+      - [ ] Parent
+        > indented note
+        - [ ] first step
+        - [ ] new step ➕ 2026-12-05 [important::yes] [order::2]

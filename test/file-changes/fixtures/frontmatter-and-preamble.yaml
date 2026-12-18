@@ -1,0 +1,33 @@
+# @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list with frontmatter and preamble]]
+# @tg: verifies:: [[openspec:task-file-format#Task lines#Code block before the first task]]
+description: Frontmatter, preamble and a code block with task lines before the first task are kept
+settings:
+  dayEmoji: "⏳"
+changes:
+  - type: update
+    text: "- [ ] a"
+    data: { due: 2026-12-10 }
+files:
+  Home.md:
+    before: |
+      ---
+      icon: home
+      ---
+      # Home
+      About this list:
+      ```
+      - [ ] example task
+      ```
+      - [ ] a 📅 2026-12-09
+    after: |
+      ---
+      icon: home
+      ---
+      # Home
+
+      About this list:
+      ```
+      - [ ] example task
+      ```
+
+      - [ ] a ⏳ 2026-12-10 [postponed::1]
