@@ -40,15 +40,6 @@ The two specs conflict: the recurrence spec computes from the task's date, while
 
 Possible fixes: remember the original date when auto-postpone moves a task (for example in a field) and count the next occurrence from it, or leave repeating tasks out of auto-postpone. Or, if the current behavior is intended, state in the recurrence spec that its scenarios assume auto-postpone is off and add a scenario for an auto-postponed task.
 
-## Clicking a tag group row doesn't collapse the group
-
-In tag tree display, a parent path that no task uses as a tag itself is shown as a group row. Only the row's chevron collapses or expands the group. A click on the rest of the row runs the handler meant for tag entries (`onclick` in `src/view/rail/RailTagItem.svelte`): it sets `ctx.activeTag` to the row's empty tag, so nothing visible changes. Folder rows in "My lists" collapse when clicked anywhere.
-
-- Spec: `openspec/specs/sidebar/spec.md`, requirement "Tag tree display", scenario "Collapse a tag group".
-- Failing test in `test/ui/sidebar.test.ts`, under "tag tree display": "hides and shows a group's tags when its row is clicked".
-
-Likely fix: in `onclick`, call `toggle.onToggle()` and return when the row has no tag of its own (`!tag && toggle`).
-
 ## "Weekend" in the detail drawer picks a Friday on Saturdays
 
 The "Weekend" quick date button should move a task to the coming Saturday. The drawer's `quickDates` (`src/view/task/TaskDetail.svelte`) computes the offset as `(6 - base.getDay() + 7) % 7 || 6`. On a Saturday the first part is 0, so it adds 6 days and picks the next Friday (2026-12-11 for Saturday 2026-12-05) instead of a Saturday.

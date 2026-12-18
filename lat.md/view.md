@@ -95,11 +95,14 @@ A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open t
 
 The left column of the view: the sections with their open-task counts, then "My favorites", "My lists" and "Tags", each collapsible and searchable. Lists and tags can be shown as trees by `/`.
 
+In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
+
 Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#My lists]]
 - defines:: [[openspec:sidebar#List tree display]]
+- defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 
 ## Header
