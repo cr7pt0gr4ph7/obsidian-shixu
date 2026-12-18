@@ -78,15 +78,6 @@ In tag tree display, a parent path that no task uses as a tag itself is shown as
 
 Likely fix: in the row's `click` handler, call `toggle.onToggle()` and return when the row has no tag of its own (`!tag && toggle`).
 
-## Unclear order of tag groups in tree display
-
-The scenario "Tags before groups" lists the groups as `project`, then `area`, for the tags `project/a`, `home` and `area/x`. The plugin shows `area` before `project`: `RailTags.renderTree` (`src/view/rail/tags.ts`) keeps the tags' order by open count, then by name, within each level, and both groups have one open task. The spec doesn't say whether the scenario's order is required or just the order the tags were named in. Folders in "My lists" follow the order of their first list (scenario "Folder order"), but tags have no order of their own.
-
-- Spec: `openspec/specs/sidebar/spec.md`, requirement "Tag tree display", scenario "Tags before groups".
-- Test in `test/ui/sidebar.test.ts`, under "tag tree display": "shows tags without children before the groups". It checks only that `home` comes before the groups, not the order of the groups, so it passes.
-
-If `project`, `area` is the intended order, this is a bug: the groups would need an order such as the order in which their tags first appear in the tasks. Otherwise, state in the requirement that groups are sorted like tags (by open count, then by name) and list the scenario's groups as `area` and `project`.
-
 ## "Weekend" in the detail drawer picks a Friday on Saturdays
 
 The "Weekend" quick date button should move a task to the coming Saturday. `TaskDetail.build` (`src/view/task/detail.ts`) computes the offset as `(6 - base.getDay() + 7) % 7 || 6`. On a Saturday the first part is 0, so it adds 6 days and picks the next Friday (2026-12-11 for Saturday 2026-12-05) instead of a Saturday.

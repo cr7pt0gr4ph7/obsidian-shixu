@@ -179,7 +179,9 @@ favorites").
 
 With tree display on, tags SHALL be nested by `/`; parent paths that are not used as
 tags themselves SHALL be shown as collapsible group rows, and in each level tags without children
-SHALL come before groups.
+SHALL come before groups. Within the tags without children and within the groups, the order of
+"Tags" SHALL be kept: a group is placed by its first tag in that order (the one with the most open
+tasks, then by name).
 
 #### Scenario: Nested tags
 - **GIVEN** the tags `project/a` and `project/b`
@@ -189,7 +191,12 @@ SHALL come before groups.
 #### Scenario: Tags before groups
 - **GIVEN** the tags `project/a`, `home` and `area/x`
 - **WHEN** tree display is on
-- **THEN** `home` is shown first, then the groups `project` and `area`
+- **THEN** `home` is shown first, then the groups `area` and `project`
+
+#### Scenario: Group order
+- **GIVEN** `#area/x` has one open task and `#project/a` has two
+- **WHEN** tree display is on
+- **THEN** the group `project` is shown before the group `area`
 
 #### Scenario: Collapse a tag group
 - **GIVEN** tree display is on and the tags `project/a` and `project/b`

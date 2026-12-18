@@ -149,6 +149,8 @@ A `#tag` in a task's line, following Obsidian's tag rules: letters of any script
 
 Tags are stored in the title text and written right after the title. A task matches a tag filter if it or one of its subtasks has the tag.
 
+The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
+
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:sidebar#Tags group]]

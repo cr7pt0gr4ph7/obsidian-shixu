@@ -499,9 +499,15 @@ describe("sidebar", () => {
     it("shows tags without children before the groups", async () => {
       const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #home\n- [ ] c #area/x" }, settings: { tagTreeView: true } });
       expect(tags(h)[0]).toBe("home");
-      // The scenario doesn't fix the order of the groups; the tags keep their order by count and name
-      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label).sort()).toEqual(["area", "project"]);
+      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label)).toEqual(["area", "project"]);
       expect(tags(h)).toEqual(["home", "area", "x", "project", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Group order]]
+    it("places a group by the open count of its first tag", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #area/x\n- [ ] b #project/a\n- [ ] c #project/a" }, settings: { tagTreeView: true } });
+      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label)).toEqual(["project", "area"]);
+      expect(tags(h)).toEqual(["project", "a", "area", "x"]);
     });
 
     // @tg: verifies:: [[openspec:sidebar#Tag tree display#Collapse a tag group]]
