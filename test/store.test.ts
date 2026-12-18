@@ -82,6 +82,48 @@ describe("isUnscheduled: neither a date nor a start date", () => {
     ["- [ ] both 🛫 2026-12-08 📅 2026-12-10", false],
   ])("%s → %s", (line, expected) => {
     expect(isUnscheduled(parse(line))).toBe(expected);
+    });
+});
+
+describe("lines that are neither task nor note lines are kept as notes", () => {
+  it("reads indented plain text as a note of the task above", () => {
+    const [p] = parseMarkdown("- [ ] Parent\n    first note line\n    - [ ] Child");
+    expect(p).toMatchObject({ title: "Parent", note: ["first note line"] });
+    expect(p.children.map((c) => c.title)).toEqual(["Child"]);
+    expect(serializeTasks([p])).toBe("- [ ] Parent\n  > first note line\n  - [ ] Child\n");
+  });
+
+  it("keeps a > line after an empty line as a note of the task above", () => {
+    const [a, b] = parseMarkdown("- [ ] a\n\n> later\n- [ ] b");
+    expect(a.note).toEqual(["later"]);
+    expect(b.note).toEqual([]);
+  });
+
+  it("adds plain text after a subtask to the subtask", () => {
+    const [a] = parseMarkdown("- [ ] a\n  - [ ] c\nremark");
+    expect(a.note).toEqual([]);
+    expect(a.children[0].note).toEqual(["remark"]);
+  });
+
+  it("keeps tabs and inner whitespace of the text, but not its indentation", () => {
+    const [a] = parseMarkdown("- [ ] a\n\t\tsome  text\t");
+    expect(a.note).toEqual(["some  text\t"]);
+  });
+
+  it.each([
+    ["paragraph between tasks", "- [ ] a\nSome remark\n- [ ] b", ["- [ ] a", "  > Some remark", "- [ ] b"]],
+    ["horizontal rule between tasks", "- [ ] a\n---\n- [ ] b", ["- [ ] a", "  > ---", "- [ ] b"]],
+    ["heading between tasks", "- [ ] a\n## Later\n- [ ] b", ["- [ ] a", "  > ## Later", "- [ ] b"]],
+    ["> line after an empty line", "- [ ] a\n  > n1\n\n  > n2\n- [ ] b", ["- [ ] a", "  > n1", "  > n2", "- [ ] b"]],
+    ["mixed notes and text", "- [ ] a\n  > n\n  text\n  - [ ] c\n    deep\nend", ["- [ ] a", "  > n", "  > text", "  - [ ] c", "    > deep", "    > end"]],
+  ])("round-trips a %s without losing its text", (_name, md, expected) => {
+    const out = serializeTasks(parseMarkdown(md));
+    expect(out.trimEnd().split("\n")).toEqual(expected);
+    for (const line of md.split("\n").filter((l) => l.trim())) {
+      expect(out).toContain(line.replace(/^[\t ]*(> ?)?/, ""));
+    }
+    // Writing it again changes nothing
+    expect(serializeTasks(parseMarkdown(out))).toBe(out);
   });
 });
 
@@ -89,6 +131,8 @@ describe("horizontal rules are not tasks", () => {
   it("skips horizontal rules", () => {
     const hr = parseMarkdown("- [ ] A\n---\n- [ ] B\n***\n- - -\n___\n  ---\n-----");
     expect(hr.map((x) => x.title)).toEqual(["A", "B"]);
+    // They are kept as notes of the task above, without their indentation
+    expect(hr.map((x) => x.note)).toEqual([["---"], ["***", "- - -", "___", "---", "-----"]]);
   });
 
   it("does not affect regular list items", () => {

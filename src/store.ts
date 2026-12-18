@@ -383,36 +383,37 @@ export function serializeTask(t: TaskNode, indent = 0): string {
 }
 
 // @tg: implements:: [[openspec:task-file-format#Reading the task section]]
-// @tg: implements:: [[openspec:task-file-format#Subtasks and notes]]
+// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
+// @tg: implements:: [[openspec:task-file-format#No text is lost on save]]
 // @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]]
 export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
   const roots: TaskNode[] = [];
   const stack: { node: TaskNode; indent: number }[] = [];
-  let last: { node: TaskNode; indent: number } | null = null;
+  // The most recently read task: every non-empty line that is not a task line becomes one of its note lines,
+  // so that saving the list never drops text the user wrote (empty lines between tasks are not kept).
+  let last: TaskNode | null = null;
 
   const lines = text.split(/\r?\n/);
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     const rawLine = lines[lineIdx];
-    if (!rawLine.trim()) {
-      last = null;
-      continue;
-    }
+    if (!rawLine.trim()) continue;
     const leadingMatch = /^[\t ]*/.exec(rawLine);
     const indent = (leadingMatch ? leadingMatch[0] : "").replace(/\t/g, "  ").length;
-    if (/^\s*>\s?/.test(rawLine)) {
-      if (last) last.node.note.push(rawLine.replace(/^\s*>\s?/, ""));
+    if (/^\s*>/.test(rawLine)) {
+      if (last) last.note.push(rawLine.replace(/^\s*>\s?/, ""));
       continue;
     }
     const node = parseTaskLine(rawLine);
     if (!node) {
-      last = null;
+      // Plain text, a heading or a horizontal rule: keep it as a note line, without its indentation
+      if (last) last.note.push(rawLine.replace(/^[\t ]+/, ""));
       continue;
     }
     while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
     if (stack.length) stack[stack.length - 1].node.children.push(node);
     else roots.push(node);
     stack.push({ node, indent });
-    last = { node, indent };
+    last = node;
     onTask?.(node, lineIdx);
   }
 

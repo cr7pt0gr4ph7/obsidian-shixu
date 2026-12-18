@@ -93,15 +93,16 @@ A task directly in the list, not a subtask. Boards, counts, quick filters, stati
 
 A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written two spaces deeper per level, and move, copy and delete together with their parent.
 
-- defines:: [[openspec:task-file-format#Subtasks and notes]]
+- defines:: [[openspec:task-file-format#Subtasks and note lines]]
 
 ### Note
 
 Free text attached to a task, written as `>` lines right below it (before its subtasks). In the detail drawer each non-empty line of the note becomes one note line.
 
-Other plain lines inside the task section are not part of any task and are dropped on the next save.
+Every other non-empty line of the task section that is not a task line, such as indented plain text, a paragraph, a heading or a horizontal rule, is read as a note line of the task above it and written back as a `>` line, so no text is lost on save. Empty lines are not kept.
 
-- defines:: [[openspec:task-file-format#Subtasks and notes]]
+- defines:: [[openspec:task-file-format#Subtasks and note lines]]
+- defines:: [[openspec:task-file-format#No text is lost on save]]
 - defines:: [[openspec:task-detail#Title and note]]
 
 ## Task status

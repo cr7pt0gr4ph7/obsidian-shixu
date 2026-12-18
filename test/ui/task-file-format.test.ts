@@ -156,6 +156,7 @@ describe("task file format", () => {
       expect(list.tasks.map((t) => t.title)).toEqual(["a", "b"]);
       expect(list.preamble).not.toContain("Some text");
       expect(h.titles()).toEqual(["a", "b"]);
+      expect(list.tasks[0].note).toEqual(["Some text"]);
     });
   });
 
@@ -349,25 +350,93 @@ describe("task file format", () => {
     });
   });
 
-  describe("subtasks and notes", () => {
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Tab indentation]]
+  describe("subtasks and note lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Nested tasks and notes]]
+    it("reads a > line as a note and a deeper task line as a subtask", async () => {
+      const h = await boot("- [ ] Parent\n  > first note line\n  - [ ] Child");
+      expect(task(h, "Parent").note).toEqual(["first note line"]);
+      expect(task(h, "Parent").children.map((c) => c.title)).toEqual(["Child"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Indented plain text is a note]]
+    it("reads indented plain text as a note and writes it as a > line", async () => {
+      const h = await boot(`- [ ] Parent\n    first note line\n    - [ ] Child\n- [ ] ${FILLER}`);
+      expect(task(h, "Parent").note).toEqual(["first note line"]);
+      expect(task(h, "Parent").children.map((c) => c.title)).toEqual(["Child"]);
+      expect(await save(h)).toEqual(["- [ ] Parent", "  > first note line", "  - [ ] Child"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Tab indentation]]
     it("reads a tab-indented task line as a subtask", async () => {
       const h = await boot("- [ ] p\n\t- [ ] c");
       expect(h.store.list("Home")!.tasks.map((t) => [t.title, t.children.map((c) => c.title)])).toEqual([["p", ["c"]]]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Empty line ends the note]]
-    it("ends a note at an empty line", async () => {
-      const h = await boot("- [ ] p\n  > n1\n\n  > n2");
-      expect(task(h, "p").note).toEqual(["n1"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Note after a subtask]]
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note after a subtask]]
     it("adds a note line after a subtask to the subtask", async () => {
       const h = await boot("- [ ] a\n  - [ ] c\n  > n");
       const [a] = h.store.list("Home")!.tasks;
       expect(a.note).toEqual([]);
       expect(a.children[0]).toMatchObject({ title: "c", note: ["n"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note lines after an empty line]]
+    it("keeps a note line after an empty line and writes it without the empty line", async () => {
+      const h = await boot(`- [ ] p\n  > n1\n\n  > n2\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["n1", "n2"]);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] p\n  > n1\n  > n2\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Notes shown in the detail drawer]]
+    it("shows indented plain text as a note in the detail drawer", async () => {
+      const h = await boot("- [ ] p\n    plain text");
+      await h.click(h.row("p").querySelector<HTMLElement>(":scope > .sx-task-line")!);
+      const note = h.$('[data-focus-key="note"]', h.detail!) as unknown as HTMLTextAreaElement;
+      expect(note.value).toBe("plain text");
+    });
+  });
+
+  describe("no text is lost on save", () => {
+    // @tg: verifies:: [[openspec:task-file-format#No text is lost on save#Paragraph between tasks]]
+    it("keeps a paragraph between tasks as a note of the task above when a task is completed", async () => {
+      const h = await boot("- [ ] a\nSome remark\n- [ ] b");
+      expect(task(h, "a").note).toEqual(["Some remark"]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  > Some remark", "- [x] b ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#No text is lost on save#Horizontal rule between tasks]]
+    it("keeps a horizontal rule between tasks as a note of the task above", async () => {
+      const h = await boot(`- [ ] a\n---\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b", FILLER]);
+      expect(h.titles()).toEqual(["a", "b", FILLER]);
+      expect(task(h, "a").note).toEqual(["---"]);
+      expect(await save(h)).toEqual(["- [ ] a", "  > ---", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#No text is lost on save#Plain text after a subtask]]
+    it("adds plain text after a subtask to the subtask", async () => {
+      const h = await boot(`- [ ] a\n  - [ ] c\nremark\n- [ ] ${FILLER}`);
+      const [a] = h.store.list("Home")!.tasks;
+      expect(a.note).toEqual([]);
+      expect(a.children[0]).toMatchObject({ title: "c", note: ["remark"] });
+      expect(await save(h)).toEqual(["- [ ] a", "  - [ ] c", "    > remark"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#No text is lost on save#Heading between tasks]]
+    it("keeps a heading between tasks as a note of the task above", async () => {
+      const h = await boot(`- [ ] a\n## Later\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b", FILLER]);
+      expect(await save(h)).toEqual(["- [ ] a", "  > ## Later", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#No text is lost on save]]
+    it("keeps every non-empty line of a hand-written task section when the list is saved", async () => {
+      const input = ["- [ ] a", "    indented", "\tafter a tab", "Paragraph", "", "> quoted later", "***", "- [ ] b", "  - [ ] c", "  text of c"];
+      const h = await boot(`${input.join("\n")}\n- [ ] ${FILLER}`);
+      const out = (await save(h)).join("\n");
+      for (const l of input.filter((x) => x.trim())) expect(out).toContain(l.replace(/^[\t ]*(> )?/, ""));
     });
   });
 

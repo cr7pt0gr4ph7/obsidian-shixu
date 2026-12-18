@@ -78,13 +78,42 @@ The parser accepts every variant it knows: both date emojis, both priority forms
 
 A file edited by hand keeps working, and a list converges on the configured form the next time it is saved. A read-then-write round trip of a canonical line is lossless.
 
-<consequence kind="risk">
+Lines of the task section the parser does not recognize are not dropped: they become note lines, see [[decisions#Unknown lines become note lines]].
 
-Everything in the task section that the parser does not recognize is dropped when the list is saved, such as plain indented text under a task. The pending change `preserve-plain-text-notes` turns such lines into note lines instead.
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
+
+## Unknown lines become note lines
+
+Every non-empty line of the task section that is not a task line, such as indented plain text, a paragraph, a heading or a horizontal rule, is read as a note line of the task above it and written back as a `>` line.
+
+A task manager that keeps its data in the user's own Markdown files must never delete what the user wrote. Before, such lines were dropped on the next save, e.g. after ticking off any task of the list.
+
+<option id="lines-as-notes" outcome="chosen">
+
+Read unknown lines as note lines of the task above, without their indentation. This reuses the note model, editor and writer, and the text shows up in the detail drawer where the user can edit or delete it.
+
+</option>
+
+<option id="raw-extra-lines" outcome="rejected">
+
+Store unknown lines raw on the task and write them back unchanged. More faithful in other Markdown viewers, but a second, invisible kind of content that cannot be edited in the plugin and has to survive moving, reordering, copying and deleting tasks.
+
+</option>
+
+<consequence kind="bad">
+
+The first save rewrites such lines as `  > ` note lines, which other Markdown viewers render as quotes. Empty lines between tasks are still not kept.
 
 </consequence>
 
-- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
+<consequence kind="risk">
+
+A long free-form section between two tasks becomes one large note of the task above it.
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#Task#Note]] {weight: secondary}
 
 ## Configurable field names
 
