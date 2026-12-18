@@ -4,6 +4,7 @@ import {
   isTaskLine,
   parseMarkdown,
   parseTaskLine,
+  recognizedFieldNames,
   serializeTask,
   serializeTasks,
   setDayEmoji,
@@ -111,6 +112,60 @@ describe("configurable Markdown field names", () => {
     const line = parse("- [ ] B [prio::nein]");
     expect(line.important).toBeFalsy();
     expect(line.title).toBe("B [prio::nein]");
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Configurable field names#A configured name shadows another field's built-in name]]
+  it("reads a configured name only as its own field, even if it is another field's built-in name", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, important: "urgent", urgent: "other" });
+    expect(recognizedFieldNames("important")).toEqual(["urgent", "重要", "important"]);
+    expect(recognizedFieldNames("urgent")).toEqual(["other", "紧急"]);
+    const flags = (line: string) => {
+      const t = parse(line);
+      return [t.title, t.important, t.urgent];
+    };
+    expect(flags("- [ ] a [urgent::yes]")).toEqual(["a", true, false]);
+    expect(flags("- [ ] b [important::yes]")).toEqual(["b", true, false]);
+    expect(flags("- [ ] c [紧急::yes]")).toEqual(["c", false, true]);
+    expect(flags("- [ ] d [other::yes]")).toEqual(["d", false, true]);
+  });
+
+  it("shadows built-in names case-insensitively", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, important: "prio", urgent: "IMPORTANT" });
+    expect(recognizedFieldNames("important")).toEqual(["prio", "重要"]);
+    expect(parse("- [ ] a [important::yes]")).toMatchObject({ important: false, urgent: true });
+  });
+
+  it("does not let a built-in name of one field shadow another field", () => {
+    setFieldNames({ important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "ja" });
+    expect(recognizedFieldNames("urgent")).toEqual(["rush", "紧急", "urgent"]);
+    expect(recognizedFieldNames("order")).toEqual(["pos", "排序", "order"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Written lines read back the same]]
+  it("reads a line written with another field's built-in name back the same", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, urgent: "重要", yes: "是" });
+    const line = parse("- [ ] a");
+    line.urgent = true;
+    const written = serializeTask(line);
+    expect(written).toBe("- [ ] a [重要::是]");
+    expect(parse(written)).toMatchObject({ important: false, urgent: true });
+  });
+
+  it.each([
+    { important: "urgent", urgent: "important" },
+    { important: "紧急", urgent: "重要" },
+  ])("keeps every combination of the important and urgent flags with the names $important / $urgent", (names) => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, ...names });
+    const tasks = parseMarkdown("- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n");
+    const combos = [
+      [false, false],
+      [true, false],
+      [false, true],
+      [true, true],
+    ];
+    tasks.forEach((t, i) => ([t.important, t.urgent] = combos[i]));
+    const reread = parseMarkdown(serializeTasks(tasks));
+    expect(reread.map((t) => [t.title, t.important, t.urgent])).toEqual(combos.map((c, i) => ["abcd"[i], ...c]));
   });
 });
 

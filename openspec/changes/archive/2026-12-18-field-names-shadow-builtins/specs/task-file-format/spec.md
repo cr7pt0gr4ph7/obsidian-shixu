@@ -13,6 +13,15 @@ configured name SHALL only be recognized for the field it is configured for.
 - **WHEN** the plugin reads `- [ ] a [重要::是] [urgent::true]`
 - **THEN** the task is important and urgent
 
+#### Scenario: Configured names are read and written
+- **GIVEN** the field names are set to `prio`, `rush`, `delay`, `pos` and `y`
+- **WHEN** the plugin reads and writes `- [ ] a [prio::y] [rush::yes] [delay::2] [pos::1]`
+- **THEN** the task is important and urgent, was postponed 2 days, has the position 1 and is written as `- [ ] a [prio::y] [rush::y] [delay::2] [pos::1]`
+
+#### Scenario: Case-insensitive names
+- **WHEN** the plugin reads `- [ ] a [Important::YES]`
+- **THEN** the task is important
+
 #### Scenario: A configured name shadows another field's built-in name
 - **GIVEN** the important field is named `urgent` and the urgent field is named `other`
 - **WHEN** the plugin reads `- [ ] a [urgent::yes]`, `- [ ] b [important::yes]`, `- [ ] c [紧急::yes]` and `- [ ] d [other::yes]`
