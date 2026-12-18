@@ -76,6 +76,17 @@
     if (batchRow && ev.shiftKey) ev.preventDefault();
   }
 
+  // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
+  // frame itself, not on anything inside it, acts like a click on the row's line
+  // @tg: implements:: [[openspec:task-rows#Row frame]]
+  function onFrameClick(ev: MouseEvent) {
+    if (ev.target === ev.currentTarget) onLineClick(ev);
+  }
+
+  function onFrameMouseDown(ev: MouseEvent) {
+    if (ev.target === ev.currentTarget) onLineMouseDown(ev);
+  }
+
   // The checkbox toggles itself before `change`, which carries no modifier keys: handle the click instead and show
   // the resulting state, which for a Shift+click can differ from the toggled one
   function onBatchCheckboxClick(ev: MouseEvent) {
@@ -183,6 +194,7 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
   class="sx-task {depth > 0 ? `sx-is-subtask sx-depth-${Math.min(depth, 4)}` : ''} {pr && open ? `sx-p${pr}` : ''}"
   class:is-done={!open}
@@ -190,6 +202,8 @@
   class:is-selected={selected}
   data-id={t.id}
   bind:this={rowEl}
+  onclick={onFrameClick}
+  onmousedown={onFrameMouseDown}
   {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
 >

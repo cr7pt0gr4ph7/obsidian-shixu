@@ -650,6 +650,19 @@
   box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.08);
 }
 
+// The selection glow is drawn outside the row's box, where clicks would miss the row: a ring over the border and the
+// glow (its inside clipped away, so it doesn't cover the row's content) makes the whole visible frame clickable
+.sx-task.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  clip-path: polygon(
+    evenodd,
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    3px 3px, 3px calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 3px, 3px 3px
+  );
+}
+
 .sx-root .sx-task {
   // Symmetric task rows of uniform height, strictly vertically centered (all task row heights and spacing
   // exactly the same)

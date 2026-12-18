@@ -334,6 +334,66 @@ describe("task rows", () => {
     });
   });
 
+  describe("row frame", () => {
+    // The row's own element: its border, the glow's hit ring (a pseudo-element, which events target it with) and the
+    // space around its subtasks. jsdom has no layout, so tests click the element itself.
+    const frame = (row: HTMLElement) => row;
+
+    // @tg: verifies:: [[openspec:task-rows#Row frame#Open the drawer from the frame]]
+    it("opens the drawer when the row's border is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(frame(h.row("b")));
+      expect(h.detail).not.toBeNull();
+      expect(h.row("b").classList).toContain("is-selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row frame#Select in batch mode from the frame]]
+    it("toggles and range-selects rows from their frames in batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "list" } });
+      const box = (x: string) => h.$(".sx-batch-chk", h.row(x)) as HTMLInputElement;
+      const checked = () => ["a", "b", "c", "d", "e"].filter((x) => box(x).checked);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(frame(h.row("a")));
+      expect(checked()).toEqual([]);
+      await h.click(frame(h.row("b")));
+      expect(checked()).toEqual(["b"]);
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+      frame(h.row("d")).dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true); // no text selection
+      await h.click(frame(h.row("d")), { shiftKey: true });
+      expect(checked()).toEqual(["b", "c", "d"]);
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row frame#Space around subtasks]]
+    it("acts on the parent when the space beside its subtasks is clicked, and on a subtask when it is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("parent"))!);
+      await h.click(frame(h.row("parent")));
+      expect(h.row("parent").classList).toContain("is-selected");
+      expect(h.row("child").classList).not.toContain("is-selected");
+      await h.click(frame(h.row("child")));
+      expect(h.row("child").classList).toContain("is-selected");
+      expect(h.row("parent").classList).not.toContain("is-selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row frame#Glow is clickable]]
+    it("gives a selected row a hit ring over its border and glow", async () => {
+      await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width: 1200 });
+      const rules = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]) as CSSStyleRule[];
+      const ring = rules.find((r) => r.selectorText === ".sx-task.is-selected::after");
+      const sel = rules.find((r) => r.selectorText === ".sx-task.is-selected");
+      expect(ring).toBeDefined();
+      expect(sel!.style.boxShadow).toMatch(/\b0(px)? 0(px)? 0(px)? 2px\b/);
+      // the ring reaches past the 1px border and the 2px glow...
+      expect(ring!.style.position).toBe("absolute");
+      expect(ring!.style.inset || ring!.style.top).toBe("-3px");
+      // ...and is hollow, so the row's content stays clickable
+      expect(ring!.cssText).toMatch(/clip-path:\s*polygon\(evenodd/);
+    });
+  });
+
   describe("batch range selection", () => {
     const FIVE = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "list" as const } };
     const SHIFT = { shiftKey: true };

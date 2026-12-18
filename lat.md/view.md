@@ -120,6 +120,9 @@ How a task appears on every board: a completion circle in its list's color, the 
 - defines:: [[openspec:task-rows#Row meta information]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Task menu]]
+- defines:: [[openspec:task-rows#Row frame]]
+
+A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
 
 ## Detail drawer
 

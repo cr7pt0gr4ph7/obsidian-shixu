@@ -139,6 +139,33 @@ non-empty title, Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: Row frame
+
+The frame of a row SHALL belong to the row: clicking the border drawn around a row, the glow around a
+selected row, or the space inside the frame around an expanded task's subtasks SHALL act like clicking
+the row itself. It SHALL open the task in the detail drawer, and in batch mode toggle the row's selection
+(with Shift, select a range; see "Batch range selection"). Clicking a subtask inside the frame SHALL act
+on the subtask, not on its parent.
+
+#### Scenario: Open the drawer from the frame
+- **WHEN** the user clicks the border of a row
+- **THEN** the task opens in the detail drawer
+
+#### Scenario: Select in batch mode from the frame
+- **GIVEN** batch mode is on with rows a to e and a selected
+- **WHEN** the user clicks the selection border of a, then the border of b, then holds Shift and clicks the border of d
+- **THEN** a is unchecked again, b is checked, and then b, c and d are checked
+
+#### Scenario: Space around subtasks
+- **GIVEN** an expanded task with a subtask
+- **WHEN** the user clicks inside the task's frame beside the subtask
+- **THEN** the task opens in the detail drawer, not the subtask
+
+#### Scenario: Glow is clickable
+- **GIVEN** a selected row
+- **WHEN** the user clicks the glow drawn just outside its border
+- **THEN** the click reaches the row, not the board behind it
+
 ### Requirement: Subtasks in rows
 
 A task with subtasks SHALL show a chevron that expands or collapses its subtasks for the session.
