@@ -64,11 +64,16 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 - defines:: [[openspec:matrix-board#Matrix filters]]
 - defines:: [[openspec:matrix-board#Zooming a quadrant]]
 
-### Unscheduled and Recurring
+### Unscheduled
 
-"Unscheduled" groups tasks without a date by list, for triage. "Recurring" puts repeating tasks into columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
+The board for triage: top-level tasks without a date, grouped by list.
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
+
+### Recurring
+
+The board of repeating tasks, in columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
+
 - defines:: [[openspec:recurring-board#Recurring board]]
 
 ### Memos
