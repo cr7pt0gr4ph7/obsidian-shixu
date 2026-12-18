@@ -79,8 +79,8 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping rules
 (see list-boards "Grouping rules"): one row per rule, in order, with a "Header" field, a "Match"
 field, an "Enabled" toggle and buttons to move the rule up or down and to delete it, followed by an
-"Add group" button. A "Match" value that is not a supported expression SHALL be marked, with a hint
-that names the `#tag` form. Changes SHALL be saved immediately and SHALL update an open view.
+"Add group" button. Each row SHALL show a hint that names the `#tag` form; a "Match" value that is not
+a supported expression SHALL mark the field and the hint, without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an open view.
 
 #### Scenario: Add a rule
 - **WHEN** the user clicks "Add group", types "Work" as header and `#Work` as match
@@ -95,7 +95,7 @@ that names the `#tag` form. Changes SHALL be saved immediately and SHALL update 
 
 #### Scenario: Unsupported match
 - **WHEN** the user types `Work` as match
-- **THEN** the field is marked and the row says to use a tag such as `#Work`
+- **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
 
 ### Requirement: Markdown field settings
 

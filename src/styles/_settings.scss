@@ -1,5 +1,7 @@
 // Settings tab: help blocks and the grouping rule rows.
 
+@use "breakpoints" as *;
+
 .sx-help-box {
   margin-top: 8px;
   padding: 14px 18px;
@@ -35,23 +37,49 @@
   }
 }
 
-// Grouping rules: header and match inputs side by side, the match input marked when it is not a #tag
+// Grouping rules: the rule's name, then its fields and buttons on one line, then a hint on a full-width line below.
+// The hint is always there and only turns red for a match that is not a #tag, so marking it never moves anything.
+// The text fields shrink in narrow panes; only phones wrap the controls.
 .sx-group-rule {
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--size-4-1);
+  .setting-item-info {
+    flex: 0 0 auto;
+  }
+  .setting-item-name {
+    white-space: nowrap;
+  }
   .setting-item-control {
-    flex-wrap: wrap;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
     gap: 6px;
+    @include phone {
+      flex-wrap: wrap;
+    }
   }
   .sx-group-header-input {
-    width: 150px;
+    flex: 1 1 150px;
+    min-width: 80px;
+    max-width: 150px;
   }
   .sx-group-match-input {
-    width: 170px;
+    flex: 1 1 170px;
+    min-width: 90px;
+    max-width: 170px;
     font-family: var(--font-monospace);
     &.is-invalid {
       border-color: var(--text-error);
     }
   }
-  .setting-item-description {
-    color: var(--text-error);
+  .sx-group-hint {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    line-height: var(--line-height-tight);
+    &.is-invalid {
+      color: var(--text-error);
+    }
   }
 }

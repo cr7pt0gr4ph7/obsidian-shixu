@@ -1044,13 +1044,21 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#Work" }] } });
       const t = settingsTab(h);
       const [r] = ruleRows(t.el);
+      const hint = "Match a tag, such as #Work or #Projects/External.";
+      const hintEl = r.row.querySelector(".sx-group-hint")!;
+      // The hint is always there, so marking the match doesn't change the row's layout. The row itself is never marked:
+      // Obsidian's `.setting-item.is-invalid` style would rewrap its controls.
+      expect(text(hintEl)).toBe(hint);
       expect(r.match.classList.contains("is-invalid")).toBe(false);
+      expect(hintEl.classList.contains("is-invalid")).toBe(false);
       await h.type(r.match, "Work");
       expect(r.match.classList.contains("is-invalid")).toBe(true);
-      expect(text(r.row.querySelector(".setting-item-description"))).toBe("Use a tag, such as #Work or #Projects/External.");
+      expect(hintEl.classList.contains("is-invalid")).toBe(true);
+      expect(r.row.classList.contains("is-invalid")).toBe(false);
+      expect(text(hintEl)).toBe(hint);
       await h.type(r.match, "#Work");
       expect(r.match.classList.contains("is-invalid")).toBe(false);
-      expect(text(r.row.querySelector(".setting-item-description"))).toBe("");
+      expect(hintEl.classList.contains("is-invalid")).toBe(false);
     });
 
     it("keeps only well-formed saved rules", async () => {

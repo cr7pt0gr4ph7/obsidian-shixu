@@ -540,10 +540,14 @@ class ShixuSettingTab extends PluginSettingTab {
 
     rules.forEach((rule, i) => {
       const row = new Setting(containerEl).setName(tr("settings.groupRuleName", { n: i + 1 })).setClass("sx-group-rule");
+      // The hint is a line of its own below the fields, always shown and only turned red for an unsupported match, so
+      // the row keeps its layout. (Obsidian's own `.setting-item.is-invalid` would rewrap the controls, so the row itself
+      // is never marked.)
+      const hint = row.settingEl.createDiv({ cls: "sx-group-hint", text: tr("settings.groupMatchHint") });
       const showValidity = (input: HTMLInputElement) => {
         const bad = !!rule.match.trim() && !parseGroupMatch(rule.match);
         input.toggleClass("is-invalid", bad);
-        row.setDesc(bad ? tr("settings.groupMatchInvalid") : "");
+        hint.toggleClass("is-invalid", bad);
       };
       row.addText((text) => {
         text.setPlaceholder(tr("settings.groupHeaderPlaceholder")).setValue(rule.header);

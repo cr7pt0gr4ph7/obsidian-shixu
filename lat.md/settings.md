@@ -43,7 +43,7 @@ Switching it rewrites no file and moves no value. See [[decisions#List appearanc
 
 The "Task groups" section of the settings tab: an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
 
-Rules can be added, moved and deleted there; a match that is not a tag is marked. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
+Rules can be added, moved and deleted there; a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
