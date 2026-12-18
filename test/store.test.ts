@@ -247,6 +247,43 @@ describe("date emoji 📅 / ⏳: both are recognized, the selected one takes pre
   });
 });
 
+describe("custom repeat rules and tags", () => {
+  it("ends a custom rule at a tag at the end of the line", () => {
+    expect(parse("- [ ] a 🔁 每天 #work")).toMatchObject({ title: "a", repeat: "每天", tags: ["work"] });
+  });
+
+  it("ends a custom rule at a tag followed by a priority emoji", () => {
+    expect(parse("- [ ] a 🔁 每天 #work ⏫")).toMatchObject({ title: "a", repeat: "每天", tags: ["work"], important: true });
+  });
+
+  it("keeps the text after the tag in the title", () => {
+    expect(parse("- [ ] a 🔁 每天 #work #home 晚上")).toMatchObject({ title: "a 晚上", repeat: "每天", tags: ["work", "home"] });
+  });
+
+  it("keeps a # that does not start a tag in the rule", () => {
+    expect(parse("- [ ] a 🔁 每周 C# 课 #3")).toMatchObject({ title: "a", repeat: "每周 C# 课 #3", tags: [] });
+  });
+
+  it("ends a custom rule at the first tag after a numeric #", () => {
+    expect(parse("- [ ] a 🔁 第 #3 节 #课")).toMatchObject({ title: "a", repeat: "第 #3 节", tags: ["课"] });
+  });
+
+  it("reads a tag right after 🔁 as a tag", () => {
+    expect(parse("- [ ] a 🔁 #work")).toMatchObject({ title: "a", tags: ["work"] });
+  });
+
+  it("reads the standard rule before a tag as before", () => {
+    expect(parse("- [ ] a 🔁 every 2 weeks #work")).toMatchObject({ title: "a", repeat: "every 2 weeks", tags: ["work"] });
+  });
+
+  it("writes the tag before 🔁 and reads the line back the same", () => {
+    const first = parse("- [ ] a 🔁 每天 #work");
+    const line = serializeTask(first);
+    expect(line).toBe("- [ ] a #work 🔁 每天");
+    expect(parse(line)).toMatchObject({ title: "a", repeat: "每天", tags: ["work"] });
+  });
+});
+
 describe("created date ➕", () => {
   it("is parsed and written before the other dates", () => {
     const line = parse("- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10");
