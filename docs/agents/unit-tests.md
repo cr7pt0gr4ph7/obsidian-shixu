@@ -153,6 +153,7 @@ components with `@testing-library/svelte`:
 | `test/view/controls.test.ts` | `PillGroup` (selection, Tab stop, keys) and `SmartPreview` (hidden until something is recognized, chips). |
 | `test/view/modals.test.ts` | The list appearance modal's content (preview, apply) and the "New task" modal's content (initial options, multi-day span, submitting with Enter and Ctrl+Shift+Enter, Escape), mounted without an Obsidian `Modal`. |
 | `test/view/StatsBoard.test.ts` | KPI cards, list rows and log, switching the trend between 14 and 30 days, following store updates. |
+| `test/view/ListBoard.test.ts` | The "All" board mounting only the first rows before the first paint after a switch (`ctx.firstPaint`), and the rest after it. |
 
 How they work:
 

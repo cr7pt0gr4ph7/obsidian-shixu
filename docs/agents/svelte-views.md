@@ -64,6 +64,11 @@ need the same `void ctx.rev`. After changing settings, call
 after it needs the updated DOM (e.g. to focus a new element). `view.render()`
 just calls `ctx.refresh()`.
 
+After a board switch, `ctx.firstPaint` is true until the first frame is painted;
+`TaskGroup` then mounts only the first `FIRST_PAINT_ROWS` open rows of the board
+(stacked boards pass `rowsAbove`). Tests with fake timers keep it true until the
+timers run. See [`performance.md`](performance.md).
+
 Fields that are deliberately **not** state: `draggingTaskId`, `railAnchor`,
 `pendingDetailFlush`, `pendingMemoFlush`, `detailSaveAndClose` (callbacks and
 values only read in event handlers).

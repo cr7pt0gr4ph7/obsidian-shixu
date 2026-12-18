@@ -8,6 +8,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`unit-tests.md`](unit-tests.md) | You need to run, fix or add unit tests (`npm test`). |
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
 | [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
+| [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
 | [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
@@ -91,6 +92,32 @@ What it covers:
   (`PillGroup`, `SmartPreview`, `autoSize`).
 - **Attachments** for icons, swipe gestures and drag and drop; keyed blocks,
   focus restoring with `data-focus-key`, scrolling, and pitfalls seen so far.
+
+## Measuring and improving performance
+
+[`performance.md`](performance.md) measures how long an interaction (e.g.
+switching to "All" with 500 open tasks) takes in real Obsidian, finds where
+the time goes and records what made the Svelte view faster.
+
+What it covers:
+
+- **Setup:** a generated vault with hundreds of tasks, builds of each step kept
+  side by side (including the fast reference branch), and switching between them
+  with a window reload.
+- **Benchmark:** the median of about 20 runs, split into script, layout, first
+  paint, all rows mounted and switching back; how to time the first painted frame,
+  and why handwritten views show their layout inside the script phase.
+- **Profiling:** an unminified build, the CDP CPU profiler, a script that sums
+  self and total time per function, and how to read `(program)`, garbage
+  collection and 0-based line numbers. Counting DOM nodes, whitespace and Svelte's
+  comment anchors.
+- **What helped:** the esbuild target (private fields lowered to WeakMaps), no
+  `AbortController` or `matchMedia` per row, plain-text titles,
+  `content-visibility: auto` on rows, cached translations, and mounting rows below
+  the first screen after the first paint. Pitfalls with caches and fake timers in
+  tests.
+- **Report and cleanup:** what to tell the user, and what to keep out of the
+  repository.
 
 ## Translating code comments on the `translated` branch
 
