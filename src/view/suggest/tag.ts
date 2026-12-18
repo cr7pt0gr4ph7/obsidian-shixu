@@ -13,12 +13,14 @@ export class TagSuggest extends AbstractInputSuggest<string> {
    *   tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via
    *   onPick
    * @param exclude Tags not to suggest anymore (tags already added)
+   * @param parents Also suggest the parents of nested tags (`a` and `a/b` for `a/b/c`), for inputs where a tag also
+   *   matches the tags nested below it (grouping rules in the settings)
    */
   constructor(
     app: App,
     private inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void }
+    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean }
   ) {
     super(app, inputEl);
     this.limit = 20;
@@ -73,13 +75,32 @@ export class TagSuggest extends AbstractInputSuggest<string> {
 
     const prefix: string[] = [];
     const contains: string[] = [];
-    for (const { tag } of this.store.allTags()) {
+    for (const tag of this.candidates()) {
       const lower = tag.toLowerCase();
       if (taken.has(lower)) continue;
       if (lower.startsWith(query)) prefix.push(tag);
       else if (lower.includes(query)) contains.push(tag);
     }
     return [...prefix, ...contains];
+  }
+
+  /** Existing tags, most used first; with `parents`, each preceded by its parents that are not tags themselves */
+  private candidates(): string[] {
+    const tags = this.store.allTags().map((t) => t.tag);
+    if (!this.opts.parents) return tags;
+    const seen = new Set(tags.map((t) => t.toLowerCase()));
+    const out: string[] = [];
+    for (const tag of tags) {
+      const parts = tag.split("/");
+      for (let i = 1; i < parts.length; i++) {
+        const parent = parts.slice(0, i).join("/");
+        if (!parent || seen.has(parent.toLowerCase())) continue;
+        seen.add(parent.toLowerCase());
+        out.push(parent);
+      }
+      out.push(tag);
+    }
+    return out;
   }
 
   renderSuggestion(tag: string, el: HTMLElement) {

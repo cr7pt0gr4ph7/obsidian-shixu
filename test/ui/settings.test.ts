@@ -1039,6 +1039,25 @@ describe("settings", () => {
       expect(h.saved.groupingRules).toEqual([{ enabled: false, header: "B", match: "#b" }]);
     });
 
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Tag suggestions for the match]]
+    it("suggests the tasks' tags and their parents in the match field and fills in the picked one", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] b #Projects/External" },
+        settings: { groupingRules: [{ enabled: true, header: "P", match: "" }] },
+      });
+      const t = settingsTab(h);
+      const [r] = ruleRows(t.el);
+      const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
+      await h.type(r.match, "#");
+      expect(suggestions().sort()).toEqual(["#Projects", "#Projects/External", "#work"]);
+      await h.type(r.match, "#pro");
+      expect(suggestions()).toEqual(["#Projects", "#Projects/External"]);
+      await h.click([...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === "#Projects")!);
+      expect(r.match.value).toBe("#Projects");
+      expect(h.saved.groupingRules).toEqual([{ enabled: true, header: "P", match: "#Projects" }]);
+      expect(r.match.classList.contains("is-invalid")).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Unsupported match]]
     it("marks a match that is not a tag", async () => {
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#Work" }] } });

@@ -29,6 +29,7 @@ import {
 } from "./store";
 import { parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
+import { TagSuggest } from "./view/suggest/tag";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
 import type { Section } from "./view/sections";
 
@@ -562,12 +563,24 @@ class ShixuSettingTab extends PluginSettingTab {
         text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(rule.match);
         text.inputEl.setAttr("aria-label", tr("settings.groupMatch"));
         text.inputEl.addClass("sx-group-match-input");
-        text.onChange((v) => {
+        const setMatch = (v: string) => {
           rule.match = v;
           showValidity(text.inputEl);
           this.saveGroupingRules();
-        });
+        };
+        text.onChange(setMatch);
         showValidity(text.inputEl);
+        // Suggest the tags of the tasks (and their parents, which match nested tags too); picking one fills in `#tag`.
+        // The rule is updated directly: a synthetic "input" event would reach the closing suggester and keep it from
+        // suggesting again.
+        new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+          multi: false,
+          parents: true,
+          onPick: (tag) => {
+            text.setValue(`#${tag}`);
+            setMatch(`#${tag}`);
+          },
+        });
       });
       row.addToggle((toggle) => {
         toggle.setValue(rule.enabled).setTooltip(tr("settings.groupEnabled"));

@@ -79,7 +79,9 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping rules
 (see list-boards "Grouping rules"): one row per rule, in order, with a "Header" field, a "Match"
 field, an "Enabled" toggle and buttons to move the rule up or down and to delete it, followed by an
-"Add group" button. Each row SHALL show a hint that names the `#tag` form; a "Match" value that is not
+"Add group" button. While the user types in "Match", the tags of the tasks and their parent tags SHALL be
+suggested as in the task drawer (see task-detail "Tag suggestions"); picking one SHALL fill in `#tag`.
+Each row SHALL show a hint that names the `#tag` form; a "Match" value that is not
 a supported expression SHALL mark the field and the hint, without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an open view.
 
 #### Scenario: Add a rule
@@ -92,6 +94,13 @@ a supported expression SHALL mark the field and the hint, without moving the row
 - **THEN** the rules are "B", "A"
 - **WHEN** the user turns "Enabled" off for "B" and deletes "A"
 - **THEN** the only rule is "B", disabled
+
+#### Scenario: Tag suggestions for the match
+- **GIVEN** tasks are tagged `#work` and `#Projects/External`
+- **WHEN** the user types `#` in a rule's "Match" field
+- **THEN** `#work`, `#Projects/External` and its parent `#Projects` are suggested
+- **WHEN** the user types `#pro` and picks `#Projects`
+- **THEN** the field holds `#Projects` and the rule is saved with that match
 
 #### Scenario: Unsupported match
 - **WHEN** the user types `Work` as match
