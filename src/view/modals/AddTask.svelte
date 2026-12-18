@@ -19,6 +19,7 @@
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import { icon } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
@@ -102,6 +103,10 @@
   // ---------- Submitting ----------
 
   let submitting = false;
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
+  // Off whenever the dialog opens
+  let keepOpen = $state(false);
+
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
   async function submit(markDone = false) {
@@ -138,8 +143,16 @@
       completedAt: markDone ? finalDue || today() : null,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
-    close();
     initial.onDone?.(list);
+    if (keepOpen) {
+      // Ready for the next task: clear the text, keep the other fields
+      title = "";
+      note = "";
+      submitting = false;
+      titleEl?.focus();
+    } else {
+      close();
+    }
   }
 
   // Keyboard submit: Enter in a single-line input, or Ctrl/Cmd+Enter anywhere in the modal; Ctrl/Cmd+Shift+Enter creates and completes
@@ -159,7 +172,7 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:7f19a1ca1397"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
@@ -246,6 +259,15 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
+  <button
+    class="sx-add-keep-open clickable-icon"
+    class:is-active={keepOpen}
+    aria-label={tr("modal.keepOpen")}
+    title={tr("modal.keepOpen")}
+    aria-pressed={keepOpen}
+    onclick={() => (keepOpen = !keepOpen)}
+    {@attach icon("infinity")}
+  ></button>
   <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
   <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>

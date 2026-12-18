@@ -665,7 +665,7 @@ describe("new task dialog", () => {
     it("names the shortcuts of Cancel, Create as done and Create task", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".sx-add-btns button")];
+      const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".sx-add-btns button:not(.sx-add-keep-open)")];
       expect(btns.map((b) => b.title)).toEqual(["Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)", "Create task (Ctrl+Enter)"]);
     });
 
