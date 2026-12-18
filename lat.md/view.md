@@ -80,6 +80,8 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 - defines:: [[openspec:matrix-board#Zooming a quadrant]]
 - defines:: [[openspec:matrix-board#Dated and undated filter]]
 
+Quadrant titles stay on one line and end in "…" when the header is too narrow, so the count and buttons stay visible. In batch mode the "select all" checkbox takes the place of the number Ⅰ–Ⅳ, grayed out and disabled in an empty quadrant.
+
 ### Unscheduled
 
 The board for triage: top-level tasks with neither a date nor a start date, grouped by list.

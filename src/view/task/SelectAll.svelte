@@ -4,7 +4,16 @@
   import type { ShixuViewContext } from "../context.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
-  let { ctx, ids }: { ctx: ShixuViewContext; ids: string[] } = $props();
+  let {
+    ctx,
+    ids,
+    showEmpty = false,
+  }: {
+    ctx: ShixuViewContext;
+    ids: string[];
+    /** Show a disabled checkbox while the card has no rows (matrix quadrants, where it stands in for the number) */
+    showEmpty?: boolean;
+  } = $props();
 
   const selected = $derived(ids.filter((id) => ctx.batchIds.has(id)).length);
   const all = $derived(ids.length > 0 && selected === ids.length);
@@ -15,12 +24,13 @@
   }
 </script>
 
-{#if ctx.batchMode && ids.length}
+{#if ctx.batchMode && (ids.length || showEmpty)}
   <input
     class="sx-batch-all"
     type="checkbox"
     checked={all}
     indeterminate={selected > 0 && !all}
+    disabled={!ids.length}
     aria-label={tr("view.selectAllInSection")}
     title={tr("view.selectAllInSection")}
     onclick={(ev) => ev.stopPropagation()}

@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/matrix-board/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { setup, text } from "./harness";
+import { css, setup, text } from "./harness";
 
 const MATRIX = { defaultSection: "quadrant" as const };
 const quad = (h: Harness, q: string) => h.$(`.sx-quad-card.${q}`)!;
@@ -48,6 +48,43 @@ describe("matrix board", () => {
         expect(quad(h, q).querySelector(".sx-sec-add-btn")).not.toBeNull();
         expect(quad(h, q).querySelector(".sx-quad-zoom")!.getAttribute("title")).toBe("Focus this quadrant");
       }
+    });
+
+    // @tg: verifies:: [[openspec:matrix-board#Quadrants#Checkboxes instead of numbers in batch mode]]
+    it("shows the select-all checkbox in place of the number in batch mode, disabled in empty quadrants", async () => {
+      const h = await setup({ files: { Home: "- [ ] both [important::yes] [urgent::yes]" }, settings: MATRIX });
+      const box = (q: string) => quad(h, q).querySelector<HTMLInputElement>(".sx-quad-head > .sx-batch-all");
+      await h.click(h.button("Batch"));
+      expect(h.$$(".sx-quad-idx")).toHaveLength(0);
+      expect(box("q1")!.disabled).toBe(false);
+      for (const q of ["q2", "q3", "q4"]) {
+        expect(box(q)!.disabled).toBe(true);
+        expect(box(q)!.checked).toBe(false);
+      }
+      await h.toggle(box("q2")!);
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+      await h.toggle(box("q1")!);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.click(h.button("Exit batch"));
+      expect(h.$$(".sx-quad-idx").map(text)).toEqual(["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"]);
+      expect(h.$(".sx-batch-all")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:matrix-board#Quadrants#Long titles in narrow quadrants]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("shortens long quadrant titles with an ellipsis and keeps the other header parts (%s)", async (_, width) => {
+      const h = await setup({ files: { Home: TASKS }, settings: MATRIX, width });
+      await h.click(h.button("Batch"));
+      const head = quad(h, "q4").querySelector<HTMLElement>(".sx-quad-head")!;
+      const title = head.querySelector<HTMLElement>(".sx-quad-title")!;
+      expect(title.getAttribute("title")).toBe("Neither important nor urgent");
+      expect(css(title)).toMatchObject({ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0px" });
+      // Only the title gives way: the checkbox, number, count and buttons keep their width
+      const others = [...head.children].filter((el) => el !== title);
+      expect(others.map((el) => el.className.split(" ")[0])).toEqual(["sx-batch-all", "sx-col-count", "sx-sec-add-btn", "sx-icon-btn"]);
+      for (const el of others) expect(css(el).flexShrink, el.className).toBe("0");
     });
 
     // @tg: verifies:: [[openspec:matrix-board#Quadrants#Tasks of all lists]]

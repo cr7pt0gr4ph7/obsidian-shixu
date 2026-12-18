@@ -101,8 +101,18 @@
   color: #64748b;
 }
 
+// The title takes the room the other header parts leave and ends in "…" when it doesn't fit, so narrow quadrants
+// keep their count, buttons and batch checkbox in view
 .sx-quad-title {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sx-quad-head > :not(.sx-quad-title) {
+  flex-shrink: 0;
 }
 
 .sx-root .sx-quad-title {

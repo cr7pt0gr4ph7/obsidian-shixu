@@ -411,9 +411,11 @@ recurring column, a matrix quadrant, the schedule's all-day section) SHALL show 
 be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
 were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
-and be lined up with them. Rows the card hides (a collapsed card,
-completed tasks in a collapsed or not yet loaded completed group) SHALL NOT be selected. Cards without
-rows and cards outside batch mode SHALL show no such checkbox. "My month" and the schedule offer no
+and be lined up with them. A collapsed card SHALL keep its checkbox, which selects the rows the card
+shows when expanded. Completed tasks in a collapsed or not yet loaded completed group SHALL NOT be
+selected. Cards outside
+batch mode SHALL show no such checkbox, and neither SHALL cards without rows, except matrix quadrants (see
+matrix-board). "My month" and the schedule offer no
 "Batch" button but keep batch mode when the user switches to them, so their cards show it too.
 
 #### Scenario: Select a whole day
@@ -441,6 +443,12 @@ rows and cards outside batch mode SHALL show no such checkbox. "My month" and th
 - **GIVEN** batch mode is on and a list section has open tasks and a collapsed completed group
 - **WHEN** the user clicks the section header's checkbox
 - **THEN** only the open tasks are selected, and the section stays expanded
+
+#### Scenario: Collapsed card
+- **GIVEN** batch mode is on and a day card with a task is collapsed
+- **THEN** its header still shows the checkbox
+- **WHEN** the user clicks it
+- **THEN** the task is selected, the card stays collapsed, and the task's row is checked once the card is expanded
 
 #### Scenario: Not outside batch mode
 - **GIVEN** batch mode is off

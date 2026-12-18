@@ -68,7 +68,7 @@
           openListMenu(ctx, ev, l);
         }}
       >
-        <SelectAll {ctx} ids={collapsed ? [] : groupRowIds(ctx, s.rows, `all:${l.name}`)} />
+        <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `all:${l.name}`)} />
         <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
         <span
           class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)}

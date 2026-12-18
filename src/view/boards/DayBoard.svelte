@@ -81,7 +81,7 @@
         onclick={day.i > 0 ? () => toggleCollapsed(day.d) : undefined}
         oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}
       >
-        <SelectAll {ctx} ids={collapsed ? [] : day.rows.map((r) => r.task.id)} />
+        <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         {#if day.i > 0}<span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />

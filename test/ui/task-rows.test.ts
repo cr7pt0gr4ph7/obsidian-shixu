@@ -694,20 +694,40 @@ describe("task rows", () => {
       expect(checked(h, h.root)).toEqual(["a", "b", "done"]);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Hidden rows stay unselected]]
-    it("keeps a day card open when its checkbox is clicked and hides the checkbox while it is collapsed", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Collapsed card]]
+    it("keeps the checkbox of a collapsed day card, and clicking it neither expands nor collapses the card", async () => {
       const h = await setup({
         files: { Home: "- [ ] a 📅 2026-12-06\n- [ ] b 📅 2026-12-05" },
         settings: { defaultSection: "day", daySpan: 3, autoPostpone: false },
       });
       await h.click(h.button("Batch"));
       const tomorrow = () => dayCard(h, /^Tomorrow/);
-      await h.toggle(all(h.$(".sx-day-card-head", tomorrow())!)!);
+      const box = () => all(h.$(".sx-day-card-head", tomorrow())!)!;
+      await h.toggle(box());
       expect(h.$(".sx-day-card-body", tomorrow())).not.toBeNull();
       expect(checked(h, tomorrow())).toEqual(["a"]);
+      await h.toggle(box());
+      // collapse the card: the checkbox stays and still selects the card's task
       await h.click(h.$(".sx-day-card-title", tomorrow())!);
       expect(h.$(".sx-day-card-body", tomorrow())).toBeNull();
-      expect(all(h.$(".sx-day-card-head", tomorrow())!)).toBeNull();
+      expect(box().checked).toBe(false);
+      await h.toggle(box());
+      expect(h.$(".sx-day-card-body", tomorrow())).toBeNull();
+      expect(box().checked).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.click(h.$(".sx-day-card-title", tomorrow())!);
+      expect(checked(h, tomorrow())).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Collapsed card]]
+    it("keeps the checkbox of a collapsed list section", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(h.$(".sx-col-name", listHead(h, "Home"))!);
+      expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).toBeNull();
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).toBeNull();
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card]]
@@ -725,7 +745,7 @@ describe("task rows", () => {
       });
       await h.click(h.button("Batch"));
       if (switchTo) await h.click(h.railItem(switchTo));
-      const heads = h.$$(headSel).filter((x) => all(x));
+      const heads = h.$$(headSel).filter((x) => all(x) && !all(x)!.disabled);
       expect(heads.length).toBe(n);
       await h.toggle(all(heads[0])!);
       const card = heads[0].parentElement!;
@@ -793,7 +813,7 @@ describe("task rows", () => {
         obsidianCheckboxRule();
         await h.click(h.button("Batch"));
         if (switchTo) await h.click(h.railItem(switchTo));
-        const all = h.$(`.${headClass} > .sx-batch-all`)!;
+        const all = h.$(`.${headClass} > .sx-batch-all:not(:disabled)`)!;
         const head = all.parentElement!;
         const card = head.parentElement!;
         const rowBox = h.$(".sx-batch-chk", card)!;
