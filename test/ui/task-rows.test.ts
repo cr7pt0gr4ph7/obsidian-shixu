@@ -558,6 +558,40 @@ describe("task rows", () => {
       expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
     });
 
+    describe("entering batch mode with Shift+click", () => {
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click starts batch mode]]
+      it("turns batch mode on, closes the drawer and selects only the clicked row", async () => {
+        const h = await setup(FIVE);
+        await h.click(line(h.row("a")));
+        expect(h.detail).not.toBeNull();
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+        line(h.row("b")).dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true); // no text selection
+        await h.click(line(h.row("b")), SHIFT);
+        expect(h.ctx.batchMode).toBe(true);
+        expect(h.detail).toBeNull();
+        expect(checked(h)).toEqual(["b"]);
+        expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#The row becomes the anchor]]
+      it("makes the clicked row the anchor of later ranges", async () => {
+        const h = await setup(FIVE);
+        await h.click(h.row("b"), SHIFT); // the frame
+        await h.click(line(h.row("d")), SHIFT);
+        expect(checked(h)).toEqual(["b", "c", "d"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click on a subtask]]
+      it("keeps a Shift+click on a subtask a plain click", async () => {
+        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "list" } });
+        await h.click(h.$(".sx-chevron", h.row("parent"))!);
+        await h.click(line(h.row("child")), SHIFT);
+        expect(h.ctx.batchMode).toBe(false);
+        expect(h.row("child").classList).toContain("is-selected");
+      });
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Batch range selection]]
     it("doesn't start a text selection on Shift+click", async () => {
       const h = await batch();
