@@ -454,8 +454,9 @@ frontmatter lines unchanged. A hex color SHALL be written in double quotes (`col
 ### Requirement: Custom color in the list appearance dialog
 
 The "Custom color" swatch of the "List appearance" dialog SHALL show the list's custom hex color if
-it has one (selected), and otherwise a neutral "+" swatch. Choosing it SHALL open the system color
-picker, and the picked color SHALL become the selected color. The preview and the icon grid SHALL
+it has one (selected), and otherwise a neutral swatch. It SHALL carry a "+" mark, replaced by a
+check mark while the custom color is selected. Choosing it SHALL open the system color picker, and
+the picked color SHALL become the selected color. The preview and the icon grid SHALL
 use the selected color immediately. "Apply" SHALL save a picked custom color as lowercase
 `#rrggbb`. The swatch's tooltip SHALL name the other lists with the same hex color.
 
@@ -469,19 +470,3 @@ use the selected color immediately. "Apply" SHALL save a picked custom color as 
 - **GIVEN** the list has `color: "#2563eb"`
 - **WHEN** the user selects green in "List appearance" and clicks "Apply"
 - **THEN** the list file has `color: green`
-
-### Requirement: Hex color field
-
-Next to the color choices, a hex field SHALL show the selected custom color as `#rrggbb` and accept
-a typed or pasted `#rgb` or `#rrggbb` value, with or without `#`, case-insensitively. A valid value
-SHALL become the selected color and SHALL be saved by "Apply" as lowercase `#rrggbb`; an invalid one
-SHALL be marked and SHALL NOT change the selection.
-
-#### Scenario: Type a short hex value
-- **WHEN** the user types `f80` in the hex field and clicks "Apply"
-- **THEN** the list file has `color: "#ff8800"`
-
-#### Scenario: Invalid hex value
-- **GIVEN** the list is teal
-- **WHEN** the user types `#12345` in the hex field
-- **THEN** the field is marked as invalid and teal stays selected

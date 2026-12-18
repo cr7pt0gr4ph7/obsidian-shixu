@@ -444,7 +444,6 @@ describe("task lists", () => {
     const m = (h: Harness) => h.modal.contentEl;
     const customSwatch = (h: Harness) => m(h).querySelector<HTMLElement>(".sx-appear-custom")!;
     const picker = (h: Harness) => m(h).querySelector<HTMLInputElement>("input[type=color]")!;
-    const hexField = (h: Harness) => m(h).querySelector<HTMLInputElement>(".sx-appear-hex")!;
     const selected = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-appear-swatch.is-on")];
     /** Choose `value` in the system color picker, which reports it as lowercase #rrggbb with input and change events */
     async function pick(h: Harness, value: string) {
@@ -487,29 +486,6 @@ describe("task lists", () => {
       expect(railEntry(h, "Work").querySelector(".sx-list-ic")!.classList).toContain("c-green");
     });
 
-    // @tg: verifies:: [[openspec:task-lists#Hex color field#Type a short hex value]]
-    it("saves f80 typed in the hex field as color: \"#ff8800\"", async () => {
-      const h = await setup({ files: { Home: "" }, settings: FM });
-      await openDialog(h, "Home");
-      await h.type(hexField(h), "f80");
-      await h.click(h.button("Apply", m(h)));
-      expect(h.file("Home")!.startsWith('---\nicon: home\ncolor: "#ff8800"\n---\n')).toBe(true);
-    });
-
-    // @tg: verifies:: [[openspec:task-lists#Hex color field#Invalid hex value]]
-    it("marks #12345 as invalid and keeps teal selected", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
-      await openDialog(h, "Home");
-      await h.type(hexField(h), "#12345");
-      expect(hexField(h).classList).toContain("is-invalid");
-      expect(hexField(h).getAttribute("aria-invalid")).toBe("true");
-      expect(text(m(h).querySelector(".sx-appear-hex-hint"))).toBe("Enter a hex color such as #2563eb or #f80");
-      expect(selected(h)).toEqual([m(h).querySelector(".sx-appear-swatch.c-teal")]);
-      expect(m(h).querySelector(".sx-appear-badge")!.classList).toContain("c-teal");
-      await h.click(h.button("Apply", m(h)));
-      expect(h.file("Home")!.startsWith("---\nicon: home\ncolor: teal\n---\n")).toBe(true);
-    });
-
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
     it("shows a neutral + swatch without a custom color, and a picked color at once in the preview, its label and the icon grid", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
@@ -518,7 +494,6 @@ describe("task lists", () => {
       expect(text(customSwatch(h))).toBe("+");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
       expect(customSwatch(h).getAttribute("title")).toBe("Custom color");
-      expect(hexField(h).value).toBe("");
       await h.click(customSwatch(h));
       await pick(h, "#a855f7");
       expect(customSwatch(h).classList).not.toContain("is-empty");
@@ -530,22 +505,34 @@ describe("task lists", () => {
         expect(el.classList).not.toContain("c-teal");
       }
       expect(text(m(h).querySelector(".sx-appear-sub"))).toBe("Color: #a855f7");
-      expect(hexField(h).value).toBe("#a855f7");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("shows + on the custom swatch, also on a custom color, and a check mark only while the custom color is selected", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
+      await openDialog(h, "Work");
+      expect(text(customSwatch(h))).toBe("✓");
+      await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
+      expect(text(customSwatch(h))).toBe("+");
+      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(customSwatch(h).classList).not.toContain("is-empty");
+      expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
+      await h.click(customSwatch(h));
+      expect(text(customSwatch(h))).toBe("✓");
+      expect(customSwatch(h).hasAttribute("aria-label")).toBe(false);
+      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
     it("keeps the custom color while a theme color is selected, so the user can switch back before applying", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
       const opened = await openDialog(h, "Work");
-      expect(hexField(h).value).toBe("#2563eb");
       await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
-      expect(hexField(h).value).toBe("");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
       expect(customSwatch(h).classList).not.toContain("is-on");
       await h.click(customSwatch(h));
       expect(opened).toEqual(["#2563eb"]);
       expect(selected(h)).toEqual([customSwatch(h)]);
-      expect(hexField(h).value).toBe("#2563eb");
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith('---\ncolor: "#2563eb"\n')).toBe(true);
     });
@@ -566,42 +553,11 @@ describe("task lists", () => {
       expect(customSwatch(h).getAttribute("title")).toBe("Custom color: #aabbcc (used by Other)");
     });
 
-    // @tg: verifies:: [[openspec:task-lists#Hex color field]]
-    it.each([
-      ["#ABCDEF", "#abcdef"],
-      ["abcdef", "#abcdef"],
-      ["#AbC", "#aabbcc"],
-      [" 123 ", "#112233"],
-    ])("accepts %j and saves it as %j", async (typed, saved) => {
-      const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
-      await openDialog(h, "Home");
-      await h.type(hexField(h), typed);
-      expect(hexField(h).classList).not.toContain("is-invalid");
-      expect(selected(h)).toEqual([customSwatch(h)]);
-      await h.blur(hexField(h));
-      expect(hexField(h).value).toBe(saved);
-      await h.click(h.button("Apply", m(h)));
-      expect(h.file("Home")).toContain(`color: "${saved}"`);
-    });
-
-    // @tg: verifies:: [[openspec:task-lists#Hex color field]]
-    it.each(["#12345", "#ggg", "blue", "#1234567"])("marks %j as invalid without changing the selection, and restores the field when it is left", async (typed) => {
-      const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
-      await openDialog(h, "Work");
-      await h.type(hexField(h), typed);
-      expect(hexField(h).classList).toContain("is-invalid");
-      expect(selected(h)).toEqual([customSwatch(h)]);
-      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
-      await h.blur(hexField(h));
-      expect(hexField(h).value).toBe("#2563eb");
-      expect(hexField(h).classList).not.toContain("is-invalid");
-    });
-
-    // @tg: verifies:: [[openspec:task-lists#Hex color field]]
-    it("shows a hex color from the file as #rrggbb and writes it back as it is when it is not changed", async () => {
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    it("shows a hex color from the file on the custom swatch and writes it back as it is when it is not changed", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#ABC"\n---\n# Work\n' }, settings: FM });
       await openDialog(h, "Work");
-      expect(hexField(h).value).toBe("#aabbcc");
+      expect(customSwatch(h).getAttribute("title")).toBe("Custom color: #aabbcc");
       await h.click(m(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith('---\ncolor: "#ABC"\nicon: star\n---\n')).toBe(true);
@@ -620,22 +576,6 @@ describe("task lists", () => {
       expect(railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!.style.getPropertyValue("--sx-c")).toBe("#2563eb");
       await openDialog(h, "Work");
       expect(selected(h)).toEqual([customSwatch(h)]);
-      expect(hexField(h).value).toBe("#2563eb");
-    });
-
-    // @tg: verifies:: [[openspec:task-lists#Hex color field]]
-    it("labels the hex field and leaves an empty field without effect", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
-      await openDialog(h, "Home");
-      expect(hexField(h).getAttribute("aria-label")).toBe("Hex color");
-      expect(hexField(h).placeholder).toBe("#rrggbb");
-      await h.type(hexField(h), "#f80");
-      await h.type(hexField(h), "");
-      expect(hexField(h).classList).not.toContain("is-invalid");
-      // the last valid value stays selected
-      expect(selected(h)).toEqual([customSwatch(h)]);
-      await h.click(h.button("Apply", m(h)));
-      expect(h.file("Home")).toContain('color: "#ff8800"');
     });
   });
 

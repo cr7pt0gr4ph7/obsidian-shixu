@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Content of the list appearance modal: live preview, theme colors, a custom color (system picker and hex field) and icons
+  // Content of the list appearance modal: live preview, theme colors, a custom color (system picker) and icons
   import { tr } from "../../i18n";
   import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE, type TaskStore } from "../../store";
   import { icon } from "../attach";
@@ -12,13 +12,9 @@
   let color = $state(store.colorOf(listName));
   // svelte-ignore state_referenced_locally
   let iconId = $state(store.iconOf(listName));
-  /** The custom color while the dialog is open: the list's hex color, or the last one picked or typed; kept when a theme color is chosen */
+  /** The custom color while the dialog is open: the list's hex color, or the last one picked; kept when a theme color is chosen */
   // svelte-ignore state_referenced_locally
   let custom = $state<string | null>(isHexColor(color) ? color : null);
-  /** Text of the hex field: the selected custom color as #rrggbb, empty for a theme color */
-  // svelte-ignore state_referenced_locally
-  let hexText = $state(isHexColor(color) ? normalizeHexColor(color)! : "");
-  let hexInvalid = $state(false);
   let picker: HTMLInputElement | undefined = $state();
 
   /** Lists other than this one whose color matches `matches` */
@@ -40,18 +36,10 @@
     return `${tr("modal.customColor")}: ${hex}` + usedBy((other) => normalizeHexColor(other) === hex);
   }
 
-  function pickTheme(c: string) {
-    color = c;
-    hexText = "";
-    hexInvalid = false;
-  }
-
-  /** Select a custom color (lowercase #rrggbb, or a hex color from the file as it is) and show it in the hex field */
+  /** Select a custom color (lowercase #rrggbb, or a hex color from the file as it is) */
   function pickCustom(value: string) {
     custom = value;
     color = value;
-    hexText = normalizeHexColor(value)!;
-    hexInvalid = false;
   }
 
   /** Clicking the custom swatch selects the custom color, if there is one, and opens the system color picker */
@@ -76,28 +64,6 @@
     if (hex) pickCustom(hex);
   }
 
-  /** A valid typed or pasted value becomes the selected color; an invalid one is only marked */
-  // @tg: implements:: [[openspec:task-lists#Hex color field]]
-  function onHexInput() {
-    const text = hexText.trim();
-    if (!text) {
-      hexInvalid = false;
-      return;
-    }
-    const hex = normalizeHexColor(text);
-    hexInvalid = !hex;
-    if (hex) {
-      custom = hex;
-      color = hex;
-    }
-  }
-
-  /** Leaving the field shows the selected color again (an invalid value is dropped) */
-  function onHexBlur() {
-    hexText = isHexColor(color) ? normalizeHexColor(color)! : "";
-    hexInvalid = false;
-  }
-
   async function apply() {
     await store.setListAppearance(listName, color, iconId);
     close();
@@ -115,7 +81,7 @@
 <div class="sx-appear-sec-title">{tr("modal.color")}</div>
 <div class="sx-appear-colors">
   {#each PALETTE as c (c)}
-    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} title={swatchTitle(c)} onclick={() => pickTheme(c)}>{c === color ? "✓" : ""}</button>
+    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} title={swatchTitle(c)} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
   {/each}
   <span class="sx-appear-custom-wrap">
     <button
@@ -124,31 +90,11 @@
       class:is-on={custom !== null && color === custom}
       style:--sx-c={custom ?? undefined}
       title={customTitle()}
-      aria-label={tr("modal.customColor")}
-      onclick={openPicker}>{custom === null ? "+" : color === custom ? "✓" : ""}</button
+      onclick={openPicker}>{custom !== null && color === custom ? "✓" : "+"}</button
     >
     <input class="sx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
   </span>
 </div>
-<div class="sx-appear-hex-row">
-  <input
-    class="sx-appear-hex"
-    class:is-invalid={hexInvalid}
-    type="text"
-    spellcheck="false"
-    autocomplete="off"
-    maxlength="7"
-    placeholder={tr("modal.hexPlaceholder")}
-    aria-label={tr("modal.hexLabel")}
-    aria-invalid={hexInvalid}
-    title={tr("modal.hexLabel")}
-    bind:value={hexText}
-    oninput={onHexInput}
-    onblur={onHexBlur}
-  />
-  {#if hexInvalid}<span class="sx-appear-hex-hint">{tr("modal.hexInvalid")}</span>{/if}
-</div>
-
 <div class="sx-appear-sec-title">{tr("modal.icon")}</div>
 <div class="sx-appear-icons {listColorClass(color)}" style:--sx-c={listColorVar(color)}>
   {#each LIST_ICONS as ic (ic.id)}
