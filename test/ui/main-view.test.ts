@@ -776,6 +776,115 @@ describe("main view", () => {
     });
   });
 
+  describe("list filter", () => {
+    const FILES = {
+      Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05",
+      Work: "- [ ] c #x 📅 2026-12-05\n- [ ] d 📅 2026-12-06",
+    };
+
+    // @tg: verifies:: [[openspec:main-view#List filter#List name after the tags]]
+    it.each(["day", "week", "month"])("names the list after the tags in %s, but not in All", async (section) => {
+      const h = await setup({ files: FILES, settings: { defaultSection: section as never } });
+      const meta = h.$(".sx-task-meta", h.row("a"))!;
+      expect([...meta.children].map((el) => el.className.split(" ")[0])).toEqual(expect.arrayContaining(["sx-task-tag", "sx-task-list"]));
+      const parts = [...meta.children].map((el) => el.textContent);
+      expect(parts.indexOf("Home")).toBe(parts.indexOf("#x") + 1);
+      await h.click(h.railItem("All"));
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter]]
+    it("shows no list name on subtasks or completed tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n\t- [ ] sub\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" }, settings: { hideDoneByView: { tasks: true, plan: false, month: true }, defaultSection: "week" } });
+      expect(h.$(".sx-task-list", h.row("a"))).not.toBeNull();
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      expect(h.$(".sx-task-list", h.row("sub"))).toBeNull();
+      expect(h.$(".sx-task-list", h.row("done"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filter by list]]
+    it("filters all boards to the clicked list", async () => {
+      const h = await setup({ files: FILES, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
+      expect(h.titles().sort()).toEqual(["c", "d"]);
+      // The click filters, it doesn't open the task
+      expect(h.detail).toBeNull();
+      await h.click(h.railItem("All"));
+      expect(h.titles()).toEqual(["c", "d"]);
+      await h.click(h.railItem("Matrix"));
+      expect(h.titles().sort()).toEqual(["c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filter by list]]
+    it("filters the shelved tasks card by the list too", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] s1 [shelved::yes]", Work: "- [ ] s2 [shelved::yes]" } });
+      expect(h.titles().sort()).toEqual(["a", "s1", "s2"]);
+      await h.click(h.$(".sx-task-list", h.row("s2"))!);
+      expect(h.titles()).toEqual(["s2"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Click the list again]]
+    it("clears the list filter when the list is clicked again", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.titles()).toEqual(["c", "d"]);
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.titles().sort()).toEqual(["a", "b", "c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter]]
+    it("replaces a tag filter with the clicked list", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!);
+      expect(h.titles().sort()).toEqual(["a", "c"]);
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
+      expect(h.titles()).toEqual(["c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#New task in the filtered list]]
+    it("presets the filtered list in New task", async () => {
+      const h = await setup({ files: FILES, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Work");
+    });
+  });
+
+  describe("filter pills", () => {
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Pill per filter]]
+    it("shows a removable pill per filter and removes only the clicked one", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05", Work: "- [ ] c #x 📅 2026-12-05\n- [ ] d 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: false },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      await settle();
+      expect(h.titles()).toEqual(["c"]);
+      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+      expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+      expect(h.titles().sort()).toEqual(["a", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#List pill in the list boards]]
+    it("follows the tag pills with pills for the other filters in the list boards", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x", Work: "- [ ] c" }, settings: { defaultSection: "list" } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      await settle();
+      const pills = h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el));
+      expect(pills.slice(-2)).toEqual(["#x", "Work ×"]);
+      expect(h.titles()).toEqual(["c"]);
+      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.titles()).toEqual(["a", "c"]);
+    });
+  });
+
   describe("keyboard shortcuts", () => {
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Select the next task]]
     it("opens the first visible task in the drawer on ↓ with nothing selected", async () => {

@@ -178,13 +178,17 @@ The input shows the chosen list's name and selects it on focus, so typing replac
 
 ## Filters
 
-Ways to narrow the shown tasks. Search and the tag filter apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
+Ways to narrow the shown tasks. Search and the tag and list filters apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
 
 A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away; a long list ends in a link that runs the search in "All".
+
+Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. They are checked by [[src/view/filters.ts#matchesFilters]].
 
 - defines:: [[openspec:main-view#Search]]
 - defines:: [[openspec:main-view#Matches in other views]]
 - defines:: [[openspec:main-view#Tag filter]]
+- defines:: [[openspec:main-view#List filter]]
+- defines:: [[openspec:main-view#Filter pills]]
 - defines:: [[openspec:main-view#Hide completed tasks]]
 - defines:: [[openspec:main-view#Completed only in My month]]
 

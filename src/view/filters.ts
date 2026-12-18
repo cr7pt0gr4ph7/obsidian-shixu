@@ -18,11 +18,70 @@ export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "favorites", label: tr("common.favorites") },
 ];
 
+/** A tag or list filter of the view: `negated` keeps only the tasks without the tag, or outside the list */
+export interface ViewFilter {
+  kind: "tag" | "list";
+  value: string;
+  negated: boolean;
+}
+
+export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
+  return a.kind === b.kind && a.value === b.value && a.negated === b.negated;
+}
+
+/** Label of a filter as shown in the filter bar: `#tag`, `List`, `-#tag` or `-List` */
+export function filterLabel(f: ViewFilter): string {
+  return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : "") + f.value;
+}
+
+/**
+ * A click on a tag or list in a task row: show only the tasks matching that filter, or clear the filters when
+ * it is the only one active
+ */
+// @tg: implements:: [[openspec:main-view#List filter]]
+export function clickFilter(ctx: ShixuViewContext, f: ViewFilter) {
+  ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
+}
+
+export function hasFilter(ctx: ShixuViewContext, f: ViewFilter): boolean {
+  return ctx.filters.some((g) => sameFilter(g, f));
+}
+
+export function removeFilter(ctx: ShixuViewContext, f: ViewFilter) {
+  ctx.filters = ctx.filters.filter((g) => !sameFilter(g, f));
+}
+
+/**
+ * Whether a task passes the tag and list filters: it needs every tag filtered for (directly or through a
+ * subtask), must be in one of the lists filtered for, and must not have a negated tag itself or be in a
+ * negated list
+ */
+// @tg: implements:: [[openspec:main-view#Tag filter]]
+// @tg: implements:: [[openspec:main-view#List filter]]
+export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
+  let lists = 0;
+  let inList = false;
+  for (const f of ctx.filters) {
+    if (f.kind === "tag") {
+      if (f.negated ? (t.tags || []).includes(f.value) : !hasTagDeep(t, f.value)) return false;
+    } else if (f.negated) {
+      if (listName === f.value) return false;
+    } else {
+      lists++;
+      if (listName === f.value) inList = true;
+    }
+  }
+  return !lists || inList;
+}
+
+/**
+ * Whether a task passes the tag and list filters and the search query. `queryMatchesList`: a query matching
+ * the list's name matches all of its tasks
+ */
 // @tg: implements:: [[openspec:main-view#Search]]
-export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
-  if (ctx.activeTag && !hasTagDeep(t, ctx.activeTag)) return false;
-  if (!ctx.query) return true;
-  return matchesText(t, ctx.query.toLowerCase(), listName);
+export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
+  if (!matchesFilters(ctx, t, listName)) return false;
+  return !ctx.query || matchesText(t, ctx.query.toLowerCase(), queryMatchesList ? listName : undefined);
 }
 
 /** Whether the title, note, `#tags` or list name of a task or one of its subtasks contains `q` (lowercase) */
@@ -54,7 +113,6 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
   }
 }
 
-// @tg: implements:: [[openspec:main-view#Tag filter]]
 function hasTagDeep(t: TaskNode, tag: string): boolean {
   if ((t.tags || []).includes(tag)) return true;
   return t.children.some((c) => hasTagDeep(c, tag));

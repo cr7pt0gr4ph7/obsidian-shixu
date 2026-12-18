@@ -29,7 +29,7 @@
       const dateObj = addDays(base, i);
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
-      const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task));
+      const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
       const done = all.filter((r) => r.task.status === "x").length;
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";

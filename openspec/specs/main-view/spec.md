@@ -336,6 +336,52 @@ group in the sidebar SHALL show a clear button.
 - **WHEN** the user clicks the pill or the clear button
 - **THEN** the tag filter is cleared
 
+### Requirement: List filter
+
+On "My day", "My week" and "My month" the row of an open top-level task SHALL show the name of its
+list after its tags. Clicking the list name SHALL filter all task boards to the tasks of that list,
+like clicking a tag chip filters them by the tag; clicking it again while it is the only filter SHALL
+clear the filter. A new task SHALL get the filtered list as its list where no other list applies.
+
+#### Scenario: List name after the tags
+- **GIVEN** "My day" is shown and the task `- [ ] a #x 📅 2026-12-05` is in the list `Home`
+- **THEN** its row shows `#x` followed by `Home`
+- **WHEN** "All" is shown
+- **THEN** its row shows `#x` but not the list name
+
+#### Scenario: Filter by list
+- **GIVEN** "My day" shows tasks of the lists `Home` and `Work`
+- **WHEN** the user clicks `Work` on a task row
+- **THEN** all boards show only tasks of `Work`
+
+#### Scenario: Click the list again
+- **GIVEN** the list filter `Work` is the only filter
+- **WHEN** the user clicks `Work` on a task row again
+- **THEN** the list filter is cleared
+
+#### Scenario: New task in the filtered list
+- **GIVEN** "My week" is shown, filtered to the list `Work`
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with the list `Work`
+
+### Requirement: Filter pills
+
+Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
+tag and `List ×` for a list; clicking a pill SHALL remove only that filter. In the list boards the
+tag pills of the most used tags show their filters; pills for the other active filters SHALL follow
+them.
+
+#### Scenario: Pill per filter
+- **GIVEN** "My day" is shown and filtered to `#x` and the list `Work`
+- **THEN** the filter bar shows the pills `#x ×` and `Work ×`
+- **WHEN** the user clicks `Work ×`
+- **THEN** only the filter `#x` stays active
+
+#### Scenario: List pill in the list boards
+- **GIVEN** the list filter `Work` is active
+- **WHEN** "All" is shown
+- **THEN** a pill `Work ×` follows the tag pills
+
 ### Requirement: Keyboard shortcuts
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
@@ -417,8 +463,8 @@ Obsidian switch to another tab.
 
 The `+` button of the header and `N` SHALL open "New task" with: today's date in "My day" and
 "Schedule", the selected day in "My month", today or the chosen day in "Matrix" when that date filter
-is active, the shown list in a list section, the matrix's list filter, otherwise the list used for
-the previous new task; and the active tag filled in.
+is active, the shown list in a list section, the matrix's list filter, the list of an active list
+filter, otherwise the list used for the previous new task; and the active tag filled in.
 
 #### Scenario: New task in a list
 - **GIVEN** the list `Home` is shown and `#errand` is the active tag

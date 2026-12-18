@@ -69,7 +69,7 @@
   }
 
   function clearTag() {
-    ctx.activeTag = null;
+    ctx.filters = ctx.filters.filter((f) => f.kind !== "tag");
     ctx.mobileNavOpen = false;
     ctx.render();
   }
@@ -143,7 +143,7 @@
         {@attach icon("folder-tree")}
       ></button>
     </div>
-    {#if ctx.activeTag}
+    {#if ctx.filters.some((f) => f.kind === "tag")}
       <button class="sx-rail-tag-clear" title={tr("view.clearTagFilter")} onclick={clearTag} {@attach icon("x")}></button>
     {/if}
   </RailGroupHead>

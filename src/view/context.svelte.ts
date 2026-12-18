@@ -13,7 +13,7 @@ import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
 import type { Section } from "./sections";
-import type { QuadDateFilter, QuickFilter } from "./filters";
+import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
@@ -38,7 +38,8 @@ export class ShixuViewContext {
   /** Ids of the tasks the current board shows, reported by the board (`reportBoardTasks`); null for boards without tasks */
   boardTaskIds: ReadonlySet<string> | null = $state.raw(null);
   quickFilter: QuickFilter = $state("all");
-  activeTag: string | null = $state(null);
+  /** Active tag and list filters, in the order they were added (see `filters.ts`) */
+  filters: ViewFilter[] = $state([]);
   selectedId: string | null = $state(null);
   detailQuickIndex = $state(0);
   readonly expanded = new SvelteSet<string>();
@@ -107,6 +108,14 @@ export class ShixuViewContext {
     this.openSettings = openSettings;
   }
 
+  /** The first tag filtered for, if any; setting it replaces all tag and list filters with that tag (or none) */
+  get activeTag(): string | null {
+    return this.filters.find((f) => f.kind === "tag" && !f.negated)?.value ?? null;
+  }
+  set activeTag(tag: string | null) {
+    this.filters = tag ? [{ kind: "tag", value: tag, negated: false }] : [];
+  }
+
   setSection(sec: Section) {
     this.deferRowsUntilPainted();
     this.section = sec;
@@ -167,6 +176,7 @@ export class ShixuViewContext {
       overrides?.defaultList ??
       (this.section === "single-list" ? this.activeListName : null) ??
       (this.section === "quadrant" && this.quadListFilter ? this.quadListFilter : null) ??
+      this.filters.find((f) => f.kind === "list" && !f.negated && this.store.list(f.value))?.value ??
       this.lastAddList;
 
     new AddTaskModal(this.app, this.store, {
