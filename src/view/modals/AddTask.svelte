@@ -19,6 +19,7 @@
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import { icon } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
@@ -103,7 +104,7 @@
 
   let submitting = false;
   // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
-  // Unchecked whenever the dialog opens
+  // Off whenever the dialog opens
   let keepOpen = $state(false);
 
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
@@ -171,7 +172,7 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:7f19a1ca1397"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
@@ -258,10 +259,15 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
-  <label class="sx-add-keep-open">
-    <input type="checkbox" bind:checked={keepOpen} />
-    <span>{tr("modal.keepOpen")}</span>
-  </label>
+  <button
+    class="sx-add-keep-open clickable-icon"
+    class:is-active={keepOpen}
+    aria-label={tr("modal.keepOpen")}
+    title={tr("modal.keepOpen")}
+    aria-pressed={keepOpen}
+    onclick={() => (keepOpen = !keepOpen)}
+    {@attach icon("infinity")}
+  ></button>
   <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
   <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>

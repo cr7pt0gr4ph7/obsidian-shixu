@@ -12,7 +12,7 @@ Every operation here changes one or more list files through the task store and, 
 
 A task is created from the "New task" dialog, a subtask input or an import. The entered text is parsed with quick add first; recognized values win over the dialog's and the context's values, and tags from both are combined.
 
-The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done. With "Keep open" checked the dialog stays open after saving, with the title and note cleared, for entering several tasks in a row.
+The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done. With the "Keep open" toggle (infinity icon) on, the dialog stays open after saving, with the title and note cleared, for entering several tasks in a row.
 
 - defines:: [[openspec:task-operations#Adding a task]]
 - defines:: [[openspec:new-task-dialog#Creating the task]]

@@ -91,7 +91,7 @@ describe("AddTask", () => {
   it("stays open after saving with Keep open, clearing only the title and note", async () => {
     const { q, added, closed } = setup({ dateStr: "2026-12-20", defaultList: "Work" });
     const title = q<HTMLInputElement>(".sx-add-title-inp");
-    await fireEvent.click(q<HTMLInputElement>(".sx-add-keep-open input"));
+    await fireEvent.click(q<HTMLInputElement>(".sx-add-keep-open"));
     await fireEvent.input(title, { target: { value: "First" } });
     await fireEvent.input(q(".sx-add-note-inp"), { target: { value: "n" } });
     await fireEvent.keyDown(title, { key: "Enter" });
@@ -107,12 +107,12 @@ describe("AddTask", () => {
   });
 
   // @tg: verifies:: [[openspec:new-task-dialog#Keep open#Reset when the dialog closes]]
-  it("starts with Keep open unchecked, even after it was checked in an earlier dialog", async () => {
+  it("starts with Keep open off, even after it was turned on in an earlier dialog", async () => {
     const first = setup();
-    await fireEvent.click(first.q<HTMLInputElement>(".sx-add-keep-open input"));
-    expect(first.q<HTMLInputElement>(".sx-add-keep-open input").checked).toBe(true);
+    await fireEvent.click(first.q<HTMLInputElement>(".sx-add-keep-open"));
+    expect(first.q<HTMLInputElement>(".sx-add-keep-open").getAttribute("aria-pressed")).toBe("true");
     first.unmount();
-    expect(setup().q<HTMLInputElement>(".sx-add-keep-open input").checked).toBe(false);
+    expect(setup().q<HTMLInputElement>(".sx-add-keep-open").getAttribute("aria-pressed")).toBe("false");
   });
 
   it("closes with Escape in the title", async () => {

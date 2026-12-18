@@ -394,19 +394,12 @@
   }
 }
 
-.sx-add-keep-open {
-  // "Keep open" checkbox at the left of the buttons
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.sx-add-keep-open.clickable-icon {
+  // "Keep open" toggle at the left of the buttons
   margin-right: auto;
-  font-size: 13px;
-  color: var(--text-muted);
-  cursor: pointer;
-  user-select: none;
-  input {
-    margin: 0;
-    cursor: pointer;
+  &.is-active {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+    color: var(--sx-primary);
   }
 }
 
@@ -416,11 +409,8 @@
   }
   .sx-modal-btns.sx-add-btns {
     display: grid !important;
-    grid-template-columns: 0.72fr 1.18fr 1.1fr !important;
+    grid-template-columns: auto 0.72fr 1.18fr 1.1fr !important;
     gap: 8px !important;
-  }
-  .sx-add-keep-open {
-    grid-column: 1 / -1;
   }
 }
 

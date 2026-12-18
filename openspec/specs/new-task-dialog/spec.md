@@ -197,21 +197,21 @@ that date as completion date, for logging work already done.
 
 ### Requirement: Keep open
 
-The dialog SHALL have a "Keep open" checkbox at the left of its buttons. While it is checked,
+The dialog SHALL have a "Keep open" toggle button with an infinity icon at the left of its
+buttons, with the tooltip "Leave the "New Task" dialog open after creating the task". While it is on,
 "Create task" and "Create as done" (also from the keyboard) SHALL add the task and show the notice
 but keep the dialog open: the title and note SHALL be cleared, all other fields SHALL keep their
-values and the title SHALL get the focus. The checkbox SHALL be unchecked whenever the dialog
-opens.
+values and the title SHALL get the focus. The toggle SHALL be off whenever the dialog opens.
 
 #### Scenario: Create several tasks in a row
-- **GIVEN** "Keep open" is checked and the list `Work` and the due date 2026-12-20 are chosen
+- **GIVEN** "Keep open" is on and the list `Work` and the due date 2026-12-20 are chosen
 - **WHEN** the user enters `First` with a note and presses Enter, then enters `Second` and clicks "Create task"
 - **THEN** both tasks are added to `Work` with the date 2026-12-20, the dialog stays open, and the title and note are empty with the focus in the title
 
 #### Scenario: Reset when the dialog closes
-- **GIVEN** the user checked "Keep open" and closed the dialog
+- **GIVEN** the user turned "Keep open" on and closed the dialog
 - **WHEN** the user opens "New task" again
-- **THEN** "Keep open" is unchecked
+- **THEN** "Keep open" is off
 
 ### Requirement: Keyboard submission
 

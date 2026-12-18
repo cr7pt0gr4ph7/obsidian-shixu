@@ -196,7 +196,7 @@
     "colorLabel": "Color: {{color}}",
     "createAsDone": "✓ Create as done",
     "createTask": "Create task",
-    "keepOpen": "Keep open",
+    "keepOpen": "Leave the \"New Task\" dialog open after creating the task",
     "dateDuration": "Date & duration",
     "customColor": "Choose a custom color",
     "icon": "Icon",
