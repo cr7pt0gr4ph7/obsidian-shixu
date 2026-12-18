@@ -43,6 +43,12 @@ export function installDom() {
   installed = true;
   const P = Node.prototype as any;
 
+  (globalThis as any).createFragment = (cb?: (frag: DocumentFragment) => void) => {
+    const frag = document.createDocumentFragment();
+    cb?.(frag);
+    return frag;
+  };
+
   // Like a browser (and unlike jsdom), fire "change" when a text field loses focus with a value
   // different from the one it had when it was focused or last changed.
   const isTextField = (el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement =>

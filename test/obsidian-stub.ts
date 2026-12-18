@@ -654,8 +654,12 @@ export class Setting {
     this.nameEl.textContent = name;
     return this;
   }
-  setDesc(desc: string) {
-    this.descEl.textContent = desc;
+  setDesc(desc: string | DocumentFragment) {
+    if (typeof desc === "string") this.descEl.textContent = desc;
+    else {
+      this.descEl.textContent = "";
+      this.descEl.appendChild(desc);
+    }
     return this;
   }
   setHeading() {
