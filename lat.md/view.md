@@ -116,6 +116,8 @@ The bar above the board: the section title and the controls that apply to it, su
 
 How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, postponed). Rows open the detail drawer, have a menu and can be dragged.
 
+Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
+
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
 - defines:: [[openspec:task-rows#Row actions]]

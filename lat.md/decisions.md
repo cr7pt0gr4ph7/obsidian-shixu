@@ -309,6 +309,26 @@ Drag and drop listeners are added and removed directly instead of through an `Ab
 
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 
+## Two-row task rows by row width
+
+A task row moves its meta information below the title when the row itself is at most 480 pixels wide, not only when the window is phone sized.
+
+On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.sx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
+
+<option outcome="rejected">
+
+A container on each board body (column, card, quadrant): fewer containers, but every board would need its own, and subtask indentation would not count.
+
+</option>
+
+<option outcome="rejected">
+
+Let the meta information shrink and wrap on the title's line: rows get uneven heights and the meta still takes width from the title.
+
+</option>
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "a pure CSS rule, no per-row script or listener"}
+
 ## First paint before all rows
 
 After switching boards, task groups mount only the first rows of the board and the rest right after the first frame is painted.

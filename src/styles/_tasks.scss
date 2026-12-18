@@ -91,13 +91,60 @@
   background: rgba(59, 130, 246, 0.15);
 }
 
-// Mobile task row redesign: title takes the full row width (never squeezed by the date into 5-character
-// wraps), secondary info placed neatly below
-@include phone {
+// Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
+// the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
+// side by side (e.g. a Kanban column or a narrow sidebar pane)
+// @tg: implements:: [[decisions#Two-row task rows by row width]]
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial}
+@mixin task-two-rows {
   .sx-root .sx-task-line {
-    display: grid !important;
-    grid-template-columns: 22px 1fr auto;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     grid-template-rows: auto auto;
+    row-gap: 3px;
+  }
+  .sx-root .sx-task-line > button.sx-circle,
+  .sx-root .sx-task-line > .sx-batch-chk {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .sx-root .sx-task-line > .sx-task-text {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+  }
+  .sx-root .sx-task-line > button.sx-chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .sx-root .sx-task-line > .sx-task-meta {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    margin-left: 0;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 2px 8px;
+  }
+}
+
+// Narrowest row width that still shows the title and the secondary info side by side
+$task-two-rows-max: 480px;
+
+.sx-root .sx-task {
+  // Each row is a size container, so the two-row layout follows the row's own width (column, card, pane,
+  // subtask indentation) instead of the window's
+  container: sx-task / inline-size;
+}
+
+@container sx-task (max-width: #{$task-two-rows-max}) {
+  @include task-two-rows;
+}
+
+@include phone {
+  @include task-two-rows;
+  .sx-root .sx-task-line {
+    grid-template-columns: 22px 1fr auto;
     gap: 3px 10px !important;
     align-items: center !important;
     min-height: 44px !important;
@@ -185,8 +232,6 @@
 
 @include phone {
   .sx-root .sx-task-line > button.sx-circle {
-    grid-column: 1;
-    grid-row: 1;
     width: 20px;
     height: 20px;
     // Enlarge the invisible touch target of the checkbox circle to 40x40px (visually still a neat 20px, a
@@ -311,12 +356,6 @@
 
 @include phone {
   .sx-root .sx-task-line > .sx-task-meta {
-    grid-column: 2 / 4;
-    grid-row: 2;
-    margin-left: 0 !important;
-    justify-content: flex-start !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
     font-size: 11px !important;
   }
 }
@@ -834,14 +873,6 @@
   min-width: 0;
   display: flex;
   align-items: center;
-}
-
-@include phone {
-  .sx-root .sx-task-line > .sx-task-text {
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-  }
 }
 
 .sx-root .sx-meta-note-ic {
