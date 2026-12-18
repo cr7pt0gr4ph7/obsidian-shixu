@@ -22,6 +22,26 @@ export function reportBoardMatches(getCtx: () => ShixuViewContext, count: () => 
   });
 }
 
+/** Whether there is a search and the current board shows no task for it */
+export function noBoardMatches(ctx: ShixuViewContext): boolean {
+  return !!ctx.query.trim() && ctx.boardMatches === 0;
+}
+
+/** Whether the board of the current section lists its cards in a `.sx-stream-wrap`, which then holds the other matches */
+export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean {
+  switch (ctx.section) {
+    case "list":
+      return !kanban;
+    case "single-list":
+    case "undated":
+    case "day":
+    case "week":
+      return true;
+    default:
+      return false;
+  }
+}
+
 /**
  * Top-level tasks of all lists whose text matches the search, whatever the board, the tag filter, the quick filters
  * and "Hide completed": open tasks first, each part in the view's sort order

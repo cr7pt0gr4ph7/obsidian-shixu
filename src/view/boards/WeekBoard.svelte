@@ -4,6 +4,7 @@
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardMatches } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -61,4 +62,5 @@
     </div>
   {/each}
   <ShelfCard {ctx} />
+  <OtherMatches {ctx} />
 </div>

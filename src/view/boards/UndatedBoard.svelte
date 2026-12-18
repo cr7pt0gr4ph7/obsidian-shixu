@@ -4,6 +4,7 @@
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardMatches } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -75,4 +76,5 @@
   {:else}
     <Empty text={tr("view.noUnscheduledTasks")} />
   {/each}
+  <OtherMatches {ctx} />
 </div>

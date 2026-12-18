@@ -20,6 +20,19 @@ describe("Matches in other views", () => {
     expect(container.querySelector(".sx-other-matches-head")?.textContent).toContain(tr("view.otherMatches"));
     expect(titles(container)).toEqual(["Send invoice", "Pay invoice"]);
     expect(container.querySelector(".sx-other-match.is-done")?.textContent).toContain("Pay invoice");
+    // After the day cards, in the board's stream of cards
+    expect(container.querySelectorAll(".sx-other-matches")).toHaveLength(1);
+    expect(container.querySelector(".sx-stream-wrap > .sx-other-matches:last-child")).not.toBeNull();
+  });
+
+  it("is placed below boards without a stream of cards", () => {
+    const { ctx } = makeContext({ Work: "- [ ] Send invoice" });
+    ctx.setSection("repeat");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(container.querySelectorAll(".sx-other-matches")).toHaveLength(1);
+    expect(container.querySelector(".sx-body.has-other-matches > .sx-other-matches")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with matches]]

@@ -5,6 +5,7 @@
   import { ListAppearanceModal } from "../modals/appearance";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardMatches } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -97,4 +98,5 @@
       {/if}
     </div>
   {/each}
+  <OtherMatches {ctx} />
 </div>

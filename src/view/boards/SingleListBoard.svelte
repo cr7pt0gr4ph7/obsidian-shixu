@@ -2,6 +2,7 @@
   // Board of a single list (opened from the sidebar)
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardMatches } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listRows } from "./lists";
 
@@ -31,5 +32,6 @@
         <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} />
       </div>
     </div>
+    <OtherMatches {ctx} />
   </div>
 {/if}

@@ -264,7 +264,8 @@ active query.
 ### Requirement: Matches in other views
 
 When a search leaves the current task board without any task, the view SHALL list the top-level tasks
-of all lists that match the search text below the board, in a compact, grayed out style under the
+of all lists that match the search text after the board's cards (at the end of the stream of cards on
+boards that have one, otherwise below the board), in a compact, grayed out style under the
 header "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the
 quick filters and "Hide completed", show open tasks first, show each task's list and date, and list at
 most 30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
@@ -274,7 +275,7 @@ statistics boards.
 #### Scenario: Board without matches
 - **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
 - **WHEN** the user types `invoice` in "My day"
-- **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through
+- **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through, after the day cards
 
 #### Scenario: Board with matches
 - **GIVEN** "All" is shown and the task `Send invoice` exists
