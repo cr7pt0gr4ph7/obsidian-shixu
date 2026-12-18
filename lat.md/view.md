@@ -64,10 +64,11 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 - defines:: [[openspec:matrix-board#Quadrants]]
 - defines:: [[openspec:matrix-board#Matrix filters]]
 - defines:: [[openspec:matrix-board#Zooming a quadrant]]
+- defines:: [[openspec:matrix-board#Dated and undated filter]]
 
 ### Unscheduled
 
-The board for triage: top-level tasks without a date, grouped by list.
+The board for triage: top-level tasks with neither a date nor a start date, grouped by list.
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
 

@@ -470,6 +470,13 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   return false;
 }
 
+/** Whether a task is unscheduled: it has neither a date (📅/⏳) nor a start date (🛫) */
+// @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
+// @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
+export function isUnscheduled(t: TaskNode): boolean {
+  return !t.due && !t.startDate;
+}
+
 export function priorityOf(t: TaskNode): number {
   return (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
 }

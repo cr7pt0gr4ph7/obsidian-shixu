@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
   isTaskLine,
+  isUnscheduled,
   parseMarkdown,
   parseTaskLine,
   recognizedFieldNames,
@@ -63,6 +64,18 @@ describe("parseMarkdown / serializeTasks", () => {
     const tg = parseMarkdown("- [ ] Ärger klären #Büro #Österreich 📅 2026-12-03");
     expect(tg[0]).toMatchObject({ tags: ["Büro", "Österreich"], title: "Ärger klären", due: "2026-12-03" });
     expect(parseMarkdown(serializeTasks(tg))[0].tags).toEqual(["Büro", "Österreich"]);
+  });
+});
+
+describe("isUnscheduled: neither a date nor a start date", () => {
+  it.each([
+    ["- [ ] no dates", true],
+    ["- [ ] start only 🛫 2026-12-08", false],
+    ["- [ ] date only 📅 2026-12-08", false],
+    ["- [ ] scheduled only ⏳ 2026-12-08", false],
+    ["- [ ] both 🛫 2026-12-08 📅 2026-12-10", false],
+  ])("%s → %s", (line, expected) => {
+    expect(isUnscheduled(parse(line))).toBe(expected);
   });
 });
 
