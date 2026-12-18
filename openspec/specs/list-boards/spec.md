@@ -75,15 +75,36 @@ clicking a tag pill SHALL toggle the tag filter.
 
 ### Requirement: Completed tasks in a group
 
-In each list section or column, open tasks SHALL be listed first, followed by a collapsed
-"Completed (n)" group with the completed and failed tasks, newest completion first. The group SHALL
-be expanded automatically while a search is active. An expanded group SHALL show 20 tasks and a
-"Load more (n left)" button that shows 30 more each time. An empty group SHALL show "No tasks".
+In each list section or column, open tasks SHALL be listed first. Completed and failed tasks SHALL
+never be mixed in with them: when they are shown ("Hide completed" off, or a search query entered;
+see main-view "Hide completed tasks"), they SHALL follow in a "Completed (n)" group, newest completion
+first and tasks without a completion date by their date. The groups of "Unscheduled" and the columns
+of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be shown.
+
+#### Scenario: Hidden by default
+- **GIVEN** "Hide completed" is on and no search is entered
+- **THEN** no "Completed (n)" group is shown, and a list whose tasks are all completed shows "No tasks"
+
+#### Scenario: Shown with Hide completed off
+- **GIVEN** a list with two open tasks and three completed tasks
+- **WHEN** the user turns "Hide completed" off
+- **THEN** the two open tasks are listed, followed by a collapsed "Completed (3)" group
+
+### Requirement: Expanding the completed group
+
+The "Completed (n)" group SHALL be collapsed by default; clicking its heading SHALL expand or
+collapse it. Each section or column SHALL keep its state and number of shown tasks until the view is
+reopened. While a search query is entered the group SHALL be expanded and hold only matching tasks.
+An expanded group SHALL show 20 tasks and a "Load more (n left)" button that shows 30 more each time.
 
 #### Scenario: Load more
 - **GIVEN** a list with 45 completed tasks and its completed group expanded
 - **WHEN** the user clicks "Load more"
 - **THEN** 45 completed tasks are listed
+
+#### Scenario: Search expands the group
+- **WHEN** the user searches for `invoice`
+- **THEN** the "Completed (n)" group is expanded and lists only completed tasks mentioning "invoice"
 
 ### Requirement: Drag and drop in list boards
 

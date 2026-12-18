@@ -74,14 +74,33 @@ then date, then priority, then time) and "Manual" (open first, otherwise file or
 
 ### Requirement: Hide completed tasks
 
-"Hide completed" SHALL be remembered separately for three groups of sections: task boards ("All",
-lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on by default), planning boards ("My day",
-"My week"; on by default) and "My month" (off by default). While a search query is entered, the list
-boards, "Unscheduled" and "Matrix" SHALL show completed tasks regardless.
+"Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
+groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on
+by default) and planning boards ("My day", "My week"; on by default). While a search query is
+entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
+regardless; a tag filter or quick filter SHALL NOT have this effect.
 
 #### Scenario: Separate per group
 - **WHEN** the user turns "Hide completed" off in "All"
 - **THEN** "My day" still hides completed tasks
+
+#### Scenario: Search shows completed tasks
+- **GIVEN** "Hide completed" is on in "All"
+- **WHEN** the user searches for `invoice`
+- **THEN** completed and failed tasks mentioning "invoice" are shown
+- **WHEN** the user clears the search and picks the tag `#billing` instead
+- **THEN** only open tasks with that tag are shown
+
+### Requirement: Completed only in My month
+
+"My month" SHALL show a "Completed only" toggle instead of "Hide completed". It SHALL be off each time
+the view opens and SHALL NOT be saved in the settings. While it is on, the day stream SHALL show only
+completed tasks; failed tasks SHALL be left out.
+
+#### Scenario: Not remembered
+- **GIVEN** the user turned "Completed only" on in "My month"
+- **WHEN** the user closes and reopens the Shixu view
+- **THEN** "Completed only" is off
 
 ### Requirement: Search
 

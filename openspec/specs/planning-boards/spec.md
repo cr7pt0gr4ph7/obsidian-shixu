@@ -103,7 +103,8 @@ date (or start date). Each card SHALL show "n done · m open", "n open" or "Free
 ### Requirement: My month selection
 
 Selecting a day SHALL scroll its card to the middle of the stream without scrolling the calendar.
-"Completed only" SHALL limit the stream to completed tasks.
+"Completed only" SHALL limit the stream to completed tasks, without failed ones (see main-view
+"Completed only in My month").
 
 #### Scenario: Select a day
 - **WHEN** the user clicks December 20 in the calendar
