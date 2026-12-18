@@ -7,7 +7,7 @@ import { setLang } from "../../src/i18n";
 import { ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
 import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
 import { FakeApp, FakeLeaf } from "./app";
-import { clipboard, installDom, media } from "./dom";
+import { clipboard, installDom, media, setViewWidth } from "./dom";
 
 export const NOW = "2026-12-05"; // a Saturday
 export const TASKS = "Shixu/Tasks";
@@ -30,6 +30,8 @@ export interface SetupOptions {
   open?: boolean;
   /** Emulate a touch device */
   coarse?: boolean;
+  /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
+  width?: number;
 }
 
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
@@ -414,6 +416,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   vi.useFakeTimers({ now: new Date(`${opts.now ?? `${NOW}T10:00`}:00`), toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "requestAnimationFrame", "cancelAnimationFrame"] });
   setLang(opts.lang ?? "en");
   media.coarse = !!opts.coarse;
+  setViewWidth(opts.width ?? null);
   clipboard.text = null;
   clipboard.failing = false;
   Notice.shown.length = 0;
@@ -455,6 +458,11 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   await h.plugin.onload();
   if (opts.open !== false) await h.openView();
   return h;
+}
+
+/** Computed style of an element (needs the `width` option, which loads the stylesheet) */
+export function css(el: Element): CSSStyleDeclaration {
+  return getComputedStyle(el);
 }
 
 /** Text content of an element with whitespace collapsed */

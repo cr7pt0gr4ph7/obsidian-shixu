@@ -14,3 +14,5 @@ Each test names the requirement or scenario it proves with a `verifies::` edge d
 The harness lives in `test/ui/`: `harness.ts` builds a plugin with seeded files, settings, language and a fixed "now"; `app.ts` fakes the vault, file manager and workspace; `dom.ts` adds Obsidian's DOM helpers and browser behaviors jsdom lacks (change on blur, focus on click, `matchMedia`, clipboard).
 
 The harness's `lang` option only switches the translations. Default folders, field names and weekday names are computed when the modules load, as in Obsidian, where the language is fixed until a restart. Tests of those set `localStorage.language`, call `vi.resetModules()` and import a fresh copy of the harness, which stands in for starting Obsidian in that language.
+
+The phone layout is pure CSS, so `setup({ width })` loads the compiled stylesheet with each `@media (max-width: …)` block kept or dropped for that width (jsdom ignores media queries), and tests read `getComputedStyle`.

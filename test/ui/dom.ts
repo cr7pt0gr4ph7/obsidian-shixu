@@ -1,6 +1,8 @@
 // Obsidian's DOM extensions (createDiv, setText, toggleClass, ...) and browser APIs that jsdom lacks
 // (matchMedia, clipboard, scrollIntoView, CSS.escape, requestAnimationFrame). Installed once per UI test file.
 
+import { compile } from "sass";
+
 type DomElementInfo = {
   cls?: string | string[];
   text?: string;
@@ -180,4 +182,43 @@ export function installDom() {
   }
   w.activeDocument = document;
   w.activeWindow = window;
+}
+
+let compiledCss: string | null = null;
+
+/** The plugin's stylesheet with each `@media (max-width: Npx)` block kept (unwrapped) when `width` ≤ N, else dropped */
+function cssForWidth(width: number): string {
+  compiledCss ??= compile("src/styles/main.scss").css;
+  const css = compiledCss;
+  let out = "";
+  let pos = 0;
+  const re = /@media\s*\(max-width:\s*(\d+)px\)\s*\{/g;
+  for (let m = re.exec(css); m; m = re.exec(css)) {
+    let depth = 1;
+    let i = re.lastIndex;
+    while (depth) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") depth--;
+      i++;
+    }
+    out += css.slice(pos, m.index);
+    if (width <= Number(m[1])) out += css.slice(re.lastIndex, i - 1);
+    pos = re.lastIndex = i;
+  }
+  return out + css.slice(pos);
+}
+
+/**
+ * Emulate a view `width` pixels wide: `matchMedia("(max-width: …)")` answers for it, and the plugin's stylesheet is
+ * loaded with its width media queries resolved, so `getComputedStyle` shows the phone or desktop layout.
+ * `null` removes the stylesheet (the default: most tests don't need styles).
+ */
+export function setViewWidth(width: number | null) {
+  media.width = width ?? 1200;
+  document.getElementById("sx-test-styles")?.remove();
+  if (width === null) return;
+  const style = document.createElement("style");
+  style.id = "sx-test-styles";
+  style.textContent = cssForWidth(width);
+  document.head.appendChild(style);
 }
