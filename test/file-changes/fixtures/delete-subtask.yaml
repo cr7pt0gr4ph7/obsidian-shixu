@@ -1,0 +1,40 @@
+description: Deleting a subtask removes it with its own subtasks; its parent's note and other subtasks stay
+changes:
+  - type: delete
+    text: "- [ ] b1"
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] b
+        > note of b
+        - [ ] b1
+          - [x] b1a ✅ 2026-12-04
+        - [ ] b2
+    after: |
+      # Home
+
+      - [ ] b
+        > note of b
+        - [ ] b2
+tasks:
+  before:
+    Home.md:
+      - title: b
+        note:
+          - note of b
+        subtasks:
+          - title: b1
+            subtasks:
+              - title: b1a
+                status: x
+                completedAt: 2026-12-04
+          - title: b2
+  after:
+    Home.md:
+      - title: b
+        note:
+          - note of b
+        subtasks:
+          - title: b2

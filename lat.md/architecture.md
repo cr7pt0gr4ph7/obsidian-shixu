@@ -21,15 +21,21 @@ The in-memory model of all lists and the only code that writes list files. It of
 
 It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[src/store.ts#TaskStore]].
 
+Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
+
+It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
+
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]].
 
 ### List file codec
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.
 
-Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]]; tags in [[src/tags.ts#extractTags]].
+The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
 
-Realizes: [[decisions#Read leniently, write canonically]].
+Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskSection]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]], [[src/store.ts#noteLines]], [[src/store.ts#serializeTaskSection]], [[src/store.ts#collapseBlankLines]]; tags in [[src/tags.ts#extractTags]].
+
+Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
 ## Parsers
 
@@ -89,4 +95,4 @@ Realizes: [[import]].
 
 ## Tests
 
-Vitest unit tests for the store, parsers and settings in `test/`, and UI tests against a fake Obsidian in `test/ui/`, one file per capability. See [[testing]].
+Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, and file change fixtures in `test/file-changes/`. See [[testing]].

@@ -1,0 +1,29 @@
+# @tg: verifies:: [[openspec:task-operations#Undo]]
+description: Undoing the first change to a hand-written file restores its exact text
+changes:
+  - type: complete
+    text: "- [ ] b"
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+      Notes about this list
+
+
+      - [ ] a
+          plain note under a
+      - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+        note:
+          - plain note under a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+        note:
+          - plain note under a
+      - title: b

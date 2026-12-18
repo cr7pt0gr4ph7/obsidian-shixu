@@ -1,0 +1,46 @@
+description: Undoing the move of a subtask to another list puts it back under its parent
+changes:
+  - type: move
+    text: draft slides
+    to: { file: Work.md }
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] prepare talk
+        > due before the meetup
+        - [ ] draft slides
+          - [ ] outline
+        - [ ] rehearse
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] standup
+tasks:
+  before:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: draft slides
+            subtasks:
+              - title: outline
+          - title: rehearse
+    Work.md:
+      - title: standup
+  after:
+    Home.md:
+      - title: prepare talk
+        note:
+          - due before the meetup
+        subtasks:
+          - title: draft slides
+            subtasks:
+              - title: outline
+          - title: rehearse
+    Work.md:
+      - title: standup

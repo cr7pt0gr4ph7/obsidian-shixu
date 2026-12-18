@@ -1,0 +1,56 @@
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Indented plain text is a note]]
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Nested list items that are not tasks]]
+# @tg: verifies:: [[openspec:task-file-format#Task lines#Task line in a code block]]
+description: Editing a task rewrites its list item as note lines and keeps nested bullets and text outside tasks
+changes:
+  - type: update
+    text: Parent
+    data:
+      title: Renamed parent
+      due: 2026-12-06
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] Parent
+          indented plain text
+        * idea
+          * nested idea
+        - [ ] Child
+
+      ```
+      - [ ] not a task
+      ```
+    after: |
+      # Home
+
+      - [ ] Renamed parent 📅 2026-12-06
+        > indented plain text
+        > * idea
+        >   * nested idea
+        - [ ] Child
+
+      ```
+      - [ ] not a task
+      ```
+tasks:
+  before:
+    Home.md:
+      - title: Parent
+        note:
+          - indented plain text
+          - "* idea"
+          - "  * nested idea"
+        subtasks:
+          - title: Child
+  after:
+    Home.md:
+      - title: Renamed parent
+        due: 2026-12-06
+        note:
+          - indented plain text
+          - "* idea"
+          - "  * nested idea"
+        subtasks:
+          - title: Child

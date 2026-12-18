@@ -1,0 +1,37 @@
+# @tg: verifies:: [[openspec:task-operations#Undo#Undo a move]]
+description: Undoing a move between lists restores both list files
+changes:
+  - type: move
+    text: report
+    to: { file: Home.md }
+  - type: undo
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] report
+        - [ ] draft
+      - [ ] standup
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] dishes
+tasks:
+  before:
+    Work.md:
+      - title: report
+        subtasks:
+          - title: draft
+      - title: standup
+    Home.md:
+      - title: dishes
+  after:
+    Work.md:
+      - title: report
+        subtasks:
+          - title: draft
+      - title: standup
+    Home.md:
+      - title: dishes

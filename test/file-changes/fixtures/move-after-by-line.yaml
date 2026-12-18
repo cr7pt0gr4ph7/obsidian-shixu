@@ -1,0 +1,37 @@
+description: Tasks can be found by line number; moving after the last task puts the task at the end
+changes:
+  # Line numbers count from the top of the file as it is before each change
+  - type: move
+    line: 3
+    after: { line: 5 }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+        > note of a
+      - [ ] b
+
+      Footer
+    after: |
+      # Home
+
+      - [ ] b
+      - [ ] a
+        > note of a
+
+      Footer
+tasks:
+  before:
+    Home.md:
+      - title: a
+        note:
+          - note of a
+      - title: b
+  after:
+    Home.md:
+      - title: b
+      - title: a
+        note:
+          - note of a

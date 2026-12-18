@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
+  collapseBlankLines,
+  firstTaskLine,
   isTaskLine,
   isUnscheduled,
   listColorClass,
@@ -10,9 +12,11 @@ import {
   setFrontmatterProps,
   yamlScalar,
   parseMarkdown,
+  parseTaskSection,
   parseTaskLine,
   recognizedFieldNames,
   serializeTask,
+  serializeTaskSection,
   serializeTasks,
   setDayEmoji,
   setEmojiShorthands,
@@ -73,6 +77,31 @@ describe("parseMarkdown / serializeTasks", () => {
   });
 });
 
+describe("block ids", () => {
+  it.each([
+    ["- [ ] a ^id", "a", "id"],
+    ["- [ ] a 📅 2026-12-05 ^id-2", "a", "id-2"],
+    ["- [ ] a ^id 📅 2026-12-05 #t", "a", "id"],
+    ["- [ ] ^only", "", "only"],
+    ["- [ ] a 🔁 每周一 ^id", "a", "id"],
+    ["- [ ] a 🔁 every week ^id ", "a", "id"],
+    ["- [ ] x^2", "x^2", undefined],
+    ["- [ ] a ^ b", "a ^ b", undefined],
+    ["- [ ] a ^id b", "a ^id b", undefined],
+    ["- [ ] a ^under_score", "a ^under_score", undefined],
+  ])("reads %s", (line, title, blockId) => {
+    const t = parse(line);
+    expect([t.title, t.blockId]).toEqual([title, blockId]);
+  });
+
+  it("writes the block id last and reads the written line back the same", () => {
+    const t = parse("- [x] a ^id ✅ 2026-12-05 [important::yes] #tag 📅 2026-12-04");
+    const line = serializeTask(t);
+    expect(line.endsWith(" ^id")).toBe(true);
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+});
+
 describe("isUnscheduled: neither a date nor a start date", () => {
   it.each([
     ["- [ ] no dates", true],
@@ -85,10 +114,97 @@ describe("isUnscheduled: neither a date nor a start date", () => {
   });
 });
 
+describe("task section: notes by the CommonMark list item rules, other text kept", () => {
+  const section = (md: string) => {
+    const { tasks, texts } = parseTaskSection(md);
+    return { tasks, texts, out: serializeTaskSection(tasks, texts) };
+  };
+
+  it("reads indented plain text as a note of the task above", () => {
+    const [p] = parseMarkdown("- [ ] Parent\n    first note line\n    - [ ] Child");
+    expect(p).toMatchObject({ title: "Parent", note: ["first note line"] });
+    expect(p.children.map((c) => c.title)).toEqual(["Child"]);
+    expect(serializeTasks([p])).toBe("- [ ] Parent\n  > first note line\n  - [ ] Child\n");
+  });
+
+  it.each([
+    ["a lazy continuation line", "- [ ] a\nremark", ["remark"]],
+    ["a lazy line after a note line of text", "- [ ] a\n  > quoted\nlazy", ["quoted", "lazy"]],
+    ["nested non-task list items", "- [ ] a\n  * x\n    * y\n  1. z", ["* x", "  * y", "1. z"]],
+    ["an indented code block", "- [ ] a\n\n      code\n        deeper", ["    code", "      deeper"]],
+    ["a fenced code block with a task line", "- [ ] a\n  ```\n  - [ ] no\n\n\n  ```", ["```", "- [ ] no", "", "", "```"]],
+    ["empty lines inside the item", "- [ ] a\n\n  p1\n\n\n  p2\n\n", ["p1", "", "p2"]],
+    ["a line with one space of indentation", "- [ ] a\n\n p", []],
+  ])("reads %s as the note", (_name, md, note) => {
+    const { tasks } = section(md);
+    expect(tasks[0].note).toEqual(note);
+  });
+
+  it.each([
+    ["a paragraph after an empty line", "- [ ] a\n\nSome remark\n- [ ] b"],
+    ["a horizontal rule", "- [ ] a\n---\n- [ ] b"],
+    ["a heading and text below it", "- [ ] a\n## Later\ntext\n    still text\n- [ ] b"],
+    ["an unindented quote", "- [ ] a\n> q\n- [ ] b"],
+    ["another kind of list", "- [ ] a\n* star\n1. one\n- [ ] b"],
+    ["empty lines", "- [ ] a\n\n- [ ] b"],
+    ["a fenced code block with task lines", "- [ ] a\n```\n- [ ] x\n\n\n```\n- [ ] b"],
+    ["an unclosed fence at the end", "- [ ] a\n~~~\n- [ ] x"],
+  ])("keeps %s unchanged and does not add it to a note", (_name, md) => {
+    const { tasks, out } = section(md);
+    expect(tasks.flatMap((t) => t.note)).toEqual([]);
+    expect(out).toBe(md + "\n");
+  });
+
+  it("keeps the task tree after text that ended the list: a deeper task line starts a new top-level task", () => {
+    const { tasks } = section("- [ ] a\n---\n  - [ ] c");
+    expect(tasks.map((t) => [t.title, t.children.length])).toEqual([["a", 0], ["c", 0]]);
+  });
+
+  it("writes text blocks before the task with their original index, and text after the last task at the end", () => {
+    const { tasks, texts } = section("- [ ] a\nx\n\n## one\n- [ ] b\n## two\n- [ ] c\n\nfooter");
+    expect(texts.map((t) => [t.at, t.lines])).toEqual([[1, ["", "## one"]], [2, ["## two"]], [Infinity, ["", "footer"]]]);
+    const [a, b, c] = tasks;
+    expect(serializeTaskSection([c, a], texts)).toBe("- [ ] c\n\n## one\n- [ ] a\n  > x\n## two\n\nfooter\n");
+    expect(serializeTaskSection([], texts)).toBe("## one\n## two\n\nfooter\n");
+    expect(serializeTaskSection([a, b, c], texts)).toBe("- [ ] a\n  > x\n\n## one\n- [ ] b\n## two\n- [ ] c\n\nfooter\n");
+  });
+
+  it("collapses runs of empty lines, also where text blocks meet", () => {
+    const { tasks, texts } = section("- [ ] a\n\none\n\n- [ ] b\n\ntwo\n\n\n");
+    expect(serializeTaskSection([tasks[0]], texts)).toBe("- [ ] a\n\none\n\ntwo\n");
+  });
+
+  it.each([
+    "- [ ] a\nSome remark\n- [ ] b",
+    "- [ ] a\n  > n1\n\n  > n2\n- [ ] b",
+    "- [ ] a\n  ```js\n  x\n\n\n  y\n  ```\n- [ ] b",
+    "- [ ] a\n  * x\n    * y\n      text of y\n- [ ] b",
+    "- [ ] a\n  - [ ] c\n    note of c\n  note of a\n\nfree text\n- [ ] b",
+  ])("writes the same text when it saves the written section again: %j", (md) => {
+    const once = section(md).out;
+    expect(section(once).out).toBe(once);
+  });
+
+  it.each([
+    ["no tasks", ["intro", "text"], -1],
+    ["a task line", ["intro", "- [ ] a"], 1],
+    ["a task line in a fenced code block", ["```", "- [ ] x", "```", "- [ ] a"], 3],
+  ])("finds the first task line in a file with %s", (_name, lines, idx) => {
+    expect(firstTaskLine(lines)).toBe(idx);
+  });
+
+  it("collapses empty lines outside code blocks only", () => {
+    expect(collapseBlankLines(["a", "", "", "b", "```", "", "", "```", "    c", "", "", "    d", "", "", "e"])).toEqual([
+      "a", "", "b", "```", "", "", "```", "    c", "", "", "    d", "", "e",
+    ]);
+  });
+});
+
 describe("horizontal rules are not tasks", () => {
   it("skips horizontal rules", () => {
     const hr = parseMarkdown("- [ ] A\n---\n- [ ] B\n***\n- - -\n___\n  ---\n-----");
     expect(hr.map((x) => x.title)).toEqual(["A", "B"]);
+    expect(hr.map((x) => x.note)).toEqual([[], []]);
   });
 
   it("does not affect regular list items", () => {

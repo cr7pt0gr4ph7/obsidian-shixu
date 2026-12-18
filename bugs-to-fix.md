@@ -1,6 +1,6 @@
 # Bugs to fix
 
-Known bugs in the current implementation, found by the UI tests in `test/ui/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+Known bugs in the current implementation, found by the UI tests in `test/ui/` and the file change fixtures in `test/file-changes/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
 ## Overdue repeating tasks get their next date counted from today
 

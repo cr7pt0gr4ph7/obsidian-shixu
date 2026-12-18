@@ -1,0 +1,177 @@
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines]]
+# @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Empty line in a code block of a note]]
+description: Callouts, code, tables, math and nested lists inside tasks become notes; deleting, moving and undoing keep them
+changes:
+  - type: delete
+    text: "- [ ] Draft"
+  - type: move
+    text: "- [ ] Deploy"
+    after: { text: "- [ ] Release" }
+  - type: undo
+  - type: complete
+    text: "- [ ] Release"
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Draft :LiPencil:
+        > [!todo]+ Outline
+        > - [ ] a checkbox inside a callout
+        > - point two
+
+        | step | done |
+        |------|------|
+        | 1    | no   |
+      - [ ] Release
+        ~~~bash
+        npm run build
+        # - [ ] not a task, it's in code
+
+
+        npm publish
+        ~~~
+        $$
+        v_{next} = v + 1
+        $$
+        - [ ] Changelog
+          ````md
+          ```
+          nested fence
+          ```
+          ````
+          1. numbered note
+             - deeper bullet
+               with a lazy line
+      lazy line under Changelog
+      - [ ] Deploy
+              indented code in the note
+
+        <div align="center">:LiServer:</div>
+        [[Runbook]] • ![[diagram.excalidraw]]
+    after: |
+      # Work
+
+      - [ ] Draft :LiPencil:
+        > [!todo]+ Outline
+        > - [ ] a checkbox inside a callout
+        > - point two
+
+        > | step | done |
+        > |------|------|
+        > | 1    | no   |
+      - [x] Release ✅ 2026-12-05
+        > ~~~bash
+        > npm run build
+        > # - [ ] not a task, it's in code
+        >
+        >
+        > npm publish
+        > ~~~
+        > $$
+        > v_{next} = v + 1
+        > $$
+        - [ ] Changelog
+          > ````md
+          > ```
+          > nested fence
+          > ```
+          > ````
+          > 1. numbered note
+          - [ ] deeper bullet
+            > with a lazy line
+            > lazy line under Changelog
+      - [ ] Deploy
+        >       indented code in the note
+
+        > <div align="center">:LiServer:</div>
+        > [[Runbook]] • ![[diagram.excalidraw]]
+tasks:
+  before:
+    Work.md:
+      - title: "Draft :LiPencil:"
+        note:
+          - "[!todo]+ Outline"
+          - "- [ ] a checkbox inside a callout"
+          - "- point two"
+          - ""
+          - "| step | done |"
+          - "|------|------|"
+          - "| 1    | no   |"
+      - title: Release
+        note:
+          - ~~~bash
+          - npm run build
+          - "# - [ ] not a task, it's in code"
+          - ""
+          - ""
+          - npm publish
+          - ~~~
+          - $$
+          - v_{next} = v + 1
+          - $$
+        subtasks:
+          - title: Changelog
+            note:
+              - "````md"
+              - "```"
+              - nested fence
+              - "```"
+              - "````"
+              - 1. numbered note
+            subtasks:
+              - title: deeper bullet
+                note:
+                  - with a lazy line
+                  - lazy line under Changelog
+      - title: Deploy
+        note:
+          - "      indented code in the note"
+          - ""
+          - <div align="center">:LiServer:</div>
+          - "[[Runbook]] • ![[diagram.excalidraw]]"
+  after:
+    Work.md:
+      - title: "Draft :LiPencil:"
+        note:
+          - "[!todo]+ Outline"
+          - "- [ ] a checkbox inside a callout"
+          - "- point two"
+          - ""
+          - "| step | done |"
+          - "|------|------|"
+          - "| 1    | no   |"
+      - title: Release
+        status: x
+        completedAt: 2026-12-05
+        note:
+          - ~~~bash
+          - npm run build
+          - "# - [ ] not a task, it's in code"
+          - ""
+          - ""
+          - npm publish
+          - ~~~
+          - $$
+          - v_{next} = v + 1
+          - $$
+        subtasks:
+          - title: Changelog
+            note:
+              - "````md"
+              - "```"
+              - nested fence
+              - "```"
+              - "````"
+              - 1. numbered note
+            subtasks:
+              - title: deeper bullet
+                note:
+                  - with a lazy line
+                  - lazy line under Changelog
+      - title: Deploy
+        note:
+          - "      indented code in the note"
+          - ""
+          - <div align="center">:LiServer:</div>
+          - "[[Runbook]] • ![[diagram.excalidraw]]"

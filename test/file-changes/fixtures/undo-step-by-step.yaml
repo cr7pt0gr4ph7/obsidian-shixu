@@ -1,0 +1,34 @@
+description: Each undo takes back one change, newest first
+changes:
+  - type: add
+    data: { title: c }
+  - type: update
+    text: "- [ ] a"
+    data: { title: a (renamed) }
+  - type: delete
+    text: "- [ ] b"
+  - type: undo
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+      - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c

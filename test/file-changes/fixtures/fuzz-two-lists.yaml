@@ -1,0 +1,126 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Moving a task to another list keeps the text]]
+description: Moving tasks between two richly formatted lists; each file keeps its own text
+changes:
+  - type: move
+    text: Book flights
+    to: { file: Home.md }
+  - type: move
+    text: Fix the fence
+    before: { text: "- [ ] Expense report", file: Work.md }
+  - type: update
+    text: Expense report
+    data: { tags: [finance, q4], urgent: true }
+  - type: undo
+files:
+  Work.md:
+    before: |
+      ---
+      icon: briefcase
+      color: "#2563eb"
+      ---
+      # Work
+      > [!IMPORTANT] Quarter close
+      > Finish by [[2026-12-31]].
+
+      - [ ] Expense report #finance
+        - [ ] receipts from ![[receipts.png]]
+      - [ ] Book flights ✈️ 🛫 2026-12-20 📅 2026-12-22
+        > [!info] Seats
+        > Aisle, see %%private%% notes
+
+      ### Done this week
+      - [x] Standup notes ✅ 2026-12-04
+
+      ---
+      Footer with a tag #work and a link [[Team]].
+    after: |
+      ---
+      icon: briefcase
+      color: "#2563eb"
+      ---
+      # Work
+
+      > [!IMPORTANT] Quarter close
+      > Finish by [[2026-12-31]].
+
+      - [ ] Fix the fence 🔼
+        > | Part | Cost |
+        > |------|-----:|
+        > | wood | 40 € |
+      - [ ] Expense report #finance
+        - [ ] receipts from ![[receipts.png]]
+
+      ### Done this week
+      - [x] Standup notes ✅ 2026-12-04
+
+      ---
+      Footer with a tag #work and a link [[Team]].
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] Fix the fence 🔼
+          | Part | Cost |
+          |------|-----:|
+          | wood | 40 € |
+
+      > [!quote] Grandma
+      > Measure twice, cut once.
+      - [ ] Call grandma ☎️
+    after: |
+      # Home
+
+      - [ ] Call grandma ☎️
+
+      > [!quote] Grandma
+      > Measure twice, cut once.
+      - [ ] Book flights ✈️ 🛫 2026-12-20 📅 2026-12-22
+        > [!info] Seats
+        > Aisle, see %%private%% notes
+tasks:
+  before:
+    Work.md:
+      - title: Expense report
+        tags:
+          - finance
+        subtasks:
+          - title: receipts from ![[receipts.png]]
+      - title: Book flights ✈️
+        startDate: 2026-12-20
+        due: 2026-12-22
+        note:
+          - "[!info] Seats"
+          - Aisle, see %%private%% notes
+      - title: Standup notes
+        status: x
+        completedAt: 2026-12-04
+    Home.md:
+      - title: Fix the fence 🔼
+        note:
+          - "| Part | Cost |"
+          - "|------|-----:|"
+          - "| wood | 40 € |"
+      - title: Call grandma ☎️
+  after:
+    Work.md:
+      - title: Fix the fence 🔼
+        note:
+          - "| Part | Cost |"
+          - "|------|-----:|"
+          - "| wood | 40 € |"
+      - title: Expense report
+        tags:
+          - finance
+        subtasks:
+          - title: receipts from ![[receipts.png]]
+      - title: Standup notes
+        status: x
+        completedAt: 2026-12-04
+    Home.md:
+      - title: Call grandma ☎️
+      - title: Book flights ✈️
+        startDate: 2026-12-20
+        due: 2026-12-22
+        note:
+          - "[!info] Seats"
+          - Aisle, see %%private%% notes

@@ -908,6 +908,29 @@ describe("task operations", () => {
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo]]
+    it("restores the exact text of a hand-written list file with Ctrl+Z", async () => {
+      const original = "# Home\nAbout this list\n\n\n- [ ] a\n    plain note under a\n- [ ] b\n\n\nFooter\n";
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: original }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.file("Home")).not.toBe(original);
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.file("Home")).toBe(original);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo#Undo a move]]
+    it("restores both hand-written list files after a move with the Undo button", async () => {
+      const work = "# Work\n- [ ] report\n    figures from Q3\n\n\n- [ ] standup\n";
+      const home = "# Home\n\n- [ ] dishes\n\n\n";
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: work, [`${TASKS}/Home.md`]: home }, settings: { defaultSection: "list" } });
+      await h.contextmenu(line(h.row("report")));
+      await h.chooseMenu("Move to list", "Home");
+      expect(h.lines("Home")).toContain("- [ ] report");
+      await h.click(h.$(".sx-undo-btn")!);
+      expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual({ Work: work, Home: home });
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo]]
     it("keeps at most 30 steps", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "list" } });
       const drawer = await openDrawer(h, "a");

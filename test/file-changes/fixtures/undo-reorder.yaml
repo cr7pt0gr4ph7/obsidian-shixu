@@ -1,0 +1,28 @@
+# @tg: verifies:: [[openspec:task-operations#Undo#Undo a reorder]]
+description: Undoing a reorder puts the tasks back in their order, around the text between them
+changes:
+  - type: move
+    text: "- [ ] c"
+    before: { text: "- [ ] a" }
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+
+      Later:
+      - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c
+  after:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c

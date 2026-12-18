@@ -136,6 +136,12 @@ describe("task file format", () => {
       expect(h.file("Home")!.split("\n")[0]).toBe("# Home");
       expect(h.file("Home")).not.toContain("Old name");
     });
+    // @tg: verifies:: [[openspec:task-file-format#List file layout#Text between tasks written in place]]
+    it("writes the text outside tasks between the tasks", async () => {
+      const h = await boot(`- [ ] a\n\nLater:\n- [ ] b\n- [ ] ${FILLER}`);
+      await save(h);
+      expect(h.file("Home")).toBe(`# Home\n\n- [ ] a\n\nLater:\n- [ ] b\n- [x] ${FILLER} ✅ 2026-12-05\n`);
+    });
   });
 
   describe("reading the task section", () => {
@@ -156,6 +162,7 @@ describe("task file format", () => {
       expect(list.tasks.map((t) => t.title)).toEqual(["a", "b"]);
       expect(list.preamble).not.toContain("Some text");
       expect(h.titles()).toEqual(["a", "b"]);
+      expect(list.tasks[0].note).toEqual(["Some text"]);
     });
   });
 
@@ -178,6 +185,21 @@ describe("task file format", () => {
       const h = await boot("- [ ] a\n***\n___");
       expect(allTasks(h).map((t) => t.title)).toEqual(["a"]);
       expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Task line in a code block]]
+    it("does not read a task line in a fenced code block as a task and keeps the block", async () => {
+      const h = await boot(`- [ ] a\n\n\`\`\`\n- [ ] example\n\`\`\`\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", FILLER]);
+      expect(await save(h)).toEqual(["- [ ] a", "```", "- [ ] example", "```"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Code block before the first task]]
+    it("keeps a code block with a task line before the first task as the preamble", async () => {
+      const h = await setup({ files: { [`${TASKS}/T.md`]: "# T\n```\n- [ ] example\n```\n- [ ] a\n" }, settings: ALL });
+      const list = h.store.list("T")!;
+      expect(list.preamble).toBe("```\n- [ ] example\n```");
+      expect(list.tasks.map((t) => t.title)).toEqual(["a"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Task lines#Indented task line]]
@@ -349,25 +371,203 @@ describe("task file format", () => {
     });
   });
 
-  describe("subtasks and notes", () => {
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Tab indentation]]
+  describe("subtasks and note lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Nested tasks and notes]]
+    it("reads a > line as a note and a deeper task line as a subtask", async () => {
+      const h = await boot("- [ ] Parent\n  > first note line\n  - [ ] Child");
+      expect(task(h, "Parent").note).toEqual(["first note line"]);
+      expect(task(h, "Parent").children.map((c) => c.title)).toEqual(["Child"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Indented plain text is a note]]
+    it("reads indented plain text as a note and writes it as a > line", async () => {
+      const h = await boot(`- [ ] Parent\n    first note line\n    - [ ] Child\n- [ ] ${FILLER}`);
+      expect(task(h, "Parent").note).toEqual(["first note line"]);
+      expect(task(h, "Parent").children.map((c) => c.title)).toEqual(["Child"]);
+      expect(await save(h)).toEqual(["- [ ] Parent", "  > first note line", "  - [ ] Child"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Lazy continuation line]]
+    it("reads an unindented line of text directly below a task line as its note", async () => {
+      const h = await boot(`- [ ] a\nSome remark\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(task(h, "a").note).toEqual(["Some remark"]);
+      expect(await save(h)).toEqual(["- [ ] a", "  > Some remark", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Nested list items that are not tasks]]
+    it("reads nested list items that are not tasks as notes and keeps their nesting", async () => {
+      const h = await boot(`- [ ] a\n  * x\n    * y\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(task(h, "a").note).toEqual(["* x", "  * y"]);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b", FILLER]);
+      expect(await save(h)).toEqual(["- [ ] a", "  > * x", "  >   * y", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Tab indentation]]
     it("reads a tab-indented task line as a subtask", async () => {
       const h = await boot("- [ ] p\n\t- [ ] c");
       expect(h.store.list("Home")!.tasks.map((t) => [t.title, t.children.map((c) => c.title)])).toEqual([["p", ["c"]]]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Empty line ends the note]]
-    it("ends a note at an empty line", async () => {
-      const h = await boot("- [ ] p\n  > n1\n\n  > n2");
-      expect(task(h, "p").note).toEqual(["n1"]);
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note after a subtask]]
+    it("adds a note line indented to the parent's content after a subtask to the parent", async () => {
+      const h = await boot(`- [ ] a\n  - [ ] c\n  > n\n- [ ] ${FILLER}`);
+      const [a] = h.store.list("Home")!.tasks;
+      expect(a.note).toEqual(["n"]);
+      expect(a.children[0]).toMatchObject({ title: "c", note: [] });
+      expect(await save(h)).toEqual(["- [ ] a", "  > n", "  - [ ] c"]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Subtasks and notes#Note after a subtask]]
-    it("adds a note line after a subtask to the subtask", async () => {
-      const h = await boot("- [ ] a\n  - [ ] c\n  > n");
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note of a subtask]]
+    it("adds a note line indented to the subtask's content to the subtask", async () => {
+      const h = await boot("- [ ] a\n  - [ ] c\n    > n");
       const [a] = h.store.list("Home")!.tasks;
       expect(a.note).toEqual([]);
       expect(a.children[0]).toMatchObject({ title: "c", note: ["n"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Note lines after an empty line]]
+    it("keeps one empty note line between note lines and writes it as an empty line", async () => {
+      const h = await boot(`- [ ] p\n  > n1\n\n\n  > n2\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["n1", "", "n2"]);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] p\n  > n1\n\n  > n2\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Empty line in a code block of a note]]
+    it("writes an empty line in a code block of a note as >, keeping the block in one quote", async () => {
+      const h = await boot(`- [ ] p\n  > ~~~\n  > a\n\n  > b\n  > ~~~\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["~~~", "a", "", "b", "~~~"]);
+      expect(await save(h)).toEqual(["- [ ] p", "  > ~~~", "  > a", "  >", "  > b", "  > ~~~"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Callout after note text]]
+    it("starts a new quote for a callout that follows other note text", async () => {
+      const h = await boot(`- [ ] p\n    some text\n    > [!TIP] Hint\n- [ ] ${FILLER}`);
+      expect(task(h, "p").note).toEqual(["some text", "[!TIP] Hint"]);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] p\n  > some text\n\n  > [!TIP] Hint\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#HTML block ends the task]]
+    it("does not read an HTML block line below a task line as its note, and keeps it", async () => {
+      const h = await boot(`- [ ] a\n</details>\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(task(h, "a").note).toEqual([]);
+      expect(await save(h)).toEqual(["- [ ] a", "</details>", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Unindented quote ends the task]]
+    it("does not read an unindented > line below a task as its note, and keeps it", async () => {
+      const h = await boot(`- [ ] a\n> quote\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(task(h, "a").note).toEqual([]);
+      expect(await save(h)).toEqual(["- [ ] a", "> quote", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Notes shown in the detail drawer]]
+    it("shows indented plain text as a note in the detail drawer", async () => {
+      const h = await boot("- [ ] p\n    plain text");
+      await h.click(h.row("p").querySelector<HTMLElement>(":scope > .sx-task-line")!);
+      const note = h.$('[data-focus-key="note"]', h.detail!) as unknown as HTMLTextAreaElement;
+      expect(note.value).toBe("plain text");
+    });
+  });
+
+  describe("text outside tasks", () => {
+    const line = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Paragraph between tasks]]
+    it("keeps a paragraph after an empty line in place when a task is completed", async () => {
+      const h = await boot("- [ ] a\n\nSome remark\n- [ ] b");
+      expect(task(h, "a").note).toEqual([]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n\nSome remark\n- [x] b ✅ 2026-12-05\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Horizontal rule between tasks]]
+    it("keeps a horizontal rule between tasks in place", async () => {
+      const h = await boot(`- [ ] a\n---\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => [t.title, t.note])).toEqual([["a", []], ["b", []], [FILLER, []]]);
+      expect(h.titles()).toEqual(["a", "b", FILLER]);
+      expect(await save(h)).toEqual(["- [ ] a", "---", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Heading and quote between tasks]]
+    it("keeps a heading and a quote between tasks unchanged", async () => {
+      const h = await boot(`- [ ] a\n## Later\n> quoted\n- [ ] b\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b", FILLER]);
+      expect(await save(h)).toEqual(["- [ ] a", "## Later", "> quoted", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Empty lines between tasks]]
+    it("keeps an empty line between tasks", async () => {
+      const h = await boot(`- [ ] a\n\n- [ ] b\n- [ ] ${FILLER}`);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] a\n\n- [ ] b\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Reordering keeps the text in place]]
+    it("keeps the text in its place when a task is dragged above another", async () => {
+      const h = await boot("- [ ] a\n---\n- [ ] b");
+      await h.drag(h.row("b"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] b", "---", "- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Deleting a task keeps the text]]
+    it("keeps the text when the task above it is deleted", async () => {
+      const h = await boot("- [ ] a\n\nLater:\n- [ ] b");
+      await h.contextmenu(line(h, "a"));
+      await h.chooseMenu("Delete");
+      expect(h.file("Home")).toBe("# Home\n\n- [ ] b\n\nLater:\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Moving a task to another list keeps the text]]
+    it("keeps the text in the list a task is moved away from", async () => {
+      const h = await boot("- [ ] a\n---\n- [ ] b", { files: { Work: "- [ ] w" } });
+      await h.contextmenu(line(h, "a"));
+      await h.chooseMenu("Move to list", "Work");
+      expect(h.lines("Home")).toEqual(["- [ ] b", "---"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Text after the last task]]
+    it("keeps text after the last task at the end when a task is added", async () => {
+      const h = await boot("- [ ] a\n\nFooter");
+      await create(h, "b");
+      expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n- [ ] b\n\nFooter\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept]]
+    it("keeps every line that belongs to no task when tasks are edited, moved and deleted", async () => {
+      const outside = ["## Section", "Some text", "", "```", "- [ ] example", "```", "> quote", "***", "    indented code"];
+      const h = await boot(`- [ ] a\n  > note of a\n\n${outside.join("\n")}\n- [ ] b\n- [ ] c\n- [ ] ${FILLER}`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b", "c", FILLER]);
+      await h.drag(h.row("c"), h.row("a"));
+      await h.contextmenu(line(h, "b"));
+      await h.chooseMenu("Delete");
+      await save(h);
+      expect(h.file("Home")).toContain(["", ...outside].join("\n"));
+    });
+  });
+
+  describe("repeated empty lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Repeated empty lines are collapsed#Run of empty lines between tasks]]
+    it("writes a run of empty lines between tasks as one", async () => {
+      const h = await boot(`- [ ] a\n\n\n\n- [ ] b\n- [ ] ${FILLER}`);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] a\n\n- [ ] b\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeated empty lines are collapsed#Empty lines in a fenced code block]]
+    it("keeps the empty lines inside a fenced code block", async () => {
+      const h = await boot(`- [ ] a\n\n\`\`\`\nx\n\n\ny\n\`\`\`\n- [ ] ${FILLER}`);
+      await save(h);
+      expect(h.file("Home")).toContain("- [ ] a\n\n```\nx\n\n\ny\n```\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
+    it("collapses empty lines in the preamble but not between lines of an indented code block", async () => {
+      const h = await boot(`Intro\n\n\nMore\n- [ ] a\n\nText\n\n    code 1\n\n\n    code 2\n- [ ] ${FILLER}`);
+      await save(h);
+      expect(h.file("Home")).toBe(`# Home\n\nIntro\n\nMore\n\n- [ ] a\n\nText\n\n    code 1\n\n\n    code 2\n- [x] ${FILLER} ✅ 2026-12-05\n`);
     });
   });
 
@@ -394,6 +594,45 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Tab indentation is normalized]]
     it("writes a tab-indented subtask with two spaces", async () => {
       expect(await roundTrip("- [ ] p\n\t- [ ] c")).toEqual(["- [ ] p", "  - [ ] c"]);
+    });
+  });
+
+  describe("block ids", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id kept at the end]]
+    it("keeps a block id out of the title and writes it last when the task is completed", async () => {
+      const h = await boot("- [ ] Review the plan 📅 2026-12-05 ^review");
+      expect(task(h, "Review the plan").blockId).toBe("review");
+      await h.click(h.$(".sx-circle", h.row("Review the plan"))!);
+      expect(h.lines("Home")).toEqual(["- [x] Review the plan 📅 2026-12-05 ✅ 2026-12-05 ^review"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id before the attributes]]
+    it("moves a block id written before the attributes to the end of the line", async () => {
+      const h = await boot(`- [ ] Pay rent ^rent-2026 📅 2026-12-07\n- [ ] ${FILLER}`);
+      expect(task(h, "Pay rent").blockId).toBe("rent-2026");
+      expect(await save(h)).toEqual(["- [ ] Pay rent 📅 2026-12-07 ^rent-2026"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id after a custom repeat rule]]
+    it("ends a custom repeat rule at a block id", async () => {
+      const h = await boot("- [ ] Gym 🔁 每周一 ^gym");
+      expect(task(h, "Gym")).toMatchObject({ repeat: "每周一", blockId: "gym" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Caret inside the title]]
+    it("keeps a caret that is not a trailing block id in the title", async () => {
+      const h = await boot("- [ ] Compute x^2 for ^ values");
+      expect(task(h, "Compute x^2 for ^ values").blockId).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Next occurrence without the block id]]
+    it("does not give the next occurrence of a repeating task the block id", async () => {
+      const h = await boot("- [ ] Water plants 📅 2026-12-05 🔁 every week ^water");
+      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Water plants 📅 2026-12-05 🔁 every week ✅ 2026-12-05 ^water",
+        "- [ ] Water plants 📅 2026-12-12 🔁 every week",
+      ]);
     });
   });
 

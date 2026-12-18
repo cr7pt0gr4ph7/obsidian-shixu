@@ -1,0 +1,34 @@
+# @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Text after the last task]]
+description: An added task goes after the last task, above text that follows all tasks
+changes:
+  - type: add
+    data:
+      title: call the bank
+      due: 2026-12-07
+      tags: [errands]
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+
+      Footer
+    after: |
+      # Home
+
+      - [ ] a
+      - [ ] call the bank #errands 📅 2026-12-07
+
+      Footer
+tasks:
+  before:
+    Home.md:
+      - title: a
+  after:
+    Home.md:
+      - title: a
+      - title: call the bank
+        due: 2026-12-07
+        tags:
+          - errands

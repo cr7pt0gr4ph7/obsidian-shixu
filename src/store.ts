@@ -24,6 +24,8 @@ export interface TaskNode {
   order: number | null;
   tags: string[];
   note: string[];
+  /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
+  blockId?: string;
   children: TaskNode[];
   id: string;
 }
@@ -34,6 +36,10 @@ export interface ListInfo {
   frontmatter: string;
   preamble: string;
   tasks: TaskNode[];
+  /** Text of the task section that belongs to no task, kept in place when the list is saved */
+  texts?: TextBlock[];
+  /** The file's text as the store last read or wrote it; undo snapshots restore exactly this */
+  source?: string;
 }
 
 export interface AddTaskDefaults {
@@ -243,7 +249,7 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
   const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
   // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
   const bodyLines = body.split(/\r?\n/);
-  const firstTaskIdx = bodyLines.findIndex(isTaskLine);
+  const firstTaskIdx = firstTaskLine(bodyLines);
   const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
   const taskText = firstTaskIdx >= 0 ? bodyLines.slice(firstTaskIdx).join("\n") : "";
   const bodyStartLine = (text.slice(0, text.length - body.length).match(/\n/g) || []).length;
@@ -252,11 +258,12 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 
 
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
-// @tg: implements:: [[openspec:task-file-format#Task lines]]
-// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]]
-// @tg: implements:: [[openspec:task-file-format#Status and field attributes]]
-// @tg: implements:: [[openspec:task-file-format#Attribute value formats]]
-// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]]
+// @tg: implements:: [[openspec:task-file-format#Task lines]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Status and field attributes]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Attribute value formats]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]] {reviewed: "fp:4f1683a0964f"}
+// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -265,6 +272,12 @@ export function parseTaskLine(line: string): TaskNode | null {
   const st = m[2] || " ";
   node.status = st === "x" || st === "X" ? "x" : st === "-" ? "-" : " ";
   let rest = m[3];
+  // A block id ends the line in Obsidian: take it off first, so no attribute (e.g. a custom repeat rule) takes it in
+  const trailingBlock = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/.exec(rest);
+  if (trailingBlock) {
+    node.blockId = trailingBlock[1];
+    rest = rest.slice(0, trailingBlock.index);
+  }
 
   const stripped = (re: RegExp) => {
     const before = rest;
@@ -355,10 +368,47 @@ export function parseTaskLine(line: string): TaskNode | null {
   node.tags = tags;
 
   node.title = rest.replace(/\s+/g, " ").trim();
+  // A line whose attributes were written after the block id (by earlier versions) has it at the end of the title:
+  // read it the same way, so the next save moves it back to the end of the line
+  const block = node.blockId ? null : /(?:^|\s)\^([A-Za-z0-9-]+)$/.exec(node.title);
+  if (block) {
+    node.blockId = block[1];
+    node.title = node.title.slice(0, block.index).trim();
+  }
   return node;
 }
 
-// @tg: implements:: [[openspec:task-file-format#Writing task lines]]
+/**
+ * Write a task's note lines as `> ` lines with the given indentation. An empty note line is written as an empty line,
+ * so the blocks around it stay apart, except inside code, where it is written as `>`. A callout that follows other
+ * note text starts a new quote, so it stays a callout.
+ */
+// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
+function noteLines(note: string[], indent: string): string[] {
+  const out: string[] = [];
+  let fence: Fence | null = null;
+  note.forEach((n, i) => {
+    if (fence) {
+      out.push(n ? `${indent}> ${n}` : `${indent}>`);
+      if (fenceCloses(n, fence)) fence = null;
+      return;
+    }
+    if (!n) {
+      const prev = note[i - 1];
+      const next = note.slice(i + 1).find((x) => x);
+      const inIndentedCode = !!prev && !!next && indentWidth(prev) >= 4 && indentWidth(next) >= 4;
+      out.push(inIndentedCode ? `${indent}>` : "");
+      return;
+    }
+    if (i > 0 && note[i - 1] && CALLOUT_RE.test(n)) out.push("");
+    out.push(`${indent}> ${n}`);
+    fence = fenceOpen(n);
+  });
+  return out;
+}
+
+// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
+// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = "  ".repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -376,44 +426,283 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
+  if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
-  for (const n of t.note) lines.push(`${pad}  > ${n}`);
+  lines.push(...noteLines(t.note, `${pad}  `));
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));
   return lines.join("\n");
 }
 
-// @tg: implements:: [[openspec:task-file-format#Reading the task section]]
-// @tg: implements:: [[openspec:task-file-format#Subtasks and notes]]
-// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]]
-export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
+// ---------- Markdown block structure (CommonMark list items, code blocks, blank lines) ----------
+
+/** Width of a line's leading whitespace; tabs count as two spaces */
+function indentWidth(line: string): number {
+  const m = /^[\t ]*/.exec(line);
+  return m ? m[0].replace(/\t/g, "  ").length : 0;
+}
+
+/** Remove up to `cols` columns of leading whitespace (tabs count as two spaces), keeping deeper indentation */
+function dedent(line: string, cols: number): string {
+  const ws = /^[\t ]*/.exec(line)![0];
+  const width = ws.replace(/\t/g, "  ").length;
+  return " ".repeat(Math.max(0, width - cols)) + line.slice(ws.length);
+}
+
+const isBlank = (line: string) => !line.trim();
+
+interface Fence {
+  char: string;
+  len: number;
+}
+
+/** The opening line of a fenced code block (up to three spaces of indentation) */
+function fenceOpen(line: string): Fence | null {
+  const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+  if (!m || (m[1][0] === "`" && m[2].includes("`"))) return null;
+  return { char: m[1][0], len: m[1].length };
+}
+
+function fenceCloses(line: string, f: Fence): boolean {
+  const m = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+  return !!m && m[1][0] === f.char && m[1].length >= f.len;
+}
+
+const ATX_HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]|$)/;
+/** The start of a CommonMark HTML block that can interrupt a paragraph (kinds 1 to 6) */
+const HTML_BLOCK_START_RE =
+  /^ {0,3}(?:<(?:script|pre|style|textarea)(?:[\s>]|$)|<!--|<\?|<![A-Za-z]|<!\[CDATA\[|<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[\s/>]|$))/i;
+/** The first line of an Obsidian callout, e.g. `[!TIP]` or `[!warning]- Title` (inside a quote) */
+const CALLOUT_RE = /^\[![^\]\s]+\][+-]?(?:\s|$)/;
+const LIST_MARKER_RE = /^\s*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
+
+/** Whether a line can continue the paragraph above it lazily (a CommonMark lazy continuation line) */
+function canContinueLazily(line: string): boolean {
+  return (
+    !THEMATIC_BREAK_RE.test(line) &&
+    !ATX_HEADING_RE.test(line) &&
+    !fenceOpen(line.trimStart()) &&
+    !/^\s*>/.test(line) &&
+    !LIST_MARKER_RE.test(line) &&
+    !HTML_BLOCK_START_RE.test(line.trimStart())
+  );
+}
+
+/** Whether a line is paragraph text that a lazy continuation line can continue */
+function isParagraphText(line: string): boolean {
+  return !isBlank(line) && !THEMATIC_BREAK_RE.test(line) && !ATX_HEADING_RE.test(line) && !fenceOpen(line);
+}
+
+/**
+ * Collapse each run of empty lines into one, except inside fenced code blocks and between two lines of an
+ * indented code block (indented by four or more spaces).
+ */
+// @tg: implements:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
+export function collapseBlankLines(lines: string[]): string[] {
+  const out: string[] = [];
+  let fence: Fence | null = null;
+  const nextNonBlank = (i: number) => {
+    for (let j = i + 1; j < lines.length; j++) if (!isBlank(lines[j])) return lines[j];
+    return null;
+  };
+  let prevNonBlank: string | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (fence) {
+      out.push(line);
+      if (fenceCloses(line, fence)) fence = null;
+      continue;
+    }
+    if (isBlank(line)) {
+      if (out.length && isBlank(out[out.length - 1])) {
+        const next = nextNonBlank(i);
+        const inIndentedCode = prevNonBlank !== null && next !== null && indentWidth(prevNonBlank) >= 4 && indentWidth(next) >= 4;
+        if (!inIndentedCode) continue;
+      }
+      out.push(line);
+      continue;
+    }
+    fence = fenceOpen(line);
+    prevNonBlank = line;
+    out.push(line);
+  }
+  return out;
+}
+
+/** Remove empty lines at both ends */
+function trimBlankLines(lines: string[]): string[] {
+  let a = 0;
+  let b = lines.length;
+  while (a < b && isBlank(lines[a])) a++;
+  while (b > a && isBlank(lines[b - 1])) b--;
+  return lines.slice(a, b);
+}
+
+/** Index of the first task line, skipping fenced code blocks; -1 if there is none */
+export function firstTaskLine(lines: string[]): number {
+  let fence: Fence | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (fence) {
+      if (fenceCloses(lines[i], fence)) fence = null;
+      continue;
+    }
+    if (isTaskLine(lines[i])) return i;
+    fence = fenceOpen(lines[i]);
+  }
+  return -1;
+}
+
+/**
+ * Text of a list's task section that belongs to no task, kept verbatim (e.g. a paragraph, a heading or a
+ * horizontal rule between two tasks, or empty lines between tasks).
+ */
+export interface TextBlock {
+  /** Its place among the list's top-level tasks: before the top-level task with this index; Infinity: after the last task */
+  at: number;
+  lines: string[];
+}
+
+/** An open list item while reading the task section */
+interface OpenItem {
+  node: TaskNode;
+  /** Indentation of the task line */
+  indent: number;
+  /** Column where the item's content starts (CommonMark): lines indented at least this far belong to it */
+  col: number;
+}
+
+/** Content column of a task line: its indentation, the dash, and 1 to 4 following spaces (1 if there are none or more) */
+function contentColumn(line: string, indent: number): number {
+  const m = /^[\t ]*-([ \t]*)/.exec(line)!;
+  const spaces = m[1].replace(/\t/g, "  ").length;
+  return indent + 1 + (spaces >= 1 && spaces <= 4 ? spaces : 1);
+}
+
+/**
+ * Read a list's task section. The lines that a CommonMark parser would put into a task's list item (lines indented
+ * to its content column, lazy continuation lines of its paragraph, and empty lines inside it) become note lines of
+ * that task, unless they are task lines themselves. All other lines are kept verbatim as text blocks.
+ */
+// @tg: implements:: [[openspec:task-file-format#Reading the task section]] {reviewed: "fp:8c0be1f2d7a8"}
+// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
+// @tg: implements:: [[openspec:task-file-format#Text outside tasks is kept]]
+// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]] {reviewed: "fp:8c0be1f2d7a8"}
+export function parseTaskSection(
+  text: string,
+  idPrefix?: string,
+  onTask?: (node: TaskNode, lineIdx: number) => void
+): { tasks: TaskNode[]; texts: TextBlock[] } {
   const roots: TaskNode[] = [];
-  const stack: { node: TaskNode; indent: number }[] = [];
-  let last: { node: TaskNode; indent: number } | null = null;
+  const texts: TextBlock[] = [];
+  let stack: OpenItem[] = [];
+  /** The item whose paragraph a lazy continuation line would continue */
+  let para: OpenItem | null = null;
+  /** An open fenced code block: in a task's content (`owner`), possibly inside its `>` note lines, or at the top level */
+  let fence: (Fence & { owner: OpenItem | null; quoted: boolean }) | null = null;
+  let blanks: string[] = [];
+  let block: TextBlock | null = null;
+  const notes = new Set<TaskNode>();
+
+  const addText = (line: string) => {
+    if (!block) texts.push((block = { at: roots.length, lines: [] }));
+    block.lines.push(line);
+  };
+  const addNote = (item: OpenItem, line: string) => {
+    item.node.note.push(line);
+    notes.add(item.node);
+  };
+  /**
+   * A line of an item's content, relative to its content column; a `>` note line loses its `>`. Deeper indentation
+   * is kept only where it means something: in code, in an indented code block and under a list item of the note.
+   */
+  const noteText = (item: OpenItem, line: string, quoted: boolean, code = false) => {
+    const rel = indentWidth(line) - item.col;
+    if (quoted && /^\s*>/.test(line) && rel <= 3) return line.replace(/^\s*>\s?/, "");
+    if (code || rel >= 4) return dedent(line, item.col);
+    const underListItem = item.node.note.some((n) => LIST_MARKER_RE.test(n) && indentWidth(n) < rel);
+    return underListItem ? dedent(line, item.col) : line.trimStart();
+  };
 
   const lines = text.split(/\r?\n/);
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-    const rawLine = lines[lineIdx];
-    if (!rawLine.trim()) {
-      last = null;
+    const line = lines[lineIdx];
+    const indent = indentWidth(line);
+
+    if (fence) {
+      if (!fence.owner) {
+        addText(line);
+        if (fenceCloses(line, fence)) fence = null;
+        continue;
+      }
+      // A non-empty line indented less than the item's content ends the item, and the code block with it
+      if (isBlank(line) || indent >= fence.owner.col) {
+        const content = noteText(fence.owner, line, fence.quoted, true);
+        addNote(fence.owner, content);
+        if (fenceCloses(content, fence)) fence = null;
+        continue;
+      }
+      fence = null;
+    }
+
+    if (isBlank(line)) {
+      blanks.push(line);
+      para = null;
       continue;
     }
-    const leadingMatch = /^[\t ]*/.exec(rawLine);
-    const indent = (leadingMatch ? leadingMatch[0] : "").replace(/\t/g, "  ").length;
-    if (/^\s*>\s?/.test(rawLine)) {
-      if (last) last.node.note.push(rawLine.replace(/^\s*>\s?/, ""));
+
+    const node = isTaskLine(line) ? parseTaskLine(line) : null;
+    if (node) {
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      const parent = stack[stack.length - 1];
+      if (parent) parent.node.children.push(node);
+      else {
+        // Empty lines between top-level tasks belong to no task and are kept
+        blanks.forEach(addText);
+        roots.push(node);
+      }
+      blanks = [];
+      block = null;
+      const item: OpenItem = { node, indent, col: contentColumn(line, indent) };
+      stack.push(item);
+      para = isBlank(line.slice(contentColumn(line, indent))) && !node.title ? null : item;
+      onTask?.(node, lineIdx);
       continue;
     }
-    const node = parseTaskLine(rawLine);
-    if (!node) {
-      last = null;
-      continue;
+
+    // Lines of other kinds: content of an open item, or text that belongs to no task
+    let owner: OpenItem | null = null;
+    if (!blanks.length && para && canContinueLazily(line)) owner = para;
+    else {
+      while (stack.length && stack[stack.length - 1].col > indent) stack.pop();
+      owner = stack[stack.length - 1] ?? null;
     }
-    while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
-    if (stack.length) stack[stack.length - 1].node.children.push(node);
-    else roots.push(node);
-    stack.push({ node, indent });
-    last = { node, indent };
-    onTask?.(node, lineIdx);
+
+    if (owner) {
+      blanks.forEach(() => addNote(owner!, ""));
+      blanks = [];
+      const quoted = /^\s*>/.test(line) && indent - owner.col <= 3;
+      const content: string = owner === para && indent < owner.col ? line.trimStart() : noteText(owner, line, true);
+      addNote(owner, content);
+      const f = fenceOpen(content);
+      if (f) fence = { ...f, owner, quoted };
+      const indentedCode: boolean = !para && indent - owner.col >= 4;
+      para = !f && !indentedCode && isParagraphText(content) ? owner : null;
+    } else {
+      // The list ends here: this line and everything up to the next task line belong to no task
+      stack = [];
+      blanks.forEach(addText);
+      blanks = [];
+      addText(line);
+      const f = fenceOpen(line);
+      if (f) fence = { ...f, owner: null, quoted: false };
+      para = null;
+    }
+  }
+
+  for (const n of notes) n.note = trimBlankLines(collapseBlankLines(n.note));
+  for (const b of texts) {
+    b.lines = collapseBlankLines(b.lines);
+    // Text after the last task stays at the end of the list
+    if (b.at === roots.length) b.at = Infinity;
   }
 
   if (idPrefix !== undefined) {
@@ -424,12 +713,34 @@ export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: T
     };
     roots.forEach(walk);
   }
-  return roots;
+  return { tasks: roots, texts };
+}
+
+/** Read the tasks of a list's task section (see parseTaskSection) */
+export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
+  return parseTaskSection(text, idPrefix, onTask).tasks;
 }
 
 export function serializeTasks(tasks: TaskNode[]): string {
   if (!tasks.length) return "";
   return tasks.map((t) => serializeTask(t)).join("\n") + "\n";
+}
+
+/**
+ * Write a list's task section: its top-level tasks, with each text block before the task it was read before (or at
+ * the end), and each run of empty lines collapsed into one.
+ */
+// @tg: implements:: [[openspec:task-file-format#Text outside tasks is kept]]
+export function serializeTaskSection(tasks: TaskNode[], texts: TextBlock[] = []): string {
+  const out: string[] = [];
+  let ti = 0;
+  tasks.forEach((t, i) => {
+    while (ti < texts.length && texts[ti].at <= i) out.push(...texts[ti++].lines);
+    out.push(...serializeTask(t).split("\n"));
+  });
+  while (ti < texts.length) out.push(...texts[ti++].lines);
+  const lines = trimBlankLines(collapseBlankLines(out));
+  return lines.length ? lines.join("\n") + "\n" : "";
 }
 
 export function walkTasks(tasks: TaskNode[], fn: (t: TaskNode, parent: TaskNode | null) => void, parent: TaskNode | null = null) {
@@ -681,16 +992,18 @@ export class TaskStore extends Events {
   }
 
   private formatListFile(list: ListInfo): string {
-    const pre = list.preamble ? list.preamble.trimEnd() + "\n\n" : "";
-    return `${list.frontmatter}# ${listTitle(list.name)}\n\n${pre}` + serializeTasks(list.tasks);
+    const pre = list.preamble ? collapseBlankLines(list.preamble.trimEnd().split("\n")).join("\n") + "\n\n" : "";
+    return `${list.frontmatter}# ${listTitle(list.name)}\n\n${pre}` + serializeTaskSection(list.tasks, list.texts);
   }
 
+  // @tg: implements:: [[openspec:task-operations#Undo]]
   private pushUndo(label: string, lists: ListInfo[]) {
     const unique = [...new Set(lists)];
     const snapshots = unique.map((l) => ({
       path: l.path,
       name: l.name,
-      content: this.formatListFile(l),
+      // The file as it is, not as the plugin would write it, so text edited by hand comes back unchanged
+      content: l.source ?? this.formatListFile(l),
     }));
     this.undoStack.push({ label, snapshots });
     if (this.undoStack.length > 30) this.undoStack.shift();
@@ -952,8 +1265,8 @@ export class TaskStore extends Events {
     return this.app.vault.create(path, content);
   }
 
-  // @tg: implements:: [[openspec:localization#Language-dependent defaults]]
-  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]]
+  // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
+  // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:d905558d59df"}
   async load(runAutoPostpone = true) {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
@@ -973,7 +1286,7 @@ export class TaskStore extends Events {
         continue;
       }
       const { frontmatter, preamble, taskText } = splitListFile(text);
-      const tasks = parseMarkdown(taskText);
+      const { tasks, texts } = parseTaskSection(taskText);
       walkTasks(tasks, (t) => {
         const sig = `${name}|${t.title}|${t.due || ""}|${t.status}`;
         const prev = oldIdBySig.get(sig);
@@ -982,7 +1295,7 @@ export class TaskStore extends Events {
           oldIdBySig.delete(sig);
         }
       });
-      lists.push({ name, path: f.path, frontmatter, preamble, tasks });
+      lists.push({ name, path: f.path, frontmatter, preamble, tasks, texts, source: text });
     }
     if (lists.length === 0) {
       // No lists yet: offer an "Inbox" not yet written to disk; the file (and list folder) is created when the first task is added
@@ -1130,6 +1443,7 @@ export class TaskStore extends Events {
     const file = this.app.vault.getAbstractFileByPath(list.path);
     if (file instanceof TFile) await this.app.vault.modify(file, text);
     else await this.createFile(list.path, text);
+    list.source = text;
     if (emit) this.trigger("update");
   }
 

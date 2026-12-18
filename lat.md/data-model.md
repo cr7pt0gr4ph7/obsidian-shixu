@@ -50,10 +50,19 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.
 
-The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line.
+The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line outside a fenced code block. Runs of empty lines outside code blocks are collapsed into one on save.
 
 - defines:: [[openspec:task-file-format#List file layout]]
 - defines:: [[openspec:task-file-format#Reading the task section]]
+- defines:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
+
+### Text outside tasks
+
+Lines of the task section that belong to no task's list item: a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule, and the empty lines between tasks.
+
+The plugin keeps them verbatim, each run at its position among the top-level tasks (before the task that followed it when the list was read, or at the end). Reordering, deleting or moving tasks away leaves the text in place.
+
+- defines:: [[openspec:task-file-format#Text outside tasks is kept]]
 
 ### Preamble
 
@@ -74,12 +83,13 @@ If the memo folder lies inside the task folder, its files are memos, not lists, 
 
 One line of a list's task section, starting with `-` and an optional status box, followed by the title and attributes. Tasks nest: a task can hold subtasks and a note.
 
-The title is what remains of the line after the plugin has removed every attribute it recognizes. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
+The title is what remains of the line after the plugin has removed every attribute it recognizes. A block id at the end of the line (`^id`, which links like `[[List#^id]]` point to) is kept apart from the title and always written last, so the links keep working. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
 
 - defines:: [[openspec:task-file-format#Task lines]]
 - defines:: [[openspec:task-file-format#Date attributes in a task line]]
 - defines:: [[openspec:task-file-format#Status and field attributes]]
 - defines:: [[openspec:task-file-format#Writing task lines]]
+- defines:: [[openspec:task-file-format#Block ids at the end of task lines]]
 
 ### Top-level task
 
@@ -93,15 +103,17 @@ A task directly in the list, not a subtask. Boards, counts, quick filters, stati
 
 A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written two spaces deeper per level, and move, copy and delete together with their parent.
 
-- defines:: [[openspec:task-file-format#Subtasks and notes]]
+- defines:: [[openspec:task-file-format#Subtasks and note lines]]
 
 ### Note
 
-Free text attached to a task, written as `>` lines right below it (before its subtasks). In the detail drawer each non-empty line of the note becomes one note line.
+Free text attached to a task: the lines a CommonMark parser puts into the task's list item, other than its subtasks, written as `>` lines right below the task line (before its subtasks).
 
-Other plain lines inside the task section are not part of any task and are dropped on the next save.
+That covers `>` lines and plain text indented to the task's content column (two spaces for `- [ ] a`), a lazy continuation line directly below the task line, and nested list items that are not tasks. Note lines are stored relative to the content column. In the detail drawer each non-empty line of the note becomes one note line.
 
-- defines:: [[openspec:task-file-format#Subtasks and notes]]
+An empty note line is written as an empty line (as `>` inside code), and a callout after other note text starts a new quote, so the note's blocks and callouts render as they did before the save.
+
+- defines:: [[openspec:task-file-format#Subtasks and note lines]]
 - defines:: [[openspec:task-detail#Title and note]]
 
 ## Task status

@@ -1,0 +1,42 @@
+description: A subtask moved after its own parent becomes the next top-level task
+changes:
+  - type: move
+    text: "- [ ] b1"
+    after: { text: "- [ ] b " }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b 📅 2026-12-07
+        - [ ] b1
+        - [ ] b2
+      - [ ] c
+    after: |
+      # Home
+
+      - [ ] a
+      - [ ] b 📅 2026-12-07
+        - [ ] b2
+      - [ ] b1
+      - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+        due: 2026-12-07
+        subtasks:
+          - title: b1
+          - title: b2
+      - title: c
+  after:
+    Home.md:
+      - title: a
+      - title: b
+        due: 2026-12-07
+        subtasks:
+          - title: b2
+      - title: b1
+      - title: c
