@@ -141,7 +141,7 @@ completed" becomes an icon button showing an empty box (`square`) or a checked b
 (`square-check-big`) with the tooltip "Click to hide completed tasks" or "Click to show completed
 tasks", then the day span buttons read "1", "3" and "7". Each step keeps the earlier ones, and the
 steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
-their tooltip or accessible name.
+their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels

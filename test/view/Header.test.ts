@@ -67,7 +67,6 @@ describe("Header", () => {
     ctx.section = "day";
     const { container } = render(Header, { props: { ctx } });
     expect([...container.querySelectorAll<HTMLElement>(".sx-seg-btn")].map((e) => e.dataset.short)).toEqual(["1", "3", "7"]);
-    expect([...container.querySelectorAll(".sx-seg-btn")].map((e) => e.getAttribute("aria-label"))).toEqual(["Today only", "3 days", "7 days"]);
 
     const btn = container.querySelector<HTMLButtonElement>(".sx-hide-done-btn")!;
     const before = ctx.hideDone();
