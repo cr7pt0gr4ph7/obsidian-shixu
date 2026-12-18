@@ -4,7 +4,7 @@ import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, ShixuSettings, SortMode } from "./settings";
-import { extractTags } from "./tags";
+import { extractTags, firstTagIndex } from "./tags";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -265,10 +265,14 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.repeat = rmStd[1].trim().toLowerCase();
     rest = rest.replace(rmStd[0], "");
   } else {
+    // A custom rule runs up to the next attribute marker or tag; the tag stays in the line to be read as a tag
     const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌[]+)/u.exec(rest);
     if (rmFallback) {
-      node.repeat = rmFallback[1].trim();
-      rest = rest.replace(rmFallback[0], "");
+      const tagAt = firstTagIndex(rmFallback[1]);
+      const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
+      const tail = tagAt < 0 ? "" : rmFallback[1].slice(tagAt);
+      node.repeat = rule.trim();
+      rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
     }
   }
 

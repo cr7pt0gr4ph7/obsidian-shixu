@@ -249,6 +249,54 @@ describe("task file format", () => {
       const h = await boot("- [ ] a 🔁 every 3 days");
       expect(task(h, "a").repeat).toBe("every 3 days");
     });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Standard rule]]
+    it("reads Every 2 Weeks as every 2 weeks", async () => {
+      const h = await boot("- [ ] a 🔁 Every 2 Weeks");
+      expect(task(h, "a").repeat).toBe("every 2 weeks");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Custom rule ends at the next marker]]
+    it("ends a custom rule at ⏳", async () => {
+      const h = await boot("- [ ] a 🔁 每天 ⏳ 2026-12-05");
+      expect(task(h, "a")).toMatchObject({ repeat: "每天", due: "2026-12-05" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Custom rule ends at a tag or priority]]
+    it("ends a custom rule at a tag followed by ⏫", async () => {
+      const h = await boot("- [ ] a 🔁 每天 #work ⏫");
+      expect(task(h, "a")).toMatchObject({ repeat: "每天", tags: ["work"], important: true });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Tag at the end of the line]]
+    it("ends a custom rule at a tag at the end of the line and writes the tag before 🔁", async () => {
+      const h = await boot(`- [ ] a 🔁 每天 #work\n- [ ] ${FILLER}`);
+      expect(task(h, "a")).toMatchObject({ repeat: "每天", tags: ["work"] });
+      expect(await save(h)).toEqual(["- [ ] a #work 🔁 每天"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Tag at the end of the line]]
+    it("lists the tag, shows the rule without it and keeps it on the next occurrence after an edit in the editor", async () => {
+      const h = await boot("- [ ] b");
+      await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a 📅 2026-12-05 🔁 每天 #work\n");
+      await h.advance(1000);
+      expect(h.$$(".sx-rail-tags .sx-rail-item").map((e) => text(e.querySelector(".sx-rail-label")))).toEqual(["work"]);
+      expect(text(h.$(".sx-meta-rep", h.row("a"))).replace(/^↻\s*/, "")).toBe("每天");
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home").filter((l) => l.startsWith("- [ ] "))).toEqual(["- [ ] a #work 📅 2026-12-06 🔁 每天"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Text after a tag that ends a custom rule]]
+    it("keeps the text after the tag in the title", async () => {
+      const h = await boot("- [ ] a 🔁 每天 #work 晚上");
+      expect(task(h, "a 晚上")).toMatchObject({ repeat: "每天", tags: ["work"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#`#` that does not start a tag]]
+    it("keeps a # inside a word and a numeric # in the rule", async () => {
+      const h = await boot("- [ ] a 🔁 每周 C# 课 #3");
+      expect(task(h, "a")).toMatchObject({ repeat: "每周 C# 课 #3", tags: [] });
+    });
   });
 
   describe("tag recognition", () => {

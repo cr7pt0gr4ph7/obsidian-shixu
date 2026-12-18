@@ -23,6 +23,14 @@ export function isValidTag(tag: string): boolean {
   return TAG_NAME_RE.test(tag) && !NUMERIC_RE.test(tag);
 }
 
+/** The index of the `#` that starts the first valid tag in the text (see `extractTags`), or -1 if there is none. */
+export function firstTagIndex(text: string): number {
+  for (const m of text.matchAll(TAG_IN_TEXT_RE)) {
+    if (!NUMERIC_RE.test(m[2])) return m.index! + m[1].length;
+  }
+  return -1;
+}
+
 /**
  * Extract and remove #tags from the text, returning the remaining text (whitespace not collapsed).
  * Invalid ones (e.g. purely numeric `#123`) are left as is.

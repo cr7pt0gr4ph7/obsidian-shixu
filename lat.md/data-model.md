@@ -160,6 +160,8 @@ The sidebar sorts tags by open count, then by name. In tree display each level k
 
 The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
 
+A custom rule ends at the next attribute marker or at the first `#` that starts a [[data-model#Tag]], so a tag typed after the rule stays a tag; a `#` inside a word or before a number stays in the rule. The plugin writes tags before `🔁`.
+
 Completing a repeating task inserts its next occurrence as a new open copy, so the completed one stays as history. See [[decisions#Next occurrence as a new copy]].
 
 - defines:: [[openspec:task-file-format#Repeat rule syntax]]

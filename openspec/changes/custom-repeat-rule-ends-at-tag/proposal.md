@@ -23,8 +23,9 @@ None.
 
 ### Modified Capabilities
 
-- `task-file-format`: "Repeat rule syntax" gains scenarios for a tag right after a custom rule and
-  for a `#` that does not start a tag. The requirement text already says that a tag ends the rule.
+- `task-file-format`: "Repeat rule syntax" gains scenarios for a tag right after a custom rule, for
+  text after that tag and for a `#` that does not start a tag. The requirement text already says
+  that a tag ends the rule.
 
 ## Impact
 
