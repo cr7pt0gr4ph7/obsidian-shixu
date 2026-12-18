@@ -232,19 +232,56 @@
   color: #6366f1;
 }
 
-// Row checkboxes, and the "select all" checkbox in card headers
-.sx-batch-chk,
-.sx-batch-all {
-  width: 16px;
-  height: 16px;
-  margin: 2px 1px 0;
+// Row checkboxes, and the "select all" checkbox in card headers. A row's checkbox takes exactly the place of
+// the completion circle (17px, no margin), so rows don't shift when batch mode is toggled. `.sx-root input`
+// outweighs Obsidian's `input[type=checkbox]` rule, which adds a right margin.
+.sx-root input.sx-batch-chk,
+.sx-root input.sx-batch-all {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 0;
+  flex: 0 0 17px;
   cursor: pointer;
   accent-color: var(--sx-primary);
-  flex: 0 0 16px;
 }
 
-.sx-batch-all {
-  margin: 0;
+// Partly selected card. Obsidian draws checkboxes itself (`appearance: none`) and has no style for this state:
+// fill the box like a checked one and draw a dash instead of the check mark
+.sx-root input.sx-batch-all:indeterminate {
+  position: relative;
+  background-color: var(--checkbox-color, var(--sx-primary));
+  border-color: var(--checkbox-color, var(--sx-primary));
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    transform: translate(-50%, -50%);
+    background-color: var(--checkbox-marker-color, #fff);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+// Line the header checkbox up with the row checkboxes below it: the offset is the card body's padding plus the
+// row's own padding (14px), minus the header's padding
+.sx-root .sx-day-card-head > input.sx-batch-all,
+.sx-root .sx-list-sec-head > input.sx-batch-all {
+  margin-left: 11px;
+}
+
+.sx-root .sx-col-head > input.sx-batch-all,
+.sx-root .sx-timeline-allday-head > input.sx-batch-all {
+  margin-left: 9px;
+}
+
+.sx-root .sx-quad-head > input.sx-batch-all {
+  margin-left: 7px;
 }
 
 @include phone {
@@ -253,6 +290,25 @@
     grid-row: 1;
     width: 20px;
     height: 20px;
+  }
+
+  // Same size and position as the row checkboxes, whose cards and rows have smaller paddings on phones
+  .sx-root input.sx-batch-all {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    flex-basis: 20px;
+  }
+
+  .sx-root .sx-day-card-head > input.sx-batch-all,
+  .sx-root .sx-list-sec-head > input.sx-batch-all {
+    margin-left: 8px;
+  }
+
+  .sx-root .sx-col-head > input.sx-batch-all,
+  .sx-root .sx-timeline-allday-head > input.sx-batch-all,
+  .sx-root .sx-quad-head > input.sx-batch-all {
+    margin-left: 6px;
   }
 }
 

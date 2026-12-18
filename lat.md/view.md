@@ -144,6 +144,8 @@ On hover or focus a `⋯` button over the row's right end opens the task menu, a
 
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
 
+In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below.
+
 ## Menu button
 
 The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section and column headers it is always shown.

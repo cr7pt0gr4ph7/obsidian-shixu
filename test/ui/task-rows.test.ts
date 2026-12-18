@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { Harness, setup, text } from "./harness";
+import { css, Harness, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
@@ -744,6 +744,65 @@ describe("task rows", () => {
       expect(all(h.$(".sx-day-card-head", dayCard(h, /^Sat/))!)).not.toBeNull();
       await h.click(h.button("Exit batch"));
       expect(h.$(".sx-batch-all")).toBeNull();
+    });
+  });
+
+  describe("batch checkbox layout", () => {
+    // Obsidian draws checkboxes itself and gives them a right margin; the plugin's rules have to win over it
+    const obsidianCheckboxRule = () => {
+      const style = document.createElement("style");
+      style.textContent = "input[type=checkbox] { width: 16px; height: 16px; margin: 0 6px 0 0; }";
+      document.head.prepend(style);
+    };
+    const box = (el: Element) => {
+      const s = css(el);
+      return { width: s.width, height: s.height, margin: [s.marginTop, s.marginRight, s.marginBottom, s.marginLeft].join(" "), grid: s.gridArea };
+    };
+    const px = (v: string) => parseFloat(v) || 0;
+    const inset = (el: Element) => {
+      const s = css(el);
+      return px(s.marginLeft) + px(s.borderLeftWidth) + px(s.paddingLeft);
+    };
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Rows keep their layout]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("gives the row checkbox the circle's size and margins (%s)", async (_, width) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width });
+      obsidianCheckboxRule();
+      const circle = box(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.button("Batch"));
+      expect(box(h.$(".sx-batch-chk", h.row("a"))!)).toEqual(circle);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Lined up with the rows]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("lines the header checkbox up with the row checkboxes (%s)", async (_, width) => {
+      const boards = [
+        [{ defaultSection: "week" }, null, "sx-day-card-head"],
+        [{ defaultSection: "list" }, null, "sx-list-sec-head"],
+        [{ defaultSection: "list", boardLayout: "kanban" }, null, "sx-col-head"],
+        [{ defaultSection: "quadrant" }, null, "sx-quad-head"],
+        [{ defaultSection: "day" }, "Schedule", "sx-timeline-allday-head"],
+      ] as const;
+      for (const [settings, switchTo, headClass] of boards) {
+        const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [important::yes]" }, settings: { ...settings, autoPostpone: false }, width });
+        obsidianCheckboxRule();
+        await h.click(h.button("Batch"));
+        if (switchTo) await h.click(h.railItem(switchTo));
+        const all = h.$(`.${headClass} > .sx-batch-all`)!;
+        const head = all.parentElement!;
+        const card = head.parentElement!;
+        const rowBox = h.$(".sx-batch-chk", card)!;
+        // Horizontal distance from the card's content edge to the row checkbox, and to the header checkbox
+        let rowLeft = 0;
+        for (let el: Element | null = rowBox.parentElement; el && el !== card; el = el.parentElement) rowLeft += inset(el);
+        expect(inset(head) + px(css(all).marginLeft), headClass).toBe(rowLeft);
+        expect([css(all).width, css(all).height], headClass).toEqual([css(rowBox).width, css(rowBox).height]);
+      }
     });
   });
 });

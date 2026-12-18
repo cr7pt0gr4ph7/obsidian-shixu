@@ -286,7 +286,8 @@ highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode top-level rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection.
+task-operations). Leaving batch mode SHALL clear the selection. A checkbox SHALL take exactly the place
+of the circle, so turning batch mode on or off doesn't move the rest of the row.
 
 #### Scenario: Select by clicking rows
 - **GIVEN** batch mode is on
@@ -311,6 +312,10 @@ task-operations). Leaving batch mode SHALL clear the selection.
 #### Scenario: Batch mode from the mobile menu
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
+
+#### Scenario: Rows keep their layout
+- **WHEN** the user turns batch mode on, on a desktop or a phone
+- **THEN** each row's checkbox has the size and position its circle had, and the title and meta information stay where they were
 
 ### Requirement: Enter batch mode with Shift+click
 
@@ -405,7 +410,8 @@ In batch mode the header of every card that shows task rows (a day card, a list 
 recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
 be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
-were selected, without collapsing or expanding the card. Rows the card hides (a collapsed card,
+were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
+and be lined up with them. Rows the card hides (a collapsed card,
 completed tasks in a collapsed or not yet loaded completed group) SHALL NOT be selected. Cards without
 rows and cards outside batch mode SHALL show no such checkbox. "My month" and the schedule offer no
 "Batch" button but keep batch mode when the user switches to them, so their cards show it too.
@@ -439,3 +445,7 @@ rows and cards outside batch mode SHALL show no such checkbox. "My month" and th
 #### Scenario: Not outside batch mode
 - **GIVEN** batch mode is off
 - **THEN** no card header shows a checkbox, and none shows one for a card without tasks in batch mode
+
+#### Scenario: Lined up with the rows
+- **GIVEN** batch mode is on, on a desktop or a phone
+- **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
