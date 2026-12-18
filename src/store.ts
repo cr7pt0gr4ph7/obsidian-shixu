@@ -3,7 +3,7 @@ import { App, Events, TFile, TFolder, Vault, normalizePath } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr } from "./i18n";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, ShixuSettings, SortMode } from "./settings";
+import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
 import { extractTags, firstTagIndex } from "./tags";
 
 export type TaskStatus = " " | "x" | "-";
@@ -62,9 +62,20 @@ const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
 let fieldRe = { important: /$^/g, urgent: /$^/g, postponed: /$^/, order: /$^/ };
 
+/**
+ * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
+ * for another field. A configured name is thus only ever read as its own field, so every line read back means what was written.
+ */
+// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
+export function recognizedFieldNames(key: (typeof NAMED_FIELDS)[number]): string[] {
+  const taken = new Set(NAMED_FIELDS.filter((k) => k !== key).map((k) => fieldNames[k].toLowerCase()));
+  const builtins = BUILTIN_FIELD_NAMES.map((f) => f[key]).filter((n) => !taken.has(n.toLowerCase()));
+  return uniq([fieldNames[key], ...builtins]);
+}
+
 function buildFieldRegexes() {
   const yes = uniq([fieldNames.yes, ...BUILTIN_YES]).map(escapeRe).join("|");
-  const names = (key: keyof FieldNames) => uniq([fieldNames[key], ...BUILTIN_FIELD_NAMES.map((f) => f[key])]).map(escapeRe).join("|");
+  const names = (key: (typeof NAMED_FIELDS)[number]) => recognizedFieldNames(key).map(escapeRe).join("|");
   fieldRe = {
     important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
@@ -93,7 +104,7 @@ export function getEmojiShorthands(): boolean {
   return emojiShorthands;
 }
 
-/** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names) */
+/** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
 // @tg: implements:: [[openspec:task-file-format#Configurable field names]]
 export function setFieldNames(names: FieldNames) {
   fieldNames = { ...names };

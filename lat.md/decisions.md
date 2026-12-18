@@ -101,6 +101,33 @@ A previous custom name is not remembered: after renaming a field, lines still us
 - motivated_by:: [[data-model#Field names]]
 - motivated_by:: [[settings#Initial settings#Older installation]] {weight: secondary}
 
+## Configured field names shadow built-in names
+
+A configured field name is only read as its own field, even if it is another field's built-in name, so every line the plugin writes reads back with the same meaning.
+
+For each field, the recognized names are its configured name and its built-in names, minus the names configured for the other fields, compared case-insensitively. Before, a name in two fields' lists was read as whichever field the parser stripped first: with urgent named `重要`, urgent tasks came back as important after a reload.
+
+<option id="shadow" outcome="chosen">
+
+Shadow: a configured name removes the same built-in name from every other field. Only configured names shadow; built-in names never overlap, so the parsing order no longer matters.
+
+</option>
+
+<option id="reject-builtins" outcome="rejected">
+
+Reject a configured name that is another field's built-in name. Simpler, but it forbids useful names, such as swapping the English names, and settings that already hold such a name would need a migration.
+
+</option>
+
+<consequence kind="bad">
+
+The shadowed built-in name no longer works for its built-in field. Lines written with it before the change, e.g. an important flag `[重要::是]` when urgent is named `重要`, are now read as the field the user's setting names.
+
+</consequence>
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: primary}
+- motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "existing lines cannot be migrated, so reading must follow the settings"}
+
 ## Settings never rewrite list files
 
 Changing folders, field names, the date emoji or the format options re-reads the lists but rewrites no file. A list takes the new form only the next time the plugin saves it for another reason.

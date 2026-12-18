@@ -346,6 +346,18 @@ describe("settings", () => {
       expect(h.saved.fieldNames.urgent).toBe("urgent");
     });
 
+    // @tg: verifies:: [[openspec:settings#Validating field names#Another field's built-in name]]
+    it("accepts 重要, the important field's built-in Chinese name, as the urgent field name", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(h.saved.fieldNames.important).toBe("important");
+      const notices = h.notices.length;
+      await h.change(t.input("Urgent field"), "重要");
+      expect(h.notices.length).toBe(notices);
+      expect(t.input("Urgent field").value).toBe("重要");
+      expect(h.saved.fieldNames.urgent).toBe("重要");
+    });
+
     // @tg: verifies:: [[openspec:settings#Validating field names#Empty means the default name]]
     it("uses important after clearing the important field name", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });

@@ -187,7 +187,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields for important, urgent, postponed and order, and the word for "yes". They are configurable; the built-in English (`important`, `yes`) and Chinese (`重要`, `是`) names are always read too.
+The keys of the inline fields for important, urgent, postponed and order, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
 
 - defines:: [[openspec:task-file-format#Configurable field names]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]

@@ -389,10 +389,50 @@ describe("task file format", () => {
       expect(await save(h)).toEqual(["- [ ] a [prio::y] [rush::y] [delay::2] [pos::1]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Built-in names are always read]]
+    it("reads the built-in names 重要 and urgent with custom field names", async () => {
+      const h = await boot("- [ ] a [重要::是] [urgent::true]", {
+        settings: { fieldNames: { important: "prio-a", urgent: "prio-b", postponed: "delayed", order: "pos", yes: "y" } },
+      });
+      expect(task(h, "a")).toMatchObject({ important: true, urgent: true });
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Case-insensitive names]]
     it("reads field names and values regardless of case", async () => {
       const h = await boot("- [ ] a [Important::YES]");
       expect(task(h, "a").important).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#A configured name shadows another field's built-in name]]
+    it.each([
+      { important: "urgent", urgent: "other", asImportant: ["urgent", "important"], asUrgent: ["紧急", "other"] },
+      // The mirrored case: before configured names shadowed built-in names, important was read first and took `important`
+      { important: "other", urgent: "important", asImportant: ["重要", "other"], asUrgent: ["important", "urgent"] },
+    ])("reads $asImportant as important and $asUrgent as urgent when important is named $important and urgent $urgent", async (c) => {
+      const names = [...c.asImportant, ...c.asUrgent];
+      const h = await boot(names.map((n, i) => `- [ ] ${"abcd"[i]} [${n}::yes]`).join("\n"), {
+        settings: { fieldNames: { ...EN_FIELDS, important: c.important, urgent: c.urgent } },
+      });
+      expect(["a", "b", "c", "d"].map((t) => [t, task(h, t).important, task(h, t).urgent])).toEqual([
+        ["a", true, false],
+        ["b", true, false],
+        ["c", false, true],
+        ["d", false, true],
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Written lines read back the same]]
+    it("keeps a task marked urgent under the name 重要 urgent and not important after a restart", async () => {
+      const h = await boot("- [ ] a", { settings: { fieldNames: { ...EN_FIELDS, urgent: "重要", yes: "是" } } });
+      const pill = (label: string) => h.$$(".sx-pri-pill", h.detail!).find((p) => text(p.querySelector(".sx-pill-label")) === label)!;
+      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      await h.click(pill("Urgent"));
+      expect(h.lines("Home")).toEqual(["- [ ] a [重要::是]"]);
+      await h.restart();
+      expect(task(h, "a")).toMatchObject({ important: false, urgent: true });
+      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      expect(pill("Urgent").getAttribute("aria-checked")).toBe("true");
+      expect(h.lines("Home")).toEqual(["- [ ] a [重要::是]"]);
     });
   });
 
