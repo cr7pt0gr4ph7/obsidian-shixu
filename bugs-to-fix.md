@@ -78,6 +78,26 @@ In tag tree display, a parent path that no task uses as a tag itself is shown as
 
 Likely fix: in the row's `click` handler, call `toggle.onToggle()` and return when the row has no tag of its own (`!tag && toggle`).
 
+## "Weekend" in the detail drawer picks a Friday on Saturdays
+
+The "Weekend" quick date button should move a task to the coming Saturday. `TaskDetail.build` (`src/view/task/detail.ts`) computes the offset as `(6 - base.getDay() + 7) % 7 || 6`. On a Saturday the first part is 0, so it adds 6 days and picks the next Friday (2026-12-11 for Saturday 2026-12-05) instead of a Saturday.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Quick date buttons".
+- Failing test in `test/ui/task-detail.test.ts`, under "quick date buttons": "picks a Saturday with Weekend when today is a Saturday".
+
+Likely fix: use `|| 7` instead of `|| 6`, or decide whether "the coming Saturday" on a Saturday means today and state it in the spec.
+
+## The quick date buttons in the detail drawer are not one Tab stop
+
+`TaskDetail.build` (`src/view/task/detail.ts`) passes an empty array to `ToolbarGroup.init`: the local helper `q` creates each quick date button but never pushes it to `quickBtns`. So every button stays its own Tab stop, and `→`, Home and End do not move the focus.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Quick date buttons", scenario "One Tab stop".
+- Failing tests in `test/ui/task-detail.test.ts`, under "quick date buttons":
+  - "forms one Tab stop navigable with the arrow keys, Home and End"
+  - "moves the focus with →, End and Home and keeps only one quick date button in the Tab order"
+
+Likely fix: add `quickBtns.push(btn);` in `q`.
+
 # Limits of the UI tests
 
 Some scenarios can only be checked in part, because jsdom has no layout and does not move the focus on Tab. These are not bugs in the plugin. Check them in real Obsidian (see `docs/agents/testing-in-obsidian.md` on the `claude/agent-guide` branch) until the tests can cover them.
@@ -107,3 +127,31 @@ jsdom has no layout and no `:hover`. The sidebar tests load the plugin's stylesh
 
 - Spec: `openspec/specs/sidebar/spec.md`, requirements "My lists", "Sidebar search results", "Settings button" and "Stable position when favorites change".
 - Tests in `test/ui/sidebar.test.ts`.
+
+## The detail drawer's growing fields are faked
+
+As for the note field of the new task dialog, the test makes the title's and note's `scrollHeight` follow their content and checks the height that `Textarea.autoSize` sets in `--sx-ta-h`.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Title and note", scenario "Growing fields".
+- Test in `test/ui/task-detail.test.ts`, under "title and note": "grows the title and note fields with their content".
+
+## A date picked in the drawer's date picker is a change without focus
+
+jsdom has no date picker. The test changes the due date while the input has no focus, as a touch picker does, and checks that it is saved at once. On the desktop, the input has focus while its picker is open. The drawer then saves the date only when the input is left (see `saveOnLeave` in `src/view/task/detail.ts`), like a typed date. Check in real Obsidian whether a date picked there is saved without leaving the input.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Saving date and time inputs", scenario "Picker saves immediately".
+- Test in `test/ui/task-detail.test.ts`, under "saving date and time inputs": "saves a due date picked in the date picker right away".
+
+## The drawer's footer staying visible is checked through the stylesheet
+
+jsdom does not scroll. The test checks that the footer sits outside the drawer's body, that the body scrolls (`overflow-y: auto`) and that the footer does not shrink, not that it stays on screen while scrolling.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Drawer footer", scenario "Footer stays visible".
+- Test in `test/ui/task-detail.test.ts`, under "drawer footer": "keeps the footer outside the drawer's scrolling body".
+
+## Tab leaving the drawer's quick date buttons is not checked
+
+As for the pills of the new task dialog, the test checks the roving tabindex (only one quick date button has `tabIndex` 0), not that Tab really moves the focus out of the group.
+
+- Spec: `openspec/specs/task-detail/spec.md`, requirement "Quick date buttons", scenario "One Tab stop".
+- Test in `test/ui/task-detail.test.ts`, under "quick date buttons": "moves the focus with →, End and Home and keeps only one quick date button in the Tab order".
