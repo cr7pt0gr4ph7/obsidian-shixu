@@ -544,6 +544,7 @@
     "previousWeek": "Previous week",
     "queryPill": "\"{{query}}\" ×",
     "removeAllFilters": "Remove all filters",
+    "removeFilterTip": "Remove '{{filter}}' filter",
     "renameList": "Rename list",
     "renameTitle": "Rename \"{{oldName}}\"",
     "renamedTo": "Renamed to \"{{name}}\"",

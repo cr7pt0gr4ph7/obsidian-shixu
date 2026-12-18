@@ -402,15 +402,24 @@ read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
 ### Requirement: Filter pills
 
 Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
-tag and `List ×` for a list; clicking a pill SHALL remove only that filter. In the list boards the
-tag pills of the most used tags show their filters; pills for the other active filters SHALL follow
-them.
+tag and `List ×` for a list (`-#tag ×` and `-List ×` when negated); clicking a pill SHALL remove only
+that filter. In the list boards the tag pills of the most used tags show their filters; pills for the
+other active filters SHALL follow them. On hover, a pill that removes a filter SHALL show the tooltip
+"Remove 'filter' filter", with the filter as the pill shows it or the search text.
 
 #### Scenario: Pill per filter
 - **GIVEN** "My day" is shown and filtered to `#x` and the list `Work`
 - **THEN** the filter bar shows the pills `#x ×` and `Work ×`
 - **WHEN** the user clicks `Work ×`
 - **THEN** only the filter `#x` stays active
+
+#### Scenario: Pill tooltips
+- **GIVEN** the interface is English, "My day" is filtered to `-#x` and `Work`, and the search holds `report`
+- **THEN** the pills have the tooltips "Remove '-#x' filter", "Remove 'Work' filter" and "Remove 'report' filter"
+
+#### Scenario: Tooltip of an active tag pill
+- **GIVEN** "All" is shown, filtered by the tag pill `#x`
+- **THEN** the pill `#x` has the tooltip "Remove '#x' filter", and the other tag pills have none
 
 #### Scenario: List pill in the list boards
 - **GIVEN** the list filter `Work` is active

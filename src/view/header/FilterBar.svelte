@@ -76,6 +76,7 @@
         <button
           class="sx-filter-pill sx-filter-tag"
           class:is-active={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false })}
+          title={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined}
           onclick={() => toggleTag(item.tag)}
         >
           #{item.tag}
@@ -95,7 +96,7 @@
     {@render clearAllButton()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query}
-      <button class="sx-filter-pill is-active" onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
+      <button class="sx-filter-pill is-active" title={tr("view.removeFilterTip", { filter: ctx.query })} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
 {/if}
@@ -107,6 +108,7 @@
       class:sx-filter-tag={f.kind === "tag"}
       class:sx-filter-list={f.kind === "list"}
       class:is-negated={f.negated}
+      title={tr("view.removeFilterTip", { filter: filterLabel(f) })}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
     >
   {/each}

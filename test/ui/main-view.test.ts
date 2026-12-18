@@ -971,6 +971,30 @@ describe("main view", () => {
       expect(h.titles().sort()).toEqual(["a", "c"]);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Pill tooltips]]
+    it("tells which filter a pill removes", async () => {
+      const h = await setup({ files: { Home: "- [ ] report a 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: true },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      h.ctx.query = "report";
+      await settle();
+      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => [text(el), el.title])).toEqual([
+        ["-#x ×", "Remove '-#x' filter"],
+        ["Work ×", "Remove 'Work' filter"],
+        ['"report" ×', "Remove 'report' filter"],
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Tooltip of an active tag pill]]
+    it("gives the active tag pill of the list boards a tooltip", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b #y" }, settings: { defaultSection: "list" } });
+      await h.click(h.byText(".sx-filter-pill", "#x"));
+      expect(h.byText(".sx-filter-pill", "#x").title).toBe("Remove '#x' filter");
+      expect(h.byText(".sx-filter-pill", "#y").title).toBe("");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Filter pills#List pill in the list boards]]
     it("follows the tag pills with pills for the other filters in the list boards", async () => {
       const h = await setup({ files: { Home: "- [ ] a #x", Work: "- [ ] c" }, settings: { defaultSection: "list" } });

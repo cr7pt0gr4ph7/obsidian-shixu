@@ -524,6 +524,7 @@
     "previousWeek": "上一周",
     "queryPill": "「{{query}}」 ×",
     "removeAllFilters": "清除所有筛选",
+    "removeFilterTip": "移除“{{filter}}”筛选",
     "renameList": "重命名清单",
     "renameTitle": "重命名「{{oldName}}」",
     "renamedTo": "已重命名为「{{name}}」",
