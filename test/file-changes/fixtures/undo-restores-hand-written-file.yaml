@@ -1,0 +1,17 @@
+# @tg: verifies:: [[openspec:task-operations#Undo]]
+description: Undoing the first change to a hand-written file restores its exact text
+known_failure: undo restores the list as the plugin would write it, not the file's text before the change (bugs-to-fix.md)
+changes:
+  - type: complete
+    text: "- [ ] b"
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+      Notes about this list
+
+
+      - [ ] a
+          plain note under a
+      - [ ] b

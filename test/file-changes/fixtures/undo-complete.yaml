@@ -1,0 +1,14 @@
+# @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo a completion]]
+description: Undoing a completion opens the task again and restores the file
+changes:
+  - type: complete
+    text: "- [ ] a"
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a 📅 2026-12-05
+        > note
+      - [ ] b

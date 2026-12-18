@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectFailure } from "../expect-failure";
 import { parseFixture, runFixture } from "./runner";
 
 const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
@@ -15,15 +16,17 @@ afterEach(() => {
 });
 
 describe("file change fixtures", () => {
-  it.each(fixtures.map((fx) => [`${fx.name}: ${fx.description}`, fx] as const))("%s", async (_title, fx) => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(fx.now.includes("T") ? fx.now : `${fx.now}T10:00`));
-    const run = await runFixture(fx);
-    for (const [file, { after }] of Object.entries(fx.files)) {
-      expect(run.files[file], `${file} after the changes`).toBe(after);
-    }
-    expect(run.extraFiles, "files the fixture does not list").toEqual([]);
-  });
+  for (const fx of fixtures) {
+    it(`${fx.name}: ${fx.description}`, fx.knownFailure ? expectFailure(fx.knownFailure) : {}, async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(fx.now.includes("T") ? fx.now : `${fx.now}T10:00`));
+      const run = await runFixture(fx);
+      for (const [file, { after }] of Object.entries(fx.files)) {
+        expect(run.files[file], `${file} after the changes`).toBe(after);
+      }
+      expect(run.extraFiles, "files the fixture does not list").toEqual([]);
+    });
+  }
 });
 
 describe("file change fixture format", () => {
@@ -46,6 +49,7 @@ describe("file change fixture format", () => {
     ["text that matches no task", "  - type: delete\n    text: zz", /matches 0 task lines/],
     ["a line that is not a task line", "  - type: delete\n    line: 2", /line 2 of Home.md is not a task line/],
     ["completing a completed task", "  - type: complete\n    text: a\n  - type: complete\n    text: a", /change 2 \(complete\).*already closed/],
+    ["an undo without a change before it", "  - type: undo", /nothing to undo/],
   ])("reports %s", async (_name, changes, message) => {
     await expect(run(changes)).rejects.toThrow(message);
   });

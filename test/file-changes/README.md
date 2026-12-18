@@ -46,6 +46,7 @@ files:
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `description` | no | One line, shown as the test's name after the file name. |
+| `known_failure` | no | Why the fixture fails: it exposes a known bug, listed in `bugs-to-fix.md`. The test then passes as long as the fixture fails, like tests marked with `expectFailure`. Remove the key and the bug's entry once it passes. |
 | `now` | no | Local date and time of "today": `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`. Default `2026-12-05T10:00`, a Saturday. Only `Date` is faked; timers run normally. |
 | `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on. |
 | `changes` | yes | The changes, performed in order. |
@@ -85,6 +86,7 @@ A `text` that matches no task line or several task lines stops the test, and the
 | `reopen` | a task (must be completed or failed) | `toggle(id)` |
 | `delete` | a task | `remove(id)` |
 | `move` | a task, and one of `before`, `after` or `to` | `moveTask(id, list, beforeId, toEnd)` |
+| `undo` | none | `undo()`. It takes back the newest change that is not undone yet; there must be one. |
 
 `data` holds task fields, as in `TaskNode`: `title`, `status`, `createdAt`, `startDate`, `due`, `time`, `repeat`,
 `important`, `urgent`, `completedAt`, `postponed`, `order`, `tags` (without `#`) and `note` (a list of lines). Dates
@@ -131,7 +133,19 @@ This is the store's `update`, so its side effects apply. For example, moving `du
 ```
 
 The task is moved with its note and subtasks. The store can only place a task among top-level tasks, so `before` and
-`after` must name a top-level task. Naming a subtask stops the test with an error.
+`after` must name a top-level task. Naming a subtask stops the test with an error. The task being moved can be a
+subtask: it leaves its parent and becomes a top-level task at the new place, with its own note and subtasks.
+
+### `undo`
+
+```yaml
+- type: complete
+  text: "- [ ] a"
+- type: undo
+```
+
+Each `undo` takes back one change, newest first, and the store reloads the files it restored. A fixture whose files
+end as they started can leave out every `after`.
 
 ## Linking a fixture to the spec
 

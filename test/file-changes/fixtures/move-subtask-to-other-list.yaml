@@ -1,0 +1,40 @@
+description: A subtask moved to another list becomes a top-level task there, with its note and its own subtasks
+changes:
+  - type: move
+    text: draft slides
+    to: { file: Work.md }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] prepare talk
+        > due before the meetup
+        - [ ] draft slides
+          > use the new template
+          - [ ] outline
+        - [ ] rehearse
+
+      Ideas:
+      - [ ] other
+    after: |
+      # Home
+
+      - [ ] prepare talk
+        > due before the meetup
+        - [ ] rehearse
+
+      Ideas:
+      - [ ] other
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] standup
+    after: |
+      # Work
+
+      - [ ] standup
+      - [ ] draft slides
+        > use the new template
+        - [ ] outline

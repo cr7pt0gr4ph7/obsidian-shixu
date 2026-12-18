@@ -1,0 +1,25 @@
+description: A subtask moved before a top-level task of its own list becomes a top-level task above it
+changes:
+  - type: move
+    text: rehearse
+    before: { text: "- [ ] other" }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] prepare talk
+        - [ ] draft slides
+        - [ ] rehearse
+          - [ ] with a timer
+      ---
+      - [ ] other
+    after: |
+      # Home
+
+      - [ ] prepare talk
+        - [ ] draft slides
+      ---
+      - [ ] rehearse
+        - [ ] with a timer
+      - [ ] other

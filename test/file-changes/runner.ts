@@ -37,12 +37,15 @@ export type Change =
   | { type: "add"; file?: string; parent?: Locator; data: TaskData & { title: string } }
   | ({ type: "update"; data: TaskData } & Locator)
   | ({ type: "complete" | "fail" | "reopen" | "delete" } & Locator)
-  | ({ type: "move"; before?: Locator; after?: Locator; to?: { file: string } } & Locator);
+  | ({ type: "move"; before?: Locator; after?: Locator; to?: { file: string } } & Locator)
+  | { type: "undo" };
 
 export interface Fixture {
   /** File name, for messages */
   name: string;
   description: string;
+  /** Why the fixture is expected to fail: it exposes a known bug listed in bugs-to-fix.md */
+  knownFailure?: string;
   /** Local date-time of "now" (default 2026-12-05T10:00, a Saturday) */
   now: string;
   /** Settings over the English defaults; `setCreatedDate` defaults to false */
@@ -64,6 +67,7 @@ const CHANGE_KEYS: Record<string, string[]> = {
   reopen: ["type", ...LOCATOR_KEYS],
   delete: ["type", ...LOCATOR_KEYS],
   move: ["type", ...LOCATOR_KEYS, "before", "after", "to"],
+  undo: ["type"],
 };
 
 class FixtureError extends Error {}
@@ -88,7 +92,7 @@ function checkLocator(where: string, obj: unknown, extra: string[] = []) {
 
 /** Parse and validate a fixture file */
 export function parseFixture(name: string, source: string): Fixture {
-  const raw = checkKeys(name, parseYaml(source), ["description", "now", "settings", "changes", "files"]);
+  const raw = checkKeys(name, parseYaml(source), ["description", "known_failure", "now", "settings", "changes", "files"]);
   const files = checkKeys(`${name}: files`, raw.files, Object.keys(raw.files ?? {}));
   if (!Object.keys(files).length) fail(name, "files: lists no file");
   const outFiles: Fixture["files"] = {};
@@ -106,7 +110,9 @@ export function parseFixture(name: string, source: string): Fixture {
     const type = (c as { type?: string })?.type;
     if (!type || !CHANGE_KEYS[type]) fail(where, `unknown type "${type}" (one of ${Object.keys(CHANGE_KEYS).join(", ")})`);
     const o = checkKeys(`${where} (${type})`, c, CHANGE_KEYS[type]);
-    if (type === "add") {
+    if (type === "undo") {
+      // nothing else to check
+    } else if (type === "add") {
       const data = checkKeys(`${where}: data`, o.data, TASK_FIELDS);
       if (typeof data.title !== "string" || !data.title.trim()) fail(`${where}: data`, "title: is required");
       if (o.parent !== undefined) checkLocator(`${where}: parent`, o.parent);
@@ -127,7 +133,9 @@ export function parseFixture(name: string, source: string): Fixture {
   const now = raw.now === undefined ? "2026-12-05T10:00" : String(raw.now);
   if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(now)) fail(name, "now: must be YYYY-MM-DD or YYYY-MM-DDTHH:MM");
   const settings = raw.settings === undefined ? {} : checkKeys(`${name}: settings`, raw.settings, Object.keys(DEFAULT_SETTINGS));
-  return { name, description: String(raw.description ?? name), now, settings: settings as Partial<ShixuSettings>, changes, files: outFiles };
+  if (raw.known_failure !== undefined && (typeof raw.known_failure !== "string" || !raw.known_failure))
+    fail(name, "known_failure: must say why the fixture fails");
+  return { name, description: String(raw.description ?? name), knownFailure: raw.known_failure as string | undefined, now, settings: settings as Partial<ShixuSettings>, changes, files: outFiles };
 }
 
 // ---------- Running ----------
@@ -227,6 +235,9 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
       }
       case "delete":
         await store.remove(locate(where, change).task.id);
+        break;
+      case "undo":
+        if (!(await store.undo())) fail(where, "there is nothing to undo");
         break;
       case "move": {
         const hit = locate(where, change);

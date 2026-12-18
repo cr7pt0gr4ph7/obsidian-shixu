@@ -1,6 +1,20 @@
 # Bugs to fix
 
-Known bugs in the current implementation, found by the UI tests in `test/ui/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+Known bugs in the current implementation, found by the UI tests in `test/ui/` and the file change fixtures in `test/file-changes/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+
+## Undo restores the plugin's version of a hand-written file
+
+Before each change, the store records an undo snapshot of every list it will write: `pushUndo` in `src/store.ts` formats the list from memory with `formatListFile`, not from the file's text. When a list file was edited by hand and the plugin hasn't saved it yet, undoing the first change writes back what the plugin would have written, not what the file held:
+
+- an empty line is added after the heading, and runs of empty lines become one,
+- lines that belong to a task, such as indented plain text, become `  > ` note lines.
+
+The tasks and the text outside tasks come back, but the file still differs from what the user wrote. Undoing a later change is exact, because the file then already holds the plugin's form.
+
+- Spec: `openspec/specs/task-operations/spec.md`, requirement "Undo": "Each step SHALL restore the affected list files to their content before the change."
+- Test: the fixture `test/file-changes/fixtures/undo-restores-hand-written-file.yaml` (marked `known_failure`).
+
+Possible fix: keep the text each list file had when it was last read or written (for example on `ListInfo`), and use it for the snapshot instead of `formatListFile`.
 
 ## Overdue repeating tasks get their next date counted from today
 

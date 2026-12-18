@@ -25,7 +25,7 @@ How the store rewrites list files is tested with data files: each fixture in `te
 
 The runner (`test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. The format is described in `test/file-changes/README.md`.
 
-A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code.
+A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code. A fixture that exposes a known bug says why in `known_failure:` and stays in place, like a test marked with `expectFailure`.
 
 <option id="yaml-fixtures" outcome="chosen">
 
