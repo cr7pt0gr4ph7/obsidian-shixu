@@ -7,12 +7,12 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
-  import TaskRow from "../task/TaskRow.svelte";
+  import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
 
-  // @tg: implements:: [[openspec:planning-boards#My day]]
+  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -48,14 +48,14 @@
     return out;
   });
 
-  // @tg: implements:: [[openspec:planning-boards#Day cards]]
+  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:32acff938270"}
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Day progress]]
+  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:32acff938270"}
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }
@@ -125,11 +125,7 @@
 
       {#if !collapsed}
         <div class="sx-day-card-body">
-          {#each day.rows as r (r.task.id)}
-            <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.d} dayIds={day.dayIds} />
-          {:else}
-            <div class="sx-empty sx-empty-compact">{tr("common.noTasks")}</div>
-          {/each}
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
         </div>
       {/if}
     </div>

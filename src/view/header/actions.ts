@@ -43,7 +43,18 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
 
 /** Sections whose boards are made of task groups, where the "Groups" toggle has an effect */
 export function hasTaskGroups(ctx: ShixuViewContext): boolean {
-  return ctx.section === "list" || ctx.section === "single-list" || ctx.section === "undated" || ctx.section === "repeat";
+  switch (ctx.section) {
+    case "list":
+    case "single-list":
+    case "undated":
+    case "repeat":
+    case "day":
+    case "week":
+    case "month":
+      return true;
+    default:
+      return false;
+  }
 }
 
 // @tg: implements:: [[openspec:list-boards#Groups toggle]]
@@ -162,15 +173,16 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     if (ctx.section !== "schedule") {
       menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
       menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
-      if (hasTaskGroups(ctx)) {
-        menu.addItem((m) =>
-          m
-            .setTitle(ctx.groupTasks() ? tr("view.hideGroups") : tr("view.showGroups"))
-            .setIcon("heading")
-            .onClick(() => void toggleGroupTasks(ctx))
-        );
-      }
     }
+  }
+  if (hasTaskGroups(ctx)) {
+    if (ctx.section === "month") menu.addSeparator();
+    menu.addItem((m) =>
+      m
+        .setTitle(ctx.groupTasks() ? tr("view.hideGroups") : tr("view.showGroups"))
+        .setIcon("group")
+        .onClick(() => void toggleGroupTasks(ctx))
+    );
   }
 
   if (ctx.store.canUndo) {

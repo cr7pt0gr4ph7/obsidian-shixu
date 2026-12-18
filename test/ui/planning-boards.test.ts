@@ -113,6 +113,37 @@ describe("planning boards", () => {
     });
   });
 
+  describe("group headers in a day card", () => {
+    const RULES = [
+      { enabled: true, header: "Header 1", match: "#one" },
+      { enabled: true, header: "Header 2", match: "#two" },
+    ];
+    const FILE = "- [ ] Task 1 #one 📅 2026-12-05\n- [ ] Task 2 #two 📅 2026-12-05\n- [ ] Task 3 📅 2026-12-05";
+    const EXPECTED = ["# Header 1", "Task 1", "# Header 2", "Task 2", "# Other", "Task 3"];
+    const items = (body: Element | null) =>
+      [...(body?.children || [])].map((el) =>
+        el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))
+      );
+
+    // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#Headers in a day card]]
+    it("shows group headers in today's card in My day, My week and My month", async () => {
+      const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupTasks: true, groupingRules: RULES } });
+      expect(items(cardFor(h, "Today").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+      await h.click(h.railItem("My week"));
+      expect(items(cardFor(h, "(today)").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+      await h.click(h.railItem("My month"));
+      expect(items(h.$(".sx-month-day-card[data-date='2026-12-05'] .sx-day-card-body"))).toEqual(EXPECTED);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#No headers while the toggle is off]]
+    it("shows no group headers while the toggle is off", async () => {
+      const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupingRules: RULES } });
+      expect(cardFor(h, "Today").querySelector(".sx-task-group-head")).toBeNull();
+      await h.click(h.button("Groups"));
+      expect(items(cardFor(h, "Today").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+    });
+  });
+
   describe("day progress", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day progress#Expand the done list]]
     it("reads 1/4 (25%) and lists the completed task after a click", async () => {

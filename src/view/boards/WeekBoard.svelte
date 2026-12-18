@@ -6,12 +6,12 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
-  import TaskRow from "../task/TaskRow.svelte";
+  import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
 
-  // @tg: implements:: [[openspec:planning-boards#My week]]
+  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -52,11 +52,7 @@
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
       </div>
       <div class="sx-day-card-body">
-        {#each day.rows as r (r.task.id)}
-          <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.d} dayIds={day.dayIds} />
-        {:else}
-          <div class="sx-empty sx-empty-compact">{tr("common.noTasks")}</div>
-        {/each}
+        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
       </div>
     </div>
   {/each}

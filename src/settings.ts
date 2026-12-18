@@ -76,7 +76,7 @@ export interface ShixuSettings {
   pinnedTags: string[];
   /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: boolean;
-  /** Show group headers in the task groups of the list boards (header toggle "Groups") */
+  /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];

@@ -7,13 +7,13 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
-  import TaskRow from "../task/TaskRow.svelte";
+  import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { moveMonth } from "../header/actions";
 
-  // @tg: implements:: [[openspec:planning-boards#My month heatmap]]
-  // @tg: implements:: [[openspec:planning-boards#My month day stream]]
+  // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
+  // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const weekdaysMin = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
@@ -117,7 +117,7 @@
     };
   });
 
-  // @tg: implements:: [[openspec:planning-boards#My month selection]]
+  // @tg: implements:: [[openspec:planning-boards#My month selection]] {reviewed: "fp:7c6b84937719"}
   function selectDay(ds: string) {
     ctx.monthSelectedDate = ds;
     ctx.needScrollMonthToSelected = true;
@@ -182,11 +182,7 @@
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />
         </div>
         <div class="sx-day-card-body">
-          {#each day.rows as r (r.task.id)}
-            <TaskRow {ctx} list={r.list} task={r.task} contextDate={day.ds} />
-          {:else}
-            <div class="sx-empty sx-empty-compact">{tr("view.noTasksOnThisDay")}</div>
-          {/each}
+          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={tr("view.noTasksOnThisDay")} />
         </div>
       </div>
     {/each}
