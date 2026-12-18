@@ -71,6 +71,19 @@
   function scrollTodayIntoView() {
     const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
     if (!card) return;
+    // Rows off screen skip their layout (`content-visibility: auto`) and measure as a placeholder height, then
+    // change height once shown, e.g. while the smooth scroll passes over them. Lay out the rows of today's card
+    // and of the cards above it for real while measuring and until two frames later, so that the browser
+    // remembers their real height and the card stays where it was scrolled to
+    const lines = [...board.querySelectorAll<HTMLElement>(".sx-task-line")].filter(
+      (l) => card.contains(l) || l.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    for (const l of lines) l.style.contentVisibility = "visible";
+    const release = () => {
+      for (const l of lines) l.style.contentVisibility = "";
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(release));
+    else setTimeout(release);
     const style = getComputedStyle(board);
     const padTop = parseFloat(style.paddingTop) || 0;
     const padBottom = parseFloat(style.paddingBottom) || 0;

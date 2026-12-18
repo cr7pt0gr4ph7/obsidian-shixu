@@ -177,6 +177,21 @@ describe("planning boards", () => {
       }
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Scrolling to today]]
+    it("lays out the rows of today's card and the cards above it for real until two frames after measuring", async () => {
+      const h = await setup({ files: { Home: "- [ ] before 📅 2026-12-01\n- [ ] on today 📅 2026-12-03\n- [ ] after 📅 2026-12-05" }, now: "2026-12-03T10:00", settings: { autoPostpone: false } });
+      const restore = fakeBoardLayout(200);
+      try {
+        await h.click(h.railItem("My week"));
+        const cv = (title: string) => h.row(title).querySelector<HTMLElement>(".sx-task-line")!.style.contentVisibility;
+        expect([cv("before"), cv("on today"), cv("after")]).toEqual(["visible", "visible", ""]);
+        await vi.advanceTimersByTimeAsync(50);
+        expect([cv("before"), cv("on today"), cv("after")]).toEqual(["", "", ""]);
+      } finally {
+        restore();
+      }
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#Scrolling to today#Tall today card]]
     it("puts the top of a tall today card at the top of the board in My day, also when it is already open", async () => {
       const h = await setup({ files: { Home: "" } });
