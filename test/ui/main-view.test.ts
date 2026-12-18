@@ -402,20 +402,19 @@ describe("main-view: keyboard shortcuts", () => {
     expect(h.modal.titleEl.textContent).toBe("New task");
   });
 
-  // Fails on the current implementation: the key handler only skips IME keys reported as "Process", not keydown events with isComposing.
+  // Fails on the current implementation: onGlobalKey never checks isImeEvent, so Escape pressed to
+  // cancel a composition in the search box leaves the search box instead.
   // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts]]
   it("ignores keys typed with an input method editor", async () => {
     const h = await setup({ files: { Home: "- [ ] first 📅 2026-12-05" } });
-    h.root.focus();
-    await h.press("ArrowDown", {}, h.root);
-    // While composing, keydown events carry isComposing (Safari also reports the typed key instead of "Process")
-    for (const key of ["n", " ", "Process"]) {
-      h.root.dispatchEvent(new KeyboardEvent("keydown", { key, isComposing: true, bubbles: true, cancelable: true }));
-    }
+    const search = h.$(".sx-search") as HTMLInputElement;
+    search.focus();
+    await h.type(search, "ni");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true }));
     await settle();
-    expect(h.modals).toHaveLength(0);
-    expect(h.lines("Home")).toEqual(["- [ ] first 📅 2026-12-05"]);
+    expect(document.activeElement).toBe(search);
   });
+
 });
 
 describe("main-view: escape key", () => {
@@ -598,15 +597,23 @@ describe("main-view: saving pending edits when leaving", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > typed quickly"]);
   });
 
-  // Fails on the current implementation: switching sections only flushes the memo editor; the drawer's note is saved by its 600 ms timer later.
   // @tg: verifies:: [[openspec:main-view#Saving pending edits when leaving]]
-  it("saves pending drawer edits before switching sections", async () => {
+  it("saves pending drawer edits before switching sections in the sidebar", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
     await h.click(h.row("a").querySelector(".sx-task-line")!);
     const note = h.$(".sx-detail .sx-detail-note") as HTMLTextAreaElement;
-    note.value = "before switching";
-    note.dispatchEvent(new Event("input", { bubbles: true }));
+    await h.type(note, "before switching");
     await h.click(h.railItem("All"));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > before switching"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Saving pending edits when leaving]]
+  it("saves pending drawer edits before switching sections with a command", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+    await h.click(h.row("a").querySelector(".sx-task-line")!);
+    const note = h.$(".sx-detail .sx-detail-note") as HTMLTextAreaElement;
+    await h.type(note, "before switching");
+    await h.runCommand("Open My week");
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > before switching"]);
   });
 });

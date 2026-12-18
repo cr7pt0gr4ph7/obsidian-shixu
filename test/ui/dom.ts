@@ -43,6 +43,26 @@ export function installDom() {
   installed = true;
   const P = Node.prototype as any;
 
+  // Like a browser (and unlike jsdom), fire "change" when a text field loses focus with a value
+  // different from the one it had when it was focused or last changed.
+  const isTextField = (el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement =>
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "file"].includes(el.type));
+  const committed = new WeakMap<Element, string>();
+  document.addEventListener("focusin", (ev) => {
+    if (isTextField(ev.target)) committed.set(ev.target, ev.target.value);
+  }, true);
+  document.addEventListener("change", (ev) => {
+    if (isTextField(ev.target)) committed.set(ev.target, ev.target.value);
+  }, true);
+  document.addEventListener("focusout", (ev) => {
+    const el = ev.target;
+    if (!isTextField(el) || !committed.has(el)) return;
+    const before = committed.get(el);
+    committed.delete(el);
+    if (before !== el.value) el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, true);
+
   P.createEl = function (tag: string, o?: DomElementInfo | string, cb?: (el: HTMLElement) => void) {
     const el = (this.ownerDocument ?? document).createElement(tag);
     applyInfo(el, o);

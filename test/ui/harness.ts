@@ -117,6 +117,11 @@ export class Harness {
   }
 
   /** Restart: reload the plugin with the saved settings and the same vault */
+  /** Let `ms` of fake time pass */
+  async advance(ms: number) {
+    await vi.advanceTimersByTimeAsync(ms);
+    await settle();
+  }
   async restart(open = true) {
     await this.closeView();
     this.plugin.onunload();
@@ -240,8 +245,19 @@ export class Harness {
 
   // ---------- Input ----------
 
+  /** Click like a mouse: mousedown moves the focus (to the clicked focusable element, else away from the focused one) */
   async click(el: Element, init: MouseEventInit = {}) {
-    el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, ...init }));
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, ...init });
+    el.dispatchEvent(down);
+    if (!down.defaultPrevented) {
+      const focusable = el.closest<HTMLElement>("button, input, select, textarea, a[href], [tabindex]");
+      const active = document.activeElement as HTMLElement | null;
+      if (focusable) {
+        if (focusable !== active) focusable.focus();
+      } else if (active && active !== document.body && !active.contains(el)) {
+        active.blur();
+      }
+    }
     el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, ...init }));
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
     await settle();
