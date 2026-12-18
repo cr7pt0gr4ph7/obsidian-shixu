@@ -20,3 +20,11 @@ weekday (today if it is that weekday).
 - **GIVEN** today is Saturday 2026-12-05
 - **WHEN** the user enters `每周六 打扫`
 - **THEN** the title is `打扫`, the repeat rule is `every week` and the date is 2026-12-05
+
+#### Scenario: Preview of a weekly repeat
+- **GIVEN** today is Saturday 2026-12-05
+- **WHEN** the user types `每周一 例会` in the "New task" dialog
+- **THEN** the live preview shows the chips `📅 In 2 days` and `🔁 Weekly`
+
+#### Scenario: Listed in the keyword help
+- **THEN** the description of the Chinese toggle under "Quick add parsing" lists `每周一` and that of the English toggle lists `every monday`

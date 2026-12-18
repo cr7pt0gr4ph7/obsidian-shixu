@@ -103,8 +103,8 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
 
 /** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
 const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
-  zh: { weekdays: ["下周五", "本周五"], repeat: ["每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
-  en: { weekdays: ["next friday", "this friday"], repeat: ["every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
+  zh: { weekdays: ["下周五", "本周五"], repeat: ["每周一", "每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
+  en: { weekdays: ["next friday", "this friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
 };
 
 let quickAddLangs: QuickAddLang[] = ["zh"];
@@ -162,6 +162,7 @@ const alt = (words: string[]) =>
  * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09
  * - Times: 9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
  * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
+ * - Weekly repeat on a weekday: 每周一 / 每星期天 / every monday (repeat every week, date on the next such weekday)
  * - Priority: 重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
  * - Tags: #项目 #化学 #复盘
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
@@ -172,6 +173,7 @@ const alt = (words: string[]) =>
 // @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]]
 // @tg: implements:: [[openspec:quick-add-parsing#Times]]
 // @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]]
+// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 // @tg: implements:: [[openspec:quick-add-parsing#Priority]]
 // @tg: implements:: [[openspec:quick-add-parsing#Title fallback]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
@@ -267,6 +269,16 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     .trim();
 
   // 2. Repeat detection (done first, to support concatenated input like "每天早上8点吃药")
+  // "每" / "every" + a weekday ("每周一", "每星期天", "every monday"): repeat every week, starting on the next such weekday (today included).
+  // Runs before the plain repeat and weekday patterns, which would otherwise leave "每周一" untouched or take only "monday" from "every monday".
+  if (kw.every.length && allWeekdays) {
+    takePattern(`(?:${alt(kw.every)})\\s*(${allWeekdays})`, (m) => {
+      const target = weekdayOf(m[1]);
+      if (target < 0) return false;
+      repeat = "every week";
+      due = fmtDate(addDays(t, (target - t.getDay() + 7) % 7));
+    });
+  }
   takeRepeat(kw.weekdays, () => {
     repeat = "every weekday";
   });

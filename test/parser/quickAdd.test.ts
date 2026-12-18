@@ -141,3 +141,45 @@ describe("parseSmartInput #tags (consistent with Obsidian)", () => {
     expect(parseSmartInput("#y2024 #a1 长标签 #abcdefghijklmnopqrstuvwxyz0123", NOW).tags).toEqual(["y2024", "a1", "abcdefghijklmnopqrstuvwxyz0123"]);
   });
 });
+
+describe("parseSmartInput (weekly repeat on a weekday)", () => {
+  it.each([
+    ["每周一 例会", "例会", "2026-12-07"],
+    ["例会 每周一", "例会", "2026-12-07"],
+    ["每周一例会", "例会", "2026-12-07"],
+    ["每周五 周报", "周报", "2026-12-11"],
+    ["每周六 打扫", "打扫", "2026-12-05"],
+    ["每周日 复盘", "复盘", "2026-12-06"],
+    ["每周天 复盘", "复盘", "2026-12-06"],
+    ["每星期一 例会", "例会", "2026-12-07"],
+    ["每星期天 复盘", "复盘", "2026-12-06"],
+  ])("%s → every week on %s", (input, title, due) => {
+    expect(parseSmartInput(input, NOW)).toMatchObject({ title, repeat: "every week", due });
+  });
+
+  it.each([
+    ["Team lunch every friday", "Team lunch", "2026-12-11"],
+    ["every Monday standup", "standup", "2026-12-07"],
+    ["Clean every saturday", "Clean", "2026-12-05"],
+  ])("%s → every week (English)", (input, title, due) => {
+    setQuickAddLanguages(["en"]);
+    expect(parseSmartInput(input, NOW)).toMatchObject({ title, repeat: "every week", due });
+  });
+
+  it("keeps nearby forms working", () => {
+    setQuickAddLanguages(["zh", "en"]);
+    expect(parseSmartInput("x 每周", NOW)).toMatchObject({ title: "x", repeat: "every week", due: null });
+    expect(parseSmartInput("x 每2周", NOW)).toMatchObject({ title: "x", repeat: "every 2 weeks", due: null });
+    expect(parseSmartInput("x 每周末", NOW)).toMatchObject({ title: "x 每周末", repeat: null, due: null });
+    expect(parseSmartInput("x 下周一", NOW)).toMatchObject({ title: "x", repeat: null, due: "2026-12-14" });
+    expect(parseSmartInput("x 周一", NOW)).toMatchObject({ title: "x", repeat: null, due: "2026-12-07" });
+    expect(parseSmartInput("x every week", NOW)).toMatchObject({ title: "x", repeat: "every week", due: null });
+    expect(parseSmartInput("x every 2 weeks", NOW)).toMatchObject({ title: "x", repeat: "every 2 weeks", due: null });
+    expect(parseSmartInput("x every weekday", NOW)).toMatchObject({ title: "x", repeat: "every weekday", due: null });
+    expect(parseSmartInput("x next monday", NOW)).toMatchObject({ title: "x", repeat: null, due: "2026-12-14" });
+  });
+
+  it("leaves every monday in the title with only Chinese enabled", () => {
+    expect(parseSmartInput("x every monday", NOW)).toMatchObject({ title: "x every monday", repeat: null, due: null });
+  });
+});

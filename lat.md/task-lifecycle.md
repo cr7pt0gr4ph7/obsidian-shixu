@@ -24,10 +24,13 @@ Natural-language parsing of a new task's text: tags, dates, weekdays, times, rep
 
 Keywords exist in English and Chinese and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
 
+`每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.
+
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
 - defines:: [[openspec:quick-add-parsing#Whole-word keywords]]
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
+- defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 
 ### Context defaults
 
