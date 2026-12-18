@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { MEMOS, setup, text } from "./harness";
-import { expectFailure } from "../expect-failure";
 
 const M = (p: string) => `${MEMOS}/${p}`;
 const MEMO = { defaultSection: "memo" as const };
@@ -461,10 +460,8 @@ describe("memos", () => {
       expect(h.notices.at(-1)).toBe('Moved to "Ideas"');
     });
 
-    // Fails on the current implementation: moving with the selector shows no notice; only dragging
-    // a memo onto a category does (see bugs-to-fix.md).
     // @tg: verifies:: [[openspec:memos#Moving, opening and deleting memos#Move with the selector]]
-    it("moves a memo picked in the Move to category selector with a notice", expectFailure("moving a memo with the selector shows no notice"), async () => {
+    it("moves a memo picked in the Move to category selector with a notice", async () => {
       const h = await memos({ "a.md": "x", "Ideas/b.md": "" });
       await h.click(item(h, "a"));
       const sel = h.$(".sx-memo-foot select") as HTMLSelectElement;

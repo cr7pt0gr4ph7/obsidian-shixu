@@ -94,12 +94,15 @@
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {confidence: partial}
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
   async function move(ev: Event) {
     const sel = ev.currentTarget as HTMLSelectElement;
     if (!sel.value) return;
     await flushSave();
-    ctx.selectedMemo = await moveMemo(ctx, file, sel.value);
+    const from = file.path;
+    const target = await moveMemo(ctx, file, sel.value);
+    ctx.selectedMemo = target;
+    if (target !== from) new Notice(tr("view.movedToCategory", { category: categoryLabel(sel.value) }));
     ctx.refresh();
   }
 
