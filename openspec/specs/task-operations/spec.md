@@ -24,6 +24,25 @@ both SHALL be combined. If a start date later than the date is given, the two SH
 - **WHEN** a task is added with start date 2026-12-10 and date 2026-12-08
 - **THEN** it is saved with `🛫 2026-12-08 📅 2026-12-10`
 
+#### Scenario: Appended to the end of the list
+- **GIVEN** the list `Home` contains `- [ ] a` and `- [ ] b`
+- **WHEN** the user adds `c` to `Home`
+- **THEN** the file lists `a`, `b`, `c` and `c` is open
+
+#### Scenario: Added as a subtask
+- **GIVEN** the task `p` with the subtask `x`
+- **WHEN** the user adds the subtask `y` to `p`
+- **THEN** `  - [ ] y` is written after `  - [ ] x`
+
+#### Scenario: Tags combined
+- **WHEN** the user adds `Plan trip #travel` with `#family` in the dialog's tags input
+- **THEN** the task has the tags `#family` and `#travel`
+
+#### Scenario: Context values without parsed values
+- **GIVEN** the dialog's date is 2026-12-10 and its priority "Important"
+- **WHEN** the user adds `Call Anna`
+- **THEN** the task is saved with the date 2026-12-10 and as important
+
 ### Requirement: Editing a task
 
 Changing a task's title, note, dates, time, repeat rule, priority or tags SHALL save the list file.
@@ -32,6 +51,14 @@ An empty title SHALL be ignored and the old title kept.
 #### Scenario: Empty title
 - **WHEN** the user clears a task's title and leaves the field
 - **THEN** the task keeps its previous title
+
+#### Scenario: Edits are saved to the file
+- **WHEN** the user changes a task's time to 14:00 and adds the tag `#call` in the detail drawer
+- **THEN** the task's line in the list file contains `#call` and `⏰ 14:00`
+
+#### Scenario: Note saved to the file
+- **WHEN** the user enters the note `bring receipt` for the task `a`
+- **THEN** the list file contains `  > bring receipt` below `a`
 
 ### Requirement: Completing, failing and reopening
 
@@ -46,6 +73,15 @@ completed or failed task SHALL reopen it and remove the completion date.
 
 #### Scenario: Reopen a failed task
 - **WHEN** the user reopens `- [-] a ❌ 2026-12-05`
+- **THEN** the line becomes `- [ ] a`
+
+#### Scenario: Mark as failed
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user marks `- [ ] a` as failed
+- **THEN** the line becomes `- [-] a ❌ 2026-12-05`
+
+#### Scenario: Reopen a completed task
+- **WHEN** the user clicks the circle of `- [x] a ✅ 2026-12-05`
 - **THEN** the line becomes `- [ ] a`
 
 ### Requirement: Next occurrence of repeating tasks
@@ -65,6 +101,25 @@ repeat rule already exists, so reopening and completing again does not create du
 - **WHEN** the user reopens and completes the same task again
 - **THEN** still only one open copy dated 2026-12-12 exists
 
+#### Scenario: Copy keeps the attributes
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user completes `- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]` with the note `  > agenda` and the completed subtask `  - [x] Notes ✅ 2026-12-05`
+- **THEN** the copy `- [ ] Review #work 📅 2026-12-12 ⏰ 09:00 🔁 every week [important::yes] [order::2]` is inserted after it, with the note `  > agenda` and the open subtask `  - [ ] Notes`
+
+#### Scenario: Undated repeating task
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user completes `- [ ] Water plants 🔁 every day`
+- **THEN** the next occurrence is dated 2026-12-06
+
+#### Scenario: Failing does not repeat
+- **WHEN** the user marks `- [ ] Review 📅 2026-12-05 🔁 every week` as failed
+- **THEN** no new copy is created
+
+#### Scenario: Postponed count not copied
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user completes `- [ ] Review 📅 2026-12-05 🔁 every week [postponed::2]`
+- **THEN** the copy is written without the postponed field
+
 ### Requirement: Postponed counter
 
 Each task SHALL count the days it was postponed in `[postponed::N]`. Moving a dated task to a later
@@ -82,6 +137,26 @@ than its old date.
 - **WHEN** the user moves it to today
 - **THEN** the postponed field is removed
 
+#### Scenario: Remove the date
+- **GIVEN** a task dated 2026-12-05 with `[postponed::4]`
+- **WHEN** the user clears its date
+- **THEN** the postponed field is removed
+
+#### Scenario: Earlier future date keeps the count
+- **GIVEN** today is 2026-12-05 and a task dated 2026-12-10 with `[postponed::3]`
+- **WHEN** the user changes its date to 2026-12-08 in the detail drawer
+- **THEN** it is saved with `📅 2026-12-08 [postponed::3]`
+
+#### Scenario: Later date in the past
+- **GIVEN** today is 2026-12-05 and a task dated 2026-12-01 with `[postponed::1]`
+- **WHEN** the user changes its date to 2026-12-03 in the detail drawer
+- **THEN** it is saved with `📅 2026-12-03 [postponed::3]`
+
+#### Scenario: First date is not a postponement
+- **GIVEN** today is 2026-12-05 and a task without a date
+- **WHEN** the user gives it the date 2026-12-08
+- **THEN** it is saved without a postponed field
+
 ### Requirement: Postponed counter on rescheduling
 
 Rescheduling with a reschedule action (task menu, quick-date buttons of the
@@ -91,6 +166,21 @@ whenever the new date is not later than the old one or the task had no date.
 #### Scenario: Reschedule earlier
 - **GIVEN** today is 2026-12-05 and a task dated 2026-12-10 with `[postponed::3]`
 - **WHEN** the user drops it on the card of 2026-12-08
+- **THEN** the postponed field is removed
+
+#### Scenario: Reschedule later
+- **GIVEN** a task dated 2026-12-05 with `[postponed::1]`
+- **WHEN** the user chooses "Tomorrow" in the task menu on 2026-12-05
+- **THEN** it is saved with `📅 2026-12-06 [postponed::2]`
+
+#### Scenario: Reschedule an undated task
+- **GIVEN** an undated task with `[postponed::2]`
+- **WHEN** the user drops it on the card of 2026-12-08
+- **THEN** it is saved with `📅 2026-12-08` and without the postponed field
+
+#### Scenario: Batch reschedule earlier
+- **GIVEN** today is 2026-12-05 and a task dated 2026-12-10 with `[postponed::3]`
+- **WHEN** the user moves it to "Today" with a batch action
 - **THEN** the postponed field is removed
 
 ### Requirement: Automatic postponing of overdue tasks
@@ -109,6 +199,25 @@ This SHALL NOT be added to the undo history.
 - **GIVEN** the setting is off
 - **THEN** overdue tasks keep their dates and are shown as overdue
 
+#### Scenario: Overdue subtask
+- **GIVEN** today is 2026-12-05 and the open subtask `  - [ ] b 📅 2026-12-04`
+- **WHEN** the user opens the Shixu view
+- **THEN** the subtask becomes `  - [ ] b 📅 2026-12-05 [postponed::1]`
+
+#### Scenario: Completed tasks are not postponed
+- **GIVEN** today is 2026-12-05 and the task `- [x] a 📅 2026-12-03 ✅ 2026-12-03`
+- **WHEN** the user opens the Shixu view
+- **THEN** the line is unchanged
+
+#### Scenario: Date change while open
+- **GIVEN** the view is open on 2026-12-05 and the task `- [ ] a 📅 2026-12-05`
+- **WHEN** the date changes to 2026-12-06
+- **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Not undoable
+- **GIVEN** overdue tasks were postponed when the view opened and nothing else was changed
+- **THEN** the header shows no "Undo" button and Ctrl+Z changes nothing
+
 ### Requirement: Moving tasks between lists
 
 The user SHALL be able to move a task (with its subtasks and note) to another list from the task
@@ -119,6 +228,27 @@ at the end of the target list's top-level tasks unless it is dropped onto a task
 #### Scenario: Drop on a sidebar list
 - **WHEN** the user drags a task onto the list `Home` in the sidebar
 - **THEN** the task is removed from its list file, appended to `Home.md` and a notice confirms the move
+
+#### Scenario: Move with the task menu
+- **WHEN** the user chooses "Move to list" → `Home` in the menu of a task with a note and subtasks
+- **THEN** the task, its note and subtasks are removed from their list file and appended to the top-level tasks of `Home.md`
+
+#### Scenario: Move with the drawer's list selector
+- **WHEN** the user picks `Home` in the list pill of the detail drawer
+- **THEN** the task is appended to `Home.md`
+
+#### Scenario: Drop on a list section or column
+- **WHEN** the user drops a task on the `Home` section of "All" or the `Home` column of the kanban board
+- **THEN** the task is appended to `Home.md`
+
+#### Scenario: Drop on a task row of another list
+- **GIVEN** `Home` contains `a` and `b`
+- **WHEN** the user drops a task of `Work` on the row of `b`
+- **THEN** the task is placed between `a` and `b` in `Home.md`
+
+#### Scenario: Batch move
+- **WHEN** the user selects two tasks and picks `Home` in "Move to"
+- **THEN** both tasks are appended to `Home.md`
 
 ### Requirement: Manual order within lists
 
@@ -132,6 +262,20 @@ itself or one of its own subtasks.
 - **WHEN** the user drags c onto a
 - **THEN** the file lists c, a, b and the sort mode is "Manual"
 
+#### Scenario: Move to the end
+- **GIVEN** the list contains a, b, c
+- **WHEN** the user drops a on the end zone below the list's open tasks
+- **THEN** the file lists b, c, a and the sort mode is "Manual"
+
+#### Scenario: Drop onto itself
+- **WHEN** the user drops a task onto its own row
+- **THEN** nothing changes
+
+#### Scenario: Drop onto own subtask
+- **GIVEN** the task `p` with the subtask `c`
+- **WHEN** the user drops `p` onto the row of `c`
+- **THEN** nothing changes
+
 ### Requirement: Manual order within a day
 
 In "My day" and "My week", dropping a task onto another open task of the same day SHALL place it
@@ -144,6 +288,21 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **WHEN** the user drags c onto a
 - **THEN** c gets `[order::1]`, a `[order::2]`, b `[order::3]` and the day is shown as c, a, b
 
+#### Scenario: Drop on the day card
+- **GIVEN** today's open tasks are shown as a, b, c
+- **WHEN** the user drops a on today's card
+- **THEN** b gets `[order::1]`, c `[order::2]`, a `[order::3]` and the day is shown as b, c, a
+
+#### Scenario: Only changed numbers rewritten
+- **GIVEN** today's open tasks a `[order::1]`, b `[order::2]` and c `[order::3]`
+- **WHEN** the user drags c onto b
+- **THEN** a keeps `[order::1]` unchanged, c gets `[order::2]` and b `[order::3]`
+
+#### Scenario: In My week
+- **GIVEN** Wednesday's open tasks are shown as a, b in "My week"
+- **WHEN** the user drags b onto a
+- **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
+
 ### Requirement: Shared day order and reset
 
 A task SHALL have one
@@ -155,6 +314,18 @@ only be shown, and the menu item only be enabled, while the day has ordered task
 - **WHEN** the user clicks "Reset manual order" on that day
 - **THEN** the `[order::n]` fields are removed from the day's tasks
 
+#### Scenario: Order shared by a multi-day task
+- **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10 [order::1]`
+- **THEN** it uses the position 1 on December 8, 9 and 10
+
+#### Scenario: Reset from the day menu
+- **WHEN** the user chooses "Reset manual order" in the menu of a day header with ordered tasks
+- **THEN** the `[order::n]` fields are removed from that day's tasks
+
+#### Scenario: Nothing to reset
+- **GIVEN** no task of the day has an order field
+- **THEN** the day shows no "Reset manual order" button and the menu item is disabled
+
 ### Requirement: Deleting tasks
 
 Deleting a task SHALL remove it with its subtasks and note from the list file, without asking for
@@ -163,6 +334,16 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 #### Scenario: Delete from the menu
 - **WHEN** the user chooses "Delete" in a task's menu
 - **THEN** the task's lines are removed from the list file
+
+#### Scenario: Delete with subtasks and note
+- **GIVEN** the task `p` with the note `n` and the subtask `c`
+- **WHEN** the user deletes `p`
+- **THEN** the lines of `p`, `n` and `c` are removed without a confirmation and the notice "Deleted" is shown
+
+#### Scenario: Undo a deletion
+- **GIVEN** the user deleted a task
+- **WHEN** the user clicks "Undo"
+- **THEN** the task's lines are back in the list file
 
 ### Requirement: Batch actions
 
@@ -176,6 +357,29 @@ action SHALL be one undo step.
 - **WHEN** the user selects three tasks and clicks "Tomorrow"
 - **THEN** all three get tomorrow's date, a notice reports 3 tasks moved to tomorrow and batch mode ends
 
+#### Scenario: Batch complete
+- **GIVEN** batch mode with an open task, a completed task and an open repeating task selected
+- **WHEN** the user clicks "Complete"
+- **THEN** the two open tasks are completed, the repeating task gets its next occurrence and the notice reads "Completed 2 tasks"
+
+#### Scenario: Batch move skips tasks already in the list
+- **GIVEN** one selected task in `Home` and two in `Work`
+- **WHEN** the user picks `Home` in "Move to"
+- **THEN** the two tasks of `Work` are moved and the notice reports 2 tasks
+
+#### Scenario: Batch delete
+- **WHEN** the user selects three tasks and clicks "Delete"
+- **THEN** the three tasks are removed, the notice reads "Deleted 3 tasks" and batch mode ends
+
+#### Scenario: One undo step
+- **GIVEN** the user moved three tasks to today with a batch action
+- **WHEN** the user undoes once
+- **THEN** all three tasks have their previous dates again
+
+#### Scenario: Top-level tasks only
+- **GIVEN** batch mode is on
+- **THEN** only top-level tasks can be selected
+
 ### Requirement: Undo
 
 The plugin SHALL keep an undo history of up to 30 steps for task changes made in the plugin (add,
@@ -185,6 +389,21 @@ Each step SHALL restore the affected list files to their content before the chan
 #### Scenario: Batch undo
 - **WHEN** the user deletes three tasks of two lists with a batch action and undoes
 - **THEN** both list files are restored in one step
+
+#### Scenario: Thirty steps
+- **GIVEN** the user made 31 task changes
+- **WHEN** the user undoes 31 times
+- **THEN** the last 30 changes are undone and the first change is kept
+
+#### Scenario: Undo a move
+- **GIVEN** the user moved a task from `Work` to `Home`
+- **WHEN** the user undoes
+- **THEN** `Work.md` and `Home.md` have their previous content
+
+#### Scenario: Undo a reorder
+- **GIVEN** the user dragged c onto a in a list
+- **WHEN** the user undoes
+- **THEN** the list file lists a, b, c again
 
 ### Requirement: Undo access and scope
 
@@ -197,6 +416,24 @@ deletion, settings and automatic postponing SHALL NOT be undoable.
 - **WHEN** the user completes a task and presses Ctrl+Z
 - **THEN** the task is open again and a notice names the undone action
 
+#### Scenario: Undo button
+- **GIVEN** the user completed `a`
+- **WHEN** the user clicks "Undo" in the header
+- **THEN** `a` is open again and the notice reads "Undone: complete "a""
+
+#### Scenario: Undo from the mobile menu
+- **GIVEN** the user completed a task on a phone
+- **WHEN** the user chooses "Undo: …" in the `⋯` menu
+- **THEN** the task is open again
+
+#### Scenario: List changes are not undoable
+- **WHEN** the user renames a list and then presses Ctrl+Z
+- **THEN** the list keeps its new name
+
+#### Scenario: Settings are not undoable
+- **WHEN** the user changes a setting and then presses Ctrl+Z in the view
+- **THEN** the setting keeps its new value
+
 ### Requirement: Locating a task in its file
 
 "Open file" on a task SHALL open its list file and, in source mode, place the cursor on the task's
@@ -207,3 +444,13 @@ file SHALL open without moving the cursor.
 #### Scenario: Open a subtask in its file
 - **WHEN** the user chooses "Open file" on a subtask
 - **THEN** the list file opens with the cursor on the subtask's line
+
+#### Scenario: Task line moved outside the plugin
+- **GIVEN** a line was inserted above the task `Pay rent` in the list file outside the plugin
+- **WHEN** the user chooses "Open file" on `Pay rent`
+- **THEN** the cursor is placed on the first line with the title `Pay rent`
+
+#### Scenario: No matching line
+- **GIVEN** the task's line was removed from the file outside the plugin
+- **WHEN** the user chooses "Open file" on it
+- **THEN** the list file opens without moving the cursor

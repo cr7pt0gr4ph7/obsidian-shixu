@@ -18,6 +18,22 @@ menu items of sections, day cards and columns, empty schedule slots, and the com
 - **WHEN** the user runs "Quick add task"
 - **THEN** the dialog opens with the first list selected
 
+#### Scenario: Title has focus
+- **WHEN** the user clicks `+` in the header
+- **THEN** the "New task" dialog opens with the focus in the title input
+
+#### Scenario: Sidebar plus
+- **WHEN** the user clicks `+` in the sidebar
+- **THEN** the "New task" dialog opens
+
+#### Scenario: Menu item of a section
+- **WHEN** the user chooses "New task" in the `⋯` menu of the list `Home`
+- **THEN** the "New task" dialog opens with the list `Home`
+
+#### Scenario: Empty schedule slot
+- **WHEN** the user clicks an empty slot of the schedule
+- **THEN** the "New task" dialog opens
+
 ### Requirement: Dialog fields
 
 The dialog SHALL have: the title with live parsing preview; a growing note field; date presets
@@ -31,6 +47,44 @@ completes the tag under the cursor.
 - **WHEN** the user picks "Next Monday"
 - **THEN** the due date is 2026-12-14
 
+#### Scenario: Presets
+- **GIVEN** today is Friday 2026-12-18
+- **WHEN** the user picks "Today", "Tomorrow", "In 2 days" or "Next Monday"
+- **THEN** the due date is 2026-12-18, 2026-12-19, 2026-12-20 or 2026-12-21, respectively
+- **WHEN** the user picks "No date"
+- **THEN** the due date is empty
+
+#### Scenario: Next Monday on a Sunday
+- **GIVEN** today is Sunday 2026-12-13
+- **WHEN** the user picks "Next Monday"
+- **THEN** the due date is 2026-12-14
+
+#### Scenario: Live parsing preview
+- **WHEN** the user types `Call mom tomorrow 3pm` in the title
+- **THEN** a preview below the title shows the date and time recognized in it
+
+#### Scenario: Growing note field
+- **WHEN** the user types several lines in the note field
+- **THEN** the field grows with its content
+
+#### Scenario: Inputs and priority pills
+- **WHEN** the dialog opens
+- **THEN** it shows the start date, due date and time inputs and the priority pills "Important & urgent", "Important", "Urgent" and "Normal"
+
+#### Scenario: List selector in the list's color
+- **GIVEN** the list `Work` is red
+- **WHEN** the user picks `Work` in the list selector
+- **THEN** the selector is shown in red
+
+#### Scenario: Repeat selector
+- **WHEN** the user opens the repeat selector
+- **THEN** it offers "No repeat", every day, every weekday, every week, every month and every year
+
+#### Scenario: Tag suggestions complete the tag under the cursor
+- **GIVEN** the tag `#travel` exists and the tags input holds `#fam #tra`
+- **WHEN** the user picks `#travel` from the suggestions
+- **THEN** the tags input holds `#fam #travel`
+
 ### Requirement: Date presets and inputs
 
 A preset SHALL be shown as selected only while no start date is set. Choosing "No date" SHALL also clear the start date; setting a start date with no due date SHALL
@@ -40,6 +94,30 @@ drawer.
 #### Scenario: Range badge
 - **WHEN** the user sets the start date 2026-12-08 and the due date 2026-12-10
 - **THEN** the dialog shows "3 days"
+
+#### Scenario: Preset selected
+- **WHEN** the user picks "Tomorrow" and no start date is set
+- **THEN** "Tomorrow" is shown as selected
+
+#### Scenario: No preset selected with a start date
+- **GIVEN** the due date is tomorrow
+- **WHEN** the user sets a start date
+- **THEN** no preset is shown as selected
+
+#### Scenario: No date clears the start date
+- **GIVEN** the start date 2026-12-08 and the due date 2026-12-10
+- **WHEN** the user picks "No date"
+- **THEN** both the start date and the due date are empty
+
+#### Scenario: Start date sets the due date
+- **GIVEN** no due date is set
+- **WHEN** the user sets the start date 2026-12-08
+- **THEN** the due date is 2026-12-08 too
+
+#### Scenario: Keyboard navigation of pills
+- **GIVEN** the "Today" preset has focus
+- **WHEN** the user presses `→`
+- **THEN** "Tomorrow" is selected and has focus, and Tab moves on to the next group of the dialog
 
 ### Requirement: Presets from the context
 
@@ -52,6 +130,24 @@ for the next dialog opened from the view.
 - **WHEN** the user clicks `+` on the card of 2026-12-09 in "My week"
 - **THEN** the due date is preset to 2026-12-09
 
+#### Scenario: Missing list
+- **GIVEN** the dialog is opened with the list `Old`, which no longer exists
+- **THEN** the first list is selected
+
+#### Scenario: Remember the list
+- **GIVEN** the user creates a task in the list `Errands` from the dialog opened in "All"
+- **WHEN** the user opens "New task" from the header again
+- **THEN** the list `Errands` is selected
+
+#### Scenario: Priority and tag presets
+- **GIVEN** the tag filter `#errand` is active
+- **WHEN** the user clicks `+` in quadrant Ⅱ of "Matrix"
+- **THEN** the priority "Important" is selected and the tags input holds `#errand`
+
+#### Scenario: From a schedule slot
+- **WHEN** the user clicks the empty 15:00 slot of today in "Schedule"
+- **THEN** the dialog opens with today's date and the time 15:00
+
 ### Requirement: Creating the task
 
 "Create task" SHALL add the task with the entered values (parsed values from the title taking
@@ -63,6 +159,27 @@ title SHALL keep the dialog open and focus the title.
 - **WHEN** the user enters the title `Plan trip` and the tags `#travel, family`
 - **THEN** `- [ ] Plan trip #travel #family` is appended to the selected list
 
+#### Scenario: Notice and close
+- **WHEN** the user enters `Buy bread` with the list `Home` and clicks "Create task"
+- **THEN** the task is added to `Home`, the notice "Added to "Home"" is shown and the dialog closes
+
+#### Scenario: Parsed values take precedence
+- **GIVEN** the due date input holds 2026-12-20 and today is 2026-12-18
+- **WHEN** the user creates the task `Dentist tomorrow`
+- **THEN** the task `Dentist` is added with the date 2026-12-19
+
+#### Scenario: Tags split at Chinese commas
+- **WHEN** the user enters the tags `##travel，family  work`
+- **THEN** the task gets the tags `#travel`, `#family` and `#work`
+
+#### Scenario: Empty note lines dropped
+- **WHEN** the user enters the note lines `first`, an empty line and `second`
+- **THEN** the task is written with the note lines `  > first` and `  > second` only
+
+#### Scenario: Empty title
+- **WHEN** the user clicks "Create task" with an empty title
+- **THEN** no task is added, the dialog stays open and the title input has focus
+
 ### Requirement: Create as done
 
 "Create as done" SHALL add the task as completed, dated with the chosen due date or today, and with
@@ -72,6 +189,11 @@ that date as completion date, for logging work already done.
 - **GIVEN** today is 2026-12-05 and no date is chosen
 - **WHEN** the user clicks "Create as done" for `Called the bank`
 - **THEN** `- [x] Called the bank 📅 2026-12-05 ✅ 2026-12-05` is added
+
+#### Scenario: Backfill a past day
+- **GIVEN** today is 2026-12-05 and the due date 2026-12-03 is chosen
+- **WHEN** the user clicks "Create as done" for `Called the bank`
+- **THEN** `- [x] Called the bank 📅 2026-12-03 ✅ 2026-12-03` is added and the notice "Added completed task to "<list>"" is shown
 
 ### Requirement: Keyboard submission
 
@@ -84,3 +206,31 @@ progress SHALL be ignored.
 - **GIVEN** the tag suggestions are open
 - **WHEN** the user presses Enter
 - **THEN** the highlighted tag is inserted and the dialog stays open
+
+#### Scenario: Enter in the title
+- **WHEN** the user types `Buy bread` in the title and presses Enter
+- **THEN** the task is created and the dialog closes
+
+#### Scenario: Shift+Enter in the title
+- **WHEN** the user presses Shift+Enter or Alt+Enter in the title
+- **THEN** the task is not created
+
+#### Scenario: Enter in the note
+- **WHEN** the user presses Enter in the note field
+- **THEN** a new line starts and the task is not created
+
+#### Scenario: Ctrl+Enter in the note
+- **WHEN** the user presses Ctrl+Enter (Cmd+Enter on macOS) in the note field
+- **THEN** the task is created
+
+#### Scenario: Ctrl+Shift+Enter creates as done
+- **WHEN** the user presses Ctrl+Shift+Enter (Cmd+Shift+Enter on macOS)
+- **THEN** the task is created as done
+
+#### Scenario: Escape in the title
+- **WHEN** the user presses Escape in the title input
+- **THEN** the dialog closes without creating a task
+
+#### Scenario: Double submission
+- **WHEN** the user presses Enter twice quickly
+- **THEN** only one task is created

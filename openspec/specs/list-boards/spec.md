@@ -16,6 +16,11 @@ SHALL switch between them and the choice SHALL be saved.
 - **WHEN** the user clicks "Board" in "All"
 - **THEN** the kanban layout is shown, also after a restart
 
+#### Scenario: Switch back to the list
+- **GIVEN** "All" is shown in the kanban layout
+- **WHEN** the user clicks "List"
+- **THEN** the list layout is shown, also after a restart
+
 ### Requirement: List layout
 
 The list layout SHALL show one collapsible section per list in list order, with the list's icon (opens
@@ -29,6 +34,54 @@ matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which m
 - **WHEN** the user picks the quick filter "Important"
 - **THEN** only the `Work` section is shown
 
+#### Scenario: One section per list
+- **GIVEN** the lists `Inbox`, `Work` and `Home`, in this order
+- **WHEN** "All" is shown in the list layout
+- **THEN** there is one section per list in the order `Inbox`, `Work`, `Home`, each header showing the list's icon, name, number of open tasks, a `+` button and a `⋯` button
+
+#### Scenario: Section icon opens List appearance
+- **WHEN** the user clicks the icon in the header of the `Work` section
+- **THEN** "List appearance" opens for `Work` and the section is not collapsed
+
+#### Scenario: New task from a section
+- **WHEN** the user clicks `+` in the header of the `Home` section
+- **THEN** "New task" opens with the list `Home` preset
+
+#### Scenario: Section menu
+- **WHEN** the user clicks `⋯` in the header of the `Home` section, or right-clicks the header
+- **THEN** the list menu of `Home` opens
+
+#### Scenario: Collapse a section
+- **WHEN** the user clicks the header of the `Work` section
+- **THEN** the tasks of `Work` are hidden
+- **WHEN** the user clicks the header again
+- **THEN** the tasks of `Work` are shown again
+
+#### Scenario: Collapsed state is not saved
+- **GIVEN** the user collapsed the `Work` section
+- **WHEN** the user closes and reopens the Shixu view
+- **THEN** the `Work` section is expanded
+
+#### Scenario: Search hides empty lists
+- **GIVEN** only the list `Work` has a task mentioning "invoice"
+- **WHEN** the user searches for `invoice`
+- **THEN** only the `Work` section is shown
+
+#### Scenario: Tag filter hides empty lists
+- **GIVEN** only the list `Home` has tasks tagged `#errand`
+- **WHEN** the user picks the tag `#errand`
+- **THEN** only the `Home` section is shown
+
+#### Scenario: All keeps empty lists
+- **GIVEN** the list `Home` has no tasks to show
+- **WHEN** the quick filter is "All" and no search or tag filter is active
+- **THEN** the `Home` section is shown, with "No tasks"
+
+#### Scenario: Drop on a section
+- **GIVEN** a task in the list `Inbox`
+- **WHEN** the user drops it on the `Work` section
+- **THEN** the task is moved to the list `Work`
+
 ### Requirement: Kanban layout
 
 The kanban layout SHALL show an "All" column with the tasks of all lists, one column per list (with
@@ -39,6 +92,20 @@ column SHALL reorder the lists; dropping a task on a column SHALL move it to tha
 - **WHEN** the user drags the header of column C onto column A
 - **THEN** C is placed before A, in the board and in the sidebar
 
+#### Scenario: Columns of the board
+- **GIVEN** the lists `Inbox` and `Work`
+- **WHEN** "All" is shown in the kanban layout
+- **THEN** the board shows an "All" column with the tasks of both lists, a column for `Inbox` and one for `Work`, each with its icon, name, number of open tasks, `+` and `⋯`, and a "New list" column at the end
+
+#### Scenario: New list column
+- **WHEN** the user clicks the "New list" column and enters `Garden`
+- **THEN** the list `Garden` is created and shown as a new column
+
+#### Scenario: Drop a task on a column
+- **GIVEN** a task in the list `Inbox`
+- **WHEN** the user drops it on the `Work` column
+- **THEN** the task is moved to the list `Work`
+
 ### Requirement: Single list
 
 Clicking a list in the sidebar SHALL show only that list's tasks in one column, with the list's name
@@ -47,6 +114,15 @@ and icon in the header. If the list no longer exists, the first list SHALL be sh
 #### Scenario: Show a list
 - **WHEN** the user clicks the list `Home` in the sidebar
 - **THEN** the board shows only the tasks of `Home`
+
+#### Scenario: List header
+- **WHEN** the user clicks the list `Home` in the sidebar
+- **THEN** the header shows the icon and the name of `Home`
+
+#### Scenario: List no longer exists
+- **GIVEN** the list `Home` is shown
+- **WHEN** the file of `Home` is deleted
+- **THEN** the board shows the first list
 
 ### Requirement: Quick filters
 
@@ -64,6 +140,39 @@ shown). Quick filters SHALL apply to top-level tasks, and choosing one SHALL cle
 - **WHEN** the user picks "Favorites" in "All"
 - **THEN** only `Work` is shown
 
+#### Scenario: Today filter includes multi-day tasks
+- **GIVEN** today is 2026-12-18 and a task `- [ ] Trip 🛫 2026-12-17 📅 2026-12-19`
+- **WHEN** the user picks "Today"
+- **THEN** the task `Trip` is shown, along with the tasks dated 2026-12-18
+
+#### Scenario: Important, Urgent and Recurring filters
+- **WHEN** the user picks "Important", "Urgent" or "Recurring"
+- **THEN** only important tasks, only urgent tasks or only recurring tasks are shown, respectively
+
+#### Scenario: All filter
+- **GIVEN** the quick filter "Important" is active
+- **WHEN** the user picks "All"
+- **THEN** the tasks are no longer filtered by a quick filter
+
+#### Scenario: Favorites only in All
+- **WHEN** a single list is shown
+- **THEN** the quick filters do not include "Favorites"
+
+#### Scenario: Favorites with no pinned list
+- **GIVEN** no list is pinned
+- **WHEN** the user picks "Favorites" in "All"
+- **THEN** an empty state asking to pin a list is shown instead of the lists
+
+#### Scenario: Filters apply to top-level tasks
+- **GIVEN** a task that is not important with an important subtask
+- **WHEN** the user picks "Important"
+- **THEN** the task is not shown
+
+#### Scenario: Quick filter clears the tag filter
+- **GIVEN** the tag filter `#work` is active
+- **WHEN** the user picks "Urgent"
+- **THEN** the tag filter is cleared and all urgent tasks are shown
+
 ### Requirement: Tag pills
 
 After the quick filters, the list boards SHALL show pills for the 8 tags with the most open tasks;
@@ -72,6 +181,11 @@ clicking a tag pill SHALL toggle the tag filter.
 #### Scenario: Tag pill
 - **WHEN** the user clicks the pill `#work` twice
 - **THEN** the tag filter is set and cleared again
+
+#### Scenario: Top eight tags
+- **GIVEN** open tasks with ten different tags
+- **WHEN** a list board is shown
+- **THEN** pills for the 8 tags with the most open tasks follow the quick filters
 
 ### Requirement: Completed tasks in a group
 
@@ -90,6 +204,29 @@ of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be sho
 - **WHEN** the user turns "Hide completed" off
 - **THEN** the two open tasks are listed, followed by a collapsed "Completed (3)" group
 
+#### Scenario: Order of the completed group
+- **GIVEN** "Hide completed" is off and a list with tasks completed on 2026-12-10 and 2026-12-15 and a completed task without a completion date
+- **WHEN** the user expands the "Completed (3)" group
+- **THEN** the task completed on 2026-12-15 is listed first, then the one completed on 2026-12-10, then the one without a completion date
+
+#### Scenario: Undated completed tasks by their date
+- **GIVEN** "Hide completed" is off and two completed tasks without a completion date, dated 2026-12-12 and 2026-12-08
+- **WHEN** the user expands the "Completed (2)" group
+- **THEN** they are ordered by their dates
+
+#### Scenario: Failed tasks in the group
+- **GIVEN** "Hide completed" is off and a list with an open task and a failed task `- [-] Call back`
+- **THEN** `Call back` is listed in the "Completed (1)" group, not among the open tasks
+
+#### Scenario: Same grouping in Unscheduled and Recurring
+- **GIVEN** "Hide completed" is off
+- **WHEN** "Unscheduled" or "Recurring" is shown
+- **THEN** each group or column lists its open tasks first, followed by a "Completed (n)" group
+
+#### Scenario: Empty list
+- **GIVEN** a list without tasks
+- **THEN** its section shows "No tasks"
+
 ### Requirement: Expanding the completed group
 
 The "Completed (n)" group SHALL be collapsed by default; clicking its heading SHALL expand or
@@ -106,6 +243,24 @@ An expanded group SHALL show 20 tasks and a "Load more (n left)" button that sho
 - **WHEN** the user searches for `invoice`
 - **THEN** the "Completed (n)" group is expanded and lists only completed tasks mentioning "invoice"
 
+#### Scenario: Collapsed by default
+- **GIVEN** "Hide completed" is off and a list with completed tasks
+- **THEN** its "Completed (n)" group is collapsed
+- **WHEN** the user clicks the group's heading twice
+- **THEN** the group is expanded and collapsed again
+
+#### Scenario: First twenty tasks
+- **GIVEN** a list with 45 completed tasks
+- **WHEN** the user expands its completed group
+- **THEN** 20 completed tasks are listed, followed by "Load more (25 left)"
+
+#### Scenario: State kept until reopening
+- **GIVEN** the list `Work` has 60 completed tasks, and the user expanded its completed group and clicked "Load more"
+- **WHEN** the user switches to "Matrix" and back to "All"
+- **THEN** the group is still expanded with 50 tasks shown
+- **WHEN** the user closes and reopens the Shixu view
+- **THEN** the group is collapsed
+
 ### Requirement: Drag and drop in list boards
 
 On devices with a fine pointer, top-level task rows in the list boards SHALL accept dropped tasks
@@ -115,3 +270,12 @@ the list); see task-operations "Manual order within lists".
 #### Scenario: Drop at the end
 - **WHEN** the user drops a task on the end zone of the list `Home`
 - **THEN** the task becomes the last task of `Home` and the sort mode switches to "Manual"
+
+#### Scenario: Drop on a task row
+- **GIVEN** a device with a fine pointer and the tasks `A` and `B` in the list `Home`
+- **WHEN** the user drops a task `C` on the row of `B`
+- **THEN** `C` is placed before `B` in `Home`
+
+#### Scenario: No dragging on touch devices
+- **GIVEN** a device with a coarse pointer only
+- **THEN** task rows in the list boards cannot be dragged

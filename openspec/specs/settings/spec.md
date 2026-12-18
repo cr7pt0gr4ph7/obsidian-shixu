@@ -19,6 +19,23 @@ be saved immediately; a changed sort order SHALL update an open view.
 - **WHEN** the user sets "Default view" to "My week" and reopens the view
 - **THEN** "My week" is shown
 
+#### Scenario: General section
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "General" offers "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Set creation date on new tasks"
+
+#### Scenario: Toggle defaults
+- **GIVEN** a new installation
+- **THEN** "Auto-postpone overdue tasks" is on and "Set creation date on new tasks" is off
+
+#### Scenario: Sort order updates the open view
+- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **WHEN** the user sets "Default sort order" to "Date first"
+- **THEN** the open view is sorted "Date first" without reopening it
+
+#### Scenario: Saved immediately
+- **WHEN** the user turns "Set creation date on new tasks" on and restarts Obsidian right away
+- **THEN** the setting is still on
+
 ### Requirement: Folder settings
 
 The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
@@ -30,6 +47,33 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 - **WHEN** the user types `Projects/Tasks` and leaves the field
 - **THEN** the lists are read from `Projects/Tasks` and no folder is created yet
 
+#### Scenario: Folder suggestions
+- **GIVEN** the vault has the folders `Projects` and `Projects/Tasks`
+- **WHEN** the user types `Proj` in "Task folder"
+- **THEN** both folders are suggested, and picking `Projects/Tasks` saves it
+
+#### Scenario: Half-typed folder is not used
+- **WHEN** the user types `Proj` in "Task folder" without leaving the field
+- **THEN** the lists are still read from the previous folder
+
+#### Scenario: Save with Enter
+- **WHEN** the user types `Projects/Tasks` in "Task folder" and presses Enter
+- **THEN** the lists are read from `Projects/Tasks`
+
+#### Scenario: Empty means the default
+- **GIVEN** the interface is English
+- **WHEN** the user clears "Memo folder" and leaves the field
+- **THEN** the memos are read from `Shixu/Memos`
+
+#### Scenario: Vault root
+- **WHEN** the user enters `/` in "Memo folder" and leaves the field
+- **THEN** the Markdown files in the vault root and its subfolders are the memos
+
+#### Scenario: Folder created on write
+- **GIVEN** the task folder was changed to `Projects/Tasks`, which does not exist
+- **WHEN** the user creates a list
+- **THEN** the folder `Projects/Tasks` is created with the list file in it
+
 ### Requirement: Markdown field settings
 
 Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, postponed
@@ -39,6 +83,19 @@ a "Reset to defaults" button that restores the defaults after confirmation.
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
 - **THEN** the field names of the interface language are restored
+
+#### Scenario: Field inputs
+- **WHEN** the user opens "Markdown fields"
+- **THEN** there are inputs for the important, urgent, postponed days and order fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
+
+#### Scenario: Rename a field
+- **WHEN** the user sets the important field name to `prio` and leaves the input
+- **THEN** important tasks are written as `[prio::yes]` the next time their list is saved
+
+#### Scenario: Cancel the reset
+- **GIVEN** the important field name is `prio`
+- **WHEN** the user clicks "Reset to defaults" and cancels the confirmation
+- **THEN** the important field name stays `prio`
 
 ### Requirement: Validating field names
 
@@ -51,6 +108,19 @@ value restored.
 - **WHEN** the user sets the urgent field name to `Important`
 - **THEN** a notice explains the rule and the urgent field name is restored
 
+#### Scenario: Empty means the default name
+- **GIVEN** the interface is English and the important field name is `prio`
+- **WHEN** the user clears the input and leaves it
+- **THEN** the important field name is `important`
+
+#### Scenario: Invalid characters
+- **WHEN** the user sets the order field name to `pos]`, `a::b` or a name with a line break
+- **THEN** the notice "Field names must not be empty, must differ from each other and must not contain [, ] or ::" is shown and the previous name is restored
+
+#### Scenario: Committed when leaving the input
+- **WHEN** the user types `prio` in the important field input without leaving it
+- **THEN** the important field name is unchanged
+
 ### Requirement: Markdown format settings
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis" and the
@@ -60,6 +130,20 @@ rewriting files.
 #### Scenario: Switch the date emoji
 - **WHEN** the user picks "⏳ Scheduled date"
 - **THEN** tasks are shown unchanged and a list is written with `⏳` the next time it is saved
+
+#### Scenario: Format settings offered
+- **WHEN** the user opens "Markdown fields"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis" and "Date emoji" with "📅 Due date" and "⏳ Scheduled date"
+
+#### Scenario: Emoji shorthands do not rewrite files
+- **GIVEN** a list file contains `- [ ] a [important::yes]`
+- **WHEN** the user turns "Use emoji shorthands" on
+- **THEN** the file is unchanged until the list is saved again
+
+#### Scenario: Space setting does not rewrite files
+- **GIVEN** a list file contains `- [ ] a 📅 2026-12-05`
+- **WHEN** the user turns "Space after date emojis" off
+- **THEN** the file is unchanged until the list is saved again
 
 ### Requirement: Quick add settings and help
 
@@ -71,6 +155,14 @@ search, mouse/touch actions and keyboard shortcuts.
 - **WHEN** the user turns off Chinese
 - **THEN** new tasks no longer recognize Chinese keywords
 
+#### Scenario: Language toggles
+- **WHEN** the user opens "Quick add parsing"
+- **THEN** there is one toggle for Chinese and one for English, each describing the keywords of its language
+
+#### Scenario: Help section
+- **WHEN** the user scrolls to the end of the settings tab
+- **THEN** a "Help & quick syntax" section explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
+
 ### Requirement: View preferences
 
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
@@ -81,6 +173,16 @@ groups, sidebar width, list order, colors and icons, and pinned lists and tags.
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"
 - **WHEN** Obsidian restarts
 - **THEN** "Tags" is still collapsed and "My day" shows 7 days
+
+#### Scenario: Board preferences survive a restart
+- **GIVEN** the user chose the kanban layout for "All", the sort mode "Manual" and turned "Hide completed" off in "My day"
+- **WHEN** Obsidian restarts
+- **THEN** "All" uses the kanban layout, the sort mode is "Manual" and "My day" shows completed tasks
+
+#### Scenario: Sidebar preferences survive a restart
+- **GIVEN** the user resized the sidebar, showed lists as a tree, reordered the lists, changed the color and icon of `Work` and pinned `Work` and `#urgent`
+- **WHEN** Obsidian restarts
+- **THEN** the sidebar has the same width, tree display, list order, appearance of `Work` and favorites
 
 ### Requirement: Initial values of unsaved settings
 
@@ -95,6 +197,21 @@ NOT change them.
 - **WHEN** the plugin starts
 - **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add
   languages are saved
+
+#### Scenario: Unreadable settings file
+- **GIVEN** the settings file cannot be read, Obsidian is in English and the vault has no Shixu folders
+- **WHEN** the plugin starts
+- **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add languages are saved
+
+#### Scenario: Saved values are kept
+- **GIVEN** the settings file contains all folders, field names and quick-add languages
+- **WHEN** the plugin starts
+- **THEN** none of them is changed
+
+#### Scenario: Language change does not change saved values
+- **GIVEN** the plugin started once in English and saved `Shixu/Tasks`
+- **WHEN** Obsidian is switched to Chinese and restarted
+- **THEN** the task folder stays `Shixu/Tasks`
 
 ### Requirement: Initial folders
 
@@ -112,6 +229,16 @@ the vault, otherwise the default of the interface language (`Shixu/Tasks` / `Shi
 - **WHEN** the plugin starts
 - **THEN** the task folder stays `Projects/Tasks` and the memo folder `Shixu/Memos` is saved
 
+#### Scenario: New Chinese vault
+- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Shixu folders
+- **WHEN** the plugin starts
+- **THEN** "Task folder" is saved as `时序/事项` and "Memo folder" as `时序/备忘录`
+
+#### Scenario: Existing Chinese memo folder in an English vault
+- **GIVEN** Obsidian is in English, there is no settings file and the vault contains `时序/备忘录` but not `时序/事项`
+- **WHEN** the plugin starts
+- **THEN** "Memo folder" is saved as `时序/备忘录` and "Task folder" as `Shixu/Tasks`
+
 ### Requirement: Initial field names
 
 The field names (important, urgent, postponed, order and the word for "yes") SHALL be treated as
@@ -126,6 +253,21 @@ language.
 - **WHEN** the plugin starts
 - **THEN** the Chinese field names `重要`, `紧急`, `顺延`, `排序` and `是` are saved
 
+#### Scenario: New vault uses the interface language
+- **GIVEN** Obsidian is in English, there is no settings file and no `时序/事项` or `时序/备忘录` folder
+- **WHEN** the plugin starts
+- **THEN** the field names `important`, `urgent`, `postponed`, `order` and `yes` are saved
+
+#### Scenario: Older installation detected by folder
+- **GIVEN** Obsidian is in English, there is no settings file and the vault contains `时序/事项`
+- **WHEN** the plugin starts
+- **THEN** the Chinese field names are saved
+
+#### Scenario: Invalid saved name counts as unsaved
+- **GIVEN** the saved field names are `important`, `urgent`, `postponed`, `order` and `yes`, but the order name is saved as `po[s`
+- **WHEN** the plugin starts
+- **THEN** the order field name is saved as `order` and the other names stay unchanged
+
 ### Requirement: Completing partly saved field names
 
 If some field names are saved, missing names SHALL be taken from the built-in set whose word for
@@ -138,6 +280,21 @@ other built-in set's name for that field SHALL be used instead.
 - **WHEN** the plugin starts
 - **THEN** the order field name `排序` is added and the other names stay unchanged
 
+#### Scenario: English names completed
+- **GIVEN** the saved field names are `important`, `urgent`, `postponed`, `yes`
+- **WHEN** the plugin starts
+- **THEN** the order field name `order` is added
+
+#### Scenario: Custom word for yes
+- **GIVEN** Obsidian is in English and the saved field names are `prio`, `rush`, `delay` and the word for "yes" `y`
+- **WHEN** the plugin starts
+- **THEN** the order field name `order` is added
+
+#### Scenario: Filled-in name already taken
+- **GIVEN** Obsidian is in English and the saved field names are `order` for important, `rush` for urgent, `delay` for postponed and `y` for "yes"
+- **WHEN** the plugin starts
+- **THEN** the order field name `排序` is added, because `order` is already used
+
 ### Requirement: Initial and saved quick-add languages
 
 The initial quick-add languages SHALL be Chinese and English. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
@@ -147,3 +304,13 @@ languages turned off) SHALL be kept.
 - **GIVEN** the user turned off both quick-add languages
 - **WHEN** Obsidian restarts
 - **THEN** both languages are still off
+
+#### Scenario: Unsupported value dropped
+- **GIVEN** the saved quick-add languages are English and `fr`
+- **WHEN** the plugin starts
+- **THEN** the saved quick-add languages become English only
+
+#### Scenario: No saved languages
+- **GIVEN** the settings file contains other settings but no quick-add languages
+- **WHEN** the plugin starts
+- **THEN** Chinese and English are saved as quick-add languages

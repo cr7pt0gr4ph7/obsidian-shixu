@@ -17,6 +17,18 @@ it lies inside the memo folder.
 - **GIVEN** the memo folder contains `Ideas/2026/plan.md`
 - **THEN** `plan` is a memo
 
+#### Scenario: Default memo folder
+- **GIVEN** the setting "Memo folder" was never changed and the interface is English
+- **THEN** the memos are read from `Shixu/Memos`
+
+#### Scenario: Chinese default memo folder
+- **GIVEN** the setting "Memo folder" was never changed and the interface is Chinese
+- **THEN** the memos are read from `时序/备忘录`
+
+#### Scenario: Task folder inside the memo folder
+- **GIVEN** the memo folder is `Notes` and the task folder is `Notes/Tasks`
+- **THEN** `Notes/Tasks/Work.md` is not a memo, while `Notes/idea.md` is
+
 ### Requirement: Memo categories
 
 A memo's category SHALL be the name of its folder; memos directly in the memo folder SHALL be
@@ -28,6 +40,18 @@ A memo's category SHALL be the name of its folder; memos directly in the memo fo
 - **GIVEN** the memo folder contains `a.md` and `Ideas/b.md`
 - **THEN** the categories are "Ideas" (1) and "Uncategorized" (1), and "All" shows 2
 
+#### Scenario: Empty subfolder is a category
+- **GIVEN** the memo folder has an empty subfolder `Drafts`
+- **THEN** the category column lists "Drafts" with 0 memos
+
+#### Scenario: Category order
+- **GIVEN** memos in the categories "Work", "Ideas" and "Uncategorized"
+- **THEN** the category column lists "All", "Ideas", "Work", "Uncategorized"
+
+#### Scenario: Nested memo category
+- **GIVEN** the memo folder contains `Ideas/2026/plan.md`
+- **THEN** the category of `plan` is "2026"
+
 ### Requirement: Memo list
 
 The memo list SHALL show the memos of the selected category, newest modification first, with their
@@ -37,6 +61,21 @@ memo selected, the first one SHALL be opened.
 #### Scenario: Search memos
 - **WHEN** the user types `meet` in the memo search
 - **THEN** only memos whose name contains "meet" are listed
+
+#### Scenario: Newest first
+- **GIVEN** the memos `a`, modified yesterday, and `b`, modified today
+- **WHEN** "All" is selected
+- **THEN** `b` is listed before `a`, each with its name, category and relative modification date
+
+#### Scenario: Selected category
+- **GIVEN** the memos `a.md` and `Ideas/b.md`
+- **WHEN** the user selects "Ideas"
+- **THEN** only `b` is listed
+
+#### Scenario: First memo opened
+- **GIVEN** no memo is selected
+- **WHEN** "Memos" is shown
+- **THEN** the first memo of the list is opened in the editor
 
 ### Requirement: Creating memos and categories
 
@@ -48,6 +87,28 @@ an existing name with a notice. "New category" SHALL create a subfolder and sele
 - **GIVEN** the category "Ideas" is selected
 - **WHEN** the user creates the memo `Book list`
 - **THEN** `<memo folder>/Ideas/Book list.md` is created and opened in the editor
+
+#### Scenario: Name is cleaned
+- **WHEN** the user creates the memo `a/b: c?`
+- **THEN** the memo `a_b_ c_.md` is created
+
+#### Scenario: Name limited to 80 characters
+- **WHEN** the user enters a name of 100 characters
+- **THEN** the memo's file name has the first 80 characters
+
+#### Scenario: New memo in All
+- **GIVEN** the category "All" or "Uncategorized" is selected
+- **WHEN** the user creates the memo `Book list`
+- **THEN** `<memo folder>/Book list.md` is created
+
+#### Scenario: Existing name
+- **GIVEN** a memo `Book list` exists in the selected category
+- **WHEN** the user creates the memo `Book list`
+- **THEN** no memo is created and the notice "A memo with this name already exists" is shown
+
+#### Scenario: New category
+- **WHEN** the user clicks "+ New category" and enters `Recipes`
+- **THEN** the folder `<memo folder>/Recipes` is created and the category "Recipes" is selected
 
 ### Requirement: Editing memos
 
@@ -61,6 +122,30 @@ exists).
 - **WHEN** the user types in a memo and stops
 - **THEN** the file is saved and the footer shows the save time
 
+#### Scenario: Saving after 600 ms
+- **WHEN** the user types in a memo
+- **THEN** the footer shows "Saving…" and the file is written 600 ms after the last key press
+
+#### Scenario: Save before leaving
+- **WHEN** the user types in a memo and immediately selects another category, another section or toggles the preview
+- **THEN** the memo is saved first
+
+#### Scenario: Footer status
+- **GIVEN** the interface is English
+- **WHEN** a memo containing `Buy milk today` is opened
+- **THEN** the footer shows "3 words · Synced"
+- **WHEN** the memo is saved at 14:05
+- **THEN** the footer shows "3 words · Saved 14:05"
+
+#### Scenario: Rename by the title field
+- **WHEN** the user changes the title of the memo `a` to `b`
+- **THEN** the file `a.md` is renamed to `b.md`
+
+#### Scenario: Rename to an existing name
+- **GIVEN** the memos `a` and `b` exist in the same category
+- **WHEN** the user changes the title of `a` to `b`
+- **THEN** the file is not renamed and the notice "A memo with this name already exists" is shown
+
 ### Requirement: Preview
 
 "Preview" / "Edit" and Ctrl/Cmd+E SHALL toggle a read-only preview that renders headings (`#`–`####`),
@@ -71,6 +156,17 @@ bold and italic.
 - **WHEN** the user presses Ctrl+E in "Memos"
 - **THEN** the memo is saved and shown as a preview
 
+#### Scenario: Toggle with the button
+- **WHEN** the user clicks "Preview"
+- **THEN** the memo is shown read-only as a preview and the button reads "Edit"
+- **WHEN** the user clicks "Edit"
+- **THEN** the editor is shown again
+
+#### Scenario: Rendered Markdown
+- **GIVEN** a memo containing a heading `## Plan`, a blockquote `> note`, the items `- [ ] open` and `- [x] done`, a bullet `- item`, a fenced code block, inline code `` `x` ``, `**bold**` and `*italic*`
+- **WHEN** the preview is shown
+- **THEN** each is rendered as a heading, a blockquote, an unchecked and a checked checkbox, a bullet item, a code block, inline code, bold and italic text
+
 ### Requirement: Moving, opening and deleting memos
 
 The user SHALL be able to move a memo to another category with the "Move to category" selector or by
@@ -80,3 +176,19 @@ dragging it onto a category, open it in the editor ("Open note"), and delete it 
 #### Scenario: Drag to a category
 - **WHEN** the user drags a memo onto "Ideas"
 - **THEN** the file is moved into the `Ideas` folder and a notice confirms it
+
+#### Scenario: Move with the selector
+- **WHEN** the user picks "Ideas" in the "Move to category…" selector of a memo
+- **THEN** the file is moved into the `Ideas` folder and the notice "Moved to "Ideas"" is shown
+
+#### Scenario: Open note
+- **WHEN** the user clicks "Open note"
+- **THEN** the memo file is opened in Obsidian's editor
+
+#### Scenario: Delete a memo
+- **WHEN** the user clicks "Delete" and confirms "Delete the memo "a"?"
+- **THEN** the file is moved to the trash
+
+#### Scenario: Cancel deleting
+- **WHEN** the user clicks "Delete" and cancels the confirmation
+- **THEN** the memo is kept
