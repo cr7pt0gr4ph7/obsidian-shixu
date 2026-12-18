@@ -39,13 +39,25 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule"), the "Undo" button (while undo is possible), the search box, the "Hide completed"
-toggle (or "Completed only" in "My month") and the `+` button that opens the "New task" dialog.
-"Memos" SHALL only show its own search box and "Statistics" none of these controls.
+"Schedule") and the "Undo" button (while undo is possible).
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
 - **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", the search box, "Hide completed" and `+`
+
+#### Scenario: Undo button
+- **WHEN** the user completes a task
+- **THEN** the header shows "Undo" with the step's label as tooltip
+
+### Requirement: Header search and toggles
+
+The right side of the header SHALL show the search box, the "Hide completed" toggle (or "Completed
+only" in "My month") and the `+` button that opens the "New task" dialog. "Memos" SHALL only show
+its own search box and "Statistics" none of these controls.
+
+#### Scenario: Statistics header
+- **WHEN** "Statistics" is shown
+- **THEN** the header shows only its title
 
 ### Requirement: Sort mode
 
@@ -100,10 +112,18 @@ group in the sidebar SHALL show a clear button.
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; `/` focuses the search; `↑`/`↓` select the previous/next
 visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
-selected task; Ctrl/Cmd+Z undoes. Escape SHALL, in this order of precedence: leave a focused text
+selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL be ignored.
+
+#### Scenario: Select the next task
+- **WHEN** the user presses `↓` with no task selected
+- **THEN** the first visible task is opened in the detail drawer
+
+### Requirement: Escape key
+
+Escape SHALL, in this order of precedence: leave a focused text
 field, leave the zoomed matrix quadrant, leave batch mode, close the detail drawer (saving pending
 edits), or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
-Obsidian switch to another tab. Keys typed with an input method editor SHALL be ignored.
+Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus

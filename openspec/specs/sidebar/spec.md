@@ -19,7 +19,15 @@ with the shown list (or the list used last).
 
 ### Requirement: Section entries and counts
 
-The sidebar SHALL list the sections under their group headings and mark the shown section. Entries
+The sidebar SHALL list the sections under their group headings and mark the shown section.
+
+#### Scenario: Switch section
+- **WHEN** the user clicks "Matrix"
+- **THEN** the matrix is shown and its entry is marked active
+
+### Requirement: Section counts
+
+Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
 — open tasks with neither date nor start date; "My day" — open tasks on today or overdue;
@@ -59,7 +67,15 @@ it for the session. Without tree display the full list names SHALL be shown in o
 "Tags" SHALL list every tag used by any task (at any depth) with the number of open tasks that have
 it (hidden when zero), sorted by that number and then by name; with no tags it SHALL show a hint on
 how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
-favorites"). With tree display on, tags SHALL be nested by `/`; parent paths that are not used as
+favorites").
+
+#### Scenario: Tag counts
+- **GIVEN** `#a` is used by two open tasks and `#b` only by a completed task
+- **THEN** `a` is listed first with 2 and `b` without a badge
+
+### Requirement: Tag tree display
+
+With tree display on, tags SHALL be nested by `/`; parent paths that are not used as
 tags themselves SHALL be shown as collapsible group rows, and in each level tags without children
 SHALL come before groups.
 
@@ -92,14 +108,21 @@ state SHALL be saved in the settings.
 
 The search buttons of "My lists" and "Tags" SHALL open a filter box below the group heading (expanding
 a collapsed group); typing SHALL filter the entries by name, case-insensitively, without losing focus.
+
+#### Scenario: Filter lists
+- **WHEN** the user opens the list search and types `pro`
+- **THEN** only lists whose name contains "pro" are shown
+
+### Requirement: Sidebar search results
+
 In tree display, matching entries SHALL be shown at their place in the tree with their parents, with
 all folders and tag groups expanded. With no match, a "No matching lists" / "No matching tags" row of
 the same height as an entry SHALL be shown. Escape or the search button SHALL close the box and clear
 the filter.
 
-#### Scenario: Filter lists
-- **WHEN** the user opens the list search and types `pro`
-- **THEN** only lists whose name contains "pro" are shown
+#### Scenario: No match
+- **WHEN** the user types a name no list has
+- **THEN** a "No matching lists" row is shown
 
 ### Requirement: Stable position when favorites change
 
