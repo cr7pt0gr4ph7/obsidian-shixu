@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { fireEvent, render } from "@testing-library/svelte";
+import { flushSync } from "svelte";
+import { describe, expect, it } from "vitest";
+import Body from "../../src/view/Body.svelte";
+import { OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
+import { tr } from "../../src/i18n";
+import { makeContext } from "./context";
+
+const titles = (c: HTMLElement) => [...c.querySelectorAll(".sx-other-match-title")].map((e) => e.textContent);
+
+describe("Matches in other views", () => {
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Board without matches]]
+  it("lists matches of all tasks below a board that shows none, open tasks first", () => {
+    const { ctx } = makeContext({ Work: "- [x] Pay invoice\n- [ ] Send invoice #billing\n- [ ] Call bank" });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(container.querySelector(".sx-other-matches-head")?.textContent).toContain(tr("view.otherMatches"));
+    expect(titles(container)).toEqual(["Send invoice", "Pay invoice"]);
+    expect(container.querySelector(".sx-other-match.is-done")?.textContent).toContain("Pay invoice");
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with matches]]
+  it("isn't shown while the board shows a match, or without a search", () => {
+    const { ctx } = makeContext({ Work: "- [ ] Send invoice\n- [ ] Call bank" });
+    ctx.setSection("list");
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    ctx.query = "invoice";
+    flushSync();
+    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    ctx.query = "nothing";
+    flushSync();
+    expect(container.querySelector(".sx-other-matches")).toBeNull();
+  });
+
+  it("ignores the tag filter and lists only the first matches", () => {
+    const lines = Array.from({ length: OTHER_MATCHES_LIMIT + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const { ctx } = makeContext({ Work: lines });
+    ctx.setSection("list");
+    ctx.activeTag = "billing";
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
+    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe(String(OTHER_MATCHES_LIMIT + 5));
+    expect(container.querySelector(".sx-other-matches-more")?.textContent).toBe(tr("view.moreMatches", { n: 5 }));
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Open a match]]
+  it("opens a match in the detail drawer when clicked", async () => {
+    const { ctx } = makeContext({ Work: "- [ ] Send invoice" });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    await fireEvent.click(container.querySelector(".sx-other-match")!);
+    flushSync();
+    expect(ctx.selectedId).toBe(ctx.store.lists[0].tasks[0].id);
+    expect(container.querySelector(".sx-detail")).not.toBeNull();
+  });
+});

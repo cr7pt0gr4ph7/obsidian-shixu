@@ -4,6 +4,7 @@
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardMatches } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -38,6 +39,8 @@
       .filter((b) => b.key !== "every year" || b.items.length)
       .map((b) => ({ ...b, items: ctx.sortRows(b.items), open: b.items.filter((x) => x.task.status === " ").length }));
   });
+
+  reportBoardMatches(() => ctx, () => buckets.reduce((n, b) => n + b.items.length, 0));
 </script>
 
 {#each buckets as b (b.key)}

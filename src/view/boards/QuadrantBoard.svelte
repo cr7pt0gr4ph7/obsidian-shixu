@@ -6,6 +6,7 @@
   import { withShortcut } from "../shortcuts";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardMatches } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -71,6 +72,8 @@
     const dateStr = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
     ctx.openContextAddModal({ dateStr, important: q.imp, urgent: q.urg, defaultList: ctx.quadListFilter || null });
   }
+
+  reportBoardMatches(() => ctx, () => quads.reduce((n, q) => n + q.rows.length, 0));
 </script>
 
 <div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>

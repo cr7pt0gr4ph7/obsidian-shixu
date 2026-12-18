@@ -3,6 +3,7 @@
   import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardMatches } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -36,6 +37,8 @@
       return above;
     });
   });
+
+  reportBoardMatches(() => ctx, () => sections.reduce((n, s) => n + s.rows.length, 0));
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="undated:main">

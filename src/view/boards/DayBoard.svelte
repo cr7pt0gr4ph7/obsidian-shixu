@@ -3,6 +3,7 @@
   import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardMatches } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -67,6 +68,8 @@
       toggleProgress();
     }
   }
+
+  reportBoardMatches(() => ctx, () => days.reduce((n, d) => n + d.total, 0));
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="day:stack">

@@ -3,6 +3,7 @@
   import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardMatches } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -40,6 +41,8 @@
       };
     });
   });
+
+  reportBoardMatches(() => ctx, () => days.reduce((n, d) => n + d.rows.length, 0));
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="week:stream">

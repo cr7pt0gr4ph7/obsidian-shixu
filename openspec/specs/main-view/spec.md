@@ -261,6 +261,31 @@ active query.
 - **WHEN** the user searches for `invoice`
 - **THEN** a pill with the query is shown, and clicking it clears the search
 
+### Requirement: Matches in other views
+
+When a search leaves the current task board without any task, the view SHALL list the top-level tasks
+of all lists that match the search text below the board, in a compact, grayed out style under the
+header "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the
+quick filters and "Hide completed", show open tasks first, show each task's list and date, and list at
+most 30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
+drawer. The list SHALL NOT be shown while the board shows a matching task, or on the notes and
+statistics boards.
+
+#### Scenario: Board without matches
+- **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
+- **WHEN** the user types `invoice` in "My day"
+- **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through
+
+#### Scenario: Board with matches
+- **GIVEN** "All" is shown and the task `Send invoice` exists
+- **WHEN** the user types `invoice`
+- **THEN** no other matches are listed below the board
+
+#### Scenario: Open a match
+- **GIVEN** `Send invoice` is listed under "Matches in other views"
+- **WHEN** the user clicks it
+- **THEN** the task opens in the detail drawer
+
 ### Requirement: Tag filter
 
 Clicking a tag in the sidebar, a tag chip on a task or a tag pill SHALL filter the task boards to

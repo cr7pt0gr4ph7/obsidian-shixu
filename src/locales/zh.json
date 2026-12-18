@@ -558,6 +558,8 @@
     "unshelve": "取消搁置",
     "unshelvedTasksNotice_other": "已将 {{count}} 条移出搁置",
     "urgentNotImportant": "紧急不重要",
-    "weekend": "周末"
+    "weekend": "周末",
+    "otherMatches": "其他视图中的匹配",
+    "moreMatches": "还有 {{n}} 项"
   }
 }
