@@ -64,7 +64,7 @@ export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", 
 }
 
 /** Badge count of a section entry (open tasks), or null for none */
-// @tg: implements:: [[openspec:sidebar#Section counts]]
+// @tg: implements:: [[openspec:sidebar#Section counts]] {reviewed: "fp:498f4539ede9"}
 export function sectionCount(ctx: ShixuViewContext, key: Section): number | null {
   const now = today();
   let n = 0;

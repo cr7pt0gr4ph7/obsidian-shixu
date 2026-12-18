@@ -191,12 +191,24 @@ describe("task detail", () => {
 
   describe("title and note", () => {
     // @tg: verifies:: [[openspec:task-detail#Title and note#Note lines]]
-    it("saves each non-empty note line as one note line", async () => {
+    it("saves each line as one note line and keeps one empty line between blocks", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      await h.type(field<HTMLTextAreaElement>(h, "note"), "first\n\nsecond");
+      await h.type(field<HTMLTextAreaElement>(h, "note"), "\nfirst\n\n  \n\nsecond\n\n");
       await h.advance(600);
-      expect(h.lines("Home")).toEqual(["- [ ] a", "  > first", "  > second"]);
+      expect(h.file("Home")).toContain(["- [ ] a", "  > first", "", "  > second"].join("\n") + "\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Title and note#Note blocks kept apart]]
+    it("keeps the empty lines between a note's paragraphs, code block and callout when the note is edited", async () => {
+      const file = ["- [ ] a", "  > one", "", "  > ```", "  > x", "  >", "  > y", "  > ```", "", "  > [!TIP]", "  > tip"].join("\n");
+      const h = await setup({ files: { Home: file }, settings: ALL });
+      await open(h, "a");
+      const note = field<HTMLTextAreaElement>(h, "note");
+      expect(note.value).toBe(["one", "", "```", "x", "", "y", "```", "", "[!TIP]", "tip"].join("\n"));
+      await h.type(note, note.value.replace("one", "one!"));
+      await h.advance(600);
+      expect(h.file("Home")).toContain(file.replace("one", "one!") + "\n");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Title and note]]

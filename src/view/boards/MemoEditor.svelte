@@ -9,7 +9,7 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, moveMemo } from "./memo";
 
-  // @tg: implements:: [[openspec:memos#Editing memos]]
+  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:f016074c3d6b"}
   let { ctx, file, categories }: { ctx: ShixuViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
@@ -32,7 +32,7 @@
     });
   });
 
-  // @tg: implements:: [[openspec:localization#Language-aware text measures]]
+  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:f016074c3d6b"}
   const count = $derived.by(() => {
     const txt = content ?? "";
     // Count characters for Chinese, words for other languages
@@ -89,13 +89,13 @@
     ctx.refresh();
   }
 
-  // @tg: implements:: [[openspec:memos#Preview]]
+  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:f016074c3d6b"}
   async function togglePreview() {
     await flushSave();
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:c7a3db917847"}
   async function move(ev: Event) {
     const sel = ev.currentTarget as HTMLSelectElement;
     if (!sel.value) return;

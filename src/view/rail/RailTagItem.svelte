@@ -35,7 +35,7 @@
     return !!tag && ctx.store.isTagPinned(tag);
   });
 
-  // @tg: implements:: [[openspec:main-view#Tag filter]]
+  // @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:ffc52decb839"}
   // @tg: implements:: [[openspec:sidebar#Tag tree display#Collapse a tag group]]
   async function onclick() {
     // A group row has no tag of its own to filter by: a click anywhere on it collapses or expands the group, like a folder row

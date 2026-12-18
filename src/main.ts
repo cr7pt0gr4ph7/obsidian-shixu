@@ -22,7 +22,7 @@ export default class ShixuPlugin extends Plugin {
   store!: TaskStore;
   private reloadTimer: number | null = null;
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]]
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:7a040f33b227"}
   async onload() {
     let loaded: Partial<ShixuSettings> = {};
     try {
