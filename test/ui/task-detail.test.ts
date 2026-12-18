@@ -514,7 +514,6 @@ describe("task detail", () => {
       expect(field(h, "due").value).toBe("2026-12-08");
     });
 
-    // The option reads "Weekly" (the plugin's name for `every week`, see the recurrence spec) rather than the spec's "Every week"
     // @tg: verifies:: [[openspec:task-detail#Saving date and time inputs#Repeat saves immediately]]
     it("saves Weekly as soon as it is picked in the repeat selector", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
