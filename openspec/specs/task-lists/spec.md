@@ -458,7 +458,8 @@ it has one (selected), and otherwise a neutral swatch. It SHALL carry a "+" mark
 check mark while the custom color is selected. Choosing it SHALL open the system color picker, and
 the picked color SHALL become the selected color. The preview and the icon grid SHALL
 use the selected color immediately. "Apply" SHALL save a picked custom color as lowercase
-`#rrggbb`. The swatch's tooltip SHALL name the other lists with the same hex color.
+`#rrggbb`. The swatch's tooltip SHALL read "Choose a custom color", followed on a second line,
+when there is a custom color, by that color as `#rrggbb` and the other lists with the same hex color.
 
 #### Scenario: Pick a custom color
 - **GIVEN** the list `Work` is blue
@@ -470,3 +471,9 @@ use the selected color immediately. "Apply" SHALL save a picked custom color as 
 - **GIVEN** the list has `color: "#2563eb"`
 - **WHEN** the user selects green in "List appearance" and clicks "Apply"
 - **THEN** the list file has `color: green`
+
+#### Scenario: Custom swatch tooltip
+- **GIVEN** the list `Work` has `color: "#2563eb"` and the list `Side` has `color: "#2563EB"`
+- **WHEN** the user opens "List appearance" for `Work`
+- **THEN** the custom swatch's tooltip reads "Choose a custom color" and, on a second line,
+  "#2563eb (used by Side)"

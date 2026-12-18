@@ -13,7 +13,7 @@
 
   // Group of pill buttons with a single choice: arrow keys / Home / End / number keys change the selection,
   // and only the selected pill is reachable with Tab (roving tabindex)
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:63f2e0aaf1c7"}
   let {
     pills,
     selected,

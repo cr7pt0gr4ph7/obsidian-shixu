@@ -3,7 +3,7 @@ import { TaskStore } from "../../store";
 
 const TAG_SEPARATOR = /[\s,，]/;
 
-// @tg: implements:: [[openspec:task-detail#Tag suggestions]]
+// @tg: implements:: [[openspec:task-detail#Tag suggestions]] {reviewed: "fp:47b7703e3080"}
 export class TagSuggest extends AbstractInputSuggest<string> {
   private isOpen = false;
   private lastSelectEvent: Event | null = null;

@@ -9,7 +9,7 @@
   import { taskDropEnd } from "./dragDrop";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]]
+  // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:93b31d1ee57b"}
   let {
     ctx,
     rows,
@@ -46,7 +46,7 @@
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
   const doneItems = $derived(groupRows(sortedDone.slice(0, limit), rules, tr("view.otherGroup")));
 
-  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]]
+  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:93b31d1ee57b"}
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
     else ctx.expandedDoneCols.add(colKey);

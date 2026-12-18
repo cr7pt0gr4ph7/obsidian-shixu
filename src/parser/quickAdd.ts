@@ -173,15 +173,15 @@ const alt = (words: string[]) =>
  * - Tags: #项目 #化学 #复盘
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
-// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]]
+// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Dates]]
-// @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]]
-// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]]
-// @tg: implements:: [[openspec:quick-add-parsing#Times]]
-// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]]
+// @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]] {reviewed: "fp:7cff829ffb3e"}
+// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:7cff829ffb3e"}
+// @tg: implements:: [[openspec:quick-add-parsing#Times]] {reviewed: "fp:7cff829ffb3e"}
+// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
-// @tg: implements:: [[openspec:quick-add-parsing#Priority]]
-// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]]
+// @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:7cff829ffb3e"}
+// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:7cff829ffb3e"}
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
   let due: string | null = null;

@@ -41,6 +41,8 @@ Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes fol
 
 Text-to-value functions without Obsidian dependencies. The quick-add parser turns a new task's text into title and attributes; the date module formats dates and computes repeat occurrences.
 
+The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day.
+
 Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
@@ -50,6 +52,10 @@ Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule
 The Obsidian view and everything drawn in it, written as Svelte 5 components. A reactive view context holds the view state (section, selection, filters, per-board state) and is passed to every component.
 
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[src/view/task/batchSelect.ts#batchClick]] and [[src/view/task/batchSelect.ts#setBatchMode]].
+
+The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
+
+Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first.
 
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
 
@@ -64,6 +70,8 @@ The view is built from Svelte components, one folder per area of the screen; sma
 The sidebar is in `src/view/rail/`, the header and filter bars in `src/view/header/`, one component per board in `src/view/boards/`, task rows, groups, drag and drop and the detail drawer in `src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `src/view/controls/`, and modals in `src/view/modals/`.
 
 Entry points: `src/view/rail/Rail.svelte`, `src/view/header/Header.svelte`, `src/view/Body.svelte` (picks the board), `src/view/task/TaskRow.svelte` and `src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[src/view/rail/rail.ts#sectionCount]], [[src/view/header/actions.ts#cycleSortMode]], [[src/view/task/row.ts#taskMeta]], [[src/view/task/dragDrop.ts#taskDrag]], [[src/view/modals/addTask.ts#AddTaskModal]].
+
+Sidebar badges count with the same predicates as the boards they open, e.g. [[src/store.ts#isUnscheduled]] for "Unscheduled". Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens.
 
 Realizes: [[view#Section]].
 
