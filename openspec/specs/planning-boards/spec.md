@@ -163,8 +163,7 @@ open it in the detail drawer.
 
 "My week" SHALL show the seven days Monday to Sunday of the current week (shifted by ‹ and › by a
 week, reset by "This week"), one card per day with weekday, date, a "today" marker, the number of
-open tasks and a `+` button, with the same drop behavior as "My day". When opened, it SHALL scroll
-today's card into view.
+open tasks and a `+` button, with the same drop behavior as "My day".
 
 #### Scenario: Week starts on Monday
 - **GIVEN** today is Sunday 2026-12-06
@@ -185,10 +184,27 @@ today's card into view.
 - **WHEN** the user drops a task of Monday on Wednesday's card
 - **THEN** the task is rescheduled to Wednesday
 
+### Requirement: Scrolling to today
+
+When "My day" or "My week" is opened (clicking it in the sidebar, also when it is already open, or
+as the view's default section), the board SHALL scroll to today's card if it is shown. A card that
+fits in the board's height SHALL be centered vertically; a taller card SHALL be scrolled so that its
+top is at the top of the board.
+
 #### Scenario: Scroll to today
 - **GIVEN** today is Sunday and the week's cards do not all fit
 - **WHEN** the user opens "My week"
-- **THEN** Sunday's card is scrolled into view
+- **THEN** Sunday's card is scrolled into view, centered vertically
+
+#### Scenario: Tall today card
+- **GIVEN** today's card in "My day" is taller than the board
+- **WHEN** the user clicks "My day"
+- **THEN** the top of today's card is at the top of the board
+
+#### Scenario: Today not shown
+- **GIVEN** "My week" shows next week
+- **WHEN** the user clicks "My week"
+- **THEN** the board does not scroll
 
 ### Requirement: My month heatmap
 

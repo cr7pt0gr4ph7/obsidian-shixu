@@ -75,7 +75,7 @@ export class ShixuView extends ItemView {
       this.ctx.section = "day";
     }
     if (this.ctx.section === "month") this.ctx.needScrollMonthToSelected = true;
-    if (this.ctx.section === "week") this.ctx.needScrollWeekToToday = true;
+    if (this.ctx.section === "day" || this.ctx.section === "week") this.ctx.needScrollToToday = true;
     if (this.ctx.section === "schedule") this.ctx.needScrollScheduleToNow = true;
     await this.ctx.store.load();
     this.contentEl.empty();

@@ -55,7 +55,7 @@ export class ShixuViewContext {
   monthSelectedDate: string = $state(today());
   monthOnlyDone = $state(false);
   needScrollMonthToSelected = $state(false);
-  needScrollWeekToToday = $state(false);
+  needScrollToToday = $state(false); // "My day" / "My week": scroll today's card into view
   needScrollScheduleToNow = $state(false);
   planOffset = $state(0);
   scheduleOffset = $state(0);
@@ -105,7 +105,7 @@ export class ShixuViewContext {
     this.deferRowsUntilPainted();
     this.section = sec;
     if (sec === "month") this.needScrollMonthToSelected = true;
-    if (sec === "week") this.needScrollWeekToToday = true;
+    if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
     this.refresh();
   }

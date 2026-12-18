@@ -142,6 +142,74 @@ describe("planning boards", () => {
     });
   });
 
+  describe("scrolling to today", () => {
+    /** Board 500 px high; today's card `cardHeight` px high, 1000 px below the top of the board's content */
+    function fakeBoardLayout(cardHeight: number) {
+      const proto = HTMLElement.prototype;
+      const rect = vi.spyOn(proto, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        const board = this.closest<HTMLElement>(".sx-board");
+        const at = (top: number, height: number) => ({ top, height, bottom: top + height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON() {} }) as DOMRect;
+        if (this.matches(".sx-board")) return at(0, 500);
+        if (this.matches(".sx-day-card.is-today") && board) return at(1000 - board.scrollTop, cardHeight);
+        return at(0, 0);
+      });
+      Object.defineProperty(proto, "clientHeight", {
+        configurable: true,
+        get(this: HTMLElement) {
+          return this.matches(".sx-board") ? 500 : 0;
+        },
+      });
+      return () => {
+        rect.mockRestore();
+        delete (proto as { clientHeight?: number }).clientHeight; // back to Element.prototype's getter
+      };
+    }
+
+    // @tg: verifies:: [[openspec:planning-boards#Scrolling to today#Scroll to today]]
+    it("centers today's card in My week when it fits", async () => {
+      const h = await setup({ files: { Home: "" }, now: "2026-12-06T10:00" });
+      const restore = fakeBoardLayout(200);
+      try {
+        await h.click(h.railItem("My week"));
+        expect(h.$(".sx-board")!.scrollTop).toBe(850); // 1000 - (500 - 200) / 2
+      } finally {
+        restore();
+      }
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Scrolling to today#Tall today card]]
+    it("puts the top of a tall today card at the top of the board in My day, also when it is already open", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const restore = fakeBoardLayout(800);
+      try {
+        await h.click(h.railItem("My day"));
+        const board = h.$(".sx-board")!;
+        expect(board.scrollTop).toBe(1000);
+        board.scrollTop = 0;
+        await h.click(h.railItem("My day"));
+        expect(board.scrollTop).toBe(1000);
+      } finally {
+        restore();
+      }
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Scrolling to today#Today not shown]]
+    it("does not scroll when the week shown has no today card", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.click(h.railItem("My week"));
+      await h.click(navBtn(h, "›"));
+      const restore = fakeBoardLayout(200);
+      try {
+        const board = h.$(".sx-board")!;
+        board.scrollTop = 0;
+        await h.click(h.railItem("My week"));
+        expect(board.scrollTop).toBe(0);
+      } finally {
+        restore();
+      }
+    });
+  });
+
   describe("My week", () => {
     // @tg: verifies:: [[openspec:planning-boards#My week#Week starts on Monday]]
     it("shows Monday 2026-11-30 to Sunday 2026-12-06 on Sunday 2026-12-06", async () => {
@@ -159,12 +227,9 @@ describe("planning boards", () => {
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My week]]
-    it("moves by a week, scrolls today into view, counts open tasks and accepts drops", async () => {
-      const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    it("moves by a week, counts open tasks and accepts drops", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
       await h.click(h.railItem("My week"));
-      expect(spy.mock.contexts.some((el) => (el as Element).matches(".sx-day-card.is-today"))).toBe(true);
-      spy.mockRestore();
       expect(text(cardFor(h, "Dec 5").querySelector(".sx-col-count"))).toBe("2");
       await h.drag(h.row("a"), cardFor(h, "Dec 3"));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-03");

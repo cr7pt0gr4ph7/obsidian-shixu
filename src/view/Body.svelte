@@ -63,12 +63,30 @@
     });
   }
 
-  /** Scroll requested by date navigation: the month's selected day, this week's today card or the current hour */
+  /**
+   * Scroll today's card of "My day" or "My week" into view: centered when it fits in the board,
+   * otherwise with its top at the top of the board (inside the board's padding)
+   */
+  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]]
+  function scrollTodayIntoView() {
+    const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
+    if (!card) return;
+    const style = getComputedStyle(board);
+    const padTop = parseFloat(style.paddingTop) || 0;
+    const padBottom = parseFloat(style.paddingBottom) || 0;
+    const visible = board.clientHeight - padTop - padBottom;
+    const cardTop = card.getBoundingClientRect().top - board.getBoundingClientRect().top + board.scrollTop;
+    const height = card.getBoundingClientRect().height;
+    const top = height <= visible ? cardTop - padTop - (visible - height) / 2 : cardTop - padTop;
+    board.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  /** Scroll requested by date navigation: the month's selected day, today's day card or the current hour */
   $effect(() => {
     void ctx.rev;
     const section = ctx.section;
     const month = ctx.needScrollMonthToSelected;
-    const week = ctx.needScrollWeekToToday;
+    const todayCard = ctx.needScrollToToday;
     const schedule = ctx.needScrollScheduleToNow;
     untrack(() => {
       // The calendar's selected day only scrolls within the feed, never pushing the heatmap calendar off screen
@@ -81,9 +99,9 @@
           stream.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
       }
-      if (section === "week" && week) {
-        ctx.needScrollWeekToToday = false;
-        board.querySelector(".sx-day-card.is-today")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      if ((section === "day" || section === "week") && todayCard) {
+        ctx.needScrollToToday = false;
+        scrollTodayIntoView();
       }
       if (section === "schedule" && schedule) {
         ctx.needScrollScheduleToNow = false;
