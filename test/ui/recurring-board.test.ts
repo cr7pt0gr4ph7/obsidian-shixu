@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/recurring-board/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { setup, text } from "./harness";
+import { setup, TASKS, text } from "./harness";
 
 const REPEAT = { defaultSection: "repeat" as const };
 const columns = (h: Harness) => h.$$(".sx-col").map((c) => text(c.querySelector(".sx-col-name")));
@@ -55,5 +55,106 @@ describe("recurring board", () => {
 
     const y = await setup({ files: { Home: "- [ ] birthday 📅 2027-03-01 🔁 every year" }, settings: REPEAT });
     expect(columns(y)).toEqual(["Daily", "Every weekday", "Weekly", "Monthly", "Yearly", "Custom"]);
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Columns by rule]]
+  it("puts every day, every weekday, every week, every month and 每天 tasks into their columns", async () => {
+    const files = {
+      Home: [
+        "- [ ] d 📅 2026-12-05 🔁 every day",
+        "- [ ] wd 📅 2026-12-07 🔁 every weekday",
+        "- [ ] w 📅 2026-12-07 🔁 every week",
+        "- [ ] m 📅 2026-12-20 🔁 every month",
+        "- [ ] zh 📅 2026-12-05 🔁 每天",
+      ].join("\n"),
+    };
+    const h = await setup({ files, settings: REPEAT });
+    expect(h.titles(column(h, "Daily"))).toEqual(["d"]);
+    expect(h.titles(column(h, "Every weekday"))).toEqual(["wd"]);
+    expect(h.titles(column(h, "Weekly"))).toEqual(["w"]);
+    expect(h.titles(column(h, "Monthly"))).toEqual(["m"]);
+    expect(h.titles(column(h, "Custom"))).toEqual(["zh"]);
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Yearly column only with tasks]]
+  it("shows the Yearly column only once a task gets 🔁 every year", async () => {
+    const h = await setup({ files: { Home: "- [ ] birthday 📅 2027-03-01" }, settings: REPEAT });
+    expect(columns(h)).not.toContain("Yearly");
+    await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] birthday 📅 2027-03-01 🔁 every year\n");
+    await h.advance(1000);
+    expect(columns(h)).toEqual(["Daily", "Every weekday", "Weekly", "Monthly", "Yearly", "Custom"]);
+    expect(h.titles(column(h, "Yearly"))).toEqual(["birthday"]);
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Interval of one in its column]]
+  it("shows an every 1 week task in the Weekly column", async () => {
+    const h = await setup({ files: { Home: "- [ ] standup 📅 2026-12-07 🔁 every 1 week" }, settings: REPEAT });
+    expect(h.titles(column(h, "Weekly"))).toEqual(["standup"]);
+    expect(h.titles(column(h, "Custom"))).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Column counts]]
+  it("counts only the open tasks of a column", async () => {
+    const files = {
+      Home: [
+        "- [ ] a 📅 2026-12-07 🔁 every week",
+        "- [ ] b 📅 2026-12-08 🔁 every week",
+        "- [x] c 📅 2026-12-01 🔁 every week ✅ 2026-12-01",
+      ].join("\n"),
+    };
+    const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: false, plan: true, month: false } } });
+    expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(false);
+    expect(h.titles(column(h, "Weekly"))).toEqual(["a", "b"]);
+    expect(text(column(h, "Weekly").querySelector(".sx-done-head"))).toBe("Completed (1)");
+    expect(text(column(h, "Weekly").querySelector(".sx-col-count"))).toBe("2");
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#No plus in Custom]]
+  it("has a + button in every column but Custom", async () => {
+    const h = await setup({ files: { Home: "- [ ] birthday 📅 2027-03-01 🔁 every year" }, settings: REPEAT });
+    for (const name of ["Daily", "Every weekday", "Weekly", "Monthly", "Yearly"]) {
+      expect(column(h, name).querySelector(".sx-sec-add-btn"), name).not.toBeNull();
+    }
+    expect(column(h, "Custom").querySelector(".sx-sec-add-btn")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Add a monthly task]]
+  it("opens New task with 2026-12-18 and Monthly from + in Monthly", async () => {
+    const h = await setup({ files: { Home: "" }, settings: REPEAT, now: "2026-12-18T10:00" });
+    await h.click(column(h, "Monthly").querySelector(".sx-sec-add-btn")!);
+    const m = h.modal.contentEl;
+    expect(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-18");
+    const rep = m.querySelector(".sx-field-repeat") as HTMLSelectElement;
+    expect(rep.value).toBe("every month");
+    expect(rep.selectedOptions[0].text).toBe("Monthly");
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Search keeps completed tasks hidden]]
+  it("does not show a completed task matching the search while Hide completed is on", async () => {
+    const files = {
+      Home: ["- [x] Weekly report 📅 2026-12-01 🔁 every week ✅ 2026-12-01", "- [ ] report draft 📅 2026-12-07 🔁 every week"].join("\n"),
+    };
+    const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: true, plan: true, month: false } } });
+    await h.type(h.$(".sx-search") as HTMLInputElement, "report");
+    expect(h.titles(column(h, "Weekly"))).toEqual(["report draft"]);
+    expect(h.queryRow("Weekly report")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Search in Recurring]]
+  it("shows only the repeating tasks that match the search", async () => {
+    const files = {
+      Home: ["- [ ] Water plants 📅 2026-12-05 🔁 every day", "- [ ] Weekly report 📅 2026-12-07 🔁 every week"].join("\n"),
+    };
+    const h = await setup({ files, settings: REPEAT });
+    await h.type(h.$(".sx-search") as HTMLInputElement, "plants");
+    expect(h.titles()).toEqual(["Water plants"]);
+  });
+
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Subtasks with repeat rules]]
+  it("does not show a repeating subtask of a task without a repeat rule", async () => {
+    const h = await setup({ files: { Home: "- [ ] a\n    - [ ] b 🔁 every day" }, settings: REPEAT });
+    expect(h.store.lists[0].tasks[0].children.map((t) => t.title)).toEqual(["b"]);
+    expect(h.queryRow("b")).toBeNull();
+    expect(h.queryRow("a")).toBeNull();
   });
 });
