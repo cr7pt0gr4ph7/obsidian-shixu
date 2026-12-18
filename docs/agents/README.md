@@ -74,7 +74,8 @@ What it covers:
 
 [`svelte-views.md`](svelte-views.md) explains the main view after its rewrite in
 Svelte 5 (`v2` and later): which parts are components and which are still
-imperative (modals, controls, suggestions), and how to change them.
+imperative (the confirmation and text prompt dialogs, suggestions), and how
+to change them.
 
 What it covers:
 
@@ -86,6 +87,8 @@ What it covers:
 - **Events:** Svelte delegates handlers to `contentEl`, where the view's key
   handler also listens; why it is added after mounting and checks
   `ev.cancelBubble`.
+- **Modals** as components mounted by `SvelteModal`, and the form controls
+  (`PillGroup`, `SmartPreview`, `autoSize`).
 - **Attachments** for icons, swipe gestures and drag and drop; keyed blocks,
   focus restoring with `data-focus-key`, scrolling, and pitfalls seen so far.
 

@@ -13,7 +13,9 @@ What is Svelte and what isn't:
 | The `ItemView` (`src/view/view.ts`) | Plain TypeScript. Mounts `ShixuApp.svelte` into `contentEl` and unmounts it on close. |
 | Sidebar, header, filter bars, batch bar, all boards, task rows, detail drawer, memo and statistics boards | Svelte components under `src/view/**`. |
 | Figures of the statistics board and the Markdown reports | Plain functions in `src/stats.ts` (`computeStats()`, `build*MarkdownReport()`), unit tested in Node; `StatsBoard.svelte` only displays them. |
-| Modals (`src/view/modals/*`), controls in `src/view/controls/*`, suggestions in `src/view/suggest/*` | Still imperative. |
+| "New task" and list appearance modals | `Modal` subclasses (`addTask.ts`, `appearance.ts`) that extend `SvelteModal` (`src/view/modals/svelteModal.ts`): it mounts a component (`AddTask.svelte`, `ListAppearance.svelte`) into `contentEl` on open and unmounts it on close. Callers still use `new AddTaskModal(...).open()`. |
+| Form controls (`src/view/controls/`) | `PillGroup.svelte` (single-choice pills with roving tabindex, arrow, Home/End and number keys; `focusGroup` adds `data-focus-*` attributes), `SmartPreview.svelte` (quick-add chips), and the `autoSize()` attachment for textareas that grow with their text. |
+| `ConfirmModal`, `TextPromptModal`, suggestions in `src/view/suggest/*` | Still imperative. The two dialogs are deliberately left so (a comment in each says why): they are built once and have no state to keep in sync. The suggestions extend Obsidian's `AbstractInputSuggest` and are attached to inputs from components. |
 | Styles | Separate SCSS in `src/styles/`, built to `styles.css`. Components have no `<style>` blocks (the compiler runs with `css: "external"`). |
 
 ## 1. Build and type check
@@ -111,13 +113,26 @@ that shouldn't re-run it in `untrack(...)`.
   in `$effect.pre` and don't overwrite the value while the user types; see
   `src/view/header/SearchBox.svelte`.
 
-## 6. Tests
+## 6. Modals
+
+To turn a modal into a component, extend `SvelteModal`, set the modal's classes
+and title in `onOpen()`, then call `this.mountContent(Component, props)`. Pass
+`close: () => this.close()` and whatever else the content needs (`app`,
+`store`, and `modalEl` for key handling on the whole modal, as in
+`AddTask.svelte`). Options that only give initial values are read once, with
+`// svelte-ignore state_referenced_locally` above.
+
+The component is mounted into `contentEl`, so Svelte delegates its event
+handlers there. A listener on `modalEl` (outside the mount target) runs after
+them.
+
+## 7. Tests
 
 Component smoke tests live in `test/view/` and run in jsdom; see
 [`unit-tests.md`](unit-tests.md#component-tests). Check UI changes in real
 Obsidian as well ([`testing-in-obsidian.md`](testing-in-obsidian.md)).
 
-## 7. Pitfalls seen so far
+## 8. Pitfalls seen so far
 
 - **`state_referenced_locally`** when a component assigns a prop-derived value
   to `ctx` at the top level of `<script>`. Do it in `$effect.pre(...)`.
