@@ -29,6 +29,9 @@
   background: #f5f5f7 !important;
   overflow: hidden;
   outline: none;
+  &.sx-rail-drawer {
+    position: relative;
+  }
   @include phone {
     // Normal vertical flow, so the Obsidian Mobile floating toolbar doesn't cover the bottom bar.
     // Drawers are positioned relative to .sx-root, right below the Obsidian top bar (not under the status bar).

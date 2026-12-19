@@ -183,6 +183,29 @@ describe("main view", () => {
   });
 
   describe("header", () => {
+    // @tg: verifies:: [[openspec:main-view#Header stays on one line#Menu button before the phone header]]
+    it("shows ⋯ and keeps search, date navigation and day spans in the collapse step before the phone header", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      // what fitLayout() sets when the header's third breakpoint doesn't fit but its fourth does (jsdom has no layout)
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-toggle", "sx-cmp-span", "sx-cmp-more");
+      const shown = (el: Element | null) => !!el && css(el).display !== "none";
+      const navTexts = h.$$(".sx-nav > button", h.header).filter(shown).map((b) => text(b));
+      expect(navTexts).toEqual(["‹", "Today", "›"]);
+      expect(shown(h.$(".sx-seg-group", h.header))).toBe(true);
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
+      expect(shown(h.$(".sx-mobile-more-btn", h.header))).toBe(true);
+      expect(shown(h.$(".sx-header-add", h.header))).toBe(true);
+      for (const sel of [".sx-collapsible", ".sx-undo-btn", ".sx-hide-done-toggle", ".sx-hide-done-btn", ".sx-mobile-search-btn", ".sx-mobile-menu-btn"])
+        for (const el of h.$$(sel, h.header)) expect(shown(el), sel).toBe(false);
+      expect(h.$(".sx-undo-btn", h.header)).not.toBeNull();
+      // the full menu, as on a phone
+      await h.click(h.$(".sx-mobile-more-btn", h.header)!);
+      const titles = h.menu.titles().filter(Boolean);
+      for (const t of ["Previous day", "Back to today", "Next day", "Today only", "Copy daily report", "Batch edit"]) expect(titles).toContain(t);
+      expect(titles.some((t) => t.startsWith("Undo"))).toBe(true);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Header#Header of My day]]
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });

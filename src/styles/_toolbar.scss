@@ -37,7 +37,7 @@
     background: rgba(20, 21, 24, 0.80);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
-  @include phone {
+  @include phone-header-self {
     // Compact top toolbar: first row [☰ title ... 🔍 +], second row toolbar scrolls smoothly horizontally,
     // never truncated
     align-items: center !important;
@@ -45,14 +45,19 @@
 }
 
 @include phone {
-  .sx-header,
   .sx-filterbar {
     @include no-select;
   }
 }
 
 .sx-header {
-  @include phone {
+  @include phone-header-self {
+    @include no-select;
+  }
+}
+
+.sx-header {
+  @include phone-header-self {
     // Ultra-compact single top bar (only 48px high, giving 85%+ of the screen back to tasks!)
     height: 48px !important;
     min-height: 48px !important;
@@ -66,7 +71,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  @include phone {
+  @include phone-header-desc {
     order: 1;
     display: flex;
     align-items: center;
@@ -81,7 +86,7 @@
   font-weight: 700;
   color: var(--sx-title-ink);
   letter-spacing: -0.2px;
-  @include phone {
+  @include phone-header-desc {
     font-size: 17px !important;
     font-weight: 600 !important;
     white-space: nowrap;
@@ -95,7 +100,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  @include phone {
+  @include phone-header-desc {
     justify-content: space-between;
     order: 2;
     width: auto !important;
@@ -475,8 +480,8 @@
   height: 15px;
 }
 
-.sx-root button.sx-header-add:not(.clickable-icon) {
-  @include phone {
+@include phone-header {
+  button.sx-header-add:not(.clickable-icon) {
     width: 32px !important;
     height: 32px !important;
   }
@@ -487,8 +492,8 @@
   display: none !important;
 }
 
-.sx-root button.sx-mobile-menu-btn:not(.clickable-icon) {
-  @include phone {
+@include rail-drawer-header {
+  button.sx-mobile-menu-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -508,8 +513,8 @@
   }
 }
 
-@include phone {
-  .sx-root button.sx-mobile-search-btn:not(.clickable-icon) {
+@include phone-header {
+  button.sx-mobile-search-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -522,13 +527,15 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  .sx-root button.sx-mobile-search-btn.is-on {
+  button.sx-mobile-search-btn.is-on {
     background-color: rgba(0, 113, 227, 0.12) !important;
     color: #0071e3 !important;
   }
-  .theme-dark .sx-root button.sx-mobile-search-btn {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #cbd5e1 !important;
+  button.sx-mobile-search-btn {
+    .theme-dark & {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #cbd5e1 !important;
+    }
   }
 }
 
@@ -537,8 +544,8 @@
   display: none !important;
 }
 
-@include phone {
-  .sx-root button.sx-mobile-more-btn:not(.clickable-icon) {
+@include header-more {
+  button.sx-mobile-more-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -551,8 +558,71 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  .theme-dark .sx-root button.sx-mobile-more-btn {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #cbd5e1 !important;
+  button.sx-mobile-more-btn {
+    .theme-dark & {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #cbd5e1 !important;
+    }
+  }
+}
+
+// Collapse steps that keep the header on one line, set by fitLayout() (src/view/header/fit.ts)
+.sx-root .sx-header {
+  // measureHeader(): the header on one line at its natural width, whatever room it has
+  &.sx-header-measure {
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    max-width: none !important;
+  }
+  .sx-hide-done-btn {
+    display: none;
+  }
+  &.sx-cmp-btns .sx-collapsible {
+    padding: 0 8px;
+    .sx-btn-label {
+      display: none;
+    }
+  }
+  &.sx-cmp-toggle {
+    .sx-hide-done-toggle {
+      display: none;
+    }
+    button.sx-hide-done-btn {
+      display: inline-flex;
+      padding: 0 7px;
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+    }
+  }
+  // The `⋯` button takes over the rest; the search box, date navigation, day spans and layout switch stay
+  &.sx-cmp-more {
+    .sx-collapsible,
+    .sx-undo-btn,
+    .sx-hide-done-toggle,
+    .sx-hide-done-btn,
+    .sx-month-done-toggle {
+      display: none !important;
+    }
+  }
+  // Outside the phone header `⋯` has the size of the other header buttons, so the header keeps its height
+  &.sx-cmp-more:not(.sx-cmp-phone) button.sx-mobile-more-btn:not(.clickable-icon) {
+    width: 28px;
+    height: 28px;
+  }
+  &.sx-cmp-span {
+    .sx-seg-long {
+      display: none;
+    }
+    // The short label ("1", "3", "7") is drawn from data-short, so it stays out of the button's text
+    .sx-seg-btn::after {
+      content: attr(data-short);
+    }
+  }
+  @include phone-header-self {
+    button.sx-hide-done-btn {
+      display: none !important;
+    }
   }
 }
