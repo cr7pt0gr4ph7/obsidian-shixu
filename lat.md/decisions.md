@@ -680,3 +680,119 @@ Reordering works the same on desktop and phones, and from the keyboard.
 </consequence>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: primary}
+
+## Inline add row after the open tasks
+
+The "Add task" line sits after the open tasks and above the completed ones; in kanban list columns it is pinned below the scrolling tasks.
+
+A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` renders the line outside the blocks of its rows, so adding the first task to an empty card does not remount the field and it keeps the focus.
+
+<option outcome="rejected">
+
+At the top of each card: always in view, but the new task appears at the other end of a long list, and the first thing under every header would be an input.
+
+</option>
+
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+- motivated_by:: [[decisions#Group headers follow the row order]] {weight: secondary, note: "the line sits after the last row, whatever group that row is in"}
+
+## Add task line always shown, muted
+
+At rest the line is muted text with a plus icon in every expanded card, on the desktop and on phones. It becomes a field only when used, and only one field is open at a time.
+
+A line that is always there can be found without knowing about it, and behaves the same with a mouse, a keyboard and a finger. At rest it is one button per card whose click Svelte delegates to the view's root, in line with [[decisions#Cheap setup per task row]] and [[decisions#First paint before all rows]].
+
+<option id="add-line-on-hover" outcome="deferred">
+
+Show the line only while the card is hovered or has the focus: calmer boards, but the line cannot be found without moving the pointer over a card, and phones would need a different rule. Left to a later decision.
+
+</option>
+
+<option id="add-line-in-focused-card" outcome="deferred">
+
+Show the line only in the card of the selected task and in empty cards: the fewest lines, but which card has it changes as the selection moves, and the other cards fall back to `+`. Left to a later decision.
+
+</option>
+
+<option outcome="rejected">
+
+A text field in every card: ten cards show ten inputs.
+
+</option>
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary}
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
+
+## Plus buttons and N keep opening the dialog
+
+The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.
+
+The dialog stays one key away for tasks that need its other fields, existing habits and scenarios keep working, and collapsed cards and the boards without a line still have a way to add. Day cards keep relying on `+` as the visible "New task" of their menu. Shift+`N` opens the field of the selected task's card, otherwise of the first card with a line ([[src/view/keyboard.ts#openAddRowForSelection]]).
+
+<option outcome="rejected">
+
+`+` opens the field and the dialog is reached from the field's expand button: one way to add per card, but collapsed cards would have to expand first and about ten scenarios change.
+
+</option>
+
+<option outcome="rejected">
+
+`N` opens the field and Shift+`N` the dialog: gives the faster way the known key, but changes what a learned key does. A separate letter (`A`) was also considered; Shift+`N` keeps both ways on one key.
+
+</option>
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: secondary}
+- motivated_by:: [[decisions#Shortcuts named in tooltips]] {weight: secondary, note: "the line's tooltip names Shift+N"}
+
+## Keys of the add field
+
+Enter and Ctrl/Cmd+Enter add the task; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
+
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+
+<consequence kind="bad">
+
+Shift+Enter differs from the dialog's title input, where it does nothing. The dialog can be aligned in a later change.
+
+</consequence>
+
+<option outcome="rejected">
+
+No "add as done" in the field, dialog only: simpler, but logging finished work is a typical use of a quick line.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Input method editors]] {weight: primary}
+
+## Text is never added without a key
+
+When the focus leaves a field with text, the text stays in the field as a draft; it is dropped when the board is left.
+
+A click elsewhere is often a slip or a look at another task. Adding on blur would create tasks the user did not confirm, each a file change and an undo step; discarding on blur would lose typed text. Drafts are kept per card in `ctx.addRowDrafts`, so a field closed by opening another one shows its text again when reopened; switching boards clears them.
+
+<option outcome="rejected">
+
+Add the task when the focus leaves the field.
+
+</option>
+
+## Changeable list chip on day cards
+
+On day cards the field shows the target list as a chip that opens the list suggestions.
+
+A day card gives a date but no list, and the task must go to one. Showing the list before Enter avoids tasks in the wrong file; changing it in place avoids a trip to the dialog. The chip is a list input with the suggestions of the dialog's list input, including "New list"; the picked list becomes the remembered list for the next new task.
+
+<option outcome="rejected">
+
+A read-only chip, or no chip with the last used list taken silently: the user learns the list only from the notice, after the file was changed.
+
+</option>
+
+<option outcome="rejected">
+
+The upstream `List: text` prefix: not part of quick-add parsing, invisible, and a title with a colon could be taken for a list.
+
+</option>
+
+- motivated_by:: [[decisions#New lists from the list input right away]] {weight: secondary}

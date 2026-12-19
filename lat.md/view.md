@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, sidebar, list-boards, planning-boards, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos]
+openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos]
 ---
 # The Shixu view
 
@@ -149,6 +149,27 @@ A row's frame counts as the row: clicks on its border, on the space around its s
 
 In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
 
+## Add task line
+
+A muted "Add task" line after the open tasks of list sections, the single list, kanban list columns (pinned below the tasks) and the day cards of "My day" and "My week"; a click or Shift+`N` turns it into a field.
+
+Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `src/view/AddRow.svelte`; opening it goes through [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
+
+It is not shown in collapsed cards, in batch mode, in the kanban "All" column or on the other boards (see the open change `inline-add-row-more-boards`).
+
+- defines:: [[openspec:inline-add-row#Add task line]]
+- defines:: [[openspec:inline-add-row#Opening the field]]
+- defines:: [[openspec:inline-add-row#Adding a task]]
+- defines:: [[openspec:inline-add-row#Adding a task as done]]
+- defines:: [[openspec:inline-add-row#Defaults from the card]]
+- defines:: [[openspec:inline-add-row#List chip]]
+- defines:: [[openspec:inline-add-row#Live preview in the field]]
+- defines:: [[openspec:inline-add-row#Handing over to the dialog]]
+- defines:: [[openspec:inline-add-row#Leaving the field]]
+- defines:: [[openspec:inline-add-row#Focus and scroll after adding]]
+- defines:: [[openspec:inline-add-row#Input method editors in the field]]
+- defines:: [[openspec:inline-add-row#Add task line on phones]]
+
 ## Menu button
 
 The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section and column headers it is always shown.
@@ -208,9 +229,9 @@ The order of tasks on every board: "Priority first", "Date first" or "Manual". O
 
 ## Keyboard
 
-The view handles its own keys while it has focus: `N` new task, `/` search, `↑`/`↓` select, Space complete, Ctrl/Cmd+Z undo, and a layered Escape.
+The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Space complete, Ctrl/Cmd+Z undo, and a layered Escape.
 
-Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]].
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field.
 
 Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
 
@@ -219,7 +240,7 @@ Keys an input method editor sends while it composes text are left to it and trig
 
 ### Shortcut tooltips
 
-A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)".
+A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)", "Add task (Shift+N)".
 
 The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
 
@@ -232,6 +253,8 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 Below 760 pixels the view switches to a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off.
+
+The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus.
 
 - defines:: [[openspec:mobile#Phone layout]]
 - defines:: [[openspec:mobile#Mobile overflow menu]]
