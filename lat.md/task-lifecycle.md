@@ -14,9 +14,12 @@ A task is created from the "New task" dialog, a subtask input or an import. The 
 
 The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done. With the "Keep open" toggle (infinity icon) on, the dialog stays open after saving, with the title and note cleared, for entering several tasks in a row.
 
+The dialog can also collect subtasks before the task exists, with the same rows as the detail drawer. They are kept in the dialog until it is submitted and are then written with the task in one change and one undo step, each parsed with quick add.
+
 - defines:: [[openspec:task-operations#Adding a task]]
 - defines:: [[openspec:new-task-dialog#Creating the task]]
 - defines:: [[openspec:new-task-dialog#Create as done]]
+- defines:: [[openspec:new-task-dialog#Subtasks in the dialog]]
 - defines:: [[openspec:new-task-dialog#Keep open]]
 
 ### Quick add

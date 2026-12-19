@@ -569,3 +569,27 @@ describe("list appearance in the frontmatter", () => {
     expect([yamlScalar("#abc"), yamlScalar("teal"), yamlScalar("book-open")]).toEqual(['"#abc"', "teal", "book-open"]);
   });
 });
+
+describe("TaskStore addTask with subtasks", () => {
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#One undo step]]
+  it("writes the subtasks with the task in one change, parsing each with quick add", async () => {
+    const written = new Map<string, string>();
+    const app = {
+      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+    };
+    const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
+    store.lists = [{ name: "A", path: "T/A.md", frontmatter: "", preamble: "", tasks: [] }] as never;
+    const id = await store.addTask("A", "Paint room", undefined, {
+      subtasks: [{ title: "Buy paint #shop" }, { title: "  " }, { title: "Tape edges", done: true }],
+    });
+    const task = store.find(id!)!.task;
+    expect(task.children.map((c) => [c.title, c.tags, c.status])).toEqual([
+      ["Buy paint", ["shop"], " "],
+      ["Tape edges", [], "x"],
+    ]);
+    expect(task.children[1].completedAt).not.toBeNull();
+    expect(written.get("T/A.md")).toMatch(/^# A\n\n- \[ \] Paint room.*\n  - \[ \] Buy paint #shop.*\n  - \[x\] Tape edges.*\n$/);
+    expect(written.size).toBe(1);
+    expect((store as unknown as { undoStack: unknown[] }).undoStack).toHaveLength(1);
+  });
+});

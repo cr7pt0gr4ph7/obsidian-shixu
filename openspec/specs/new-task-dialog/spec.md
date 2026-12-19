@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Defines the "New task" dialog used everywhere a task is created: its fields, presets from the
-context, "Create as done", "Keep open", keyboard submission and the "Quick add task" command.
+Defines the "New task" dialog used everywhere a task is created: its fields, subtasks, presets from
+the context, "Create as done", "Keep open", keyboard submission and the "Quick add task" command.
 
 ## Requirements
 
@@ -84,6 +84,38 @@ completes the tag under the cursor.
 - **GIVEN** the tag `#travel` exists and the tags input holds `#fam #tra`
 - **WHEN** the user picks `#travel` from the suggestions
 - **THEN** the tags input holds `#fam #travel`
+
+### Requirement: Subtasks in the dialog
+
+Below the note, the dialog SHALL have a "Subtasks" section like the detail drawer's: an input that
+adds a subtask on Enter and keeps focus for the next one, and for each added subtask a checkbox, an
+editable title (empty reverts) and a `×` button (remove). A count `done/total` SHALL be shown in the
+heading. Enter in the subtask input SHALL NOT create the task; Ctrl/Cmd+Enter SHALL. When the task is
+created, its subtasks SHALL be written with it in one change, each parsed with quick-add parsing and
+checked ones as completed; text left in the subtask input SHALL become one more subtask.
+
+#### Scenario: Add subtasks before creating the task
+- **WHEN** the user enters the title `Paint room`, types `Buy paint` in the subtask input, presses Enter, types `Paint wall`, presses Enter and clicks "Create task"
+- **THEN** `- [ ] Paint room` is added with the subtasks `  - [ ] Buy paint` and `  - [ ] Paint wall`
+
+#### Scenario: Enter in the subtask input
+- **GIVEN** the subtask input is empty
+- **WHEN** the user presses Enter in it
+- **THEN** no subtask is added and the task is not created
+
+#### Scenario: Checked and removed subtasks
+- **GIVEN** the subtasks `A`, `B` and `C` were added in the dialog
+- **WHEN** the user checks `A`, clicks `×` on `B` and creates the task
+- **THEN** the task is added with the completed subtask `A` and the open subtask `C`, and the heading showed `1/2`
+
+#### Scenario: Unfinished subtask input
+- **GIVEN** the subtask input holds `Clean up`
+- **WHEN** the user presses Ctrl+Enter
+- **THEN** the task is created with `Clean up` as its last subtask
+
+#### Scenario: One undo step
+- **WHEN** the user creates a task with two subtasks and then undoes
+- **THEN** the task and both subtasks are removed together
 
 ### Requirement: Date presets and inputs
 
@@ -200,13 +232,18 @@ that date as completion date, for logging work already done.
 The dialog SHALL have a "Keep open" toggle button with an infinity icon at the left of its
 buttons, with the tooltip "Leave the "New Task" dialog open after creating the task". While it is on,
 "Create task" and "Create as done" (also from the keyboard) SHALL add the task and show the notice
-but keep the dialog open: the title and note SHALL be cleared, all other fields SHALL keep their
+but keep the dialog open: the title, note and subtasks SHALL be cleared, all other fields SHALL keep their
 values and the title SHALL get the focus. The toggle SHALL be off whenever the dialog opens.
 
 #### Scenario: Create several tasks in a row
 - **GIVEN** "Keep open" is on and the list `Work` and the due date 2026-12-20 are chosen
 - **WHEN** the user enters `First` with a note and presses Enter, then enters `Second` and clicks "Create task"
 - **THEN** both tasks are added to `Work` with the date 2026-12-20, the dialog stays open, and the title and note are empty with the focus in the title
+
+#### Scenario: Subtasks cleared for the next task
+- **GIVEN** "Keep open" is on
+- **WHEN** the user creates `First` with the subtask `A`
+- **THEN** the dialog shows no subtasks, and the next task is created without `A`
 
 #### Scenario: Reset when the dialog closes
 - **GIVEN** the user turned "Keep open" on and closed the dialog

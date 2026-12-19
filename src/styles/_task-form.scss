@@ -658,3 +658,54 @@
   border-color: var(--sx-focus-ring) !important;
   box-shadow: var(--sx-focus-glow) !important;
 }
+
+// Subtasks of the new task modal: the rows and the add input of the detail drawer
+.sx-addmodal .sx-add-subs {
+  --sx-title-ink: var(--text-normal);
+  --sx-meta-ink: #9ca3af;
+  gap: 4px;
+  .sx-col-count {
+    @include count-text;
+    .theme-dark & {
+      @include count-text-dark;
+    }
+  }
+  .sx-subtask button {
+    border-radius: 6px;
+  }
+  .sx-subtask input[type="text"] {
+    border-radius: 6px;
+    padding-inline: 6px;
+  }
+  .sx-sub-add-box {
+    background: #f4f5f7;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    .theme-dark & {
+      background: #252832;
+    }
+    @include phone {
+      height: 40px;
+      padding: 0 12px;
+    }
+  }
+  .sx-quickadd-box input {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: var(--sx-title-ink);
+    font-size: 12.5px;
+    box-shadow: none;
+    outline: none;
+  }
+  .sx-subtask input[type="text"]:focus,
+  .sx-sub-add-box:focus-within,
+  .sx-subtask button:focus {
+    @include focus-glow;
+  }
+}
