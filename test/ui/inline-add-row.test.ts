@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// UI tests for openspec/changes/inline-add-row/specs/inline-add-row/spec.md (the "Add task" line)
+// UI tests for openspec/specs/inline-add-row/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";

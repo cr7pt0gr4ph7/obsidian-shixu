@@ -1,0 +1,313 @@
+# inline-add-row Specification
+
+## Purpose
+
+Defines the "Add task" line in cards and columns: where it is shown, the field it turns into, its
+keys, the defaults it takes from its card, the live preview, the list chip of day cards, handing
+over to the "New task" dialog, focus and scroll after adding, input method editors and phones.
+
+## Requirements
+
+### Requirement: Add task line
+
+The plugin SHALL show an "Add task" line with a plus icon after the open tasks and above the
+completed tasks of: each list section of "All" in the list layout, the single list, and each day
+card of "My day" and "My week". In each list column of the kanban layout the line SHALL be pinned
+below the column's tasks, so it stays visible while the column is scrolled. At rest the line SHALL
+be muted text without a field, also on cards without tasks. The line SHALL NOT be shown in a
+collapsed section or card, in batch mode, in the "All" column of the kanban layout, or on the other
+boards. Its tooltip SHALL be "Add task (Shift+N)".
+
+#### Scenario: Line in a list section
+- **GIVEN** the list `Home` has two open tasks and one completed task
+- **WHEN** "All" is shown in the list layout
+- **THEN** the `Home` section shows "Add task" below the two open tasks and above "Completed"
+
+#### Scenario: No field at rest
+- **GIVEN** "All" shows five list sections
+- **THEN** each shows the line "Add task" and no text field is shown
+
+#### Scenario: Empty card
+- **GIVEN** the list `Home` has no tasks
+- **WHEN** "All" is shown in the list layout with the quick filter "All"
+- **THEN** the `Home` section shows "No tasks" and the line "Add task"
+
+#### Scenario: Pinned in a kanban column
+- **GIVEN** the `Work` column of the kanban layout has more tasks than fit and is scrolled to its top
+- **THEN** "Add task" is visible at the bottom of the `Work` column
+
+#### Scenario: Kanban All column
+- **WHEN** "All" is shown in the kanban layout
+- **THEN** the "All" column shows no "Add task" line
+
+#### Scenario: Day cards
+- **WHEN** "My day" shows three days
+- **THEN** each expanded day card shows "Add task" below its open tasks
+
+#### Scenario: Collapsed card
+- **GIVEN** the user collapsed the `Work` section of "All"
+- **THEN** the `Work` section shows no "Add task" line
+
+#### Scenario: Batch mode
+- **WHEN** the user turns batch mode on
+- **THEN** no "Add task" line is shown
+
+#### Scenario: Other boards
+- **WHEN** "Matrix", "Schedule", "My month", "Unscheduled" or "Recurring" is shown
+- **THEN** no "Add task" line is shown
+
+### Requirement: Opening the field
+
+Clicking the "Add task" line SHALL turn it into a text field in place, with the focus in it. Only
+one field SHALL be open at a time: opening another one closes the first. Shift+`N` (see main-view
+"Keyboard shortcuts") SHALL open the field of the card that holds the selected task, otherwise of
+the first card that shows the line, and scroll it into view.
+
+#### Scenario: Click opens the field
+- **WHEN** the user clicks "Add task" in the `Home` section
+- **THEN** the line becomes a text field with the focus in it, and the other sections still show the line
+
+#### Scenario: One field at a time
+- **GIVEN** the field of the `Home` section is open and empty
+- **WHEN** the user clicks "Add task" in the `Work` section
+- **THEN** the field of `Work` is open and `Home` shows the line again
+
+#### Scenario: Shift+N with a selected task
+- **GIVEN** a task of the list `Work` is selected in "All"
+- **WHEN** the user presses Shift+`N`
+- **THEN** the field of the `Work` section opens with the focus in it
+
+#### Scenario: Shift+N without a selection
+- **GIVEN** "My day" is shown and no task is selected
+- **WHEN** the user presses Shift+`N`
+- **THEN** the field of today's card opens
+
+### Requirement: Adding a task
+
+Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
+by quick-add parsing, show the notice "Added to <list>", clear the field and keep it open. When the
+task is not shown in the card it was typed in because of a recognized date, the notice SHALL also
+name the date. An empty field SHALL add nothing. A second submission while one is in progress SHALL
+be ignored. Each added task SHALL be one undo step.
+
+#### Scenario: Add with Enter
+- **GIVEN** the field of the `Home` section is open
+- **WHEN** the user types `Buy bread` and presses Enter
+- **THEN** `- [ ] Buy bread` is appended to `Home`, the notice "Added to "Home"" is shown and the field is empty and open
+
+#### Scenario: Several tasks in a row
+- **GIVEN** the field of the `Home` section is open
+- **WHEN** the user types `First`, presses Enter, types `Second` and presses Enter
+- **THEN** `Home` ends with the tasks `First` and `Second`, in this order
+
+#### Scenario: Ctrl+Enter adds
+- **WHEN** the user types `Buy bread` and presses Ctrl+Enter (Cmd+Enter on macOS)
+- **THEN** the open task `Buy bread` is added and the field stays open
+
+#### Scenario: Quick-add parsing
+- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
+- **WHEN** the user types `Report tomorrow 3pm #work` and presses Enter
+- **THEN** `- [ ] Report #work 📅 2026-12-19 ⏰ 15:00` is appended to `Home`
+
+#### Scenario: Empty field
+- **WHEN** the user presses Enter in the empty field
+- **THEN** no task is added and the field stays open
+
+#### Scenario: Task lands on another day
+- **GIVEN** today is 2026-12-18 and the field of today's card in "My day" is open with the list `Home`
+- **WHEN** the user types `Dentist tomorrow` and presses Enter
+- **THEN** the task is added with the date 2026-12-19 and the notice reads "Added to "Home" · Tomorrow"
+
+#### Scenario: Undo an added task
+- **GIVEN** the user added `First` and `Second` from the field and left it
+- **WHEN** the user presses Ctrl+Z
+- **THEN** `Second` is removed and `First` stays
+
+### Requirement: Adding a task as done
+
+Shift+Enter or Ctrl/Cmd+Shift+Enter in the field SHALL add the task as done, as "Create as done" of
+the "New task" dialog does: completed on its date, or on today when it has none, with the notice
+"Added completed task to <list>". The field SHALL be cleared and stay open.
+
+#### Scenario: Shift+Enter adds as done
+- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
+- **WHEN** the user types `Call mum` and presses Shift+Enter
+- **THEN** `Call mum` is added to `Home` as a completed task with the date 2026-12-18, the notice "Added completed task to "Home"" is shown and the field is empty and open
+
+#### Scenario: Ctrl+Shift+Enter adds as done
+- **WHEN** the user types `Call mum` and presses Ctrl+Shift+Enter (Cmd+Shift+Enter on macOS)
+- **THEN** `Call mum` is added as a completed task
+
+### Requirement: Defaults from the card
+
+A task added from the field SHALL get the list of its list section, single list or kanban column,
+or the date of its day card, and the active tag. Values recognized in the text SHALL take
+precedence, and tags from both SHALL be combined. On a day card the list SHALL be the one shown by
+the list chip.
+
+#### Scenario: List of the section
+- **WHEN** the user adds `Buy bread` from the field of the `Home` section
+- **THEN** the task is added to `Home` without a date
+
+#### Scenario: Date of the day card
+- **WHEN** the user adds `Buy bread` from the field of the card of 2026-12-21 in "My week"
+- **THEN** the task is added with the date 2026-12-21
+
+#### Scenario: Active tag
+- **GIVEN** the tag filter `#errand` is active
+- **WHEN** the user adds `Buy bread #food` from the field of the `Home` section
+- **THEN** the task gets the tags `#food` and `#errand`
+
+#### Scenario: Typed date wins over the card
+- **GIVEN** today is 2026-12-18
+- **WHEN** the user adds `Dentist tomorrow` from the field of the card of 2026-12-18
+- **THEN** the task is added with the date 2026-12-19
+
+### Requirement: List chip
+
+On day cards the open field SHALL show a chip with the name of the list the task goes to, in the
+list's color: the list of an active list filter, otherwise the list used for the previous new task,
+otherwise the first list. Clicking the chip SHALL open the list suggestions, including "New list";
+the picked list SHALL be used for the tasks added next and remembered as the default for the next
+new task. The fields of list sections, the single list and kanban columns SHALL show no chip.
+
+#### Scenario: Chip shows the previous list
+- **GIVEN** the user's previous new task went to the list `Errands`
+- **WHEN** the user opens the field of today's card in "My day"
+- **THEN** the field shows the chip `Errands`
+
+#### Scenario: Change the list
+- **GIVEN** the field of today's card shows the chip `Errands`
+- **WHEN** the user clicks the chip, picks `Work` and adds `Send report`
+- **THEN** the task is added to `Work`, the chip shows `Work` and the focus is in the field
+
+#### Scenario: Picked list is remembered
+- **GIVEN** the user picked `Work` in the chip and added a task
+- **WHEN** the user opens "New task" from the header of "All"
+- **THEN** the list `Work` is selected
+
+#### Scenario: No chip in a list section
+- **WHEN** the user opens the field of the `Home` section
+- **THEN** the field shows no list chip
+
+### Requirement: Live preview in the field
+
+While the user types in the field, the plugin SHALL show the chips of quick-add parsing "Live
+preview" below it. The preview SHALL take no room while nothing is recognized.
+
+#### Scenario: Chips below the field
+- **WHEN** the user types `Report tomorrow 3pm #work` in the field
+- **THEN** chips for tomorrow's date, ⏰ 15:00 and `#work` are shown below the field
+
+#### Scenario: Nothing recognized in the field
+- **WHEN** the user types `Buy bread` in the field
+- **THEN** no preview is shown
+
+#### Scenario: Preview gone after adding
+- **GIVEN** the field shows chips for `Report tomorrow`
+- **WHEN** the user presses Enter
+- **THEN** the field is empty and no preview is shown
+
+### Requirement: Handing over to the dialog
+
+Alt+Enter in the field, or its expand button with the tooltip "Open in "New task" (Alt+Enter)",
+SHALL open the "New task" dialog with the field's text as the title and the card's defaults (list,
+date, active tag) preset, and close the field. Nothing SHALL be added until the dialog is confirmed.
+
+#### Scenario: Alt+Enter opens the dialog
+- **GIVEN** the field of the `Home` section holds `Plan trip`
+- **WHEN** the user presses Alt+Enter
+- **THEN** "New task" opens with the title `Plan trip` and the list `Home`, no task is added and the `Home` section shows the line again
+
+#### Scenario: Expand button on a day card
+- **GIVEN** the field of the card of 2026-12-21 holds `Plan trip` and its chip shows `Work`
+- **WHEN** the user clicks the expand button
+- **THEN** "New task" opens with the title `Plan trip`, the list `Work` and the due date 2026-12-21
+
+#### Scenario: Empty field
+- **WHEN** the user presses Alt+Enter in the empty field of the `Home` section
+- **THEN** "New task" opens with an empty title and the list `Home`
+
+### Requirement: Leaving the field
+
+Escape in the field SHALL discard its text and show the line again. When the focus leaves an empty
+field, the line SHALL be shown again. When the focus leaves a field with text, the text SHALL be
+kept in the field and no task SHALL be added; the text SHALL be dropped when the board is left.
+
+#### Scenario: Escape discards
+- **GIVEN** the field of the `Home` section holds `Buy br`
+- **WHEN** the user presses Escape
+- **THEN** no task is added, the section shows the line "Add task" and the Shixu tab stays active
+
+#### Scenario: Click elsewhere with an empty field
+- **GIVEN** the field of the `Home` section is open and empty
+- **WHEN** the user clicks a task row
+- **THEN** the `Home` section shows the line again
+
+#### Scenario: Click elsewhere with text
+- **GIVEN** the field of the `Home` section holds `Buy br`
+- **WHEN** the user clicks a task row
+- **THEN** no task is added and the field still holds `Buy br`
+
+### Requirement: Focus and scroll after adding
+
+After a task is added from the field, the field SHALL keep the focus, the detail drawer SHALL NOT
+open, the board and its columns SHALL keep their scroll positions, and the field SHALL be scrolled
+into view if the new row pushed it out. With the sort mode "Manual" the new task SHALL appear
+directly above the field; with other sort modes it appears where the sort mode puts it.
+
+#### Scenario: Focus stays in the field
+- **WHEN** the user adds `Buy bread` from the field of the `Home` section
+- **THEN** the focus is in the field and the detail drawer is closed
+
+#### Scenario: New task above the field
+- **GIVEN** the sort mode is "Manual"
+- **WHEN** the user adds `Buy bread` from the field of the `Home` section
+- **THEN** `Buy bread` is the last open task of the section, directly above the field
+
+#### Scenario: Field stays in view
+- **GIVEN** the field of the `Home` section is at the bottom edge of the board
+- **WHEN** the user adds a task
+- **THEN** the field is fully visible
+
+#### Scenario: Kanban column keeps its scroll
+- **GIVEN** the `Work` column is scrolled to its middle
+- **WHEN** the user adds a task from the field of the `Work` column
+- **THEN** the column keeps its scroll position and the field keeps the focus
+
+### Requirement: Input method editors in the field
+
+Keys an input method editor uses while it composes text in the field SHALL NOT add a task, open the
+dialog or close the field.
+
+#### Scenario: Enter confirms a composition
+- **GIVEN** the user is composing `买面包` with an input method editor in the field
+- **WHEN** the user presses Enter to confirm the composition
+- **THEN** no task is added and the field holds `买面包`
+
+#### Scenario: Escape cancels a composition
+- **GIVEN** the user is composing text with an input method editor in the field
+- **WHEN** the user presses Escape
+- **THEN** the composition is cancelled, the field stays open and keeps its other text
+
+### Requirement: Add task line on phones
+
+On touch devices and at widths up to 760 pixels the line SHALL be shown as on the desktop. A tap
+SHALL open the field with the on-screen keyboard, and the field SHALL be scrolled above the
+keyboard. The keyboard's Enter key SHALL add the task and keep the field and the keyboard open. The
+field SHALL show a send button that adds the task, next to the expand button.
+
+#### Scenario: Tap opens the field
+- **GIVEN** the view is 400 pixels wide
+- **WHEN** the user taps "Add task" in the `Home` section
+- **THEN** the field is open with the focus in it and is visible above the on-screen keyboard
+
+#### Scenario: Send button
+- **GIVEN** the field holds `Buy bread` on a phone
+- **WHEN** the user taps the send button
+- **THEN** the task is added, the field is empty and the focus stays in it
+
+#### Scenario: Tap outside
+- **GIVEN** the field is open and empty on a phone
+- **WHEN** the user taps a task row
+- **THEN** the line is shown again

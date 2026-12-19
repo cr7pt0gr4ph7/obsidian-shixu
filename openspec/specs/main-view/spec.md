@@ -512,7 +512,8 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 ### Requirement: Keyboard shortcuts
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
-with defaults from the current section; `/` focuses the search; `↑`/`↓` select the previous/next
+with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
+inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
 visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
 selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL be ignored.
 
@@ -553,6 +554,16 @@ selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL b
 - **GIVEN** the user is composing text with an input method editor
 - **WHEN** a key such as Space or `N` is used to compose
 - **THEN** the plugin does not handle it as a shortcut
+
+#### Scenario: Add task field with Shift+N
+- **GIVEN** the view has focus and "My day" is shown
+- **WHEN** the user presses Shift+`N`
+- **THEN** the "Add task" field of today's card opens and "New task" does not open
+
+#### Scenario: Shift+N without an Add task line
+- **GIVEN** "Matrix" is shown
+- **WHEN** the user presses Shift+`N`
+- **THEN** nothing happens
 
 ### Requirement: Escape key
 
