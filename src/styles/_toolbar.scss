@@ -316,6 +316,16 @@
   accent-color: var(--sx-primary);
 }
 
+// An unchecked row checkbox has a border in its task's list color, like the completion circle it replaces (a
+// failed task's in the gray of its circle). A checked one keeps Obsidian's fill and border.
+.sx-root input.sx-batch-chk:not(:checked) {
+  border-color: var(--sx-c, var(--sx-green));
+}
+
+.sx-root .sx-task.is-fail input.sx-batch-chk:not(:checked) {
+  border-color: var(--sx-meta-ink);
+}
+
 // Partly selected card. Obsidian draws checkboxes itself (`appearance: none`) and has no style for this state:
 // fill the box like a checked one and draw a dash instead of the check mark
 .sx-root input.sx-batch-all:indeterminate {

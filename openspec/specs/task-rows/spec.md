@@ -311,7 +311,8 @@ The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In bat
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection. A checkbox SHALL take exactly the place
-of the circle, so turning batch mode on or off doesn't move the rest of the row.
+of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
+have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
 - **GIVEN** batch mode is on
@@ -336,6 +337,11 @@ of the circle, so turning batch mode on or off doesn't move the rest of the row.
 #### Scenario: Batch mode from the mobile menu
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
+
+#### Scenario: Checkbox in the list color
+- **GIVEN** a task in a list whose color is teal
+- **WHEN** the user turns batch mode on
+- **THEN** the task's row shows an unchecked checkbox with a teal border
 
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
