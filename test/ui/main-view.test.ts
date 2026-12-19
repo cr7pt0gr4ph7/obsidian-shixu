@@ -495,7 +495,7 @@ describe("main view", () => {
       expect(h.titles()).toEqual(["open", "closed"]);
 
       await h.click(h.railItem("My day"));
-      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["open"]);
     });
 
@@ -542,7 +542,7 @@ describe("main view", () => {
         files: { Home: "- [ ] Open\n- [x] Done ✅ 2026-12-04\n- [-] Call back ❌ 2026-12-04" },
         settings: { defaultSection: "list" },
       });
-      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["Open"]);
       expect(h.$(".sx-done-head")).toBeNull();
     });
@@ -552,7 +552,7 @@ describe("main view", () => {
       const h = await setup({ rawData: { folder: "Shixu/Tasks" }, files: { Home: "- [ ] a" } });
       for (const section of ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "My day", "My week"]) {
         await h.click(h.railItem(section));
-        expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed"), section).toBe("true");
+        expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed"), section).toBe("false");
       }
     });
 
@@ -563,11 +563,11 @@ describe("main view", () => {
       expect(h.titles(h.$(".sx-day-card-body")!)).toContain("closed");
 
       await h.click(h.railItem("My week"));
-      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
       expect(h.titles()).toContain("closed");
 
       await h.click(h.railItem("All"));
-      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["open"]);
     });
 

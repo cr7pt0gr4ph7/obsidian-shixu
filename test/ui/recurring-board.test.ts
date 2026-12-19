@@ -103,7 +103,7 @@ describe("recurring board", () => {
       ].join("\n"),
     };
     const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: false, plan: true, month: false } } });
-    expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
+    expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
     expect(h.titles(column(h, "Weekly"))).toEqual(["a", "b"]);
     expect(text(column(h, "Weekly").querySelector(".sx-done-head"))).toBe("Completed (1)");
     expect(text(column(h, "Weekly").querySelector(".sx-col-count"))).toBe("2");

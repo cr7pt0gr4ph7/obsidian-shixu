@@ -91,12 +91,12 @@ or search.
 #### Scenario: Hide tags
 - **GIVEN** the task `- [ ] a #work 📅 2026-12-05` is shown in "My day"
 - **WHEN** the user clicks the tags button ("Hide tags")
-- **THEN** its row shows no `#work` chip, the button's tooltip is "Show tags", and every other board shows no tag chips either
+- **THEN** its row shows no `#work` chip, the button is no longer highlighted, its tooltip is "Show tags", and every other board shows no tag chips either
 
 #### Scenario: Hide lists
 - **GIVEN** the task `a` of the list `Home` is shown in "My day"
 - **WHEN** the user clicks the lists button ("Hide lists")
-- **THEN** its row no longer names `Home`, and the button's tooltip is "Show lists"
+- **THEN** its row no longer names `Home`, the button is no longer highlighted, and its tooltip is "Show lists"
 
 #### Scenario: Remembered after a restart
 - **GIVEN** the user hid tags and lists

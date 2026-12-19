@@ -158,7 +158,9 @@ describe("Header", () => {
     expect(ctx.hideDone()).toBe(!before);
     expect(btn.title).toBe(before ? "Hide completed" : "Show completed");
     expect(btn.dataset.icon).toBe(before ? "square-check-big" : "square");
-    expect(btn.getAttribute("aria-pressed")).toBe(String(!before));
+    // highlighted while completed tasks are shown
+    expect(btn.getAttribute("aria-pressed")).toBe(String(before));
+    expect(btn.classList.contains("is-active-btn")).toBe(before);
     // the switch it replaces is gone
     expect(container.querySelector(".sx-toggle")).toBeNull();
   });
