@@ -685,9 +685,9 @@ Reordering works the same on desktop and phones, and from the keyboard.
 
 The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
 
-A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own fit decides its layout, so it changes exactly when needed, per section.
+A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
 
-The sidebar follows the header so the menu button that opens the drawer always exists. The header is measured at its width beside the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. While the sidebar is a drawer, that width is the header's own width less the sidebar's, not the view's: the view's padding would otherwise count as room the header doesn't get. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
 
 <option outcome="rejected">
 
@@ -703,3 +703,24 @@ Deciding by the widest task board's header in every section: all sections would 
 
 - motivated_by:: [[view#Phone layout]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
+
+## Header steps at measured breakpoints
+
+The header's collapse step is chosen by comparing the width it has with breakpoints: the width it needs on one line with each step, measured with wrapping turned off whenever its content changes.
+
+Resizing only compares numbers, so the result depends on the widths alone: refitting after a refit, or after the sidebar has become a drawer, can't give a different answer. The breakpoints are measured again when the header's content changes (section, title, buttons shown, language) and when web fonts have loaded, since labels change width then.
+
+<option outcome="rejected">
+
+Detecting the wrap after each step (collapse while the header's children sit on more than one line): the answer depended on the layout of the moment, so the drawer had to measure the header at a width estimated from the view, which switched back and forth whenever the estimate was off (the view's padding in Obsidian). It also missed some two-line headers.
+
+</option>
+
+<option outcome="rejected">
+
+Fixed breakpoints in CSS: the header's width depends on the section, the list's name, the language and the buttons shown.
+
+</option>
+
+- motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
+- motivated_by:: [[view#Phone layout]]

@@ -14,8 +14,8 @@ $phone-max: 760px;
 }
 
 // Layout switches of the header and the sidebar. Phones (window ≤ 760px) always get the phone header and the
-// sidebar drawer through the media query; wider windows get them through classes set by fitHeader()
-// (src/view/header/fit.ts): `.sx-cmp-phone` on `.sx-header` when the header doesn't fit even fully collapsed,
+// sidebar drawer through the media query; wider windows get them through classes set by fitLayout()
+// (src/view/header/fit.ts): `.sx-cmp-phone` on `.sx-header` when the header's breakpoints don't fit even fully collapsed,
 // `.sx-rail-drawer` on `.sx-root` when, in addition, the view is at most 760px wide.
 
 // Rules for elements anywhere in the view, written relative to `.sx-root`.

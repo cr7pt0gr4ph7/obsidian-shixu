@@ -11,7 +11,7 @@
   import SearchBox from "./SearchBox.svelte";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
-  import { fitLayout, isPhoneWindow } from "./fit";
+  import { fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
     copyMonthlyReport,
@@ -56,30 +56,49 @@
   // How many collapse steps fitLayout() applied; only used for tooltips, the layout follows the classes it sets
   let headerEl = $state<HTMLElement>();
   let compact = $state(0);
+  // The header's breakpoints (see measureHeader()), measured again whenever its content changes
+  let breakpoints: number[] | null = null;
 
-  function fit(el: HTMLElement) {
+  function fit(el: HTMLElement, remeasure = false) {
+    // A view that isn't laid out (a background tab) has nothing to measure: wait until it is shown
+    if (ctx.contentEl.clientWidth === 0) {
+      breakpoints = null;
+      return;
+    }
+    if (remeasure || !breakpoints) breakpoints = measureHeader(el);
     const railWidth = clampRailWidth(ctx.store.getSettings().railWidth);
-    const { level, drawer } = fitLayout(ctx.contentEl, el, railWidth, isPhoneWindow(el));
+    const { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
     compact = level;
     // A drawer left open would cover the board once the sidebar is shown beside it again
     if (!drawer && untrack(() => ctx.mobileNavOpen)) ctx.mobileNavOpen = false;
   }
 
-  // Refit after every change of the header's content ...
+  // Measure the breakpoints again after every change of the header's content ...
   $effect(() => {
     void info;
     void title;
     void ctx.section;
     void ctx.batchMode;
-    if (headerEl) fit(headerEl);
+    if (headerEl) fit(headerEl, true);
   });
 
-  // ... and of its size (a narrower pane or window, the sidebar resized or becoming a drawer, a wrap). Refitting
-  // gives the same result when only its height changed, so this ends after one round.
+  // ... and once web fonts have loaded, which changes the width of every label
+  $effect(() => {
+    const el = headerEl;
+    const fonts = el?.ownerDocument.fonts;
+    if (!el || !fonts?.addEventListener) return;
+    const remeasure = () => fit(el, true);
+    fonts.addEventListener("loadingdone", remeasure);
+    return () => fonts.removeEventListener("loadingdone", remeasure);
+  });
+
+  // Compare them with the width there is after every change of the view's size or the header's (the sidebar
+  // resized). The level follows from the widths alone, so a refit caused by a refit gives the same result.
   $effect(() => {
     const el = headerEl;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => fit(el));
+    ro.observe(ctx.contentEl);
     ro.observe(el);
     return () => ro.disconnect();
   });

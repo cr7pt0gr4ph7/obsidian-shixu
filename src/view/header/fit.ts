@@ -1,5 +1,5 @@
-// Keeps the header on one line: collapses its controls step by step while it wraps, down to the phone header, and
-// turns the sidebar into a drawer when the view is narrow as well.
+// Keeps the header on one line: collapses its controls step by step at breakpoints measured from its content, down
+// to the phone header, and turns the sidebar into a drawer when the view is narrow as well.
 
 /** Widest window that always gets the phone layout, and widest view whose sidebar may become a drawer */
 export const PHONE_MAX_WIDTH = 760;
@@ -19,53 +19,61 @@ export const HEADER_COMPACT_CLASSES = ["sx-cmp-btns", "sx-cmp-toggle", "sx-cmp-s
 /** Class on `.sx-root` while the sidebar is a drawer */
 export const RAIL_DRAWER_CLASS = "sx-rail-drawer";
 
-/** Whether the visible children of a wrapping flex container sit on more than one line */
-export function isWrapped(el: HTMLElement): boolean {
-  const rects = Array.from(el.children)
-    .filter((c) => c.getClientRects().length > 0)
-    .map((c) => c.getBoundingClientRect());
-  if (rects.length < 2) return false;
-  // Items on one line are centered on it, so each overlaps the tallest; items on another line don't
-  const tallest = rects.reduce((a, b) => (b.height > a.height ? b : a));
-  return rects.some((r) => r.bottom <= tallest.top + 0.5 || r.top >= tallest.bottom - 0.5);
-}
+/** Class on `.sx-header` while `measureHeader()` lays it out on one line at its natural width */
+export const HEADER_MEASURE_CLASS = "sx-header-measure";
 
 /**
- * Applies the fewest collapse steps that keep the header on one line (all of them if it wraps even then) and
- * returns how many it applied. `phone` applies all of them without measuring; `width` measures the header as if
- * it were at most that wide.
+ * The header's breakpoints: the width it needs on one line with no collapse step, with the first step, and so
+ * on up to the last step before the phone header (which always fits). Measured with wrapping turned off, so
+ * the header's own layout plays no part; measure again whenever its content changes, not when its width does.
  */
-// @tg: implements:: [[openspec:main-view#Header stays on one line]]
-export function fitHeader(el: HTMLElement, opts: { phone?: boolean; width?: number } = {}): number {
+export function measureHeader(el: HTMLElement): number[] {
+  const kept = HEADER_COMPACT_CLASSES.filter((c) => el.classList.contains(c));
   el.classList.remove(...HEADER_COMPACT_CLASSES);
-  if (opts.phone) {
-    el.classList.add(...HEADER_COMPACT_CLASSES);
-    return HEADER_COMPACT_CLASSES.length;
+  el.classList.add(HEADER_MEASURE_CLASS);
+  const widths: number[] = [];
+  for (let level = 0; level < HEADER_COMPACT_CLASSES.length; level++) {
+    if (level > 0) el.classList.add(HEADER_COMPACT_CLASSES[level - 1]);
+    widths.push(Math.ceil(el.getBoundingClientRect().width));
   }
-  if (opts.width !== undefined) el.style.maxWidth = `${Math.max(0, opts.width)}px`;
-  let level = 0;
-  while (level < HEADER_COMPACT_CLASSES.length && isWrapped(el)) {
-    el.classList.add(HEADER_COMPACT_CLASSES[level]);
-    level++;
-  }
-  if (opts.width !== undefined) el.style.maxWidth = "";
-  return level;
+  el.classList.remove(HEADER_MEASURE_CLASS, ...HEADER_COMPACT_CLASSES);
+  el.classList.add(...kept);
+  return widths;
+}
+
+/** The fewest collapse steps whose breakpoint fits in `width`: all of them (the phone header) if none does */
+// @tg: implements:: [[openspec:main-view#Header stays on one line]]
+export function headerLevel(breakpoints: readonly number[], width: number): number {
+  const level = breakpoints.findIndex((w) => w <= width);
+  return level < 0 ? HEADER_COMPACT_CLASSES.length : level;
+}
+
+/** Sets the classes of the first `level` collapse steps on the header and removes the others */
+export function applyHeaderLevel(el: HTMLElement, level: number) {
+  HEADER_COMPACT_CLASSES.forEach((c, i) => el.classList.toggle(c, i < level));
+}
+
+/** The width the header has beside the sidebar: the view's width less its padding and `railWidth` */
+export function widthBesideRail(root: HTMLElement, railWidth: number): number {
+  const style = (root.ownerDocument.defaultView ?? window).getComputedStyle(root);
+  const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  return root.clientWidth - padding - railWidth;
 }
 
 /**
- * Fits the header and decides whether the sidebar is a drawer, setting `RAIL_DRAWER_CLASS` on `root`.
+ * Picks the header's collapse level from its breakpoints and decides whether the sidebar is a drawer, setting
+ * the step classes on `header` and `RAIL_DRAWER_CLASS` on `root`.
  *
- * Windows at most `PHONE_MAX_WIDTH` wide always get the phone header and the drawer. Otherwise the header is
- * measured at the width it has next to the sidebar, so hiding the sidebar can't make it fit and switch back; the
- * sidebar becomes a drawer once the header is the phone header and the view is at most `PHONE_MAX_WIDTH` wide.
- * While the sidebar is a drawer, the header spans the whole view and that width less `railWidth` is the width it
- * has beside the sidebar. `root`'s own width is no measure of it: that includes the view's padding.
+ * Windows at most `PHONE_MAX_WIDTH` wide always get the phone header and the drawer. Otherwise the level is the
+ * one whose breakpoint fits beside the sidebar, whether the sidebar is shown or a drawer, so the result depends
+ * on the widths alone and hiding the sidebar can't switch it back; the sidebar becomes a drawer once the header
+ * is the phone header and the view is at most `PHONE_MAX_WIDTH` wide.
  */
 // @tg: implements:: [[openspec:mobile#Phone layout]]
-export function fitLayout(root: HTMLElement, header: HTMLElement, railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
-  const width = root.classList.contains(RAIL_DRAWER_CLASS) ? header.getBoundingClientRect().width - railWidth : undefined;
-  const level = fitHeader(header, { phone: phoneWindow, width });
+export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: readonly number[], railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
+  const level = phoneWindow ? HEADER_COMPACT_CLASSES.length : headerLevel(breakpoints, widthBesideRail(root, railWidth));
   const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && root.clientWidth <= PHONE_MAX_WIDTH);
+  applyHeaderLevel(header, level);
   root.classList.toggle(RAIL_DRAWER_CLASS, drawer);
   return { level, drawer };
 }

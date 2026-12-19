@@ -566,8 +566,14 @@
   }
 }
 
-// Collapse steps that keep the header on one line, set by fitHeader() (src/view/header/fit.ts)
+// Collapse steps that keep the header on one line, set by fitLayout() (src/view/header/fit.ts)
 .sx-root .sx-header {
+  // measureHeader(): the header on one line at its natural width, whatever room it has
+  &.sx-header-measure {
+    flex-wrap: nowrap !important;
+    width: max-content !important;
+    max-width: none !important;
+  }
   .sx-hide-done-btn {
     display: none;
   }

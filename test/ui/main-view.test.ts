@@ -187,7 +187,7 @@ describe("main view", () => {
     it("shows ⋯ and keeps search, date navigation and day spans in the collapse step before the phone header", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       await h.click(h.$(".sx-circle", h.row("a"))!);
-      // what fitHeader() sets when the header still wraps with the first three steps (jsdom has no layout)
+      // what fitLayout() sets when the header's third breakpoint doesn't fit but its fourth does (jsdom has no layout)
       h.header.classList.add("sx-cmp-btns", "sx-cmp-toggle", "sx-cmp-span", "sx-cmp-more");
       const shown = (el: Element | null) => !!el && css(el).display !== "none";
       const navTexts = h.$$(".sx-nav > button", h.header).filter(shown).map((b) => text(b));
