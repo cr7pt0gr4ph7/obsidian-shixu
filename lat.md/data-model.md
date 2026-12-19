@@ -186,7 +186,7 @@ The quadrants are Ⅰ important and urgent, Ⅱ important only, Ⅲ urgent only 
 
 Top-level tasks set aside from the days of "My day", marked shelved with `[shelved::yes]` or the `📑` shorthand. They are shown in the "Shelved tasks" card whatever their date.
 
-Shelving only adds or removes the mark: the date and every other attribute stay, and auto-postpone skips shelved tasks. Other boards show shelved tasks as usual. See [[decisions#Shelving keeps the date]].
+Shelving only adds or removes the mark: the date and every other attribute stay, and auto-postpone skips shelved tasks. Moving a shelved task to a day takes it off the shelf. Other boards show shelved tasks as usual. See [[decisions#Shelving keeps the date]].
 
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
 - defines:: [[openspec:planning-boards#Shelving from My day]]

@@ -340,10 +340,29 @@ mark. Shelving and unshelving SHALL change nothing else about the task: its date
 repeat rule, priority, postponed count, order, tags, notes and subtasks stay as they are. Both
 SHALL be one undo step, also for several tasks at once.
 
+Moving a shelved task to a day ("Move to today", "Move to tomorrow", "Postpone one week", the
+batch bar's "Today" and "Tomorrow", the detail drawer's quick date buttons, or dropping it on a
+day) SHALL also take it off the shelf. Moved to the date it already has, only the shelved mark is
+removed and the postponed count stays. Typing a new date in the detail drawer keeps it shelved.
+
 #### Scenario: Shelving keeps the date
 - **GIVEN** the task `- [ ] a 📅 2026-12-03 ⏰ 09:00 [important::yes] [postponed::2]`
 - **WHEN** the user moves it to the shelf and then out of it again
 - **THEN** the line is first `- [ ] a 📅 2026-12-03 ⏰ 09:00 [important::yes] [shelved::yes] [postponed::2]` and then the original line again
+
+#### Scenario: Moving to a day unshelves
+- **GIVEN** today is 2026-12-05 and the shelved task `- [ ] a 📅 2026-12-03 [shelved::yes] [postponed::1]`
+- **WHEN** the user chooses "Move to tomorrow"
+- **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::4]`
+
+#### Scenario: Dropped on its own day
+- **GIVEN** the shelved task `- [ ] a 📅 2026-12-06 [shelved::yes] [postponed::2]` in "My day"
+- **WHEN** the user drags it from "Shelved tasks" onto tomorrow's card
+- **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::2]` and `a` is shown on tomorrow's card
+
+#### Scenario: Typed date keeps the shelf
+- **WHEN** the user types a new date for a shelved task in the detail drawer
+- **THEN** the task stays shelved
 
 #### Scenario: Undo shelving
 - **WHEN** the user moves a task to the shelf and then undoes

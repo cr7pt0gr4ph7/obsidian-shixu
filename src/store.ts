@@ -1663,19 +1663,24 @@ export class TaskStore extends Events {
     await this.persist(hit.list);
   }
 
+  /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
   // @tg: implements:: [[openspec:task-operations#Postponed counter]]
+  // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
   async postpone(id: string, dateStr: string) {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
     const now = today();
-    if (t.due && dateStr > t.due) {
+    if (t.shelved && t.due === dateStr) {
+      t.shelved = false;
+    } else if (t.due && dateStr > t.due) {
       t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
     } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
       t.postponed = 0;
     }
     t.due = dateStr;
+    t.shelved = false;
     await this.persist(hit.list);
   }
 
@@ -1839,6 +1844,11 @@ export class TaskStore extends Events {
     const now = today();
     for (const h of hits) {
       const t = h.task;
+      if (t.shelved && t.due === dateStr) {
+        t.shelved = false;
+        continue;
+      }
+      t.shelved = false;
       if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
       else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
       t.due = dateStr;
