@@ -56,13 +56,14 @@ export function fitHeader(el: HTMLElement, opts: { phone?: boolean; width?: numb
  * Fits the header and decides whether the sidebar is a drawer, setting `RAIL_DRAWER_CLASS` on `root`.
  *
  * Windows at most `PHONE_MAX_WIDTH` wide always get the phone header and the drawer. Otherwise the header is
- * measured at the width it has next to the sidebar (`root`'s width less `railWidth`), so hiding the sidebar can't
- * make it fit and switch back; the sidebar becomes a drawer once the header is the phone header and the view is
- * at most `PHONE_MAX_WIDTH` wide.
+ * measured at the width it has next to the sidebar, so hiding the sidebar can't make it fit and switch back; the
+ * sidebar becomes a drawer once the header is the phone header and the view is at most `PHONE_MAX_WIDTH` wide.
+ * While the sidebar is a drawer, the header spans the whole view and that width less `railWidth` is the width it
+ * has beside the sidebar. `root`'s own width is no measure of it: that includes the view's padding.
  */
 // @tg: implements:: [[openspec:mobile#Phone layout]]
 export function fitLayout(root: HTMLElement, header: HTMLElement, railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
-  const width = root.classList.contains(RAIL_DRAWER_CLASS) ? root.clientWidth - railWidth : undefined;
+  const width = root.classList.contains(RAIL_DRAWER_CLASS) ? header.getBoundingClientRect().width - railWidth : undefined;
   const level = fitHeader(header, { phone: phoneWindow, width });
   const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && root.clientWidth <= PHONE_MAX_WIDTH);
   root.classList.toggle(RAIL_DRAWER_CLASS, drawer);

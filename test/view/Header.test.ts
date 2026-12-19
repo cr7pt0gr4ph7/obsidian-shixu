@@ -14,6 +14,7 @@ import { makeContext } from "./context";
  */
 function fakeHeader(width: number, content: number, savings: number[]) {
   const el = document.createElement("div");
+  el.getBoundingClientRect = () => ({ width }) as DOMRect;
   const kids = [0, 1, 2].map(() => el.appendChild(document.createElement("div")));
   const rowWidth = () => content - HEADER_COMPACT_CLASSES.reduce((s, c, i) => s + (el.classList.contains(c) ? (savings[i] ?? 0) : 0), 0);
   const fits = () => el.classList.contains("sx-cmp-phone") || rowWidth() <= Math.min(width, parseFloat(el.style.maxWidth) || Infinity);
@@ -138,6 +139,18 @@ describe("fitLayout", () => {
     root2.classList.add("sx-rail-drawer");
     expect(fitLayout(root2, roomy, 196, false)).toEqual({ level: 0, drawer: false });
     expect(root2.classList).not.toContain("sx-rail-drawer");
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#No switching back and forth]]
+  it("measures the header beside the sidebar without the view's padding", () => {
+    // A 732 pixel view with 16 pixels of padding on either side: beside a 150 pixel sidebar the header is 550
+    // pixels wide, not 582, so its 560 pixels don't fit there and the sidebar stays a drawer
+    const header = fakeHeader(700, 560, [0, 0, 0, 0]);
+    const root = fakeRoot(732, header);
+    root.classList.add("sx-rail-drawer");
+    expect(fitLayout(root, header, 150, false)).toEqual({ level: 5, drawer: true });
+    const beside = fakeHeader(550, 560, [0, 0, 0, 0]);
+    expect(fitLayout(fakeRoot(732, beside), beside, 150, false)).toEqual({ level: 5, drawer: true });
   });
 });
 

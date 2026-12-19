@@ -687,7 +687,7 @@ The header switches to the phone header when it doesn't fit; the sidebar becomes
 
 A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own fit decides its layout, so it changes exactly when needed, per section.
 
-The sidebar follows the header so the menu button that opens the drawer always exists. The header is measured at its width beside the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+The sidebar follows the header so the menu button that opens the drawer always exists. The header is measured at its width beside the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. While the sidebar is a drawer, that width is the header's own width less the sidebar's, not the view's: the view's padding would otherwise count as room the header doesn't get. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
 
 <option outcome="rejected">
 
