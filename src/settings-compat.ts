@@ -1,4 +1,4 @@
-import { Setting } from "obsidian";
+import { Setting, setIcon } from "obsidian";
 import type {
   SettingControl,
   SettingDefinitionAction,
@@ -23,6 +23,18 @@ export interface ListLabels {
   moveDown: string;
   delete: string;
 }
+
+/** What `renderSettingPages` needs besides the definitions */
+export interface PageOptions {
+  labels: ListLabels;
+  /** Label of the button that leads from a page back to where its link is */
+  back: string;
+  /** Show the page at `path` (the ids of the pages leading to it; empty for the tab itself) by rendering again */
+  navigate(path: string[]): void;
+}
+
+/** A page's id among the pages of its tab or parent page, as Obsidian 1.14 and later define it */
+export const pageId = (page: SettingDefinitionPage) => page.id ?? page.name;
 
 const evaluate = (v: boolean | (() => boolean) | undefined, fallback: boolean) => (v === undefined ? fallback : typeof v === "function" ? v() : v);
 
@@ -59,9 +71,11 @@ const isDescription = (item: SettingGroupItem | undefined): item is SettingDefin
  *
  * Everything is rendered flat into `containerEl`: a group becomes a heading row (with the description of a
  * `groupDescription` in its first place), followed by its items. A list gets "Move up", "Move down" and "Delete" buttons in
- * place of Obsidian's drag handle and delete button, and its `addItem` becomes a row with a button. Pages are shown
- * inline under their name. `visible` and `disabled` are evaluated once per render, and search, `cls` and
- * `extraButtons` of groups are not supported.
+ * place of Obsidian's drag handle and delete button, and its `addItem` becomes a row with a button. With `openPage`, a
+ * page is a row that shows its name, description and `displayValue` and calls `openPage` when it is clicked (see
+ * `renderSettingPages`); without it, pages are shown inline under their name. `visible` and `disabled` are evaluated
+ * once per render, and search, `cls` and `extraButtons` of groups, and a page's `status` and `page` factory are not
+ * supported.
  *
  * Returns the cleanup functions returned by `render` callbacks; call them before rendering again.
  */
@@ -69,7 +83,8 @@ export function renderSettingDefinitions(
   store: ControlStore,
   containerEl: HTMLElement,
   items: SettingDefinitionItem[],
-  labels: ListLabels
+  labels: ListLabels,
+  openPage?: (page: SettingDefinitionPage) => void
 ): (() => void)[] {
   const cleanups: (() => void)[] = [];
 
@@ -119,6 +134,22 @@ export function renderSettingDefinitions(
 
   const renderPage = (page: SettingDefinitionPage) => {
     if (!evaluate(page.visible, true)) return;
+    if (openPage) {
+      // The whole row is the link, like Obsidian's own page entries; the button makes it reachable by keyboard, and its
+      // click bubbles to the row
+      const link = new Setting(containerEl).setName(page.name).setClass("sx-settings-page-link");
+      link.settingEl.dataset.page = pageId(page);
+      if (page.desc) link.setDesc(page.desc);
+      const value = typeof page.displayValue === "function" ? page.displayValue() : page.displayValue;
+      if (value) {
+        const valueEl = link.controlEl.appendChild(containerEl.ownerDocument.createElement("span"));
+        valueEl.className = "sx-settings-page-value";
+        valueEl.textContent = value;
+      }
+      link.addButton((b) => b.setIcon("chevron-right").setTooltip(page.name).setClass("clickable-icon"));
+      link.settingEl.addEventListener("click", () => openPage(page));
+      return;
+    }
     const heading = new Setting(containerEl).setName(page.name).setHeading();
     if (page.desc) heading.setDesc(page.desc);
     renderItems(page.items ?? []);
@@ -157,6 +188,51 @@ export function renderSettingDefinitions(
 
   renderItems(items);
   return cleanups;
+}
+
+/** The page with this id among `items` and the items of their groups */
+function findPage(items: SettingDefinitionItem[], id: string): SettingDefinitionPage | undefined {
+  for (const item of items) {
+    if (isPage(item)) {
+      if (pageId(item) === id) return item;
+    } else if (isGroup(item)) {
+      const page = (item.items ?? []).find((sub): sub is SettingDefinitionPage => isPage(sub) && pageId(sub) === id);
+      if (page) return page;
+    }
+  }
+  return undefined;
+}
+
+// @tg: implements:: [[decisions#Settings tab from setting definitions]]
+/**
+ * Renders setting definitions like `renderSettingDefinitions`, with pages as views of their own, as Obsidian 1.13 and
+ * later show them: a page is a link row where it is defined, and opening it replaces the content of `containerEl` with a
+ * header (a "Back" button and the page's name) and the page's items. `path` names the page to show; ids that no
+ * longer lead to a page are dropped, so the nearest page that still exists is shown.
+ *
+ * Returns the cleanup functions returned by `render` callbacks; call them before rendering again.
+ */
+export function renderSettingPages(store: ControlStore, containerEl: HTMLElement, items: SettingDefinitionItem[], path: string[], options: PageOptions): (() => void)[] {
+  const trail: SettingDefinitionPage[] = [];
+  for (const id of path) {
+    const page = findPage(items, id);
+    if (!page || !evaluate(page.visible, true) || !page.items) break;
+    trail.push(page);
+    items = page.items;
+  }
+  const ids = trail.map(pageId);
+  const page = trail[trail.length - 1];
+  if (page) {
+    const header = new Setting(containerEl).setName(page.name).setHeading().setClass("sx-settings-page-header");
+    const back = containerEl.ownerDocument.createElement("button");
+    back.type = "button";
+    back.className = "clickable-icon sx-settings-back";
+    back.setAttribute("aria-label", options.back);
+    setIcon(back, "chevron-left");
+    back.addEventListener("click", () => options.navigate(ids.slice(0, -1)));
+    header.settingEl.prepend(back);
+  }
+  return renderSettingDefinitions(store, containerEl, items, options.labels, (sub) => options.navigate([...ids, pageId(sub)]));
 }
 
 /** Adds the component of a `control` definition, bound to `store` like Obsidian does it */

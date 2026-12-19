@@ -113,10 +113,28 @@ open view.
 
 ### Requirement: Markdown field settings
 
-Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, shelved,
-postponed and order fields and the word for "yes" (each description lists the English and Chinese defaults),
-and the names of the list icon and list color frontmatter properties (see "List property names"),
+"Markdown fields" SHALL start with the entry "Field names", which opens a page of its own in place of
+the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
+entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
+On the page the user SHALL be able to set the names of the important, urgent, shelved,
+postponed and order fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
+and the names of the list icon and list color frontmatter properties under "List properties" (see "List property names"),
 with a "Reset to defaults" button that restores the defaults after confirmation.
+
+#### Scenario: Field names link
+- **WHEN** the user opens the plugin's settings tab on a new installation
+- **THEN** "Markdown fields" starts with "Field names", which shows "Default", and has no inputs for field names
+
+#### Scenario: Custom names on the link
+- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "Field names" shows "2 custom names"
+
+#### Scenario: Open and leave the field names
+- **WHEN** the user clicks "Field names"
+- **THEN** only the page "Field names" is shown, with "Task fields" and "List properties"
+- **WHEN** the user goes back
+- **THEN** the other settings are shown again
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
@@ -124,7 +142,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
   restored
 
 #### Scenario: Field inputs
-- **WHEN** the user opens "Markdown fields"
+- **WHEN** the user opens "Field names"
 - **THEN** there are inputs for the important, urgent, shelved, postponed days and order fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
 
 #### Scenario: Rename a field

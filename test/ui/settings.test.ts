@@ -8,12 +8,14 @@ import { TASKS, setup, text } from "./harness";
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
 
-/** Open the plugin's settings tab, attached to the document */
-function settingsTab(h: Harness) {
+/** Open the plugin's settings tab, attached to the document; with `page`, on that page of it (e.g. "Field names") */
+function settingsTab(h: Harness, page?: string) {
   const tab = h.app.__settingTabs[0];
   document.body.appendChild(tab.containerEl);
+  tab.hide();
   tab.display();
   const el = tab.containerEl;
+  if (page) [...el.querySelectorAll<HTMLElement>(".sx-settings-page-link")].find((x) => text(x.querySelector(".setting-item-name")) === page)!.click();
   const setting = (name: string) => {
     const s = [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
     if (!s) throw new Error(`No setting "${name}"`);
@@ -276,7 +278,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("restores the field names of the interface language after confirmation", async () => {
       const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", postponed: "verschoben", order: "reihe", yes: "ja" } } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("important");
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
@@ -287,7 +289,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("also restores the list property names icon and color", async () => {
       const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon", listColorField: "shixu-color" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("icon");
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
@@ -299,18 +301,48 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings]]
     it("has inputs for the list icon and color properties, each describing its default", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields")).toEqual(expect.arrayContaining(["List icon property", "List color property"]));
+      const t = settingsTab(h, "Field names");
+      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property"]);
       expect(t.input("List icon property").value).toBe("icon");
       expect(t.input("List color property").value).toBe("color");
       expect(text(t.setting("List icon property").querySelector(".setting-item-description"))).toContain("Default: icon.");
       expect(text(t.setting("List color property").querySelector(".setting-item-description"))).toContain("Default: color.");
     });
 
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Field names link]]
+    it("links to the field names from Markdown fields instead of listing them, showing Default", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Markdown fields")[0]).toBe("Field names");
+      expect(section(t.el, "Markdown fields")).not.toContain("Important field");
+      expect(text(t.setting("Field names").querySelector(".sx-settings-page-value"))).toBe("Default");
+      expect(t.el.querySelector("button[aria-label='Back']")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Custom names on the link]]
+    it("counts the custom field and property names on the link", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" }, listColorField: "shixu-color" } });
+      const t = settingsTab(h);
+      expect(text(t.setting("Field names").querySelector(".sx-settings-page-value"))).toBe("2 custom names");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#Open and leave the field names]]
+    it("shows only the field names after opening them, and the other settings again after Back", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.click(t.setting("Field names"));
+      expect(t.headings()).toEqual(["Field names", "Task fields", "List properties"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Postponed days field", "Order field", "Value for yes"]);
+      await h.change(t.input("Important field"), "prio");
+      await h.click(t.el.querySelector("button[aria-label='Back']")!);
+      expect(t.headings()).toContain("General");
+      expect(text(t.setting("Field names").querySelector(".sx-settings-page-value"))).toBe("1 custom name");
+    });
+
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
     it("has an input per field and for yes, each describing its English and Chinese default", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       const fields: [string, string, string][] = [
         ["Important field", "important", "重要"],
@@ -328,7 +360,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename a field]]
     it("writes [prio::yes] the next time the list is saved after renaming the important field", async () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("Important field"), "prio");
       expect(h.saved.fieldNames.important).toBe("prio");
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
@@ -339,7 +371,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Cancel the reset]]
     it("keeps prio when the reset is cancelled", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       await h.click(h.button("Cancel", h.modal.contentEl));
       expect(h.modals).toHaveLength(0);
@@ -350,8 +382,8 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings]]
     it("lists the English and Chinese defaults in each description", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
-      expect(t.headings()).toContain("Markdown fields");
+      const t = settingsTab(h, "Field names");
+      expect(t.headings()).toEqual(["Field names", "Task fields", "List properties"]);
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("urgent");
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
       expect(t.input("Order field").value).toBe("order");
@@ -369,7 +401,7 @@ describe("settings", () => {
       const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
       expect(ic().classList).toContain("c-teal");
       const writes = h.vault.writes.length;
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("List color property"), "shixu-color");
       expect(h.saved.listColorField).toBe("shixu-color");
       expect(ic().classList).not.toContain("c-teal");
@@ -380,7 +412,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names#Name used by the other property]]
     it("rejects Icon as the color property name with a notice and keeps color", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("List color property"), "Icon");
       expect(h.notices.at(-1)).toBe(INVALID);
       expect(t.input("List color property").value).toBe("color");
@@ -390,7 +422,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names]]
     it.each(["a:b", "#icon", "-icon"])("rejects the icon property name %s with a notice and restores the previous value", async (bad) => {
       const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("List icon property"), bad);
       expect(h.notices.at(-1)).toBe(INVALID);
       expect(t.input("List icon property").value).toBe("shixu-icon");
@@ -401,7 +433,7 @@ describe("settings", () => {
     it("reads the renamed property, uses the default for an empty name and commits only when the input is left", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\nsymbol: rocket\n---\n# Work\n" }, settings: { defaultSection: "list", storeListAppearanceInFrontmatter: true } });
       const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.type(t.input("List icon property"), "symbol");
       expect(h.settings.listIconField).toBe("icon");
       await h.change(t.input("List icon property"), "symbol");
@@ -497,7 +529,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Duplicate field name]]
     it("rejects a duplicate name with a notice and restores the previous value", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("Urgent field"), "Important");
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Urgent field").value).toBe("urgent");
@@ -507,7 +539,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Another field's built-in name]]
     it("accepts 重要, the important field's built-in Chinese name, as the urgent field name", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       expect(h.saved.fieldNames.important).toBe("important");
       const notices = h.notices.length;
       await h.change(t.input("Urgent field"), "重要");
@@ -519,7 +551,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Empty means the default name]]
     it("uses important after clearing the important field name", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("Important field"), "");
       expect(h.saved.fieldNames.important).toBe("important");
       expect(t.input("Important field").value).toBe("important");
@@ -530,7 +562,7 @@ describe("settings", () => {
     // check itself is covered by isValidFieldName in test/settings.test.ts.
     it.each(["pos]", "a::b", "[pos"])("rejects the order field name %s with a notice and restores order", async (bad) => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.change(t.input("Order field"), bad);
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Order field").value).toBe("order");
@@ -540,7 +572,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Committed when leaving the input]]
     it("leaves the important field name unchanged while prio is being typed", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       await h.type(t.input("Important field"), "prio");
       expect(h.saved.fieldNames.important).toBe("important");
       expect(h.settings.fieldNames.important).toBe("important");
@@ -549,7 +581,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names]]
     it("commits a valid name when the input is left, uses the default for an empty one and rejects brackets and ::", async () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]" }, settings: { defaultSection: "list" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Field names");
       const inp = t.input("Important field");
       inp.focus();
       await h.type(inp, "prio");

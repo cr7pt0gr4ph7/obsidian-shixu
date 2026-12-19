@@ -647,6 +647,10 @@ export class ButtonComponent extends BaseComponent {
     this.buttonEl.disabled = d;
     return this;
   }
+  setClass(cls: string) {
+    this.buttonEl.classList.add(cls);
+    return this;
+  }
   setCta() {
     return this;
   }
