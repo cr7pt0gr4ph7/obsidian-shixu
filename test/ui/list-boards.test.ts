@@ -380,7 +380,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Shown with Hide completed off]]
     it("lists open tasks followed by a collapsed Completed (3) group", async () => {
       const h = await setup({ files: { Home: "- [x] d1 ✅ 2026-12-01\n- [ ] a\n- [-] d2 ❌ 2026-12-02\n- [ ] b\n- [x] d3 ✅ 2026-12-03" }, settings: ALL });
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
       expect(h.titles(body)).toEqual(["a", "b"]);
       expect(text(h.$(".sx-done-head", body))).toBe("Completed (3)");

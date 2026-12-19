@@ -79,6 +79,10 @@ export interface ShixuSettings {
   batchClickSelectsOnly: boolean;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
+  /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
+  showRowTags: boolean;
+  /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
+  showRowLists: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
 }
@@ -125,6 +129,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,
+  showRowTags: true,
+  showRowLists: true,
   groupingRules: [],
 };
 

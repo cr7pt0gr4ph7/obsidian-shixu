@@ -726,7 +726,7 @@ describe("settings", () => {
     it("keeps the kanban layout of All, the sort mode Manual and completed tasks in My day after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05", Work: "" } });
       expect(h.queryRow("done")).toBeNull();
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       expect(h.queryRow("done")).not.toBeNull();
       await h.click(h.railItem("All"));
       await h.click(h.button("Board"));
@@ -779,7 +779,7 @@ describe("settings", () => {
     it("saves sort mode, Hide completed per group, the All layout, list order and pins", async () => {
       const h = await setup({ files: { A: "", B: "" }, settings: { defaultSection: "list" } });
       await h.click(h.$(".sx-sort")!);
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       await h.click(h.button("Board"));
       await h.click(h.railItem("A").querySelector(".sx-rail-pin")!);
       expect(h.saved.sortMode).toBe("time");

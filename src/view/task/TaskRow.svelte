@@ -52,10 +52,20 @@
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
   const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
-  // The planning boards mix tasks of all lists: their rows name the list after the tags
-  const showList = $derived(depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month"));
+  // The planning boards mix tasks of all lists: their rows name the list after the tags. The header's tags and
+  // lists buttons hide either.
+  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
+  const showTags = $derived.by(() => {
+    void ctx.rev;
+    return ctx.showRowTags();
+  });
+  const showList = $derived.by(() => {
+    void ctx.rev;
+    return depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month") && ctx.showRowLists();
+  });
+  const tags = $derived(showTags ? t.tags : []);
   const hasMeta = $derived(
-    t.note.length > 0 || !open || t.tags.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
+    t.note.length > 0 || !open || tags.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
   );
 
   let editing = $state(false);
@@ -279,7 +289,7 @@
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
       <div class="sx-task-meta">
-        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
+        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-negating={ctx.negateHeld}
               title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}

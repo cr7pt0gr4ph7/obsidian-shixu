@@ -574,20 +574,12 @@
     width: max-content !important;
     max-width: none !important;
   }
-  .sx-hide-done-btn {
-    display: none;
-  }
-  &.sx-cmp-btns .sx-collapsible {
-    padding: 0 8px;
-    .sx-btn-label {
-      display: none;
-    }
-  }
-  &.sx-cmp-toggle {
-    .sx-hide-done-toggle {
-      display: none;
-    }
-    button.sx-hide-done-btn {
+  // "Hide completed", tags and lists: icon buttons next to the search box
+  .sx-view-toggles {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    button.sx-btn {
       display: inline-flex;
       padding: 0 7px;
       svg {
@@ -595,13 +587,22 @@
         height: 15px;
       }
     }
+    // Tags or lists hidden: the button is dimmed
+    button.sx-btn.is-off {
+      opacity: 0.45;
+    }
+  }
+  &.sx-cmp-btns .sx-collapsible {
+    padding: 0 8px;
+    .sx-btn-label {
+      display: none;
+    }
   }
   // The `⋯` button takes over the rest; the search box, date navigation, day spans and layout switch stay
   &.sx-cmp-more {
     .sx-collapsible,
     .sx-undo-btn,
-    .sx-hide-done-toggle,
-    .sx-hide-done-btn,
+    .sx-view-toggles,
     .sx-month-done-toggle {
       display: none !important;
     }
@@ -621,7 +622,7 @@
     }
   }
   @include phone-header-self {
-    button.sx-hide-done-btn {
+    .sx-view-toggles {
       display: none !important;
     }
   }

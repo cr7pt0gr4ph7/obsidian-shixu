@@ -74,6 +74,70 @@ describe("task rows", () => {
     });
   });
 
+  describe("tag and list visibility", () => {
+    const tagsBtn = (h: Harness) => h.$(".sx-header .sx-row-tags-btn") as HTMLButtonElement;
+    const listsBtn = (h: Harness) => h.$(".sx-header .sx-row-lists-btn") as HTMLButtonElement;
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide tags]]
+    it("hides the tag chips of every board from the tags button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
+      expect(tagsBtn(h).title).toBe("Hide tags");
+      await h.click(tagsBtn(h));
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      expect(tagsBtn(h).title).toBe("Show tags");
+      expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
+      expect(tagsBtn(h).classList).toContain("is-off");
+      expect(h.saved.showRowTags).toBe(false);
+      await h.click(h.railItem("All"));
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      // the list name stays
+      await h.click(h.railItem("My day"));
+      expect(text(h.$(".sx-task-list", h.row("a")))).toBe("Home");
+      await h.click(tagsBtn(h));
+      expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide lists]]
+    it("hides the list names in the planning boards from the lists button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      expect(listsBtn(h).title).toBe("Hide lists");
+      await h.click(listsBtn(h));
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
+      expect(listsBtn(h).title).toBe("Show lists");
+      expect(h.saved.showRowLists).toBe(false);
+      await h.click(h.railItem("My week"));
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      // boards whose rows name no list have no lists button
+      await h.click(h.railItem("All"));
+      expect(listsBtn(h)).toBeNull();
+      expect(tagsBtn(h)).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Remembered after a restart]]
+    it("keeps tags and lists hidden after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      await h.click(tagsBtn(h));
+      await h.click(listsBtn(h));
+      await h.restart();
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(tagsBtn(h).title).toBe("Show tags");
+    });
+
+    it("offers Hide tags and Hide lists in the ⋯ menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, coarse: true });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Hide tags");
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Show tags");
+      await h.chooseMenu("Hide lists");
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+    });
+  });
+
   describe("meta of completed tasks", () => {
     // @tg: verifies:: [[openspec:task-rows#Meta of completed tasks#Completed task]]
     it("shows the completion date with its weekday", async () => {
