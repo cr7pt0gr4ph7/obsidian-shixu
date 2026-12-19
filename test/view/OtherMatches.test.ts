@@ -3,7 +3,7 @@ import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
 import Body from "../../src/view/Body.svelte";
-import { OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
+import { OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
 import { tr } from "../../src/i18n";
 import { today } from "../../src/parser/dates";
 import { makeContext } from "./context";
@@ -63,8 +63,23 @@ describe("Matches in other views", () => {
     expect(container.querySelector(".sx-other-matches")).toBeNull();
   });
 
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Many other matches]]
+  it.each([
+    [OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_ALL_UP_TO],
+    [OTHER_MATCHES_ALL_UP_TO + 1, OTHER_MATCHES_LIMIT],
+  ])("lists all of up to 10 matches, otherwise the first 5 (%i matches → %i rows)", (n, listed) => {
+    const lines = Array.from({ length: n }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const { ctx } = makeContext({ Work: lines });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(titles(container)).toHaveLength(listed);
+    expect(!!container.querySelector(".sx-other-matches-more")).toBe(listed < n);
+  });
+
   it("ignores the tag filter and lists only the first matches", () => {
-    const lines = Array.from({ length: OTHER_MATCHES_LIMIT + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const lines = Array.from({ length: OTHER_MATCHES_ALL_UP_TO + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
     const { ctx } = makeContext({ Work: lines });
     ctx.setSection("list");
     ctx.activeTag = "billing";
@@ -72,13 +87,15 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
-    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe(String(OTHER_MATCHES_LIMIT + 5));
-    expect(container.querySelector(".sx-other-matches-more")?.textContent).toBe(tr("view.moreMatches", { n: 5 }));
+    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe(String(OTHER_MATCHES_ALL_UP_TO + 5));
+    expect(container.querySelector(".sx-other-matches-more")?.textContent).toBe(
+      tr("view.moreMatches", { n: OTHER_MATCHES_ALL_UP_TO + 5 - OTHER_MATCHES_LIMIT })
+    );
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Show all matches]]
   it("runs the search in All when the number of further matches is clicked", async () => {
-    const lines = Array.from({ length: OTHER_MATCHES_LIMIT + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const lines = Array.from({ length: OTHER_MATCHES_ALL_UP_TO + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
     const { ctx } = makeContext({ Work: lines });
     ctx.setSection("day");
     ctx.activeTag = "billing";

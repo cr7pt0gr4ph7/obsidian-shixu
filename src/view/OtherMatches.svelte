@@ -6,7 +6,7 @@
   import { tr } from "../i18n";
   import type { ShixuViewContext } from "./context.svelte";
   import { icon } from "./attach";
-  import { otherMatchesShown, OTHER_MATCHES_LIMIT, otherMatches } from "./searchMatches.svelte";
+  import { otherMatches, otherMatchesListed, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -22,7 +22,7 @@
       status: task.status,
     }));
   });
-  const shown = $derived(rows.slice(0, OTHER_MATCHES_LIMIT));
+  const shown = $derived(rows.slice(0, otherMatchesListed(rows.length)));
 
   /** "And N more": run the search in "All", without the tag filter and quick filters that would hide matches */
   // @tg: implements:: [[openspec:main-view#Matches in other views]]

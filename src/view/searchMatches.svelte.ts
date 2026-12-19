@@ -4,8 +4,15 @@ import type { ListInfo, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
 import { matchesText } from "./filters";
 
-/** Most tasks listed under "Matches in other views" */
-export const OTHER_MATCHES_LIMIT = 15;
+/** Up to this many other matches are all listed */
+export const OTHER_MATCHES_ALL_UP_TO = 10;
+/** Tasks listed under "Matches in other views" when there are more than `OTHER_MATCHES_ALL_UP_TO` */
+export const OTHER_MATCHES_LIMIT = 5;
+
+/** How many of `total` other matches are listed: all of a few, otherwise the first `OTHER_MATCHES_LIMIT` */
+export function otherMatchesListed(total: number): number {
+  return total <= OTHER_MATCHES_ALL_UP_TO ? total : OTHER_MATCHES_LIMIT;
+}
 
 /**
  * Let a board report the task rows it shows (call it while the board's component is created). They are cleared

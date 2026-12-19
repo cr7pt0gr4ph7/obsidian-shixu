@@ -267,11 +267,11 @@ During a search, the view SHALL list the top-level tasks of all lists that match
 that the current task board doesn't show, after the board's cards (at the end of the stream of cards
 on boards that have one, otherwise below the board), in a compact, grayed out style under the header
 "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
-filters and "Hide completed", show open tasks first, show each task's list and date, and list at most
-15 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
-drawer. Clicking the number of further matches SHALL switch to "All" with the search kept and the tag
-filter and quick filters cleared. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics
-boards.
+filters and "Hide completed", show open tasks first, show each task's list and date, and list all of
+up to 10 matches, otherwise the first 5 followed by the number of further matches. Clicking a task
+SHALL open it in the detail drawer. Clicking the number of further matches SHALL switch to "All" with
+the search kept and the tag filter and quick filters cleared. The list SHALL NOT be shown when the
+board shows every match, or on the notes and statistics boards.
 
 #### Scenario: Board without matches
 - **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
@@ -288,9 +288,14 @@ boards.
 - **WHEN** the user types `invoice`
 - **THEN** no other matches are listed
 
+#### Scenario: Many other matches
+- **GIVEN** 12 tasks mention `invoice` and "My day" shows none of them
+- **WHEN** the user types `invoice`
+- **THEN** "Matches in other views (12)" lists the first 5 of them, followed by "and 7 more"
+
 #### Scenario: Show all matches
-- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "and 5 more" below the other matches
-- **WHEN** the user clicks "and 5 more"
+- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "and 7 more" below the other matches
+- **WHEN** the user clicks "and 7 more"
 - **THEN** "All" is shown with the search `invoice`, without the tag filter, and lists every match
 
 #### Scenario: Open a match
