@@ -299,12 +299,12 @@
 
 .sx-root input.sx-batch-all {
   margin-right: calc(var(--sx-batch-space) - 8px);
+  // The checkbox is taller than the header text: keep the header (and the rows below it) from growing
+  margin-block: -4px;
 }
 
 .sx-root .sx-timeline-allday-head > input.sx-batch-all {
   margin-right: var(--sx-batch-space);
-  // Its small text is lower than the checkbox: keep the header (and the rows below it) from growing
-  margin-block: -4px;
 
   & + * {
     margin-right: auto;
@@ -329,6 +329,7 @@
     height: 20px;
     min-width: 20px;
     flex-basis: 20px;
+    margin-block: -6px;
   }
 
   .sx-root .sx-day-card-head > input.sx-batch-all,
