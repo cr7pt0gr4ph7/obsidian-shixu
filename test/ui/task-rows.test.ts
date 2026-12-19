@@ -295,7 +295,7 @@ describe("task rows", () => {
       // jsdom has no :hover; the button is hidden until the row is hovered or has the focus
       expect(getComputedStyle(more).opacity).toBe("0"); // not hidden, so Tab reaches it
       expect(getComputedStyle(more).position).toBe("absolute"); // an overlay: the row's layout doesn't change
-      expect(getComputedStyle(more).right).toBe("36px"); // left of the subtask chevron
+      expect(getComputedStyle(more).right).toBe("47px"); // left of the subtask chevron, with the row's gap between them
       more.focus();
       expect(getComputedStyle(more).opacity).toBe("1");
       await h.click(more);
