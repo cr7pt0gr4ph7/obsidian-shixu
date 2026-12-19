@@ -5,7 +5,7 @@ import type { ShixuViewContext } from "./context.svelte";
 import { matchesText } from "./filters";
 
 /** Most tasks listed under "Matches in other views" */
-export const OTHER_MATCHES_LIMIT = 30;
+export const OTHER_MATCHES_LIMIT = 15;
 
 /**
  * Let a board report the task rows it shows (call it while the board's component is created). They are cleared

@@ -268,7 +268,7 @@ that the current task board doesn't show, after the board's cards (at the end of
 on boards that have one, otherwise below the board), in a compact, grayed out style under the header
 "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
 filters and "Hide completed", show open tasks first, show each task's list and date, and list at most
-30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
+15 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
 drawer. Clicking the number of further matches SHALL switch to "All" with the search kept and the tag
 filter and quick filters cleared. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics
 boards.
