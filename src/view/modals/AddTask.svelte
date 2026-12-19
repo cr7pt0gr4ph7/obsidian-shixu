@@ -54,7 +54,7 @@
   let nextSubKey = 0;
   let subAddEl: HTMLInputElement | undefined = $state();
 
-  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]]
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:a84186861b49"}
   function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
@@ -209,7 +209,7 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:7f19a1ca1397"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:a84186861b49"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
