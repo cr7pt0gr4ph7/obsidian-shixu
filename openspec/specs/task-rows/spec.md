@@ -430,7 +430,7 @@ select the rows' text.
 
 ### Requirement: Select all tasks of a card
 
-In batch mode the header of every card that shows task rows (a day card, a list section, a kanban or
+In batch mode the header of every card that shows task rows (a day card, the "Shelved tasks" card, a list section, a kanban or
 recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
 be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
@@ -473,6 +473,11 @@ matrix-board). "My month" and the schedule offer no
 - **THEN** its header still shows the checkbox
 - **WHEN** the user clicks it
 - **THEN** the task is selected, the card stays collapsed, and the task's row is checked once the card is expanded
+
+#### Scenario: Select all shelved tasks
+- **GIVEN** batch mode is on in "My day" with two shelved tasks and one task due today
+- **WHEN** the user clicks the checkbox in the header of "Shelved tasks"
+- **THEN** both shelved rows are checked, today's row is not, and the card stays expanded
 
 #### Scenario: Not outside batch mode
 - **GIVEN** batch mode is off
