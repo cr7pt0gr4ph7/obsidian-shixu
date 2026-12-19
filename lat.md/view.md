@@ -134,9 +134,9 @@ The bar above the board: the section title and the controls that apply to it, su
 
 ### Collapsing to one line
 
-Outside the phone layout the header never wraps: while it would, [[src/view/header/fit.ts#fitHeader]] collapses controls step by step, refitting on every resize and content change.
+The header never wraps: while it would, [[src/view/header/fit.ts#fitHeader]] collapses controls step by step, refitting on every resize and content change.
 
-The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7". Each step is a class on `.sx-header`, so the layout is measured synchronously; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7"; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the layout is measured synchronously; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 
@@ -238,7 +238,9 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 
 ## Phone layout
 
-Below 760 pixels the view switches to a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when it doesn't fit beside the sidebar even fully collapsed, and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). Everything else on phones follows the window width only.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off.
 

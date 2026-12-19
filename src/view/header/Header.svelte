@@ -9,7 +9,9 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import SearchBox from "./SearchBox.svelte";
-  import { fitHeader } from "./fit";
+  import { untrack } from "svelte";
+  import { clampRailWidth } from "../rail/rail";
+  import { fitLayout, isPhoneWindow } from "./fit";
   import {
     copyDailyReport,
     copyMonthlyReport,
@@ -51,9 +53,17 @@
   });
   const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
 
-  // How many collapse steps fitHeader() applied; only used for tooltips, the layout follows the classes it sets
+  // How many collapse steps fitLayout() applied; only used for tooltips, the layout follows the classes it sets
   let headerEl = $state<HTMLElement>();
   let compact = $state(0);
+
+  function fit(el: HTMLElement) {
+    const railWidth = clampRailWidth(ctx.store.getSettings().railWidth);
+    const { level, drawer } = fitLayout(ctx.contentEl, el, railWidth, isPhoneWindow(el));
+    compact = level;
+    // A drawer left open would cover the board once the sidebar is shown beside it again
+    if (!drawer && untrack(() => ctx.mobileNavOpen)) ctx.mobileNavOpen = false;
+  }
 
   // Refit after every change of the header's content ...
   $effect(() => {
@@ -61,15 +71,15 @@
     void title;
     void ctx.section;
     void ctx.batchMode;
-    if (headerEl) compact = fitHeader(headerEl);
+    if (headerEl) fit(headerEl);
   });
 
-  // ... and of its size (a narrower pane, the sidebar opening, a wrap). Refitting gives the same result
-  // when only its height changed, so this ends after one round.
+  // ... and of its size (a narrower pane or window, the sidebar resized or becoming a drawer, a wrap). Refitting
+  // gives the same result when only its height changed, so this ends after one round.
   $effect(() => {
     const el = headerEl;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => (compact = fitHeader(el)));
+    const ro = new ResizeObserver(() => fit(el));
     ro.observe(el);
     return () => ro.disconnect();
   });

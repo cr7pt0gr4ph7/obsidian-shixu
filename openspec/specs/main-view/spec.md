@@ -140,8 +140,9 @@ as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show on
 "Hide completed" becomes an icon button showing a checked box (`square-check-big`) while completed
 tasks are shown and an empty box (`square`) while they are hidden, with the tooltip "Hide
 completed" or "Show completed", then the day span
-buttons read "1", "3" and "7". Each step keeps the earlier ones, and the steps are undone as soon
-as the header fits without them. Collapsed buttons keep their label as their tooltip.
+buttons read "1", "3" and "7", and last the header becomes the phone header (see mobile "Phone
+layout"). Each step keeps the earlier ones, and the steps are undone as soon as the header fits
+without them. Collapsed buttons keep their label as their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
@@ -150,6 +151,10 @@ as the header fits without them. Collapsed buttons keep their label as their too
 #### Scenario: Very narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Batch" and "Groups" buttons and an icon-only "Hide completed" button
 - **THEN** the day span buttons read "1", "3" and "7"
+
+#### Scenario: Phone header when nothing else helps
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with all three other steps
+- **THEN** the header becomes the single-row phone header with search and `⋯` buttons
 
 #### Scenario: Hide completed as an icon button
 - **GIVEN** "Hide completed" is collapsed to an icon button and completed tasks are shown

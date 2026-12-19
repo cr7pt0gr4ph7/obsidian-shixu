@@ -193,9 +193,9 @@
   border-color: rgba(41, 151, 255, 0.45);
 }
 
-// On phones the search box is collapsed by default and expands gracefully to the full row only after tapping
-// 🔍
-@include phone {
+// In the phone header the search box is collapsed by default and expands gracefully to the full row only after
+// tapping 🔍
+@include phone-header {
   .sx-header-right .sx-search-wrap {
     display: none !important;
   }
@@ -209,9 +209,9 @@
     background: #ffffff !important;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
     height: 36px;
-  }
-  .theme-dark .sx-header-right .sx-search-wrap.is-mobile-open {
-    background: #23262e !important;
+    .theme-dark & {
+      background: #23262e !important;
+    }
   }
   .sx-header-right .sx-search-wrap.is-mobile-open {
     top: 52px !important;
@@ -322,8 +322,8 @@
   }
 }
 
-// On phones tighten the hide-completed toggle's text to save top bar space
-@include phone {
+// In the phone header tighten the hide-completed toggle's text to save top bar space
+@include phone-header {
   .sx-header-right .sx-toggle {
     font-size: 11px !important;
     gap: 4px !important;

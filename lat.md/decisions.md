@@ -680,3 +680,26 @@ Reordering works the same on desktop and phones, and from the keyboard.
 </consequence>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: primary}
+
+## Header and sidebar switch separately
+
+The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
+
+A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own fit decides its layout, so it changes exactly when needed, per section.
+
+The sidebar follows the header so the menu button that opens the drawer always exists. The header is measured at its width beside the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+
+<option outcome="rejected">
+
+A drawer whenever the view is narrow, with a menu button added to the desktop header: the sidebar would hide in narrow panes even when the header fits beside it.
+
+</option>
+
+<option outcome="rejected">
+
+Deciding by the widest task board's header in every section: all sections would switch together, but it means measuring a header that isn't shown.
+
+</option>
+
+- motivated_by:: [[view#Phone layout]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]

@@ -37,7 +37,7 @@
     background: rgba(20, 21, 24, 0.80);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
-  @include phone {
+  @include phone-header-self {
     // Compact top toolbar: first row [☰ title ... 🔍 +], second row toolbar scrolls smoothly horizontally,
     // never truncated
     align-items: center !important;
@@ -45,14 +45,19 @@
 }
 
 @include phone {
-  .sx-header,
   .sx-filterbar {
     @include no-select;
   }
 }
 
 .sx-header {
-  @include phone {
+  @include phone-header-self {
+    @include no-select;
+  }
+}
+
+.sx-header {
+  @include phone-header-self {
     // Ultra-compact single top bar (only 48px high, giving 85%+ of the screen back to tasks!)
     height: 48px !important;
     min-height: 48px !important;
@@ -66,7 +71,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  @include phone {
+  @include phone-header-desc {
     order: 1;
     display: flex;
     align-items: center;
@@ -81,7 +86,7 @@
   font-weight: 700;
   color: var(--sx-title-ink);
   letter-spacing: -0.2px;
-  @include phone {
+  @include phone-header-desc {
     font-size: 17px !important;
     font-weight: 600 !important;
     white-space: nowrap;
@@ -95,7 +100,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  @include phone {
+  @include phone-header-desc {
     justify-content: space-between;
     order: 2;
     width: auto !important;
@@ -475,8 +480,8 @@
   height: 15px;
 }
 
-.sx-root button.sx-header-add:not(.clickable-icon) {
-  @include phone {
+@include phone-header {
+  button.sx-header-add:not(.clickable-icon) {
     width: 32px !important;
     height: 32px !important;
   }
@@ -487,8 +492,8 @@
   display: none !important;
 }
 
-.sx-root button.sx-mobile-menu-btn:not(.clickable-icon) {
-  @include phone {
+@include rail-drawer-header {
+  button.sx-mobile-menu-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -508,8 +513,8 @@
   }
 }
 
-@include phone {
-  .sx-root button.sx-mobile-search-btn:not(.clickable-icon) {
+@include phone-header {
+  button.sx-mobile-search-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -522,13 +527,15 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  .sx-root button.sx-mobile-search-btn.is-on {
+  button.sx-mobile-search-btn.is-on {
     background-color: rgba(0, 113, 227, 0.12) !important;
     color: #0071e3 !important;
   }
-  .theme-dark .sx-root button.sx-mobile-search-btn {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #cbd5e1 !important;
+  button.sx-mobile-search-btn {
+    .theme-dark & {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #cbd5e1 !important;
+    }
   }
 }
 
@@ -537,8 +544,8 @@
   display: none !important;
 }
 
-@include phone {
-  .sx-root button.sx-mobile-more-btn:not(.clickable-icon) {
+@include phone-header {
+  button.sx-mobile-more-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -551,9 +558,11 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  .theme-dark .sx-root button.sx-mobile-more-btn {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    color: #cbd5e1 !important;
+  button.sx-mobile-more-btn {
+    .theme-dark & {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+      color: #cbd5e1 !important;
+    }
   }
 }
 
@@ -590,7 +599,7 @@
       content: attr(data-short);
     }
   }
-  @include phone {
+  @include phone-header-self {
     button.sx-hide-done-btn {
       display: none !important;
     }
