@@ -57,6 +57,8 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
+It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
+
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first.
 
 The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.

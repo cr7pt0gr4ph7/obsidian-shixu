@@ -12,7 +12,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:fd705dc4c2fd"}
   let {
     ctx,
     list,
@@ -52,18 +52,28 @@
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
   const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
-  // The planning boards mix tasks of all lists: their rows name the list after the tags
-  const showList = $derived(depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month"));
+  // The planning boards mix tasks of all lists: their rows name the list after the tags. The header's tags and
+  // lists buttons hide either.
+  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
+  const showTags = $derived.by(() => {
+    void ctx.rev;
+    return ctx.showRowTags();
+  });
+  const showList = $derived.by(() => {
+    void ctx.rev;
+    return depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month") && ctx.showRowLists();
+  });
+  const tags = $derived(showTags ? t.tags : []);
   const hasMeta = $derived(
-    t.note.length > 0 || !open || t.tags.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
+    t.note.length > 0 || !open || tags.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
   );
 
   let editing = $state(false);
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:71c6b2f4ef1b"}
-  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fd705dc4c2fd"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:fd705dc4c2fd"}
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
@@ -87,7 +97,7 @@
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:fd705dc4c2fd"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -105,21 +115,21 @@
     box.checked = ctx.batchIds.has(t.id);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:fd705dc4c2fd"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
     openTaskMenu(ctx, ev, task, list);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void ctx.store.toggle(t.id);
   }
 
-  // @tg: implements:: [[openspec:main-view#List filter]]
-  // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:fd705dc4c2fd"}
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:fd705dc4c2fd"}
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
     clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
@@ -149,7 +159,7 @@
   }
 
   // Inline title editing (double-click the title)
-  // @tg: implements:: [[openspec:task-rows#Row actions]]
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
   function startEdit(ev: MouseEvent) {
     if (ctx.batchMode) return;
     ev.stopPropagation();
@@ -280,7 +290,7 @@
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
       <div class="sx-task-meta">
-        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
+        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-negating={ctx.negateHeld}
               title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}

@@ -65,6 +65,25 @@ export async function toggleGroupTasks(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+// @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
+export async function toggleRowTags(ctx: ShixuViewContext) {
+  ctx.store.getSettings().showRowTags = !ctx.showRowTags();
+  await ctx.saveSettings();
+  ctx.render();
+}
+
+// @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
+export async function toggleRowLists(ctx: ShixuViewContext) {
+  ctx.store.getSettings().showRowLists = !ctx.showRowLists();
+  await ctx.saveSettings();
+  ctx.render();
+}
+
+/** Sections whose task rows name their list, where the lists button has an effect */
+export function rowsShowLists(ctx: ShixuViewContext): boolean {
+  return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
+}
+
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
 export function moveMonth(ctx: ShixuViewContext, delta: number | null) {
   if (delta === null) {
@@ -175,8 +194,24 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
     }
   }
-  if (hasTaskGroups(ctx)) {
+  if (ctx.section !== "memo" && ctx.section !== "stats") {
     if (ctx.section === "month") menu.addSeparator();
+    menu.addItem((m) =>
+      m
+        .setTitle(ctx.showRowTags() ? tr("view.hideTags") : tr("view.showTags"))
+        .setIcon("tag")
+        .onClick(() => void toggleRowTags(ctx))
+    );
+    if (rowsShowLists(ctx)) {
+      menu.addItem((m) =>
+        m
+          .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
+          .setIcon("list")
+          .onClick(() => void toggleRowLists(ctx))
+      );
+    }
+  }
+  if (hasTaskGroups(ctx)) {
     menu.addItem((m) =>
       m
         .setTitle(ctx.groupTasks() ? tr("view.hideGroups") : tr("view.showGroups"))

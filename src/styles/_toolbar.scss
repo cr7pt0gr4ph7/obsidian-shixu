@@ -574,8 +574,35 @@
     width: max-content !important;
     max-width: none !important;
   }
-  .sx-hide-done-btn {
-    display: none;
+  // "Hide completed", tags and lists: icon buttons next to the search box
+  .sx-view-toggles {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    button.sx-btn {
+      display: inline-flex;
+      padding: 0 7px;
+      svg {
+        width: 15px;
+        height: 15px;
+      }
+      // The icon keeps its color on hover; only the background changes
+      &,
+      &:hover {
+        color: #78808f;
+        .theme-dark & {
+          color: #7d8597;
+        }
+      }
+      // While what the button controls is shown, only the icon is blue (no border or background)
+      &.is-on,
+      &.is-on:hover {
+        color: var(--sx-primary);
+        .theme-dark & {
+          color: var(--sx-primary);
+        }
+      }
+    }
   }
   &.sx-cmp-btns .sx-collapsible {
     padding: 0 8px;
@@ -583,25 +610,11 @@
       display: none;
     }
   }
-  &.sx-cmp-toggle {
-    .sx-hide-done-toggle {
-      display: none;
-    }
-    button.sx-hide-done-btn {
-      display: inline-flex;
-      padding: 0 7px;
-      svg {
-        width: 15px;
-        height: 15px;
-      }
-    }
-  }
   // The `⋯` button takes over the rest; the search box, date navigation, day spans and layout switch stay
   &.sx-cmp-more {
     .sx-collapsible,
     .sx-undo-btn,
-    .sx-hide-done-toggle,
-    .sx-hide-done-btn,
+    .sx-view-toggles,
     .sx-month-done-toggle {
       display: none !important;
     }
@@ -621,7 +634,7 @@
     }
   }
   @include phone-header-self {
-    button.sx-hide-done-btn {
+    .sx-view-toggles {
       display: none !important;
     }
   }

@@ -604,6 +604,10 @@
     "urgentNotImportant": "Urgent, not important",
     "weekend": "Weekend",
     "otherMatches": "Matches in other views",
-    "moreMatches": "and {{n}} more"
+    "moreMatches": "and {{n}} more",
+    "hideTags": "Hide tags",
+    "showTags": "Show tags",
+    "hideLists": "Hide lists",
+    "showLists": "Show lists"
   }
 }

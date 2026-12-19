@@ -283,6 +283,14 @@ export class ShixuViewContext {
     return this.store.getSettings().groupTasks === true;
   }
 
+  showRowTags(): boolean {
+    return this.store.getSettings().showRowTags !== false;
+  }
+
+  showRowLists(): boolean {
+    return this.store.getSettings().showRowLists !== false;
+  }
+
   /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
   groupingRules(): ActiveGroupingRule[] {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];

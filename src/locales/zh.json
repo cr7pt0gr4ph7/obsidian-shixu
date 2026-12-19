@@ -580,6 +580,10 @@
     "urgentNotImportant": "紧急不重要",
     "weekend": "周末",
     "otherMatches": "其他视图中的匹配",
-    "moreMatches": "还有 {{n}} 项"
+    "moreMatches": "还有 {{n}} 项",
+    "hideTags": "隐藏标签",
+    "showTags": "显示标签",
+    "hideLists": "隐藏清单",
+    "showLists": "显示清单"
   }
 }

@@ -188,7 +188,7 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       await h.click(h.$(".sx-circle", h.row("a"))!);
       // what fitLayout() sets when the header's third breakpoint doesn't fit but its fourth does (jsdom has no layout)
-      h.header.classList.add("sx-cmp-btns", "sx-cmp-toggle", "sx-cmp-span", "sx-cmp-more");
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more");
       const shown = (el: Element | null) => !!el && css(el).display !== "none";
       const navTexts = h.$$(".sx-nav > button", h.header).filter(shown).map((b) => text(b));
       expect(navTexts).toEqual(["‹", "Today", "›"]);
@@ -196,7 +196,7 @@ describe("main view", () => {
       expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
       expect(shown(h.$(".sx-mobile-more-btn", h.header))).toBe(true);
       expect(shown(h.$(".sx-header-add", h.header))).toBe(true);
-      for (const sel of [".sx-collapsible", ".sx-undo-btn", ".sx-hide-done-toggle", ".sx-hide-done-btn", ".sx-mobile-search-btn", ".sx-mobile-menu-btn"])
+      for (const sel of [".sx-collapsible", ".sx-undo-btn", ".sx-view-toggles", ".sx-mobile-search-btn", ".sx-mobile-menu-btn"])
         for (const el of h.$$(sel, h.header)) expect(shown(el), sel).toBe(false);
       expect(h.$(".sx-undo-btn", h.header)).not.toBeNull();
       // the full menu, as on a phone
@@ -212,7 +212,7 @@ describe("main view", () => {
       const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
       expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Batch", "Groups"]);
       expect(h.$(".sx-header .sx-search")).not.toBeNull();
-      expect(text(h.$(".sx-header .sx-toggle"))).toBe("Hide completed");
+      expect(h.$(".sx-header .sx-hide-done-btn")?.getAttribute("title")).toBe("Show completed");
       expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
     });
 
@@ -311,7 +311,8 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       await h.click(h.railItem("All"));
       expect(h.$(".sx-header-right .sx-search")).not.toBeNull();
-      expect(text(h.$(".sx-header-right .sx-toggle"))).toBe("Hide completed");
+      expect(h.$(".sx-header-right .sx-hide-done-btn")).not.toBeNull();
+      expect(h.$(".sx-header-right .sx-row-tags-btn")).not.toBeNull();
       await h.click(h.$(".sx-header-add")!);
       expect(h.modal.titleEl.textContent).toBe("New task");
       h.modal.close();
@@ -322,7 +323,14 @@ describe("main view", () => {
       await h.click(h.railItem("Memos"));
       expect(h.$$(".sx-header-right .sx-search")).toHaveLength(1);
       expect(h.$(".sx-header-right .sx-toggle")).toBeNull();
+      expect(h.$(".sx-header-right .sx-view-toggles")).toBeNull();
       expect(h.$(".sx-header-right .sx-header-add")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header search and toggles#No lists button where rows name no list]]
+    it("shows the Hide completed and tags buttons but no lists button in All", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      expect(h.$$(".sx-header .sx-view-toggles button").map((b) => b.getAttribute("title"))).toEqual(["Show completed", "Hide tags"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#Plus opens New task]]
@@ -336,6 +344,7 @@ describe("main view", () => {
     it("shows Completed only instead of Hide completed in My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "month" } });
       expect(h.$$(".sx-header .sx-toggle").map((t) => text(t))).toEqual(["Completed only"]);
+      expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#Memos header]]
@@ -480,13 +489,13 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] open 📅 2026-12-05\n- [x] closed 📅 2026-12-05 ✅ 2026-12-05" } });
       await h.click(h.railItem("All"));
       expect(h.titles()).toEqual(["open"]);
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       expect(h.saved.hideDoneByView).toMatchObject({ tasks: false, plan: true });
       await h.click(h.$(".sx-done-head")!);
       expect(h.titles()).toEqual(["open", "closed"]);
 
       await h.click(h.railItem("My day"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["open"]);
     });
 
@@ -533,7 +542,7 @@ describe("main view", () => {
         files: { Home: "- [ ] Open\n- [x] Done ✅ 2026-12-04\n- [-] Call back ❌ 2026-12-04" },
         settings: { defaultSection: "list" },
       });
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["Open"]);
       expect(h.$(".sx-done-head")).toBeNull();
     });
@@ -543,22 +552,22 @@ describe("main view", () => {
       const h = await setup({ rawData: { folder: "Shixu/Tasks" }, files: { Home: "- [ ] a" } });
       for (const section of ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "My day", "My week"]) {
         await h.click(h.railItem(section));
-        expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked, section).toBe(true);
+        expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed"), section).toBe("false");
       }
     });
 
     // @tg: verifies:: [[openspec:main-view#Hide completed tasks#Shared within a group]]
     it("shares the toggle between My day and My week, but not with All", async () => {
       const h = await setup({ files: { Home: "- [ ] open 📅 2026-12-05\n- [x] closed 📅 2026-12-05 ✅ 2026-12-05" } });
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       expect(h.titles(h.$(".sx-day-card-body")!)).toContain("closed");
 
       await h.click(h.railItem("My week"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(false);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
       expect(h.titles()).toContain("closed");
 
       await h.click(h.railItem("All"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["open"]);
     });
 

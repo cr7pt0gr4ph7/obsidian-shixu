@@ -81,6 +81,28 @@ or is overdue. Overdue dates SHALL be highlighted.
 - **WHEN** the row of `- [ ] a 📅 2026-12-05 [postponed::3]` is shown
 - **THEN** it shows "Postponed 3 days" and its date is not highlighted
 
+### Requirement: Tag and list visibility
+
+The header's tags button SHALL hide or show the tag chips of all task rows, and its lists button
+the list names in the rows of "My day", "My week" and "My month". Both are shown by default, apply
+to every board and are remembered as settings. Hiding them changes only the rows, not filtering
+or search.
+
+#### Scenario: Hide tags
+- **GIVEN** the task `- [ ] a #work 📅 2026-12-05` is shown in "My day"
+- **WHEN** the user clicks the tags button ("Hide tags")
+- **THEN** its row shows no `#work` chip, the button's icon is no longer blue, its tooltip is "Show tags", and every other board shows no tag chips either
+
+#### Scenario: Hide lists
+- **GIVEN** the task `a` of the list `Home` is shown in "My day"
+- **WHEN** the user clicks the lists button ("Hide lists")
+- **THEN** its row no longer names `Home`, the button's icon is no longer blue, and its tooltip is "Show lists"
+
+#### Scenario: Remembered after a restart
+- **GIVEN** the user hid tags and lists
+- **WHEN** Obsidian restarts
+- **THEN** task rows still show no tags and no list names
+
 ### Requirement: Meta of completed tasks
 
 For a completed or failed task the meta SHALL be

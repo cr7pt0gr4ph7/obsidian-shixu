@@ -231,7 +231,7 @@ search, mouse/touch actions and keyboard shortcuts.
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
-earlier versions, pinned lists and tags, and the "Groups" toggle.
+earlier versions, pinned lists and tags, the "Groups" toggle, and whether task rows show tags and lists.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"

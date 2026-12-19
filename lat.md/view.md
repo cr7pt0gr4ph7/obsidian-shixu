@@ -126,17 +126,26 @@ Lists in the sidebar are drop targets for tasks and can be dragged to reorder. O
 
 ## Header
 
-The bar above the board: the section title and the controls that apply to it, such as date navigation, layout, reports, sort, batch, undo, search, "Hide completed" and `+` for a new task.
+The bar above the board: the section title and the controls that apply to it, such as date navigation, layout, reports, sort, batch, undo, search, the view toggles and `+` for a new task.
 
 - defines:: [[openspec:main-view#Header]]
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:main-view#Header stays on one line]]
 
+### View toggles
+
+Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[src/view/header/actions.ts#rowsShowLists]]).
+
+"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
+
+- defines:: [[openspec:main-view#Header search and toggles]]
+- defines:: [[openspec:task-rows#Tag and list visibility]]
+
 ### Collapsing to one line
 
 The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
 
-The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 
@@ -144,12 +153,15 @@ The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; 
 
 How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, postponed). Rows open the detail drawer, have a menu and can be dragged.
 
+The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
+
 Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
 
 On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
 
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
+- defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Task menu]]
 - defines:: [[openspec:task-rows#Row frame]]

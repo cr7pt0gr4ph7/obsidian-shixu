@@ -57,7 +57,7 @@ Layout choices made in the view itself and saved as settings so they survive res
 
 The settings also keep automatic list colors, and colors and icons saved by earlier versions as a fallback (see [[data-model#List#List appearance]]).
 
-The "Groups" toggle of the list boards is saved the same way.
+The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards.
 
 - defines:: [[openspec:settings#View preferences]]
 

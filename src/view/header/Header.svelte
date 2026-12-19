@@ -26,9 +26,12 @@
     toggleBatchMode,
     hasTaskGroups,
     toggleGroupTasks,
+    toggleRowTags,
+    toggleRowLists,
+    rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:8c9e6a08c56b"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const info = $derived.by(() => {
@@ -41,6 +44,8 @@
       sortLabel: sortLabel(ctx),
       hideDone: ctx.hideDone(),
       groupTasks: ctx.groupTasks(),
+      showTags: ctx.showRowTags(),
+      showLists: ctx.showRowLists(),
       canUndo: ctx.store.canUndo,
       undoLabel: ctx.store.lastUndoLabel,
     };
@@ -103,7 +108,7 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:8c9e6a08c56b"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
@@ -188,7 +193,7 @@
           <button
             class="sx-seg-btn"
             class:is-on={info.daySpan === sp}
-            title={compact >= 3 ? label : undefined}
+            title={compact >= 2 ? label : undefined}
             data-short={sp}
             onclick={() => setDaySpan(ctx, sp)}
           >
@@ -256,19 +261,37 @@
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
           <span>{tr("view.completedOnly")}</span>
         </label>
-      {:else}
-        <label class="sx-toggle sx-hide-done-toggle">
-          <input type="checkbox" checked={info.hideDone} onchange={(ev) => setHideDone(ctx, ev.currentTarget.checked)} />
-          <span>{tr("common.hideCompleted")}</span>
-        </label>
+      {/if}
+      <div class="sx-view-toggles">
+      {#if ctx.section !== "month"}
         <button
           class="sx-btn sx-hide-done-btn"
+          class:is-on={!info.hideDone}
           title={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
-          aria-pressed={info.hideDone}
+          aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
           {@attach icon(info.hideDone ? "square" : "square-check-big")}
         ></button>
       {/if}
+      <button
+        class="sx-btn sx-row-tags-btn"
+        class:is-on={info.showTags}
+        title={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
+        aria-pressed={info.showTags}
+        onclick={() => void toggleRowTags(ctx)}
+        {@attach icon("tag")}
+      ></button>
+      {#if rowsShowLists(ctx)}
+        <button
+          class="sx-btn sx-row-lists-btn"
+          class:is-on={info.showLists}
+          title={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
+          aria-pressed={info.showLists}
+          onclick={() => void toggleRowLists(ctx)}
+          {@attach icon("folder")}
+        ></button>
+      {/if}
+      </div>
       <button
         class="sx-mobile-more-btn"
         title={tr("view.moreOptions")}
