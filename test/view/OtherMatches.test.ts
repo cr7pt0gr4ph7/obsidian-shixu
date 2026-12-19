@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
-import { describe, expect, it } from "vitest";
+import { Menu } from "obsidian";
+import { describe, expect, it, vi } from "vitest";
 import Body from "../../src/view/Body.svelte";
 import { OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
 import { tr } from "../../src/i18n";
@@ -132,5 +133,53 @@ describe("Matches in other views", () => {
     flushSync();
     expect(ctx.selectedId).toBe(ctx.store.lists[0].tasks[0].id);
     expect(container.querySelector(".sx-detail")).not.toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Menu of a match]]
+  it("opens the task menu, without shelving, when a match is right-clicked", async () => {
+    const { ctx } = makeContext({ Work: "- [ ] Send invoice", Home: "" });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    (Menu as unknown as { last: unknown }).last = null;
+    await fireEvent.contextMenu(container.querySelector(".sx-other-match")!);
+    const menu = (Menu as unknown as { last: { titles(): string[]; items: { title: string; callback: (() => unknown) | null }[] } }).last;
+    expect(menu).not.toBeNull();
+    expect(menu.titles()).toEqual([
+      tr("view.markComplete"),
+      tr("view.markFailed"),
+      tr("view.moveToToday"),
+      tr("view.moveToTomorrow"),
+      tr("view.postponeOneWeek"),
+      tr("view.moveToList"),
+      tr("view.editDetails"),
+      tr("common.openFile"),
+      tr("common.delete"),
+    ]);
+    expect(ctx.selectedId).toBeNull();
+    menu.items.find((i) => i.title === tr("view.markComplete"))!.callback!();
+    await vi.waitFor(() => expect(ctx.store.lists.find((l) => l.name === "Work")!.tasks[0].status).toBe("x"));
+  });
+
+  it("opens the task menu on a long-press, without opening the task", async () => {
+    vi.useFakeTimers();
+    try {
+      const { ctx } = makeContext({ Work: "- [ ] Send invoice" });
+      ctx.setSection("day");
+      ctx.query = "invoice";
+      const { container } = render(Body, { props: { ctx } });
+      flushSync();
+      (Menu as unknown as { last: unknown }).last = null;
+      const el = container.querySelector(".sx-other-match")!;
+      await fireEvent.touchStart(el, { touches: [{ clientX: 10, clientY: 10 }] });
+      vi.advanceTimersByTime(500);
+      expect((Menu as unknown as { last: { shownAt: unknown } | null }).last?.shownAt).toEqual({ x: 10, y: 10 });
+      const end = new Event("touchend", { bubbles: true, cancelable: true });
+      el.dispatchEvent(end);
+      expect(end.defaultPrevented).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

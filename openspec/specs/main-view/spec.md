@@ -321,7 +321,8 @@ on boards that have one, otherwise below the board), in a compact, grayed out st
 "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
 filters and "Hide completed", show open tasks first, show each task's list and date, and list all of
 up to 10 matches, otherwise the first 5 followed by the number of further matches. Clicking a task
-SHALL open it in the detail drawer. Clicking the number of further matches SHALL switch to "All" with
+SHALL open it in the detail drawer. Right-clicking a task, or long-pressing it on a touch device, SHALL open
+its task menu (see "Task menu"), without "Move to shelf" and "Move out of shelf". Clicking the number of further matches SHALL switch to "All" with
 the search kept and the tag filter and quick filters cleared. The list SHALL NOT be shown when the
 board shows every match, or on the notes and statistics boards.
 
@@ -354,6 +355,11 @@ board shows every match, or on the notes and statistics boards.
 - **GIVEN** `Send invoice` is listed under "Matches in other views"
 - **WHEN** the user clicks it
 - **THEN** the task opens in the detail drawer
+
+#### Scenario: Menu of a match
+- **GIVEN** `Send invoice` is listed under "Matches in other views" in "My day"
+- **WHEN** the user right-clicks it
+- **THEN** the task menu opens, without "Move to shelf"
 
 ### Requirement: Tag filter
 

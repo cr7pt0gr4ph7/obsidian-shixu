@@ -62,7 +62,17 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
 
 // @tg: implements:: [[openspec:task-rows#Task menu]]
 // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
-export function openTaskMenu(ctx: ShixuViewContext, ev: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo) {
+/**
+ * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
+ * "Matches in other views", which My day and My week don't show
+ */
+export function openTaskMenu(
+  ctx: ShixuViewContext,
+  ev: MouseEvent | { x: number; y: number },
+  t: TaskNode,
+  list: ListInfo,
+  { shelf = true }: { shelf?: boolean } = {}
+) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => ctx.store.toggle(t.id)));
   if (t.status === " ") {
@@ -72,7 +82,7 @@ export function openTaskMenu(ctx: ShixuViewContext, ev: MouseEvent | { x: number
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => ctx.store.postpone(t.id, today())));
   menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
   // In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again
-  if ((ctx.section === "day" || ctx.section === "week") && list.tasks.includes(t)) {
+  if (shelf && (ctx.section === "day" || ctx.section === "week") && list.tasks.includes(t)) {
     menu.addItem((m) =>
       m
         .setTitle(t.shelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
