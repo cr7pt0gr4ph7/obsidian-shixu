@@ -288,7 +288,7 @@
           title={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
-          {@attach icon("list")}
+          {@attach icon("folder")}
         ></button>
       {/if}
       </div>
