@@ -524,7 +524,7 @@ Each step SHALL restore the affected list files to their content before the chan
 ### Requirement: Undo access and scope
 
 Undo SHALL be
-available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: the step's label) and
+available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
 the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
 deletion, settings and automatic postponing SHALL NOT be undoable.
 

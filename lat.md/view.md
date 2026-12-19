@@ -132,7 +132,7 @@ The bar above the board: the section title and the controls that apply to it, su
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:main-view#Header stays on one line]]
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" is only an icon (`undo-2`); its tooltip, which is also its accessible name (see [[view#Tooltips]]), names the step it undoes, so a label would add nothing.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" is only an icon (`undo-2`) with the tooltip "Undo (Ctrl+Z)", which is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 

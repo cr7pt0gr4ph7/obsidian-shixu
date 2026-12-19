@@ -225,7 +225,7 @@ describe("main view", () => {
       // only the icon, between Groups and Batch
       expect(text(undo)).toBe("");
       expect(h.$(".sx-btn-ic", undo)).not.toBeNull();
-      expect(undo.getAttribute("aria-label")).toBe('complete "a" (Ctrl+Z)');
+      expect(undo.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
       const nav = h.$$(".sx-header .sx-nav > button").map((b) => (b === undo ? "undo" : text(b)));
       expect(nav.slice(-3)).toEqual(["Groups", "undo", "Batch"]);
     });
@@ -1854,7 +1854,7 @@ describe("main view", () => {
     it("names the shortcuts of Undo, search, Exit batch, Back to 2×2 and the memo preview", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b !!" }, settings: { defaultSection: "list" } });
       await h.click(h.$(".sx-circle", h.row("a"))!);
-      expect((h.$(".sx-undo-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe('complete "a" (Ctrl+Z)');
+      expect((h.$(".sx-undo-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
       expect((h.$(".sx-header .sx-search") as HTMLInputElement).getAttribute("aria-label")).toBe("Search (/)");
       expect((h.$(".sx-mobile-search-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Search (/)");
       expect(h.$$(".sx-header button").map((b) => b.getAttribute("aria-label"))).toContain("New task (N)");

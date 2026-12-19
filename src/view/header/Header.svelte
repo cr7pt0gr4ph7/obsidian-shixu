@@ -47,7 +47,6 @@
       showTags: ctx.showRowTags(),
       showLists: ctx.showRowLists(),
       canUndo: ctx.store.canUndo,
-      undoLabel: ctx.store.lastUndoLabel,
     };
   });
 
@@ -232,10 +231,10 @@
         )}
       {/if}
       {#if info.canUndo}
-        <!-- Only an icon: the tooltip names the step it undoes -->
+        <!-- Only an icon, named by its tooltip -->
         <button
           class="sx-btn sx-undo-btn"
-          aria-label={withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z")}
+          aria-label={withShortcut(tr("view.undo"), "Mod+Z")}
           onclick={() => void ctx.doUndo()}
         ><span class="sx-btn-ic" {@attach icon("undo-2")}></span></button>
       {/if}

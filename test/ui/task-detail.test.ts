@@ -528,7 +528,7 @@ describe("task detail", () => {
       dragRow(sub(h, "A"), sub(h, "C"), { after: true });
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] C", "  - [ ] A"]);
-      expect(h.$(".sx-undo-btn")!.getAttribute("aria-label")).toBe('reorder "A" (Ctrl+Z)');
+      expect(h.store.lastUndoLabel).toBe('reorder "A"');
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
     });

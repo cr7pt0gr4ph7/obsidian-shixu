@@ -86,7 +86,7 @@ only its icon (`undo-2`), and last the "Batch" button (not in "My month" and "Sc
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows the "Undo" icon, without a label, between "Groups" and "Batch", with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
+- **THEN** the header shows the "Undo" icon, without a label, between "Groups" and "Batch", with the tooltip "Undo (Ctrl+Z)"
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -788,7 +788,7 @@ as the number keys of pill groups) SHALL name it too. Menu items, which have no 
 
 #### Scenario: Header and board controls
 - **GIVEN** the user just completed the task `a`
-- **THEN** the "Undo" button's tooltip is `complete "a" (Ctrl+Z)` and the search box and the phone layout's search button have the tooltip "Search (/)"
+- **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z)" and the search box and the phone layout's search button have the tooltip "Search (/)"
 - **AND** in batch mode the "Exit batch" button has the tooltip "Exit batch (Esc)"
 - **AND** in a zoomed matrix quadrant the zoom button has the tooltip "Back to 2×2 (Esc)"
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
