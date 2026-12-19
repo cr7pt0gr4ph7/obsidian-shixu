@@ -15,6 +15,11 @@ async function open(h: Harness, title: string) {
   return h.detail!;
 }
 const d = (h: Harness) => h.detail!;
+/** Expand the "Subtasks" section, which starts collapsed for a task without subtasks */
+async function expandSubs(h: Harness) {
+  const toggle = h.$(".sx-collapse-toggle", d(h))!;
+  if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
+}
 const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
 const field = <T extends HTMLElement = HTMLInputElement>(h: Harness, key: string) => h.$(`[data-focus-key="${key}"]`, d(h)) as unknown as T;
 
@@ -361,6 +366,7 @@ describe("task detail", () => {
     it("adds subtasks on Enter and keeps the focus in the input", async () => {
       const h = await setup({ files: { Home: "- [ ] Paint room" }, settings: ALL });
       await open(h, "Paint room");
+      await expandSubs(h);
       let inp = field(h, "sub-add");
       await h.type(inp, "Buy paint");
       await h.press("Enter", {}, inp);
@@ -458,6 +464,7 @@ describe("task detail", () => {
     it("parses dates in a new subtask like quick add", async () => {
       const h = await setup({ files: { Home: "- [ ] p" }, settings: ALL });
       await open(h, "p");
+      await expandSubs(h);
       const inp = field(h, "sub-add");
       await h.type(inp, "Call shop tomorrow");
       await h.press("Enter", {}, inp);
@@ -1109,6 +1116,7 @@ describe("task detail", () => {
       expect(h.lines("Home")[2]).toBe("- [ ] c 📅 2026-12-09");
 
       await open(h, "c");
+      await expandSubs(h);
       await h.type(field(h, "sub-add"), "sub");
       await h.press("Enter", {}, field(h, "sub-add"));
       expect(h.detail).not.toBeNull();
@@ -1161,6 +1169,7 @@ describe("task detail", () => {
     it("adds the subtask and keeps the drawer open on Enter in the subtask input", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
+      await expandSubs(h);
       const inp = field(h, "sub-add");
       await h.type(inp, "sub");
       await h.press("Enter", {}, inp);
