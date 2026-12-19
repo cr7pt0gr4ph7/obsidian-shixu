@@ -193,9 +193,11 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 
 ## List input
 
-A task's list is typed, in the "New task" dialog and in the detail drawer's list pill. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
+A task's list is typed, in the "New task" dialog, the detail drawer's list pill and the chip of an "Add task" field. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
 
 The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those whose name starts with the text, followed by those that contain it. Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[src/view/suggest/list.ts#ListSuggest]].
+
+The list chip of an "Add task" field on a day card is the same input; after any pick, the current list included, the focus goes back to the field.
 
 - defines:: [[openspec:task-detail#List selector]]
 - defines:: [[openspec:new-task-dialog#List input]]
@@ -231,7 +233,7 @@ The order of tasks on every board: "Priority first", "Date first" or "Manual". O
 
 The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Space complete, Ctrl/Cmd+Z undo, and a layered Escape.
 
-Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field.
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, and Alt+Enter ("Follow link" in Obsidian) for the field.
 
 Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
 

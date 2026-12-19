@@ -685,7 +685,7 @@ Reordering works the same on desktop and phones, and from the keyboard.
 
 The "Add task" line sits after the open tasks and above the completed ones; in kanban list columns it is pinned below the scrolling tasks.
 
-A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` renders the line outside the blocks of its rows, so adding the first task to an empty card does not remount the field and it keeps the focus.
+A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` and `DayRows.svelte` render the line between the blocks of the open and the completed rows, so adding a task, even the first one of an empty card, does not remount the field and it keeps the focus.
 
 <option outcome="rejected">
 
@@ -748,7 +748,7 @@ The dialog stays one key away for tasks that need its other fields, existing hab
 
 Enter and Ctrl/Cmd+Enter add the task; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
 
-Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
 
 <consequence kind="bad">
 

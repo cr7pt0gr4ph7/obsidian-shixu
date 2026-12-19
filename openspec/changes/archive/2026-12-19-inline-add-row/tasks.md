@@ -52,7 +52,7 @@
 ## 4. Checks
 
 - [x] 4.1 Run `npx vitest run` and `npm run build`. Both pass.
-- [ ] 4.2 In Obsidian for Linux: add several tasks in a row in a list section, a kanban column and
+- [x] 4.2 In Obsidian for Linux: add several tasks in a row in a list section, a kanban column and
       a day card; add as done with Shift+Enter and Ctrl+Shift+Enter; Ctrl+Enter adds and runs no
       Obsidian command; Escape leaves the field without switching tabs; compose Chinese text with
       Enter. Measure switching to "All" with 500 open tasks before and after.

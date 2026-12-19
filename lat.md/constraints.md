@@ -43,13 +43,14 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 
 ## Obsidian keymap runs first
 
-Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs and Ctrl/Cmd+Enter is bound to a command. The view must claim those keys through its own scope. Source: Obsidian app behavior.
+Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs, and Ctrl/Cmd+Enter and Alt+Enter are bound to commands. The view must claim those keys through its own scope. Source: Obsidian app.
 
 - constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
 - constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Adding a task]] {strength: must, note: "Ctrl/Cmd+Enter is claimed through the view's Scope"}
 - constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
 
 ## Input method editors
