@@ -1,0 +1,48 @@
+name: Staging
+
+# Keeps `v2-staging` equal to `v2` plus every open, non-draft pull request.
+# Runs one minute after the last change to `v2` or to a pull request; a newer
+# change cancels the waiting run, so bursts of pushes cause a single rebuild.
+on:
+  push:
+    branches: [v2]
+  # Not `pull_request`: fork PRs would get a read-only token. This job only runs
+  # `git merge` on the PR heads and never builds or executes their code.
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for further changes
+        run: sleep 60
+
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+          fetch-depth: 0
+          persist-credentials: true
+
+      # Conflict resolutions recorded by `git rerere`; a fresh key per run so the
+      # cache keeps growing, restored from the newest earlier one.
+      - uses: actions/cache@v4
+        with:
+          path: .git/rr-cache
+          key: rerere-${{ github.run_id }}
+          restore-keys: rerere-
+
+      - name: Rebuild v2-staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/update-staging.sh

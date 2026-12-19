@@ -110,3 +110,9 @@ Realizes: [[import]].
 ## Tests
 
 Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, and file change fixtures in `test/file-changes/`. See [[testing]].
+
+## Staging branch
+
+A workflow rebuilds `v2-staging` from `v2` plus every open, non-draft pull request, one minute after the last change to `v2` or to a pull request.
+
+It merges the pull requests in number order, replays recorded conflict resolutions with `git rerere` and resolves any new conflict in favour of the pull request. A pull request that still cannot be merged is skipped and listed in the run summary. Code: `scripts/update-staging.sh`, run by `.github/workflows/staging.yml`.
