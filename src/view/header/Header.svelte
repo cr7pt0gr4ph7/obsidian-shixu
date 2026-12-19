@@ -222,15 +222,6 @@
           compact >= 1 ? tr("view.changeSortCurrent", { sort: info.sortLabel }) : undefined
         )}
       {/if}
-      {#if ctx.section !== "month" && ctx.section !== "schedule"}
-        {@render iconBtn(
-          "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
-          "check-square",
-          ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
-          () => toggleBatchMode(ctx),
-          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined
-        )}
-      {/if}
       {#if hasTaskGroups(ctx)}
         {@render iconBtn(
           "sx-btn sx-groups-btn sx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
@@ -241,7 +232,22 @@
         )}
       {/if}
       {#if info.canUndo}
-        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z"))}
+        <!-- Only an icon: the tooltip names the step it undoes -->
+        <button
+          class="sx-btn sx-undo-btn"
+          title={withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z")}
+          aria-label={tr("view.undo")}
+          onclick={() => void ctx.doUndo()}
+        ><span class="sx-btn-ic" {@attach icon("undo-2")}></span></button>
+      {/if}
+      {#if ctx.section !== "month" && ctx.section !== "schedule"}
+        {@render iconBtn(
+          "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
+          "check-square",
+          ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
+          () => toggleBatchMode(ctx),
+          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined
+        )}
       {/if}
     {/if}
   </div>

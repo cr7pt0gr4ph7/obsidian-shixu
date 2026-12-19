@@ -210,7 +210,7 @@ describe("main view", () => {
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Batch", "Groups"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Groups", "Batch"]);
       expect(h.$(".sx-header .sx-search")).not.toBeNull();
       expect(h.$(".sx-header .sx-hide-done-btn")?.getAttribute("title")).toBe("Show completed");
       expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
@@ -222,8 +222,13 @@ describe("main view", () => {
       expect(h.$(".sx-undo-btn")).toBeNull();
       await h.click(h.$(".sx-circle", h.row("a"))!);
       const undo = h.$(".sx-undo-btn")!;
-      expect(text(undo)).toBe("Undo");
+      // only the icon, between Groups and Batch
+      expect(text(undo)).toBe("");
+      expect(undo.getAttribute("aria-label")).toBe("Undo");
+      expect(h.$(".sx-btn-ic", undo)).not.toBeNull();
       expect(undo.title).toBe('complete "a" (Ctrl+Z)');
+      const nav = h.$$(".sx-header .sx-nav > button").map((b) => (b === undo ? "undo" : text(b)));
+      expect(nav.slice(-3)).toEqual(["Groups", "undo", "Batch"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header]]
@@ -232,7 +237,7 @@ describe("main view", () => {
       const navTexts = () => h.$$(".sx-header .sx-nav > button").map((b) => text(b));
 
       await h.click(h.railItem("All"));
-      expect(navTexts()).toEqual(["Board", "Priority first", "Batch", "Groups"]);
+      expect(navTexts()).toEqual(["Board", "Priority first", "Groups", "Batch"]);
 
       await h.click(h.railItem("My month"));
       expect(h.$(".sx-title")?.textContent).toBe("Dec 2026");
@@ -272,9 +277,9 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of All]]
-    it("shows the layout switch, sort, Batch and Groups, but no date navigation or report buttons, in All", async () => {
+    it("shows the layout switch, sort, Groups and Batch, but no date navigation or report buttons, in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Batch", "Groups"]);
+      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Groups", "Batch"]);
       expect(h.queryByText(".sx-header button", "‹")).toBeNull();
       expect(h.queryByText(".sx-header button", "Report")).toBeNull();
     });

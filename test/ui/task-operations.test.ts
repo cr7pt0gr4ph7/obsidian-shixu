@@ -1003,7 +1003,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("p")));
       await h.chooseMenu("Delete");
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] q"]);
-      await h.click(h.button("Undo"));
+      await h.click(h.$(".sx-undo-btn", h.header)!);
       expect(h.file("Home")).toBe(before);
     });
   });
