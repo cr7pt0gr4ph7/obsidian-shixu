@@ -178,6 +178,7 @@ export default class ShixuPlugin extends Plugin {
   }
 
   onunload() {
+    this.store?.writes.dispose();
     if (this.reloadTimer !== null) {
       window.clearTimeout(this.reloadTimer);
       this.reloadTimer = null;

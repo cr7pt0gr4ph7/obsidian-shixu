@@ -25,6 +25,8 @@ It reads the task folder, parses each file, keeps ids stable across re-reads and
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
+Every file write goes through its [[src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
+
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]].
@@ -62,6 +64,8 @@ It also answers whether task rows show tags and list names (the header's tags an
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first.
 
 The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
+
+The context's `writing` flag follows the store's `"writing"` event, which [[src/view/view.ts#ShixuView]] subscribes to on opening; it shows the [[view#Saving indicator]].
 
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
 

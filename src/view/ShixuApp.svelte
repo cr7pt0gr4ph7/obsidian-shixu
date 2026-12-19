@@ -7,6 +7,7 @@
   import Header from "./header/Header.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
+  import SavingIndicator from "./SavingIndicator.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -26,6 +27,7 @@
 <div class="sx-main">
   <Header {ctx} />
   <Body {ctx} />
+  <SavingIndicator {ctx} />
   {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
     <BatchBar {ctx} />
   {/if}
