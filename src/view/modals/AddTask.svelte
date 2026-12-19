@@ -33,7 +33,7 @@
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
   let {
     app,
@@ -65,7 +65,7 @@
   // @tg: implements:: [[openspec:new-task-dialog#Collapsible subtasks section]]
   let subsCollapsed = $state(true);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:48e78e02856a"}
   function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
@@ -159,7 +159,7 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:48e78e02856a"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
@@ -240,14 +240,14 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:48e78e02856a"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
     create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:48e78e02856a"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
