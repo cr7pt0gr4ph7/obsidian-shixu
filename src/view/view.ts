@@ -75,9 +75,11 @@ export class ShixuView extends ItemView {
   }
 
   // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:3144ee1ec2f0"}
-  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:3144ee1ec2f0"}
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:947f16474201"}
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.render()));
+    this.ctx.writing = this.ctx.store.writes.busy;
+    this.registerEvent(this.ctx.store.on("writing", (busy: boolean) => (this.ctx.writing = busy)));
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
@@ -90,7 +92,7 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:e514bf331f59"}
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:bd05fa9f4ebb"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));

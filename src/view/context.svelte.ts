@@ -42,6 +42,8 @@ export class ShixuViewContext {
   filters: ViewFilter[] = $state([]);
   /** Whether Ctrl/Cmd is held: a click on a tag or list in a task row then adds a negative filter */
   negateHeld = $state(false);
+  /** Writes to Markdown files have been running for longer than a moment: show the saving indicator */
+  writing = $state(false);
   selectedId: string | null = $state(null);
   detailQuickIndex = $state(0);
   readonly expanded = new SvelteSet<string>();

@@ -497,6 +497,27 @@ Virtualize the lists (mount only visible rows while scrolling): less work in tot
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the same per-row cost, avoided for rows below the first screen"}
 
+## Saving indicator after one second
+
+The saving indicator appears only when writes have been running for one second, and stays at least half a second once shown.
+
+One second is where users stop feeling that the program reacts directly and start wondering whether it got their input (Nielsen's response-time limits); before that, a spinner only adds flicker. The boards change only once the files are written, so without it a slow save looks like a click that was lost. The minimum time keeps a pill that appears at 1.0 s and would vanish at 1.1 s from flashing. Writes of one action to several files are one stretch: the count must stay at zero until the next macrotask before it ends.
+
+<option outcome="rejected">
+
+An Obsidian notice: it stays for seconds after the save is done and piles up on repeated actions.
+
+</option>
+
+<option outcome="rejected">
+
+Showing it at once: most saves take a few milliseconds, so it would flash on every click.
+
+</option>
+
+- motivated_by:: [[constraints#Writes to the vault can be slow]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary, note: "every action is a file write"}
+
 ## Menu button for every context menu
 
 An item that has a context menu also shows a `⋯` button that opens the same menu, unless every entry of the menu is already a visible button next to it.
