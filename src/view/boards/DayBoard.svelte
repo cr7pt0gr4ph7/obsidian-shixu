@@ -12,7 +12,7 @@
   import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
@@ -70,7 +70,7 @@
     }
   }
 
-  reportBoardTasks(() => ctx, () => days.flatMap((d) => [...d.rows, ...d.doneRows]));
+  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => [...d.rows, ...d.doneRows]), ...visibleShelvedRows(ctx)]);
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="day:stack">

@@ -6,20 +6,19 @@
   import ColCount from "../ColCount.svelte";
   import DayRows from "../task/DayRows.svelte";
   import { matchesQuery } from "../filters";
-  import { shelvedRows } from "./days";
+  import { shelvedRows, visibleShelvedRows } from "./days";
 
   // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const shelf = $derived.by(() => {
     void ctx.rev;
-    const hideDone = ctx.hideDone();
     const all = shelvedRows(ctx);
     if (!all.length) return null;
     const shown = all.filter((r) => matchesQuery(ctx, r.task));
     return {
       open: shown.filter((r) => r.task.status === " ").length,
-      rows: ctx.sortRows(shown.filter((r) => !hideDone || r.task.status === " ")),
+      rows: ctx.sortRows(visibleShelvedRows(ctx, all)),
     };
   });
   // One collapsed state for both boards

@@ -48,6 +48,15 @@ describe("Matches in other views", () => {
     expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe("1");
   });
 
+  it("doesn't list the shelved tasks the shelf card of My day shows", () => {
+    const { ctx } = makeContext({ Work: "- [ ] Send invoice [shelved::yes]\n- [ ] Check invoice" });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(titles(container)).toEqual(["Check invoice"]);
+  });
+
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with every match]]
   it("isn't shown while the board shows every match, or without a search", () => {
     const { ctx } = makeContext({ Work: "- [ ] Send invoice\n- [ ] Call bank" });

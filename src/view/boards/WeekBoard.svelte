@@ -11,7 +11,7 @@
   import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
@@ -43,7 +43,7 @@
     });
   });
 
-  reportBoardTasks(() => ctx, () => days.flatMap((d) => d.rows));
+  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => d.rows), ...visibleShelvedRows(ctx)]);
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="week:stream">
