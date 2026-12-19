@@ -158,6 +158,35 @@ describe("AddTask", () => {
     expect(added[0][3]).toMatchObject({ subtasks: [{ title: "A" }, { title: "B" }, { title: "C" }] });
   });
 
+  // @tg: verifies:: [[openspec:new-task-dialog#Collapsible subtasks section#Type on the heading]]
+  it("expands the subtasks and types into their input when a key is typed on the heading", async () => {
+    const { q, container, added } = setup();
+    const toggle = q(".sx-add-subs .sx-collapse-toggle");
+    toggle.focus();
+    // Tab, Shift+Tab, arrows and Ctrl+Enter don't expand it
+    for (const init of [{ key: "Tab" }, { key: "Tab", shiftKey: true }, { key: "ArrowDown" }, { key: "Enter", ctrlKey: true }])
+      await fireEvent.keyDown(toggle, init);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    // Ctrl+Enter without a title moved the focus to the title
+    toggle.focus();
+    await fireEvent.keyDown(toggle, { key: "B" });
+    const subAdd = q<HTMLInputElement>(".sx-sub-add");
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(subAdd);
+    expect(subAdd.value).toBe("B");
+    // Later keys go to the focused input on their own; the draft follows the input
+    await fireEvent.input(subAdd, { target: { value: "Buy" } });
+    // Typing on the expanded heading appends to the input's text
+    toggle.focus();
+    await fireEvent.keyDown(toggle, { key: "!" });
+    expect(subAdd.value).toBe("Buy!");
+    expect(document.activeElement).toBe(subAdd);
+    await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Shop" } });
+    await fireEvent.click(q(".sx-btn-primary"));
+    expect(added[0][3]).toMatchObject({ subtasks: [{ title: "Buy!" }] });
+    expect(container.querySelectorAll(".sx-add-subs .sx-subtask")).toHaveLength(0);
+  });
+
   // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Reorder subtasks before creating the task]]
   it("reorders the added subtasks by their grip and with Alt+Up/Down", async () => {
     const { q, container, added } = setup();

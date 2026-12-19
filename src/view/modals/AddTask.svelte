@@ -272,7 +272,7 @@
 <!-- 2. Subtasks, added like in the detail drawer -->
 <div class="sx-add-sec sx-add-subs">
   <div class="sx-add-sec-head">
-    <CollapseToggle label={tr("view.subtasks")} labelClass="sx-add-sec-lbl" bind:collapsed={subsCollapsed} />
+    <CollapseToggle label={tr("view.subtasks")} labelClass="sx-add-sec-lbl" bind:collapsed={subsCollapsed} typeTarget={() => subAddEl} />
     {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
   </div>
   {#if !subsCollapsed}

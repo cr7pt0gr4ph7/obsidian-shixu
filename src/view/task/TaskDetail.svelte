@@ -490,7 +490,12 @@
     ></textarea>
 
     <div class="sx-detail-subhead">
-      <CollapseToggle label={tr("view.subtasks")} labelClass="sx-detail-label" bind:collapsed={subsCollapsed} />
+      <CollapseToggle
+        label={tr("view.subtasks")}
+        labelClass="sx-detail-label"
+        bind:collapsed={subsCollapsed}
+        typeTarget={() => root.querySelector<HTMLInputElement>(".sx-sub-add")}
+      />
       {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
     </div>
     {#if !subsCollapsed}
