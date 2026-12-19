@@ -23,13 +23,14 @@
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
+  import { moveInArray, sortable } from "../controls/sortable";
   import SmartPreview from "../controls/SmartPreview.svelte";
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:9e96e4d62f4c"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
   let {
     app,
@@ -71,6 +72,11 @@
     if (el.value.trim()) subs[i].title = el.value.trim();
     else el.value = subs[i].title;
   }
+
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]]
+  const reorderSubs = sortable((key, targetKey, after) => {
+    moveInArray(subs, (x) => String(x.key), key, targetKey, after);
+  });
 
   function removeSub(i: number) {
     subs.splice(i, 1);
@@ -144,7 +150,7 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:08eeaabbff33"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
@@ -224,14 +230,14 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:a84186861b49"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:08eeaabbff33"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
     create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:d7b93adbda97"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:9e96e4d62f4c"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
@@ -259,13 +265,16 @@
     <div class="sx-add-sec-lbl">{tr("view.subtasks")}</div>
     {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
   </div>
-  {#each subs as c, i (c.key)}
-    <div class="sx-subtask" class:is-done={c.done}>
-      <input type="checkbox" bind:checked={c.done} />
-      <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
-      <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
-    </div>
-  {/each}
+  <div class="sx-sub-list" {@attach reorderSubs}>
+    {#each subs as c, i (c.key)}
+      <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
+        <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+        <input type="checkbox" bind:checked={c.done} />
+        <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
+        <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
+      </div>
+    {/each}
+  </div>
   <div class="sx-quickadd-box sx-sub-add-box">
     <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
     <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} onkeydown={onAddSubKey} />

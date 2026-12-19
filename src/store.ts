@@ -1728,6 +1728,27 @@ export class TaskStore extends Events {
   }
 
   /**
+   * Move the task `id` right before or after its sibling `targetId` (e.g. a subtask among the other subtasks of its parent),
+   * keeping its note and subtasks. Returns false if they aren't siblings or the order didn't change.
+   */
+  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
+  async reorderSibling(id: string, targetId: string, after: boolean): Promise<boolean> {
+    const hit = this.find(id);
+    if (!hit || id === targetId) return false;
+    const siblings = findSiblingsOf(hit.list.tasks, hit.task);
+    if (!siblings || !siblings.some((x) => x.id === targetId)) return false;
+    const from = siblings.indexOf(hit.task);
+    const rest = siblings.filter((x) => x !== hit.task);
+    const to = rest.findIndex((x) => x.id === targetId) + (after ? 1 : 0);
+    if (to === from) return false;
+    this.pushUndo(tr("undo.reorder", { title: hit.task.title }), [hit.list]);
+    siblings.splice(from, 1);
+    siblings.splice(to, 0, hit.task);
+    await this.persist(hit.list, true);
+    return true;
+  }
+
+  /**
    * Day view manual sort: move `id` before `beforeId` (to the end if `beforeId` is empty),
    * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
    * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.

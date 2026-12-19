@@ -124,6 +124,7 @@ A `text` that matches no task line or several task lines stops the test, and the
 | `reopen` | a task (must be completed or failed) | `toggle(id)` |
 | `delete` | a task | `remove(id)` |
 | `move` | a task, and one of `before`, `after` or `to` | `moveTask(id, list, beforeId, toEnd)` |
+| `reorder` | a task, and one of `before` or `after` | `reorderSibling(id, targetId, after)` |
 | `undo` | none | `undo()`. It takes back the newest change that is not undone yet; there must be one. |
 
 `data` holds task fields, as in `TaskNode`: `title`, `status`, `createdAt`, `startDate`, `due`, `time`, `repeat`,
@@ -174,6 +175,20 @@ This is the store's `update`, so its side effects apply. For example, moving `du
 The task is moved with its note and subtasks. The store can only place a task among top-level tasks, so `before` and
 `after` must name a top-level task. Naming a subtask stops the test with an error. The task being moved can be a
 subtask: it leaves its parent and becomes a top-level task at the new place, with its own note and subtasks.
+
+### `reorder`
+
+```yaml
+- type: reorder
+  text: paint wall
+  before: { text: buy paint }   # right above this sibling
+# or
+  after: { text: buy paint }    # right below this sibling, and its subtasks
+```
+
+Moves a task among its siblings, e.g. a subtask among the other subtasks of its parent, with its note and subtasks, as
+reordering in the detail drawer does. Naming a task that isn't a sibling, or a place that doesn't change the order,
+stops the test with an error.
 
 ### `undo`
 

@@ -642,3 +642,41 @@ Auto-postpone skips shelved tasks, so their dates and postponed counters stay as
 - motivated_by:: [[data-model#Shelf]] {weight: primary}
 - motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: secondary}
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: secondary, note: "shelved tasks are excluded"}
+
+## Pointer-driven subtask sorting
+
+Subtasks in the detail drawer and the "New task" dialog are reordered by dragging a grip with pointer events, not with HTML drag and drop, and with Alt+↑/↓ from the keyboard.
+
+Both views use the `sortable()` attachment in `src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[src/view/controls/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[src/view/controls/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[src/view/controls/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
+
+<option outcome="rejected">
+
+A drop line between the rows, as for task rows: it was hidden behind the lifted row, and showed less clearly than a gap where the row will land.
+
+</option>
+
+<option outcome="chosen">
+
+Pointer events on a grip: they work with mouse, pen and touch alike, and the title input keeps text selection because only the grip starts a drag.
+
+</option>
+
+<option outcome="rejected">
+
+HTML drag and drop, like task rows: it does not work with touch, so phones could not reorder subtasks, and a draggable row interferes with selecting text in its title input.
+
+</option>
+
+<option outcome="rejected">
+
+"Move up" and "Move down" buttons per row: they work everywhere but take width in narrow rows and need one click per place.
+
+</option>
+
+<consequence kind="good">
+
+Reordering works the same on desktop and phones, and from the keyboard.
+
+</consequence>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: primary}

@@ -38,6 +38,7 @@ export type Change =
   | ({ type: "update"; data: TaskData } & Locator)
   | ({ type: "complete" | "fail" | "reopen" | "delete" } & Locator)
   | ({ type: "move"; before?: Locator; after?: Locator; to?: { file: string } } & Locator)
+  | ({ type: "reorder"; before?: Locator; after?: Locator } & Locator)
   | { type: "undo" };
 
 export interface Fixture {
@@ -97,6 +98,7 @@ const CHANGE_KEYS: Record<string, string[]> = {
   reopen: ["type", ...LOCATOR_KEYS],
   delete: ["type", ...LOCATOR_KEYS],
   move: ["type", ...LOCATOR_KEYS, "before", "after", "to"],
+  reorder: ["type", ...LOCATOR_KEYS, "before", "after"],
   undo: ["type"],
 };
 
@@ -167,6 +169,11 @@ export function parseFixture(name: string, source: string): Fixture {
           const to = checkKeys(`${where}: to`, o.to, ["file"]);
           if (typeof to.file !== "string") fail(`${where}: to`, "file: is required");
         } else checkLocator(`${where}: ${targets[0]}`, o[targets[0]]);
+      }
+      if (type === "reorder") {
+        const targets = ["before", "after"].filter((k) => o[k] !== undefined);
+        if (targets.length !== 1) fail(where, "give exactly one of before: or after:");
+        checkLocator(`${where}: ${targets[0]}`, o[targets[0]]);
       }
     }
     return o as unknown as Change;
@@ -315,6 +322,14 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
           const next = list.tasks.slice(idx + 1).find((t) => t !== hit.task);
           if (next) await store.moveTask(hit.task.id, list.name, next.id);
           else await store.moveTask(hit.task.id, list.name, null, true);
+        }
+        break;
+      }
+      case "reorder": {
+        const hit = locate(where, change);
+        const target = locate(`${where}: ${change.before ? "before" : "after"}`, change.before ?? change.after!);
+        if (!(await store.reorderSibling(hit.task.id, target.task.id, !change.before))) {
+          fail(where, `the tasks on lines ${hit.line} and ${target.line} are not siblings, or the order would not change`);
         }
         break;
       }
