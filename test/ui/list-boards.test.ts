@@ -83,7 +83,7 @@ describe("list boards", () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
       await h.click(h.$(".sx-sec-add-btn", head(h, "Home"))!);
       expect(h.modal.titleEl.textContent).toBe("New task");
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Home");
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Home");
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#Section menu]]

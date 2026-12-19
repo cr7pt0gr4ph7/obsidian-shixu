@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-detail/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { css, setup, text } from "./harness";
+import { css, settle, setup, text } from "./harness";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
 const ALL = { defaultSection: "list" as const };
@@ -140,14 +140,14 @@ describe("task detail", () => {
     it("moves the task and keeps it open in the drawer", async () => {
       const h = await setup({ files: { Work: "- [ ] report", Home: "" }, settings: ALL });
       await open(h, "report");
-      const sel = field<HTMLSelectElement>(h, "list");
+      const sel = field(h, "list");
       expect(sel.value).toBe("Work");
       await h.type(field<HTMLTextAreaElement>(h, "note"), "pending note");
-      await h.change(field<HTMLSelectElement>(h, "list"), "Home");
+      await h.change(field(h, "list"), "Home");
       expect(h.lines("Work")).toEqual([]);
       expect(h.lines("Home")).toEqual(["- [ ] report", "  > pending note"]);
       expect(h.detail).not.toBeNull();
-      expect(field<HTMLSelectElement>(h, "list").value).toBe("Home");
+      expect(field(h, "list").value).toBe("Home");
       expect((field<HTMLTextAreaElement>(h, "title")).value).toBe("report");
       expect(h.notices.at(-1)).toContain("Home");
     });
@@ -172,9 +172,52 @@ describe("task detail", () => {
       expect(pill.classList).toContain("c-red");
       expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBe(h.store.iconOf("Work"));
       expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBeTruthy();
-      const sel = h.$("select", pill) as HTMLSelectElement;
-      expect(sel.value).toBe("Work");
-      expect(text(sel.selectedOptions[0])).toBe("Work");
+      expect((h.$("input", pill) as HTMLInputElement).value).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#List selector#Suggest matching lists]]
+    it("suggests the lists matching the typed text, prefix matches first, then New list", async () => {
+      const h = await setup({ files: { Work: "- [ ] report", Homework: "", Wishlist: "" }, settings: ALL });
+      await open(h, "report");
+      const inp = field(h, "list");
+      inp.focus();
+      await settle();
+      expect(suggestions()).toEqual(["Homework", "Wishlist", "Work", "New list"]);
+      await h.type(inp, "w");
+      expect(suggestions()).toEqual(["Wishlist", "Work", "Homework", "New listw"]);
+      // Escape closes the suggestions only, Enter picks the highlighted list
+      await h.press("Escape", {}, inp);
+      expect(h.detail).not.toBeNull();
+      expect(suggestions()).toEqual([]);
+      // Arrow down opens them again
+      await h.press("ArrowDown", {}, inp);
+      expect(suggestions()).toEqual(["Wishlist", "Work", "Homework", "New listw"]);
+      await h.type(inp, "wi");
+      await h.press("Enter", {}, inp);
+      expect(h.lines("Wishlist")).toEqual(["- [ ] report"]);
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#List selector#Unknown name reverted]]
+    it("reverts a name that is no list", async () => {
+      const h = await setup({ files: { Work: "- [ ] report", Home: "" }, settings: ALL });
+      await open(h, "report");
+      await h.change(field(h, "list"), "Gardn");
+      expect(field<HTMLInputElement>(h, "list").value).toBe("Work");
+      expect(h.lines("Work")).toEqual(["- [ ] report"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#List selector#New list from the drawer]]
+    it("creates the typed list from New list and moves the task there", async () => {
+      const h = await setup({ files: { Work: "- [ ] report" }, settings: ALL });
+      await open(h, "report");
+      await h.type(field(h, "list"), "Garden");
+      const item = [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === "New listGarden")!;
+      await h.click(item);
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.lines("Garden")).toEqual(["- [ ] report"]);
+      expect(field<HTMLInputElement>(h, "list").value).toBe("Garden");
+      expect(h.detail).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-detail#List selector#Notice and pending edits]]
@@ -182,7 +225,7 @@ describe("task detail", () => {
       const h = await setup({ files: { Work: "- [ ] report", Home: "" }, settings: ALL });
       await open(h, "report");
       await h.type(field<HTMLTextAreaElement>(h, "note"), "new note");
-      await h.change(field<HTMLSelectElement>(h, "list"), "Home");
+      await h.change(field(h, "list"), "Home");
       expect(h.lines("Work")).toEqual([]);
       expect(h.lines("Home")).toEqual(["- [ ] report", "  > new note"]);
       expect(h.notices.at(-1)).toBe('Moved to "Home"');

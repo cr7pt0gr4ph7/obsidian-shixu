@@ -231,6 +231,26 @@ Writing a block id or an id field into every task line: exact identity, but clut
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 - motivated_by:: [[decisions#Plain Markdown as the only data store]]
 
+## New lists from the list input right away
+
+"New list" in the suggestions of the list input creates the list file at once, also in the "New task" dialog, and then chooses it; it does not wait for the task to be created.
+
+Both places use one input with the same behavior, and the new list gets its color and icon immediately, so the dialog's list field shows them before the task is saved.
+
+<option outcome="rejected">
+
+Keep the typed name in the dialog and create the list together with the task: no empty list is left when the dialog is cancelled, but the drawer could not work that way, and the field could not show the list's color.
+
+</option>
+
+<consequence kind="bad">
+
+Cancelling the "New task" dialog after creating a list there keeps the new, empty list.
+
+</consequence>
+
+- motivated_by:: [[view#List input]] {weight: primary}
+
 ## Ignore own writes when syncing
 
 Vault events for files in the task and memo folders trigger a re-read, batched over 250 ms. Events for files the plugin wrote itself within the last 1.2 seconds are ignored.

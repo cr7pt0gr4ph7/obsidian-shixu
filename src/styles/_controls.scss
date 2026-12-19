@@ -448,3 +448,32 @@
   background-color: var(--sx-hover);
   color: var(--sx-ink);
 }
+
+// Suggestions of the list inputs (new task modal, detail drawer): the list's icon and name, then "+ New list"
+.suggestion-item.sx-list-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sx-list-suggestion-new {
+  color: var(--text-accent);
+  .sx-list-suggestion-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .sx-list-suggestion-name {
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -13,7 +13,7 @@ async function addViaDialog(h: Harness, title: string, fields: { start?: string;
   const dates = m.querySelectorAll<HTMLInputElement>("input[type=date]");
   if (fields.start !== undefined) await h.change(dates[0], fields.start);
   if (fields.due !== undefined) await h.change(dates[1], fields.due);
-  if (fields.list !== undefined) await h.change(m.querySelector(".sx-field-list") as HTMLSelectElement, fields.list);
+  if (fields.list !== undefined) await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, fields.list);
   await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
   await h.click(h.button("Create task", m));
 }
@@ -65,7 +65,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] first #a", Work: "" }, settings: { defaultSection: "list" } });
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
-      await h.change(m.querySelector(".sx-field-list") as HTMLSelectElement, "Home");
+      await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, "Home");
       await h.change(m.querySelector(".sx-add-tag-inp") as HTMLInputElement, "#dialog");
       await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "second #parsed");
       await h.click(h.button("Create task", m));
@@ -501,7 +501,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("t1")));
       await h.chooseMenu("Move to list", "B");
       const drawer = await openDrawer(h, "t2");
-      await h.change(drawer.querySelector(".sx-detail-list-select") as HTMLSelectElement, "B");
+      await h.change(drawer.querySelector(".sx-detail-list-input") as HTMLInputElement, "B");
       await h.drag(h.row("t3"), h.$(".sx-list-section[data-list='B']")!);
       await h.click(h.button("Board"));
       await h.drag(h.row("t4", h.$(".sx-col[data-list='A']")!), h.$(".sx-col[data-list='B']")!);
@@ -522,7 +522,7 @@ describe("task operations", () => {
     it("moves a task to the end of the list picked in the drawer's list pill", async () => {
       const h = await setup({ files: { Work: "- [ ] report", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
       const drawer = await openDrawer(h, "report");
-      await h.change(drawer.querySelector(".sx-detail-list-select") as HTMLSelectElement, "Home");
+      await h.change(drawer.querySelector(".sx-detail-list-input") as HTMLInputElement, "Home");
       expect(h.lines("Work")).toEqual([]);
       expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] report"]);
     });

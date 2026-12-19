@@ -10,6 +10,7 @@
   import { withShortcut } from "../shortcuts";
   import { isImeEvent } from "../ime";
   import { listColorClass, listColorVar, normalizeNoteLines, type ListInfo, type TaskNode } from "../../store";
+  import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
   import type { ShixuViewContext } from "../context.svelte";
@@ -33,7 +34,7 @@
   });
   const listInfo = $derived.by(() => {
     void ctx.rev;
-    return { color: ctx.store.colorOf(list.name), icon: ctx.store.iconOf(list.name), names: ctx.store.lists.map((l) => l.name) };
+    return { color: ctx.store.colorOf(list.name), icon: ctx.store.iconOf(list.name) };
   });
   const titleText = $derived(t.title);
   const noteText = $derived(t.note.join("\n"));
@@ -107,7 +108,7 @@
       if (!target.matches(".sx-detail-title")) {
         if (!(target instanceof HTMLInputElement)) return;
         if (!["text", "date", "time"].includes(target.type)) return;
-        if (target.matches(".sx-sub-add, .sx-tag-input")) return;
+        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-detail-list-input")) return;
       }
       ev.preventDefault();
       saveAndClose(false);
@@ -333,8 +334,7 @@
   // ---------- List, tags and actions ----------
 
   // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:fd429814e830"}
-  async function onListChange(ev: Event) {
-    const targetName = (ev.currentTarget as HTMLSelectElement).value;
+  async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();
     const movedId = await ctx.store.moveTask(task.id, targetName);
@@ -359,10 +359,8 @@
     void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => x !== tg) });
   }
 
-  let tagSuggest: TagSuggest | null = null;
-  const tagInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new TagSuggest(ctx.app, el, ctx.store, { multi: false, exclude: () => task.tags || [], onPick: addTag });
-    // While the suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
+  // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
+  function registerModEnter(s: ListSuggest | TagSuggest) {
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close();
@@ -371,6 +369,19 @@
     };
     s.scope.register(["Mod"], "Enter", onModEnter);
     s.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+  }
+
+  let listEl: HTMLInputElement | undefined = $state();
+  const listInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new ListSuggest(ctx.app, el, ctx.store, { current: () => list.name, onPick: (name) => void moveToList(name) });
+    registerModEnter(s);
+    return () => s.close();
+  };
+
+  let tagSuggest: TagSuggest | null = null;
+  const tagInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new TagSuggest(ctx.app, el, ctx.store, { multi: false, exclude: () => task.tags || [], onPick: addTag });
+    registerModEnter(s);
     tagSuggest = s;
     return () => {
       s.close();
@@ -416,11 +427,26 @@
   <div class="sx-detail-head">
     <button class="sx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
     <!-- The list pill can be clicked to change the task's list directly -->
-    <div class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}" style:--sx-c={listColorVar(listInfo.color)} title={tr("view.clickToChangeList")}>
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div
+      class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}"
+      style:--sx-c={listColorVar(listInfo.color)}
+      title={tr("view.clickToChangeList")}
+      onclick={(ev) => {
+        if (ev.target !== listEl) listEl?.focus();
+      }}
+    >
       <span class="sx-list-ic sx-list-ic-sm {listColorClass(listInfo.color)}" style:--sx-c={listColorVar(listInfo.color)} {@attach icon(listInfo.icon)}></span>
-      <select class="sx-detail-list-select" title={tr("view.changeList")} data-focus-key="list" value={list.name} onchange={onListChange}>
-        {#each listInfo.names as name (name)}<option value={name}>{name}</option>{/each}
-      </select>
+      <input
+        class="sx-detail-list-input"
+        type="text"
+        aria-label={tr("view.changeList")}
+        title={tr("view.changeList")}
+        data-focus-key="list"
+        value={list.name}
+        bind:this={listEl}
+        {@attach listInput}
+      />
       <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
     <button class="sx-icon-btn" title={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>

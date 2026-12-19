@@ -39,8 +39,8 @@ menu items of sections, day cards and columns, empty schedule slots, and the com
 The dialog SHALL have: the title with live parsing preview; a growing note field; date presets
 "Today", "Tomorrow", "In 2 days", "Next Monday" (the coming Monday, 1–7 days ahead) and "No date";
 start date, due date and time inputs, with "N days" shown for a range; the four priority pills; the
-list selector (in the list's color); the repeat selector; and a tags input with tag suggestions that
-completes the tag under the cursor.
+list input (in the list's color) with list suggestions; the repeat selector; and a tags input with
+tag suggestions that completes the tag under the cursor.
 
 #### Scenario: Next Monday
 - **GIVEN** today is Monday 2026-12-07
@@ -84,6 +84,35 @@ completes the tag under the cursor.
 - **GIVEN** the tag `#travel` exists and the tags input holds `#fam #tra`
 - **WHEN** the user picks `#travel` from the suggestions
 - **THEN** the tags input holds `#fam #travel`
+
+### Requirement: List input
+
+The list input SHALL show the chosen list's name. While it has focus, the existing lists SHALL be
+suggested (all of them until the user types, then those matching the text, prefix matches first),
+followed by "New list" with a plus icon. Picking a list, or leaving the input with the name of an
+existing list typed (ignoring case), SHALL choose that list; any other text SHALL be reverted, also
+when the task is created. Picking "New list" SHALL create a list named like the typed text right
+away and choose it; without typed text it SHALL ask for the name first. After Escape closed the
+suggestions, Arrow down SHALL open them again.
+
+#### Scenario: All lists on focus
+- **GIVEN** the lists `Home` and `Work` exist
+- **WHEN** the user focuses the list input
+- **THEN** `Home`, `Work` and "New list" are suggested
+
+#### Scenario: Name typed
+- **GIVEN** the list `Work` exists and `Home` is chosen
+- **WHEN** the user types `work` in the list input and leaves it
+- **THEN** `Work` is chosen
+
+#### Scenario: New list typed
+- **GIVEN** no list `Garden` exists
+- **WHEN** the user types `Garden` in the list input and picks "New list `Garden`"
+- **THEN** the list `Garden` is created and chosen
+
+#### Scenario: New list without a name
+- **WHEN** the user picks "New list" without typing a name and enters `Garden`
+- **THEN** the list `Garden` is created and chosen
 
 ### Requirement: Subtasks in the dialog
 
@@ -254,7 +283,7 @@ values and the title SHALL get the focus. The toggle SHALL be off whenever the d
 
 Enter in a single-line input (without Shift or Alt) or Ctrl/Cmd+Enter anywhere in the dialog SHALL
 create the task; Ctrl/Cmd+Shift+Enter SHALL create it as done. Enter SHALL NOT submit while it picks
-a tag suggestion. Escape in the title SHALL close the dialog. A second submission while one is in
+a tag or list suggestion. Escape in the title SHALL close the dialog. A second submission while one is in
 progress SHALL be ignored.
 
 #### Scenario: Pick a suggestion with Enter

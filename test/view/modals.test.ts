@@ -47,7 +47,7 @@ describe("AddTask", () => {
     expect(container.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-20");
     const pri = container.querySelectorAll(".sx-add-pills")[1].querySelectorAll("button");
     expect(pri[1].getAttribute("aria-checked")).toBe("true");
-    expect(q<HTMLSelectElement>(".sx-field-list").value).toBe("Work");
+    expect(q<HTMLInputElement>(".sx-field-list").value).toBe("Work");
     expect(q<HTMLInputElement>(".sx-add-tag-inp").value).toBe("#home");
   });
 
