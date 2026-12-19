@@ -6,7 +6,7 @@ export const PHONE_MAX_WIDTH = 760;
 
 /**
  * Classes set on `.sx-header`, one per collapse step, in the order they are applied:
- * 1. "Report", sort, "Batch" and "Groups" buttons show only their icon,
+ * 1. "Report", sort, "Groups" and "Batch" buttons show only their icon,
  * 2. the day span buttons read "1", "3", "7",
  * 3. the `⋯` button appears and takes over everything but the search box, the date navigation, the day spans
  *    and the layout switch,

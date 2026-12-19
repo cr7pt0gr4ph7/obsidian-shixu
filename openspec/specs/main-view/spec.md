@@ -76,17 +76,17 @@ the section chosen in Settings → "Default view" ("My day" by default) and load
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
-"My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
-"My month"; see list-boards "Groups toggle") and the "Undo" button (while undo is possible).
+"My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), which shows
+only its icon (`undo-2`), and last the "Batch" button (not in "My month" and "Schedule").
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", "Groups", the search box, the "Hide completed", tags and lists buttons and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows "Undo" with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
+- **THEN** the header shows the "Undo" icon, without a label, between "Groups" and "Batch", with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -101,7 +101,7 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
-- **THEN** the header shows the layout switch, the sort button, "Batch" and "Groups", and no date navigation or report buttons
+- **THEN** the header shows the layout switch, the sort button, "Groups" and "Batch", and no date navigation or report buttons
 
 #### Scenario: Header of Schedule
 - **WHEN** "Schedule" is shown

@@ -132,6 +132,8 @@ The bar above the board: the section title and the controls that apply to it, su
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:main-view#Header stays on one line]]
 
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" is only an icon (`undo-2`) with "Undo" as its accessible name; its tooltip names the step it undoes, so a label would add nothing.
+
 ### View toggles
 
 Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[src/view/header/actions.ts#rowsShowLists]]).
@@ -145,7 +147,7 @@ Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide complete
 
 The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
 
-The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Groups" and "Batch" show only their icon ("Undo" never has a label); the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 

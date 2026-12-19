@@ -170,6 +170,6 @@ describe("Header", () => {
     ctx.section = "day";
     const { container } = render(Header, { props: { ctx } });
     const labels = [...container.querySelectorAll(".sx-collapsible .sx-btn-label")].map((e) => e.textContent);
-    expect(labels).toEqual(["Report", "Priority first", "Batch", "Groups"]);
+    expect(labels).toEqual(["Report", "Priority first", "Groups", "Batch"]);
   });
 });
