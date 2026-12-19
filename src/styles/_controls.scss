@@ -496,12 +496,13 @@
     flex: 0 1 auto;
     max-height: 45%;
     overflow-y: auto;
-    padding: 6px 20px 14px;
+    padding: 18px 20px 14px;
   }
   // In the stream: one more (borderless) entry after the cards, scrolling with them
   .sx-stream-wrap > & {
     flex: 0 0 auto;
-    padding: 0 6px;
+    // On top of the stream's gap, set the other matches apart from the board's own cards
+    padding: 14px 6px 0;
   }
 }
 
