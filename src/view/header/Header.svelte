@@ -108,7 +108,7 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:f13d276d1fee"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }

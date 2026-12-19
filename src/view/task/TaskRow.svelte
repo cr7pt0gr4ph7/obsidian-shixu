@@ -12,7 +12,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:fd705dc4c2fd"}
   let {
     ctx,
     list,
@@ -72,8 +72,8 @@
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:71c6b2f4ef1b"}
-  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fd705dc4c2fd"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:fd705dc4c2fd"}
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
@@ -97,7 +97,7 @@
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:fd705dc4c2fd"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -115,21 +115,21 @@
     box.checked = ctx.batchIds.has(t.id);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:fd705dc4c2fd"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
     openTaskMenu(ctx, ev, task, list);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void ctx.store.toggle(t.id);
   }
 
-  // @tg: implements:: [[openspec:main-view#List filter]]
-  // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:fd705dc4c2fd"}
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:fd705dc4c2fd"}
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
     clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
@@ -159,7 +159,7 @@
   }
 
   // Inline title editing (double-click the title)
-  // @tg: implements:: [[openspec:task-rows#Row actions]]
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
   function startEdit(ev: MouseEvent) {
     if (ctx.batchMode) return;
     ev.stopPropagation();
