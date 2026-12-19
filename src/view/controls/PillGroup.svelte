@@ -9,9 +9,11 @@
 </script>
 
 <script lang="ts">
+  import { withShortcut } from "../shortcuts";
+
   // Group of pill buttons with a single choice: arrow keys / Home / End / number keys change the selection,
   // and only the selected pill is reachable with Tab (roving tabindex)
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:63f2e0aaf1c7"}
   let {
     pills,
     selected,
@@ -30,6 +32,12 @@
 
   const buttons: HTMLButtonElement[] = $state([]);
   const tabStop = $derived(Math.max(0, selected));
+
+  /** Number key of a pill (see onkeydown): 0 for the last one, 1-9 for the others by position */
+  function numberKey(i: number): string | null {
+    if (i === pills.length - 1) return "0";
+    return i < 9 ? String(i + 1) : null;
+  }
 
   function onkeydown(ev: KeyboardEvent) {
     const cur = buttons.indexOf(ev.target as HTMLButtonElement);
@@ -77,6 +85,7 @@
       role="radio"
       aria-checked={i === selected}
       tabindex={i === tabStop ? 0 : -1}
+      title={withShortcut(p.label, numberKey(i))}
       data-focus-key={focusGroup ? `${focusGroup}:${p.label}` : undefined}
       data-focus-group={focusGroup}
       onclick={() => onSelect(i)}

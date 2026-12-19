@@ -3,7 +3,7 @@
 ## Purpose
 
 Defines the "New task" dialog used everywhere a task is created: its fields, subtasks, presets from
-the context, "Create as done", keyboard submission and the "Quick add task" command.
+the context, "Create as done", "Keep open", keyboard submission and the "Quick add task" command.
 
 ## Requirements
 
@@ -227,6 +227,29 @@ that date as completion date, for logging work already done.
 - **WHEN** the user clicks "Create as done" for `Called the bank`
 - **THEN** `- [x] Called the bank 📅 2026-12-03 ✅ 2026-12-03` is added and the notice "Added completed task to "<list>"" is shown
 
+### Requirement: Keep open
+
+The dialog SHALL have a "Keep open" toggle button with an infinity icon at the left of its
+buttons, with the tooltip "Leave the "New Task" dialog open after creating the task". While it is on,
+"Create task" and "Create as done" (also from the keyboard) SHALL add the task and show the notice
+but keep the dialog open: the title, note and subtasks SHALL be cleared, all other fields SHALL keep their
+values and the title SHALL get the focus. The toggle SHALL be off whenever the dialog opens.
+
+#### Scenario: Create several tasks in a row
+- **GIVEN** "Keep open" is on and the list `Work` and the due date 2026-12-20 are chosen
+- **WHEN** the user enters `First` with a note and presses Enter, then enters `Second` and clicks "Create task"
+- **THEN** both tasks are added to `Work` with the date 2026-12-20, the dialog stays open, and the title and note are empty with the focus in the title
+
+#### Scenario: Subtasks cleared for the next task
+- **GIVEN** "Keep open" is on
+- **WHEN** the user creates `First` with the subtask `A`
+- **THEN** the dialog shows no subtasks, and the next task is created without `A`
+
+#### Scenario: Reset when the dialog closes
+- **GIVEN** the user turned "Keep open" on and closed the dialog
+- **WHEN** the user opens "New task" again
+- **THEN** "Keep open" is off
+
 ### Requirement: Keyboard submission
 
 Enter in a single-line input (without Shift or Alt) or Ctrl/Cmd+Enter anywhere in the dialog SHALL
@@ -266,3 +289,17 @@ progress SHALL be ignored.
 #### Scenario: Double submission
 - **WHEN** the user presses Enter twice quickly
 - **THEN** only one task is created
+
+### Requirement: Shortcuts in tooltips
+
+As the main view requires ("Shortcuts in tooltips"), the dialog's buttons SHALL name their
+shortcuts in their tooltips: "Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)" and "Create task
+(Ctrl+Enter)". Each date preset and priority pill SHALL name its number key: 1–9 by position, and 0
+for the last pill ("No date", "Normal").
+
+#### Scenario: Button tooltips
+- **THEN** the buttons have the tooltips "Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)" and "Create task (Ctrl+Enter)"
+
+#### Scenario: Pill tooltips
+- **THEN** the date presets have the tooltips "Today (1)", "Tomorrow (2)", "In 2 days (3)", "Next Monday (4)" and "No date (0)"
+- **AND** the priority pills have the tooltips "Important & urgent (1)", "Important (2)", "Urgent (3)" and "Normal (0)"

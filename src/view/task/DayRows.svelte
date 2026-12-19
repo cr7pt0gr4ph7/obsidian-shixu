@@ -1,0 +1,39 @@
+<script lang="ts">
+  // The task rows of one day card in "My day", "My week" and "My month", with group headers while the header toggle "Groups" is on
+  import { tr } from "../../i18n";
+  import type { ListInfo, TaskNode } from "../../store";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { groupRows } from "../../grouping";
+  import TaskRow from "./TaskRow.svelte";
+
+  // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]]
+  let {
+    ctx,
+    rows,
+    contextDate,
+    dayIds,
+    emptyText,
+  }: {
+    ctx: ShixuViewContext;
+    rows: { list: ListInfo; task: TaskNode }[];
+    contextDate: string;
+    dayIds?: string[];
+    emptyText: string;
+  } = $props();
+
+  const rules = $derived.by(() => {
+    void ctx.rev;
+    return ctx.groupingRules();
+  });
+  const items = $derived(groupRows(rows, rules, tr("view.otherGroup")));
+</script>
+
+{#each items as it (it.kind === "row" ? it.row.task.id : it.key)}
+  {#if it.kind === "row"}
+    <TaskRow {ctx} list={it.row.list} task={it.row.task} {contextDate} {dayIds} />
+  {:else}
+    <div class="sx-task-group-head" class:is-other={it.other} role="heading" aria-level={4}>{it.header}</div>
+  {/if}
+{:else}
+  <div class="sx-empty sx-empty-compact">{emptyText}</div>
+{/each}

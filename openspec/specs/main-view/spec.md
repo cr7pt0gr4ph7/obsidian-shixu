@@ -77,16 +77,16 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled" and "Recurring"; see list-boards
-"Groups toggle") and the "Undo" button (while undo is possible).
+"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month"; see list-boards "Groups toggle") and the "Undo" button (while undo is possible).
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", the search box, "Hide completed" and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", "Groups", the search box, "Hide completed" and `+`
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows "Undo" with the step's label as tooltip
+- **THEN** the header shows "Undo" with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -97,7 +97,7 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
 - **WHEN** "My month" is shown for December 2026
-- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, the search box, "Completed only" and `+`, but no "Batch" button
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only" and `+`, but no "Batch" button
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
@@ -496,3 +496,28 @@ order". On phones, where long-press is the gesture, row buttons MAY be hidden.
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** a day card in "My week" with manually ordered tasks
 - **THEN** its header shows `+` and "Reset manual order" buttons and no `⋯` button, and right-clicking it offers the same two actions
+
+### Requirement: Shortcuts in tooltips
+
+Every button or other control in the plugin's interface that has a keyboard shortcut SHALL name the
+shortcut in its tooltip, in parentheses after the tooltip's text, e.g. "Create task (Ctrl+Enter)".
+Ctrl SHALL read Cmd on macOS. A control whose shortcut only works while focus is in its group (such
+as the number keys of pill groups) SHALL name it too. Menu items, which have no tooltips, are exempt.
+
+#### Scenario: Header plus names N
+- **THEN** the tooltip of the header's `+` button is "New task (N)"
+
+#### Scenario: Header and board controls
+- **GIVEN** the user just completed the task `a`
+- **THEN** the "Undo" button's tooltip is `complete "a" (Ctrl+Z)` and the search box and the phone layout's search button have the tooltip "Search (/)"
+- **AND** in batch mode the "Exit batch" button has the tooltip "Exit batch (Esc)"
+- **AND** in a zoomed matrix quadrant the zoom button has the tooltip "Back to 2×2 (Esc)"
+- **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
+
+#### Scenario: Dialog buttons
+- **THEN** "Cancel" in the confirmation, text prompt and "List appearance" dialogs has the tooltip "Cancel (Esc)"
+- **AND** the confirming button of the confirmation and text prompt dialogs names Enter, e.g. "OK (Enter)" or "Delete (Enter)"
+
+#### Scenario: Cmd on macOS
+- **GIVEN** Obsidian runs on macOS
+- **THEN** the "Create task" button of "New task" has the tooltip "Create task (Cmd+Enter)"

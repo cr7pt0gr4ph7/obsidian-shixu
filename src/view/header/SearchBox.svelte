@@ -4,12 +4,13 @@
   import { tr } from "../../i18n";
   import { icon } from "../attach";
 
-  // @tg: implements:: [[openspec:main-view#Search]]
+  // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:2c41decec04a"}
   let {
     value,
     onChange,
     mobileOpen = false,
     placeholder = "",
+    title,
     class: cls = "",
     railSearch,
     onkeydown,
@@ -18,6 +19,8 @@
     onChange: (v: string) => void;
     mobileOpen?: boolean;
     placeholder?: string;
+    /** Tooltip of the input, e.g. naming the shortcut that focuses it */
+    title?: string;
     class?: string;
     railSearch?: string;
     onkeydown?: (ev: KeyboardEvent) => void;
@@ -55,6 +58,6 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="sx-search-wrap {cls}" class:is-mobile-open={mobileOpen || !!value} data-rail-search={railSearch} onmousedown={onMouseDown}>
   <span class="sx-search-ic" {@attach icon("search")}></span>
-  <input class="sx-search" type="text" {placeholder} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
+  <input class="sx-search" type="text" {placeholder} {title} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
   <button class="sx-search-clear" class:sx-hidden={!text.trim()} title={tr("view.clear")} onclick={clear}>×</button>
 </div>

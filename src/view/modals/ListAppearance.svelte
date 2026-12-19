@@ -1,11 +1,12 @@
 <script lang="ts">
   // Content of the list appearance modal: live preview, theme colors, a custom color (system picker) and icons
   import { tr } from "../../i18n";
+  import { withShortcut } from "../shortcuts";
   import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE, type TaskStore } from "../../store";
   import { icon } from "../attach";
   import { colorName } from "./modals";
 
-  // @tg: implements:: [[openspec:task-lists#List appearance dialog]]
+  // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:94cbb87806d0"}
   let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -104,6 +105,6 @@
 </div>
 
 <div class="sx-modal-btns">
-  <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn" title={withShortcut(tr("common.cancel"), "Esc")} onclick={close}>{tr("common.cancel")}</button>
   <button class="sx-btn-primary" onclick={() => void apply()}>{tr("modal.apply")}</button>
 </div>

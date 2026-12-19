@@ -76,7 +76,7 @@ export interface ShixuSettings {
   pinnedTags: string[];
   /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: boolean;
-  /** Show group headers in the task groups of the list boards (header toggle "Groups") */
+  /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
@@ -86,7 +86,7 @@ export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:fd32c505a50d"}
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:e4cedd1ef628"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   folder: tr("defaults.taskFolder"),
   memoFolder: tr("defaults.memoFolder"),

@@ -394,13 +394,22 @@
   }
 }
 
+.sx-add-keep-open.clickable-icon {
+  // "Keep open" toggle at the left of the buttons
+  margin-right: auto;
+  &.is-active {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+    color: var(--sx-primary);
+  }
+}
+
 @include phone {
   .sx-add-time-col {
     grid-column: 1 / -1 !important;
   }
   .sx-modal-btns.sx-add-btns {
     display: grid !important;
-    grid-template-columns: 0.72fr 1.18fr 1.1fr !important;
+    grid-template-columns: auto 0.72fr 1.18fr 1.1fr !important;
     gap: 8px !important;
   }
 }

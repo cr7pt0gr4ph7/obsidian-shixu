@@ -46,13 +46,14 @@ A section that shows tasks as rows, grouped in a way of its own. Boards share th
 
 #### Group headers
 
-Headers shown between the task rows of a list board while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
+Headers shown between the task rows of a list board or a planning board's day card while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
 
-A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them.
+A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The toggle uses Lucide's `group` icon and is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[src/view/header/actions.ts#hasTaskGroups]] decides.
 
 - defines:: [[openspec:list-boards#Grouping rules]]
 - defines:: [[openspec:list-boards#Group headers in a task group]]
 - defines:: [[openspec:list-boards#Groups toggle]]
+- defines:: [[openspec:planning-boards#Group headers in a day card]]
 
 Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
 
@@ -68,6 +69,7 @@ Which task shows on which day follows one rule for all of them, including multi-
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Group headers in a day card]]
 
 ### Matrix
 
@@ -187,6 +189,16 @@ Keys an input method editor sends while it composes text are left to it and trig
 
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
 - defines:: [[openspec:main-view#Escape key]]
+
+### Shortcut tooltips
+
+A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)".
+
+The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
+
+- defines:: [[openspec:main-view#Shortcuts in tooltips]]
+- defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+- defines:: [[openspec:task-detail#Shortcuts in tooltips]]
 
 ## Phone layout
 

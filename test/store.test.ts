@@ -571,6 +571,7 @@ describe("list appearance in the frontmatter", () => {
 });
 
 describe("TaskStore addTask with subtasks", () => {
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#One undo step]]
   it("writes the subtasks with the task in one change, parsing each with quick add", async () => {
     const written = new Map<string, string>();
     const app = {
@@ -589,5 +590,6 @@ describe("TaskStore addTask with subtasks", () => {
     expect(task.children[1].completedAt).not.toBeNull();
     expect(written.get("T/A.md")).toMatch(/^# A\n\n- \[ \] Paint room.*\n  - \[ \] Buy paint #shop.*\n  - \[x\] Tape edges.*\n$/);
     expect(written.size).toBe(1);
+    expect((store as unknown as { undoStack: unknown[] }).undoStack).toHaveLength(1);
   });
 });

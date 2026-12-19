@@ -15,20 +15,21 @@
 <script lang="ts">
   // Content of the "New task" modal: title with smart-parse preview, note, subtasks, dates, priority, list, repeat and tags
   import { Notice, type App } from "obsidian";
-  import { icon } from "../attach";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import { icon } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
   import SmartPreview from "../controls/SmartPreview.svelte";
   import { isImeEvent } from "../ime";
+  import { withShortcut } from "../shortcuts";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]]
-  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]]
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
   let {
     app,
     store,
@@ -90,7 +91,7 @@
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]]
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:567eba0d9ce8"}
   function pickPreset(i: number) {
     due = datePresets[i].val;
     if (!due) start = "";
@@ -131,8 +132,12 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]]
-  // @tg: implements:: [[openspec:new-task-dialog#Create as done]]
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]]
+  // Off whenever the dialog opens
+  let keepOpen = $state(false);
+
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
   async function submit(markDone = false) {
     if (submitting) return;
     const v = title.trim();
@@ -171,8 +176,18 @@
       subtasks: subtasks.length ? subtasks : undefined,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
-    close();
     initial.onDone?.(list);
+    if (keepOpen) {
+      // Ready for the next task: clear the text and subtasks, keep the other fields
+      title = "";
+      note = "";
+      subs = [];
+      if (subAddEl) subAddEl.value = "";
+      submitting = false;
+      titleEl?.focus();
+    } else {
+      close();
+    }
   }
 
   // Keyboard submit: Enter in a single-line input, or Ctrl/Cmd+Enter anywhere in the modal; Ctrl/Cmd+Shift+Enter creates and completes
@@ -193,7 +208,15 @@
     return () => modalEl.removeEventListener("keydown", onKey);
   });
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]]
+  // Tooltips of the buttons name their shortcuts
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:7f19a1ca1397"}
+  const tips = {
+    cancel: withShortcut(tr("common.cancel"), "Esc"),
+    createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
+    create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
+  };
+
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:d7b93adbda97"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
@@ -292,7 +315,16 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
-  <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  <button
+    class="sx-add-keep-open clickable-icon"
+    class:is-active={keepOpen}
+    aria-label={tr("modal.keepOpen")}
+    title={tr("modal.keepOpen")}
+    aria-pressed={keepOpen}
+    onclick={() => (keepOpen = !keepOpen)}
+    {@attach icon("infinity")}
+  ></button>
+  <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>

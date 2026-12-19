@@ -2,6 +2,20 @@
 // The parser and store tests (Node) only need the first few; the UI tests (jsdom, test/ui/) use the rest.
 // Nothing here touches `document` at import time, so the Node tests keep working.
 
+/**
+ * Obsidian's API version check. The stub reports an Obsidian older than 1.13, so settings tabs are rendered through
+ * their `display()`; tests can set `apiVersion.current` to compare with.
+ */
+export const apiVersion = { current: "1.12.0" };
+export function requireApiVersion(version: string) {
+  const a = apiVersion.current.split(".").map(Number);
+  const b = version.split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return true;
+}
+
 export function normalizePath(p: string) {
   return p.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/|\/$/g, "");
 }
@@ -509,6 +523,10 @@ export class PluginSettingTab {
   }
   display() {}
   hide() {}
+  getSettingDefinitions(): unknown[] {
+    return [];
+  }
+  update() {}
 }
 
 // ---------- Settings components ----------
@@ -705,7 +723,7 @@ export class Setting {
   }
 }
 
-export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true };
+export const Platform = { isMobile: false, isDesktop: true, isMobileApp: false, isDesktopApp: true, isMacOS: false };
 
 /**
  * Minimal stand-in for Obsidian's `parseYaml` (js-yaml): top-level `key: value` pairs with plain, single- or

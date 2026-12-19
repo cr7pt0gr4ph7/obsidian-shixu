@@ -11,8 +11,8 @@
   import { taskDrag } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
-  // @tg: implements:: [[openspec:planning-boards#Schedule timeline]]
-  // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]]
+  // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
+  // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string };
@@ -63,7 +63,7 @@
   let dragOverHour = $state<number | null>(null);
 
   // Drag a task onto an hour slot → set it to this date + HH:00
-  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
+  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]] {reviewed: "fp:2b62e96564fc"}
   async function ondrop(ev: DragEvent, hourStr: string) {
     dragOverHour = null;
     const taskId = ev.dataTransfer?.getData("text/shixu-task");

@@ -3,6 +3,7 @@
   import { Notice } from "obsidian";
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
+  import { withShortcut } from "../shortcuts";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
@@ -14,7 +15,7 @@
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]]
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:dc1a30353efc"}
   // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
@@ -54,7 +55,7 @@
     if (!(ev.currentTarget as HTMLElement).contains(ev.relatedTarget as Node)) dragOver = null;
   }
 
-  // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]]
+  // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
   async function ondrop(ev: DragEvent, q: (typeof QUADS)[number]) {
     dragOver = null;
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
@@ -65,7 +66,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]]
+  // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]] {reviewed: "fp:dc1a30353efc"}
   function add(q: (typeof QUADS)[number]) {
     const dateStr = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
     ctx.openContextAddModal({ dateStr, important: q.imp, urgent: q.urg, defaultList: ctx.quadListFilter || null });
@@ -89,7 +90,7 @@
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
         <button
           class="sx-icon-btn sx-quad-zoom"
-          title={ctx.expandedQuad ? tr("view.backTo2x2") : tr("view.focusThisQuadrant")}
+          title={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>

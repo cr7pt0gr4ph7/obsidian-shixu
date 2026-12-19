@@ -114,6 +114,15 @@ export class ShixuViewContext {
     this.refresh();
   }
 
+  /** Close the detail drawer after saving its pending edits: the backdrop, the phone's "‹ Back" button and the swipe gesture */
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
+  closeDetail() {
+    void this.flushPendingEdits().then(() => {
+      this.selectedId = null;
+    });
+  }
+
   // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]
   async flushPendingEdits() {
     if (this.pendingDetailFlush) {

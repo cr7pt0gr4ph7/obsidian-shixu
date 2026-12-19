@@ -44,7 +44,9 @@ the desktop layout.
 
 The `⋯` button SHALL open a menu with the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Completed
-only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode and undo.
+only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Show
+groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month") and undo.
 
 #### Scenario: Daily report on a phone
 - **WHEN** the user opens `⋯` in "My day" and chooses "Copy daily report"
@@ -52,7 +54,7 @@ only" and the monthly report ("My month"), "Hide/Show completed", the sort mode,
 
 #### Scenario: Menu in My day
 - **WHEN** the user opens `⋯` in "My day" on a phone
-- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit" and, while undo is possible, "Undo: …"
+- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone
@@ -66,6 +68,11 @@ only" and the monthly report ("My month"), "Hide/Show completed", the sort mode,
 - **GIVEN** "All" is shown on a phone
 - **WHEN** the user chooses "Batch edit" in `⋯`
 - **THEN** batch mode starts, and the menu then offers "Exit batch mode"
+
+#### Scenario: Groups from the menu
+- **GIVEN** "All" is shown on a phone
+- **WHEN** the user chooses "Show groups" in `⋯`
+- **THEN** group headers are shown, and the menu then offers "Hide groups"
 
 ### Requirement: Touch gestures
 

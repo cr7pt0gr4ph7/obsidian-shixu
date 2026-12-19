@@ -94,3 +94,11 @@ The import tool reads whatever JSON the Shiguangxu app exports; its file names a
 
 - constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
 - constrains:: [[openspec:import#Task conversion]] {strength: must}
+
+## Settings tab rendering by Obsidian version
+
+Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
+
+Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
+
+- constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}

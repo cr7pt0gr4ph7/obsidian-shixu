@@ -530,6 +530,24 @@ export function collapseBlankLines(lines: string[]): string[] {
   return out;
 }
 
+/**
+ * A note's lines as they are stored: each run of empty lines kept as one empty line (outside code), none at
+ * either end, and lines of only whitespace outside code made empty
+ */
+// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
+export function normalizeNoteLines(lines: string[]): string[] {
+  let fence: Fence | null = null;
+  const plain = lines.map((line) => {
+    if (fence) {
+      if (fenceCloses(line, fence)) fence = null;
+      return line;
+    }
+    fence = fenceOpen(line);
+    return isBlank(line) ? "" : line;
+  });
+  return trimBlankLines(collapseBlankLines(plain));
+}
+
 /** Remove empty lines at both ends */
 function trimBlankLines(lines: string[]): string[] {
   let a = 0;
@@ -700,7 +718,7 @@ export function parseTaskSection(
     }
   }
 
-  for (const n of notes) n.note = trimBlankLines(collapseBlankLines(n.note));
+  for (const n of notes) n.note = normalizeNoteLines(n.note);
   for (const b of texts) {
     b.lines = collapseBlankLines(b.lines);
     // Text after the last task stays at the end of the list
@@ -1068,7 +1086,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-lists#List color and icon]]
   // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
-  // @tg: implements:: [[openspec:task-lists#Default list icon]]
+  // @tg: implements:: [[openspec:task-lists#Default list icon]] {reviewed: "fp:a7d948dc10d4"}
   iconOf(name: string): string {
     const fromFile = this.listProperty(name, this.listPropertyNames().icon);
     if (typeof fromFile === "string") {

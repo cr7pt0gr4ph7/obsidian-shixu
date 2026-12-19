@@ -11,7 +11,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:99477b61ff99"}
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:71c6b2f4ef1b"}
   let {
     ctx,
     list,
@@ -57,8 +57,8 @@
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:99477b61ff99"}
-  // @tg: implements:: [[openspec:task-rows#Batch range selection]]
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:71c6b2f4ef1b"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:71c6b2f4ef1b"}
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
@@ -82,7 +82,7 @@
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:99477b61ff99"}
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:71c6b2f4ef1b"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -100,14 +100,14 @@
     box.checked = ctx.batchIds.has(t.id);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Task menu]]
+  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:71c6b2f4ef1b"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
     openTaskMenu(ctx, ev, task, list);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:99477b61ff99"}
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:71c6b2f4ef1b"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void ctx.store.toggle(t.id);
@@ -118,7 +118,7 @@
     ctx.activeTag = ctx.activeTag === tg ? null : tg;
   }
 
-  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:99477b61ff99"}
+  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:71c6b2f4ef1b"}
   function toggleExpanded(ev: MouseEvent) {
     ev.stopPropagation();
     if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
@@ -172,7 +172,7 @@
       lpTimer = null;
     }
   }
-  // @tg: implements:: [[openspec:mobile#Touch gestures]] {reviewed: "fp:99477b61ff99"}
+  // @tg: implements:: [[openspec:mobile#Touch gestures]] {reviewed: "fp:71c6b2f4ef1b"}
   function ontouchstart(ev: TouchEvent) {
     if (ev.touches.length !== 1) return;
     lpFired = false;

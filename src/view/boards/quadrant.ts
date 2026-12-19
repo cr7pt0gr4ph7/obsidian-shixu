@@ -4,7 +4,7 @@ import { isUnscheduled, taskCoversDate, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board */
-// @tg: implements:: [[openspec:matrix-board#Matrix filters]]
+// @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:2f80540f9ebe"}
 // @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
 export function quadDateMatches(ctx: ShixuViewContext, t: TaskNode): boolean {
   if (ctx.quadDateFilter === "all") return true;
