@@ -506,7 +506,7 @@ A right-click menu cannot be seen, so without a button users don't know it exist
 Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
-- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron with the row's usual gap between them, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).

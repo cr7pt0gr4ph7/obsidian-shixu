@@ -214,8 +214,14 @@ $task-two-rows-max: 480px;
   }
 }
 
+// Left of the chevron with the row's usual gap between them: the row's right padding, the chevron (14px icon and 4px
+// padding on each side) and the row's gap
 .sx-root .sx-task-line.has-chevron > button.sx-task-more {
-  right: 36px;
+  right: calc(14px + 22px + 11px);
+}
+
+.sx-root .sx-task.sx-is-subtask > .sx-task-line.has-chevron > button.sx-task-more {
+  right: calc(10px + 22px + 11px);
 }
 
 .sx-root .sx-task-line:hover > button.sx-task-more,

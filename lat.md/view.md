@@ -157,7 +157,7 @@ The header's tags and lists buttons hide the tag chips and the list names of all
 
 Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
 
-On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
+On hover or focus a `⋯` button over the row's right end (left of the subtask chevron, set apart from it by the row's usual gap) opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
 
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
