@@ -1474,7 +1474,7 @@ export class TaskStore extends Events {
   }
 
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]]
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
