@@ -43,11 +43,15 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 
 ## Obsidian keymap runs first
 
-Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs and Ctrl/Cmd+Enter is bound to a command. The view must claim those keys through its own scope. Source: Obsidian app behavior.
+Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs, and Ctrl/Cmd+Enter and Alt+Enter are bound to commands. The view must claim those keys through its own scope. Source: Obsidian app.
 
 - constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
 - constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Adding a task]] {strength: must, note: "Ctrl/Cmd+Enter is claimed through the view's Scope"}
+- constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
 
 ## Input method editors
 
@@ -57,6 +61,8 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
 - constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
 
 ## Obsidian language is read at load
 
@@ -71,6 +77,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Phone layout]] {strength: must, source: "Obsidian mobile"}
 - constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
 - constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
 
 ## Trash follows Obsidian
 

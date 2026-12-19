@@ -8,9 +8,12 @@ context: |
   The interface is localized in English and Chinese; specs quote English UI texts.
   Specs describe behavior a user or a vault file can observe, not the internal structure of the code.
   Write all artifacts in English.
+  A change whose `proposal.md` has `status: deferred` in its frontmatter was deferred by the user:
+  do not implement, apply or archive it until the user says so, then remove that line.
 
 rules:
   proposal:
+    - "When the user marks an open change as deferred, put `status: deferred` in the frontmatter of its `proposal.md`. Remove the line only when the user says the change should be implemented. Never defer a change on your own."
     - "tg: Run `tg ontology` and use its type and edge names throughout. Under Impact, list the lat.md sections this change touches (find them with `tg search`), the decisions and constraints that bind the area (`tg cypher` over `motivated_by`, `constrains` and `contradicts` edges), and the requirements it adds or modifies as `[[openspec:<capability>#<Requirement>]]`."
   specs:
     - Use "the plugin" as the subject of requirements.

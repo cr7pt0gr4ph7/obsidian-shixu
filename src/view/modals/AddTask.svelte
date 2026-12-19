@@ -8,6 +8,8 @@
     urgent?: boolean;
     defaultList?: string | null;
     defaultTag?: string | null;
+    /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
+    title?: string;
     onDone?: (listName: string) => void;
   }
 </script>
@@ -30,8 +32,8 @@
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:9e96e4d62f4c"}
-  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
   let {
     app,
     store,
@@ -44,7 +46,7 @@
   // svelte-ignore state_referenced_locally
   const initial = opts;
 
-  let title = $state("");
+  let title = $state(initial.title ?? "");
   let note = $state("");
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
@@ -57,7 +59,7 @@
   let nextSubKey = 0;
   let subAddEl: HTMLInputElement | undefined = $state();
 
-  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:a84186861b49"}
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:8be926af6add"}
   function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
@@ -99,7 +101,7 @@
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:8be926af6add"}
   function pickPreset(i: number) {
     due = datePresets[i].val;
     if (!due) start = "";
@@ -150,12 +152,12 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:08eeaabbff33"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:8be926af6add"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
-  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:8be926af6add"}
   async function submit(markDone = false) {
     if (submitting) return;
     // Text typed in the list input counts if it names a list
@@ -230,14 +232,14 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:08eeaabbff33"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:8be926af6add"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
     create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:9e96e4d62f4c"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:8be926af6add"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {

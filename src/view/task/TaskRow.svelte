@@ -6,7 +6,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import LinkedText from "../LinkedText.svelte";
-  import { dayReorderTarget, taskDrag } from "./dragDrop";
+  import { dayReorderTarget, subtaskDropTarget, taskDrag } from "./dragDrop";
   import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
   import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
@@ -238,6 +238,7 @@
   onmousedown={onFrameMouseDown}
   {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
+  {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div

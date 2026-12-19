@@ -1048,7 +1048,7 @@ export class TaskStore extends Events {
       if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
       else await this.createFile(snap.path, snap.content);
     }
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return entry.label;
   }
@@ -1250,7 +1250,7 @@ export class TaskStore extends Events {
     names.splice(target, 0, name);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1266,7 +1266,7 @@ export class TaskStore extends Events {
     names.splice(toIdx, 0, fromName);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1296,7 +1296,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
   // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:d905558d59df"}
-  async load(runAutoPostpone = true) {
+  async load() {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
@@ -1346,9 +1346,6 @@ export class TaskStore extends Events {
       if (cleaned) void this.saveSettings();
     }
 
-    if (runAutoPostpone && this.getSettings().autoPostpone !== false) {
-      await this.applyAutoPostpone();
-    }
   }
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
@@ -1454,7 +1451,7 @@ export class TaskStore extends Events {
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
     if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1462,7 +1459,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
   async applyDayEmoji(next: DayEmoji) {
     setDayEmoji(next);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1477,7 +1474,7 @@ export class TaskStore extends Events {
   }
 
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]]
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
@@ -1490,7 +1487,7 @@ export class TaskStore extends Events {
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return safe;
   }
@@ -1510,7 +1507,7 @@ export class TaskStore extends Events {
     if (s.listColors?.[name]) delete s.listColors[name];
     if (s.listIcons?.[name]) delete s.listIcons[name];
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return true;
   }
@@ -1546,7 +1543,7 @@ export class TaskStore extends Events {
       const content = await this.app.vault.read(f);
       await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
     }
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return true;
   }
@@ -1725,6 +1722,55 @@ export class TaskStore extends Events {
     if (hit.list !== target) await this.persist(hit.list, false);
     await this.persist(target, true);
     return detached.id;
+  }
+
+  /** The parent task of a subtask, or null for a top-level task (or an unknown id) */
+  parentOf(id: string): TaskNode | null {
+    for (const l of this.lists) {
+      let parent: TaskNode | null = null;
+      walkTasks(l.tasks, (t, p) => {
+        if (t.id === id) parent = p;
+      });
+      if (parent) return parent;
+    }
+    return null;
+  }
+
+  /**
+   * Move the subtask `id` under the task `parentId`, before its subtask `beforeId` (at the end of its subtasks if
+   * `beforeId` is empty). The parent can be in the same task, another task or another list; the subtask keeps its
+   * own subtasks and note. Refused for top-level tasks and when the parent is the subtask itself or lies inside it.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+  async moveSubtask(id: string, parentId: string, beforeId: string | null): Promise<boolean> {
+    if (id === beforeId || id === parentId) return false;
+    const hit = this.find(id);
+    const target = this.find(parentId);
+    const from = this.parentOf(id);
+    if (!hit || !target || !from) return false;
+    if (findTask(hit.task.children, parentId)) return false;
+    const siblings = target.task.children;
+    if (beforeId && !siblings.some((c) => c.id === beforeId)) return false;
+    // Already in place: the same parent, and right before `beforeId` (or last)
+    if (from === target.task) {
+      const i = siblings.indexOf(hit.task);
+      const next = siblings[i + 1];
+      if (beforeId ? next?.id === beforeId : i === siblings.length - 1) return false;
+    }
+
+    this.pushUndo(
+      from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
+      [hit.list, target.list]
+    );
+    const detached = detachTask(hit.list.tasks, id);
+    if (!detached) return false;
+    const at = beforeId ? siblings.findIndex((c) => c.id === beforeId) : -1;
+    if (at >= 0) siblings.splice(at, 0, detached);
+    else siblings.push(detached);
+
+    if (hit.list !== target.list) await this.persist(hit.list, false);
+    await this.persist(target.list, true);
+    return true;
   }
 
   /**

@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row]
 ---
 # Task lifecycle
 
@@ -10,9 +10,9 @@ Every operation here changes one or more list files through the task store and, 
 
 ## Creating a task
 
-A task is created from the "New task" dialog, a subtask input or an import. The entered text is parsed with quick add first; recognized values win over the dialog's and the context's values, and tags from both are combined.
+A task is created from the "New task" dialog, a card's "Add task" line, a subtask input or an import. Its text is parsed with quick add first; recognized values win over the dialog's and the context's values, and tags from both are combined.
 
-The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done. With the "Keep open" toggle (infinity icon) on, the dialog stays open after saving, with the title and note cleared, for entering several tasks in a row.
+The new task is appended to the end of its list (or of its parent's subtasks). "Create as done" adds it as completed, for logging work already done. With the "Keep open" toggle (infinity icon) on, the dialog stays open after saving, with the title and note cleared, for entering several tasks in a row. The "Add task" line of a card does the same without a dialog: Enter adds the task and keeps the field open, Shift+Enter adds it as done ([[view#Add task line]]).
 
 The dialog can also collect subtasks before the task exists, with the same rows as the detail drawer. They are kept in the dialog until it is submitted and are then written with the task in one change and one undo step, each parsed with quick add. They can be reordered there like in the drawer, and are written in the order shown.
 
@@ -21,6 +21,7 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 - defines:: [[openspec:new-task-dialog#Create as done]]
 - defines:: [[openspec:new-task-dialog#Subtasks in the dialog]]
 - defines:: [[openspec:new-task-dialog#Keep open]]
+- defines:: [[openspec:inline-add-row#Adding a task]]
 
 ### Quick add
 
@@ -40,9 +41,12 @@ Keywords exist in English and Chinese and only count as whole words; numeric dat
 
 The values a new task starts with, taken from where it was created: the shown day, list, quadrant, hour slot, repeat column or active tag, otherwise the list used for the previous new task.
 
+The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
+
 - defines:: [[openspec:main-view#Context defaults for new tasks]]
 - defines:: [[openspec:new-task-dialog#Presets from the context]]
 - defines:: [[openspec:matrix-board#New task in a quadrant]]
+- defines:: [[openspec:inline-add-row#Defaults from the card]]
 
 ## Editing a task
 
@@ -76,11 +80,11 @@ Quick add also knows `next weekend` / `下周末`, the same day as `next saturda
 
 ### Auto-postpone
 
-When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
+When the lists first load after Obsidian starts and when the day changes, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
 
-It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]].
+It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
-Because the view postpones overdue tasks as it opens, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
+Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
 
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 - defines:: [[openspec:main-view#Day rollover]]
@@ -90,11 +94,12 @@ Because the view postpones overdue tasks as it opens, an overdue repeating task 
 
 A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
+- defines:: [[openspec:task-operations#Manual order of subtasks]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
 ## Deleting a task

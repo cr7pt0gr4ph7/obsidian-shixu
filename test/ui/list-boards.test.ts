@@ -241,7 +241,7 @@ describe("list boards", () => {
       await h.click(h.railItem("Home"));
       expect(h.titles(h.board)).toEqual(["dishes"]);
       await h.vault.delete(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md")!);
-      await h.store.load(false);
+      await h.store.load();
       await h.view.render();
       expect(h.titles(h.board)).toEqual(["read"]);
       // Bug: the header is built before the board falls back to the first list, so it still looks up the
@@ -436,7 +436,7 @@ describe("list boards", () => {
       const h = await setup({ files: { Home: "- [ ] h", Empty: "" }, settings: ALL });
       const body = h.$(".sx-list-sec-body", section(h, "Empty"))!;
       expect(h.titles(body)).toEqual([]);
-      expect(text(body)).toBe("No tasks");
+      expect(text(h.$(".sx-empty", body))).toBe("No tasks");
     });
   });
 

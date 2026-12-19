@@ -1,0 +1,241 @@
+<script lang="ts">
+  /**
+   * The "Add task" line of a card or column: muted text with a plus icon at rest (one static element, no listeners
+   * of its own besides the click), a text field in place while used. Enter adds a task with the card's defaults and
+   * keeps the field open for the next one. Only one field is open at a time (`ctx.addRowKey`); text left in a field
+   * stays there as a draft (`ctx.addRowDrafts`) until the board is left.
+   */
+  import { Notice } from "obsidian";
+  import type { Attachment } from "svelte/attachments";
+  import { flushSync } from "svelte";
+  import { tr } from "../i18n";
+  import { humanDate, today } from "../parser/dates";
+  import { parseSmartInput } from "../parser/quickAdd";
+  import { listColorClass, listColorVar } from "../store";
+  import type { ShixuViewContext } from "./context.svelte";
+  import { icon } from "./attach";
+  import SmartPreview from "./controls/SmartPreview.svelte";
+  import { isImeEvent } from "./ime";
+  import { isCoarsePointer } from "./mobile";
+  import { withShortcut } from "./shortcuts";
+  import { ListSuggest } from "./suggest/list";
+
+  // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:fcfc0ce81796"}
+  let {
+    ctx,
+    cardKey,
+    list,
+    date,
+  }: {
+    ctx: ShixuViewContext;
+    /** Identifies the card, e.g. `list:Home` or `day:2026-12-18` (see `ctx.addRowKey`) */
+    cardKey: string;
+    /** The list of a list section, the single list or a kanban column: tasks go there and no list chip is shown */
+    list?: string;
+    /** The day of a day card: tasks get this date unless the text names another one */
+    date?: string;
+  } = $props();
+
+  const open = $derived(ctx.addRowKey === cardKey);
+  // The text is shown with the live preview of quick-add parsing below the field (`SmartPreview`)
+  // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:fcfc0ce81796"}
+  const text = $derived(ctx.addRowDrafts.get(cardKey) ?? "");
+  let inputEl: HTMLInputElement | undefined = $state();
+  let rowEl: HTMLElement | undefined = $state();
+  let submitting = false;
+
+  function setText(v: string) {
+    if (v) ctx.addRowDrafts.set(cardKey, v);
+    else ctx.addRowDrafts.delete(cardKey);
+  }
+
+  // ---------- List chip (day cards) ----------
+
+  /** The list picked in the chip of this card, while it exists */
+  let picked: string | null = $state(null);
+
+  // @tg: implements:: [[openspec:inline-add-row#List chip]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Defaults from the card]] {reviewed: "fp:fcfc0ce81796"}
+  const targetList = $derived.by(() => {
+    void ctx.rev;
+    if (list) return list;
+    const name = picked ?? ctx.filterOrLastList();
+    return (name && ctx.store.list(name) ? name : ctx.store.lists[0]?.name) ?? null;
+  });
+  const chipColor = $derived.by(() => {
+    void ctx.rev;
+    return targetList ? ctx.store.colorOf(targetList) : null;
+  });
+
+  const chipInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new ListSuggest(ctx.app, el, ctx.store, {
+      current: () => targetList ?? "",
+      onPick: (name) => {
+        picked = name;
+        ctx.lastAddList = name;
+        inputEl?.focus();
+      },
+      // Also when the list already shown is picked
+      afterSelect: () => inputEl?.focus(),
+    });
+    return () => s.close();
+  };
+
+  // ---------- Adding ----------
+
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:fcfc0ce81796"}
+  async function submit(done: boolean) {
+    if (submitting) return;
+    const v = text.trim();
+    const target = targetList;
+    if (!v || !target) return;
+    submitting = true;
+    try {
+      const parsedDue = parseSmartInput(v).due;
+      // The store merges these with what the text says: a typed date or tag takes precedence or is added
+      const tag = ctx.activeTag;
+      const id = await ctx.store.addTask(target, v, undefined, {
+        due: date ?? (done ? today() : null),
+        tags: tag ? [tag] : undefined,
+        status: done ? "x" : " ",
+      });
+      if (!id) return;
+      let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });
+      // The task is not shown in this day card: say where it went
+      if (date && parsedDue && parsedDue !== date) msg = tr("view.noticeWithDate", { notice: msg, date: humanDate(parsedDue) });
+      new Notice(msg);
+      ctx.lastAddList = target;
+      setText("");
+    } finally {
+      submitting = false;
+    }
+    // The row of the new task may have pushed the field out of view
+    flushSync();
+    if (ctx.addRowKey === cardKey && inputEl) {
+      if (document.activeElement !== inputEl) inputEl.focus();
+      inputEl.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:fcfc0ce81796"}
+  function handOver() {
+    const title = text.trim();
+    const defaultList = targetList;
+    close(true);
+    ctx.openContextAddModal({ dateStr: date, defaultList, title });
+  }
+
+  /** Close the field (discard: also drop its text) and give the focus back to the view, so its shortcuts keep working */
+  function close(discard: boolean) {
+    if (discard) setText("");
+    if (ctx.addRowKey === cardKey) ctx.addRowKey = null;
+    flushSync();
+    ctx.contentEl.focus({ preventScroll: true });
+  }
+
+  // ---------- Keys ----------
+
+  // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:fcfc0ce81796"}
+  function onKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      close(true);
+      return;
+    }
+    if (ev.key !== "Enter") return;
+    const withMod = ev.ctrlKey || ev.metaKey;
+    // Already handled by the view's Scope (Ctrl/Cmd+Enter is claimed there before Obsidian's keymap takes it)
+    if (withMod && ev.defaultPrevented) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.altKey && !withMod && !ev.shiftKey) handOver();
+    else if (!ev.altKey) void submit(ev.shiftKey);
+  }
+
+  // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
+  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:fcfc0ce81796"}
+  function onFocus() {
+    ctx.addRowSubmit = (done) => void submit(done);
+    ctx.addRowHandOver = handOver;
+    // On phones the on-screen keyboard slides in over the lower half of the view
+    if (isCoarsePointer()) window.setTimeout(() => inputEl?.scrollIntoView({ block: "center" }), 300);
+  }
+
+  /** The focus left the field, its chip and its buttons: an empty field turns back into the line, text stays as a draft */
+  function onFocusOut() {
+    window.setTimeout(() => {
+      // Still inside, or picking a list in the chip's suggestions (they are outside the row)
+      if (!rowEl || rowEl.contains(document.activeElement) || rowEl.querySelector(".is-suggesting")) return;
+      if (document.activeElement !== inputEl) {
+        ctx.addRowSubmit = null;
+        ctx.addRowHandOver = null;
+      }
+      if (!text.trim() && ctx.addRowKey === cardKey) ctx.addRowKey = null;
+    });
+  }
+
+  /** Escape in the list chip, once its suggestions are closed, leaves the field like Escape in the field does */
+  function onChipKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Escape" || ev.defaultPrevented || (ev.currentTarget as HTMLElement).classList.contains("is-suggesting")) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    close(true);
+  }
+
+  /** Buttons of the field keep the focus in the input (and the on-screen keyboard open) */
+  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]]
+  function keepFocus(ev: Event) {
+    ev.preventDefault();
+  }
+
+  const tips = {
+    line: withShortcut(tr("view.addTask"), "Shift+N"),
+    expand: withShortcut(tr("view.openInNewTask"), "Alt+Enter"),
+    send: withShortcut(tr("view.addTask"), "Enter"),
+  };
+</script>
+
+{#if open}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="sx-addrow is-open" data-card={cardKey} bind:this={rowEl} onfocusout={onFocusOut}>
+    <div class="sx-addrow-box">
+      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+      <input
+        class="sx-addrow-input"
+        type="text"
+        placeholder={tr("view.addTask")}
+        aria-label={tr("view.addTask")}
+        value={text}
+        oninput={(ev) => setText(ev.currentTarget.value)}
+        onkeydown={onKey}
+        onfocus={onFocus}
+        bind:this={inputEl}
+      />
+      {#if !list && targetList}
+        <input
+          class="sx-addrow-list {listColorClass(chipColor)}"
+          style:--sx-c={listColorVar(chipColor)}
+          type="text"
+          aria-label={tr("view.changeList")}
+          title={tr("view.changeList")}
+          value={targetList}
+          size={Math.max(2, Math.min(targetList.length, 16))}
+          onkeydown={onChipKey}
+          {@attach chipInput}
+        />
+      {/if}
+      <button class="sx-addrow-btn sx-addrow-send clickable-icon" aria-label={tips.send} title={tips.send} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
+      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" aria-label={tips.expand} title={tips.expand} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
+    </div>
+    <SmartPreview {text} />
+  </div>
+{:else}
+  <button class="sx-addrow" data-card={cardKey} title={tips.line} onclick={() => ctx.openAddRow(cardKey)}>
+    <span class="sx-addrow-ic" {@attach icon("plus")}></span><span class="sx-addrow-label">{tr("view.addTask")}</span>
+  </button>
+{/if}

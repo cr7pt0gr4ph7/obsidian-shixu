@@ -579,9 +579,9 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
 
-[[src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list.
+[[src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[src/settings-compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
 <option outcome="rejected">
 
@@ -603,7 +603,7 @@ Every setting is described once. Obsidian's settings search finds Shixu's settin
 
 <consequence kind="bad">
 
-The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: pages are shown inline, and group search, `cls` and `extraButtons` are ignored.
+The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
 
 </consequence>
 
@@ -681,6 +681,122 @@ Reordering works the same on desktop and phones, and from the keyboard.
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: primary}
 
+## Inline add row after the open tasks
+
+The "Add task" line sits after the open tasks and above the completed ones; in kanban list columns it is pinned below the scrolling tasks.
+
+A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` and `DayRows.svelte` render the line between the blocks of the open and the completed rows, so adding a task, even the first one of an empty card, does not remount the field and it keeps the focus.
+
+<option outcome="rejected">
+
+At the top of each card: always in view, but the new task appears at the other end of a long list, and the first thing under every header would be an input.
+
+</option>
+
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+- motivated_by:: [[decisions#Group headers follow the row order]] {weight: secondary, note: "the line sits after the last row, whatever group that row is in"}
+
+## Add task line always shown, muted
+
+At rest the line is muted text with a plus icon in every expanded card, on the desktop and on phones. It becomes a field only when used, and only one field is open at a time.
+
+A line that is always there can be found without knowing about it, and behaves the same with a mouse, a keyboard and a finger. At rest it is one button per card whose click Svelte delegates to the view's root, in line with [[decisions#Cheap setup per task row]] and [[decisions#First paint before all rows]].
+
+<option id="add-line-on-hover" outcome="deferred">
+
+Show the line only while the card is hovered or has the focus: calmer boards, but the line cannot be found without moving the pointer over a card, and phones would need a different rule. Left to a later decision.
+
+</option>
+
+<option id="add-line-in-focused-card" outcome="deferred">
+
+Show the line only in the card of the selected task and in empty cards: the fewest lines, but which card has it changes as the selection moves, and the other cards fall back to `+`. Left to a later decision.
+
+</option>
+
+<option outcome="rejected">
+
+A text field in every card: ten cards show ten inputs.
+
+</option>
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary}
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
+
+## Plus buttons and N keep opening the dialog
+
+The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.
+
+The dialog stays one key away for tasks that need its other fields, existing habits and scenarios keep working, and collapsed cards and the boards without a line still have a way to add. Day cards keep relying on `+` as the visible "New task" of their menu. Shift+`N` opens the field of the selected task's card, otherwise of the first card with a line ([[src/view/keyboard.ts#openAddRowForSelection]]).
+
+<option outcome="rejected">
+
+`+` opens the field and the dialog is reached from the field's expand button: one way to add per card, but collapsed cards would have to expand first and about ten scenarios change.
+
+</option>
+
+<option outcome="rejected">
+
+`N` opens the field and Shift+`N` the dialog: gives the faster way the known key, but changes what a learned key does. A separate letter (`A`) was also considered; Shift+`N` keeps both ways on one key.
+
+</option>
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: secondary}
+- motivated_by:: [[decisions#Shortcuts named in tooltips]] {weight: secondary, note: "the line's tooltip names Shift+N"}
+
+## Keys of the add field
+
+Enter and Ctrl/Cmd+Enter add the task; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
+
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+
+<consequence kind="bad">
+
+Shift+Enter differs from the dialog's title input, where it does nothing. The dialog can be aligned in a later change.
+
+</consequence>
+
+<option outcome="rejected">
+
+No "add as done" in the field, dialog only: simpler, but logging finished work is a typical use of a quick line.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Input method editors]] {weight: primary}
+
+## Text is never added without a key
+
+When the focus leaves a field with text, the text stays in the field as a draft; it is dropped when the board is left.
+
+A click elsewhere is often a slip or a look at another task. Adding on blur would create tasks the user did not confirm, each a file change and an undo step; discarding on blur would lose typed text. Drafts are kept per card in `ctx.addRowDrafts`, so a field closed by opening another one shows its text again when reopened; switching boards clears them.
+
+<option outcome="rejected">
+
+Add the task when the focus leaves the field.
+
+</option>
+
+## Changeable list chip on day cards
+
+On day cards the field shows the target list as a chip that opens the list suggestions.
+
+A day card gives a date but no list, and the task must go to one. Showing the list before Enter avoids tasks in the wrong file; changing it in place avoids a trip to the dialog. The chip is a list input with the suggestions of the dialog's list input, including "New list"; the picked list becomes the remembered list for the next new task.
+
+<option outcome="rejected">
+
+A read-only chip, or no chip with the last used list taken silently: the user learns the list only from the notice, after the file was changed.
+
+</option>
+
+<option outcome="rejected">
+
+The upstream `List: text` prefix: not part of quick-add parsing, invisible, and a title with a colon could be taken for a list.
+
+</option>
+
+- motivated_by:: [[decisions#New lists from the list input right away]] {weight: secondary}
+
 ## Header and sidebar switch separately
 
 The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
@@ -744,3 +860,30 @@ Remembering tags and lists per section group, as "Hide completed" is: the user w
 </option>
 
 - motivated_by:: [[view#Header#Collapsing to one line]]
+
+## Day rollover in the plugin
+
+The plugin class, not the view, loads the lists at startup, checks for a new day every minute and runs auto-postpone, then shows a notice with the number of tasks moved.
+
+Overdue tasks are then moved even when the view was never opened or is closed overnight, so lists read in notes, the quick-add dialog and the daily report see today's dates. The view only listens for the store's `day-change` event to redraw and move "My month"'s selection; it still keeps its own minute timer for the schedule's current-time line. Opening the view reloads the lists from disk but does not postpone again.
+
+<option outcome="rejected">
+
+Keeping the timer and auto-postpone in the view: dates stayed overdue until the view was opened, and every open view would have to run it.
+
+</option>
+
+<consequence kind="bad">
+
+The lists are read once when Obsidian starts, even if the view is never opened.
+
+</consequence>
+
+<consequence kind="good">
+
+The notice tells the user that files were changed while they were not looking at the view.
+
+</consequence>
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "overdue tasks should move whether or not the view is open"}
+- motivated_by:: [[data-model#Task dates#Overdue task]]

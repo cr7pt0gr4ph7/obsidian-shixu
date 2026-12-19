@@ -23,11 +23,13 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Customizations]]
 - defines:: [[openspec:settings#Markdown field settings]]
 
+"Markdown fields" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options stay on the main page.
+
 "Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
 
 ### List property names
 
-The names of the frontmatter properties that hold a list's icon and color, under "Markdown fields". They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
+The names of the frontmatter properties that hold a list's icon and color, on the "Field names" page. They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
 
 A name must not contain `:` or a line break, start with `#` or `-`, or equal the other one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
 

@@ -536,7 +536,7 @@ describe("sidebar", () => {
       const favLabels = () => favorites(h).map((r) => r.querySelector(".sx-rail-label")?.textContent);
       expect(favLabels()).toEqual(["old"]);
       await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] a\n");
-      await h.store.load(false);
+      await h.store.load();
       h.ctx.render();
       expect(favLabels()).toEqual([]);
       expect(h.settings.pinnedTags).toEqual(["old"]);

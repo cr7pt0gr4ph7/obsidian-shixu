@@ -91,11 +91,13 @@ async function create(h: Harness, title: string) {
   expect(h.modals).toHaveLength(0);
 }
 
-/** The input of a setting in the plugin's settings tab */
+/** The input of a setting on the "Field names" page of the plugin's settings tab */
 function settingInput(h: Harness, name: string) {
   const tab = h.app.__settingTabs[0];
   document.body.appendChild(tab.containerEl);
+  tab.hide();
   tab.display();
+  tab.containerEl.querySelector<HTMLElement>(".sx-settings-page-link")!.click();
   const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
   if (!s) throw new Error(`No setting "${name}"`);
   return s.querySelector("input:not([type=checkbox])") as HTMLInputElement;
