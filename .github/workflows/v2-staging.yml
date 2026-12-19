@@ -1,7 +1,8 @@
 # Keeps the v2-staging branch at v2 plus every open, non-draft pull request against v2 (from branches of this
 # repository), merged in ascending PR number order. Rebuilt one minute after the last change to v2 or to such a
 # pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and
-# new conflicts are resolved by Claude Code when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret is set.
+# new conflicts are resolved by Claude Code when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the
+# `claude` environment is set.
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 
@@ -44,6 +45,8 @@ jobs:
     needs: wait
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # The Claude credentials are secrets of this environment, so its protection rules govern who can use them.
+    environment: claude
     concurrency:
       group: v2-staging-rebuild
       cancel-in-progress: false
