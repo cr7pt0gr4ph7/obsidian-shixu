@@ -83,14 +83,14 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
       expect(tagsBtn(h).title).toBe("Hide tags");
-      // highlighted while tags are shown
-      expect(tagsBtn(h).classList).toContain("is-active-btn");
+      // blue icon while tags are shown
+      expect(tagsBtn(h).classList).toContain("is-on");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
       await h.click(tagsBtn(h));
       expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
       expect(tagsBtn(h).title).toBe("Show tags");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("false");
-      expect(tagsBtn(h).classList).not.toContain("is-active-btn");
+      expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(h.saved.showRowTags).toBe(false);
       await h.click(h.railItem("All"));
       expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
@@ -105,9 +105,9 @@ describe("task rows", () => {
     it("hides the list names in the planning boards from the lists button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(listsBtn(h).title).toBe("Hide lists");
-      expect(listsBtn(h).classList).toContain("is-active-btn");
+      expect(listsBtn(h).classList).toContain("is-on");
       await h.click(listsBtn(h));
-      expect(listsBtn(h).classList).not.toContain("is-active-btn");
+      expect(listsBtn(h).classList).not.toContain("is-on");
       expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
       expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
       expect(listsBtn(h).title).toBe("Show lists");

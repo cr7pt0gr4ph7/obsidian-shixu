@@ -136,7 +136,7 @@ The bar above the board: the section title and the controls that apply to it, su
 
 Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[src/view/header/actions.ts#rowsShowLists]]).
 
-"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Like "Groups" and "Batch", each is highlighted in blue (`.is-active-btn`) while what it controls is shown, so the highlight always means "shown". Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
+"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
 
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:task-rows#Tag and list visibility]]

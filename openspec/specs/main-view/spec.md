@@ -118,8 +118,9 @@ three icon buttons and the `+` button that opens the "New task" dialog. The icon
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
 and the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
-list; see task-rows "Tag and list visibility"). Like the other toggle buttons of the header, each
-is highlighted in blue while what it controls is shown: completed tasks, tags or list names. Each button's tooltip names what a click does: "Hide completed" / "Show
+list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
+shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
+hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
 search box and "Statistics" none of these controls.
 
@@ -137,9 +138,9 @@ search box and "Statistics" none of these controls.
 
 #### Scenario: Hide completed button
 - **GIVEN** completed tasks are shown
-- **THEN** the "Hide completed" button is highlighted in blue and shows a checked box with the tooltip "Hide completed"
+- **THEN** the "Hide completed" button shows a blue checked box with the tooltip "Hide completed"
 - **WHEN** the user clicks it
-- **THEN** completed tasks are hidden and it shows an empty box with the tooltip "Show completed", without the highlight
+- **THEN** completed tasks are hidden and it shows a gray empty box with the tooltip "Show completed"
 
 #### Scenario: No lists button where rows name no list
 - **WHEN** "All" is shown

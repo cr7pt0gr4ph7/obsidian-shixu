@@ -31,7 +31,7 @@
     rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:94720837075f"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:8c9e6a08c56b"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const info = $derived.by(() => {
@@ -108,7 +108,7 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:94720837075f"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:8c9e6a08c56b"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
@@ -266,7 +266,7 @@
       {#if ctx.section !== "month"}
         <button
           class="sx-btn sx-hide-done-btn"
-          class:is-active-btn={!info.hideDone}
+          class:is-on={!info.hideDone}
           title={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
@@ -275,7 +275,7 @@
       {/if}
       <button
         class="sx-btn sx-row-tags-btn"
-        class:is-active-btn={info.showTags}
+        class:is-on={info.showTags}
         title={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
@@ -284,7 +284,7 @@
       {#if rowsShowLists(ctx)}
         <button
           class="sx-btn sx-row-lists-btn"
-          class:is-active-btn={info.showLists}
+          class:is-on={info.showLists}
           title={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}

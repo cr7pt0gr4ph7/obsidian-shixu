@@ -586,7 +586,24 @@
         width: 15px;
         height: 15px;
       }
-    }  }
+      // The icon keeps its color on hover; only the background changes
+      &,
+      &:hover {
+        color: #78808f;
+        .theme-dark & {
+          color: #7d8597;
+        }
+      }
+      // While what the button controls is shown, only the icon is blue (no border or background)
+      &.is-on,
+      &.is-on:hover {
+        color: var(--sx-primary);
+        .theme-dark & {
+          color: var(--sx-primary);
+        }
+      }
+    }
+  }
   &.sx-cmp-btns .sx-collapsible {
     padding: 0 8px;
     .sx-btn-label {
