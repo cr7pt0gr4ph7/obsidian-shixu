@@ -1,0 +1,172 @@
+// @vitest-environment jsdom
+import { fireEvent, render } from "@testing-library/svelte";
+import { flushSync } from "svelte";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setLang } from "../../src/i18n";
+import Header from "../../src/view/header/Header.svelte";
+import { applyHeaderLevel, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader } from "../../src/view/header/fit";
+import { makeContext } from "./context";
+
+/**
+ * A header stand-in whose one-line width, while `measureHeader()` measures it, is `content` less `savings[i]`
+ * for each step class set on it
+ */
+function fakeHeader(content: number, savings: number[]) {
+  const el = document.createElement("div");
+  el.getBoundingClientRect = () => {
+    const saved = HEADER_COMPACT_CLASSES.reduce((s, c, i) => s + (el.classList.contains(c) ? (savings[i] ?? 0) : 0), 0);
+    return { width: el.classList.contains(HEADER_MEASURE_CLASS) ? content - saved : 0 } as DOMRect;
+  };
+  return el;
+}
+
+/** A view of the given width (padding included), holding `header` */
+function fakeRoot(width: number, header: HTMLElement, padding = 0) {
+  const root = document.createElement("div");
+  Object.defineProperty(root, "clientWidth", { get: () => width });
+  root.style.paddingLeft = root.style.paddingRight = `${padding}px`;
+  root.appendChild(header);
+  document.body.appendChild(root);
+  return root;
+}
+
+const STEPS = ["sx-cmp-btns", "sx-cmp-toggle", "sx-cmp-span"];
+// The breakpoints of a header needing 1000 pixels, each step saving 50 and the ⋯ step 100
+const BREAKPOINTS = [1000, 950, 900, 850, 750];
+
+describe("measureHeader", () => {
+  it("measures the width the header needs on one line at each step before the phone header", () => {
+    const el = fakeHeader(1000, [50, 50, 50, 100]);
+    el.classList.add("sx-cmp-btns");
+    expect(measureHeader(el)).toEqual(BREAKPOINTS);
+    // The classes it had are back, and nothing else
+    expect([...el.classList]).toEqual(["sx-cmp-btns"]);
+  });
+});
+
+describe("headerLevel", () => {
+  it("applies no step while the header fits", () => {
+    expect(headerLevel(BREAKPOINTS, 1000)).toBe(0);
+    expect(headerLevel(BREAKPOINTS, 1400)).toBe(0);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Narrow pane]]
+  it("applies the steps in order until the header fits", () => {
+    expect(headerLevel(BREAKPOINTS, 920)).toBe(2);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Very narrow pane]]
+  it("shortens the day span buttons after the other steps", () => {
+    expect(headerLevel(BREAKPOINTS, 880)).toBe(3);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Menu button before the phone header]]
+  it("moves the other controls into the ⋯ menu after shortening the day spans", () => {
+    expect(headerLevel(BREAKPOINTS, 800)).toBe(4);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Phone header when nothing else helps]]
+  it("switches to the phone header when it doesn't fit even with all other steps", () => {
+    expect(headerLevel(BREAKPOINTS, 700)).toBe(5);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Wider pane]]
+  it("undoes the steps once there is room again", () => {
+    const el = fakeHeader(1000, [50, 50, 50, 100]);
+    applyHeaderLevel(el, headerLevel(BREAKPOINTS, 700));
+    expect([...el.classList]).toEqual([...STEPS, "sx-cmp-more", "sx-cmp-phone"]);
+    applyHeaderLevel(el, headerLevel(BREAKPOINTS, 960));
+    expect([...el.classList]).toEqual(["sx-cmp-btns"]);
+  });
+});
+
+describe("fitLayout", () => {
+  // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header]]
+  it("always uses the phone header and the drawer in a phone window", () => {
+    const header = fakeHeader(100, []);
+    const root = fakeRoot(400, header);
+    expect(fitLayout(root, header, [100, 100, 100, 100, 100], 196, true)).toEqual({ level: 5, drawer: true });
+    expect(root.classList).toContain("sx-rail-drawer");
+    expect(header.classList).toContain("sx-cmp-phone");
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#Narrow view in a wide window]]
+  it("turns the sidebar into a drawer when the view is at most 760 pixels wide and the header is the phone header", () => {
+    const header = fakeHeader(1000, []);
+    const root = fakeRoot(700, header);
+    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 5, drawer: true });
+    expect(root.classList).toContain("sx-rail-drawer");
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header beside the sidebar]]
+  it("keeps the sidebar beside the phone header in a view wider than 760 pixels", () => {
+    const header = fakeHeader(1000, []);
+    const root = fakeRoot(1000, header);
+    expect(fitLayout(root, header, [1200, 1100, 1000, 900, 850], 196, false)).toEqual({ level: 5, drawer: false });
+    expect(root.classList).not.toContain("sx-rail-drawer");
+    // ... and beside a header that fits with the ⋯ step
+    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 4, drawer: false });
+    expect([...header.classList]).toEqual([...STEPS, "sx-cmp-more"]);
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#Sidebar beside a header that fits]]
+  it("keeps the sidebar while the header fits, however narrow the view", () => {
+    const header = fakeHeader(300, []);
+    const root = fakeRoot(700, header);
+    expect(fitLayout(root, header, [300, 300, 300, 300, 300], 196, false)).toEqual({ level: 0, drawer: false });
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#No switching back and forth]]
+  it("decides by the width beside the sidebar, whether the sidebar is shown or a drawer", () => {
+    // 504 pixels beside the sidebar: too narrow for a header needing 600, with or without the drawer
+    const header = fakeHeader(600, []);
+    const root = fakeRoot(700, header);
+    const bp = [600, 600, 600, 600, 600];
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 5, drawer: true });
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 5, drawer: true });
+    // Once it fits beside the sidebar, both switch back
+    expect(fitLayout(root, header, [480, 480, 480, 480, 480], 196, false)).toEqual({ level: 0, drawer: false });
+    expect(root.classList).not.toContain("sx-rail-drawer");
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#No switching back and forth]]
+  it("leaves the view's padding out of the width beside the sidebar", () => {
+    // A 732 pixel view with 16 pixels of padding on either side has 550 pixels beside a 150 pixel sidebar
+    const header = fakeHeader(560, []);
+    const root = fakeRoot(732, header, 16);
+    expect(fitLayout(root, header, [560, 560, 560, 560, 560], 150, false)).toEqual({ level: 5, drawer: true });
+    expect(fitLayout(root, header, [550, 550, 550, 550, 550], 150, false)).toEqual({ level: 0, drawer: false });
+  });
+});
+
+describe("Header", () => {
+  beforeEach(() => setLang("en"));
+
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Hide completed as an icon button]]
+  it("has short day span labels and a Hide completed icon button for the collapse steps", async () => {
+    const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
+    ctx.section = "day";
+    const { container } = render(Header, { props: { ctx } });
+    expect([...container.querySelectorAll<HTMLElement>(".sx-seg-btn")].map((e) => e.dataset.short)).toEqual(["1", "3", "7"]);
+
+    const btn = container.querySelector<HTMLButtonElement>(".sx-hide-done-btn")!;
+    const before = ctx.hideDone();
+    expect(btn.title).toBe(before ? "Show completed" : "Hide completed");
+    expect(btn.dataset.icon).toBe(before ? "square" : "square-check-big");
+    await fireEvent.click(btn);
+    flushSync();
+    expect(ctx.hideDone()).toBe(!before);
+    expect(btn.title).toBe(before ? "Hide completed" : "Show completed");
+    expect(btn.dataset.icon).toBe(before ? "square-check-big" : "square");
+    expect(btn.getAttribute("aria-pressed")).toBe(String(!before));
+    expect(container.querySelector<HTMLInputElement>(".sx-hide-done-toggle input")!.checked).toBe(!before);
+  });
+
+  it("marks the Report, sort, Batch and Groups buttons as collapsible", () => {
+    const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
+    ctx.section = "day";
+    const { container } = render(Header, { props: { ctx } });
+    const labels = [...container.querySelectorAll(".sx-collapsible .sx-btn-label")].map((e) => e.textContent);
+    expect(labels).toEqual(["Report", "Priority first", "Batch", "Groups"]);
+  });
+});

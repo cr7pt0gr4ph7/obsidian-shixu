@@ -12,7 +12,7 @@ The view only presents and edits what is in the list files; closing it loses not
 
 The plugin's one workspace tab, opened from the ribbon or a command. There is never more than one: opening it again reveals the existing tab and focuses it.
 
-On opening it loads the lists, runs auto-postpone and shows the default section. While open it checks for a new day every minute and redraws after every change, keeping scroll positions and focus.
+On opening it loads the lists and shows the default section. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
 
 - defines:: [[openspec:main-view#Opening the view]]
 - defines:: [[openspec:main-view#Day rollover]]
@@ -130,6 +130,15 @@ The bar above the board: the section title and the controls that apply to it, su
 
 - defines:: [[openspec:main-view#Header]]
 - defines:: [[openspec:main-view#Header search and toggles]]
+- defines:: [[openspec:main-view#Header stays on one line]]
+
+### Collapsing to one line
+
+The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
+
+The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+
+- defines:: [[openspec:main-view#Header stays on one line]]
 
 ## Task row
 
@@ -252,7 +261,9 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 
 ## Phone layout
 
-Below 760 pixels the view switches to a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). Everything else on phones follows the window width only.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off.
 

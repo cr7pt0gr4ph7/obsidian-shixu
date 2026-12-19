@@ -26,6 +26,12 @@
   }
 }
 
+// A subtask dragged onto a task on a planning board becomes its last subtask
+.sx-task.is-drop-into > .sx-task-line {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--sx-primary);
+}
+
 .sx-task:hover > .sx-task-line {
   background: var(--sx-hover);
 }

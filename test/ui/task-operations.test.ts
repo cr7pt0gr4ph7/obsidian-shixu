@@ -479,6 +479,44 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Without the view]]
+    it("moves overdue open tasks to today on startup without opening the view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, open: false });
+      await settle();
+      expect(h.leaf).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::2]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Date change without the view]]
+    it("moves today's open task to the new day at midnight without the view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, now: "2026-12-05T23:59", open: false });
+      await h.advance(60_000);
+      expect(h.leaf).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
+      expect(h.notices).toEqual(["Moved 1 overdue task to today"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Notice]]
+    it("says how many tasks were postponed in a notice", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03\n- [ ] b 📅 2026-12-04\n- [ ] c 📅 2026-12-05" } });
+      expect(h.notices).toEqual(["Moved 2 overdue tasks to today"]);
+      // opening the view again postpones nothing more
+      await h.closeView();
+      await h.openView();
+      expect(h.notices).toEqual(["Moved 2 overdue tasks to today"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#No notice without overdue tasks]]
+    it("shows no notice when nothing was postponed, on startup or at midnight", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b\n- [x] c 📅 2026-12-01 ✅ 2026-12-01" }, now: "2026-12-05T23:59" });
+      expect(h.notices).toEqual([]);
+      await h.advance(60_000);
+      expect(text(h.$(".sx-day-card-title"))).toBe("Today · Dec 6 Sun");
+      expect(h.notices).toEqual([]);
+      const off = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false } });
+      expect(off.notices).toEqual([]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Not undoable]]
     it("shows no Undo button after postponing on opening, and Ctrl+Z changes nothing", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" } });
@@ -681,6 +719,128 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-09 [order::2]", "- [ ] b 📅 2026-12-09 [order::1]"]);
       expect(h.titles(wed())).toEqual(["b", "a"]);
       expect(h.saved.sortMode).toBe("manual");
+    });
+  });
+
+  describe("manual order of subtasks", () => {
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Reorder subtasks of a task]]
+    it("places a subtask dropped on another subtask before it", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n  - [ ] c" } });
+      await expand(h, "p");
+      await h.drag(h.row("c"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] c", "  - [ ] a", "  - [ ] b"]);
+      expect(h.titles(h.row("p"))).toEqual(["c", "a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Move a subtask to another task]]
+    it("moves a subtask before a subtask of another task, in My week too", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
+      await expand(h, "p");
+      await expand(h, "q");
+      await h.drag(h.row("a"), h.row("x"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] b", "- [ ] q 📅 2026-12-05", "  - [ ] a", "  - [ ] x"]);
+
+      // The expanded state carries over to My week
+      await h.click(h.railItem("My week"));
+      await h.drag(h.row("x"), h.row("b"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] x", "  - [ ] b", "- [ ] q 📅 2026-12-05", "  - [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Drop a subtask on a task]]
+    it("appends a subtask dropped on a task row of another list and expands that task", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n    > note", Work: "- [ ] q 📅 2026-12-05" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05", "  - [ ] a", "    > note"]);
+      expect(h.titles(h.row("q"))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Drop a completed subtask on a task]]
+    it("expands the completed subtasks of the task a completed subtask is dropped on", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [x] a\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
+      await expand(h, "p");
+      await h.click(h.$(".sx-sub-done-toggle", h.row("p"))!);
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "- [ ] q 📅 2026-12-05", "  - [ ] x", "  - [x] a"]);
+      expect(h.titles(h.row("q"))).toEqual(["x", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not into its own subtasks]]
+    it("does not drop a subtask into its own subtasks", async () => {
+      const md = "- [ ] p 📅 2026-12-05\n  - [ ] a\n    - [ ] a1";
+      const h = await setup({ files: { Home: md } });
+      await expand(h, "p");
+      await expand(h, "a");
+      const writes = h.vault.writes.length;
+      await h.drag(h.row("a"), h.row("a1"));
+      expect(h.lines("Home")).toEqual(md.split("\n"));
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#In a list board]]
+    it("reorders and moves subtasks in a list board", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      await h.drag(h.row("b"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a", "- [ ] q"]);
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "- [ ] q", "  - [ ] a"]);
+      expect(h.titles(h.row("q"))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not to the top level]]
+    it("does not let a subtask become a top-level task by drag and drop", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      const before = { home: h.file("Home"), work: h.file("Work") };
+      const writes = h.vault.writes.length;
+      const targets = [
+        h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!,
+        h.$(".sx-list-section[data-list='Home']")!,
+        h.$(".sx-list-section[data-list='Work']")!,
+        h.railItem("Work"),
+      ];
+      for (const target of targets) {
+        const finish = await h.dragOver(h.row("a"), target);
+        expect(h.$$(".is-drag-over, .is-drop-before, .is-drop-into")).toEqual([]);
+        await finish();
+      }
+      expect({ home: h.file("Home"), work: h.file("Work") }).toEqual(before);
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]
+    it("reorders subtasks in the matrix", async () => {
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a\n  - [ ] b" }, settings: { defaultSection: "quadrant" } });
+      await expand(h, "p");
+      await h.drag(h.row("b"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]", "  - [ ] b", "  - [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Undo a subtask move]]
+    it("undoes a subtask move in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a", Work: "- [ ] q 📅 2026-12-05" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), h.row("q"));
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] a"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]
+    it("works in My month and leaves top-level drops to the day order", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n  - [ ] b\n- [ ] q 📅 2026-12-05" } });
+      await h.drag(h.row("q"), h.row("p"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] a", "  - [ ] b", "- [ ] q 📅 2026-12-05 [order::1]"]);
+
+      await h.click(h.railItem("My month"));
+      const card = h.$(".sx-month-day-card[data-date='2026-12-05']")!;
+      await h.click(h.$(".sx-chevron", h.row("p", card))!);
+      await h.drag(h.row("b", card), h.row("a", card));
+      expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] b", "  - [ ] a"]);
     });
   });
 

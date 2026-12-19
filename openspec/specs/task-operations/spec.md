@@ -187,10 +187,11 @@ whenever the new date is not later than the old one or the task had no date.
 
 ### Requirement: Automatic postponing of overdue tasks
 
-With the setting "Auto-postpone overdue tasks" on (the default), when the Shixu view opens and when
-the date changes while it is open, every open task (including subtasks) whose date is before today,
-except shelved tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
-This SHALL NOT be added to the undo history.
+With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
+lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
+Shixu view is open, every open task (including subtasks) whose date is before today, except shelved
+tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+When at least one task was moved, a notice SHALL say how many. This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
 - **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03`
@@ -220,6 +221,26 @@ This SHALL NOT be added to the undo history.
 - **GIVEN** the view is open on 2026-12-05 and the task `- [ ] a 📅 2026-12-05`
 - **WHEN** the date changes to 2026-12-06
 - **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Without the view
+- **GIVEN** today is 2026-12-05, the open task `- [ ] a 📅 2026-12-03` and the Shixu view is not open
+- **WHEN** Obsidian starts
+- **THEN** the line becomes `- [ ] a 📅 2026-12-05 [postponed::2]`
+
+#### Scenario: Date change without the view
+- **GIVEN** Obsidian runs on 2026-12-05 with the task `- [ ] a 📅 2026-12-05` and the Shixu view is not open
+- **WHEN** the date changes to 2026-12-06
+- **THEN** within a minute the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Notice
+- **GIVEN** today is 2026-12-05 and the open tasks `- [ ] a 📅 2026-12-03` and `- [ ] b 📅 2026-12-04`
+- **WHEN** Obsidian starts
+- **THEN** a notice says "Moved 2 overdue tasks to today"
+
+#### Scenario: No notice without overdue tasks
+- **GIVEN** no open task is overdue
+- **WHEN** Obsidian starts or the date changes
+- **THEN** no notice is shown
 
 #### Scenario: Not undoable
 - **GIVEN** overdue tasks were postponed when the view opened and nothing else was changed
@@ -259,8 +280,8 @@ at the end of the target list's top-level tasks unless it is dropped onto a task
 
 ### Requirement: Manual order within lists
 
-In the list boards, dropping a task onto a task row SHALL move it right before that task (in the
-same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
+In the list boards, dropping a top-level task onto a task row SHALL move it right before that task
+(in the same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
 the end of that list. Both SHALL switch the sort mode to "Manual". A task SHALL NOT be dropped onto
 itself or one of its own subtasks.
 
@@ -309,6 +330,58 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **GIVEN** Wednesday's open tasks are shown as a, b in "My week"
 - **WHEN** the user drags b onto a
 - **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
+
+### Requirement: Manual order of subtasks
+
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under that
+subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that task.
+The parent can be the same task, another task or a task in another list; the subtask keeps its own
+subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
+also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
+move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
+behavior. A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
+sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
+drawer's list selector still move it to a list).
+
+#### Scenario: Reorder subtasks of a task
+- **GIVEN** today's task p with the subtasks a, b, c
+- **WHEN** the user drags c onto a
+- **THEN** p's subtasks are written and shown as c, a, b
+
+#### Scenario: Move a subtask to another task
+- **GIVEN** today's tasks p with the subtasks a, b and q with the subtask x, both expanded
+- **WHEN** the user drags a onto x
+- **THEN** p keeps the subtask b and q has the subtasks a, x
+
+#### Scenario: Drop a subtask on a task
+- **GIVEN** today's tasks p with the subtask a and q in another list, without subtasks
+- **WHEN** the user drags a onto q
+- **THEN** a is written under q in q's list, removed from p's list, and q is expanded
+
+#### Scenario: Drop a completed subtask on a task
+- **GIVEN** today's tasks p with the completed subtask a, shown, and q with the open subtask x, collapsed
+- **WHEN** the user drags a onto q
+- **THEN** q's subtasks and its completed subtasks are expanded, showing x and a
+
+#### Scenario: Not into its own subtasks
+- **GIVEN** today's task p with the subtask a, which has the subtask a1
+- **WHEN** the user drags a onto a1
+- **THEN** nothing changes
+
+#### Scenario: In a list board
+- **GIVEN** the list `Home` shows p with the subtasks a, b, and q
+- **WHEN** the user drags b onto a, then a onto q
+- **THEN** `Home.md` lists p with the subtask b, then q with the subtask a
+
+#### Scenario: Not to the top level
+- **GIVEN** the list `Home` shows p with the subtask a, and the list `Work` in the sidebar
+- **WHEN** the user drags a onto the end zone of `Home`, the section of `Home` or the list `Work`
+- **THEN** no target is highlighted and nothing changes
+
+#### Scenario: Undo a subtask move
+- **GIVEN** a subtask was moved to another task by drag and drop
+- **WHEN** the user undoes the last action
+- **THEN** both tasks have their previous subtasks again
 
 ### Requirement: Shared day order and reset
 

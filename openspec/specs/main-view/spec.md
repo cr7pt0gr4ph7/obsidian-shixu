@@ -133,6 +133,49 @@ its own search box and "Statistics" none of these controls.
 - **WHEN** "Memos" is shown
 - **THEN** the header shows the memos' own search box, but no "Hide completed" toggle and no `+` button for tasks
 
+### Requirement: Header stays on one line
+
+Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
+as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show only their icon, then
+"Hide completed" becomes an icon button showing a checked box (`square-check-big`) while completed
+tasks are shown and an empty box (`square`) while they are hidden, with the tooltip "Hide
+completed" or "Show completed", then the day span buttons read "1", "3" and "7", then the `⋯`
+button appears with the full menu of mobile "Mobile overflow menu" while "Report", sort, "Batch",
+"Groups", "Hide completed" ("Completed only" in "My month") and "Undo" leave the header and only the
+search box, the date navigation, the day span buttons, the layout switch and `+` stay, and last the
+header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
+the steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
+their tooltip.
+
+#### Scenario: Narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
+- **THEN** "Report", the sort button, "Batch" and "Groups" show only their icons, before "Hide completed" or the day span buttons change
+
+#### Scenario: Very narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Batch" and "Groups" buttons and an icon-only "Hide completed" button
+- **THEN** the day span buttons read "1", "3" and "7"
+
+#### Scenario: Menu button before the phone header
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with the first three steps, but wide enough for its search box, date navigation and day spans
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯` and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed" or "Undo"
+- **WHEN** the user opens `⋯`
+- **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
+
+#### Scenario: Phone header when nothing else helps
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with all other steps
+- **THEN** the header becomes the single-row phone header with search and `⋯` buttons
+
+#### Scenario: Hide completed as an icon button
+- **GIVEN** "Hide completed" is collapsed to an icon button and completed tasks are shown
+- **THEN** it shows a checked box with the tooltip "Hide completed"
+- **WHEN** the user clicks it
+- **THEN** completed tasks are hidden and it shows an empty box with the tooltip "Show completed"
+
+#### Scenario: Wider pane
+- **GIVEN** the header is collapsed
+- **WHEN** the pane becomes wide enough for the full labels
+- **THEN** the header shows them again
+
 ### Requirement: Sort mode
 
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,
@@ -631,9 +674,10 @@ filter, otherwise the list used for the previous new task; and the active tag fi
 
 ### Requirement: Day rollover
 
-While the view is open, the plugin SHALL check every minute whether the date changed. On a new day
-it SHALL run the automatic postponing (if enabled) and redraw, and "My month"'s selected day SHALL
-follow if it was the previous day. Within a day it SHALL move the schedule's current-time line.
+While Obsidian runs, the plugin SHALL check every minute whether the date changed, whether or not the
+view is open. On a new day it SHALL run the automatic postponing (if enabled), and an open view SHALL
+redraw and "My month"'s selected day SHALL follow if it was the previous day. Every minute the view
+SHALL move the schedule's current-time line.
 
 #### Scenario: Open overnight
 - **GIVEN** the view is open on "My day" before midnight

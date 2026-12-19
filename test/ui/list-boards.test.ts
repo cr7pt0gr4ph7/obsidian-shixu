@@ -241,7 +241,7 @@ describe("list boards", () => {
       await h.click(h.railItem("Home"));
       expect(h.titles(h.board)).toEqual(["dishes"]);
       await h.vault.delete(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md")!);
-      await h.store.load(false);
+      await h.store.load();
       await h.view.render();
       expect(h.titles(h.board)).toEqual(["read"]);
       // Bug: the header is built before the board falls back to the first list, so it still looks up the

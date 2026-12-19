@@ -80,11 +80,11 @@ Quick add also knows `next weekend` / `下周末`, the same day as `next saturda
 
 ### Auto-postpone
 
-When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
+When the lists first load after Obsidian starts and when the day changes, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
 
-It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]].
+It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
-Because the view postpones overdue tasks as it opens, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
+Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
 
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 - defines:: [[openspec:main-view#Day rollover]]
@@ -94,11 +94,12 @@ Because the view postpones overdue tasks as it opens, an overdue repeating task 
 
 A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
+- defines:: [[openspec:task-operations#Manual order of subtasks]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
 ## Deleting a task

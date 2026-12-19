@@ -24,7 +24,7 @@
     border-right: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
   }
-  @include phone {
+  @include rail-drawer-desc {
     flex: 0 0 auto;
     gap: 4px;
     width: 264px !important;
@@ -66,7 +66,7 @@
   color: var(--sx-title-ink);
 }
 
-@include phone {
+@include rail-drawer {
   .sx-logo,
   .sx-rail-group,
   .sx-rail-spacer {
@@ -133,7 +133,7 @@
   color: #b0b7c3;
 }
 
-@include phone {
+@include rail-drawer {
   .sx-rail .sx-rail-group {
     margin-top: 8px !important;
     padding: 2px 8px !important;
@@ -149,7 +149,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  @include phone {
+  @include rail-drawer-desc {
     padding: 7px 10px;
     white-space: nowrap;
   }
@@ -264,7 +264,7 @@
   min-height: 8px;
 }
 
-@include phone {
+@include rail-drawer {
   .sx-rail .sx-rail-spacer {
     display: block !important;
   }
@@ -278,7 +278,7 @@
     color: var(--sx-primary);
     border-color: color-mix(in srgb, var(--sx-primary) 45%, var(--sx-border));
   }
-  @include phone {
+  @include rail-drawer-desc {
     margin-top: 0;
   }
 }
@@ -287,7 +287,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  @include phone {
+  @include phone-header-desc {
     // Second row action bar: single row with smooth horizontal scrolling, never truncated or wrapped
     order: 3;
     width: 100%;
@@ -585,7 +585,7 @@
   color: #e2e8f0;
 }
 
-@include phone {
+@include rail-drawer {
   .sx-rail .sx-rail-item,
   .sx-rail .sx-rail-list-item,
   .sx-rail .sx-rail-tag-item {
@@ -635,7 +635,7 @@
 .sx-mobile-backdrop {
   // Fully hide mobile-only elements on desktop
   display: none !important;
-  @include phone {
+  @include rail-drawer-desc {
     // Sidebar becomes a native slide-in drawer from the left (tap ☰ at the top left to slide out; bottom
     // avoids the Obsidian floating bar)
     display: block !important;
@@ -697,8 +697,8 @@
   > * {
     flex-shrink: 0;
   }
-  @include phone {
-    // Mobile only (<= 760px, strictly isolated from desktop): clearly indented subtasks + smaller font,
+  @include rail-drawer-desc {
+    // Drawer only: clearly indented subtasks + smaller font,
     // drawer shows "My lists" and "Tags" on the first screen, 3 buttons without wrapping
     // Compact drawer: show "My lists" directly on the drawer's first screen, with "Tags" just a scroll away
     padding: 10px 10px 96px !important;
@@ -738,7 +738,7 @@
   &.is-dragging::after {
     background: var(--sx-primary, var(--interactive-accent));
   }
-  @include phone {
+  @include rail-drawer-desc {
     display: none !important;
   }
 }
@@ -763,7 +763,7 @@
 }
 
 // The phone drawer's padding-bottom is 96px (avoiding the Obsidian floating toolbar); the gear sits above it
-@include phone {
+@include rail-drawer {
   .sx-rail .sx-rail-foot {
     bottom: -96px;
     margin-bottom: -96px;

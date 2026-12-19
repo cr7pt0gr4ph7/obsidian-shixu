@@ -133,3 +133,19 @@ def test_rejects_expired_tokens():
 
 Every section in `lat.md/` **must** have a leading paragraph — at least one sentence right after the heading, before any child heading or edge list. The first paragraph must be ≤250 characters (excluding `[[wiki link]]` content). It is the section's overview and is used in search results and command output.
 %% tg:end %%
+
+# Deferred OpenSpec changes
+
+An open change proposal in `openspec/changes/` that the user has marked as deferred carries `status: deferred` in the frontmatter of its `openspec/changes/<change>/proposal.md`:
+
+```markdown
+---
+status: deferred
+---
+## Why
+...
+```
+
+- When the user says an open change is deferred, add `status: deferred` to the frontmatter of its `proposal.md` (create the frontmatter if the file has none). Only the user defers a change; never mark one as deferred on your own.
+- Before working on any change in `openspec/changes/`, read the frontmatter of its `proposal.md`. Do not implement a deferred change: no code, tests, spec merges or archiving for it, even when its tasks look ready or another task touches the same area. Writing or refining its proposal, design, specs and tasks is still fine.
+- A deferred change stays deferred until the user says to go ahead with it. Then remove the `status: deferred` line (and the frontmatter, if nothing else is left in it) and implement the change as usual.
