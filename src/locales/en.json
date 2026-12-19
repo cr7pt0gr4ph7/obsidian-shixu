@@ -382,6 +382,7 @@
     "edit": "edit \"{{title}}\"",
     "markFailed": "mark \"{{title}}\" as failed",
     "move": "move \"{{title}}\" to \"{{targetName}}\"",
+    "moveSubtask": "move \"{{title}}\" under \"{{parent}}\"",
     "moveTasks_one": "move {{count}} task to \"{{targetName}}\"",
     "moveTasks_other": "move {{count}} tasks to \"{{targetName}}\"",
     "postponeOverdue": "postpone all overdue tasks to today",

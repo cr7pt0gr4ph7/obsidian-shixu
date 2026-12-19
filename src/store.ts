@@ -1724,6 +1724,55 @@ export class TaskStore extends Events {
     return detached.id;
   }
 
+  /** The parent task of a subtask, or null for a top-level task (or an unknown id) */
+  parentOf(id: string): TaskNode | null {
+    for (const l of this.lists) {
+      let parent: TaskNode | null = null;
+      walkTasks(l.tasks, (t, p) => {
+        if (t.id === id) parent = p;
+      });
+      if (parent) return parent;
+    }
+    return null;
+  }
+
+  /**
+   * Move the subtask `id` under the task `parentId`, before its subtask `beforeId` (at the end of its subtasks if
+   * `beforeId` is empty). The parent can be in the same task, another task or another list; the subtask keeps its
+   * own subtasks and note. Refused for top-level tasks and when the parent is the subtask itself or lies inside it.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+  async moveSubtask(id: string, parentId: string, beforeId: string | null): Promise<boolean> {
+    if (id === beforeId || id === parentId) return false;
+    const hit = this.find(id);
+    const target = this.find(parentId);
+    const from = this.parentOf(id);
+    if (!hit || !target || !from) return false;
+    if (findTask(hit.task.children, parentId)) return false;
+    const siblings = target.task.children;
+    if (beforeId && !siblings.some((c) => c.id === beforeId)) return false;
+    // Already in place: the same parent, and right before `beforeId` (or last)
+    if (from === target.task) {
+      const i = siblings.indexOf(hit.task);
+      const next = siblings[i + 1];
+      if (beforeId ? next?.id === beforeId : i === siblings.length - 1) return false;
+    }
+
+    this.pushUndo(
+      from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
+      [hit.list, target.list]
+    );
+    const detached = detachTask(hit.list.tasks, id);
+    if (!detached) return false;
+    const at = beforeId ? siblings.findIndex((c) => c.id === beforeId) : -1;
+    if (at >= 0) siblings.splice(at, 0, detached);
+    else siblings.push(detached);
+
+    if (hit.list !== target.list) await this.persist(hit.list, false);
+    await this.persist(target.list, true);
+    return true;
+  }
+
   /**
    * Move the task `id` right before or after its sibling `targetId` (e.g. a subtask among the other subtasks of its parent),
    * keeping its note and subtasks. Returns false if they aren't siblings or the order didn't change.
