@@ -146,22 +146,22 @@
 </script>
 
 {#snippet navBtn(label: string, onclick: () => void, title?: string)}
-  <button class="sx-btn" {title} {onclick}>{label}</button>
+  <button class="sx-btn" aria-label={title} {onclick}>{label}</button>
 {/snippet}
 
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string)}
-  <button class={cls} {title} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
+  <button class={cls} aria-label={title} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
 {/snippet}
 
 <div class="sx-header" bind:this={headerEl}>
   <div class="sx-title-wrap">
-    <button class="sx-mobile-menu-btn" title={tr("view.menu")} onclick={toggleMobileNav} {@attach icon("menu")}></button>
+    <button class="sx-mobile-menu-btn" aria-label={tr("view.menu")} onclick={toggleMobileNav} {@attach icon("menu")}></button>
     {#if info.list}
       {@const l = info.list}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span
         class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)}
-        title={tr("view.changeIconColor")}
+        aria-label={tr("view.changeIconColor")}
         onclick={() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()}
         {@attach icon(l.icon)}
       ></span>
@@ -193,7 +193,7 @@
           <button
             class="sx-seg-btn"
             class:is-on={info.daySpan === sp}
-            title={compact >= 2 ? label : undefined}
+            aria-label={compact >= 2 ? label : undefined}
             data-short={sp}
             onclick={() => setDaySpan(ctx, sp)}
           >
@@ -235,8 +235,7 @@
         <!-- Only an icon: the tooltip names the step it undoes -->
         <button
           class="sx-btn sx-undo-btn"
-          title={withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z")}
-          aria-label={tr("view.undo")}
+          aria-label={withShortcut(info.undoLabel || tr("view.undo"), "Mod+Z")}
           onclick={() => void ctx.doUndo()}
         ><span class="sx-btn-ic" {@attach icon("undo-2")}></span></button>
       {/if}
@@ -257,7 +256,7 @@
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
-        title={withShortcut(tr("view.search"), "/")}
+        aria-label={withShortcut(tr("view.search"), "/")}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
@@ -273,7 +272,7 @@
         <button
           class="sx-btn sx-hide-done-btn"
           class:is-on={!info.hideDone}
-          title={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
+          aria-label={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
           {@attach icon(info.hideDone ? "square" : "square-check-big")}
@@ -282,7 +281,7 @@
       <button
         class="sx-btn sx-row-tags-btn"
         class:is-on={info.showTags}
-        title={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
+        aria-label={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
         {@attach icon("tag")}
@@ -291,7 +290,7 @@
         <button
           class="sx-btn sx-row-lists-btn"
           class:is-on={info.showLists}
-          title={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
+          aria-label={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
           {@attach icon("folder")}
@@ -300,11 +299,11 @@
       </div>
       <button
         class="sx-mobile-more-btn"
-        title={tr("view.moreOptions")}
+        aria-label={tr("view.moreOptions")}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}
       ></button>
-      <button class="sx-header-add" title={withShortcut(tr("common.newTask"), "N")} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <button class="sx-header-add" aria-label={withShortcut(tr("common.newTask"), "N")} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memo"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} />
     {/if}

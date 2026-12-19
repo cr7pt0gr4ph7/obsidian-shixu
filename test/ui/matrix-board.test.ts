@@ -46,7 +46,7 @@ describe("matrix board", () => {
       expect(text(quad(h, "q1").querySelector(".sx-col-count"))).toBe("1");
       for (const q of ["q1", "q2", "q3", "q4"]) {
         expect(quad(h, q).querySelector(".sx-sec-add-btn")).not.toBeNull();
-        expect(quad(h, q).querySelector(".sx-quad-zoom")!.getAttribute("title")).toBe("Focus this quadrant");
+        expect(quad(h, q).querySelector(".sx-quad-zoom")!.getAttribute("aria-label")).toBe("Focus this quadrant");
       }
     });
 
@@ -79,7 +79,7 @@ describe("matrix board", () => {
       await h.click(h.button("Batch"));
       const head = quad(h, "q4").querySelector<HTMLElement>(".sx-quad-head")!;
       const title = head.querySelector<HTMLElement>(".sx-quad-title")!;
-      expect(title.getAttribute("title")).toBe("Neither important nor urgent");
+      expect(title.getAttribute("aria-label")).toBe("Neither important nor urgent");
       expect(css(title)).toMatchObject({ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0px" });
       // Only the title gives way: the checkbox, number, count and buttons keep their width
       const others = [...head.children].filter((el) => el !== title);
@@ -158,7 +158,7 @@ describe("matrix board", () => {
     // @tg: verifies:: [[openspec:matrix-board#Zooming a quadrant#Zoom in]]
     it("shows only quadrant Ⅱ over the whole board after clicking its zoom button", async () => {
       const h = await setup({ files: { Home: TASKS }, settings: MATRIX });
-      expect(quad(h, "q2").querySelector(".sx-quad-zoom")!.getAttribute("title")).toBe("Focus this quadrant");
+      expect(quad(h, "q2").querySelector(".sx-quad-zoom")!.getAttribute("aria-label")).toBe("Focus this quadrant");
       await zoomIn(h, "q2");
       expect(h.$(".sx-quad-grid")!.classList).toContain("is-zoomed");
       expect(quadTitles(h)).toEqual({ q1: null, q2: ["imp"], q3: null, q4: null });
@@ -169,7 +169,7 @@ describe("matrix board", () => {
       const h = await setup({ files: { Home: TASKS }, settings: MATRIX });
       await zoomIn(h, "q2");
       const back = quad(h, "q2").querySelector(".sx-quad-zoom")!;
-      expect(back.getAttribute("title")).toBe("Back to 2×2 (Esc)");
+      expect(back.getAttribute("aria-label")).toBe("Back to 2×2 (Esc)");
       await h.click(back);
       expect(h.$(".sx-quad-grid")!.classList).not.toContain("is-zoomed");
       expect(quadTitles(h)).toEqual({ q1: ["both"], q2: ["imp"], q3: ["urg"], q4: ["none"] });

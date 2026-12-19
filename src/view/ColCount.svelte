@@ -4,4 +4,4 @@
   let { n, text }: { n: number; text?: string } = $props();
 </script>
 
-<span class="sx-col-count" title={tr("view.numTasks", { count: n })}>{text ?? String(n)}</span>
+<span class="sx-col-count" aria-label={tr("view.numTasks", { count: n })}>{text ?? String(n)}</span>

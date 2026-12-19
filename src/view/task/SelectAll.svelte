@@ -32,7 +32,6 @@
     indeterminate={selected > 0 && !all}
     disabled={!ids.length}
     aria-label={tr("view.selectAllInSection")}
-    title={tr("view.selectAllInSection")}
     onclick={(ev) => ev.stopPropagation()}
     onchange={toggle}
   />

@@ -197,7 +197,7 @@ describe("statistics and reports", () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05\n- [x] b ✅ 2026-12-05\n- [x] c ✅ 2026-12-02" }, settings: STATS });
       const cols = h.$$(".sx-bar-col");
       expect(cols.at(-1)!.classList).toContain("is-today");
-      expect(cols.at(-1)!.title).toBe("2026-12-05: 2 done");
+      expect(cols.at(-1)!.getAttribute("aria-label")).toBe("2026-12-05: 2 done");
       expect(cols.map((c) => text(c.querySelector(".sx-bar-val")))).toEqual([...Array(10).fill(""), "1", "", "", "2"]);
       await h.click(h.byText(".sx-seg-btn", "30d"));
       // in the 30-day view only bars of at least 60% of the tallest get a count
@@ -211,15 +211,15 @@ describe("statistics and reports", () => {
       expect(bars(h)).toHaveLength(14);
       expect(h.byText(".sx-seg-btn", "14d").classList).toContain("is-on");
       expect(bars(h).map((c) => c.classList.contains("is-today"))).toEqual([...Array(13).fill(false), true]);
-      expect(bars(h).at(-1)!.title).toBe("2026-12-18: 0 done");
-      expect(bars(h)[0].title).toBe("2026-12-05: 0 done");
+      expect(bars(h).at(-1)!.getAttribute("aria-label")).toBe("2026-12-18: 0 done");
+      expect(bars(h)[0].getAttribute("aria-label")).toBe("2026-12-05: 0 done");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Trend chart#Tooltip and counts]]
     it("gives the bar of 2026-12-16 the tooltip \"2026-12-16: 2 done\" and shows 2 above it", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(2, "2026-12-16")) }, settings: STATS });
-      const col = bars(h).find((c) => c.title.startsWith("2026-12-16"))!;
-      expect(col.title).toBe("2026-12-16: 2 done");
+      const col = bars(h).find((c) => c.getAttribute("aria-label")!.startsWith("2026-12-16"))!;
+      expect(col.getAttribute("aria-label")).toBe("2026-12-16: 2 done");
       expect(text(col.querySelector(".sx-bar-val"))).toBe("2");
     });
 
@@ -227,10 +227,10 @@ describe("statistics and reports", () => {
     it("shows the count of a day with 10 completions but not of a day with 2 in the 30-day view", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(10, "2026-12-10", "a"), done(2, "2026-11-25", "b")) }, settings: STATS });
       await h.click(h.byText(".sx-seg-btn", "30d"));
-      const col = (d: string) => bars(h).find((c) => c.title.startsWith(d))!;
+      const col = (d: string) => bars(h).find((c) => c.getAttribute("aria-label")!.startsWith(d))!;
       expect(text(col("2026-12-10").querySelector(".sx-bar-val"))).toBe("10");
       expect(text(col("2026-11-25").querySelector(".sx-bar-val"))).toBe("");
-      expect(col("2026-11-25").title).toBe("2026-11-25: 2 done");
+      expect(col("2026-11-25").getAttribute("aria-label")).toBe("2026-11-25: 2 done");
       expect(barCounts(h).filter(Boolean)).toEqual(["10"]);
     });
 

@@ -222,20 +222,19 @@
           style:--sx-c={listColorVar(chipColor)}
           type="text"
           aria-label={tr("view.changeList")}
-          title={tr("view.changeList")}
           value={targetList}
           size={Math.max(2, Math.min(targetList.length, 16))}
           onkeydown={onChipKey}
           {@attach chipInput}
         />
       {/if}
-      <button class="sx-addrow-btn sx-addrow-send clickable-icon" aria-label={tips.send} title={tips.send} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
-      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" aria-label={tips.expand} title={tips.expand} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
+      <button class="sx-addrow-btn sx-addrow-send clickable-icon" aria-label={tips.send} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
+      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" aria-label={tips.expand} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
     </div>
     <SmartPreview {text} />
   </div>
 {:else}
-  <button class="sx-addrow" data-card={cardKey} title={tips.line} onclick={() => ctx.openAddRow(cardKey)}>
+  <button class="sx-addrow" data-card={cardKey} aria-label={tips.line} onclick={() => ctx.openAddRow(cardKey)}>
     <span class="sx-addrow-ic" {@attach icon("plus")}></span><span class="sx-addrow-label">{tr("view.addTask")}</span>
   </button>
 {/if}

@@ -64,7 +64,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="sx-col-more"
-          title={tr("view.moreOptions")}
+          aria-label={tr("view.moreOptions")}
           onclick={(ev) => {
             ev.stopPropagation();
             openListMenu(ctx, ev, l);

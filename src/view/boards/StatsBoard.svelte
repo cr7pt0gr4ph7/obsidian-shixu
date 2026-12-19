@@ -60,7 +60,7 @@
       </div>
       <div class="sx-bar-chart" class:is-dense={s.trendDays === 30}>
         {#each s.trend as day (day.date)}
-          <div class="sx-bar-col" class:is-today={day.date === s.now} title={tr("stats.trendBarTooltip", { date: day.date, count: day.count })}>
+          <div class="sx-bar-col" class:is-today={day.date === s.now} aria-label={tr("stats.trendBarTooltip", { date: day.date, count: day.count })}>
             <div class="sx-bar-val">{day.showValue ? day.count : ""}</div>
             <div class="sx-bar-track"><div class="sx-bar-fill" class:is-zero={day.count === 0} style:height={day.height}></div></div>
             <div class="sx-bar-lbl">{day.label}</div>
@@ -78,7 +78,7 @@
               class="sx-stack-seg"
               style:width="{q.width}%"
               style:background={q.color}
-              title={tr("stats.quadrantTooltip", { name: q.name, count: q.count })}
+              aria-label={tr("stats.quadrantTooltip", { name: q.name, count: q.count })}
             ></div>
           {/if}
         {/each}

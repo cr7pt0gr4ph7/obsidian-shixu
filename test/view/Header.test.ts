@@ -151,12 +151,12 @@ describe("Header", () => {
 
     const btn = container.querySelector<HTMLButtonElement>(".sx-hide-done-btn")!;
     const before = ctx.hideDone();
-    expect(btn.title).toBe(before ? "Show completed" : "Hide completed");
+    expect(btn.getAttribute("aria-label")).toBe(before ? "Show completed" : "Hide completed");
     expect(btn.dataset.icon).toBe(before ? "square" : "square-check-big");
     await fireEvent.click(btn);
     flushSync();
     expect(ctx.hideDone()).toBe(!before);
-    expect(btn.title).toBe(before ? "Hide completed" : "Show completed");
+    expect(btn.getAttribute("aria-label")).toBe(before ? "Hide completed" : "Show completed");
     expect(btn.dataset.icon).toBe(before ? "square-check-big" : "square");
     // blue icon while completed tasks are shown
     expect(btn.getAttribute("aria-pressed")).toBe(String(before));

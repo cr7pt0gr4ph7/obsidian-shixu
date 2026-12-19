@@ -100,7 +100,7 @@
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
-  title={depth > 0 ? list.name : undefined}
+  aria-label={depth > 0 ? list.name : undefined}
   draggable="true"
   {ondragstart}
   ondragend={() => (dragging = dropBefore = dragOver = false)}
@@ -111,7 +111,7 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} title={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} aria-label={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
     <span class="sx-rail-label">{label}</span>
   </div>
   <span class="sx-rail-trail">

@@ -528,7 +528,7 @@ describe("task detail", () => {
       dragRow(sub(h, "A"), sub(h, "C"), { after: true });
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] C", "  - [ ] A"]);
-      expect(h.$(".sx-undo-btn")!.title).toBe('reorder "A" (Ctrl+Z)');
+      expect(h.$(".sx-undo-btn")!.getAttribute("aria-label")).toBe('reorder "A" (Ctrl+Z)');
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
     });
@@ -549,7 +549,7 @@ describe("task detail", () => {
       await open(h, "trip");
       // The caption reads "Start date (optional, multi-day)" rather than the spec's "(optional, for multi-day)"
       expect(text(d(h))).toContain("Start date (optional, multi-day)");
-      expect(field(h, "start").title).toBe("Start date (optional, for multi-day tasks)");
+      expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect(field(h, "start").value).toBe("2026-12-06");
       expect(field(h, "due").value).toBe("2026-12-08");
       expect(field(h, "time").value).toBe("07:30");
@@ -564,7 +564,7 @@ describe("task detail", () => {
       const card = h.$(".sx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
       expect(h.$$(".sx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Time", "Repeat"]);
-      expect(field(h, "start").title).toBe("Start date (optional, for multi-day tasks)");
+      expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
       expect(rep.tagName).toBe("SELECT");
@@ -1311,8 +1311,8 @@ describe("task detail", () => {
     it("names Escape on the close button and Ctrl+Shift+Enter on Complete", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      expect(field(h, "close").title).toBe("Close (Esc)");
-      expect(field(h, "btn:done").title).toBe("Complete (Ctrl+Shift+Enter)");
+      expect(field(h, "close").getAttribute("aria-label")).toBe("Close (Esc)");
+      expect(field(h, "btn:done").getAttribute("aria-label")).toBe("Complete (Ctrl+Shift+Enter)");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#No shortcut for Reopen]]
@@ -1328,7 +1328,7 @@ describe("task detail", () => {
     it("names the number key of every priority pill", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.title)).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
   });
 });

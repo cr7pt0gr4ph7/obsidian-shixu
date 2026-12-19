@@ -152,7 +152,7 @@
           class="sx-hm-cell hm-{c.level}"
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
-          title={tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN })}
+          aria-label={tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN })}
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >

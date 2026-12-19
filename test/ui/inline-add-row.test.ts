@@ -42,7 +42,7 @@ describe("inline add row", () => {
     it("shows Add task below the open tasks and above Completed in a list section", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [x] c" }, settings: { ...ALL, hideDoneByView: { tasks: false } } });
       expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["a", "b", "+ Add task", "Completed"]);
-      expect(line(h)!.title).toBe("Add task (Shift+N)");
+      expect(line(h)!.getAttribute("aria-label")).toBe("Add task (Shift+N)");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#No field at rest]]
@@ -459,7 +459,7 @@ describe("inline add row", () => {
       await h.press("Enter", {}, chip(h)!);
       await h.type(input, "Plan trip");
       const expand = h.$(".sx-addrow-expand")!;
-      expect(expand.title).toBe('Open in "New task" (Alt+Enter)');
+      expect(expand.getAttribute("aria-label")).toBe('Open in "New task" (Alt+Enter)');
       await h.click(expand);
       expect(dialogTitle(h)).toBe("Plan trip");
       expect(dialogList(h)).toBe("Work");

@@ -905,3 +905,19 @@ Reset `v2-staging` to `v2` and merge every pull request again, replaying recorde
 Merge only new commits into the existing branch: a rebased pull request would be merged twice, and a closed one could not be taken out.
 
 </option>
+
+## Tooltips from aria-label
+
+Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.
+
+Obsidian draws a tooltip for every element with an `aria-label`, in its own style and with its delay, as its core views and `setTooltip()` do; a `title` shows the browser's plain tooltip instead, which looks foreign in the app and can appear next to Obsidian's when an element has both. One attribute also keeps the accessible name and the tooltip the same text.
+
+Where a button has visible text, such as "Cancel", its `aria-label` ("Cancel (Esc)") becomes its accessible name, which adds the shortcut to what screen readers say.
+
+<option outcome="rejected">
+
+Keeping `title` beside `aria-label` on icon buttons: two tooltips can show at once, and the two texts drift apart.
+
+</option>
+
+- motivated_by:: [[view#Tooltips]] {weight: primary}

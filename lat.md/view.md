@@ -132,7 +132,7 @@ The bar above the board: the section title and the controls that apply to it, su
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:main-view#Header stays on one line]]
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" is only an icon (`undo-2`) with "Undo" as its accessible name; its tooltip names the step it undoes, so a label would add nothing.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" is only an icon (`undo-2`); its tooltip, which is also its accessible name (see [[view#Tooltips]]), names the step it undoes, so a label would add nothing.
 
 ### View toggles
 
@@ -272,6 +272,12 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 - defines:: [[openspec:main-view#Shortcuts in tooltips]]
 - defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
 - defines:: [[openspec:task-detail#Shortcuts in tooltips]]
+
+## Tooltips
+
+Tooltips and accessible names of the view's controls come from `aria-label`, never from `title`: Obsidian shows its own styled tooltip for any element with an `aria-label`.
+
+The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `aria-label={...}`; the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
 
 ## Phone layout
 

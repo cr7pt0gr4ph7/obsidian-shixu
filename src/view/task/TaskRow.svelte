@@ -290,17 +290,17 @@
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
       <div class="sx-task-meta">
-        {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
+        {#if t.note.length}<span class="sx-meta-note-ic" aria-label={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-negating={ctx.negateHeld}
-              title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}
+              aria-label={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}
               onmouseenter={trackNegate}
               onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
             >{/each}{#if showList}<span
               class="sx-task-list"
               class:is-negating={ctx.negateHeld}
-              title={tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name })}
+              aria-label={tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name })}
               onmouseenter={trackNegate}
               onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
@@ -323,7 +323,7 @@
     <!-- Shown on hover or focus as an overlay at the right end, so the row's layout does not change. Its icon is a
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
     {#if !editing}
-      <button class="sx-task-more" aria-label={tr("view.moreOptions")} title={tr("view.moreOptions")} onclick={openMenu}></button>
+      <button class="sx-task-more" aria-label={tr("view.moreOptions")} onclick={openMenu}></button>
     {/if}
   </div>
 

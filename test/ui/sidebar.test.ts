@@ -222,7 +222,7 @@ describe("sidebar", () => {
 
       // The group header has buttons for search, tree display and "New list"
       const head = h.byText(".sx-rail-group-row", "My lists");
-      expect(h.$$("button", head).map((b) => b.title)).toEqual(["Collapse", "Search", "View as tree", "New list"]);
+      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Collapse", "Search", "View as tree", "New list"]);
     });
 
     // @tg: verifies:: [[openspec:sidebar#My lists]]
@@ -325,7 +325,7 @@ describe("sidebar", () => {
       const h = await setup({ files: { Home: "" } });
       const head = h.byText(".sx-rail-group-row", "My lists");
       const actions = h.$$(".sx-rail-group-actions button", head);
-      expect(actions.map((b) => b.title)).toEqual(["Search", "View as tree", "New list"]);
+      expect(actions.map((b) => b.getAttribute("aria-label"))).toEqual(["Search", "View as tree", "New list"]);
       expect(actions[0].classList).toContain("sx-rail-search-toggle");
       expect(actions[1].classList).toContain("sx-rail-tree-toggle");
       await h.click(actions[2]);

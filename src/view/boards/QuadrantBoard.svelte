@@ -93,12 +93,12 @@
         {:else}
           <span class="sx-quad-idx">{q.idx}</span>
         {/if}
-        <span class="sx-quad-title" title={q.title}>{q.title}</span>
+        <span class="sx-quad-title" aria-label={q.title}>{q.title}</span>
         <ColCount n={open} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
         <button
           class="sx-icon-btn sx-quad-zoom"
-          title={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
+          aria-label={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>

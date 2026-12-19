@@ -247,7 +247,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.change(t.input("Task folder"), "Projects/Tasks");
       expect(h.vault.has("Projects/Tasks")).toBe(false);
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Work");
       await h.click(h.button("OK", h.modal.contentEl));
       expect(h.vault.createdFolders).toEqual(["Projects/Tasks"]);

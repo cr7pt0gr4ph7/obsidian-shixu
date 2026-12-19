@@ -421,7 +421,7 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id}>
-    <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+    <span class="sx-sort-grip" aria-label={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
@@ -437,7 +437,7 @@
     <div
       class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}"
       style:--sx-c={listColorVar(listInfo.color)}
-      title={tr("view.clickToChangeList")}
+      aria-label={tr("view.clickToChangeList")}
       onclick={(ev) => {
         if (ev.target !== listEl) listEl?.focus();
       }}
@@ -447,7 +447,6 @@
         class="sx-detail-list-input"
         type="text"
         aria-label={tr("view.changeList")}
-        title={tr("view.changeList")}
         data-focus-key="list"
         value={list.name}
         bind:this={listEl}
@@ -455,7 +454,7 @@
       />
       <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
-    <button class="sx-icon-btn" title={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <button class="sx-icon-btn" aria-label={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
 
   <div class="sx-detail-body">
@@ -524,20 +523,20 @@
             class="sx-field-date"
             type="date"
             value={t.startDate || ""}
-            title={tr("view.startDateOptionalForMultiDay")}
+            aria-label={tr("view.startDateOptionalForMultiDay")}
             data-focus-key="start"
             {@attach startSave}
           />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
-          <input class="sx-field-date" type="date" value={t.due || ""} title={tr("common.dueDate")} data-focus-key="due" {@attach dueSave} />
+          <input class="sx-field-date" type="date" value={t.due || ""} aria-label={tr("common.dueDate")} data-focus-key="due" {@attach dueSave} />
         </div>
       </div>
       <div class="sx-detail-row sx-detail-pair">
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.time")}</span>
-          <input class="sx-field-date" type="time" value={t.time || ""} title={tr("view.timeOptional")} data-focus-key="time" {@attach timeSave} />
+          <input class="sx-field-date" type="time" value={t.time || ""} aria-label={tr("view.timeOptional")} data-focus-key="time" {@attach timeSave} />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.repeat")}</span>
@@ -600,7 +599,7 @@
   <div class="sx-detail-btns">
     <button
       class="sx-btn-primary"
-      title={t.status === " " ? tips.complete : undefined}
+      aria-label={t.status === " " ? tips.complete : undefined}
       data-focus-key="btn:done"
       data-focus-group="bottom"
       onclick={() => void ctx.store.toggle(task.id)}

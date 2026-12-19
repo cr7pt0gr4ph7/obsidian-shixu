@@ -52,4 +52,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-rail-resizer" class:is-dragging={dragging} title={tr("view.resizeSidebar")} {onpointerdown} {ondblclick}></div>
+<div class="sx-rail-resizer" class:is-dragging={dragging} aria-label={tr("view.resizeSidebar")} {onpointerdown} {ondblclick}></div>

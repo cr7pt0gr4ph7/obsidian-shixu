@@ -63,7 +63,7 @@ describe("task rows", () => {
         settings: { defaultSection: "list", sortMode: "manual" },
       });
       const noted = h.row("noted");
-      expect(h.$(".sx-meta-note-ic", noted)!.title).toBe("first line\nsecond line");
+      expect(h.$(".sx-meta-note-ic", noted)!.getAttribute("aria-label")).toBe("first line\nsecond line");
       expect(meta(noted)).toBe("Tomorrow 09:30");
       expect(h.$$(".sx-task-tag", h.row("tagged")).map((c) => c.textContent)).toEqual(["#a", "#b"]);
       expect(meta(h.row("tagged"))).toBe("#a#b↻ WeeklyWedPostponed 3 days");
@@ -82,13 +82,13 @@ describe("task rows", () => {
     it("hides the tag chips of every board from the tags button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
-      expect(tagsBtn(h).title).toBe("Hide tags");
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Hide tags");
       // blue icon while tags are shown
       expect(tagsBtn(h).classList).toContain("is-on");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
       await h.click(tagsBtn(h));
       expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
-      expect(tagsBtn(h).title).toBe("Show tags");
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("false");
       expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(h.saved.showRowTags).toBe(false);
@@ -104,13 +104,13 @@ describe("task rows", () => {
     // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide lists]]
     it("hides the list names in the planning boards from the lists button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
-      expect(listsBtn(h).title).toBe("Hide lists");
+      expect(listsBtn(h).getAttribute("aria-label")).toBe("Hide lists");
       expect(listsBtn(h).classList).toContain("is-on");
       await h.click(listsBtn(h));
       expect(listsBtn(h).classList).not.toContain("is-on");
       expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
       expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
-      expect(listsBtn(h).title).toBe("Show lists");
+      expect(listsBtn(h).getAttribute("aria-label")).toBe("Show lists");
       expect(h.saved.showRowLists).toBe(false);
       await h.click(h.railItem("My week"));
       expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
@@ -128,7 +128,7 @@ describe("task rows", () => {
       await h.restart();
       expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
       expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
-      expect(tagsBtn(h).title).toBe("Show tags");
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
     });
 
     it("offers Hide tags and Hide lists in the ⋯ menu", async () => {

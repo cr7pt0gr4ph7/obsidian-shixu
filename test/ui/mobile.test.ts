@@ -110,7 +110,7 @@ describe("mobile", () => {
       // desktop controls: search box and "Hide completed"; no phone buttons
       expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
       expect(shown(h.$(".sx-view-toggles", h.header))).toBe(true);
-      expect(h.$$("button", h.$(".sx-view-toggles", h.header)!).map((b) => b.getAttribute("title"))).toEqual(["Show completed", "Hide tags", "Hide lists"]);
+      expect(h.$$("button", h.$(".sx-view-toggles", h.header)!).map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags", "Hide lists"]);
       for (const sel of [".sx-mobile-menu-btn", ".sx-mobile-search-btn", ".sx-mobile-more-btn"]) expect(shown(h.$(sel))).toBe(false);
     });
 

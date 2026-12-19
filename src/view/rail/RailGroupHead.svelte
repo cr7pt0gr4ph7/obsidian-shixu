@@ -22,7 +22,7 @@
 </script>
 
 <div class="sx-rail-group sx-rail-group-row" class:is-collapsed={collapsed}>
-  <button class="sx-rail-group-toggle" aria-expanded={!collapsed} title={collapsed ? tr("common.expand") : tr("common.collapse")} onclick={toggle}>
+  <button class="sx-rail-group-toggle" aria-expanded={!collapsed} aria-label={collapsed ? tr("common.expand") : tr("common.collapse")} onclick={toggle}>
     <span>{label}</span>
     <span class="sx-rail-group-chevron" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
   </button>

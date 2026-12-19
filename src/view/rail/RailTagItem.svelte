@@ -75,7 +75,7 @@
   class:sx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
-  title={label !== tag ? `#${tag}` : undefined}
+  aria-label={label !== tag ? `#${tag}` : undefined}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
 >
