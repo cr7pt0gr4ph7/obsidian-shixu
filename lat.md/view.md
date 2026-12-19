@@ -282,6 +282,14 @@ Tooltips and accessible names of the view's controls come from `aria-label`, nev
 
 The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `aria-label={...}`; the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
 
+## Saving indicator
+
+A "Saving changes…" pill with a spinner floats at the bottom of the board while writes to list or memo files have been running for over a second.
+
+The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The view copies the store's `"writing"` event into the context; the pill is `src/view/SavingIndicator.svelte`, in a status region. See [[decisions#Saving indicator after one second]].
+
+- defines:: [[openspec:main-view#Progress indicator for slow saves]]
+
 ## Phone layout
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.

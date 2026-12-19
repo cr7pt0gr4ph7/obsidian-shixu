@@ -84,7 +84,7 @@
       return;
     }
     await flushSave();
-    await ctx.app.fileManager.renameFile(file, target);
+    await ctx.store.writes.track(() => ctx.app.fileManager.renameFile(file, target));
     ctx.selectedMemo = target;
     ctx.refresh();
   }
@@ -123,7 +123,7 @@
       onConfirm: async () => {
         dirty = false;
         if (saveTimer !== null) window.clearTimeout(saveTimer);
-        await ctx.app.fileManager.trashFile(file);
+        await ctx.store.writes.track(() => ctx.app.fileManager.trashFile(file));
         ctx.selectedMemo = null;
         ctx.refresh();
         new Notice(tr("common.deleted"));

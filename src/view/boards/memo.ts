@@ -44,9 +44,11 @@ export async function flushMemo(ctx: ShixuViewContext) {
 export async function moveMemo(ctx: ShixuViewContext, f: TFile, category: string): Promise<string> {
   const folder = ctx.store.memoFolder;
   const dir = category === UNCATEGORIZED ? folder : `${folder}/${category}`;
-  if (!isRootFolder(normalizePath(dir))) await ctx.app.vault.createFolder(normalizePath(dir)).catch(() => {});
   const target = normalizePath(`${dir}/${f.name}`);
-  if (target !== f.path) await ctx.app.fileManager.renameFile(f, target);
+  await ctx.store.writes.track(async () => {
+    if (!isRootFolder(normalizePath(dir))) await ctx.app.vault.createFolder(normalizePath(dir)).catch(() => {});
+    if (target !== f.path) await ctx.app.fileManager.renameFile(f, target);
+  });
   return target;
 }
 
@@ -79,7 +81,7 @@ export function promptNewMemo(ctx: ShixuViewContext) {
         new Notice(tr("common.aMemoWithThisNameAlready"));
         return;
       }
-      const f = await ctx.app.vault.create(target, "");
+      const f = await ctx.store.writes.track(() => ctx.app.vault.create(target, ""));
       ctx.selectedMemo = f.path;
       ctx.memoPreview = false;
       ctx.refresh();
