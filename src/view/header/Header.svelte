@@ -234,7 +234,6 @@
         </label>
         <button
           class="sx-btn sx-hide-done-btn"
-          class:is-on={info.hideDone}
           title={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
           aria-pressed={info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
