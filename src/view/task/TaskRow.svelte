@@ -1,5 +1,6 @@
 <script lang="ts">
   // Task row: checkbox, title, meta chips, subtasks and context menu
+  import { flushSync } from "svelte";
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
@@ -69,6 +70,8 @@
   );
 
   let editing = $state(false);
+  /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
+  const draft = $derived(ctx.newTaskDraft?.id === t.id ? ctx.newTaskDraft : null);
 
   let rowEl: HTMLElement;
 
@@ -188,6 +191,28 @@
     else if (ev.key === "Escape") void commitEdit(input, false);
   }
 
+  // "Move to new task": Enter or leaving the field keeps the new task, Escape cancels the move
+  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]]
+  function onDraftKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    const input = ev.currentTarget as HTMLInputElement;
+    if (ev.key !== "Enter" && ev.key !== "Escape") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    void ctx.finishNewTaskDraft(ev.key === "Enter", input.value);
+    // The field is gone: give the focus back to the view, so its shortcuts keep working
+    flushSync();
+    ctx.contentEl.focus({ preventScroll: true });
+  }
+
+  function onDraftBlur(ev: FocusEvent) {
+    // Already finished by a key (the field is removed, which blurs it), or another row of the same task has the field
+    if (ctx.newTaskDraft?.id !== t.id) return;
+    const next = ev.relatedTarget as HTMLElement | null;
+    if (next?.classList.contains("sx-newtask-input")) return;
+    void ctx.finishNewTaskDraft(true, (ev.currentTarget as HTMLInputElement).value);
+  }
+
   // Mobile long-press (500ms) opens the menu (replacing right-click; cancelled if the finger moves more than 10px, never interfering with vertical swiping)
   let lpTimer: number | null = null;
   let lpX = 0;
@@ -265,7 +290,18 @@
 
     <div class="sx-task-text">
       <div class="sx-task-title">
-        {#if editing}
+        {#if draft}
+          <input
+            class="sx-inline-edit sx-newtask-input"
+            type="text"
+            value=""
+            placeholder={draft.placeholder}
+            aria-label={tr("view.newTaskTitle")}
+            onclick={(ev) => ev.stopPropagation()}
+            onkeydown={onDraftKey}
+            onblur={onDraftBlur}
+          />
+        {:else if editing}
           <input
             class="sx-inline-edit"
             type="text"
@@ -322,7 +358,7 @@
 
     <!-- Shown on hover or focus as an overlay at the right end, so the row's layout does not change. Its icon is a
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
-    {#if !editing}
+    {#if !editing && !draft}
       <button class="sx-task-more" aria-label={tr("view.moreOptions")} title={tr("view.moreOptions")} onclick={openMenu}></button>
     {/if}
   </div>
