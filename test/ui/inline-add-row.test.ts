@@ -85,6 +85,14 @@ describe("inline add row", () => {
       expect(cards(h).filter((c) => line(h, c))).toHaveLength(7);
     });
 
+    it("shows the line above the completed tasks of a day card", async () => {
+      const h = await setup({
+        files: { Home: "- [x] done 📅 2026-12-05 ✅ 2026-12-05\n- [ ] open 📅 2026-12-05" },
+        settings: { hideDoneByView: { plan: false } },
+      });
+      expect(bodyItems(cardFor(h, "Today").querySelector(".sx-day-card-body")!)).toEqual(["open", "+ Add task", "done"]);
+    });
+
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Collapsed card]]
     it("shows no line in a collapsed section", async () => {
       const h = await setup({ files: { Work: "- [ ] w", Home: "- [ ] h" }, settings: ALL });
@@ -348,6 +356,26 @@ describe("inline add row", () => {
       expect(chip(h)!.value).toBe("Work");
     });
 
+    it("puts the focus back into the field when the list already shown is picked", async () => {
+      const h = await setup({ files: { Errands: "", Work: "" } });
+      await openField(h, cardFor(h, "Today"));
+      await h.click(chip(h)!);
+      await h.press("Enter", {}, chip(h)!);
+      expect(chip(h)!.value).toBe("Errands");
+      expect(document.activeElement).toBe(field(h));
+    });
+
+    it("leaves the field on Escape in the chip once its suggestions are closed", async () => {
+      const h = await setup({ files: { Errands: "", Work: "" } });
+      await openField(h, cardFor(h, "Today"));
+      await h.click(chip(h)!);
+      await h.press("Escape", {}, chip(h)!);
+      expect(chip(h)).not.toBeNull();
+      await h.press("Escape", {}, chip(h)!);
+      expect(field(h)).toBeNull();
+      expect(document.activeElement).toBe(h.root);
+    });
+
     // @tg: verifies:: [[openspec:inline-add-row#List chip#Picked list is remembered]]
     it("remembers the picked list for the next new task", async () => {
       const h = await setup({ files: { Errands: "", Work: "" } });
@@ -406,6 +434,17 @@ describe("inline add row", () => {
       expect(dialogList(h)).toBe("Work");
       expect(h.lines("Work")).toEqual([]);
       expect(line(h, section(h, "Work"))).not.toBeNull();
+    });
+
+    it("claims Alt+Enter from Obsidian's keymap (Follow link) while the field has the focus", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      const input = await openField(h, section(h, "Home"));
+      await h.type(input, "Plan trip");
+      const ev = new KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true, cancelable: true });
+      expect((h.view.scope as unknown as { handle(ev: KeyboardEvent): boolean }).handle(ev)).toBe(true);
+      expect(ev.defaultPrevented).toBe(true);
+      await settle();
+      expect(dialogTitle(h)).toBe("Plan trip");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Handing over to the dialog#Expand button on a day card]]

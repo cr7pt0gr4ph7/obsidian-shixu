@@ -46,6 +46,14 @@ export class ShixuView extends ItemView {
     };
     this.scope.register(["Mod"], "Enter", onModEnter);
     this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    // Alt+Enter is Obsidian's "Follow link": in an "Add task" field it opens the "New task" dialog instead
+    this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (isImeEvent(ev) || !this.ctx.addRowHandOver || !(active instanceof HTMLElement)) return;
+      if (!active.classList.contains("sx-addrow-input") || !this.contentEl.contains(active)) return;
+      this.ctx.addRowHandOver();
+      return false;
+    });
   }
 
   getViewType() {
@@ -76,7 +84,7 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:b3e55b9abf15"}
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:054324d01222"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));

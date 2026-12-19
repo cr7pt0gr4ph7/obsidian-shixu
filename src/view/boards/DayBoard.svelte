@@ -17,7 +17,7 @@
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:8b7d3589f885"}
+  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:d7b714c52730"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -53,14 +53,14 @@
     return out;
   });
 
-  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:8b7d3589f885"}
+  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:d7b714c52730"}
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:8b7d3589f885"}
+  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:d7b714c52730"}
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }
@@ -133,8 +133,11 @@
 
       {#if !collapsed}
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
-          {#if !ctx.batchMode}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/if}
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")}>
+            {#snippet addRow()}
+              {#if !ctx.batchMode}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/if}
+            {/snippet}
+          </DayRows>
         </div>
       {/if}
     </div>

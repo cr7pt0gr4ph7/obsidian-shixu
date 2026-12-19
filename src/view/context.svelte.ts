@@ -73,6 +73,8 @@ export class ShixuViewContext {
   readonly addRowDrafts = new SvelteMap<string, string>();
   /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
   addRowSubmit: ((done: boolean) => void) | null = null;
+  /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
+  addRowHandOver: (() => void) | null = null;
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 

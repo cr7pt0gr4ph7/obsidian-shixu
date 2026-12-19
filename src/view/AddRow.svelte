@@ -20,7 +20,7 @@
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "./suggest/list";
 
-  // @tg: implements:: [[openspec:inline-add-row#Add task line]]
+  // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:fcfc0ce81796"}
   let {
     ctx,
     cardKey,
@@ -38,7 +38,7 @@
 
   const open = $derived(ctx.addRowKey === cardKey);
   // The text is shown with the live preview of quick-add parsing below the field (`SmartPreview`)
-  // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]]
+  // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:fcfc0ce81796"}
   const text = $derived(ctx.addRowDrafts.get(cardKey) ?? "");
   let inputEl: HTMLInputElement | undefined = $state();
   let rowEl: HTMLElement | undefined = $state();
@@ -54,8 +54,8 @@
   /** The list picked in the chip of this card, while it exists */
   let picked: string | null = $state(null);
 
-  // @tg: implements:: [[openspec:inline-add-row#List chip]]
-  // @tg: implements:: [[openspec:inline-add-row#Defaults from the card]]
+  // @tg: implements:: [[openspec:inline-add-row#List chip]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Defaults from the card]] {reviewed: "fp:fcfc0ce81796"}
   const targetList = $derived.by(() => {
     void ctx.rev;
     if (list) return list;
@@ -75,15 +75,17 @@
         ctx.lastAddList = name;
         inputEl?.focus();
       },
+      // Also when the list already shown is picked
+      afterSelect: () => inputEl?.focus(),
     });
     return () => s.close();
   };
 
   // ---------- Adding ----------
 
-  // @tg: implements:: [[openspec:inline-add-row#Adding a task]]
-  // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]]
-  // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]]
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:fcfc0ce81796"}
   async function submit(done: boolean) {
     if (submitting) return;
     const v = text.trim();
@@ -117,7 +119,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]]
+  // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:fcfc0ce81796"}
   function handOver() {
     const title = text.trim();
     const defaultList = targetList;
@@ -135,8 +137,8 @@
 
   // ---------- Keys ----------
 
-  // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]]
-  // @tg: implements:: [[openspec:inline-add-row#Leaving the field]]
+  // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:fcfc0ce81796"}
   function onKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
@@ -156,9 +158,10 @@
   }
 
   // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
-  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]]
+  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:fcfc0ce81796"}
   function onFocus() {
     ctx.addRowSubmit = (done) => void submit(done);
+    ctx.addRowHandOver = handOver;
     // On phones the on-screen keyboard slides in over the lower half of the view
     if (isCoarsePointer()) window.setTimeout(() => inputEl?.scrollIntoView({ block: "center" }), 300);
   }
@@ -168,9 +171,20 @@
     window.setTimeout(() => {
       // Still inside, or picking a list in the chip's suggestions (they are outside the row)
       if (!rowEl || rowEl.contains(document.activeElement) || rowEl.querySelector(".is-suggesting")) return;
-      if (ctx.addRowSubmit && document.activeElement !== inputEl) ctx.addRowSubmit = null;
+      if (document.activeElement !== inputEl) {
+        ctx.addRowSubmit = null;
+        ctx.addRowHandOver = null;
+      }
       if (!text.trim() && ctx.addRowKey === cardKey) ctx.addRowKey = null;
     });
+  }
+
+  /** Escape in the list chip, once its suggestions are closed, leaves the field like Escape in the field does */
+  function onChipKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Escape" || ev.defaultPrevented || (ev.currentTarget as HTMLElement).classList.contains("is-suggesting")) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    close(true);
   }
 
   /** Buttons of the field keep the focus in the input (and the on-screen keyboard open) */
@@ -211,6 +225,7 @@
           title={tr("view.changeList")}
           value={targetList}
           size={Math.max(2, Math.min(targetList.length, 16))}
+          onkeydown={onChipKey}
           {@attach chipInput}
         />
       {/if}

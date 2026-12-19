@@ -16,8 +16,8 @@ const MAX_LISTS = 50;
  * text, prefix matches first), followed by "New list". Picking a list, or leaving the input / pressing Enter with
  * the name of an existing list typed, calls onPick; any other text is reverted to the current list.
  */
-// @tg: implements:: [[openspec:task-detail#List selector]]
-// @tg: implements:: [[openspec:new-task-dialog#List input]]
+// @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:879c3b7519b6"}
+// @tg: implements:: [[openspec:new-task-dialog#List input]] {reviewed: "fp:879c3b7519b6"}
 export class ListSuggest extends AbstractInputSuggest<ListChoice> {
   private isOpen = false;
   private lastSelectEvent: Event | null = null;
@@ -26,12 +26,13 @@ export class ListSuggest extends AbstractInputSuggest<ListChoice> {
    * @param current The list currently chosen, shown when the input isn't being edited
    * @param onPick Called with the name of the list the user chose (an existing one or one just created), never with
    *   the current list
+   * @param afterSelect Called after any existing list was picked from the suggestions, the current one included
    */
   constructor(
     app: App,
     private inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { current: () => string; onPick: (name: string) => void }
+    private opts: { current: () => string; onPick: (name: string) => void; afterSelect?: () => void }
   ) {
     super(app, inputEl);
     this.limit = MAX_LISTS + 1;
@@ -125,6 +126,7 @@ export class ListSuggest extends AbstractInputSuggest<ListChoice> {
     if (!choice.isNew) {
       this.inputEl.value = choice.name;
       if (choice.name !== this.opts.current()) this.opts.onPick(choice.name);
+      this.opts.afterSelect?.();
       return;
     }
     this.inputEl.value = this.opts.current();
