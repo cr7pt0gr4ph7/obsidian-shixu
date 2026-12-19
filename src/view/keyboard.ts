@@ -61,6 +61,12 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
+  if (ev.key.toLowerCase() === "n" && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault();
+    openAddRowForSelection(ctx);
+    return;
+  }
+
   if (ev.key.toLowerCase() === "n" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
     ev.preventDefault();
     ctx.openContextAddModal();
@@ -92,4 +98,19 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     ev.preventDefault();
     void ctx.store.toggle(ctx.selectedId);
   }
+}
+
+/**
+ * Shift+N: open the "Add task" field of the card that holds the selected task, otherwise of the first card that shows
+ * the line; nothing on boards without one
+ */
+// @tg: implements:: [[openspec:inline-add-row#Opening the field]]
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
+export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
+  const root = ctx.contentEl;
+  const selected = ctx.selectedId ? root.querySelector(`.sx-task[data-id="${CSS.escape(ctx.selectedId)}"]`) : null;
+  const card = selected?.closest(".sx-list-section, .sx-col, .sx-day-card");
+  const row = card?.querySelector<HTMLElement>(".sx-addrow") ?? root.querySelector<HTMLElement>(".sx-addrow");
+  const key = row?.dataset.card;
+  return key ? ctx.openAddRow(key) : false;
 }

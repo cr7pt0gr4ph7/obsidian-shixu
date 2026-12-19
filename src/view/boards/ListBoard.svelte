@@ -7,6 +7,7 @@
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -96,7 +97,11 @@
       </div>
       {#if !collapsed}
         <div class="sx-list-sec-body">
-          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
+          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]}>
+            {#snippet addRow()}
+              {#if !ctx.batchMode}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/if}
+            {/snippet}
+          </TaskGroup>
         </div>
       {/if}
     </div>

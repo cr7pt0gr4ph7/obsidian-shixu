@@ -5,6 +5,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -60,6 +61,7 @@
       </div>
       <div class="sx-day-card-body">
         <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
+        {#if !ctx.batchMode}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/if}
       </div>
     </div>
   {/each}

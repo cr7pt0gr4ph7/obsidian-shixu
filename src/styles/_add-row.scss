@@ -1,0 +1,137 @@
+// "Add task" line of list sections, the single list, kanban list columns and day cards (`AddRow.svelte`):
+// muted text at rest, a field with the live preview while used. The field box and the list chip come from the
+// inline quick-add bar of the upstream code (formerly parked in `unused/_quick-add-bar.scss`).
+@use "breakpoints" as *;
+
+// At rest: one muted line, like a placeholder row below the tasks
+.sx-root button.sx-addrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  margin: 2px 0 0;
+  padding: 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sx-meta-ink);
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: left;
+  cursor: text;
+  opacity: 0.75;
+  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+  &:hover,
+  &:focus-visible {
+    background: var(--sx-bg);
+    color: var(--sx-title-ink);
+    opacity: 1;
+  }
+}
+
+.sx-addrow-ic {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.sx-addrow.is-open {
+  margin-top: 2px;
+}
+
+.sx-addrow-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 4px 0 9px;
+  border: 1px solid color-mix(in srgb, var(--sx-border) 85%, transparent);
+  border-radius: 9px;
+  background: var(--sx-bg);
+  transition: border-color 0.14s ease, background 0.14s ease;
+  cursor: text;
+  &:focus-within {
+    border-color: var(--sx-primary);
+    background: var(--sx-card);
+  }
+}
+
+.sx-root .sx-addrow-box input {
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sx-root .sx-addrow-box input.sx-addrow-input {
+  flex: 1;
+  padding: 0;
+  color: var(--sx-title-ink);
+  font-size: 12.5px;
+  outline: none;
+}
+
+// List chip of day cards: the list the task goes to, in its color; opens the list suggestions
+.sx-root .sx-addrow-box input.sx-addrow-list {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 120px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 10%, transparent);
+  color: var(--sx-c, var(--sx-primary));
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  &:hover,
+  &:focus {
+    background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 18%, transparent);
+    outline: none;
+    cursor: text;
+  }
+}
+
+.sx-root button.sx-addrow-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--sx-meta-ink);
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// The send button is for phones, which have no Shift+Enter or Alt+Enter to rely on
+.sx-root button.sx-addrow-send {
+  display: none;
+  color: var(--sx-primary);
+  @include phone {
+    display: flex;
+  }
+  @media (pointer: coarse) {
+    display: flex;
+  }
+}
+
+.sx-addrow .sx-smart-preview {
+  padding: 4px 2px 0;
+}
+
+// Kanban list columns: the line is pinned below the scrolling tasks
+.sx-col-foot {
+  flex: 0 0 auto;
+  padding: 2px 6px 6px;
+  border-top: 1px solid color-mix(in srgb, var(--sx-border) 55%, transparent);
+}

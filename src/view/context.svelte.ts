@@ -67,6 +67,12 @@ export class ShixuViewContext {
   planOffset = $state(0);
   scheduleOffset = $state(0);
   lastAddList: string | null = $state(null);
+  /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
+  addRowKey: string | null = $state(null);
+  /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
+  readonly addRowDrafts = new SvelteMap<string, string>();
+  /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
+  addRowSubmit: ((done: boolean) => void) | null = null;
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
@@ -121,6 +127,8 @@ export class ShixuViewContext {
   setSection(sec: Section) {
     this.deferRowsUntilPainted();
     this.section = sec;
+    this.addRowKey = null;
+    this.addRowDrafts.clear();
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
@@ -164,6 +172,7 @@ export class ShixuViewContext {
     important?: boolean;
     urgent?: boolean;
     defaultList?: string | null;
+    title?: string;
   }) {
     let defaultDate = overrides?.dateStr;
     if (defaultDate === undefined) {
@@ -178,8 +187,7 @@ export class ShixuViewContext {
       overrides?.defaultList ??
       (this.section === "single-list" ? this.activeListName : null) ??
       (this.section === "quadrant" && this.quadListFilter ? this.quadListFilter : null) ??
-      this.filters.find((f) => f.kind === "list" && !f.negated && this.store.list(f.value))?.value ??
-      this.lastAddList;
+      this.filterOrLastList();
 
     new AddTaskModal(this.app, this.store, {
       dateStr: defaultDate,
@@ -189,8 +197,33 @@ export class ShixuViewContext {
       urgent: overrides?.urgent,
       defaultList,
       defaultTag: this.activeTag,
+      title: overrides?.title,
       onDone: (l) => (this.lastAddList = l),
     }).open();
+  }
+
+  /** The list of an active list filter, otherwise the list of the previous new task: the default list of a new task without a list from its card */
+  filterOrLastList(): string | null {
+    return this.filters.find((f) => f.kind === "list" && !f.negated && this.store.list(f.value))?.value ?? this.lastAddList;
+  }
+
+  /**
+   * Open the "Add task" field of the card `key` (closing any other one), put the focus in it and scroll it into view.
+   * Returns false when the card shows no "Add task" line.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Opening the field]]
+  openAddRow(key: string): boolean {
+    this.addRowKey = key;
+    flushSync();
+    const row = [...this.contentEl.querySelectorAll<HTMLElement>(".sx-addrow")].find((el) => el.dataset.card === key);
+    const input = row?.querySelector<HTMLInputElement>(".sx-addrow-input");
+    if (!input) {
+      this.addRowKey = null;
+      return false;
+    }
+    input.focus();
+    input.scrollIntoView({ block: "nearest" });
+    return true;
   }
 
   /** Mount only the rows of the first screen until the next frame is painted (see `firstPaint`) */

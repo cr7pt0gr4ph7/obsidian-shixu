@@ -26,11 +26,19 @@ export class ShixuView extends ItemView {
     super(leaf);
     this.ctx = new ShixuViewContext(this.app, this.contentEl, store, saveSettings, openSettings);
     // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
-    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes
+    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes,
+    // and in an "Add task" field the task is added
     this.scope = new Scope(this.app.scope);
     const onModEnter = (ev: KeyboardEvent) => {
       const ctx = this.ctx;
-      if (isImeEvent(ev) || !ctx.detailSaveAndClose) return;
+      if (isImeEvent(ev)) return;
+      // An "Add task" field: Ctrl/Cmd+Enter adds the task, with Shift as completed
+      const active = document.activeElement;
+      if (ctx.addRowSubmit && active instanceof HTMLElement && active.classList.contains("sx-addrow-input") && this.contentEl.contains(active)) {
+        ctx.addRowSubmit(ev.shiftKey);
+        return false;
+      }
+      if (!ctx.detailSaveAndClose) return;
       const detail = this.contentEl.querySelector(".sx-detail");
       if (!detail || !detail.contains(document.activeElement)) return;
       ctx.detailSaveAndClose(ev.shiftKey);

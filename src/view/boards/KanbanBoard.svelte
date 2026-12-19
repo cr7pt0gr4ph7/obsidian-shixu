@@ -6,6 +6,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -90,6 +91,8 @@
         ></span>
       </div>
       <div class="sx-col-body" data-scroll-key="col:{l.name}"><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} /></div>
+      <!-- Pinned below the scrolling tasks -->
+      {#if !ctx.batchMode}<div class="sx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
     </div>
   {/each}
 

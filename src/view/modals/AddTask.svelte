@@ -8,6 +8,8 @@
     urgent?: boolean;
     defaultList?: string | null;
     defaultTag?: string | null;
+    /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
+    title?: string;
     onDone?: (listName: string) => void;
   }
 </script>
@@ -44,7 +46,7 @@
   // svelte-ignore state_referenced_locally
   const initial = opts;
 
-  let title = $state("");
+  let title = $state(initial.title ?? "");
   let note = $state("");
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
