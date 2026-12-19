@@ -147,7 +147,7 @@ A task with only a start date appears on its start date alone.
 
 ### Overdue task
 
-An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when the view opens or the day changes, except those on the [[data-model#Shelf]].
+An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]

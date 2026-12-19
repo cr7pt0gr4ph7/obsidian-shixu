@@ -279,7 +279,7 @@ Moving the same task to its next date: a shorter file, but the completion would 
 
 ## Auto-postpone overdue tasks
 
-By default, open tasks whose date has passed are moved to today when the view opens or the day changes, and the days are added to their postponed counter. Users who prefer overdue dates can turn it off.
+By default, open tasks whose date has passed are moved to today when Obsidian starts or the day changes, and the days are added to their postponed counter. Users who prefer overdue dates can turn it off.
 
 Today's boards then show everything still to do, and the counter keeps track of how often a task slipped.
 
@@ -724,3 +724,30 @@ Fixed breakpoints in CSS: the header's width depends on the section, the list's 
 
 - motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
 - motivated_by:: [[view#Phone layout]]
+
+## Day rollover in the plugin
+
+The plugin class, not the view, loads the lists at startup, checks for a new day every minute and runs auto-postpone, then shows a notice with the number of tasks moved.
+
+Overdue tasks are then moved even when the view was never opened or is closed overnight, so lists read in notes, the quick-add dialog and the daily report see today's dates. The view only listens for the store's `day-change` event to redraw and move "My month"'s selection; it still keeps its own minute timer for the schedule's current-time line. Opening the view reloads the lists from disk but does not postpone again.
+
+<option outcome="rejected">
+
+Keeping the timer and auto-postpone in the view: dates stayed overdue until the view was opened, and every open view would have to run it.
+
+</option>
+
+<consequence kind="bad">
+
+The lists are read once when Obsidian starts, even if the view is never opened.
+
+</consequence>
+
+<consequence kind="good">
+
+The notice tells the user that files were changed while they were not looking at the view.
+
+</consequence>
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "overdue tasks should move whether or not the view is open"}
+- motivated_by:: [[data-model#Task dates#Overdue task]]
