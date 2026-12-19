@@ -6,7 +6,7 @@ import { Harness, settle, setup, text } from "./harness";
 /** Text of an entry's count badge, or null */
 const badge = (el: HTMLElement) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
 /** List selector of the open "New task" dialog */
-const listField = (h: Harness) => h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement;
+const listField = (h: Harness) => h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement;
 /** Label of a sidebar entry */
 const label = (el: Element) => el.querySelector(".sx-rail-label")?.textContent ?? "";
 /** Labels of the entries in "My lists" and in "Tags" */
@@ -33,7 +33,7 @@ describe("sidebar", () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" } });
       await h.click(h.railItem("Work"));
       await h.click(h.$(".sx-logo-add")!);
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Work");
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Work");
     });
 
     // @tg: verifies:: [[openspec:sidebar#Sidebar header#Preset with the shown list]]

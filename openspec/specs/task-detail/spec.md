@@ -50,9 +50,15 @@ exists, the drawer SHALL close.
 
 ### Requirement: List selector
 
-The drawer's top left SHALL show the task's list as a pill in the list's color with its icon;
-choosing another list SHALL move the task there (saving pending edits first), keep it open in the
-drawer and show a notice.
+The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and
+the list's name in a text input. While the input has focus, the existing lists SHALL be suggested
+(all of them until the user types, then those matching the text, prefix matches first), followed
+by "New list" with a plus icon. Picking a list, or leaving the input or pressing Enter with the
+name of an existing list typed (ignoring case), SHALL move the task there (saving pending edits
+first), keep it open in the drawer and show a notice; any other text SHALL be reverted. Picking
+"New list" SHALL create a list named like the typed text and move the task there; without typed
+text it SHALL ask for the name first. While the suggestions are open, Enter and Escape SHALL act on
+them only; after Escape closed them, Arrow down SHALL open them again.
 
 #### Scenario: Move from the drawer
 - **WHEN** the user picks `Home` in the list pill
@@ -62,6 +68,21 @@ drawer and show a notice.
 - **GIVEN** a task of the red list `Work`
 - **WHEN** it is opened in the drawer
 - **THEN** the top left shows a red pill with the icon and the name of `Work`
+
+#### Scenario: Suggest matching lists
+- **GIVEN** the lists `Work`, `Homework` and `Wishlist` exist
+- **WHEN** the user types `w` in the list pill
+- **THEN** `Work` and `Wishlist` are suggested before `Homework`, followed by "New list"
+
+#### Scenario: Unknown name reverted
+- **GIVEN** the task is in `Work` and no list `Gardn` exists
+- **WHEN** the user types `Gardn` in the list pill and leaves it
+- **THEN** the pill shows `Work` again and the task stays in `Work`
+
+#### Scenario: New list from the drawer
+- **GIVEN** no list `Garden` exists
+- **WHEN** the user types `Garden` in the list pill and picks "New list"
+- **THEN** the list `Garden` is created and the task moves there
 
 #### Scenario: Notice and pending edits
 - **GIVEN** the user typed a new note
@@ -346,10 +367,11 @@ suggestion list is open, Enter and Escape SHALL act on the list only.
 
 ### Requirement: Keyboard saving
 
-Enter in the title or in a single-line text, date or time input (except the subtask and tag inputs)
+Enter in the title or in a single-line text, date or time input (except the subtask, tag and list
+inputs)
 SHALL save and close the drawer. Ctrl/Cmd+Enter anywhere in the drawer SHALL save and close it, and
-Ctrl/Cmd+Shift+Enter SHALL save, complete the task and close it, also while the tag suggestions are
-open and although Obsidian binds Ctrl/Cmd+Enter to a command.
+Ctrl/Cmd+Shift+Enter SHALL save, complete the task and close it, also while the tag or list
+suggestions are open and although Obsidian binds Ctrl/Cmd+Enter to a command.
 
 #### Scenario: Save and complete
 - **WHEN** the user edits the title and presses Ctrl+Shift+Enter

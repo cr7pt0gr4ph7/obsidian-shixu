@@ -105,6 +105,17 @@ describe("task lists", () => {
       expect(h.store.list("Work/Q1_Plan")).toBeTruthy();
     });
 
+    // @tg: verifies:: [[openspec:task-lists#Creating lists#From the list suggestions]]
+    it("creates a list from New list in the list suggestions of the New task dialog", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".sx-header-add")!);
+      await h.advance(30);
+      await h.type(h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement, "Garden");
+      await h.click(document.querySelector<HTMLElement>(".suggestion-container .sx-list-suggestion-new")!);
+      expect(h.vault.text(`${TASKS}/Garden.md`)).toMatch(/^# Garden\n*$/);
+      expect(listLabels(h)).toContain("Garden");
+    });
+
     // @tg: verifies:: [[openspec:task-lists#Creating lists]]
     it("trims the name, replaces forbidden characters, drops empty and dot segments, and works from the kanban column", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...ALL, boardLayout: "kanban" } });
@@ -601,7 +612,7 @@ describe("task lists", () => {
       await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
       expect(h.menu.titles()).toEqual(expected);
       await h.chooseMenu("New task");
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Home");
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Home");
     });
   });
 

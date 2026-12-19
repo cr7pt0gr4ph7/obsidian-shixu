@@ -1467,13 +1467,14 @@ export class TaskStore extends Events {
     if (emit) this.trigger("update");
   }
 
+  /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
   // @tg: implements:: [[openspec:task-lists#Creating lists]]
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
-  async addList(name: string): Promise<boolean> {
+  async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
-    if (!target) return false;
+    if (!target) return null;
     const { name: safe, path } = target;
-    if (this.app.vault.getAbstractFileByPath(path)) return false;
+    if (this.app.vault.getAbstractFileByPath(path)) return null;
     this.markSelfWrite(path);
     await this.createFile(path, `# ${listTitle(safe)}\n\n`);
     this.colorOf(safe);
@@ -1482,7 +1483,7 @@ export class TaskStore extends Events {
     await this.saveSettings();
     await this.load(false);
     this.trigger("update");
-    return true;
+    return safe;
   }
 
   // @tg: implements:: [[openspec:task-lists#Deleting lists]]

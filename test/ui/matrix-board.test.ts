@@ -14,7 +14,7 @@ const zoomIn = (h: Harness, q: string) => h.click(quad(h, q).querySelector(".sx-
 const selectedPriorities = (h: Harness) =>
   [...h.modal.contentEl.querySelectorAll(".sx-pri-pill")].filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
 const dialogDate = (h: Harness) => h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value;
-const dialogList = (h: Harness) => (h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value;
+const dialogList = (h: Harness) => (h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value;
 /** Friday 2026-12-18, used by the scenarios that name "today" */
 const DEC18 = { now: "2026-12-18T10:00", settings: { ...MATRIX, autoPostpone: false } };
 

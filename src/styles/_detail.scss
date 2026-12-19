@@ -564,9 +564,10 @@
   flex: 1;
 }
 
-.sx-detail .sx-detail-list-picker select.sx-detail-list-select {
-  appearance: none;
-  -webkit-appearance: none;
+.sx-detail .sx-detail-list-picker input.sx-detail-list-input {
+  // Grows with the list name, up to max-width
+  field-sizing: content;
+  min-width: 3ch;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -581,6 +582,9 @@
   outline: none !important;
   max-width: 145px;
   text-overflow: ellipsis;
+  &:focus {
+    cursor: text;
+  }
   @include phone {
     height: 34px !important;
     font-size: 14px !important;

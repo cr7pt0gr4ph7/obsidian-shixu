@@ -500,7 +500,7 @@
   color: #dbeafe !important;
 }
 
-.modal .sx-modal select.sx-field-list {
+.modal .sx-modal input.sx-field-list {
   // List picker (new task modal): follows the selected list's theme color
   background-color: color-mix(in srgb, var(--sx-c, #0071e3) 10%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 22%, transparent) !important;
@@ -653,6 +653,7 @@
 
 .modal .sx-addmodal button.sx-add-pill:focus,
 .modal .sx-addmodal select.sx-add-field:focus,
+.modal .sx-addmodal input.sx-field-list:focus,
 .modal .sx-addmodal input.sx-field-date:focus {
   outline: none !important;
   border-color: var(--sx-focus-ring) !important;

@@ -89,8 +89,9 @@ The new order SHALL be saved in the settings.
 
 ### Requirement: Creating lists
 
-The user SHALL be able to create a list from the `+` button of the sidebar's "My lists" group or
-the "New list" column of the kanban board. The name SHALL be trimmed, `/` SHALL separate subfolder
+The user SHALL be able to create a list from the `+` button of the sidebar's "My lists" group,
+the "New list" column of the kanban board, or "New list" in the list suggestions of the "New task"
+dialog and the detail drawer. The name SHALL be trimmed, `/` SHALL separate subfolder
 segments, the characters `\ : * ? " < > |` SHALL be replaced by `_`, and empty, `.` and `..`
 segments SHALL be dropped.
 
@@ -104,6 +105,10 @@ segments SHALL be dropped.
 
 #### Scenario: From the kanban board
 - **WHEN** the user clicks the "New list" column and enters `Garden`
+- **THEN** the list `Garden` is created
+
+#### Scenario: From the list suggestions
+- **WHEN** the user types `Garden` in the list input of the "New task" dialog and picks "New list"
 - **THEN** the list `Garden` is created
 
 #### Scenario: Name trimmed and segments dropped

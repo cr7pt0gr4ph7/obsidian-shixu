@@ -13,7 +13,7 @@ const selectedPresets = (h: Harness) => presets(h).filter((p) => p.getAttribute(
 const priPills = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-pri-pill")];
 const selectedPri = (h: Harness) => priPills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
 const tagInput = (h: Harness) => m(h).querySelector(".sx-add-tag-inp") as HTMLInputElement;
-const list = (h: Harness) => m(h).querySelector(".sx-field-list") as HTMLSelectElement;
+const list = (h: Harness) => m(h).querySelector(".sx-field-list") as HTMLInputElement;
 
 const slot = (h: Harness, hour: string) =>
   h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hour)!.querySelector(".sx-tl-slot") as HTMLElement;
@@ -228,6 +228,81 @@ describe("new task dialog", () => {
       expect(items.map((i) => text(i))).toEqual(["#travel"]);
       await t.click(items[0]);
       expect(tagInput(t).value.trim()).toBe("#work #travel");
+    });
+  });
+
+  describe("list input", () => {
+    const items = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
+    const shown = () => items().map((e) => text(e));
+
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#All lists on focus]]
+    it("suggests all lists and New list when the input gets focus", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: ALL });
+      await openDialog(h);
+      list(h).focus();
+      await settle();
+      expect(shown()).toEqual(["Home", "Work", "New list"]);
+      expect(items()[2].querySelector("[data-icon='plus']")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#List input]]
+    it("filters the lists by the typed text, prefix matches first, and picks one with Enter", async () => {
+      const h = await setup({ files: { Home: "", Homework: "", "Wishlist home": "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(list(h), "hom");
+      expect(shown()).toEqual(["Home", "Homework", "Wishlist home", "New listhom"]);
+      await h.press("ArrowDown", {}, list(h));
+      await h.press("Enter", {}, list(h));
+      expect(list(h).value).toBe("Homework");
+      expect(h.modals).toHaveLength(1);
+      await h.type(title(h), "a");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Homework")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#Name typed]]
+    it("chooses the list whose name is typed, ignoring case, and reverts other text", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: ALL });
+      await openDialog(h);
+      await h.change(list(h), "work");
+      expect(list(h).value).toBe("Work");
+      await h.change(list(h), "Gardn");
+      expect(list(h).value).toBe("Work");
+      // Text left in the input when the task is created
+      await h.type(list(h), "Gardn");
+      await h.type(title(h), "a");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+      expect(h.store.list("Gardn")).toBeFalsy();
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#New list typed]]
+    it("creates the typed list from New list and chooses it", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(list(h), "Garden");
+      expect(shown()).toEqual(["New listGarden"]);
+      await h.click(items()[0]);
+      expect(h.store.list("Garden")).toBeTruthy();
+      expect(list(h).value).toBe("Garden");
+      expect(h.notices.at(-1)).toBe('Created "Garden"');
+      await h.type(title(h), "dig");
+      await h.click(h.button("Create task", m(h)));
+      expect(h.lines("Garden")).toEqual(["- [ ] dig"]);
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#New list without a name]]
+    it("asks for the name when New list is picked without typing one", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      const dialog = await openDialog(h);
+      list(h).focus();
+      await settle();
+      await h.click(items().find((e) => text(e) === "New list")!);
+      expect(h.modals).toHaveLength(2);
+      await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Garden");
+      await h.click(h.button("OK", h.modal.contentEl));
+      expect(h.store.list("Garden")).toBeTruthy();
+      expect((dialog.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Garden");
     });
   });
 

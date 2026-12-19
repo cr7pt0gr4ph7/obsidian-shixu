@@ -1011,7 +1011,7 @@ describe("main view", () => {
       h.root.focus();
       await h.press("n", {}, h.root);
       const m = h.modal.contentEl;
-      expect((m.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Home");
+      expect((m.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Home");
       expect((m.querySelector(".sx-add-tag-inp") as HTMLInputElement).value).toBe("#errand");
     });
 
@@ -1019,7 +1019,7 @@ describe("main view", () => {
     it("presets today in My day and Schedule, the selected day in My month, the matrix filters, else the last used list", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" } });
       const due = () => (h.modal.contentEl.querySelector(".sx-add-field-col:nth-child(2) input") as HTMLInputElement).value;
-      const list = () => (h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value;
+      const list = () => (h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value;
       const openAdd = async () => {
         for (const m of [...h.modals]) m.close();
         await h.click(h.$(".sx-header-add")!);
@@ -1047,7 +1047,7 @@ describe("main view", () => {
       await h.click(h.railItem("All"));
       await openAdd();
       expect(due()).toBe("");
-      await h.change(h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement, "Work");
+      await h.change(h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement, "Work");
       await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, "new one");
       await h.click(h.button("Create task", h.modal.contentEl));
       await openAdd();
@@ -1080,7 +1080,7 @@ describe("main view", () => {
       await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-20");
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
-      expect((m.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Work");
+      expect((m.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Work");
       expect((m.querySelector(".sx-add-field-col:nth-child(2) input") as HTMLInputElement).value).toBe("2026-12-20");
     });
 
@@ -1088,7 +1088,7 @@ describe("main view", () => {
     it("presets the list of the previous new task and no date in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Errands: "- [ ] b" }, settings: { defaultSection: "list" } });
       await h.click(h.$(".sx-header-add")!);
-      await h.change(h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement, "Errands");
+      await h.change(h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement, "Errands");
       await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, "buy milk");
       await h.click(h.button("Create task", h.modal.contentEl));
       expect(h.lines("Errands")).toContain("- [ ] buy milk");
@@ -1096,7 +1096,7 @@ describe("main view", () => {
 
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
-      expect((m.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Errands");
+      expect((m.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Errands");
       expect((m.querySelector(".sx-add-field-col:nth-child(2) input") as HTMLInputElement).value).toBe("");
     });
   });

@@ -26,6 +26,7 @@
   import SmartPreview from "../controls/SmartPreview.svelte";
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";
+  import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:567eba0d9ce8"}
@@ -46,6 +47,7 @@
   let note = $state("");
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
+  let listEl: HTMLInputElement | undefined = $state();
 
   // ---------- Subtasks ----------
 
@@ -120,6 +122,16 @@
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
   let repeat = $state(initial.repeat && REPEATS.includes(initial.repeat) ? initial.repeat : "");
 
+  // The list is typed with suggestions of the existing lists and "New list"
+  let listSuggest: ListSuggest | null = null;
+  const listInput: Attachment<HTMLInputElement> = (el) => {
+    listSuggest = new ListSuggest(app, el, store, { current: () => listName, onPick: (name) => (listName = name) });
+    return () => {
+      listSuggest?.close();
+      listSuggest = null;
+    };
+  };
+
   let tagSuggest: TagSuggest | null = null;
   const tagInput: Attachment<HTMLInputElement> = (el) => {
     tagSuggest = new TagSuggest(app, el, store, { multi: true });
@@ -140,6 +152,8 @@
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
   async function submit(markDone = false) {
     if (submitting) return;
+    // Text typed in the list input counts if it names a list
+    listSuggest?.commitText();
     const v = title.trim();
     if (!v) {
       titleEl?.focus();
@@ -196,6 +210,7 @@
       if (ev.key !== "Enter" || isImeEvent(ev)) return;
       const withMod = ev.ctrlKey || ev.metaKey;
       if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
+      if (!withMod && ev.target === listEl && listSuggest?.consumes(ev)) return;
       // Enter in the subtask input adds a subtask instead
       if (!withMod && ev.target === subAddEl) return;
       const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
@@ -297,9 +312,15 @@
 <div class="sx-add-sec">
   <div class="sx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
   <div class="sx-add-row">
-    <select class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}" style:--sx-c={listColorVar(store.colorOf(listName))} bind:value={listName}>
-      {#each store.lists as l (l.name)}<option value={l.name}>{l.name}</option>{/each}
-    </select>
+    <input
+      class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}"
+      style:--sx-c={listColorVar(store.colorOf(listName))}
+      type="text"
+      aria-label={tr("view.changeList")}
+      value={listName}
+      bind:this={listEl}
+      {@attach listInput}
+    />
     <select class="sx-add-field sx-field-repeat" bind:value={repeat}>
       {#each REPEATS as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
     </select>
