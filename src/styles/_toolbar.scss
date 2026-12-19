@@ -544,7 +544,7 @@
   display: none !important;
 }
 
-@include phone-header {
+@include header-more {
   button.sx-mobile-more-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
@@ -589,6 +589,21 @@
         height: 15px;
       }
     }
+  }
+  // The `⋯` button takes over the rest; the search box, date navigation, day spans and layout switch stay
+  &.sx-cmp-more {
+    .sx-collapsible,
+    .sx-undo-btn,
+    .sx-hide-done-toggle,
+    .sx-hide-done-btn,
+    .sx-month-done-toggle {
+      display: none !important;
+    }
+  }
+  // Outside the phone header `⋯` has the size of the other header buttons, so the header keeps its height
+  &.sx-cmp-more:not(.sx-cmp-phone) button.sx-mobile-more-btn:not(.clickable-icon) {
+    width: 28px;
+    height: 28px;
   }
   &.sx-cmp-span {
     .sx-seg-long {

@@ -139,10 +139,13 @@ Outside the phone layout the header SHALL stay on one line by collapsing control
 as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show only their icon, then
 "Hide completed" becomes an icon button showing a checked box (`square-check-big`) while completed
 tasks are shown and an empty box (`square`) while they are hidden, with the tooltip "Hide
-completed" or "Show completed", then the day span
-buttons read "1", "3" and "7", and last the header becomes the phone header (see mobile "Phone
-layout"). Each step keeps the earlier ones, and the steps are undone as soon as the header fits
-without them. Collapsed buttons keep their label as their tooltip.
+completed" or "Show completed", then the day span buttons read "1", "3" and "7", then the `⋯`
+button appears with the full menu of mobile "Mobile overflow menu" while "Report", sort, "Batch",
+"Groups", "Hide completed" ("Completed only" in "My month") and "Undo" leave the header and only the
+search box, the date navigation, the day span buttons, the layout switch and `+` stay, and last the
+header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
+the steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
+their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
@@ -152,8 +155,14 @@ without them. Collapsed buttons keep their label as their tooltip.
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Batch" and "Groups" buttons and an icon-only "Hide completed" button
 - **THEN** the day span buttons read "1", "3" and "7"
 
+#### Scenario: Menu button before the phone header
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with the first three steps, but wide enough for its search box, date navigation and day spans
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯` and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed" or "Undo"
+- **WHEN** the user opens `⋯`
+- **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
+
 #### Scenario: Phone header when nothing else helps
-- **GIVEN** "My day" is shown in a pane too narrow for the header even with all three other steps
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with all other steps
 - **THEN** the header becomes the single-row phone header with search and `⋯` buttons
 
 #### Scenario: Hide completed as an icon button

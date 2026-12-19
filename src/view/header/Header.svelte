@@ -233,7 +233,7 @@
       ></button>
       <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if ctx.section === "month"}
-        <label class="sx-toggle">
+        <label class="sx-toggle sx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
           <span>{tr("view.completedOnly")}</span>
         </label>

@@ -42,6 +42,13 @@ $phone-max: 760px;
   }
 }
 
+// The `⋯` button shows from the "more" collapse step on, which the phone header includes.
+@mixin header-more {
+  @include phone-or(" .sx-header.sx-cmp-more") {
+    @content;
+  }
+}
+
 // The menu button opens the drawer, so it shows only with both the drawer and the phone header.
 @mixin rail-drawer-header {
   @include phone-or(".sx-rail-drawer .sx-header.sx-cmp-phone") {

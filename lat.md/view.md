@@ -136,7 +136,7 @@ The bar above the board: the section title and the controls that apply to it, su
 
 The header never wraps: while it would, [[src/view/header/fit.ts#fitHeader]] collapses controls step by step, refitting on every resize and content change.
 
-The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7"; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the layout is measured synchronously; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Batch" and "Groups" show only their icon; "Hide completed" becomes an icon button, checked (`square-check-big`) while completed tasks are shown and empty (`square`) while they are hidden; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the layout is measured synchronously; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 

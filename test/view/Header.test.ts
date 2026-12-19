@@ -59,17 +59,24 @@ describe("fitHeader", () => {
     expect([...el.classList]).toEqual(STEPS);
   });
 
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Menu button before the phone header]]
+  it("moves the other controls into the ⋯ menu after shortening the day spans", () => {
+    const el = fakeHeader(800, 1000, [50, 50, 50, 100]);
+    expect(fitHeader(el)).toBe(4);
+    expect([...el.classList]).toEqual([...STEPS, "sx-cmp-more"]);
+  });
+
   // @tg: verifies:: [[openspec:main-view#Header stays on one line#Phone header when nothing else helps]]
   it("switches to the phone header when it wraps even with all other steps", () => {
     const el = fakeHeader(800, 1000, [50, 50, 50]);
-    expect(fitHeader(el)).toBe(4);
-    expect([...el.classList]).toEqual([...STEPS, "sx-cmp-phone"]);
+    expect(fitHeader(el)).toBe(5);
+    expect([...el.classList]).toEqual([...STEPS, "sx-cmp-more", "sx-cmp-phone"]);
   });
 
   // @tg: verifies:: [[openspec:main-view#Header stays on one line#Wider pane]]
   it("undoes the steps once there is room again", () => {
     const el = fakeHeader(800, 1000, [50, 50, 50]);
-    expect(fitHeader(el)).toBe(4);
+    expect(fitHeader(el)).toBe(5);
     const wide = fakeHeader(800, 820, [50, 50, 50]);
     wide.className = el.className;
     expect(fitHeader(wide)).toBe(1);
@@ -78,7 +85,7 @@ describe("fitHeader", () => {
 
   it("applies every step without measuring for a phone, and measures at a given width", () => {
     const phone = fakeHeader(800, 100, []);
-    expect(fitHeader(phone, { phone: true })).toBe(4);
+    expect(fitHeader(phone, { phone: true })).toBe(5);
     const el = fakeHeader(1000, 880, [50, 50, 50]);
     expect(fitHeader(el, { width: 800 })).toBe(2);
     expect(el.style.maxWidth).toBe("");
@@ -90,7 +97,7 @@ describe("fitLayout", () => {
   it("always uses the phone header and the drawer in a phone window", () => {
     const header = fakeHeader(400, 100, []);
     const root = fakeRoot(400, header);
-    expect(fitLayout(root, header, 196, true)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, 196, true)).toEqual({ level: 5, drawer: true });
     expect(root.classList).toContain("sx-rail-drawer");
   });
 
@@ -98,7 +105,7 @@ describe("fitLayout", () => {
   it("turns the sidebar into a drawer when the view is at most 760 pixels wide and the header is the phone header", () => {
     const header = fakeHeader(504, 1000, [50, 50, 50]);
     const root = fakeRoot(700, header);
-    expect(fitLayout(root, header, 196, false)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, 196, false)).toEqual({ level: 5, drawer: true });
     expect(root.classList).toContain("sx-rail-drawer");
   });
 
@@ -106,7 +113,7 @@ describe("fitLayout", () => {
   it("keeps the sidebar beside the phone header in a view wider than 760 pixels", () => {
     const header = fakeHeader(800, 1000, [50, 50, 50]);
     const root = fakeRoot(1000, header);
-    expect(fitLayout(root, header, 196, false)).toEqual({ level: 4, drawer: false });
+    expect(fitLayout(root, header, 196, false)).toEqual({ level: 5, drawer: false });
     expect(root.classList).not.toContain("sx-rail-drawer");
   });
 
@@ -124,7 +131,7 @@ describe("fitLayout", () => {
     const header = fakeHeader(700, 600, [20, 20, 20]);
     const root = fakeRoot(700, header);
     root.classList.add("sx-rail-drawer");
-    expect(fitLayout(root, header, 196, false)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, 196, false)).toEqual({ level: 5, drawer: true });
     // Once it fits beside the sidebar, both switch back
     const roomy = fakeHeader(700, 480, []);
     const root2 = fakeRoot(700, roomy);
