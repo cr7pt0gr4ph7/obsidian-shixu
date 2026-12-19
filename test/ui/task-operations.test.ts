@@ -720,6 +720,16 @@ describe("task operations", () => {
       expect(h.titles(h.row("q"))).toEqual(["a"]);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Drop a completed subtask on a task]]
+    it("expands the completed subtasks of the task a completed subtask is dropped on", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [x] a\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
+      await expand(h, "p");
+      await h.click(h.$(".sx-sub-done-toggle", h.row("p"))!);
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "- [ ] q 📅 2026-12-05", "  - [ ] x", "  - [x] a"]);
+      expect(h.titles(h.row("q"))).toEqual(["x", "a"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not into its own subtasks]]
     it("does not drop a subtask into its own subtasks", async () => {
       const md = "- [ ] p 📅 2026-12-05\n  - [ ] a\n    - [ ] a1";

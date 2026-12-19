@@ -312,13 +312,14 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 ### Requirement: Manual order of subtasks
 
-On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under
-that subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that
-task. The parent can be the same task, another task or a task in another list; the subtask keeps
-its own subtasks, note and attributes, and the parent it lands in is expanded. A subtask SHALL NOT
-be dropped into its own subtasks, and the move SHALL be undoable in one step. Top-level tasks
-dropped on rows keep their list and day order behavior, and a subtask dropped elsewhere (a list,
-an end zone, a day, a quadrant) is handled like a top-level task.
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under that
+subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that task.
+The parent can be the same task, another task or a task in another list; the subtask keeps its own
+subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
+also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
+move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
+behavior, and a subtask dropped elsewhere (a list, an end zone, a day, a quadrant) is handled like a
+top-level task.
 
 #### Scenario: Reorder subtasks of a task
 - **GIVEN** today's task p with the subtasks a, b, c
@@ -334,6 +335,11 @@ an end zone, a day, a quadrant) is handled like a top-level task.
 - **GIVEN** today's tasks p with the subtask a and q in another list, without subtasks
 - **WHEN** the user drags a onto q
 - **THEN** a is written under q in q's list, removed from p's list, and q is expanded
+
+#### Scenario: Drop a completed subtask on a task
+- **GIVEN** today's tasks p with the completed subtask a, shown, and q with the open subtask x, collapsed
+- **WHEN** the user drags a onto q
+- **THEN** q's subtasks and its completed subtasks are expanded, showing x and a
 
 #### Scenario: Not into its own subtasks
 - **GIVEN** today's task p with the subtask a, which has the subtask a1

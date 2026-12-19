@@ -264,8 +264,9 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
       ev.stopPropagation();
       const parent = isSubtask ? ctx.store.parentOf(taskId) : ctx.store.find(taskId)?.task;
       if (!parent) return;
-      // Show where the subtask went
+      // Show where the subtask went: expand the parent's subtasks, and their completed group for a completed subtask
       ctx.expanded.add(parent.id);
+      if (ctx.store.find(draggedId)?.task.status !== " ") ctx.expandedDoneSubs.add(parent.id);
       void ctx.store.moveSubtask(draggedId, parent.id, isSubtask ? taskId : null);
     });
   });
