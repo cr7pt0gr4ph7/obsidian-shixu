@@ -743,7 +743,7 @@ describe("task operations", () => {
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#In a list board]]
-    it("reorders and moves subtasks in a list board, and the end zone still makes a subtask a top-level task", async () => {
+    it("reorders and moves subtasks in a list board", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: { defaultSection: "list" } });
       await expand(h, "p");
       await h.drag(h.row("b"), h.row("a"));
@@ -751,8 +751,27 @@ describe("task operations", () => {
       await h.drag(h.row("a"), h.row("q"));
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "- [ ] q", "  - [ ] a"]);
       expect(h.titles(h.row("q"))).toEqual(["a"]);
-      await h.drag(h.row("b"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
-      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] q", "  - [ ] a", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not to the top level]]
+    it("does not let a subtask become a top-level task by drag and drop", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      const before = { home: h.file("Home"), work: h.file("Work") };
+      const writes = h.vault.writes.length;
+      const targets = [
+        h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!,
+        h.$(".sx-list-section[data-list='Home']")!,
+        h.$(".sx-list-section[data-list='Work']")!,
+        h.railItem("Work"),
+      ];
+      for (const target of targets) {
+        const finish = await h.dragOver(h.row("a"), target);
+        expect(h.$$(".is-drag-over, .is-drop-before, .is-drop-into")).toEqual([]);
+        await finish();
+      }
+      expect({ home: h.file("Home"), work: h.file("Work") }).toEqual(before);
+      expect(h.vault.writes.length).toBe(writes);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]

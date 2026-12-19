@@ -2,6 +2,7 @@
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
+  import { draggingSubtask } from "../task/dragDrop";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
@@ -44,7 +45,7 @@
     if (ev.dataTransfer?.types.includes("text/shixu-col")) {
       ev.preventDefault();
       dropBefore = true;
-    } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
+    } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !draggingSubtask(ctx)) {
       ev.preventDefault();
       dragOver = true;
     }
@@ -59,7 +60,7 @@
       return;
     }
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
-    if (taskId) {
+    if (taskId && !draggingSubtask(ctx)) {
       ev.preventDefault();
       await ctx.store.moveTask(taskId, list.name);
       new Notice(tr("view.movedToList", { name: list.name }));

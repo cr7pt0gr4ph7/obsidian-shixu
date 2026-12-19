@@ -90,7 +90,7 @@ Because the view postpones overdue tasks as it opens, an overdue repeating task 
 
 A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]

@@ -37,6 +37,16 @@ function clearDropMarks(ctx: ShixuViewContext) {
   ctx.contentEl.querySelectorAll(".is-drag-over, .is-drop-before, .is-drop-into").forEach((el) => el.classList.remove("is-drag-over", "is-drop-before", "is-drop-into"));
 }
 
+/**
+ * Whether the task being dragged is a subtask. Subtasks are only moved between tasks by drag and drop
+ * (subtaskDropTarget): the targets that would make one a top-level task (list rows, end zones, list sections and
+ * columns, sidebar lists) refuse it
+ */
+// @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+export function draggingSubtask(ctx: ShixuViewContext): boolean {
+  return !!ctx.draggingTaskId && !!ctx.store.parentOf(ctx.draggingTaskId);
+}
+
 /** Switch to manual sort before a manual reorder */
 async function ensureManualSort(ctx: ShixuViewContext) {
   const st = ctx.store.getSettings();
@@ -68,9 +78,8 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
     });
     if (inlineListName) {
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
-      const draggingSubtask = () => !!ctx.draggingTaskId && !!ctx.store.parentOf(ctx.draggingTaskId);
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask()) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
         ev.preventDefault();
         ev.stopPropagation();
         row.classList.add("is-drop-before");
@@ -79,7 +88,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove("is-drop-before");
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId || draggingSubtask()) return;
+        if (!draggedId || draggedId === taskId || draggingSubtask(ctx)) return;
         ev.preventDefault();
         ev.stopPropagation();
         void (async () => {
@@ -100,7 +109,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
   if (isCoarsePointer()) return undefined;
   return listeners((zone, on) => {
     on("dragover", (ev) => {
-      if (!ev.dataTransfer?.types.includes(TASK)) return;
+      if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
       zone.classList.add("is-drop-before");
@@ -109,7 +118,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
     on("drop", (ev) => {
       zone.classList.remove("is-drop-before");
       const draggedId = ev.dataTransfer?.getData(TASK);
-      if (!draggedId) return;
+      if (!draggedId || draggingSubtask(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
       void (async () => {
@@ -125,7 +134,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
 export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
   return listeners((col, on) => {
     on("dragover", (ev) => {
-      if (ev.dataTransfer?.types.includes(TASK) || ev.dataTransfer?.types.includes(COL)) {
+      if ((ev.dataTransfer?.types.includes(TASK) && !draggingSubtask(ctx)) || ev.dataTransfer?.types.includes(COL)) {
         ev.preventDefault();
         col.classList.add("is-drag-over");
       }
@@ -137,6 +146,7 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
       col.classList.remove("is-drag-over");
       const taskId = ev.dataTransfer?.getData(TASK);
       if (taskId) {
+        if (draggingSubtask(ctx)) return;
         ev.preventDefault();
         void ctx.store.moveTask(taskId, listName);
         return;

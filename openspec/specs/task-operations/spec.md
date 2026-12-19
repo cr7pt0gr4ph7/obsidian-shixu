@@ -318,8 +318,9 @@ The parent can be the same task, another task or a task in another list; the sub
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
 move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
-behavior, and a subtask dropped elsewhere (a list, an end zone, a day, a quadrant) is handled like a
-top-level task.
+behavior. A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
+sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
+drawer's list selector still move it to a list).
 
 #### Scenario: Reorder subtasks of a task
 - **GIVEN** today's task p with the subtasks a, b, c
@@ -350,6 +351,11 @@ top-level task.
 - **GIVEN** the list `Home` shows p with the subtasks a, b, and q
 - **WHEN** the user drags b onto a, then a onto q
 - **THEN** `Home.md` lists p with the subtask b, then q with the subtask a
+
+#### Scenario: Not to the top level
+- **GIVEN** the list `Home` shows p with the subtask a, and the list `Work` in the sidebar
+- **WHEN** the user drags a onto the end zone of `Home`, the section of `Home` or the list `Work`
+- **THEN** no target is highlighted and nothing changes
 
 #### Scenario: Undo a subtask move
 - **GIVEN** a subtask was moved to another task by drag and drop
