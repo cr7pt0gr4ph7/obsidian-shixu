@@ -1,3 +1,6 @@
+---
+status: deferred
+---
 ## Why
 
 With "Write list figures to frontmatter" on (change `list-figures-in-frontmatter`), the plugin
@@ -6,7 +9,7 @@ tasks by hand in the Markdown editor, or another tool changes the file, the figu
 until the list's next change in the plugin or until the user runs "Update list figures". A Bases
 dashboard of a user who mostly works in the editor is therefore often wrong.
 
-This change is recorded as an open proposal. It is not scheduled; it needs the first change and a
+This change is recorded as a deferred proposal. It is not scheduled; it needs the first change and a
 decision on the risks below.
 
 ## What Changes
