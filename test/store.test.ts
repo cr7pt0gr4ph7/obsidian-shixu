@@ -425,6 +425,86 @@ describe("TaskStore subtask ordering", () => {
   });
 });
 
+describe("TaskStore moveToNewTask", () => {
+  const setup = (md: string) => {
+    const written = new Map<string, string>();
+    const app = {
+      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+    };
+    const store = new TaskStore(app as never, () => ({ ...DEFAULT_SETTINGS, setCreatedDate: false }));
+    const tasks = parseMarkdown(md, "L:");
+    store.lists = [{ name: "L", path: "T/L.md", frontmatter: "", preamble: "", tasks }] as never;
+    const id = (title: string) => {
+      let found = "";
+      const walk = (ts: typeof tasks) => ts.forEach((t) => (t.title === title ? (found = t.id) : walk(t.children)));
+      walk(store.lists[0].tasks);
+      return found;
+    };
+    return { store, written, id };
+  };
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a subtask to a new task]]
+  it("inserts a copy of the parent with the subtask right after its task", async () => {
+    const { store, written, id } = setup("- [ ] p #work [重要::是] 📅 2026-12-05 ^blk\n  > note\n  - [ ] a\n  - [ ] b\n    - [ ] b1\n- [ ] q\n");
+    const newId = await store.moveToNewTask(id("b"));
+    expect(newId).toBeTruthy();
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "p", "q"]);
+    const n = store.find(newId!)!.task;
+    expect(n).toMatchObject({ important: true, due: "2026-12-05", tags: ["work"], note: ["note"] });
+    expect(n.blockId).toBeUndefined();
+    expect(n.children.map((c) => c.title)).toEqual(["b"]);
+    expect(n.children[0].children.map((c) => c.title)).toEqual(["b1"]);
+    expect(written.get("T/L.md")).toContain("  - [ ] a\n- [ ] p");
+    expect(store.canUndo).toBe(true);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a nested subtask]]
+  it("copies the direct parent of a nested subtask and inserts after the top-level task", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n    - [ ] a1\n- [ ] q\n");
+    const a = id("a");
+    const newId = await store.moveToNewTask(id("a1"));
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "a", "q"]);
+    expect(store.find(newId!)!.task.children.map((c) => c.title)).toEqual(["a1"]);
+    expect(store.find(a)!.task.children).toEqual([]);
+  });
+
+  it("refuses top-level tasks", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n");
+    expect(await store.moveToNewTask(id("p"))).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Cancel moving a subtask to a new task]]
+  it("cancels through the undo step when nothing changed in between", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n");
+    const newId = (await store.moveToNewTask(id("b")))!;
+    let undone = 0;
+    store.undo = async () => {
+      undone++;
+      return null;
+    };
+    expect(await store.cancelMoveToNewTask(newId)).toBe(true);
+    expect(undone).toBe(1);
+  });
+
+  it("puts the subtask back by hand when something else changed in between", async () => {
+    const { store, written, id } = setup("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n- [ ] q\n");
+    const newId = (await store.moveToNewTask(id("b")))!;
+    await store.update(id("q"), { important: true });
+    expect(await store.cancelMoveToNewTask(newId)).toBe(true);
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "q"]);
+    expect(store.find(id("p"))!.task.children.map((c) => c.title)).toEqual(["a", "b", "c"]);
+    expect(written.get("T/L.md")).toContain("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n- [ ] q");
+  });
+
+  it("can no longer be cancelled once kept", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n");
+    const newId = (await store.moveToNewTask(id("a")))!;
+    store.endMoveToNewTask(newId);
+    expect(await store.cancelMoveToNewTask(newId)).toBe(false);
+    expect(store.lists[0].tasks).toHaveLength(2);
+  });
+});
+
 describe("emoji shorthands ⏫ / 🔺", () => {
   it("are recognized when disabled, and written as fields", () => {
     const line = parse("- [ ] 评审 ⏫ 🔺 📅 2026-12-10");

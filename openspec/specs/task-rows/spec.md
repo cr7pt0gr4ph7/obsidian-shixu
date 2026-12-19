@@ -230,7 +230,7 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
-complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
+complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", for subtasks "Move to new task" (see "Moving a subtask to a new task"), in "My day" and "My week" for top-level
 tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
 
 #### Scenario: Postpone a week
@@ -279,6 +279,33 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 - **GIVEN** a touch device
 - **WHEN** the user touches a task row and moves the finger 20 pixels within 500 ms
 - **THEN** no menu opens
+
+### Requirement: Moving a subtask to a new task
+
+"Move to new task" in a subtask's menu SHALL move it to a new task right below its task (see
+task-operations "Moving a subtask to a new task"), expand the new task's row and show its title as
+an empty, focused field whose placeholder is the parent's title, like the "Add task" field. Enter or
+moving the focus out of the field SHALL keep the new task, titled with the typed text, or with the
+parent's title if nothing was typed, and turn the field back into the title. Escape SHALL cancel the
+operation and return to the state before "Move to new task". The menu of a top-level task SHALL NOT
+offer it.
+
+#### Scenario: Menu item only for subtasks
+- **WHEN** the user opens the menu of a subtask
+- **THEN** "Move to new task" follows "Move to tomorrow"; the menu of a top-level task has no such item
+
+#### Scenario: Keep the parent's title
+- **GIVEN** the task "Plan trip" with the subtask "Book hotel"
+- **WHEN** the user chooses "Move to new task" on "Book hotel" and presses Enter without typing
+- **THEN** a new task "Plan trip" with the subtask "Book hotel" follows the first one
+
+#### Scenario: Type a title
+- **WHEN** the user chooses "Move to new task", types "Hotel" and presses Enter or clicks elsewhere
+- **THEN** the new task is titled "Hotel"
+
+#### Scenario: Escape cancels
+- **WHEN** the user chooses "Move to new task" and presses Escape in the field
+- **THEN** the subtask is back under its parent at its old position and the new task is gone
 
 ### Requirement: Dragging tasks
 

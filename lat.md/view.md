@@ -168,6 +168,14 @@ On hover or focus a `⋯` button over the row's right end opens the task menu, a
 - defines:: [[openspec:task-rows#Task menu]]
 - defines:: [[openspec:task-rows#Row frame]]
 
+### Move to new task
+
+The menu of a subtask offers "Move to new task" below "Move to tomorrow": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
+
+Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[src/view/context.svelte.ts#ShixuViewContext#moveToNewTask]] and [[src/view/context.svelte.ts#ShixuViewContext#finishNewTaskDraft]]; the field is in `src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
+
+- defines:: [[openspec:task-rows#Moving a subtask to a new task]]
+
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
 
 In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
