@@ -1,6 +1,7 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
+import { Notice } from "obsidian";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
@@ -92,4 +93,24 @@ export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLEle
   setBatchMode(ctx, true);
   batchClick(ctx, id, rowEl, { ...mods, shift: false });
   ctx.render();
+}
+
+/**
+ * Apply a batch action to every selected task, then end batch mode and report how many tasks `fn` changed. Used by
+ * the batch bar and by the task menu of a selected row.
+ */
+// @tg: implements:: [[openspec:task-operations#Batch actions]]
+export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
+  const ids = [...ctx.batchIds];
+  if (!ids.length) return;
+  const n = await fn(ids);
+  setBatchMode(ctx, false);
+  ctx.render();
+  if (n > 0) new Notice(msg(n));
+}
+
+/** Whether a task menu opened on task `id` acts on the whole batch selection: batch mode is on and the task is selected */
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+export function menuActsOnBatch(ctx: ShixuViewContext, id: string): boolean {
+  return ctx.batchMode && ctx.batchIds.has(id);
 }

@@ -1903,6 +1903,39 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /** Mark the open tasks among `ids` as failed (repeating tasks spawn no next occurrence, as with a single task) */
+  // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+  async batchFail(ids: string[]) {
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
+    const now = today();
+    for (const h of hits) {
+      h.task.status = "-";
+      h.task.completedAt = now;
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /** Reopen the completed and failed tasks among `ids` */
+  // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+  async batchReopen(ids: string[]) {
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status !== " ");
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
+    for (const h of hits) {
+      h.task.status = " ";
+      h.task.completedAt = null;
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchPostpone(ids: string[], dateStr: string) {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);

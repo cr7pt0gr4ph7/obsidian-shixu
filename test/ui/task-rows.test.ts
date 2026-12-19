@@ -427,6 +427,64 @@ describe("task rows", () => {
     });
   });
 
+  describe("task menu of a batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
+    const select = async (h: Harness, ...titles: string[]) => {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Reschedule the selection from a row's menu]]
+    it("reschedules every selected task from a selected row's menu", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b", "- [ ] c 📅 2026-12-06"]);
+      expect(h.notices).toContain("Moved 2 tasks to tomorrow");
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu items of a batch selection]]
+    it("offers the actions that apply to several tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "- [ ] c" }));
+      await h.click(h.$(".sx-done-head")!);
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Delete"]);
+      // Home holds every selected task, so it is left out
+      expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
+      await h.chooseMenu("Move to list", "Work");
+      expect(h.lines("Home")).toEqual([]);
+      expect(h.lines("Work")).toEqual(["- [ ] c", "- [ ] a", "- [x] b ✅ 2026-12-01"]);
+      expect(h.notices).toContain('Moved 2 tasks to "Work"');
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Mark the selection as failed in one undo step]]
+    it("marks every selected task as failed in one undo step", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Mark failed");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05", "- [-] b ❌ 2026-12-05"]);
+      expect(h.notices).toContain("Marked 2 tasks as failed");
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu of a row outside the selection]]
+    it("acts only on an unselected row and keeps the selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a");
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles()).toContain("Edit details");
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b 📅 2026-12-06"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+  });
+
   describe("row frame", () => {
     // The row's own element: its border, the glow's hit ring (a pseudo-element, which events target it with) and the
     // space around its subtasks. jsdom has no layout, so tests click the element itself.

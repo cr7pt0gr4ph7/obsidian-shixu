@@ -231,7 +231,8 @@ Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pre
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete". In batch mode the menu
+of a selected row acts on the whole selection instead (see "Task menu of a batch selection").
 
 #### Scenario: Postpone a week
 - **GIVEN** today is 2026-12-05
@@ -346,6 +347,37 @@ have a border in its task's list color, as the circle it replaces has.
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** each row's checkbox has the size and position its circle had, and the title and meta information stay where they were
+
+### Requirement: Task menu of a batch selection
+
+In batch mode, the task menu (see "Task menu") of a selected row SHALL apply its actions to every selected task,
+not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
+tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
+tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
+"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
+"Delete". "Edit details" and "Open file" SHALL be left out. As with the batch bar's actions, each action SHALL be one
+undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
+that is not selected SHALL be the usual task menu and act only on that row, leaving the selection as it is.
+
+#### Scenario: Reschedule the selection from a row's menu
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user right-clicks `a` and chooses "Move to tomorrow"
+- **THEN** `a` and `c` get tomorrow's date, `b` keeps its date, a notice reports 2 tasks moved to tomorrow and batch mode ends
+
+#### Scenario: Menu items of a batch selection
+- **GIVEN** batch mode with an open and a completed task selected
+- **WHEN** the user right-clicks one of them
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list" and "Delete", and no "Edit details" or "Open file"
+
+#### Scenario: Mark the selection as failed in one undo step
+- **GIVEN** batch mode with two open tasks selected
+- **WHEN** the user chooses "Mark failed" in the menu of one of them, then undoes once
+- **THEN** both tasks were marked failed, and after the undo both are open again
+
+#### Scenario: Menu of a row outside the selection
+- **GIVEN** batch mode with the task `a` selected and `b` not
+- **WHEN** the user right-clicks `b` and chooses "Move to tomorrow"
+- **THEN** only `b` gets tomorrow's date, `a` stays selected and batch mode stays on
 
 ### Requirement: Enter batch mode with Shift+click
 
