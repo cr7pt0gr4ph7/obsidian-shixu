@@ -164,7 +164,7 @@ export class ShixuViewContext {
     if (label) new Notice(tr("view.undone", { label }));
   }
 
-  // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]]
+  // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]] {reviewed: "fp:5579bcdbf2f0"}
   openContextAddModal(overrides?: {
     dateStr?: string;
     timeStr?: string;

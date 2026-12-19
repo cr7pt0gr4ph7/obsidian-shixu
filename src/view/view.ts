@@ -76,7 +76,7 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:b3e55b9abf15"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));

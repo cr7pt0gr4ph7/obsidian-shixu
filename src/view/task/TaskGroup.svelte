@@ -11,7 +11,7 @@
   import { visibleGroupRows } from "./group";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:93b31d1ee57b"}
+  // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:e1d08691568f"}
   let {
     ctx,
     rows,
@@ -45,7 +45,7 @@
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
   const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
 
-  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:93b31d1ee57b"}
+  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:e1d08691568f"}
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
     else ctx.expandedDoneCols.add(colKey);

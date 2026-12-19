@@ -7,7 +7,7 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listRows } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#Single list]]
+  // @tg: implements:: [[openspec:list-boards#Single list]] {reviewed: "fp:000b5ba394da"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const l = $derived.by(() => {
