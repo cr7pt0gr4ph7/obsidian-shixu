@@ -698,6 +698,23 @@ describe("task rows", () => {
       expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Select all shelved tasks]]
+    it("selects every row of the shelved tasks card and keeps it expanded", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📑\n- [ ] b 📅 2026-12-06 📑\n- [ ] c 📅 2026-12-05" },
+        settings: { defaultSection: "day", autoPostpone: false },
+      });
+      await h.click(h.button("Batch"));
+      const shelf = dayCard(h, /^Shelved tasks$/);
+      const box = all(h.$(".sx-day-card-head", shelf)!)!;
+      await h.toggle(box);
+      expect(h.$(".sx-day-card-body", shelf)).not.toBeNull();
+      expect(checked(h, shelf).sort()).toEqual(["a", "b"]);
+      expect(checked(h, dayCard(h, /^Today/))).toEqual([]);
+      expect(box.checked).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Deselect a whole card]]
     it("deselects all rows of a card whose rows are all selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
