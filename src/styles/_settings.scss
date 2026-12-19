@@ -95,3 +95,39 @@
     background: none;
   }
 }
+
+// Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
+// current value and a chevron, and on the page a header with a "Back" button before its name.
+.sx-settings {
+  .sx-settings-page-link {
+    cursor: pointer;
+    .setting-item-control {
+      gap: var(--size-4-1);
+    }
+    button.clickable-icon {
+      box-shadow: none;
+      background: none;
+      color: var(--text-faint);
+    }
+    &:hover button.clickable-icon {
+      color: var(--text-muted);
+    }
+  }
+  .sx-settings-page-value {
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    white-space: nowrap;
+  }
+  .sx-settings-page-header {
+    justify-content: flex-start;
+    gap: var(--size-4-2);
+    .sx-settings-back {
+      flex: none;
+      width: auto;
+      height: auto;
+      padding: var(--size-2-2);
+      box-shadow: none;
+      background: none;
+    }
+  }
+}
