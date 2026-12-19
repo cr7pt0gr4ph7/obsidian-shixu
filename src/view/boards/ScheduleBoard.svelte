@@ -31,7 +31,7 @@
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
         if (hideDone && t.status !== " ") continue;
-        if (!matchesQuery(ctx, t)) continue;
+        if (!matchesQuery(ctx, t, l.name, false)) continue;
         const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
         if (!matchDay) continue;
         if (t.time) {

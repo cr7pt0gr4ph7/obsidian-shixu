@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { MEMOS, setup, settle, text } from "./harness";
+import { css, MEMOS, setup, settle, text } from "./harness";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
 
@@ -773,6 +773,476 @@ describe("main view", () => {
       expect(h.ctx.activeTag).toBeNull();
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["a", "b"]);
       expect(h.$(".sx-rail-tag-clear")).toBeNull();
+    });
+  });
+
+  describe("list filter", () => {
+    const FILES = {
+      Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05",
+      Work: "- [ ] c #x 📅 2026-12-05\n- [ ] d 📅 2026-12-06",
+    };
+
+    // @tg: verifies:: [[openspec:main-view#List filter#List name after the tags]]
+    it.each(["day", "week", "month"])("names the list after the tags in %s, but not in All", async (section) => {
+      const h = await setup({ files: FILES, settings: { defaultSection: section as never } });
+      const meta = h.$(".sx-task-meta", h.row("a"))!;
+      expect([...meta.children].map((el) => el.className.split(" ")[0])).toEqual(expect.arrayContaining(["sx-task-tag", "sx-task-list"]));
+      const parts = [...meta.children].map((el) => el.textContent);
+      expect(parts.indexOf("Home")).toBe(parts.indexOf("#x") + 1);
+      await h.click(h.railItem("All"));
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter]]
+    it("shows no list name on subtasks or completed tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n\t- [ ] sub\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" }, settings: { hideDoneByView: { tasks: true, plan: false, month: true }, defaultSection: "week" } });
+      expect(h.$(".sx-task-list", h.row("a"))).not.toBeNull();
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      expect(h.$(".sx-task-list", h.row("sub"))).toBeNull();
+      expect(h.$(".sx-task-list", h.row("done"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filter by list]]
+    it("filters all boards to the clicked list", async () => {
+      const h = await setup({ files: FILES, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
+      expect(h.titles().sort()).toEqual(["c", "d"]);
+      // The click filters, it doesn't open the task
+      expect(h.detail).toBeNull();
+      await h.click(h.railItem("All"));
+      expect(h.titles()).toEqual(["c", "d"]);
+      await h.click(h.railItem("Matrix"));
+      expect(h.titles().sort()).toEqual(["c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filter by list]]
+    it("filters the shelved tasks card by the list too", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] s1 [shelved::yes]", Work: "- [ ] s2 [shelved::yes]" } });
+      expect(h.titles().sort()).toEqual(["a", "s1", "s2"]);
+      await h.click(h.$(".sx-task-list", h.row("s2"))!);
+      expect(h.titles()).toEqual(["s2"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Click the list again]]
+    it("clears the list filter when the list is clicked again", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.titles()).toEqual(["c", "d"]);
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.titles().sort()).toEqual(["a", "b", "c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter]]
+    it("replaces a tag filter with the clicked list", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!);
+      expect(h.titles().sort()).toEqual(["a", "c"]);
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
+      expect(h.titles()).toEqual(["c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#New task in the filtered list]]
+    it("presets the filtered list in New task", async () => {
+      const h = await setup({ files: FILES, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-task-list", h.row("c"))!);
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLSelectElement).value).toBe("Work");
+    });
+  });
+
+  describe("filtering from a task row", () => {
+    const FILES = {
+      Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] parent 📅 2026-12-05\n\t- [ ] child #x",
+      Work: "- [ ] c 📅 2026-12-05",
+    };
+    const NEG_X = { kind: "tag", value: "x", negated: true };
+
+    describe("with Shift", () => {
+      const SHIFT_FILES = {
+        Home: "- [ ] h1 #x 📅 2026-12-05\n- [ ] h2 #y 📅 2026-12-05",
+        Work: "- [ ] w1 #x 📅 2026-12-05\n- [ ] w2 📅 2026-12-05",
+        Errands: "- [ ] e1 #x 📅 2026-12-05",
+      };
+      const tag = (v: string, negated = false) => ({ kind: "tag", value: v, negated });
+      const list = (v: string, negated = false) => ({ kind: "list", value: v, negated });
+      const chip = (h: Awaited<ReturnType<typeof setup>>, row: string, sel = ".sx-task-tag") => h.$(sel, h.row(row))!;
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Add a filter with Shift]]
+      it("adds a filter to the active ones", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        await h.click(chip(h, "h1"));
+        await h.click(chip(h, "w1", ".sx-task-list"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([tag("x"), list("Work")]);
+        expect(h.titles()).toEqual(["w1"]);
+        expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+        expect(h.detail).toBeNull();
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Remove a filter with Shift]]
+      it("removes an active filter", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [tag("x"), list("Work")];
+        await settle();
+        await h.click(chip(h, "w1"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([list("Work")]);
+        expect(h.titles()).toEqual(["w1", "w2"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#A click replaces the filters]]
+      it("replaces the active filters on a click without Shift", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [tag("x"), list("Home")];
+        await settle();
+        await h.click(chip(h, "h1", ".sx-task-list"));
+        expect(h.ctx.filters).toEqual([list("Home")]);
+        await h.click(chip(h, "h2"));
+        expect(h.ctx.filters).toEqual([tag("y")]);
+        expect(h.titles()).toEqual(["h2"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Ctrl+Shift+click adds a negative filter]]
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Ctrl+Shift+click replaces the positive filter]]
+      it("adds a negative filter with Ctrl+Shift, replacing the positive one", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        await h.click(chip(h, "w1", ".sx-task-list"));
+        await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
+        expect(h.titles()).toEqual(["w2"]);
+        await h.click(h.byText(".sx-filterbar .sx-filter-pill", "-#x ×"));
+        await h.click(chip(h, "w1"), { shiftKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x")]);
+        await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
+        expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
+        expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["Work ×", "-#x ×"]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Several lists]]
+      it("shows the tasks of any of the lists filtered for, with all of the tags filtered for", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        h.ctx.filters = [list("Home"), list("Work")];
+        await settle();
+        expect(h.titles().sort()).toEqual(["h1", "h2", "w1", "w2"]);
+        await h.click(chip(h, "h1"), { shiftKey: true });
+        expect(h.titles().sort()).toEqual(["h1", "w1"]);
+        h.ctx.filters = [...h.ctx.filters, tag("y")];
+        await settle();
+        expect(h.titles()).toEqual([]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Filtering from a task row]]
+      it("doesn't select text on Shift+click", async () => {
+        const h = await setup({ files: SHIFT_FILES });
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+        chip(h, "h1").dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true);
+        const plain = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+        chip(h, "h1").dispatchEvent(plain);
+        expect(plain.defaultPrevented).toBe(false);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a tag]]
+    it("hides the tasks tagged with a Ctrl+clicked tag, but not those with only a tagged subtask", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+      expect(h.titles().filter((t) => t !== "child").sort()).toEqual(["b", "c", "parent"]);
+      const pill = h.byText(".sx-filterbar .sx-filter-pill", "-#x ×");
+      expect(pill.classList).toContain("is-negated");
+      expect(h.detail).toBeNull();
+      // The sidebar's tag entry stays off: it shows the tag filtered for, not against
+      expect(h.railItem("x").classList).not.toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a list]]
+    it("hides the tasks of a Ctrl+clicked list", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-list", h.row("c"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: true }]);
+      expect(h.titles().filter((t) => t !== "child").sort()).toEqual(["a", "b", "parent"]);
+      expect(h.byText(".sx-filterbar .sx-filter-pill", "-Work ×")).toBeTruthy();
+      // The negative list filter applies to every board
+      await h.click(h.railItem("All"));
+      expect(h.titles().filter((t) => t !== "child")).toEqual(["a", "b", "parent"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Tooltips]]
+    it("tells what a click on a tag or list shows, with and without Ctrl", async () => {
+      const h = await setup({ files: FILES });
+      const tag = h.$(".sx-task-tag", h.row("a"))!;
+      const list = h.$(".sx-task-list", h.row("a"))!;
+      expect(tag.title).toBe("Show only tasks tagged with #x");
+      expect(list.title).toBe("Show only tasks from Home");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
+      await settle();
+      expect(tag.title).toBe("Show only tasks not tagged with #x");
+      expect(list.title).toBe("Show only tasks not from Home");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
+      await settle();
+      expect(tag.title).toBe("Show only tasks tagged with #x");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Cmd on macOS]]
+    it("negates with Cmd like with Ctrl", async () => {
+      const h = await setup({ files: FILES });
+      await h.click(h.$(".sx-task-tag", h.row("a"))!, { metaKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row]]
+    it("replaces a negative filter with the positive one on a plain click, and clears the only filter on a second Ctrl+click", async () => {
+      const h = await setup({ files: FILES });
+      const tag = () => h.$(".sx-task-tag", h.row("a"))!;
+      await h.click(tag(), { ctrlKey: true });
+      await h.click(h.$(".sx-filterbar .sx-filter-pill")!);
+      await h.click(tag());
+      expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+      await h.click(tag(), { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([NEG_X]);
+      // `a` is hidden now: Ctrl+click the tag of the subtask, the only filter, to clear it
+      await h.click(h.$(".sx-chevron", h.row("parent"))!);
+      await h.click(h.$(".sx-task-tag", h.row("child"))!, { ctrlKey: true });
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Red while Ctrl is held]]
+    it("marks the tags and lists of the rows red while Ctrl is held", async () => {
+      const h = await setup({ files: FILES, width: 1200 });
+      const tag = h.$(".sx-task-tag", h.row("a"))!;
+      const list = h.$(".sx-task-list", h.row("a"))!;
+      expect(tag.classList).not.toContain("is-negating");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
+      await settle();
+      expect(tag.classList).toContain("is-negating");
+      expect(list.classList).toContain("is-negating");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
+      await settle();
+      expect(tag.classList).not.toContain("is-negating");
+      // Ctrl pressed while another window had the focus: the pointer entering the chip tells
+      tag.dispatchEvent(new MouseEvent("mouseenter", { ctrlKey: true }));
+      await settle();
+      expect(tag.classList).toContain("is-negating");
+      window.dispatchEvent(new Event("blur"));
+      await settle();
+      expect(tag.classList).not.toContain("is-negating");
+      // The hover color of a negating chip is red, the theme color otherwise
+      const rules = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]) as CSSStyleRule[];
+      const color = (sel: string) => rules.filter((r) => r.selectorText?.split(/,\s*/).includes(sel)).map((r) => r.style.color);
+      expect(color(".sx-root .sx-task .sx-task-tag.is-negating:hover")).toEqual(["var(--sx-red)"]);
+      expect(color(".sx-root .sx-task .sx-task-list.is-negating:hover")).toEqual(["var(--sx-red)"]);
+      expect(color(".sx-root .sx-task .sx-task-tag:hover")).toContain("var(--sx-primary)");
+    });
+  });
+
+  describe("filter pills", () => {
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Pill per filter]]
+    it("shows a removable pill per filter and removes only the clicked one", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05", Work: "- [ ] c #x 📅 2026-12-05\n- [ ] d 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: false },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      await settle();
+      expect(h.titles()).toEqual(["c"]);
+      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+      expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+      expect(h.titles().sort()).toEqual(["a", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Pill tooltips]]
+    it("tells which filter a pill removes", async () => {
+      const h = await setup({ files: { Home: "- [ ] report a 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: true },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      h.ctx.query = "report";
+      await settle();
+      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => [text(el), el.title])).toEqual([
+        ["-#x ×", "Remove '-#x' filter"],
+        ["Work ×", "Remove 'Work' filter"],
+        ['"report" ×', "Remove 'report' filter"],
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Tooltip of an active tag pill]]
+    it("gives the active tag pill of the list boards a tooltip", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b #y" }, settings: { defaultSection: "list" } });
+      await h.click(h.byText(".sx-filter-pill", "#x"));
+      expect(h.byText(".sx-filter-pill", "#x").title).toBe("Remove '#x' filter");
+      expect(h.byText(".sx-filter-pill", "#y").title).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#List pill in the list boards]]
+    it("follows the tag pills with pills for the other filters in the list boards", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x", Work: "- [ ] c" }, settings: { defaultSection: "list" } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      await settle();
+      const pills = h.$$(".sx-filterbar .sx-filter-pill").map((el) => text(el));
+      expect(pills.slice(-2)).toEqual(["#x", "Work ×"]);
+      expect(h.titles()).toEqual(["c"]);
+      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.titles()).toEqual(["a", "c"]);
+    });
+  });
+
+  describe("removing all filters", () => {
+    const clearAll = (h: Awaited<ReturnType<typeof setup>>) => h.$(".sx-filterbar .sx-filter-clear-all") as HTMLButtonElement;
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Remove all filters]]
+    it("removes the tag and list filters and the search in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05\n- [ ] report b 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-05" } });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: false },
+        { kind: "list", value: "Work", negated: true },
+      ];
+      h.ctx.query = "report";
+      await settle();
+      const btn = clearAll(h);
+      expect(btn.previousElementSibling).toBeNull();
+      expect(btn.disabled).toBe(false);
+      expect(btn.title).toBe("Remove all filters");
+      expect(h.$(".sx-filter-clear-idle", btn)!.dataset.icon).toBe("filter");
+      expect(h.$(".sx-filter-clear-hover", btn)!.dataset.icon).toBe("filter-x");
+      await h.click(btn);
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.ctx.query).toBe("");
+      expect(h.$(".sx-filterbar")).toBeNull();
+      expect(h.titles().sort()).toEqual(["a", "c", "report b"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#List boards]]
+    it("resets the quick filter of the list boards", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x [urgent::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.byText(".sx-filter-pill", "Urgent"));
+      h.ctx.activeTag = "x";
+      await settle();
+      expect(h.titles()).toEqual(["a"]);
+      await h.click(clearAll(h));
+      expect(h.ctx.quickFilter).toBe("all");
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.byText(".sx-filter-pill", "All").classList).toContain("is-active");
+      expect(h.titles()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Matrix]]
+    it("resets the list and date filters of the matrix", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05", Work: "- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "quadrant" } });
+      await h.change(h.$(".sx-quad-filter-sel") as HTMLSelectElement, "Work");
+      await h.click(h.byText(".sx-quad-filterbar .sx-filter-pill", "Today"));
+      expect(h.titles()).toEqual(["b"]);
+      expect(clearAll(h).nextElementSibling?.classList).toContain("sx-quad-filter-sel");
+      await h.click(clearAll(h));
+      expect(h.ctx.quadListFilter).toBe("");
+      expect(h.ctx.quadDateFilter).toBe("all");
+      expect(h.titles().sort()).toEqual(["a", "b", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Removing all filters#Nothing to remove]]
+    it("is disabled while there is nothing to remove", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" }, settings: { defaultSection: "list" }, width: 1200 });
+      expect(clearAll(h).disabled).toBe(true);
+      // Not hovered: the filter icon, not the "remove filters" one. Both lie in the same grid cell and only their
+      // visibility changes, so the icon doesn't shift on hover
+      const idle = css(h.$(".sx-filter-clear-idle", clearAll(h))!);
+      const hover = css(h.$(".sx-filter-clear-hover", clearAll(h))!);
+      expect(css(clearAll(h)).display).toMatch(/grid$/);
+      expect([idle.visibility, hover.visibility]).toEqual(["visible", "hidden"]);
+      expect([idle.display, hover.display]).toEqual(["flex", "flex"]);
+      expect([idle.gridArea, hover.gridArea]).toEqual([idle.gridArea, idle.gridArea]);
+      expect(clearAll(h).title).toBe("");
+      await h.click(h.byText(".sx-filter-pill", "#x"));
+      expect(clearAll(h).disabled).toBe(false);
+    });
+  });
+
+  describe("filter bar overlay", () => {
+    /** Resize observers that run when the test says so (jsdom has none) */
+    class FakeResizeObserver {
+      static all: FakeResizeObserver[] = [];
+      constructor(readonly cb: () => void) {
+        FakeResizeObserver.all.push(this);
+      }
+      observe() {}
+      disconnect() {
+        FakeResizeObserver.all = FakeResizeObserver.all.filter((o) => o !== this);
+      }
+    }
+
+    /** Open the view with a filter bar whose height is `bar.h`, and a board whose scroll position can be set */
+    async function setupOverlay() {
+      FakeResizeObserver.all = [];
+      vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+      const h = await setup({
+        files: { Home: Array.from({ length: 30 }, (_, i) => `- [ ] t${i} #x 📅 2026-12-05`).join("\n") },
+        width: 1200,
+      });
+      vi.unstubAllGlobals();
+      // Obsidian defines the scrollbar's width, which the boards' padding uses
+      document.body.style.setProperty("--scrollbar-width", "12px");
+      const bar = { h: 0 };
+      const overlay = h.$(".sx-filterbar-overlay")!;
+      Object.defineProperty(overlay, "offsetHeight", { get: () => bar.h });
+      let top = 0;
+      Object.defineProperty(h.board, "scrollTop", { get: () => top, set: (v: number) => (top = Math.max(0, v)) });
+      const resize = async (height: number) => {
+        bar.h = height;
+        for (const o of FakeResizeObserver.all) o.cb();
+        await settle();
+      };
+      return { h, resize, overlay };
+    }
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay]]
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#Usable with the drawer open]]
+    it("lies over the top of the board, between the drawer's backdrop and the drawer", async () => {
+      const { h, overlay } = await setupOverlay();
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      expect(h.$(".sx-filterbar")!.parentElement).toBe(overlay);
+      expect(overlay.parentElement).toBe(h.$(".sx-body"));
+      expect(overlay.nextElementSibling).toBe(h.board);
+      expect(css(overlay).position).toBe("absolute");
+      await h.click(h.row("t0"));
+      const z = (sel: string) => Number(css(h.$(sel)!).zIndex);
+      expect(z(".sx-filterbar-overlay")).toBeGreaterThan(z(".sx-drawer-backdrop"));
+      expect(z(".sx-filterbar-overlay")).toBeLessThan(z(".sx-detail"));
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#At the top]]
+    it("pads the board by the bar's height, so the first task is below it at the top", async () => {
+      const { h, resize } = await setupOverlay();
+      const body = h.$(".sx-body")!;
+      expect(body.style.getPropertyValue("--sx-filterbar-h")).toBe("");
+      expect(css(h.board).paddingTop).toBe("14px");
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      await resize(32);
+      expect(body.style.getPropertyValue("--sx-filterbar-h")).toBe("32px");
+      expect(h.board.scrollTop).toBe(0);
+      // The board's own padding (14px) plus the bar
+      expect(css(h.board).paddingTop).toBe("46px");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter bar overlay#Scrolled down]]
+    it("scrolls a scrolled board along with the bar's height, so the tasks on screen stay put", async () => {
+      const { h, resize } = await setupOverlay();
+      h.board.scrollTop = 300;
+      await h.click(h.$(".sx-task-tag", h.row("t0"))!);
+      await resize(32);
+      expect(h.board.scrollTop).toBe(332);
+      // A second row of pills
+      await resize(60);
+      expect(h.board.scrollTop).toBe(360);
+      await h.click(h.$(".sx-filterbar .sx-filter-pill")!);
+      await resize(0);
+      expect(h.board.scrollTop).toBe(300);
+      expect(h.$(".sx-body")!.style.getPropertyValue("--sx-filterbar-h")).toBe("0px");
     });
   });
 

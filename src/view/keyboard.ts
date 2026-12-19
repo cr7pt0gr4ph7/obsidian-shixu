@@ -41,9 +41,9 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
         ctx.selectedId = null;
         ctx.render();
       });
-    } else if (ctx.query || ctx.activeTag) {
+    } else if (ctx.query || ctx.filters.length) {
       ctx.query = "";
-      ctx.activeTag = null;
+      ctx.filters = [];
       ctx.render();
     }
     return;

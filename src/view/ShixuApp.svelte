@@ -5,7 +5,6 @@
   import RailResizer from "./rail/RailResizer.svelte";
   import { clampRailWidth } from "./rail/rail";
   import Header from "./header/Header.svelte";
-  import FilterBar from "./header/FilterBar.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
 
@@ -26,7 +25,6 @@
 <RailResizer {ctx} />
 <div class="sx-main">
   <Header {ctx} />
-  <FilterBar {ctx} />
   <Body {ctx} />
   {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
     <BatchBar {ctx} />

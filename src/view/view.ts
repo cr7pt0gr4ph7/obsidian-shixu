@@ -9,6 +9,7 @@ import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
+import { negateKey } from "./filters";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -67,6 +68,13 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+    // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
+    const win = this.contentEl.ownerDocument.defaultView ?? window;
+    const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));
+    this.registerDomEvent(win, "keydown", trackNegate);
+    this.registerDomEvent(win, "keyup", trackNegate);
+    this.registerDomEvent(win, "blur", () => (this.ctx.negateHeld = false));
     this.lastRenderedDay = today();
     const defSec = this.ctx.store.getSettings().defaultSection as Section | undefined;
     if (defSec && SECTIONS.some((x) => x.key === defSec)) {

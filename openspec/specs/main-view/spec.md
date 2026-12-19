@@ -336,6 +336,179 @@ group in the sidebar SHALL show a clear button.
 - **WHEN** the user clicks the pill or the clear button
 - **THEN** the tag filter is cleared
 
+### Requirement: List filter
+
+On "My day", "My week" and "My month" the row of an open top-level task SHALL show the name of its
+list after its tags. Clicking the list name SHALL filter all task boards to the tasks of that list,
+like clicking a tag chip filters them by the tag; clicking it again while it is the only filter SHALL
+clear the filter. A new task SHALL get the filtered list as its list where no other list applies.
+
+#### Scenario: List name after the tags
+- **GIVEN** "My day" is shown and the task `- [ ] a #x 📅 2026-12-05` is in the list `Home`
+- **THEN** its row shows `#x` followed by `Home`
+- **WHEN** "All" is shown
+- **THEN** its row shows `#x` but not the list name
+
+#### Scenario: Filter by list
+- **GIVEN** "My day" shows tasks of the lists `Home` and `Work`
+- **WHEN** the user clicks `Work` on a task row
+- **THEN** all boards show only tasks of `Work`
+
+#### Scenario: Click the list again
+- **GIVEN** the list filter `Work` is the only filter
+- **WHEN** the user clicks `Work` on a task row again
+- **THEN** the list filter is cleared
+
+#### Scenario: New task in the filtered list
+- **GIVEN** "My week" is shown, filtered to the list `Work`
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with the list `Work`
+
+### Requirement: Filtering from a task row
+
+A click on a tag chip or list name in a task row SHALL replace the active tag and list filters with
+that tag or list, showing only the tasks with that tag or in that list; while it is the only filter,
+the click SHALL clear it. A Shift+click SHALL instead add the filter to the active ones, replacing its
+opposite (`-#tag` for `#tag` and the other way round), or remove it if it is active already. A task
+SHALL be shown if it has all of the tags filtered for and is in one of the lists filtered for. With Ctrl (Cmd on macOS) held, a click and a Shift+click SHALL do the same
+with a negative filter, shown as `-#tag` or `-List`, which hides the tasks tagged with the tag (not those with only a subtask tagged with it) or
+in the list. While Ctrl or Cmd is held, a tag or list name under the pointer SHALL be highlighted in
+red instead of the theme color. On hover a tag chip SHALL show the tooltip "Show only tasks tagged
+with #tag" and a list name "Show only tasks from List"; while Ctrl or Cmd is held the tooltips SHALL
+read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
+
+#### Scenario: Add a filter with Shift
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user Shift+clicks the list `Work` on a task row
+- **THEN** both filters `#x` and `Work` are active, and only tasks tagged `#x` in `Work` are shown
+
+#### Scenario: Remove a filter with Shift
+- **GIVEN** "My day" is filtered to `#x` and `Work`
+- **WHEN** the user Shift+clicks `#x` on a task row
+- **THEN** only the filter `Work` stays active
+
+#### Scenario: A click replaces the filters
+- **GIVEN** "My day" is filtered to `#x` and `Work`
+- **WHEN** the user clicks `#y` on a task row
+- **THEN** only the filter `#y` is active
+
+#### Scenario: Ctrl+Shift+click adds a negative filter
+- **GIVEN** "My day" is filtered to `Work`
+- **WHEN** the user Ctrl+Shift+clicks `#x` on a task row
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Ctrl+Shift+click replaces the positive filter
+- **GIVEN** "My day" is filtered to `Work` and `#x`
+- **WHEN** the user Ctrl+Shift+clicks `#x` on a task row
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Several lists
+- **GIVEN** the list filters `Home` and `Work` are active
+- **THEN** the tasks of `Home` and of `Work` are shown
+- **WHEN** the user Shift+clicks `#x` on a task row
+- **THEN** only the tasks tagged `#x` in `Home` or `Work` are shown
+
+#### Scenario: Exclude a tag
+- **GIVEN** "My day" shows `a #x` and `b`
+- **WHEN** the user Ctrl+clicks `#x` on the row of `a`
+- **THEN** only `b` is shown and the filter bar shows `-#x ×`
+
+#### Scenario: Exclude a list
+- **GIVEN** "My day" shows tasks of the lists `Home` and `Work`
+- **WHEN** the user Ctrl+clicks `Work` on a task row
+- **THEN** only the tasks of `Home` are shown and the filter bar shows `-Work ×`
+
+#### Scenario: Red while Ctrl is held
+- **GIVEN** the pointer is over the chip `#x`
+- **WHEN** the user holds Ctrl
+- **THEN** the chip is red instead of the theme color, and returns to the theme color when Ctrl is released
+
+#### Scenario: Tooltips
+- **GIVEN** the interface is English and "My day" shows `a #x` in the list `Home`
+- **THEN** the chip `#x` has the tooltip "Show only tasks tagged with #x" and `Home` the tooltip "Show only tasks from Home"
+- **WHEN** the user holds Ctrl
+- **THEN** the tooltips are "Show only tasks not tagged with #x" and "Show only tasks not from Home"
+
+#### Scenario: Cmd on macOS
+- **WHEN** the user Cmd+clicks `#x` on a task row
+- **THEN** the filter `-#x` is set, as with Ctrl
+
+### Requirement: Filter pills
+
+Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
+tag and `List ×` for a list (`-#tag ×` and `-List ×` when negated); clicking a pill SHALL remove only
+that filter. In the list boards the tag pills of the most used tags show their filters; pills for the
+other active filters SHALL follow them. On hover, a pill that removes a filter SHALL show the tooltip
+"Remove 'filter' filter", with the filter as the pill shows it or the search text.
+
+#### Scenario: Pill per filter
+- **GIVEN** "My day" is shown and filtered to `#x` and the list `Work`
+- **THEN** the filter bar shows the pills `#x ×` and `Work ×`
+- **WHEN** the user clicks `Work ×`
+- **THEN** only the filter `#x` stays active
+
+#### Scenario: Pill tooltips
+- **GIVEN** the interface is English, "My day" is filtered to `-#x` and `Work`, and the search holds `report`
+- **THEN** the pills have the tooltips "Remove '-#x' filter", "Remove 'Work' filter" and "Remove 'report' filter"
+
+#### Scenario: Tooltip of an active tag pill
+- **GIVEN** "All" is shown, filtered by the tag pill `#x`
+- **THEN** the pill `#x` has the tooltip "Remove '#x' filter", and the other tag pills have none
+
+#### Scenario: List pill in the list boards
+- **GIVEN** the list filter `Work` is active
+- **WHEN** "All" is shown
+- **THEN** a pill `Work ×` follows the tag pills
+
+### Requirement: Removing all filters
+
+Every filter bar SHALL start with a faint filter icon. While any filter of the shown board is active
+(the search, tag and list filters, the quick filter of the list boards, the list and date filters of
+the matrix), hovering it SHALL turn it into a "remove filters" icon with the tooltip "Remove all
+filters", and clicking it SHALL remove all of them. With no active filter it SHALL do nothing.
+
+#### Scenario: Remove all filters
+- **GIVEN** "My day" is filtered to `#x` and `-Work`, and the search holds `report`
+- **WHEN** the user clicks the filter icon at the start of the filter bar
+- **THEN** no filter is active, the search is empty and the filter bar is hidden
+
+#### Scenario: List boards
+- **GIVEN** "All" shows the quick filter "Urgent" and the tag filter `#x`
+- **WHEN** the user clicks the filter icon
+- **THEN** the quick filter "All" is selected and the tag filter is cleared
+
+#### Scenario: Matrix
+- **GIVEN** the matrix is filtered to the list `Work` and "Today"
+- **WHEN** the user clicks the filter icon
+- **THEN** the matrix shows all lists and dates
+
+#### Scenario: Nothing to remove
+- **GIVEN** "All" with the quick filter "All" and no other filter
+- **THEN** the filter icon is grayed out and disabled
+
+### Requirement: Filter bar overlay
+
+The filter bar SHALL lie over the top of the board rather than above it, and the board SHALL pad its
+content by the bar's height: scrolled to the top, the board SHALL look as if the bar were above it,
+and when the bar appears, disappears or changes height while the board is scrolled down, the tasks on
+screen SHALL stay where they are. Scrolled content SHALL pass under the translucent bar.
+
+#### Scenario: At the top
+- **GIVEN** "My day" is scrolled to the top
+- **WHEN** the user clicks a tag chip and the filter bar appears
+- **THEN** the first task is shown below the filter bar
+
+#### Scenario: Scrolled down
+- **GIVEN** "My day" is scrolled down by 300 pixels
+- **WHEN** the filter bar appears, 32 pixels high
+- **THEN** the board is scrolled by 332 pixels, so the tasks on screen do not move
+- **WHEN** the filter bar disappears again
+- **THEN** the board is scrolled back by 300 pixels
+
+#### Scenario: Usable with the drawer open
+- **GIVEN** a task is open in the drawer
+- **THEN** the filter bar is shown above the drawer's backdrop, and below the drawer
+
 ### Requirement: Keyboard shortcuts
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
@@ -417,8 +590,8 @@ Obsidian switch to another tab.
 
 The `+` button of the header and `N` SHALL open "New task" with: today's date in "My day" and
 "Schedule", the selected day in "My month", today or the chosen day in "Matrix" when that date filter
-is active, the shown list in a list section, the matrix's list filter, otherwise the list used for
-the previous new task; and the active tag filled in.
+is active, the shown list in a list section, the matrix's list filter, the list of an active list
+filter, otherwise the list used for the previous new task; and the active tag filled in.
 
 #### Scenario: New task in a list
 - **GIVEN** the list `Home` is shown and `#errand` is the active tag

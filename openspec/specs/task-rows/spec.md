@@ -39,7 +39,8 @@ the title instead, so the title keeps the row's full width.
 ### Requirement: Row meta information
 
 For an
-open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, the repeat rule
+open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, on "My day", "My
+week" and "My month" the name of its list, the repeat rule
 (`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
 or is overdue. Overdue dates SHALL be highlighted.
@@ -105,8 +106,8 @@ marked by priority color.
 ### Requirement: Row actions
 
 Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
-drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip SHALL toggle that tag
-filter. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
+drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
+by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
 non-empty title, Escape cancels.
 
 #### Scenario: Rename in place

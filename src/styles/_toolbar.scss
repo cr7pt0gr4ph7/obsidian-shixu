@@ -107,6 +107,21 @@
   }
 }
 
+// The filter bar lies over the top of the board, which pads its content by the bar's height: showing or hiding
+// the bar doesn't move a scrolled board, and the board's content scrolls under the translucent bar
+.sx-filterbar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  // Above the drawer's backdrop, below the drawer itself, so the filters stay usable while a task is open
+  z-index: 26;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+}
+
 .sx-filterbar {
   // Lightweight filter bar (quiet and low-noise, not visually dominant)
   display: flex;
@@ -167,9 +182,59 @@
     background-color: var(--sx-primary-soft);
     color: var(--sx-primary);
   }
+  &.is-active.is-negated:not(.clickable-icon) {
+    // A negative filter (`-#tag`, `-List`)
+    background-color: rgba(239, 68, 68, 0.08);
+    color: var(--sx-red);
+  }
   &.sx-filter-reset:not(.clickable-icon) {
     background-color: rgba(239, 68, 68, 0.08);
     color: var(--sx-red);
+  }
+}
+
+// "Remove all filters" at the start of the filter bar: a faint filter icon that turns into a "remove filters"
+// icon on hover, while there is a filter to remove
+.sx-root button.sx-filter-clear-all {
+  // Both icons share one grid cell and only their visibility changes on hover, so the icon doesn't shift
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0 2px 0 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  opacity: 0.7;
+  cursor: pointer;
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .sx-filter-clear-idle,
+  .sx-filter-clear-hover {
+    grid-area: 1 / 1;
+    display: flex;
+  }
+  .sx-filter-clear-hover {
+    visibility: hidden;
+  }
+  &:hover:not(:disabled) {
+    opacity: 1;
+    color: var(--sx-red);
+    background: var(--sx-hover);
+    .sx-filter-clear-idle {
+      visibility: hidden;
+    }
+    .sx-filter-clear-hover {
+      visibility: visible;
+    }
+  }
+  .svg-icon {
+    width: 14px;
+    height: 14px;
   }
 }
 

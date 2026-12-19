@@ -1,7 +1,17 @@
 <script lang="ts">
-  // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for an active tag or search
+  // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
   import { tr } from "../../i18n";
-  import { QUICK_FILTERS, type QuickFilter } from "../filters";
+  import {
+    anyFilterActive,
+    clearAllFilters,
+    filterLabel,
+    hasFilter,
+    QUICK_FILTERS,
+    removeFilter,
+    type QuickFilter,
+    type ViewFilter,
+  } from "../filters";
+  import { icon } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
 
@@ -14,6 +24,10 @@
     void ctx.rev;
     return ctx.store.allTags().slice(0, 8);
   });
+  // Active filters without a tag pill of their own in the list boards' bar
+  const extraFilters = $derived(
+    ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
+  );
 
   // @tg: implements:: [[openspec:list-boards#Quick filters]]
   function setQuick(key: QuickFilter) {
@@ -24,12 +38,22 @@
 
   // @tg: implements:: [[openspec:list-boards#Tag pills]]
   function toggleTag(tag: string) {
-    ctx.activeTag = ctx.activeTag === tag ? null : tag;
+    const f: ViewFilter = { kind: "tag", value: tag, negated: false };
+    if (hasFilter(ctx, f)) removeFilter(ctx, f);
+    else ctx.activeTag = tag;
     ctx.render();
   }
 
-  function clearTag() {
-    ctx.activeTag = null;
+  // @tg: implements:: [[openspec:main-view#Filter pills]]
+  function clearFilter(f: ViewFilter) {
+    removeFilter(ctx, f);
+    ctx.render();
+  }
+
+  const active = $derived(anyFilterActive(ctx));
+
+  function clearAll() {
+    clearAllFilters(ctx);
     ctx.render();
   }
 
@@ -42,28 +66,63 @@
 {#if ctx.section === "list" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="sx-filterbar">
+    {@render clearAllButton()}
     {#each filters as f (f.key)}
-      <button class="sx-filter-pill" class:is-active={current === f.key && !ctx.activeTag} onclick={() => setQuick(f.key)}>{f.label}</button>
+      <button class="sx-filter-pill" class:is-active={current === f.key && !ctx.filters.length} onclick={() => setQuick(f.key)}>{f.label}</button>
     {/each}
     {#if tags.length}
       <span class="sx-filter-sep"></span>
       {#each tags as item (item.tag)}
-        <button class="sx-filter-pill sx-filter-tag" class:is-active={ctx.activeTag === item.tag} onclick={() => toggleTag(item.tag)}>
+        <button
+          class="sx-filter-pill sx-filter-tag"
+          class:is-active={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false })}
+          title={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined}
+          onclick={() => toggleTag(item.tag)}
+        >
           #{item.tag}
         </button>
       {/each}
     {/if}
+    {#if extraFilters.length}
+      <span class="sx-filter-sep"></span>
+      {@render filterPills(extraFilters)}
+    {/if}
   </div>
 {:else if ctx.section === "quadrant"}
-  <div class="sx-filterbar sx-quad-filterbar"><QuadFilterBar {ctx} /></div>
-{:else if ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.activeTag)}
-  <!-- Removable pills for the active tag and search query, shown on boards without their own filter bar -->
+  <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
+{:else if ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
+  <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
   <div class="sx-filterbar">
-    {#if ctx.activeTag}
-      <button class="sx-filter-pill sx-filter-tag is-active" onclick={clearTag}>#{ctx.activeTag} ×</button>
-    {/if}
+    {@render clearAllButton()}
+    {@render filterPills(ctx.filters)}
     {#if ctx.query}
-      <button class="sx-filter-pill is-active" onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
+      <button class="sx-filter-pill is-active" title={tr("view.removeFilterTip", { filter: ctx.query })} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
 {/if}
+
+{#snippet filterPills(list: ViewFilter[])}
+  {#each list as f (`${f.kind}:${f.negated}:${f.value}`)}
+    <button
+      class="sx-filter-pill is-active"
+      class:sx-filter-tag={f.kind === "tag"}
+      class:sx-filter-list={f.kind === "list"}
+      class:is-negated={f.negated}
+      title={tr("view.removeFilterTip", { filter: filterLabel(f) })}
+      onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
+    >
+  {/each}
+{/snippet}
+
+<!-- A faint filter icon, turning into "remove filters" on hover while there is something to remove -->
+{#snippet clearAllButton()}
+  <button
+    class="sx-filter-clear-all clickable-icon"
+    disabled={!active}
+    title={active ? tr("view.removeAllFilters") : undefined}
+    onclick={clearAll}
+  >
+    <span class="sx-filter-clear-idle" {@attach icon("filter")}></span>
+    <span class="sx-filter-clear-hover" {@attach icon("filter-x")}></span>
+  </button>
+{/snippet}

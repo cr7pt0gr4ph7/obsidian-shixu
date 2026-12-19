@@ -48,9 +48,9 @@ export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: Task
   return rows;
 }
 
-/** The rows the "Shelved tasks" card lists: shelved tasks matching the search and tag filter, by "hide completed" */
+/** The rows the "Shelved tasks" card lists: shelved tasks matching the search and the tag and list filters, by "hide completed" */
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
 export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
   const hideDone = ctx.hideDone();
-  return all.filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "));
+  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "));
 }

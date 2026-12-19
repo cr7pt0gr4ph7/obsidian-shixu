@@ -8,6 +8,7 @@
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, taskDrag } from "./dragDrop";
   import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
+  import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
@@ -51,7 +52,11 @@
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
   const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
-  const hasMeta = $derived(t.note.length > 0 || !open || t.tags.length > 0 || !!meta.repeat || !!meta.date || meta.postponed > 0);
+  // The planning boards mix tasks of all lists: their rows name the list after the tags
+  const showList = $derived(depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month"));
+  const hasMeta = $derived(
+    t.note.length > 0 || !open || t.tags.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
+  );
 
   let editing = $state(false);
 
@@ -113,9 +118,21 @@
     void ctx.store.toggle(t.id);
   }
 
-  function toggleTag(ev: MouseEvent, tg: string) {
+  // @tg: implements:: [[openspec:main-view#List filter]]
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+  function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
-    ctx.activeTag = ctx.activeTag === tg ? null : tg;
+    clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
+  // Shift+click adds a filter: don't select text
+  function onFilterMouseDown(ev: MouseEvent) {
+    if (ev.shiftKey) ev.preventDefault();
+  }
+
+  // Ctrl may have been pressed while another window had the focus: take it from the pointer
+  function trackNegate(ev: MouseEvent) {
+    ctx.negateHeld = negateKey(ev);
   }
 
   // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:71c6b2f4ef1b"}
@@ -264,8 +281,19 @@
       <div class="sx-task-meta">
         {#if t.note.length}<span class="sx-meta-note-ic" title={t.note.join("\n")} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each t.tags as tg (tg)}<span
               class="sx-task-tag"
-              onclick={(ev) => toggleTag(ev, tg)}>#{tg}</span
-            >{/each}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
+              class:is-negating={ctx.negateHeld}
+              title={tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg })}
+              onmouseenter={trackNegate}
+              onmousedown={onFilterMouseDown}
+              onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
+            >{/each}{#if showList}<span
+              class="sx-task-list"
+              class:is-negating={ctx.negateHeld}
+              title={tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name })}
+              onmouseenter={trackNegate}
+              onmousedown={onFilterMouseDown}
+              onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
+            >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}<span
             >{meta.completed}</span

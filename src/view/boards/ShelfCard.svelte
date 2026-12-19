@@ -15,7 +15,7 @@
     void ctx.rev;
     const all = shelvedRows(ctx);
     if (!all.length) return null;
-    const shown = all.filter((r) => matchesQuery(ctx, r.task));
+    const shown = all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
     return {
       open: shown.filter((r) => r.task.status === " ").length,
       rows: ctx.sortRows(visibleShelvedRows(ctx, all)),

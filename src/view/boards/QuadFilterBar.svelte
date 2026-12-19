@@ -26,7 +26,7 @@
       listValue: ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "",
     };
   });
-  const filtered = $derived(!!ctx.quadListFilter || ctx.quadDateFilter !== "all" || !!ctx.activeTag);
+  const filtered = $derived(!!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.filters.length > 0);
   // Number of tasks matching the filters, shown while any filter is active
   const matched = $derived.by(() => {
     void ctx.rev;
@@ -68,7 +68,7 @@
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";
-    ctx.activeTag = null;
+    ctx.filters = [];
     ctx.render();
   }
 </script>

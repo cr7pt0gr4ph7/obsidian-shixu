@@ -14,13 +14,13 @@ export function noPinnedLists(ctx: ShixuViewContext): boolean {
   return ctx.section === "list" && ctx.quickFilter === "favorites" && !visibleLists(ctx).length;
 }
 
-export function isTaskVisible(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
+export function isTaskVisible(ctx: ShixuViewContext, t: TaskNode, listName: string, queryMatchesList = true): boolean {
   if (!ctx.query && ctx.hideDone() && t.status !== " ") return false;
   if (!matchesQuickFilter(ctx, t)) return false;
-  return matchesQuery(ctx, t, listName);
+  return matchesQuery(ctx, t, listName, queryMatchesList);
 }
 
 /** The visible tasks of a list, sorted, as board rows */
 export function listRows(ctx: ShixuViewContext, l: ListInfo, matchListName = true) {
-  return ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, matchListName ? l.name : undefined));
+  return ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name, matchListName));
 }

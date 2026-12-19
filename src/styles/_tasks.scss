@@ -372,6 +372,7 @@ $task-two-rows-max: 480px;
 .theme-dark .sx-root .sx-task-meta,
 .theme-dark .sx-root .sx-task-prog,
 .theme-dark .sx-root .sx-task-tag,
+.theme-dark .sx-root .sx-task-list,
 .theme-dark .sx-root .sx-meta-rep,
 .theme-dark .sx-root .sx-meta-due {
   color: #5b6375;
@@ -381,6 +382,7 @@ $task-two-rows-max: 480px;
 .sx-root .sx-task:hover .sx-task-meta,
 .sx-root .sx-task:hover .sx-task-prog,
 .sx-root .sx-task:hover .sx-task-tag,
+.sx-root .sx-task:hover .sx-task-list,
 .sx-root .sx-task:hover .sx-meta-rep,
 .sx-root .sx-task:hover .sx-meta-due {
   opacity: 1;
@@ -390,6 +392,7 @@ $task-two-rows-max: 480px;
 .theme-dark .sx-root .sx-task:hover .sx-task-meta,
 .theme-dark .sx-root .sx-task:hover .sx-task-prog,
 .theme-dark .sx-root .sx-task:hover .sx-task-tag,
+.theme-dark .sx-root .sx-task:hover .sx-task-list,
 .theme-dark .sx-root .sx-task:hover .sx-meta-rep,
 .theme-dark .sx-root .sx-task:hover .sx-meta-due {
   opacity: 1;
@@ -420,7 +423,8 @@ $task-two-rows-max: 480px;
   }
 }
 
-.sx-task-tag {
+.sx-task-tag,
+.sx-task-list {
   cursor: pointer;
   &:hover {
     color: var(--sx-primary);
@@ -428,13 +432,24 @@ $task-two-rows-max: 480px;
 }
 
 .sx-root .sx-task .sx-task-tag:hover,
-.theme-dark .sx-root .sx-task .sx-task-tag:hover {
-  // Clickable #tags: on hover the text turns the theme color, hinting that clicking filters by the tag
+.sx-root .sx-task .sx-task-list:hover,
+.theme-dark .sx-root .sx-task .sx-task-tag:hover,
+.theme-dark .sx-root .sx-task .sx-task-list:hover {
+  // Clickable #tags and list names: on hover the text turns the theme color, hinting that clicking filters by them
   opacity: 1;
   color: var(--sx-primary);
 }
 
-.sx-root .sx-task-meta > .sx-task-tag {
+.sx-root .sx-task .sx-task-tag.is-negating:hover,
+.sx-root .sx-task .sx-task-list.is-negating:hover,
+.theme-dark .sx-root .sx-task .sx-task-tag.is-negating:hover,
+.theme-dark .sx-root .sx-task .sx-task-list.is-negating:hover {
+  // With Ctrl/Cmd held a click adds a negative filter: red instead of the theme color
+  color: var(--sx-red);
+}
+
+.sx-root .sx-task-meta > .sx-task-tag,
+.sx-root .sx-task-meta > .sx-task-list {
   align-self: stretch;
   display: inline-flex;
   align-items: center;
@@ -878,6 +893,7 @@ $task-two-rows-max: 480px;
 
 .sx-root .sx-task-prog,
 .sx-root .sx-task-tag,
+.sx-root .sx-task-list,
 .sx-root .sx-meta-rep,
 .sx-root .sx-meta-due,
 .sx-root .sx-done-head,
