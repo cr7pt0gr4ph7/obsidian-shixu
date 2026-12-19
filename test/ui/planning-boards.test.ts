@@ -121,7 +121,7 @@ describe("planning boards", () => {
     const FILE = "- [ ] Task 1 #one 📅 2026-12-05\n- [ ] Task 2 #two 📅 2026-12-05\n- [ ] Task 3 📅 2026-12-05";
     const EXPECTED = ["# Header 1", "Task 1", "# Header 2", "Task 2", "# Other", "Task 3"];
     const items = (body: Element | null) =>
-      [...(body?.children || [])].map((el) =>
+      [...(body?.children || [])].filter((el) => !el.classList.contains("sx-addrow")).map((el) =>
         el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))
       );
 

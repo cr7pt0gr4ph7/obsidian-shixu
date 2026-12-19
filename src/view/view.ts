@@ -30,11 +30,19 @@ export class ShixuView extends ItemView {
     super(leaf);
     this.ctx = new ShixuViewContext(this.app, this.contentEl, store, saveSettings, openSettings);
     // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
-    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes
+    // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes,
+    // and in an "Add task" field the task is added
     this.scope = new Scope(this.app.scope);
     const onModEnter = (ev: KeyboardEvent) => {
       const ctx = this.ctx;
-      if (isImeEvent(ev) || !ctx.detailSaveAndClose) return;
+      if (isImeEvent(ev)) return;
+      // An "Add task" field: Ctrl/Cmd+Enter adds the task, with Shift as completed
+      const active = document.activeElement;
+      if (ctx.addRowSubmit && active instanceof HTMLElement && active.classList.contains("sx-addrow-input") && this.contentEl.contains(active)) {
+        ctx.addRowSubmit(ev.shiftKey);
+        return false;
+      }
+      if (!ctx.detailSaveAndClose) return;
       const detail = this.contentEl.querySelector(".sx-detail");
       if (!detail || !detail.contains(document.activeElement)) return;
       ctx.detailSaveAndClose(ev.shiftKey);
@@ -42,6 +50,14 @@ export class ShixuView extends ItemView {
     };
     this.scope.register(["Mod"], "Enter", onModEnter);
     this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    // Alt+Enter is Obsidian's "Follow link": in an "Add task" field it opens the "New task" dialog instead
+    this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (isImeEvent(ev) || !this.ctx.addRowHandOver || !(active instanceof HTMLElement)) return;
+      if (!active.classList.contains("sx-addrow-input") || !this.contentEl.contains(active)) return;
+      this.ctx.addRowHandOver();
+      return false;
+    });
   }
 
   getViewType() {
@@ -74,7 +90,7 @@ export class ShixuView extends ItemView {
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
       ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:c60b96c47e4e"}
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:e514bf331f59"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));

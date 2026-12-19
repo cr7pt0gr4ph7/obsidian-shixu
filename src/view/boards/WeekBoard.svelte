@@ -5,6 +5,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -15,7 +16,7 @@
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
+  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:4d6c6105c5a9"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -59,7 +60,11 @@
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
       </div>
       <div class="sx-day-card-body">
-        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
+        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")}>
+          {#snippet addRow()}
+            {#if !ctx.batchMode}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/if}
+          {/snippet}
+        </DayRows>
       </div>
     </div>
   {/each}

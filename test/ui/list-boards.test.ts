@@ -436,7 +436,7 @@ describe("list boards", () => {
       const h = await setup({ files: { Home: "- [ ] h", Empty: "" }, settings: ALL });
       const body = h.$(".sx-list-sec-body", section(h, "Empty"))!;
       expect(h.titles(body)).toEqual([]);
-      expect(text(body)).toBe("No tasks");
+      expect(text(h.$(".sx-empty", body))).toBe("No tasks");
     });
   });
 
