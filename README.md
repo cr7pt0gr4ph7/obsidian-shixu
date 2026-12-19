@@ -178,6 +178,39 @@ npm run build
 
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `src/styles/` (one partial per UI component, imported in cascade order by `src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`.
 
+### 🤖 Claude Credentials for the `v2-staging` Branch
+
+The `v2-staging` workflow (`.github/workflows/v2-staging.yml`) keeps the `v2-staging` branch at `v2` with every open, non-draft pull request against `v2` merged on top. Conflicts it has seen before are resolved from recorded resolutions; **new merge conflicts are resolved by Claude Code**, which needs Claude credentials. Without them (or once they expire), a pull request with a new conflict is left out of `v2-staging`, and the run's summary in the Actions tab names it.
+
+The credentials are secrets of the GitHub environment **`claude`**, in which the rebuild job runs. Set **one** of the two:
+
+**Option A: `CLAUDE_CODE_OAUTH_TOKEN` (uses a Claude Pro or Max subscription)**
+
+1. Create a token. If Claude Code is installed locally, run `claude setup-token`; otherwise run it without installing:
+
+   ```
+   npx @anthropic-ai/claude-code setup-token
+   ```
+
+   It opens (or prints) a sign-in link. Sign in with the Claude account whose subscription should be used, and paste the code it shows back into the terminal if asked. The command then prints the token, which is valid for about a year. No local terminal at hand? A GitHub Codespace (**Code → Codespaces → Create codespace**) works too; delete it afterwards.
+2. On GitHub, open the repository's **Settings → Environments → `claude`** (if it is not listed, click **New environment** and name it `claude`).
+3. Under **Environment secrets**, click **Add environment secret** (or the ✏️ next to an existing `CLAUDE_CODE_OAUTH_TOKEN` to replace an expired token), name it `CLAUDE_CODE_OAUTH_TOKEN`, paste the token and save.
+
+**When the token expires**, conflict resolution stops (the runs still succeed, but leave conflicting pull requests out). Repeat the steps above to create a new token and replace the secret's value; the next run picks it up. To rebuild at once, run the workflow by hand: **Actions → v2-staging → Run workflow**, with "force" ticked.
+
+**Option B: `ANTHROPIC_API_KEY` (billed per use through the Claude Console)**
+
+1. Sign in at [console.anthropic.com](https://console.anthropic.com), open **API Keys** and click **Create Key**. Copy the key; it is shown only once.
+2. On GitHub, open **Settings → Environments → `claude` → Add environment secret**, name it `ANTHROPIC_API_KEY`, paste the key and save.
+
+API keys do not expire on their own, but can be revoked in the Console. Keep only one of the two secrets, so it is clear which one is used.
+
+Notes:
+
+* Never paste a token or key into an issue, a pull request, a chat or a commit; enter it only in the secret's field.
+* If the `claude` environment restricts its deployment branches, allow `v2`: every run of the workflow, pull request runs included, runs on `v2`.
+* Don't add required reviewers to the environment: every rebuild would then wait for an approval.
+
 ## 🇨🇳 简体中文
 
 **Shixu（时序）** 是一款专为 Obsidian 打造的**极简、高颜值、纯本地 Markdown** 任务管理与日程规划插件。
