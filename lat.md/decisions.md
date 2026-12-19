@@ -887,3 +887,21 @@ The notice tells the user that files were changed while they were not looking at
 
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "overdue tasks should move whether or not the view is open"}
 - motivated_by:: [[data-model#Task dates#Overdue task]]
+
+## Staging branch of open pull requests
+
+The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
+
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`.
+
+<option id="rebuild-from-scratch" outcome="chosen">
+
+Reset `v2-staging` to `v2` and merge every pull request again, replaying recorded resolutions.
+
+</option>
+
+<option id="incremental-merges" outcome="rejected">
+
+Merge only new commits into the existing branch: a rebased pull request would be merged twice, and a closed one could not be taken out.
+
+</option>
