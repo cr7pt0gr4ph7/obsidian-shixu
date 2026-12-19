@@ -174,6 +174,11 @@ SHALL collapse or expand the subtasks, the "Completed subtasks (n)" toggle and t
 `done/total` count SHALL stay visible while the section is collapsed. When the drawer opens for a
 task, the section SHALL be collapsed if the task has no subtasks and expanded otherwise.
 
+While the heading has the focus, typing a character (any key that types text, Space excluded, without
+Ctrl/Cmd) SHALL expand the section, move the focus to the subtask input and put the character at the
+end of its text. Enter and Space SHALL still toggle the section, Tab and Shift+Tab SHALL move the
+focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the drawer.
+
 #### Scenario: Task without subtasks
 - **WHEN** a task without subtasks is opened in the drawer
 - **THEN** the "Subtasks" section is collapsed
@@ -185,6 +190,11 @@ task, the section SHALL be collapsed if the task has no subtasks and expanded ot
 - **THEN** the section is expanded
 - **WHEN** the user clicks the chevron after "Subtasks"
 - **THEN** `A` and the "Completed subtasks (1)" toggle are hidden and the heading still shows `1/2`
+
+#### Scenario: Type on the heading
+- **GIVEN** a task without subtasks is open in the drawer and the "Subtasks" heading has the focus
+- **WHEN** the user types `x`
+- **THEN** the section is expanded, the subtask input has the focus and holds `x`, and no subtask is added yet
 
 ### Requirement: Reordering subtasks
 

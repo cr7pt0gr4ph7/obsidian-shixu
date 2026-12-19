@@ -207,7 +207,7 @@ The panel that edits one selected task: list, title, note, subtasks, dates, time
 
 It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
 
-The "Subtasks" heading collapses its section from a chevron after the label, and the `done/total` count stays beside it; the section opens collapsed for a task without subtasks (see [[decisions#Subtasks collapsed until needed]]).
+The "Subtasks" heading collapses its section from a chevron after the label, and the `done/total` count stays beside it; the section opens collapsed for a task without subtasks (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
 Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
 

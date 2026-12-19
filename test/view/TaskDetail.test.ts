@@ -96,4 +96,20 @@ describe("TaskDetail", () => {
     expect(container.querySelector(".sx-sub-add")).toBeNull();
     expect(container.querySelector(".sx-detail-subhead .sx-col-count")!.textContent).toBe("1/2");
   });
+
+  // @tg: verifies:: [[openspec:task-detail#Collapsible subtasks section#Type on the heading]]
+  it("expands the subtasks and types into their input when a key is typed on the heading", async () => {
+    const { container, added } = setup("- [ ] Task\n");
+    const toggle = container.querySelector<HTMLElement>(".sx-collapse-toggle")!;
+    toggle.focus();
+    await fireEvent.keyDown(toggle, { key: " " });
+    await fireEvent.keyDown(toggle, { key: "Tab", shiftKey: true });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.keyDown(toggle, { key: "x" });
+    const input = container.querySelector<HTMLInputElement>(".sx-sub-add")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("x");
+    expect(added).toEqual([]);
+  });
 });

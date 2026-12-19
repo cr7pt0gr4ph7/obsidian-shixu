@@ -941,3 +941,17 @@ Remember the last state across tasks or in the settings: a task with subtasks co
 </option>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]]
+
+## Typing on the subtasks heading
+
+A character typed while the "Subtasks" heading has the focus expands the section and goes to the subtask input, which takes the focus.
+
+A user who tabs to the heading and starts typing wants a subtask. Keys that act on the heading itself keep their meaning: Enter and Space toggle it, Tab and Shift+Tab move on, and Ctrl/Cmd+Enter saves the drawer or creates the task. [[src/view/controls/typedText.ts#typedText]] decides what counts as typing: one printable character without Ctrl/Cmd, or with AltGr for keyboards that type characters with it. The keydown is cancelled and the character inserted by hand at the end of the input's text, because the input does not exist yet while the section is collapsed.
+
+<option outcome="rejected">
+
+Moving the focus during keydown and letting the browser deliver the character to the new input: it avoids inserting by hand, but whether the character follows the focus is up to the browser.
+
+</option>
+
+- motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: primary, note: "a collapsed section hides the input the text belongs in"}
