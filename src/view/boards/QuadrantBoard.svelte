@@ -12,6 +12,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import TaskRow from "../task/TaskRow.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
 
@@ -84,8 +85,12 @@
       ondrop={(ev) => ondrop(ev, q)}
     >
       <div class="sx-quad-head" oncontextmenu={(ev) => openSectionMenu(ev, () => add(q))}>
-        <span class="sx-quad-idx">{q.idx}</span>
-        <span class="sx-quad-title">{q.title}</span>
+        {#if ctx.batchMode}
+          <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />
+        {:else}
+          <span class="sx-quad-idx">{q.idx}</span>
+        {/if}
+        <span class="sx-quad-title" title={q.title}>{q.title}</span>
         <ColCount n={open} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
         <button

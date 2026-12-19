@@ -232,13 +232,83 @@
   color: #6366f1;
 }
 
-.sx-batch-chk {
-  width: 16px;
-  height: 16px;
-  margin: 2px 1px 0;
+// Row checkboxes, and the "select all" checkbox in card headers. A row's checkbox takes exactly the place of
+// the completion circle (17px, no margin), so rows don't shift when batch mode is toggled. `.sx-root input`
+// outweighs Obsidian's `input[type=checkbox]` rule, which adds a right margin.
+.sx-root input.sx-batch-chk,
+.sx-root input.sx-batch-all {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 0;
+  flex: 0 0 17px;
   cursor: pointer;
   accent-color: var(--sx-primary);
-  flex: 0 0 16px;
+}
+
+// Partly selected card. Obsidian draws checkboxes itself (`appearance: none`) and has no style for this state:
+// fill the box like a checked one and draw a dash instead of the check mark
+.sx-root input.sx-batch-all:indeterminate {
+  position: relative;
+  background-color: var(--checkbox-color, var(--sx-primary));
+  border-color: var(--checkbox-color, var(--sx-primary));
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    transform: translate(-50%, -50%);
+    background-color: var(--checkbox-marker-color, #fff);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+// An empty matrix quadrant has nothing to select
+.sx-root input.sx-batch-all:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+// Line the header checkbox up with the row checkboxes below it: the offset is the card body's padding plus the
+// row's own padding (14px), minus the header's padding
+.sx-root .sx-day-card-head > input.sx-batch-all,
+.sx-root .sx-list-sec-head > input.sx-batch-all {
+  margin-left: 11px;
+}
+
+.sx-root .sx-col-head > input.sx-batch-all,
+.sx-root .sx-timeline-allday-head > input.sx-batch-all {
+  margin-left: 9px;
+}
+
+.sx-root .sx-quad-head > input.sx-batch-all {
+  margin-left: 7px;
+}
+
+// Leave as much room after the header checkbox as a row leaves between its checkbox and the title
+// (`--sx-batch-space`): the headers' own 8px gap plus this margin. The all-day header has no gap and spreads its
+// parts apart, so the label after the checkbox takes the free space instead.
+.sx-root {
+  --sx-batch-space: 11px;
+}
+
+.sx-root input.sx-batch-all {
+  margin-right: calc(var(--sx-batch-space) - 8px);
+  // The checkbox is taller than the header text: keep the header (and the rows below it) from growing
+  margin-block: -4px;
+}
+
+.sx-root .sx-timeline-allday-head > input.sx-batch-all {
+  margin-right: var(--sx-batch-space);
+
+  & + * {
+    margin-right: auto;
+  }
 }
 
 @include phone {
@@ -247,6 +317,30 @@
     grid-row: 1;
     width: 20px;
     height: 20px;
+  }
+
+  // Same size and position as the row checkboxes, whose cards and rows have smaller paddings on phones
+  .sx-root {
+    --sx-batch-space: 12px;
+  }
+
+  .sx-root input.sx-batch-all {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    flex-basis: 20px;
+    margin-block: -6px;
+  }
+
+  .sx-root .sx-day-card-head > input.sx-batch-all,
+  .sx-root .sx-list-sec-head > input.sx-batch-all {
+    margin-left: 8px;
+  }
+
+  .sx-root .sx-col-head > input.sx-batch-all,
+  .sx-root .sx-timeline-allday-head > input.sx-batch-all,
+  .sx-root .sx-quad-head > input.sx-batch-all {
+    margin-left: 6px;
   }
 }
 

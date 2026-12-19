@@ -9,6 +9,8 @@
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
+  import { groupRowIds } from "../task/group";
   import { columnDrag, listDropTarget } from "../task/dragDrop";
   import { openListMenu, promptNewList } from "../rail/menus";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
@@ -39,6 +41,7 @@
 {:else}
   <div class="sx-col sx-col-all">
     <div class="sx-col-head">
+      <SelectAll {ctx} ids={groupRowIds(ctx, data.allRows, "col:__all__")} />
       <span class="sx-col-head-ic" {@attach icon("layers")}></span>
       <span class="sx-col-name">{tr("common.all")}</span>
       <ColCount n={data.allOpen} />
@@ -60,6 +63,7 @@
         }}
         {@attach columnDrag(ctx, l.name)}
       >
+        <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `col:${l.name}`)} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="sx-list-ic {listColorClass(c.color)}" style:--sx-c={listColorVar(c.color)}

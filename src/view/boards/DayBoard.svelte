@@ -8,6 +8,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
@@ -81,6 +82,7 @@
         onclick={day.i > 0 ? () => toggleCollapsed(day.d) : undefined}
         oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}
       >
+        <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         {#if day.i > 0}<span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />

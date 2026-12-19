@@ -7,6 +7,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
@@ -48,6 +49,7 @@
     <div class="sx-day-card" class:is-today={day.isToday} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}>
+        <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />

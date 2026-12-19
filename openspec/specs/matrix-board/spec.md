@@ -12,7 +12,10 @@ quadrant, and changing a task's priority by dragging it between quadrants.
 "Matrix" SHALL show the top-level tasks of all lists in four quadrants: Ⅰ "Important & urgent", Ⅱ
 "Important, not urgent", Ⅲ "Urgent, not important" and Ⅳ "Neither important nor urgent", each with its number of open
 tasks, a `+` button and a zoom button, sorted by the current sort mode. An empty quadrant SHALL show
-"No tasks".
+"No tasks". A quadrant title that doesn't fit its header SHALL stay on one line and end in "…", with the
+full title as its tooltip, so the count and the buttons stay visible. In batch mode each quadrant's
+"select all" checkbox (see task-rows) SHALL take the place of its number Ⅰ–Ⅳ; in an empty quadrant it
+SHALL be shown grayed out and disabled.
 
 #### Scenario: Task placement
 - **WHEN** a task is `[urgent::yes]` but not important
@@ -21,6 +24,17 @@ tasks, a `+` button and a zoom button, sorted by the current sort mode. An empty
 #### Scenario: Four quadrants
 - **WHEN** "Matrix" is shown
 - **THEN** it shows the quadrants Ⅰ "Important & urgent", Ⅱ "Important, not urgent", Ⅲ "Urgent, not important" and Ⅳ "Neither important nor urgent", each with its number of open tasks, a `+` button and a zoom button
+
+#### Scenario: Long titles in narrow quadrants
+- **GIVEN** a quadrant too narrow for "Neither important nor urgent" next to its count and buttons
+- **THEN** the title is shortened to one line ending in "…", shows the full title as its tooltip, and the count, `+` and zoom buttons stay fully visible
+
+#### Scenario: Checkboxes instead of numbers in batch mode
+- **GIVEN** quadrant Ⅰ has a task and quadrant Ⅱ is empty
+- **WHEN** the user turns batch mode on
+- **THEN** no quadrant shows its number; quadrant Ⅰ shows an enabled checkbox and quadrant Ⅱ a grayed out, disabled one
+- **WHEN** the user turns batch mode off
+- **THEN** the numbers Ⅰ–Ⅳ are back and no checkbox is shown
 
 #### Scenario: Tasks of all lists
 - **GIVEN** an important and urgent task in `Work` and one in `Home`

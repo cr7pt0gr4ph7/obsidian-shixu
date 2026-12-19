@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { Harness, setup, text } from "./harness";
+import { css, Harness, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
@@ -599,6 +599,236 @@ describe("task rows", () => {
       const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
       line(h.row("c")).dispatchEvent(down);
       expect(down.defaultPrevented).toBe(true);
+    });
+  });
+
+  describe("select all tasks of a card", () => {
+    const all = (head: Element) => head.querySelector<HTMLInputElement>(":scope > .sx-batch-all");
+    const checked = (h: Harness, root: ParentNode) =>
+      h
+        .$$(".sx-task", root)
+        .filter((r) => (h.$(".sx-batch-chk", line(r)) as HTMLInputElement | null)?.checked)
+        .map((r) => text(h.$(".sx-title-text", r)));
+    const dayCard = (h: Harness, title: RegExp) => h.$$(".sx-day-card").find((c) => title.test(text(h.$(".sx-day-card-title", c))))!;
+    const listHead = (h: Harness, list: string) => h.$(`.sx-list-section[data-list='${list}'] > .sx-list-sec-head`)!;
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Select a whole day]]
+    it("selects every row of a day card and only those", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-06\n- [ ] b 📅 2026-12-06\n- [ ] c 📅 2026-12-06\n- [ ] d 📅 2026-12-05" },
+        settings: { defaultSection: "week", autoPostpone: false },
+      });
+      await h.click(h.button("Batch"));
+      const sunday = dayCard(h, /^Sun/);
+      const saturday = dayCard(h, /^Sat/);
+      await h.toggle(all(h.$(".sx-day-card-head", sunday)!)!);
+      expect(checked(h, sunday)).toEqual(["a", "b", "c"]);
+      expect(checked(h, saturday)).toEqual([]);
+      expect(all(h.$(".sx-day-card-head", sunday)!)!.checked).toBe(true);
+      expect(all(h.$(".sx-day-card-head", saturday)!)!.checked).toBe(false);
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Deselect a whole card]]
+    it("deselects all rows of a card whose rows are all selected", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("w")));
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(checked(h, h.root)).toEqual(["w"]);
+      expect(all(listHead(h, "Home"))!.checked).toBe(false);
+      expect(all(listHead(h, "Work"))!.checked).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Partly selected card]]
+    it("shows a partly selected card as indeterminate and completes the selection on click", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      const box = () => all(listHead(h, "Home"))!;
+      expect(box().indeterminate).toBe(false);
+      await h.click(line(h.row("a")));
+      expect(box().indeterminate).toBe(true);
+      expect(box().checked).toBe(false);
+      await h.toggle(box());
+      expect(box().indeterminate).toBe(false);
+      expect(box().checked).toBe(true);
+      expect(checked(h, h.root)).toEqual(["a", "b"]);
+      await h.click(line(h.row("b")));
+      expect(box().indeterminate).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Selection across cards]]
+    it("reflects a task selected in one day card in the other cards that show it", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] trip 🛫 2026-12-08 📅 2026-12-09\n- [ ] solo 📅 2026-12-08" },
+        settings: { defaultSection: "week" },
+      });
+      // "My month" has no Batch button: batch mode stays on when switching from another board
+      await h.click(h.button("Batch"));
+      await h.click(h.railItem("My month"));
+      const card = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
+      await h.toggle(all(h.$(".sx-day-card-head", card("2026-12-08"))!)!);
+      expect(checked(h, card("2026-12-08")).sort()).toEqual(["solo", "trip"]);
+      expect(checked(h, card("2026-12-09"))).toEqual(["trip"]);
+      expect(all(h.$(".sx-day-card-head", card("2026-12-09"))!)!.checked).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Hidden rows stay unselected]]
+    it("skips completed tasks in a collapsed group and doesn't collapse the section", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a\n- [ ] b\n- [x] done ✅ 2026-12-04" },
+        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h.button("Batch"));
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).not.toBeNull();
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      expect(all(listHead(h, "Home"))!.checked).toBe(true);
+      // once the completed group is open, its rows count too
+      await h.click(h.$(".sx-done-head")!);
+      expect(all(listHead(h, "Home"))!.indeterminate).toBe(true);
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(checked(h, h.root)).toEqual(["a", "b", "done"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Collapsed card]]
+    it("keeps the checkbox of a collapsed day card, and clicking it neither expands nor collapses the card", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-06\n- [ ] b 📅 2026-12-05" },
+        settings: { defaultSection: "day", daySpan: 3, autoPostpone: false },
+      });
+      await h.click(h.button("Batch"));
+      const tomorrow = () => dayCard(h, /^Tomorrow/);
+      const box = () => all(h.$(".sx-day-card-head", tomorrow())!)!;
+      await h.toggle(box());
+      expect(h.$(".sx-day-card-body", tomorrow())).not.toBeNull();
+      expect(checked(h, tomorrow())).toEqual(["a"]);
+      await h.toggle(box());
+      // collapse the card: the checkbox stays and still selects the card's task
+      await h.click(h.$(".sx-day-card-title", tomorrow())!);
+      expect(h.$(".sx-day-card-body", tomorrow())).toBeNull();
+      expect(box().checked).toBe(false);
+      await h.toggle(box());
+      expect(h.$(".sx-day-card-body", tomorrow())).toBeNull();
+      expect(box().checked).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.click(h.$(".sx-day-card-title", tomorrow())!);
+      expect(checked(h, tomorrow())).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Collapsed card]]
+    it("keeps the checkbox of a collapsed list section", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(h.$(".sx-col-name", listHead(h, "Home"))!);
+      expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).toBeNull();
+      await h.toggle(all(listHead(h, "Home"))!);
+      expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).toBeNull();
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card]]
+    it.each([
+      ["kanban columns", { defaultSection: "list", boardLayout: "kanban" }, null, ".sx-col-head", 2],
+      ["unscheduled list sections", { defaultSection: "undated" }, null, ".sx-list-sec-head", 1],
+      ["recurring columns", { defaultSection: "repeat" }, null, ".sx-col-head", 1],
+      ["matrix quadrants", { defaultSection: "quadrant" }, null, ".sx-quad-head", 1],
+      // the schedule has no Batch button: batch mode stays on when switching from another board
+      ["the schedule's all-day section", { defaultSection: "day" }, "Schedule", ".sx-timeline-allday-head", 1],
+    ] as const)("shows the checkbox in %s", async (_, settings, switchTo, headSel, n) => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] r 📅 2026-12-05 🔁 every day\n- [ ] u" },
+        settings: { ...settings, autoPostpone: false },
+      });
+      await h.click(h.button("Batch"));
+      if (switchTo) await h.click(h.railItem(switchTo));
+      const heads = h.$$(headSel).filter((x) => all(x) && !all(x)!.disabled);
+      expect(heads.length).toBe(n);
+      await h.toggle(all(heads[0])!);
+      const card = heads[0].parentElement!;
+      const titles = h.titles(card);
+      expect(titles.length).toBeGreaterThan(0);
+      expect(checked(h, card)).toEqual(titles);
+      expect(text(h.$(".sx-batch-count"))).toBe(`${titles.length} selected`);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Not outside batch mode]]
+    it("shows no checkbox outside batch mode or for a card without tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "week", autoPostpone: false } });
+      expect(h.$(".sx-batch-all")).toBeNull();
+      await h.click(h.button("Batch"));
+      expect(h.$$(".sx-batch-all")).toHaveLength(1);
+      expect(all(h.$(".sx-day-card-head", dayCard(h, /^Sat/))!)).not.toBeNull();
+      await h.click(h.button("Exit batch"));
+      expect(h.$(".sx-batch-all")).toBeNull();
+    });
+  });
+
+  describe("batch checkbox layout", () => {
+    // Obsidian draws checkboxes itself and gives them a right margin; the plugin's rules have to win over it
+    const obsidianCheckboxRule = () => {
+      const style = document.createElement("style");
+      style.textContent = "input[type=checkbox] { width: 16px; height: 16px; margin: 0 6px 0 0; }";
+      document.head.prepend(style);
+    };
+    const box = (el: Element) => {
+      const s = css(el);
+      return { width: s.width, height: s.height, margin: [s.marginTop, s.marginRight, s.marginBottom, s.marginLeft].join(" "), grid: s.gridArea };
+    };
+    const px = (v: string) => parseFloat(v) || 0;
+    const inset = (el: Element) => {
+      const s = css(el);
+      return px(s.marginLeft) + px(s.borderLeftWidth) + px(s.paddingLeft);
+    };
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Rows keep their layout]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("gives the row checkbox the circle's size and margins (%s)", async (_, width) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width });
+      obsidianCheckboxRule();
+      const circle = box(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.button("Batch"));
+      expect(box(h.$(".sx-batch-chk", h.row("a"))!)).toEqual(circle);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Lined up with the rows]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("lines the header checkbox up with the row checkboxes (%s)", async (_, width) => {
+      const boards = [
+        [{ defaultSection: "week" }, null, "sx-day-card-head"],
+        [{ defaultSection: "list" }, null, "sx-list-sec-head"],
+        [{ defaultSection: "list", boardLayout: "kanban" }, null, "sx-col-head"],
+        [{ defaultSection: "quadrant" }, null, "sx-quad-head"],
+        [{ defaultSection: "day" }, "Schedule", "sx-timeline-allday-head"],
+      ] as const;
+      for (const [settings, switchTo, headClass] of boards) {
+        const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [important::yes]" }, settings: { ...settings, autoPostpone: false }, width });
+        obsidianCheckboxRule();
+        await h.click(h.button("Batch"));
+        if (switchTo) await h.click(h.railItem(switchTo));
+        const all = h.$(`.${headClass} > .sx-batch-all:not(:disabled)`)!;
+        const head = all.parentElement!;
+        const card = head.parentElement!;
+        const rowBox = h.$(".sx-batch-chk", card)!;
+        // Horizontal distance from the card's content edge to the row checkbox, and to the header checkbox
+        let rowLeft = 0;
+        for (let el: Element | null = rowBox.parentElement; el && el !== card; el = el.parentElement) rowLeft += inset(el);
+        expect(inset(head) + px(css(all).marginLeft), headClass).toBe(rowLeft);
+        expect([css(all).width, css(all).height], headClass).toEqual([css(rowBox).width, css(rowBox).height]);
+        // Space after the checkbox: the row's gap (on phones its grid column is wider than the checkbox), and the
+        // header's gap plus the checkbox's right margin (the all-day header has no gap)
+        const row = css(rowBox.parentElement!);
+        const firstColumn = row.display === "grid" ? px(row.gridTemplateColumns.split(" ")[0]) - px(css(rowBox).width) : 0;
+        expect(px(css(head).columnGap) + px(css(all).marginRight), headClass).toBe(firstColumn + px(row.columnGap));
+        expect(px(css(all).marginRight), headClass).toBeGreaterThan(0);
+      }
     });
   });
 });

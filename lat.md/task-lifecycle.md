@@ -109,6 +109,9 @@ In batch mode the user selects several top-level tasks and completes, reschedule
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
+- defines:: [[openspec:task-rows#Select all tasks of a card]]
+
+A checkbox in each card header (day card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.
 
 ### Range selection
 

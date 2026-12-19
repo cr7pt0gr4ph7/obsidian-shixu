@@ -81,6 +81,8 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 - defines:: [[openspec:matrix-board#Zooming a quadrant]]
 - defines:: [[openspec:matrix-board#Dated and undated filter]]
 
+Quadrant titles stay on one line and end in "…" when the header is too narrow, so the count and buttons stay visible. In batch mode the "select all" checkbox takes the place of the number Ⅰ–Ⅳ, grayed out and disabled in an empty quadrant.
+
 ### Unscheduled
 
 The board for triage: top-level tasks with neither a date nor a start date, grouped by list.
@@ -144,6 +146,8 @@ On hover or focus a `⋯` button over the row's right end opens the task menu, a
 - defines:: [[openspec:task-rows#Row frame]]
 
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
+
+In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
 
 ## Menu button
 

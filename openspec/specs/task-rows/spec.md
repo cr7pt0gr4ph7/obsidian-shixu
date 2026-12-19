@@ -286,7 +286,8 @@ highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode top-level rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection.
+task-operations). Leaving batch mode SHALL clear the selection. A checkbox SHALL take exactly the place
+of the circle, so turning batch mode on or off doesn't move the rest of the row.
 
 #### Scenario: Select by clicking rows
 - **GIVEN** batch mode is on
@@ -311,6 +312,10 @@ task-operations). Leaving batch mode SHALL clear the selection.
 #### Scenario: Batch mode from the mobile menu
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
+
+#### Scenario: Rows keep their layout
+- **WHEN** the user turns batch mode on, on a desktop or a phone
+- **THEN** each row's checkbox has the size and position its circle had, and the title and meta information stay where they were
 
 ### Requirement: Enter batch mode with Shift+click
 
@@ -398,3 +403,58 @@ select the rows' text.
 - **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
+
+### Requirement: Select all tasks of a card
+
+In batch mode the header of every card that shows task rows (a day card, a list section, a kanban or
+recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
+be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
+unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
+were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
+and be lined up with them, with as much space after it as a row leaves between its checkbox and its title. A collapsed card SHALL keep its checkbox, which selects the rows the card
+shows when expanded. Completed tasks in a collapsed or not yet loaded completed group SHALL NOT be
+selected. Cards outside
+batch mode SHALL show no such checkbox, and neither SHALL cards without rows, except matrix quadrants (see
+matrix-board). "My month" and the schedule offer no
+"Batch" button but keep batch mode when the user switches to them, so their cards show it too.
+
+#### Scenario: Select a whole day
+- **GIVEN** batch mode is on in "My week" with three tasks due on Sunday and one on Saturday
+- **WHEN** the user clicks the checkbox in Sunday's header
+- **THEN** Sunday's three rows are checked, Saturday's row is not and the bar shows "3 selected"
+
+#### Scenario: Deselect a whole card
+- **GIVEN** batch mode is on and all rows of a list section are selected
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** none of its rows is selected and its checkbox is unchecked
+
+#### Scenario: Partly selected card
+- **GIVEN** batch mode is on and one of a card's two rows is selected
+- **THEN** the card's checkbox is indeterminate
+- **WHEN** the user clicks it
+- **THEN** both rows are selected and the checkbox is checked
+
+#### Scenario: Selection across cards
+- **GIVEN** a task appears in two day cards of "My month"
+- **WHEN** the user selects all of the first card
+- **THEN** the task is selected in both cards, so the second card's checkbox shows its state
+
+#### Scenario: Hidden rows stay unselected
+- **GIVEN** batch mode is on and a list section has open tasks and a collapsed completed group
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** only the open tasks are selected, and the section stays expanded
+
+#### Scenario: Collapsed card
+- **GIVEN** batch mode is on and a day card with a task is collapsed
+- **THEN** its header still shows the checkbox
+- **WHEN** the user clicks it
+- **THEN** the task is selected, the card stays collapsed, and the task's row is checked once the card is expanded
+
+#### Scenario: Not outside batch mode
+- **GIVEN** batch mode is off
+- **THEN** no card header shows a checkbox, and none shows one for a card without tasks in batch mode
+
+#### Scenario: Lined up with the rows
+- **GIVEN** batch mode is on, on a desktop or a phone
+- **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
+- **AND** the space between the header checkbox and what follows it equals the space between a row's checkbox and its title
