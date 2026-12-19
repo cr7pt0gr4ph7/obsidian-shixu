@@ -100,7 +100,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
-  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:fd429814e830"}
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:8417dbb05368"}
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -338,7 +338,7 @@
 
   // ---------- List, tags and actions ----------
 
-  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:fd429814e830"}
+  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:8417dbb05368"}
   async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();

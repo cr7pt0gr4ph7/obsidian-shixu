@@ -30,7 +30,7 @@
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:9e96e4d62f4c"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
   let {
     app,
@@ -237,7 +237,7 @@
     create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:d7b93adbda97"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:9e96e4d62f4c"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
