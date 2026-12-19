@@ -483,6 +483,25 @@ describe("task rows", () => {
       expect(h.ctx.batchMode).toBe(true);
       expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
     });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu of the only selected row]]
+    it("shows the usual menu for the only selected row and stays in batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a");
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).toContain("Edit details");
+      expect(h.menu.titles()).toContain("Open file");
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      // a deleted task drops out of the selection, and batch mode stays on
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Delete");
+      expect(h.lines("Home")).toEqual(["- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+    });
   });
 
   describe("row frame", () => {

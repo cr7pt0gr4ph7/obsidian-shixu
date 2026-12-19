@@ -109,8 +109,11 @@ export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Pro
   if (n > 0) new Notice(msg(n));
 }
 
-/** Whether a task menu opened on task `id` acts on the whole batch selection: batch mode is on and the task is selected */
+/**
+ * Whether a task menu opened on task `id` acts on the whole batch selection: batch mode is on, the task is selected
+ * and so is at least one other task. With the task selected alone, the usual menu for that task is shown.
+ */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
 export function menuActsOnBatch(ctx: ShixuViewContext, id: string): boolean {
-  return ctx.batchMode && ctx.batchIds.has(id);
+  return ctx.batchMode && ctx.batchIds.size > 1 && ctx.batchIds.has(id);
 }

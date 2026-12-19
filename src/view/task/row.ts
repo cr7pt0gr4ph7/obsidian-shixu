@@ -120,6 +120,8 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
     m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
       await ctx.store.remove(t.id);
       if (ctx.selectedId === t.id) ctx.selectedId = null;
+      // The usual menu leaves batch mode on; a deleted task drops out of the selection
+      ctx.batchIds.delete(t.id);
       new Notice(tr("common.deleted"));
     })
   );
