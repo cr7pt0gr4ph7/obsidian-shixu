@@ -101,9 +101,7 @@ and is what time blocks in "Schedule" will build on.
       the view closed and with the window in the background; restart Obsidian during a countdown,
       after its end and during a stopwatch; edit the list file in the Markdown editor while a
       session runs; check the status bar item and that `F` does not reach Obsidian's keymap.
-- [ ] 6.3 Check with Dataview installed how `[spent::1h30m]` is read (see the open question in
-      `design.md`).
-- [ ] 6.4 Ask the user to check on a phone what the test setup cannot show: locking the screen
+- [ ] 6.3 Ask the user to check on a phone what the test setup cannot show: locking the screen
       during a countdown, the bar below the header and the sound.
-- [ ] 6.5 Run `tg check`, `tg ontology check` and `tg trace focus-timer --gaps` and close every gap
+- [ ] 6.4 Run `tg check`, `tg ontology check` and `tg trace focus-timer --gaps` and close every gap
       they report.

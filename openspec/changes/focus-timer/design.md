@@ -88,6 +88,12 @@ A duration is stored in whole minutes and written as `45m`, `2h` or `1h30m`. Oth
 `1.5h`, `1h 30m`, `1:30`, `90`) are read and rewritten in that form on the next save. `3 pomodoros`
 is accepted in the drawer only and converted with the focus length of that moment.
 
+Dataview reads the written form as a duration, so `[spent::1h30m]` can be summed in its queries.
+Checked on 2026-12-19 by running Dataview's own inline field parser (source at commit `5ad0994`,
+version 0.5.70): `1h30m`, `1h 30m`, `45m`, `2h`, `90m` and `1.5h` become durations (`m` is minutes,
+months are `mo`); `1:30` stays text and `90` is a number. Those two are forms Shixu reads but never
+writes. Dataview's documentation names `6hr7min` and `2m` as examples of the same syntax.
+
 <option outcome="rejected">
 
 Storing the number of pomodoros: the focus length is a setting, so changing it would change what
@@ -273,8 +279,3 @@ No migration. Settings saved before the change get the two field names through
 [[openspec:settings#Completing partly saved field names]] and the focus log path on the next start.
 No list file is rewritten; the fields appear on a line when time is first recorded or entered.
 Removing the feature later leaves `[spent::…]` and `[estimate::…]` as text in titles.
-
-## Open Questions
-
-- Does Dataview read `1h30m` without a space as a duration? If not, the written form could become
-  `1h 30m`; both are read either way. To be checked in task 6.3 before the format is released.
