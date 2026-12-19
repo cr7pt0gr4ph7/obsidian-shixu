@@ -1,3 +1,6 @@
+---
+status: deferred
+---
 > **Deferred.** Recorded while the search query language (`search-query-language`) was designed, on
 > 2026-12-19. Not scheduled; do not implement before the user picks it up.
 
