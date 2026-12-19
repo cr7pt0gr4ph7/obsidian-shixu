@@ -94,8 +94,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:a80285b4f320"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:a80285b4f320"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:8d641155fccd"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:8d641155fccd"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -167,7 +167,7 @@ $task-two-rows-max: 480px;
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
 // row's backgrounds are translucent tints. Left of the chevron when there is one. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:a80285b4f320"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:8d641155fccd"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -656,29 +656,18 @@ $task-two-rows-max: 480px;
       cursor: grabbing;
     }
   }
-  &.is-drop-before::before,
-  &.is-drop-after::after {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    height: 2.5px;
-    border-radius: 999px;
-    background: var(--sx-primary);
-    z-index: 5;
-  }
-  &.is-drop-before::before {
-    top: -2px;
-  }
-  &.is-drop-after::after {
-    bottom: -2px;
-  }
 }
 
+// While a row is dragged, the rows it passes slide aside to open a gap where it will land
 .sx-sub-list.is-sorting-list {
   cursor: grabbing;
   .sx-subtask:not(.is-sorting) {
-    transition: none;
+    transition: transform 0.16s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sx-subtask:not(.is-sorting) {
+      transition: none;
+    }
   }
 }
 

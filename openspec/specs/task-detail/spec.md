@@ -170,15 +170,18 @@ and keep focus for the next one. A count `done/total` SHALL be shown in the head
 ### Requirement: Reordering subtasks
 
 Each subtask row SHALL have a grip at its start. Dragging the grip up or down (with a mouse, pen or
-touch) SHALL move the subtask to where it is dropped, with a line marking the drop position; Escape
-SHALL cancel the drag. Alt+↑ and Alt+↓ in a subtask row SHALL move it one place up or down. Open and
-completed subtasks SHALL be reordered within their own group. A move SHALL rewrite the list file with
-the subtask (and its note and subtasks) at its new place among its siblings, as one undo step, and
-focus SHALL stay on the moved row's control.
+touch) SHALL move the subtask to where it is dropped. While it is dragged, the row SHALL follow the
+pointer and the subtasks it passes SHALL slide aside to open a gap where it will land; Escape SHALL
+cancel the drag and slide them back. Alt+↑ and Alt+↓ in a subtask row SHALL move it one place up or
+down. Open and completed subtasks SHALL be reordered within their own group. A move SHALL rewrite the
+list file with the subtask (and its note and subtasks) at its new place among its siblings, as one
+undo step, and focus SHALL stay on the moved row's control.
 
 #### Scenario: Drag a subtask
 - **GIVEN** the task `p` with the subtasks `A`, `B` and `C`
-- **WHEN** the user drags the grip of `C` above `A` and releases it
+- **WHEN** the user drags the grip of `C` above `A`
+- **THEN** `A` and `B` slide down to open a gap above `A`
+- **WHEN** the user releases it
 - **THEN** the subtasks are written in the order `C`, `A`, `B`
 
 #### Scenario: Move with the keyboard
@@ -193,7 +196,7 @@ focus SHALL stay on the moved row's control.
 
 #### Scenario: Cancel a drag
 - **WHEN** the user drags the grip of a subtask, presses Escape and releases it
-- **THEN** the order is unchanged and the drawer stays open
+- **THEN** the other subtasks slide back, the order is unchanged and the drawer stays open
 
 #### Scenario: Undo a reorder
 - **WHEN** the user moves a subtask and then undoes

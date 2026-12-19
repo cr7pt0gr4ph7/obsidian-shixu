@@ -141,8 +141,10 @@ describe("AddTask", () => {
     const rows = () => [...container.querySelectorAll<HTMLElement>(".sx-add-subs .sx-subtask")];
     const titles = () => rows().map((r) => r.querySelector<HTMLInputElement>("input[type=text]")!.value);
     await fireEvent.click(rows()[2].querySelector("input[type=checkbox]")!);
-    expect(dragRow(rows()[2], rows()[0]).marked).toBe(true);
+    expect(dragRow(rows()[2], rows()[0]).slid).toEqual({ A: "translateY(30px)", B: "translateY(30px)" });
     await tick();
+    await tick();
+    expect(rows().map((r) => r.style.transform)).toEqual(["", "", ""]);
     expect(titles()).toEqual(["C", "A", "B"]);
     const a = rows()[1].querySelector<HTMLInputElement>("input[type=text]")!;
     a.focus();

@@ -5,7 +5,7 @@ import { setLang } from "../../src/i18n";
 import { setQuickAddLanguages } from "../../src/parser/quickAdd";
 import PillGroup from "../../src/view/controls/PillGroup.svelte";
 import SmartPreview from "../../src/view/controls/SmartPreview.svelte";
-import { dropSlot, moveInArray } from "../../src/view/controls/sortable";
+import { dropSlot, moveInArray, slideOffsets } from "../../src/view/controls/sortable";
 
 const pills = [{ label: "One" }, { label: "Two", cls: "is-q2", dot: true }, { label: "Three" }];
 
@@ -83,6 +83,16 @@ describe("sortable", () => {
     ["a", 20, null],
   ] as const)("drops %s dragged to y=%d next to the right row", (key, y, slot) => {
     expect(dropSlot(rows, key, y)).toEqual(slot);
+  });
+
+  it.each([
+    [2, { targetKey: "a", after: false }, [1, 1, 0, 0]],
+    [0, { targetKey: "c", after: false }, [0, -1, 0, 0]],
+    [0, { targetKey: "d", after: true }, [0, -1, -1, -1]],
+    [3, { targetKey: "b", after: false }, [0, 1, 1, 0]],
+    [1, null, [0, 0, 0, 0]],
+  ] as const)("slides the rows passed by row %i out of the way", (from, slot, offsets) => {
+    expect(slideOffsets(["a", "b", "c", "d"], from, slot)).toEqual(offsets);
   });
 
   it("has nothing to reorder with one row", () => {

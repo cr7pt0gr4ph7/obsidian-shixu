@@ -17,7 +17,7 @@ const fire = (el: Element, type: string, y: number) =>
 
 /**
  * Drag `row` by its grip onto the slot before (or, with `after`, after) the row `target`, then release it.
- * With `cancel`, Escape is pressed before releasing. Returns once the pointer is released.
+ * With `cancel`, Escape is pressed before releasing. Returns the other rows' transforms by title, read before releasing.
  */
 export function dragRow(row: Element, target: Element, opts: { after?: boolean; cancel?: boolean } = {}) {
   const list = row.parentElement!;
@@ -29,9 +29,11 @@ export function dragRow(row: Element, target: Element, opts: { after?: boolean; 
   fire(grip, "pointerdown", fromY);
   fire(grip, "pointermove", (fromY + toY) / 2);
   fire(grip, "pointermove", toY);
-  // The drop line, before the next row or after the last one
-  const marked = !!list.querySelector(":scope > .is-drop-before, :scope > .is-drop-after");
+  // The rows the dragged row passed, slid aside (translateY by one row) while it is held
+  const slid = Object.fromEntries(
+    rows.filter((r) => r !== row).map((r) => [r.querySelector<HTMLInputElement>("input[type=text]")?.value ?? "", (r as HTMLElement).style.transform])
+  );
   if (opts.cancel) document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   fire(grip, "pointerup", toY);
-  return { marked };
+  return { slid };
 }

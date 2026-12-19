@@ -647,7 +647,13 @@ Auto-postpone skips shelved tasks, so their dates and postponed counters stay as
 
 Subtasks in the detail drawer and the "New task" dialog are reordered by dragging a grip with pointer events, not with HTML drag and drop, and with Alt+↑/↓ from the keyboard.
 
-Both views use the `sortable()` attachment in `src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it, and a line marks the slot computed by [[src/view/controls/sortable.ts#dropSlot]]. Releasing calls the view's move function: the drawer calls [[src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[src/view/controls/sortable.ts#moveInArray]]. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
+Both views use the `sortable()` attachment in `src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[src/view/controls/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[src/view/controls/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[src/view/controls/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
+
+<option outcome="rejected">
+
+A drop line between the rows, as for task rows: it was hidden behind the lifted row, and showed less clearly than a gap where the row will land.
+
+</option>
 
 <option outcome="chosen">
 

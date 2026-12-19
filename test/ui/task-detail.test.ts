@@ -475,8 +475,10 @@ describe("task detail", () => {
     it("moves a subtask to where its grip is dropped", async () => {
       const h = await setup(ABC);
       await open(h, "p");
-      expect(dragRow(sub(h, "C"), sub(h, "A")).marked).toBe(true);
+      // A and B slide down one row to open a gap at the top
+      expect(dragRow(sub(h, "C"), sub(h, "A")).slid).toEqual({ A: "translateY(30px)", B: "translateY(30px)" });
       await settle();
+      expect(h.$$(".sx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] C", "  - [ ] A", "  - [ ] B"]);
       expect(subTitles(h)).toEqual(["C", "A", "B"]);
       dragRow(sub(h, "C"), sub(h, "B"), { after: true });
@@ -512,11 +514,11 @@ describe("task detail", () => {
     it("leaves the order unchanged when the drag is cancelled with Escape", async () => {
       const h = await setup(ABC);
       await open(h, "p");
-      dragRow(sub(h, "C"), sub(h, "A"), { cancel: true });
+      expect(dragRow(sub(h, "C"), sub(h, "A"), { cancel: true }).slid).toEqual({ A: "translateY(30px)", B: "translateY(30px)" });
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
       expect(h.detail).not.toBeNull();
-      expect(sub(h, "C").style.transform).toBe("");
+      expect(h.$$(".sx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Undo a reorder]]
