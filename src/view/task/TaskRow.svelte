@@ -254,7 +254,8 @@
   >
     {#if batchRow}
       <input
-        class="sx-batch-chk"
+        class="sx-batch-chk {listColorClass(color)}"
+        style:--sx-c={listColorVar(color)}
         type="checkbox"
         checked={ctx.batchIds.has(t.id)}
         onclick={onBatchCheckboxClick}

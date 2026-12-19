@@ -45,6 +45,21 @@ describe("TaskRow", () => {
     expect(ctx.batchIds.has("Inbox:0")).toBe(true);
   });
 
+  // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkbox in the list color]]
+  it.each([
+    ["teal", "c-teal", undefined],
+    ["#2563eb", undefined, "#2563eb"],
+  ])("gives the batch checkbox the list color %s, like the circle", (listColor, cls, inline) => {
+    const { ctx, store, container } = setup("- [ ] Colored\n");
+    store.colorOf = () => listColor;
+    ctx.batchMode = true;
+    ctx.refresh();
+    flushSync();
+    const chk = container.querySelector<HTMLInputElement>(".sx-batch-chk")!;
+    if (cls) expect(chk.classList.contains(cls)).toBe(true);
+    expect(chk.style.getPropertyValue("--sx-c") || undefined).toBe(inline);
+  });
+
   it("completes the task with its checkbox circle", async () => {
     const { container, store } = setup("- [ ] Finish me\n");
     const calls: string[] = [];
