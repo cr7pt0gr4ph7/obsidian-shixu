@@ -5,6 +5,7 @@ import { setLang } from "../../src/i18n";
 import { setQuickAddLanguages } from "../../src/parser/quickAdd";
 import PillGroup from "../../src/view/controls/PillGroup.svelte";
 import SmartPreview from "../../src/view/controls/SmartPreview.svelte";
+import { dropSlot, moveInArray } from "../../src/view/controls/sortable";
 
 const pills = [{ label: "One" }, { label: "Two", cls: "is-q2", dot: true }, { label: "Three" }];
 
@@ -66,5 +67,37 @@ describe("SmartPreview", () => {
       "sx-chip-tag",
     ]);
     expect(box.textContent).toContain("#shop");
+  });
+});
+
+describe("sortable", () => {
+  const rows = ["a", "b", "c"].map((key, i) => ({ key, top: i * 30, height: 30 }));
+
+  it.each([
+    ["a", 70, { targetKey: "c", after: false }],
+    ["a", 100, { targetKey: "c", after: true }],
+    ["c", 5, { targetKey: "a", after: false }],
+    ["b", 40, null],
+    ["b", 14, { targetKey: "a", after: false }],
+    ["b", 50, null],
+    ["a", 20, null],
+  ] as const)("drops %s dragged to y=%d next to the right row", (key, y, slot) => {
+    expect(dropSlot(rows, key, y)).toEqual(slot);
+  });
+
+  it("has nothing to reorder with one row", () => {
+    expect(dropSlot(rows.slice(0, 1), "a", 100)).toBeNull();
+  });
+
+  it.each([
+    ["c", "a", false, "cab", true],
+    ["a", "c", true, "bca", true],
+    ["a", "b", false, "abc", false],
+    ["b", "a", true, "abc", false],
+    ["a", "x", false, "abc", false],
+  ] as const)("moves %s next to %s (after: %s)", (key, target, after, order, changed) => {
+    const items = ["a", "b", "c"];
+    expect(moveInArray(items, (x) => x, key, target, after)).toBe(changed);
+    expect(items.join("")).toBe(order);
   });
 });

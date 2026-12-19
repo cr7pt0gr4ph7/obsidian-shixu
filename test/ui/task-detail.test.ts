@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
+import { dragRow } from "../view/sortable";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
 const ALL = { defaultSection: "list" as const };
@@ -462,6 +463,72 @@ describe("task detail", () => {
       await h.press("Enter", {}, inp);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] Call shop 📅 2026-12-06"]);
       expect(subTitles(h)).toEqual(["Call shop"]);
+    });
+  });
+
+  describe("reordering subtasks", () => {
+    const subTitles = (h: Harness) => h.$$(".sx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
+    const sub = (h: Harness, title: string) => h.$$(".sx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title)!;
+    const ABC = { files: { Home: "- [ ] p\n  - [ ] A\n  - [ ] B\n  - [ ] C" }, settings: ALL };
+
+    // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Drag a subtask]]
+    it("moves a subtask to where its grip is dropped", async () => {
+      const h = await setup(ABC);
+      await open(h, "p");
+      expect(dragRow(sub(h, "C"), sub(h, "A")).marked).toBe(true);
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] C", "  - [ ] A", "  - [ ] B"]);
+      expect(subTitles(h)).toEqual(["C", "A", "B"]);
+      dragRow(sub(h, "C"), sub(h, "B"), { after: true });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Move with the keyboard]]
+    it("moves a subtask with Alt+Up and Alt+Down and keeps focus on it", async () => {
+      const h = await setup(ABC);
+      await open(h, "p");
+      const a = sub(h, "A").querySelector<HTMLInputElement>("input[type=text]")!;
+      a.focus();
+      await h.press("ArrowDown", { alt: true }, a);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] A", "  - [ ] C"]);
+      expect(document.activeElement).toBe(a);
+      await h.press("ArrowUp", { alt: true }, a);
+      await h.press("ArrowUp", { alt: true }, a);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Completed subtasks in between]]
+    it("reorders open subtasks around completed ones, keeping their notes and subtasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] A\n  - [x] B ✅ 2026-12-01\n  - [ ] C\n    > n\n    - [ ] c1" }, settings: ALL });
+      await open(h, "p");
+      dragRow(sub(h, "C"), sub(h, "A"));
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] C", "    > n", "    - [ ] c1", "  - [ ] A", "  - [x] B ✅ 2026-12-01"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Cancel a drag]]
+    it("leaves the order unchanged when the drag is cancelled with Escape", async () => {
+      const h = await setup(ABC);
+      await open(h, "p");
+      dragRow(sub(h, "C"), sub(h, "A"), { cancel: true });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
+      expect(h.detail).not.toBeNull();
+      expect(sub(h, "C").style.transform).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Undo a reorder]]
+    it("undoes a reorder in one step", async () => {
+      const h = await setup(ABC);
+      await open(h, "p");
+      dragRow(sub(h, "A"), sub(h, "C"), { after: true });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] C", "  - [ ] A"]);
+      expect(h.$(".sx-undo-btn")!.title).toBe('reorder "A" (Ctrl+Z)');
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
     });
   });
 

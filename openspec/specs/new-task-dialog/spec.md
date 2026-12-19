@@ -121,7 +121,9 @@ adds a subtask on Enter and keeps focus for the next one, and for each added sub
 editable title (empty reverts) and a `×` button (remove). A count `done/total` SHALL be shown in the
 heading. Enter in the subtask input SHALL NOT create the task; Ctrl/Cmd+Enter SHALL. When the task is
 created, its subtasks SHALL be written with it in one change, each parsed with quick-add parsing and
-checked ones as completed; text left in the subtask input SHALL become one more subtask.
+checked ones as completed; text left in the subtask input SHALL become one more subtask. The added
+subtasks SHALL be reorderable like in the detail drawer: by dragging the grip at the start of a row,
+or with Alt+↑ and Alt+↓ in a row; they SHALL be written in the order shown.
 
 #### Scenario: Add subtasks before creating the task
 - **WHEN** the user enters the title `Paint room`, types `Buy paint` in the subtask input, presses Enter, types `Paint wall`, presses Enter and clicks "Create task"
@@ -136,6 +138,11 @@ checked ones as completed; text left in the subtask input SHALL become one more 
 - **GIVEN** the subtasks `A`, `B` and `C` were added in the dialog
 - **WHEN** the user checks `A`, clicks `×` on `B` and creates the task
 - **THEN** the task is added with the completed subtask `A` and the open subtask `C`, and the heading showed `1/2`
+
+#### Scenario: Reorder subtasks before creating the task
+- **GIVEN** the subtasks `A`, `B` and `C` were added in the dialog
+- **WHEN** the user drags the grip of `C` above `A`, presses Alt+↓ in the title of `A` and creates the task
+- **THEN** the task is added with the subtasks `C`, `B` and `A`
 
 #### Scenario: Unfinished subtask input
 - **GIVEN** the subtask input holds `Clean up`

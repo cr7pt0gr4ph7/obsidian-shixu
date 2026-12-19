@@ -94,8 +94,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:7a116f45f557"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:7a116f45f557"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:a80285b4f320"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:a80285b4f320"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -167,7 +167,7 @@ $task-two-rows-max: 480px;
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
 // row's backgrounds are translucent tints. Left of the chevron when there is one. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:7a116f45f557"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:a80285b4f320"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -607,6 +607,79 @@ $task-two-rows-max: 480px;
 
 .sx-sub-add-box {
   border: 1px dashed var(--sx-border);
+}
+
+// Subtasks reordered by their grip (src/view/controls/sortable.ts)
+.sx-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  &:empty {
+    display: none;
+  }
+}
+
+.sx-subtask {
+  position: relative;
+  // The grip shows on hover and focus; phones have no hover, so it stays visible there
+  .sx-sort-grip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: 14px;
+    margin-inline-end: -4px;
+    color: var(--sx-meta-ink);
+    cursor: grab;
+    opacity: 0;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 0.12s;
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+    @include phone {
+      opacity: 0.6;
+      width: 20px;
+    }
+  }
+  &:hover .sx-sort-grip,
+  &:focus-within .sx-sort-grip {
+    opacity: 0.75;
+  }
+  &.is-sorting {
+    z-index: 6;
+    background: var(--background-primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    .sx-sort-grip {
+      opacity: 1;
+      cursor: grabbing;
+    }
+  }
+  &.is-drop-before::before,
+  &.is-drop-after::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+    z-index: 5;
+  }
+  &.is-drop-before::before {
+    top: -2px;
+  }
+  &.is-drop-after::after {
+    bottom: -2px;
+  }
+}
+
+.sx-sub-list.is-sorting-list {
+  cursor: grabbing;
+  .sx-subtask:not(.is-sorting) {
+    transition: none;
+  }
 }
 
 .sx-list-stat-rows {

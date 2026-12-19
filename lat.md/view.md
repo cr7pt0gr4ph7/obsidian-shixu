@@ -163,8 +163,11 @@ The panel that edits one selected task: list, title, note, subtasks, dates, time
 
 It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
 
+Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
+
 - defines:: [[openspec:task-detail#Opening and closing]]
 - defines:: [[openspec:task-detail#Drawer footer]]
+- defines:: [[openspec:task-detail#Reordering subtasks]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
 
 ## List input

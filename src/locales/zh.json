@@ -434,6 +434,7 @@
     "deletedList": "已删除「{{name}}」",
     "deletedTasks_other": "已删除 {{count}} 条事项",
     "doneThisMonth": "本月完成 {{monthDoneTotal}} 项",
+    "dragToReorder": "拖动调整顺序（Alt+↑/↓）",
     "editDetails": "编辑详情",
     "exitBatch": "退出批量",
     "exitBatchMode": "退出批量模式",

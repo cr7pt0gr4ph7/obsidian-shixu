@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
+import { tick } from "svelte";
 import { describe, expect, it } from "vitest";
 import { today } from "../../src/parser/dates";
 import AddTask from "../../src/view/modals/AddTask.svelte";
 import ListAppearance from "../../src/view/modals/ListAppearance.svelte";
 import { makeContext } from "./context";
+import { dragRow } from "./sortable";
 
 describe("ListAppearance", () => {
   it("previews the picked color and icon, and applies them", async () => {
@@ -123,6 +125,40 @@ describe("AddTask", () => {
         { title: "Buy paint", done: true },
         { title: "Paint walls", done: false },
         { title: "Clean up", done: false },
+      ],
+    });
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Reorder subtasks before creating the task]]
+  it("reorders the added subtasks by their grip and with Alt+Up/Down", async () => {
+    const { q, container, added } = setup();
+    await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Paint room" } });
+    const subAdd = q<HTMLInputElement>(".sx-sub-add");
+    for (const v of ["A", "B", "C"]) {
+      subAdd.value = v;
+      await fireEvent.keyDown(subAdd, { key: "Enter" });
+    }
+    const rows = () => [...container.querySelectorAll<HTMLElement>(".sx-add-subs .sx-subtask")];
+    const titles = () => rows().map((r) => r.querySelector<HTMLInputElement>("input[type=text]")!.value);
+    await fireEvent.click(rows()[2].querySelector("input[type=checkbox]")!);
+    expect(dragRow(rows()[2], rows()[0]).marked).toBe(true);
+    await tick();
+    expect(titles()).toEqual(["C", "A", "B"]);
+    const a = rows()[1].querySelector<HTMLInputElement>("input[type=text]")!;
+    a.focus();
+    await fireEvent.keyDown(a, { key: "ArrowDown", altKey: true });
+    await tick();
+    expect(titles()).toEqual(["C", "B", "A"]);
+    expect(document.activeElement).toBe(a);
+    // Alt+Down on the last row changes nothing and doesn't create the task
+    await fireEvent.keyDown(a, { key: "ArrowDown", altKey: true });
+    expect(added).toEqual([]);
+    await fireEvent.click(q(".sx-btn-primary"));
+    expect(added[0][3]).toMatchObject({
+      subtasks: [
+        { title: "C", done: true },
+        { title: "B", done: false },
+        { title: "A", done: false },
       ],
     });
   });

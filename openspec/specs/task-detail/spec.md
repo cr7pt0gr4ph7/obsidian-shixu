@@ -167,6 +167,38 @@ and keep focus for the next one. A count `done/total` SHALL be shown in the head
 - **WHEN** the user adds the subtask `Call shop tomorrow`
 - **THEN** the subtask `Call shop` is added with the date 2026-12-06
 
+### Requirement: Reordering subtasks
+
+Each subtask row SHALL have a grip at its start. Dragging the grip up or down (with a mouse, pen or
+touch) SHALL move the subtask to where it is dropped, with a line marking the drop position; Escape
+SHALL cancel the drag. Alt+↑ and Alt+↓ in a subtask row SHALL move it one place up or down. Open and
+completed subtasks SHALL be reordered within their own group. A move SHALL rewrite the list file with
+the subtask (and its note and subtasks) at its new place among its siblings, as one undo step, and
+focus SHALL stay on the moved row's control.
+
+#### Scenario: Drag a subtask
+- **GIVEN** the task `p` with the subtasks `A`, `B` and `C`
+- **WHEN** the user drags the grip of `C` above `A` and releases it
+- **THEN** the subtasks are written in the order `C`, `A`, `B`
+
+#### Scenario: Move with the keyboard
+- **GIVEN** the task `p` with the subtasks `A`, `B` and `C`
+- **WHEN** the user presses Alt+↓ in the title of `A`
+- **THEN** the subtasks are written in the order `B`, `A`, `C` and the title of `A` keeps focus
+
+#### Scenario: Completed subtasks in between
+- **GIVEN** the task `p` with the open subtask `A`, the completed subtask `B` and the open subtask `C`
+- **WHEN** the user moves `C` above `A` in the drawer
+- **THEN** the subtasks are written in the order `C`, `A`, `B`
+
+#### Scenario: Cancel a drag
+- **WHEN** the user drags the grip of a subtask, presses Escape and releases it
+- **THEN** the order is unchanged and the drawer stays open
+
+#### Scenario: Undo a reorder
+- **WHEN** the user moves a subtask and then undoes
+- **THEN** the subtasks are back in their previous order
+
 ### Requirement: Dates, time and repeat
 
 The drawer SHALL have inputs for start date ("Start date (optional, for multi-day)"), due date, time

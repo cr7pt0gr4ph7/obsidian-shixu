@@ -386,6 +386,45 @@ describe("TaskStore day ordering", () => {
   });
 });
 
+describe("TaskStore subtask ordering", () => {
+  const setup = () => {
+    const written = new Map<string, string>();
+    const app = {
+      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+    };
+    const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
+    const tasks = parseMarkdown("- [ ] p\n  - [ ] a\n    > note\n    - [ ] a1\n  - [ ] b\n  - [ ] c\n- [ ] q\n", "L:");
+    store.lists = [{ name: "L", path: "T/L.md", frontmatter: "", preamble: "", tasks }] as never;
+    const id = (title: string) => {
+      let found = "";
+      const walk = (ts: typeof tasks) => ts.forEach((t) => (t.title === title ? (found = t.id) : walk(t.children)));
+      walk(tasks);
+      return found;
+    };
+    return { store, written, id };
+  };
+
+  // @tg: verifies:: [[openspec:task-detail#Reordering subtasks]]
+  it("moves a subtask with its note and subtasks next to a sibling", async () => {
+    const { store, written, id } = setup();
+    expect(await store.reorderSibling(id("a"), id("c"), true)).toBe(true);
+    expect(written.get("T/L.md")).toBe("# L\n\n- [ ] p\n  - [ ] b\n  - [ ] c\n  - [ ] a\n    > note\n    - [ ] a1\n- [ ] q\n");
+    expect(await store.reorderSibling(id("a"), id("b"), false)).toBe(true);
+    expect(store.find(id("p"))!.task.children.map((t) => t.title)).toEqual(["a", "b", "c"]);
+  });
+
+  it("does nothing for an unchanged order or a task that isn't a sibling", async () => {
+    const { store, written, id } = setup();
+    expect(await store.reorderSibling(id("a"), id("b"), false)).toBe(false);
+    expect(await store.reorderSibling(id("b"), id("a"), true)).toBe(false);
+    expect(await store.reorderSibling(id("a"), id("a"), true)).toBe(false);
+    expect(await store.reorderSibling(id("a"), id("q"), false)).toBe(false);
+    expect(await store.reorderSibling(id("a1"), id("b"), false)).toBe(false);
+    expect(written.size).toBe(0);
+    expect(store.canUndo).toBe(false);
+  });
+});
+
 describe("emoji shorthands ⏫ / 🔺", () => {
   it("are recognized when disabled, and written as fields", () => {
     const line = parse("- [ ] 评审 ⏫ 🔺 📅 2026-12-10");

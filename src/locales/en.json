@@ -446,6 +446,7 @@
     "deletedTasks_one": "Deleted {{count}} task",
     "deletedTasks_other": "Deleted {{count}} tasks",
     "doneThisMonth": "{{monthDoneTotal}} done this month",
+    "dragToReorder": "Drag to reorder (Alt+↑/↓)",
     "editDetails": "Edit details",
     "exitBatch": "Exit batch",
     "exitBatchMode": "Exit batch mode",

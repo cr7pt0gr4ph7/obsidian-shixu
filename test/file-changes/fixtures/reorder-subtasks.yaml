@@ -1,0 +1,81 @@
+# @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Drag a subtask]]
+# @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Undo a reorder]]
+description: Reordering subtasks moves each with its note and subtasks, leaves other text alone and undoes step by step
+changes:
+  - type: reorder
+    text: paint wall
+    before: { text: buy paint }
+  - type: reorder
+    text: tape edges
+    after: { text: clean up }
+  - type: reorder
+    text: clean up
+    before: { text: paint wall }
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] paint room 📅 2026-12-08
+        > ask about colours
+        - [ ] buy paint
+          - [ ] white
+          - [ ] blue
+        - [ ] tape edges
+        - [ ] paint wall
+          > two coats
+        - [x] clean up ✅ 2026-12-04
+
+      Notes after the tasks.
+    after: |
+      # Home
+
+      - [ ] paint room 📅 2026-12-08
+        > ask about colours
+        - [ ] paint wall
+          > two coats
+        - [ ] buy paint
+          - [ ] white
+          - [ ] blue
+        - [x] clean up ✅ 2026-12-04
+        - [ ] tape edges
+
+      Notes after the tasks.
+tasks:
+  before:
+    Home.md:
+      - title: paint room
+        due: "2026-12-08"
+        note:
+          - ask about colours
+        subtasks:
+          - title: buy paint
+            subtasks:
+              - title: white
+              - title: blue
+          - title: tape edges
+          - title: paint wall
+            note:
+              - two coats
+          - title: clean up
+            status: x
+            completedAt: "2026-12-04"
+  after:
+    Home.md:
+      - title: paint room
+        due: "2026-12-08"
+        note:
+          - ask about colours
+        subtasks:
+          - title: paint wall
+            note:
+              - two coats
+          - title: buy paint
+            subtasks:
+              - title: white
+              - title: blue
+          - title: clean up
+            status: x
+            completedAt: "2026-12-04"
+          - title: tape edges
