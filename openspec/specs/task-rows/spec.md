@@ -207,8 +207,8 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
-complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", "Postpone one
-week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
+complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
 
 #### Scenario: Postpone a week
 - **GIVEN** today is 2026-12-05

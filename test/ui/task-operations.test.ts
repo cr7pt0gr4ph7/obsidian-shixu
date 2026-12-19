@@ -453,6 +453,12 @@ describe("task operations", () => {
       expect(h.$(".sx-meta-due", h.row("a"))!.classList).toContain("is-overdue");
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Shelved task keeps its date]]
+    it("leaves an overdue shelved task unchanged", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03 [shelved::yes]" } });
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [shelved::yes]"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Overdue subtask]]
     it("moves an overdue open subtask to today when the view opens", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] b 📅 2026-12-04" } });
@@ -735,6 +741,68 @@ describe("task operations", () => {
       expect(h.$(".sx-reset-order-btn", todayCard)).toBeNull();
       await h.contextmenu(h.$(".sx-day-card-head", todayCard)!);
       expect(h.menuItem("Reset manual order").disabled).toBe(true);
+    });
+  });
+
+  describe("shelving tasks", () => {
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Shelving keeps the date]]
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks]]
+    it("changes nothing but the shelved mark", async () => {
+      const original = "- [ ] a #t 🛫 2026-12-01 📅 2026-12-03 ⏰ 09:00 🔁 every week [important::yes] [postponed::2] [order::1]";
+      const h = await setup({ files: { Home: original + "\n  > note\n  - [ ] sub" }, settings: { autoPostpone: false } });
+      const id = h.store.lists[0].tasks[0].id;
+      await h.store.setShelved([id], true);
+      expect(h.lines("Home")).toEqual([
+        "- [ ] a #t 🛫 2026-12-01 📅 2026-12-03 ⏰ 09:00 🔁 every week [important::yes] [shelved::yes] [postponed::2] [order::1]",
+        "  > note",
+        "  - [ ] sub",
+      ]);
+      await h.store.setShelved([id], false);
+      expect(h.lines("Home")).toEqual([original, "  > note", "  - [ ] sub"]);
+    });
+
+    const dayCard = (h: Harness, label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+    const cardTitles = (card: Element) => [...card.querySelectorAll(".sx-day-card-body > .sx-task")].map((r) => text(r.querySelector(":scope > .sx-task-line .sx-title-text")));
+
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Moving to a day unshelves]]
+    it("takes a task off the shelf when it is moved to a day from the menu or the batch bar", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03 [shelved::yes] [postponed::1]\n- [ ] b 📑" }, settings: { autoPostpone: false } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-06 [postponed::4]");
+      expect(cardTitles(dayCard(h, "Tomorrow"))).toEqual(["a"]);
+
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("b")));
+      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")[1]).toBe("- [ ] b 📅 2026-12-05");
+      expect(h.$$(".sx-day-card-title").map((e) => text(e))).not.toContain("Shelved tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Dropped on its own day]]
+    it("only unshelves a task dropped on the day it already has", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06 [shelved::yes] [postponed::2]" } });
+      await h.drag(h.row("a", dayCard(h, "Shelved tasks")), dayCard(h, "Tomorrow"));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::2]"]);
+      expect(cardTitles(dayCard(h, "Tomorrow"))).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Typed date keeps the shelf]]
+    it("keeps a task shelved when its date is typed in the detail drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06 📑" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector<HTMLInputElement>('input[data-focus-key="due"]')!, "2026-12-09");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-09 [shelved::yes] [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Undo shelving]]
+    it("undoes shelving in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to shelf");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
   });
 

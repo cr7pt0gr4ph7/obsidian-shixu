@@ -20,7 +20,7 @@ describe("resolveInitialSettings: defaults on first launch", () => {
   });
 
   it("leaves complete saved settings unchanged", async () => {
-    const saved = { folder: "Work", memoFolder: "Notes", fieldNames: { important: "i", urgent: "u", postponed: "p", order: "o", yes: "y" }, quickAddLanguages: [] };
+    const saved = { folder: "Work", memoFolder: "Notes", fieldNames: { important: "i", urgent: "u", shelved: "s", postponed: "p", order: "o", yes: "y" }, quickAddLanguages: [] };
     expect(await resolveInitialSettings(saved, async () => true)).toEqual({});
   });
 

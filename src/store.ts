@@ -18,6 +18,8 @@ export interface TaskNode {
   repeat: string | null;
   important: boolean;
   urgent: boolean;
+  /** Set aside in the "Shelved tasks" card of My day (`📑` / `[shelved::yes]`), regardless of its date */
+  shelved: boolean;
   completedAt: string | null;
   postponed: number;
   /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
@@ -68,7 +70,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, postponed: /$^/, order: /$^/ };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/ };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -87,23 +89,26 @@ function buildFieldRegexes() {
   fieldRe = {
     important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
+    shelved: new RegExp(`\\[(?:${names("shelved")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
     order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
   };
 }
 buildFieldRegexes();
 
-/** Emoji shorthand: ⏫ means important, 🔺 means urgent (optionally with variation selector U+FE0F) */
+/** Emoji shorthand: ⏫ means important, 🔺 means urgent, 📑 means shelved (optionally with variation selector U+FE0F) */
 export const EMOJI_IMPORTANT = "⏫";
 export const EMOJI_URGENT = "🔺";
-const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu };
+export const EMOJI_SHELVED = "📑";
+const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
 let emojiShorthands = false;
 
 /**
- * When enabled, "important" and "urgent" are written as ⏫ / 🔺, otherwise as fields. Both forms are always recognized when reading,
+ * When enabled, "important", "urgent" and "shelved" are written as ⏫ / 🔺 / 📑, otherwise as fields. Both forms are always recognized when reading,
  * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
  */
 // @tg: implements:: [[openspec:task-file-format#Emoji shorthands for priority]]
+// @tg: implements:: [[openspec:task-file-format#Shelved marker]]
 export function setEmojiShorthands(on: boolean) {
   emojiShorthands = on;
 }
@@ -166,6 +171,7 @@ export function blankNode(): TaskNode {
     repeat: null,
     important: false,
     urgent: false,
+    shelved: false,
     completedAt: null,
     postponed: 0,
     order: null,
@@ -290,6 +296,8 @@ export function parseTaskLine(line: string): TaskNode | null {
   node.urgent = stripped(fieldRe.urgent);
   if (stripped(EMOJI_RE.important)) node.important = true;
   if (stripped(EMOJI_RE.urgent)) node.urgent = true;
+  node.shelved = stripped(fieldRe.shelved);
+  if (stripped(EMOJI_RE.shelved)) node.shelved = true;
 
   const pm = fieldRe.postponed.exec(rest);
   if (pm) {
@@ -425,6 +433,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
   if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
+  if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
@@ -1349,7 +1358,7 @@ export class TaskStore extends Events {
     for (const l of this.lists) {
       let changed = false;
       walkTasks(l.tasks, (t) => {
-        if (t.status === " " && t.due && t.due < now) {
+        if (t.status === " " && !t.shelved && t.due && t.due < now) {
           const days = overdueDays(t.due, now);
           t.postponed = (t.postponed || 0) + days;
           t.due = now;
@@ -1370,7 +1379,7 @@ export class TaskStore extends Events {
     for (const l of this.lists) {
       let has = false;
       walkTasks(l.tasks, (t) => {
-        if (t.status === " " && t.due && t.due < now) has = true;
+        if (t.status === " " && !t.shelved && t.due && t.due < now) has = true;
       });
       if (has) affected.push(l);
     }
@@ -1379,7 +1388,7 @@ export class TaskStore extends Events {
     let count = 0;
     for (const l of affected) {
       walkTasks(l.tasks, (t) => {
-        if (t.status === " " && t.due && t.due < now) {
+        if (t.status === " " && !t.shelved && t.due && t.due < now) {
           const days = overdueDays(t.due, now);
           t.postponed = (t.postponed || 0) + days;
           t.due = now;
@@ -1655,19 +1664,24 @@ export class TaskStore extends Events {
     await this.persist(hit.list);
   }
 
+  /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
   // @tg: implements:: [[openspec:task-operations#Postponed counter]]
+  // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
   async postpone(id: string, dateStr: string) {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
     const now = today();
-    if (t.due && dateStr > t.due) {
+    if (t.shelved && t.due === dateStr) {
+      t.shelved = false;
+    } else if (t.due && dateStr > t.due) {
       t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
     } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
       t.postponed = 0;
     }
     t.due = dateStr;
+    t.shelved = false;
     await this.persist(hit.list);
   }
 
@@ -1792,6 +1806,7 @@ export class TaskStore extends Events {
       repeat: t.repeat,
       important: t.important,
       urgent: t.urgent,
+      shelved: t.shelved,
       order: t.order,
       tags: [...(t.tags || [])],
       note: [...t.note],
@@ -1830,10 +1845,34 @@ export class TaskStore extends Events {
     const now = today();
     for (const h of hits) {
       const t = h.task;
+      if (t.shelved && t.due === dateStr) {
+        t.shelved = false;
+        continue;
+      }
+      t.shelved = false;
       if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
       else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
       t.due = dateStr;
     }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /** Put top-level tasks on the shelf of My day or take them off it; every other attribute, the date included, stays as it is */
+  // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
+  async setShelved(ids: string[], shelved: boolean) {
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    const label =
+      hits.length === 1
+        ? tr(shelved ? "undo.shelve" : "undo.unshelve", { title: hits[0].task.title })
+        : tr(shelved ? "undo.shelveTasks" : "undo.unshelveTasks", { count: hits.length });
+    this.pushUndo(label, affected);
+    for (const h of hits) h.task.shelved = shelved;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;

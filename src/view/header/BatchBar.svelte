@@ -23,6 +23,14 @@
     if (n > 0) new Notice(msg(n));
   }
 
+  // In My day and My week, the selection can be put on the shelf, or taken off it when every selected task is shelved
+  // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
+  const allShelved = $derived.by(() => {
+    void ctx.rev;
+    const ids = [...ctx.batchIds];
+    return ids.length > 0 && ids.every((id) => ctx.store.find(id)?.task.shelved);
+  });
+
   const tomorrow = () => fmtDate(addDays(parseDateOrToday(today()), 1));
 
   function onMove(ev: Event) {
@@ -47,6 +55,20 @@
     >
       {tr("common.tomorrow")}
     </button>
+    {#if ctx.section === "day" || ctx.section === "week"}
+      <button
+        class="sx-btn sx-btn-xs"
+        onclick={() => {
+          const shelve = !allShelved;
+          void run(
+            (ids) => ctx.store.setShelved(ids, shelve),
+            (n) => tr(shelve ? "view.shelvedTasksNotice" : "view.unshelvedTasksNotice", { count: n })
+          );
+        }}
+      >
+        {allShelved ? tr("view.unshelve") : tr("view.shelve")}
+      </button>
+    {/if}
     <select class="sx-btn sx-btn-xs" onchange={onMove}>
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}

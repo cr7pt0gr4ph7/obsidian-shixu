@@ -59,12 +59,13 @@ Why headers never reorder tasks: [[decisions#Group headers follow the row order]
 
 ### Planning boards
 
-The date-based boards: "My day" (1, 3 or 7 day cards), "My week" (Monday to Sunday), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
+The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shelf]]), "My week" (Monday to Sunday, then the shelf), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
 
 Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
+- defines:: [[openspec:planning-boards#Shelved tasks card]]
 - defines:: [[openspec:planning-boards#My week]]
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]

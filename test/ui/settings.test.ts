@@ -5,8 +5,8 @@ import { apiVersion } from "obsidian";
 import type { Harness } from "./harness";
 import { TASKS, setup, text } from "./harness";
 
-const EN_FIELDS = { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" };
-const ZH_FIELDS = { important: "重要", urgent: "紧急", postponed: "顺延", order: "排序", yes: "是" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
+const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
 
 /** Open the plugin's settings tab, attached to the document */
 function settingsTab(h: Harness) {
@@ -275,7 +275,7 @@ describe("settings", () => {
   describe("Markdown fields", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("restores the field names of the interface language after confirmation", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", postponed: "verschoben", order: "reihe", yes: "ja" } } });
+      const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", postponed: "verschoben", order: "reihe", yes: "ja" } } });
       const t = settingsTab(h);
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("important");
@@ -815,7 +815,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings#Saved values are kept]]
     it("changes none of the saved folders, field names and quick-add languages", async () => {
-      const saved = { folder: "Work/Tasks", memoFolder: "Work/Notes", fieldNames: { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "y" }, quickAddLanguages: ["en"] };
+      const saved = { folder: "Work/Tasks", memoFolder: "Work/Notes", fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "y" }, quickAddLanguages: ["en"] };
       const h = await setup({ files: {}, folders: ["时序/事项"], rawData: saved, open: false });
       expect(h.data.saves).toBe(0);
       expect(h.settings).toMatchObject(saved);
@@ -912,7 +912,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Initial field names]]
     it("treats invalid saved names as unsaved and fills them from the built-in set", async () => {
-      const h = await setup({ files: {}, rawData: { fieldNames: { important: "a::b", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" } } });
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "a::b", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" } } });
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
     });
   });
@@ -924,6 +924,12 @@ describe("settings", () => {
       expect(h.saved.fieldNames).toEqual(ZH_FIELDS);
     });
 
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Settings saved before the shelved field]]
+    it("adds shelved and keeps the other names", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "important", urgent: "urgent", postponed: "postponed", order: "order", yes: "yes" } } });
+      expect(h.saved.fieldNames).toEqual(EN_FIELDS);
+    });
+
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#English names completed]]
     it("adds order to saved English names", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" } } });
@@ -933,21 +939,21 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
     it("adds order in an English interface when the word for yes is custom", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", postponed: "delay", order: "order", yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
     it("adds 排序 when order is already the important field name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", postponed: "delay", order: "排序", yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
     it("uses the interface language for a custom yes word and the other set for a clashing name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "wichtig", yes: "ja" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", postponed: "postponed", order: "order", yes: "ja" });
+      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "ja" });
       const c = await setup({ files: {}, rawData: { fieldNames: { important: "order", yes: "yes" } } });
-      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", postponed: "postponed", order: "排序", yes: "yes" });
+      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", yes: "yes" });
     });
   });
 

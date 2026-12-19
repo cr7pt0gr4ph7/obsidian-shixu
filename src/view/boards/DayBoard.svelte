@@ -11,6 +11,7 @@
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -25,7 +26,7 @@
       const dateObj = addDays(base, i);
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
-      const all = rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task));
+      const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task));
       const done = all.filter((r) => r.task.status === "x").length;
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
@@ -35,8 +36,8 @@
         d,
         isToday,
         title: rel ? `${rel} · ${dayDate}` : dayDate,
-        dayIds: dayOrderIds(ctx, d, isToday),
-        resetOrder: dayResetOrder(ctx, d, isToday),
+        dayIds: dayOrderIds(ctx, d, isToday, true),
+        resetOrder: dayResetOrder(ctx, d, isToday, true),
         open: all.filter((r) => r.task.status === " ").length,
         done,
         total: all.length,
@@ -130,4 +131,5 @@
       {/if}
     </div>
   {/each}
+  <ShelfCard {ctx} />
 </div>

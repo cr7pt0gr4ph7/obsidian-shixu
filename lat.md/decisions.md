@@ -53,9 +53,9 @@ One file per task with properties in frontmatter: richer metadata, but hundreds 
 
 ## Tasks plugin emoji syntax with inline fields
 
-Dates, time, repeat and status dates use the Tasks plugin's emoji markers; flags without an emoji (important, urgent, postponed, order) use Dataview-style `[key::value]` fields.
+Dates, time, repeat and status dates use the Tasks plugin's emoji markers; flags without an emoji (important, urgent, shelved, postponed, order) use Dataview-style `[key::value]` fields.
 
-Users can switch priorities to `⏫`/`🔺` shorthands and the date to `⏳`, so files can match a vault already using the Tasks plugin. Both forms are always read.
+Users can switch priorities and the shelved flag to `⏫`/`🔺`/`📑` shorthands and the date to `⏳`, so files can match a vault already using the Tasks plugin. Both forms are always read.
 
 <option outcome="chosen">
 
@@ -608,3 +608,37 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 </consequence>
 
 - motivated_by:: [[constraints#Settings tab rendering by Obsidian version]] {weight: primary}
+
+## Shelving keeps the date
+
+Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
+
+Users shelve a task to get it off their days for a while, not to forget when it was due: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
+
+<option outcome="chosen">
+
+A flag of its own (`[shelved::yes]` / `📑`), written like important and urgent and renamable like the other field names.
+
+</option>
+
+<option outcome="rejected">
+
+Removing the date (making the task unscheduled): shelving could not be undone without losing the date, and the "Unscheduled" board already covers undated tasks.
+
+</option>
+
+<option outcome="rejected">
+
+A special list or tag for shelved tasks: moving between lists changes the file the task lives in, and a tag would show up in the title and the tag tree.
+
+</option>
+
+<consequence kind="good">
+
+Auto-postpone skips shelved tasks, so their dates and postponed counters stay as they were while they wait on the shelf.
+
+</consequence>
+
+- motivated_by:: [[data-model#Shelf]] {weight: primary}
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: secondary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: secondary, note: "shelved tasks are excluded"}
