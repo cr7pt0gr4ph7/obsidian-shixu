@@ -96,6 +96,7 @@ describe("AddTask", () => {
   it("adds subtasks with Enter, edits and removes them, and creates them with the task", async () => {
     const { q, container, added } = setup();
     await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Paint room" } });
+    await fireEvent.click(q(".sx-add-subs .sx-collapse-toggle"));
     const subAdd = q<HTMLInputElement>(".sx-sub-add");
     for (const v of ["Buy paint", "Tape", "Paint wall"]) {
       subAdd.value = v;
@@ -129,10 +130,39 @@ describe("AddTask", () => {
     });
   });
 
+  // @tg: verifies:: [[openspec:new-task-dialog#Collapsible subtasks section#Opens collapsed]]
+  // @tg: verifies:: [[openspec:new-task-dialog#Collapsible subtasks section#Collapse with subtasks]]
+  it("opens with the subtasks collapsed, and keeps the subtasks and the input's text while collapsed", async () => {
+    const { q, container, added } = setup();
+    const toggle = q(".sx-add-subs .sx-collapse-toggle");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelector(".sx-sub-add")).toBeNull();
+    await fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const subAdd = q<HTMLInputElement>(".sx-sub-add");
+    for (const v of ["A", "B"]) {
+      await fireEvent.input(subAdd, { target: { value: v } });
+      await fireEvent.keyDown(subAdd, { key: "Enter" });
+    }
+    await fireEvent.input(subAdd, { target: { value: "C" } });
+    await fireEvent.click(toggle);
+    expect(container.querySelectorAll(".sx-add-subs .sx-subtask")).toHaveLength(0);
+    expect(container.querySelector(".sx-sub-add")).toBeNull();
+    // The count stays visible in the collapsed heading
+    expect(q(".sx-add-subs .sx-col-count").textContent).toBe("0/2");
+    await fireEvent.click(toggle);
+    expect(q<HTMLInputElement>(".sx-sub-add").value).toBe("C");
+    await fireEvent.click(toggle);
+    await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Paint room" } });
+    await fireEvent.click(q(".sx-btn-primary"));
+    expect(added[0][3]).toMatchObject({ subtasks: [{ title: "A" }, { title: "B" }, { title: "C" }] });
+  });
+
   // @tg: verifies:: [[openspec:new-task-dialog#Subtasks in the dialog#Reorder subtasks before creating the task]]
   it("reorders the added subtasks by their grip and with Alt+Up/Down", async () => {
     const { q, container, added } = setup();
     await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "Paint room" } });
+    await fireEvent.click(q(".sx-add-subs .sx-collapse-toggle"));
     const subAdd = q<HTMLInputElement>(".sx-sub-add");
     for (const v of ["A", "B", "C"]) {
       subAdd.value = v;
@@ -189,6 +219,7 @@ describe("AddTask", () => {
     const { q, container, added } = setup();
     await fireEvent.click(q<HTMLInputElement>(".sx-add-keep-open"));
     await fireEvent.input(q(".sx-add-title-inp"), { target: { value: "First" } });
+    await fireEvent.click(q(".sx-add-subs .sx-collapse-toggle"));
     const subAdd = q<HTMLInputElement>(".sx-sub-add");
     subAdd.value = "A";
     await fireEvent.keyDown(subAdd, { key: "Enter" });

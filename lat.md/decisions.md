@@ -905,3 +905,23 @@ Reset `v2-staging` to `v2` and merge every pull request again, replaying recorde
 Merge only new commits into the existing branch: a rebased pull request would be merged twice, and a closed one could not be taken out.
 
 </option>
+
+## Subtasks collapsed until needed
+
+The "Subtasks" section of the detail drawer and the "New task" dialog collapses from a chevron after its label, and opens collapsed when there are no subtasks yet.
+
+Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`src/view/controls/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
+
+<option outcome="chosen">
+
+Collapse on open when empty, expand when the task has subtasks: the section shows what is there and stays out of the way otherwise.
+
+</option>
+
+<option outcome="rejected">
+
+Remember the last state across tasks or in the settings: a task with subtasks could then open with them hidden, and a new setting for this is more than the gain.
+
+</option>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]]

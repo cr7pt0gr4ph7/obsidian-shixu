@@ -153,6 +153,23 @@ or with Alt+↑ and Alt+↓ in a row; they SHALL be written in the order shown.
 - **WHEN** the user creates a task with two subtasks and then undoes
 - **THEN** the task and both subtasks are removed together
 
+### Requirement: Collapsible subtasks section
+
+The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the section's subtask rows and input. The `done/total` count SHALL stay
+visible while the section is collapsed. The dialog SHALL open with the section collapsed, since a new
+task has no subtasks yet. Collapsing SHALL NOT discard the subtasks or the text in the subtask input
+that are kept until the task is created.
+
+#### Scenario: Opens collapsed
+- **WHEN** the user opens the "New task" dialog
+- **THEN** the "Subtasks" section is collapsed and its chevron points right
+
+#### Scenario: Collapse with subtasks
+- **GIVEN** the user expanded the section and added the subtasks `A` and `B`
+- **WHEN** the user clicks the chevron after "Subtasks"
+- **THEN** the rows are hidden, the heading still shows `0/2`, and creating the task writes both subtasks
+
 ### Requirement: Date presets and inputs
 
 A preset SHALL be shown as selected only while no start date is set. Choosing "No date" SHALL also clear the start date; setting a start date with no due date SHALL

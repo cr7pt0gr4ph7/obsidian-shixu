@@ -167,6 +167,25 @@ and keep focus for the next one. A count `done/total` SHALL be shown in the head
 - **WHEN** the user adds the subtask `Call shop tomorrow`
 - **THEN** the subtask `Call shop` is added with the date 2026-12-06
 
+### Requirement: Collapsible subtasks section
+
+The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the subtasks, the "Completed subtasks (n)" toggle and the add input. The
+`done/total` count SHALL stay visible while the section is collapsed. When the drawer opens for a
+task, the section SHALL be collapsed if the task has no subtasks and expanded otherwise.
+
+#### Scenario: Task without subtasks
+- **WHEN** a task without subtasks is opened in the drawer
+- **THEN** the "Subtasks" section is collapsed
+- **WHEN** the user clicks "Subtasks"
+- **THEN** the add input is shown
+
+#### Scenario: Collapse a task's subtasks
+- **GIVEN** a task with the open subtask `A` and the completed subtask `B`, opened in the drawer
+- **THEN** the section is expanded
+- **WHEN** the user clicks the chevron after "Subtasks"
+- **THEN** `A` and the "Completed subtasks (1)" toggle are hidden and the heading still shows `1/2`
+
 ### Requirement: Reordering subtasks
 
 Each subtask row SHALL have a grip at its start. Dragging the grip up or down (with a mouse, pen or

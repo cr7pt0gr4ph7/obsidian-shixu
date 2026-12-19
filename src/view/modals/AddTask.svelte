@@ -24,6 +24,7 @@
   import { icon } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
+  import CollapseToggle from "../controls/CollapseToggle.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
   import { moveInArray, sortable } from "../controls/sortable";
   import SmartPreview from "../controls/SmartPreview.svelte";
@@ -58,6 +59,11 @@
   let subs: { key: number; title: string; done: boolean }[] = $state([]);
   let nextSubKey = 0;
   let subAddEl: HTMLInputElement | undefined = $state();
+  // Text in the subtask input, kept while the section is collapsed and the input is gone
+  let subDraft = $state("");
+  // The dialog opens without subtasks, so the section starts collapsed
+  // @tg: implements:: [[openspec:new-task-dialog#Collapsible subtasks section]]
+  let subsCollapsed = $state(true);
 
   // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:8be926af6add"}
   function onAddSubKey(ev: KeyboardEvent) {
@@ -67,6 +73,7 @@
     if (!v) return;
     subs.push({ key: nextSubKey++, title: v, done: false });
     (ev.currentTarget as HTMLInputElement).value = "";
+    subDraft = "";
   }
 
   function onSubTitleChange(ev: Event, i: number) {
@@ -180,7 +187,7 @@
       .filter(Boolean);
     const finalDue = due || (markDone ? today() : null);
     // Text left in the subtask input counts as one more subtask
-    const pending = subAddEl?.value.trim();
+    const pending = (subAddEl ? subAddEl.value : subDraft).trim();
     const subtasks = [...subs.map((x) => ({ title: x.title, done: x.done })), ...(pending ? [{ title: pending, done: false }] : [])];
 
     submitting = true;
@@ -205,6 +212,7 @@
       note = "";
       subs = [];
       if (subAddEl) subAddEl.value = "";
+      subDraft = "";
       submitting = false;
       titleEl?.focus();
     } else {
@@ -264,23 +272,25 @@
 <!-- 2. Subtasks, added like in the detail drawer -->
 <div class="sx-add-sec sx-add-subs">
   <div class="sx-add-sec-head">
-    <div class="sx-add-sec-lbl">{tr("view.subtasks")}</div>
+    <CollapseToggle label={tr("view.subtasks")} labelClass="sx-add-sec-lbl" bind:collapsed={subsCollapsed} />
     {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
   </div>
-  <div class="sx-sub-list" {@attach reorderSubs}>
-    {#each subs as c, i (c.key)}
-      <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-        <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
-        <input type="checkbox" bind:checked={c.done} />
-        <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
-        <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
-      </div>
-    {/each}
-  </div>
-  <div class="sx-quickadd-box sx-sub-add-box">
-    <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-    <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} onkeydown={onAddSubKey} />
-  </div>
+  {#if !subsCollapsed}
+    <div class="sx-sub-list" {@attach reorderSubs}>
+      {#each subs as c, i (c.key)}
+        <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
+          <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+          <input type="checkbox" bind:checked={c.done} />
+          <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
+          <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
+        </div>
+      {/each}
+    </div>
+    <div class="sx-quickadd-box sx-sub-add-box">
+      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+      <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} bind:value={subDraft} onkeydown={onAddSubKey} />
+    </div>
+  {/if}
 </div>
 
 <!-- 3. Quick date pills + precise start/end date/time (soft light sky blue) -->
