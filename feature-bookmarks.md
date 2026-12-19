@@ -18,20 +18,20 @@ Feature ideas picked from a review of the plugin on 2026-12-19, in three groups.
 | 27 | Automation rules (chat) | Small rules: urgent when due within 2 days, `#work` tasks go to the Work list, complete the parent when all subtasks are done. |
 | 31 | First-run welcome and discoverability (chat) | A short welcome with example tasks, useful empty states, a "Shortcuts and tips" sheet on `?`, "What's new" after an update. |
 | 32 | Daily goals and gentle rewards (chat) | A daily goal as a ring, a quiet "Day complete" moment, rest days that don't break a streak, a few milestones. |
-| 33 | Paste many tasks at once | Pasting several lines or a Markdown list creates one task per line, with a preview. |
-| 34 | Inline add row | A "+ Add task" line in each list and day card that takes quick-add text without the dialog. |
-| 37 | Images on tasks | Paste a screenshot into a task's note, with a thumbnail in the drawer. |
-| 41 | Deeper subtasks | More than one level, indent and outdent with the keyboard, turn a subtask into a task and back. |
-| 42 | Per-list defaults | Defaults for each list. *Only date and tags; store them in the frontmatter of the list.* |
-| 45 | Cut, copy and paste tasks, and move with the keyboard | Alt+↑/↓ to reorder, Ctrl+X/V between lists. |
-| 46 | Deadline and do-date as two dates | "Work on it Tuesday, due Friday": the Tasks plugin's `⏳` and `📅` as two dates of one task. |
-| 49 | Week timeline | The Schedule board for 3 or 7 days side by side. *Use the "list/board" toggle.* |
-| 52 | Goals | Quarterly goals that tasks link to, with progress. |
-| 53 | Project header for a list | A deadline, a progress bar and a "finished" state for a list. *Not all lists are projects: add a per-list flag, turn the icon/color dialog into a "Details" dialog and add the flag to it.* |
-| 55 | Completion note | An optional line on completing a task ("what came of it?"), kept in the note and shown in reports. |
-| 57 | Open tasks from links | Clicking a `[[List#^id]]` link anywhere opens the task in the Shixu drawer, with a hover preview. *Hidden behind a settings toggle.* |
-| 59 | Project metadata in frontmatter | Open count, next due date and progress written to each list file, for Bases and Dataview dashboards. *Hidden behind a settings toggle.* |
-| 62 | Swipe actions and a bottom bar on phones | Swipe right to complete, left to reschedule; a tab bar for the main sections. |
+| 33 | Paste many tasks at once (chat) | Pasting several lines or a Markdown list creates one task per line, with a preview. |
+| 34 | Inline add row (chat) | A "+ Add task" line in each list and day card that takes quick-add text without the dialog. |
+| 37 | Images on tasks (chat) | Paste a screenshot into a task's note, with a thumbnail in the drawer. |
+| 41 | Deeper subtasks (chat) | More than one level, indent and outdent with the keyboard, turn a subtask into a task and back. |
+| 42 | Per-list defaults (chat) | Defaults for each list. *Only date and tags; store them in the frontmatter of the list.* |
+| 45 | Cut, copy and paste tasks, and move with the keyboard (chat) | Alt+↑/↓ to reorder, Ctrl+X/V between lists. |
+| 46 | Deadline and do-date as two dates (chat) | "Work on it Tuesday, due Friday": the Tasks plugin's `⏳` and `📅` as two dates of one task. |
+| 49 | Week timeline (chat) | The Schedule board for 3 or 7 days side by side. *Use the "list/board" toggle.* |
+| 52 | Goals (chat) | Quarterly goals that tasks link to, with progress. |
+| 53 | Project header for a list (chat) | A deadline, a progress bar and a "finished" state for a list. *Not all lists are projects: add a per-list flag, turn the icon/color dialog into a "Details" dialog and add the flag to it.* |
+| 55 | Completion note (chat) | An optional line on completing a task ("what came of it?"), kept in the note and shown in reports. |
+| 57 | Open tasks from links (chat) | Clicking a `[[List#^id]]` link anywhere opens the task in the Shixu drawer, with a hover preview. *Hidden behind a settings toggle.* |
+| 59 | Project metadata in frontmatter (chat) | Open count, next due date and progress written to each list file, for Bases and Dataview dashboards. *Hidden behind a settings toggle.* |
+| 62 | Swipe actions and a bottom bar on phones (chat) | Swipe right to complete, left to reschedule; a tab bar for the main sections. |
 
 ## Bookmarked
 
