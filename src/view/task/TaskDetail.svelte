@@ -46,7 +46,7 @@
   const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
   // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks
   // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]]
-  // @tg: implements:: [[decisions#Subtasks collapsed until needed]]
+  // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:4ef466c4a095"}
   let subsCollapsed = $state(untrack(() => task.children.length === 0));
 
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
@@ -59,7 +59,7 @@
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
 
-  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:4ef466c4a095"}
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
@@ -95,7 +95,7 @@
   }
 
   // Tooltips of the buttons name their shortcuts: Escape closes the drawer (see keyboard.ts), Ctrl/Cmd+Shift+Enter completes the task
-  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:4ef466c4a095"}
   const tips = {
     close: withShortcut(tr("view.close"), "Esc"),
     complete: withShortcut(tr("common.complete"), "Mod+Shift+Enter"),
@@ -105,7 +105,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
-  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:8417dbb05368"}
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:4ef466c4a095"}
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -163,7 +163,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:4ef466c4a095"}
   function onTitleChange(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
@@ -326,7 +326,7 @@
   }
 
   // Open and completed subtasks are sorted separately; a move places the subtask next to another one in the file
-  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
+  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]] {reviewed: "fp:4ef466c4a095"}
   const reorderSubs = sortable((id, targetId, after) => ctx.store.reorderSibling(id, targetId, after));
 
   // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
@@ -343,7 +343,7 @@
 
   // ---------- List, tags and actions ----------
 
-  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:8417dbb05368"}
+  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:4ef466c4a095"}
   async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();
