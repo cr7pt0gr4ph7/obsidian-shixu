@@ -16,6 +16,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, swipeClose } from "../attach";
   import ColCount from "../ColCount.svelte";
+  import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:fd429814e830"}
@@ -43,6 +44,10 @@
   const doneSubs = $derived(t.subs.filter((c) => c.done));
   const doneKey = $derived("detail:" + t.id);
   const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
+  // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks
+  // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]]
+  // @tg: implements:: [[decisions#Subtasks collapsed until needed]]
+  let subsCollapsed = $state(untrack(() => task.children.length === 0));
 
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
   const repeatOptions = $derived(t.repeat && !REPEATS.includes(t.repeat) ? [...REPEATS, t.repeat] : REPEATS);
@@ -484,29 +489,31 @@
     ></textarea>
 
     <div class="sx-detail-subhead">
-      <div class="sx-detail-label">{tr("view.subtasks")}</div>
+      <CollapseToggle label={tr("view.subtasks")} labelClass="sx-detail-label" bind:collapsed={subsCollapsed} />
       {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
     </div>
-    <div class="sx-sub-list" {@attach reorderSubs}>
-      {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
-    </div>
-    {#if doneSubs.length}
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
-        <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
-        <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
+    {#if !subsCollapsed}
+      <div class="sx-sub-list" {@attach reorderSubs}>
+        {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
       </div>
-      {#if showDoneSubs}
-        <div class="sx-sub-list" {@attach reorderSubs}>
-          {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
+      {#if doneSubs.length}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
+          <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+          <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
         </div>
+        {#if showDoneSubs}
+          <div class="sx-sub-list" {@attach reorderSubs}>
+            {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
+          </div>
+        {/if}
       {/if}
-    {/if}
 
-    <div class="sx-quickadd-box sx-sub-add-box">
-      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-      <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
-    </div>
+      <div class="sx-quickadd-box sx-sub-add-box">
+        <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+        <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
+      </div>
+    {/if}
 
     <!-- Grouped card for date, time and repeat attributes -->
     <div class="sx-detail-sec sx-prop-group sx-prop-date">
