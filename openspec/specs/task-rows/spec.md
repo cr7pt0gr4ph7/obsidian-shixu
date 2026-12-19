@@ -261,9 +261,9 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 ### Requirement: Dragging tasks
 
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
-list sections and columns, rows and end zones of list boards, day cards and calendar days, task
-rows on planning boards (for subtasks), schedule hour slots and matrix quadrants. While a task is dragged over a target, the target SHALL be
-highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
+list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
+hour slots and matrix quadrants, and for subtasks every task row. While a task is dragged over a
+target, the target SHALL be highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
 
 #### Scenario: Touch device
 - **GIVEN** a device with a coarse pointer

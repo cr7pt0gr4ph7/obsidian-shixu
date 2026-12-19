@@ -732,6 +732,27 @@ describe("task operations", () => {
       expect(h.vault.writes.length).toBe(writes);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#In a list board]]
+    it("reorders and moves subtasks in a list board, and the end zone still makes a subtask a top-level task", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      await h.drag(h.row("b"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a", "- [ ] q"]);
+      await h.drag(h.row("a"), h.row("q"));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "- [ ] q", "  - [ ] a"]);
+      expect(h.titles(h.row("q"))).toEqual(["a"]);
+      await h.drag(h.row("b"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] q", "  - [ ] a", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]
+    it("reorders subtasks in the matrix", async () => {
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a\n  - [ ] b" }, settings: { defaultSection: "quadrant" } });
+      await expand(h, "p");
+      await h.drag(h.row("b"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]", "  - [ ] b", "  - [ ] a"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Undo a subtask move]]
     it("undoes a subtask move in one step", async () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a", Work: "- [ ] q 📅 2026-12-05" } });

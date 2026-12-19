@@ -67,8 +67,10 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       clearDropMarks(ctx);
     });
     if (inlineListName) {
+      // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
+      const draggingSubtask = () => !!ctx.draggingTaskId && !!ctx.store.parentOf(ctx.draggingTaskId);
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK)) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask()) return;
         ev.preventDefault();
         ev.stopPropagation();
         row.classList.add("is-drop-before");
@@ -77,7 +79,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove("is-drop-before");
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId) return;
+        if (!draggedId || draggedId === taskId || draggingSubtask()) return;
         ev.preventDefault();
         ev.stopPropagation();
         void (async () => {
@@ -225,9 +227,9 @@ async function reorderWithinDay(ctx: ShixuViewContext, dayIds: string[], dragged
 }
 
 /**
- * Task row on a planning board, as a drop target for a dragged subtask: a subtask row places it before that subtask
+ * Task row, as a drop target for a dragged subtask: a subtask row places it before that subtask
  * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
- * the other targets (day order, rescheduling)
+ * the other targets (list and day order, rescheduling, moving to a list)
  */
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
 export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {

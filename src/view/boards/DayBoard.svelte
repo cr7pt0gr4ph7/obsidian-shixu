@@ -132,7 +132,7 @@
 
       {#if !collapsed}
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} subtaskDrop emptyText={tr("common.noTasks")} />
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
         </div>
       {/if}
     </div>

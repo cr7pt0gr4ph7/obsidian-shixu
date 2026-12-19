@@ -259,8 +259,8 @@ at the end of the target list's top-level tasks unless it is dropped onto a task
 
 ### Requirement: Manual order within lists
 
-In the list boards, dropping a task onto a task row SHALL move it right before that task (in the
-same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
+In the list boards, dropping a top-level task onto a task row SHALL move it right before that task
+(in the same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
 the end of that list. Both SHALL switch the sort mode to "Manual". A task SHALL NOT be dropped onto
 itself or one of its own subtasks.
 
@@ -312,12 +312,13 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 ### Requirement: Manual order of subtasks
 
-In "My day", "My week" and "My month", a dragged subtask dropped onto another subtask SHALL be
-placed before it, under that subtask's parent, and a subtask dropped onto a task row SHALL become
-the last subtask of that task. The parent can be the same task, another task or a task in another
-list; the subtask keeps its own subtasks, note and attributes, and the parent it lands in is
-expanded. A subtask SHALL NOT be dropped into its own subtasks, top-level tasks dropped on rows
-keep their day order behavior, and the move SHALL be undoable in one step.
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under
+that subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that
+task. The parent can be the same task, another task or a task in another list; the subtask keeps
+its own subtasks, note and attributes, and the parent it lands in is expanded. A subtask SHALL NOT
+be dropped into its own subtasks, and the move SHALL be undoable in one step. Top-level tasks
+dropped on rows keep their list and day order behavior, and a subtask dropped elsewhere (a list,
+an end zone, a day, a quadrant) is handled like a top-level task.
 
 #### Scenario: Reorder subtasks of a task
 - **GIVEN** today's task p with the subtasks a, b, c
@@ -338,6 +339,11 @@ keep their day order behavior, and the move SHALL be undoable in one step.
 - **GIVEN** today's task p with the subtask a, which has the subtask a1
 - **WHEN** the user drags a onto a1
 - **THEN** nothing changes
+
+#### Scenario: In a list board
+- **GIVEN** the list `Home` shows p with the subtasks a, b, and q
+- **WHEN** the user drags b onto a, then a onto q
+- **THEN** `Home.md` lists p with the subtask b, then q with the subtask a
 
 #### Scenario: Undo a subtask move
 - **GIVEN** a subtask was moved to another task by drag and drop

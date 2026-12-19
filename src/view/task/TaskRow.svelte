@@ -21,7 +21,6 @@
     inlineDropList,
     contextDate,
     dayIds,
-    subtaskDrop = false,
   }: {
     ctx: ShixuViewContext;
     list: ListInfo;
@@ -33,8 +32,6 @@
     contextDate?: string;
     /** Tasks of the day card this row is in, in display order (drag to reorder) */
     dayIds?: string[];
-    /** Dragged subtasks can be dropped on this row and its subtasks (planning boards) */
-    subtaskDrop?: boolean;
   } = $props();
 
   // The store changes tasks in place: copy the fields on every update so the row follows them
@@ -231,7 +228,7 @@
   onmousedown={onFrameMouseDown}
   {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
-  {@attach !ctx.batchMode && subtaskDrop && subtaskDropTarget(ctx, t.id, depth > 0)}
+  {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
@@ -322,7 +319,7 @@
 
   {#if expanded}
     {#each openChildren as c (c.id)}
-      <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} {subtaskDrop} />
+      <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
     {/each}
     {#if doneChildren.length}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -332,7 +329,7 @@
       </div>
       {#if showDoneSubs}
         {#each doneChildren as c (c.id)}
-          <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} {subtaskDrop} />
+          <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
         {/each}
       {/if}
     {/if}
