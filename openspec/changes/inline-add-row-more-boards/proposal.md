@@ -1,3 +1,6 @@
+---
+status: deferred
+---
 ## Why
 
 The change `inline-add-row` puts an "Add task" line into list sections, the single list, kanban
