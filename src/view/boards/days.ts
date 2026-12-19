@@ -5,7 +5,7 @@ import type { ResetOrder } from "../widgets";
 
 /**
  * All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed".
- * With `skipShelved` (My day), shelved tasks are left out: they are shown in the "Shelved tasks" card instead.
+ * With `skipShelved` (My day, My week), shelved tasks are left out: they are shown in the "Shelved tasks" card instead.
  */
 // @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function rowsForDay(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {

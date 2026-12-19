@@ -10,6 +10,7 @@
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -26,7 +27,7 @@
       const isToday = d === todayStr;
       const rows = sortDayRows(
         ctx,
-        rowsForDay(ctx, d, isToday).filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "))
+        rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "))
       );
       return {
         d,
@@ -34,8 +35,8 @@
         title: `${WEEKDAYS[dateObj.getDay()]} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
         rows,
         open: rows.filter((r) => r.task.status === " ").length,
-        dayIds: dayOrderIds(ctx, d, isToday),
-        resetOrder: dayResetOrder(ctx, d, isToday),
+        dayIds: dayOrderIds(ctx, d, isToday, true),
+        resetOrder: dayResetOrder(ctx, d, isToday, true),
       };
     });
   });
@@ -56,4 +57,5 @@
       </div>
     </div>
   {/each}
+  <ShelfCard {ctx} />
 </div>

@@ -10,7 +10,8 @@
   import DayRows from "../task/DayRows.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, shelvedRows, sortDayRows } from "./days";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -47,21 +48,6 @@
     }
     return out;
   });
-
-  // The "Shelved tasks" card below the day cards: shown while any task is shelved
-  // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
-  const shelf = $derived.by(() => {
-    void ctx.rev;
-    const hideDone = ctx.hideDone();
-    const all = shelvedRows(ctx);
-    if (!all.length) return null;
-    const shown = all.filter((r) => matchesQuery(ctx, r.task));
-    return {
-      open: shown.filter((r) => r.task.status === " ").length,
-      rows: ctx.sortRows(shown.filter((r) => !hideDone || r.task.status === " ")),
-    };
-  });
-  const shelfCollapsed = $derived(ctx.collapsedGroups.has("day:shelf"));
 
   // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:32acff938270"}
   function toggleCollapsed(d: string) {
@@ -145,19 +131,5 @@
       {/if}
     </div>
   {/each}
-  {#if shelf}
-    <div class="sx-day-card sx-shelf-card">
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="sx-day-card-head is-clickable" onclick={() => toggleCollapsed("shelf")}>
-        <span class="sx-agenda-chev" {@attach icon(shelfCollapsed ? "chevron-right" : "chevron-down")}></span>
-        <span class="sx-day-card-title">{tr("view.shelvedTasks")}</span>
-        <ColCount n={shelf.open} />
-      </div>
-      {#if !shelfCollapsed}
-        <div class="sx-day-card-body">
-          <DayRows {ctx} rows={shelf.rows} emptyText={tr("common.noTasks")} />
-        </div>
-      {/if}
-    </div>
-  {/if}
+  <ShelfCard {ctx} />
 </div>

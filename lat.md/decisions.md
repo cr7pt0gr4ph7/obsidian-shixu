@@ -591,7 +591,7 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 
 ## Shelving keeps the date
 
-Shelving a task in "My day" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
+Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
 
 Users shelve a task to get it off their days for a while, not to forget when it was due: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
 

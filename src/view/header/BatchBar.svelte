@@ -23,8 +23,8 @@
     if (n > 0) new Notice(msg(n));
   }
 
-  // In My day, the selection can be put on the shelf, or taken off it when every selected task is shelved
-  // @tg: implements:: [[openspec:planning-boards#Shelving from My day]]
+  // In My day and My week, the selection can be put on the shelf, or taken off it when every selected task is shelved
+  // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
   const allShelved = $derived.by(() => {
     void ctx.rev;
     const ids = [...ctx.batchIds];
@@ -55,7 +55,7 @@
     >
       {tr("common.tomorrow")}
     </button>
-    {#if ctx.section === "day"}
+    {#if ctx.section === "day" || ctx.section === "week"}
       <button
         class="sx-btn sx-btn-xs"
         onclick={() => {

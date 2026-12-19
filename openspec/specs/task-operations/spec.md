@@ -391,7 +391,7 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 In batch mode the user SHALL be able to select several top-level tasks and apply one action to all
 of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
-"Tomorrow" (reschedule), in "My day" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
+"Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". After the
 action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
 action SHALL be one undo step.
