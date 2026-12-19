@@ -2,6 +2,7 @@
 import { sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
+import { matchesQuery } from "../filters";
 
 /**
  * All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed".
@@ -45,4 +46,11 @@ export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: Task
   const rows: { list: ListInfo; task: TaskNode }[] = [];
   for (const l of ctx.store.lists) for (const t of l.tasks) if (t.shelved) rows.push({ list: l, task: t });
   return rows;
+}
+
+/** The rows the "Shelved tasks" card lists: shelved tasks matching the search and tag filter, by "hide completed" */
+// @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
+export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
+  const hideDone = ctx.hideDone();
+  return all.filter((r) => matchesQuery(ctx, r.task) && (!hideDone || r.task.status === " "));
 }

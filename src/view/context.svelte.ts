@@ -35,6 +35,8 @@ export class ShixuViewContext {
     tags: { open: false, query: "" },
   });
   query = $state("");
+  /** Ids of the tasks the current board shows, reported by the board (`reportBoardTasks`); null for boards without tasks */
+  boardTaskIds: ReadonlySet<string> | null = $state.raw(null);
   quickFilter: QuickFilter = $state("all");
   activeTag: string | null = $state(null);
   selectedId: string | null = $state(null);

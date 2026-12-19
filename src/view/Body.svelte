@@ -16,6 +16,8 @@
   import WeekBoard from "./boards/WeekBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
+  import OtherMatches from "./OtherMatches.svelte";
+  import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -45,6 +47,11 @@
         return "";
     }
   });
+
+  // A search lists the matches the board doesn't show below the board's cards: boards with a
+  // `.sx-stream-wrap` show them at its end themselves, the others below the board
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
 
   // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view)
   const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memo" && ctx.section !== "stats" && !ctx.batchMode);
@@ -117,7 +124,7 @@
   });
 </script>
 
-<div class="sx-body">
+<div class="sx-body" class:has-other-matches={belowBoard}>
   <div class="sx-board {boardClass}" bind:this={board}>
     {#if ctx.section === "list"}
       {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
@@ -143,6 +150,7 @@
       <StatsBoard {ctx} />
     {/if}
   </div>
+  {#if belowBoard}<OtherMatches {ctx} />{/if}
   {#if hit}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="sx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>

@@ -3,6 +3,8 @@
   import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -11,7 +13,7 @@
   import SelectAll from "../task/SelectAll.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
@@ -68,6 +70,8 @@
       toggleProgress();
     }
   }
+
+  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => [...d.rows, ...d.doneRows]), ...visibleShelvedRows(ctx)]);
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="day:stack">
@@ -134,4 +138,5 @@
     </div>
   {/each}
   <ShelfCard {ctx} />
+  <OtherMatches {ctx} />
 </div>

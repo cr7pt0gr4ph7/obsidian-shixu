@@ -4,6 +4,8 @@
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -48,6 +50,8 @@
       return above;
     });
   });
+
+  reportBoardTasks(() => ctx, () => sections.flatMap((s) => s.rows));
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="all:list">
@@ -97,4 +101,5 @@
       {/if}
     </div>
   {/each}
+  <OtherMatches {ctx} />
 </div>

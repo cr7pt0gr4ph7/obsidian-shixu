@@ -6,6 +6,7 @@
   import { AddTaskModal } from "../modals/addTask";
   import { taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
@@ -96,6 +97,8 @@
     ev.stopPropagation();
     ctx.selectedId = id;
   }
+
+  reportBoardTasks(() => ctx, () => [...data.allDay, ...data.hours.flatMap((h) => h.items)]);
 </script>
 
 <div class="sx-timeline-wrap" data-scroll-key="schedule:timeline">

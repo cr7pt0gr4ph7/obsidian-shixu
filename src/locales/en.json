@@ -581,6 +581,8 @@
     "unshelvedTasksNotice_one": "Moved {{count}} task out of the shelf",
     "unshelvedTasksNotice_other": "Moved {{count}} tasks out of the shelf",
     "urgentNotImportant": "Urgent, not important",
-    "weekend": "Weekend"
+    "weekend": "Weekend",
+    "otherMatches": "Matches in other views",
+    "moreMatches": "and {{n}} more"
   }
 }

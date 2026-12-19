@@ -4,6 +4,7 @@
   import { ListAppearanceModal } from "../modals/appearance";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
@@ -34,6 +35,8 @@
       }),
     };
   });
+
+  reportBoardTasks(() => ctx, () => data.allRows);
 </script>
 
 {#if data.empty}

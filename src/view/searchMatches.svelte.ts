@@ -1,0 +1,67 @@
+// Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
+// the other tasks of all lists that match it (`OtherMatches.svelte`)
+import type { ListInfo, TaskNode } from "../store";
+import type { ShixuViewContext } from "./context.svelte";
+import { matchesText } from "./filters";
+
+/** Up to this many other matches are all listed */
+export const OTHER_MATCHES_ALL_UP_TO = 10;
+/** Tasks listed under "Matches in other views" when there are more than `OTHER_MATCHES_ALL_UP_TO` */
+export const OTHER_MATCHES_LIMIT = 5;
+
+/** How many of `total` other matches are listed: all of a few, otherwise the first `OTHER_MATCHES_LIMIT` */
+export function otherMatchesListed(total: number): number {
+  return total <= OTHER_MATCHES_ALL_UP_TO ? total : OTHER_MATCHES_LIMIT;
+}
+
+/**
+ * Let a board report the task rows it shows (call it while the board's component is created). They are cleared
+ * when the board goes away, so a board without tasks (notes, statistics) never reports any
+ */
+// @tg: implements:: [[openspec:main-view#Matches in other views]]
+export function reportBoardTasks(getCtx: () => ShixuViewContext, rows: () => { task: TaskNode }[]) {
+  $effect(() => {
+    const ctx = getCtx();
+    ctx.boardTaskIds = new Set(rows().map((r) => r.task.id));
+    return () => {
+      ctx.boardTaskIds = null;
+    };
+  });
+}
+
+/** Whether the other matches of the search can be shown: there is a search and the board shows tasks */
+export function otherMatchesShown(ctx: ShixuViewContext): boolean {
+  return !!ctx.query.trim() && ctx.boardTaskIds !== null;
+}
+
+/** Whether the board of the current section lists its cards in a `.sx-stream-wrap`, which then holds the other matches */
+export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean {
+  switch (ctx.section) {
+    case "list":
+      return !kanban;
+    case "single-list":
+    case "undated":
+    case "day":
+    case "week":
+      return true;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Top-level tasks of all lists whose text matches the search and that the board doesn't show, whatever the board,
+ * the tag filter, the quick filters and "Hide completed": open tasks first, each part in the view's sort order
+ */
+// @tg: implements:: [[openspec:main-view#Matches in other views]]
+export function otherMatches(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+  const q = ctx.query.trim().toLowerCase();
+  if (!q) return [];
+  const shown = ctx.boardTaskIds;
+  const rows: { list: ListInfo; task: TaskNode }[] = [];
+  for (const list of ctx.store.lists) {
+    for (const task of list.tasks) if (!shown?.has(task.id) && matchesText(task, q, list.name)) rows.push({ list, task });
+  }
+  const sorted = ctx.sortRows(rows);
+  return [...sorted.filter((r) => r.task.status === " "), ...sorted.filter((r) => r.task.status !== " ")];
+}

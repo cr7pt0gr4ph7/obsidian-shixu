@@ -22,12 +22,16 @@ export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
 export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
   if (ctx.activeTag && !hasTagDeep(t, ctx.activeTag)) return false;
   if (!ctx.query) return true;
-  const q = ctx.query.toLowerCase();
+  return matchesText(t, ctx.query.toLowerCase(), listName);
+}
+
+/** Whether the title, note, `#tags` or list name of a task or one of its subtasks contains `q` (lowercase) */
+export function matchesText(t: TaskNode, q: string, listName?: string): boolean {
   if (listName && listName.toLowerCase().includes(q)) return true;
   if (t.title.toLowerCase().includes(q)) return true;
   if ((t.tags || []).some((tag) => ("#" + tag).toLowerCase().includes(q))) return true;
   if (t.note.some((n) => n.toLowerCase().includes(q))) return true;
-  return t.children.some((c) => matchesQuery(ctx, c, listName));
+  return t.children.some((c) => matchesText(c, q, listName));
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]

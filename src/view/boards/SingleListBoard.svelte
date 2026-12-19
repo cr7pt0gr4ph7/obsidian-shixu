@@ -1,6 +1,8 @@
 <script lang="ts">
   // Board of a single list (opened from the sidebar)
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listRows } from "./lists";
 
@@ -19,6 +21,8 @@
   $effect(() => {
     if (l && ctx.activeListName !== l.name) ctx.activeListName = l.name;
   });
+
+  reportBoardTasks(() => ctx, () => rows);
 </script>
 
 {#if l}
@@ -28,5 +32,6 @@
         <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} />
       </div>
     </div>
+    <OtherMatches {ctx} />
   </div>
 {/if}

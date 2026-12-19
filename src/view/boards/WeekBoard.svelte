@@ -3,6 +3,8 @@
   import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { reportBoardTasks } from "../searchMatches.svelte";
+  import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
@@ -10,7 +12,7 @@
   import SelectAll from "../task/SelectAll.svelte";
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows } from "./days";
+  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
@@ -41,6 +43,8 @@
       };
     });
   });
+
+  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => d.rows), ...visibleShelvedRows(ctx)]);
 </script>
 
 <div class="sx-stream-wrap" data-scroll-key="week:stream">
@@ -60,4 +64,5 @@
     </div>
   {/each}
   <ShelfCard {ctx} />
+  <OtherMatches {ctx} />
 </div>

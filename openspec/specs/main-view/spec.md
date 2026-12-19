@@ -261,6 +261,48 @@ active query.
 - **WHEN** the user searches for `invoice`
 - **THEN** a pill with the query is shown, and clicking it clears the search
 
+### Requirement: Matches in other views
+
+During a search, the view SHALL list the top-level tasks of all lists that match the search text but
+that the current task board doesn't show, after the board's cards (at the end of the stream of cards
+on boards that have one, otherwise below the board), in a compact, grayed out style under the header
+"Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
+filters and "Hide completed", show open tasks first, show each task's list and date, and list all of
+up to 10 matches, otherwise the first 5 followed by the number of further matches. Clicking a task
+SHALL open it in the detail drawer. Clicking the number of further matches SHALL switch to "All" with
+the search kept and the tag filter and quick filters cleared. The list SHALL NOT be shown when the
+board shows every match, or on the notes and statistics boards.
+
+#### Scenario: Board without matches
+- **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
+- **WHEN** the user types `invoice` in "My day"
+- **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through, after the day cards
+
+#### Scenario: Board with some matches
+- **GIVEN** the task `Send invoice` is due today and the task `Check invoice` has no date
+- **WHEN** the user types `invoice` in "My day"
+- **THEN** today's card shows `Send invoice`, and "Matches in other views (1)" lists only `Check invoice`
+
+#### Scenario: Board with every match
+- **GIVEN** "All" is shown and the task `Send invoice` exists
+- **WHEN** the user types `invoice`
+- **THEN** no other matches are listed
+
+#### Scenario: Many other matches
+- **GIVEN** 12 tasks mention `invoice` and "My day" shows none of them
+- **WHEN** the user types `invoice`
+- **THEN** "Matches in other views (12)" lists the first 5 of them, followed by "and 7 more"
+
+#### Scenario: Show all matches
+- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "and 7 more" below the other matches
+- **WHEN** the user clicks "and 7 more"
+- **THEN** "All" is shown with the search `invoice`, without the tag filter, and lists every match
+
+#### Scenario: Open a match
+- **GIVEN** `Send invoice` is listed under "Matches in other views"
+- **WHEN** the user clicks it
+- **THEN** the task opens in the detail drawer
+
 ### Requirement: Tag filter
 
 Clicking a tag in the sidebar, a tag chip on a task or a tag pill SHALL filter the task boards to
