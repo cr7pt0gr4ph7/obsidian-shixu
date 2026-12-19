@@ -1,6 +1,7 @@
 import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { tr } from "./i18n";
+import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { buildDailyMarkdownReport } from "./stats";
 import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings } from "./settings";
@@ -21,6 +22,10 @@ export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   private reloadTimer: number | null = null;
+  /** The first load of the task lists, with its automatic postponing; null until it starts */
+  private firstLoad: Promise<void> | null = null;
+  /** The date the day rollover last saw */
+  private currentDay = today();
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:7a040f33b227"}
   async onload() {
@@ -66,7 +71,10 @@ export default class ShixuPlugin extends Plugin {
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
 
-    this.registerView(VIEW_TYPE_SHIXU, (leaf) => new ShixuView(leaf, this.store, () => this.saveSettings(), () => this.openSettings()));
+    this.registerView(
+      VIEW_TYPE_SHIXU,
+      (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings())
+    );
 
     this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
@@ -84,7 +92,7 @@ export default class ShixuPlugin extends Plugin {
       name: tr("command.quickAddTask"),
       callback: () => {
         void (async () => {
-          if (!this.store.lists.length) await this.store.load();
+          await this.ensureTasksLoaded();
           new AddTaskModal(this.app, this.store, {}).open();
         })();
       },
@@ -94,7 +102,7 @@ export default class ShixuPlugin extends Plugin {
       name: tr("common.copyDailyReport"),
       callback: () => {
         void (async () => {
-          if (!this.store.lists.length) await this.store.load();
+          await this.ensureTasksLoaded();
           try {
             await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
             new Notice(tr("common.dailyReportCopiedToClipboard"));
@@ -119,6 +127,54 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.app.vault.on("rename", (f, oldPath) => onVaultChange(f, oldPath)));
 
     this.addSettingTab(new ShixuSettingTab(this.app, this));
+
+    // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
+    // and check for a new day every minute
+    this.app.workspace.onLayoutReady(() => {
+      void this.ensureTasksLoaded();
+    });
+    this.currentDay = today();
+    this.registerInterval(window.setInterval(() => void this.checkDayRollover(), 60000));
+  }
+
+  /** Load the task lists the first time this is called and run automatic postponing; later calls wait for that load */
+  ensureTasksLoaded(): Promise<void> {
+    this.firstLoad ??= (async () => {
+      await this.store.load();
+      await this.autoPostpone();
+    })();
+    return this.firstLoad;
+  }
+
+  /** Load the task lists, e.g. when the view opens: the first time with automatic postponing, later again from disk */
+  async loadTasks() {
+    const first = this.firstLoad === null;
+    await this.ensureTasksLoaded();
+    if (!first) await this.store.load();
+  }
+
+  /**
+   * Move overdue open tasks to today if the setting is on, and say how many were moved.
+   * Returns the number of tasks moved.
+   */
+  // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+  async autoPostpone(): Promise<number> {
+    if (this.settings.autoPostpone === false) return 0;
+    const count = await this.store.applyAutoPostpone();
+    if (count > 0) new Notice(tr("common.autoPostponed", { count }));
+    return count;
+  }
+
+  /** On a new day, tell open views (the store's "day-change" event, with the previous and the new date) and postpone overdue tasks */
+  // @tg: implements:: [[openspec:main-view#Day rollover]]
+  private async checkDayRollover() {
+    const cur = today();
+    if (cur === this.currentDay) return;
+    const prev = this.currentDay;
+    this.currentDay = cur;
+    await this.ensureTasksLoaded();
+    this.store.trigger("day-change", prev, cur);
+    await this.autoPostpone();
   }
 
   onunload() {
@@ -133,7 +189,7 @@ export default class ShixuPlugin extends Plugin {
     this.reloadTimer = window.setTimeout(() => {
       this.reloadTimer = null;
       void (async () => {
-        if (reloadTasks) await this.store.load(false);
+        if (reloadTasks) await this.store.load();
         this.store.trigger("update");
       })();
     }, 250);

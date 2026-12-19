@@ -187,10 +187,11 @@ whenever the new date is not later than the old one or the task had no date.
 
 ### Requirement: Automatic postponing of overdue tasks
 
-With the setting "Auto-postpone overdue tasks" on (the default), when the Shixu view opens and when
-the date changes while it is open, every open task (including subtasks) whose date is before today,
-except shelved tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
-This SHALL NOT be added to the undo history.
+With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
+lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
+Shixu view is open, every open task (including subtasks) whose date is before today, except shelved
+tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+When at least one task was moved, a notice SHALL say how many. This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
 - **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03`
@@ -220,6 +221,26 @@ This SHALL NOT be added to the undo history.
 - **GIVEN** the view is open on 2026-12-05 and the task `- [ ] a 📅 2026-12-05`
 - **WHEN** the date changes to 2026-12-06
 - **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Without the view
+- **GIVEN** today is 2026-12-05, the open task `- [ ] a 📅 2026-12-03` and the Shixu view is not open
+- **WHEN** Obsidian starts
+- **THEN** the line becomes `- [ ] a 📅 2026-12-05 [postponed::2]`
+
+#### Scenario: Date change without the view
+- **GIVEN** Obsidian runs on 2026-12-05 with the task `- [ ] a 📅 2026-12-05` and the Shixu view is not open
+- **WHEN** the date changes to 2026-12-06
+- **THEN** within a minute the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Notice
+- **GIVEN** today is 2026-12-05 and the open tasks `- [ ] a 📅 2026-12-03` and `- [ ] b 📅 2026-12-04`
+- **WHEN** Obsidian starts
+- **THEN** a notice says "Moved 2 overdue tasks to today"
+
+#### Scenario: No notice without overdue tasks
+- **GIVEN** no open task is overdue
+- **WHEN** Obsidian starts or the date changes
+- **THEN** no notice is shown
 
 #### Scenario: Not undoable
 - **GIVEN** overdue tasks were postponed when the view opened and nothing else was changed

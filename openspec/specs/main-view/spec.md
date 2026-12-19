@@ -620,9 +620,10 @@ filter, otherwise the list used for the previous new task; and the active tag fi
 
 ### Requirement: Day rollover
 
-While the view is open, the plugin SHALL check every minute whether the date changed. On a new day
-it SHALL run the automatic postponing (if enabled) and redraw, and "My month"'s selected day SHALL
-follow if it was the previous day. Within a day it SHALL move the schedule's current-time line.
+While Obsidian runs, the plugin SHALL check every minute whether the date changed, whether or not the
+view is open. On a new day it SHALL run the automatic postponing (if enabled), and an open view SHALL
+redraw and "My month"'s selected day SHALL follow if it was the previous day. Every minute the view
+SHALL move the schedule's current-time line.
 
 #### Scenario: Open overnight
 - **GIVEN** the view is open on "My day" before midnight

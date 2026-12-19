@@ -479,6 +479,44 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Without the view]]
+    it("moves overdue open tasks to today on startup without opening the view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, open: false });
+      await settle();
+      expect(h.leaf).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::2]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Date change without the view]]
+    it("moves today's open task to the new day at midnight without the view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, now: "2026-12-05T23:59", open: false });
+      await h.advance(60_000);
+      expect(h.leaf).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
+      expect(h.notices).toEqual(["Moved 1 overdue task to today"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Notice]]
+    it("says how many tasks were postponed in a notice", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03\n- [ ] b 📅 2026-12-04\n- [ ] c 📅 2026-12-05" } });
+      expect(h.notices).toEqual(["Moved 2 overdue tasks to today"]);
+      // opening the view again postpones nothing more
+      await h.closeView();
+      await h.openView();
+      expect(h.notices).toEqual(["Moved 2 overdue tasks to today"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#No notice without overdue tasks]]
+    it("shows no notice when nothing was postponed, on startup or at midnight", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b\n- [x] c 📅 2026-12-01 ✅ 2026-12-01" }, now: "2026-12-05T23:59" });
+      expect(h.notices).toEqual([]);
+      await h.advance(60_000);
+      expect(text(h.$(".sx-day-card-title"))).toBe("Today · Dec 6 Sun");
+      expect(h.notices).toEqual([]);
+      const off = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false } });
+      expect(off.notices).toEqual([]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Not undoable]]
     it("shows no Undo button after postponing on opening, and Ctrl+Z changes nothing", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" } });

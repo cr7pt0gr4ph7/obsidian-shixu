@@ -76,11 +76,11 @@ Quick add also knows `next weekend` / `下周末`, the same day as `next saturda
 
 ### Auto-postpone
 
-When the view opens and when the day changes while it is open, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
+When the lists first load after Obsidian starts and when the day changes, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
 
-It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]].
+It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
-Because the view postpones overdue tasks as it opens, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
+Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
 
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 - defines:: [[openspec:main-view#Day rollover]]

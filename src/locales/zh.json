@@ -35,6 +35,7 @@
     "complete": "完成",
     "completedSubtasks": "已完成子任务 ({{n}})",
     "copyDailyReport": "复制今日日报",
+    "autoPostponed_other": "已将 {{count}} 个过期事项顺延到今天",
     "dailyReportCopiedToClipboard": "今日日报已复制到剪贴板",
     "dailyReportGenerated": "已生成日报",
     "dateFirst": "时间优先",

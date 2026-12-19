@@ -35,6 +35,8 @@
     "complete": "Complete",
     "completedSubtasks": "Completed subtasks ({{n}})",
     "copyDailyReport": "Copy daily report",
+    "autoPostponed_one": "Moved {{count}} overdue task to today",
+    "autoPostponed_other": "Moved {{count}} overdue tasks to today",
     "dailyReportCopiedToClipboard": "Daily report copied to clipboard",
     "dailyReportGenerated": "Daily report generated",
     "dateFirst": "Date first",
