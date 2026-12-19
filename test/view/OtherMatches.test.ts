@@ -76,6 +76,25 @@ describe("Matches in other views", () => {
     expect(container.querySelector(".sx-other-matches-more")?.textContent).toBe(tr("view.moreMatches", { n: 5 }));
   });
 
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Show all matches]]
+  it("runs the search in All when the number of further matches is clicked", async () => {
+    const lines = Array.from({ length: OTHER_MATCHES_LIMIT + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const { ctx } = makeContext({ Work: lines });
+    ctx.setSection("day");
+    ctx.activeTag = "billing";
+    ctx.quickFilter = "important";
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    await fireEvent.click(container.querySelector(".sx-other-matches-more")!);
+    flushSync();
+    expect(ctx.section).toBe("list");
+    expect(ctx.query).toBe("invoice");
+    expect(ctx.activeTag).toBeNull();
+    expect(ctx.quickFilter).toBe("all");
+    expect(container.querySelector(".sx-other-matches")).toBeNull();
+  });
+
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Open a match]]
   it("opens a match in the detail drawer when clicked", async () => {
     const { ctx } = makeContext({ Work: "- [ ] Send invoice" });

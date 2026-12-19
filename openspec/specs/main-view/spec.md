@@ -269,7 +269,8 @@ on boards that have one, otherwise below the board), in a compact, grayed out st
 "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
 filters and "Hide completed", show open tasks first, show each task's list and date, and list at most
 30 tasks followed by the number of further matches. Clicking a task SHALL open it in the detail
-drawer. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics
+drawer. Clicking the number of further matches SHALL switch to "All" with the search kept and the tag
+filter and quick filters cleared. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics
 boards.
 
 #### Scenario: Board without matches
@@ -286,6 +287,11 @@ boards.
 - **GIVEN** "All" is shown and the task `Send invoice` exists
 - **WHEN** the user types `invoice`
 - **THEN** no other matches are listed
+
+#### Scenario: Show all matches
+- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "and 5 more" below the other matches
+- **WHEN** the user clicks "and 5 more"
+- **THEN** "All" is shown with the search `invoice`, without the tag filter, and lists every match
 
 #### Scenario: Open a match
 - **GIVEN** `Send invoice` is listed under "Matches in other views"

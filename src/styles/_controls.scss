@@ -577,7 +577,22 @@
   opacity: 0.8;
 }
 
-.sx-other-matches-more {
-  padding: 4px;
+.sx-root .sx-other-matches-more {
+  display: block;
+  height: auto;
+  margin-top: 2px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 12px;
   font-style: italic;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    background: var(--background-modifier-hover);
+    text-decoration: underline;
+  }
 }

@@ -23,6 +23,14 @@
     }));
   });
   const shown = $derived(rows.slice(0, OTHER_MATCHES_LIMIT));
+
+  /** "And N more": run the search in "All", without the tag filter and quick filters that would hide matches */
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  function showAll() {
+    ctx.activeTag = null;
+    ctx.quickFilter = "all";
+    ctx.setSection("list");
+  }
 </script>
 
 {#if rows.length}
@@ -50,7 +58,7 @@
       {/each}
     </ul>
     {#if rows.length > shown.length}
-      <div class="sx-other-matches-more">{tr("view.moreMatches", { n: rows.length - shown.length })}</div>
+      <button class="sx-other-matches-more" onclick={showAll}>{tr("view.moreMatches", { n: rows.length - shown.length })}</button>
     {/if}
   </section>
 {/if}
