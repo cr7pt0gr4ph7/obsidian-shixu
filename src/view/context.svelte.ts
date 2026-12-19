@@ -75,6 +75,11 @@ export class ShixuViewContext {
   addRowSubmit: ((done: boolean) => void) | null = null;
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
   addRowHandOver: (() => void) | null = null;
+  /**
+   * The task "Move to new task" just created, while its row shows the title field in its placeholder state (see
+   * `moveToNewTask`): `placeholder` is the parent's title, which the task keeps unless another one is typed
+   */
+  newTaskDraft: { id: string; placeholder: string } | null = $state(null);
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
@@ -214,6 +219,47 @@ export class ShixuViewContext {
    * Returns false when the card shows no "Add task" line.
    */
   // @tg: implements:: [[openspec:inline-add-row#Opening the field]]
+  /**
+   * "Move to new task" in a subtask's menu: move it into a new top-level task right below its task, then turn the
+   * new task's title into an empty field with the parent's title as placeholder. Enter or leaving the field keeps the
+   * task (with the typed title, if any); Escape cancels the whole move (`finishNewTaskDraft`).
+   */
+  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]]
+  async moveToNewTask(subId: string): Promise<void> {
+    if (this.newTaskDraft) await this.finishNewTaskDraft(true, "");
+    const parent = this.store.parentOf(subId);
+    if (!parent) return;
+    const placeholder = parent.title;
+    const id = await this.store.moveToNewTask(subId);
+    if (!id) return;
+    this.expanded.add(id);
+    this.newTaskDraft = { id, placeholder };
+    flushSync();
+    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-task[data-id="${CSS.escape(id)}"] .sx-newtask-input`);
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ block: "nearest" });
+    } else {
+      // The board doesn't show the new task: keep it as it is
+      this.newTaskDraft = null;
+      this.store.endMoveToNewTask(id);
+    }
+  }
+
+  /** Leave the placeholder state of "Move to new task": keep the task (titled `title`, if not empty) or cancel the move */
+  async finishNewTaskDraft(keep: boolean, title: string): Promise<void> {
+    const draft = this.newTaskDraft;
+    if (!draft) return;
+    this.newTaskDraft = null;
+    if (!keep) {
+      await this.store.cancelMoveToNewTask(draft.id);
+      return;
+    }
+    this.store.endMoveToNewTask(draft.id);
+    const v = title.trim();
+    if (v && v !== draft.placeholder) await this.store.update(draft.id, { title: v });
+  }
+
   openAddRow(key: string): boolean {
     this.addRowKey = key;
     flushSync();

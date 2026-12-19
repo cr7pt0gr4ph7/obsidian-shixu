@@ -88,6 +88,10 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => ctx.store.postpone(t.id, today())));
   menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
+  // Subtasks can be split off into a new top-level task right below their task
+  if (!list.tasks.includes(t) && ctx.store.parentOf(t.id)) {
+    menu.addItem((m) => m.setTitle(tr("view.moveToNewTask")).setIcon("list-plus").onClick(() => void ctx.moveToNewTask(t.id)));
+  }
   // In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again
   if (shelf && (ctx.section === "day" || ctx.section === "week") && list.tasks.includes(t)) {
     menu.addItem((m) =>

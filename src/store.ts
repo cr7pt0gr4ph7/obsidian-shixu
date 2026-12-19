@@ -1787,6 +1787,84 @@ export class TaskStore extends Events {
     return true;
   }
 
+  /** Undo entries of "Move to new task" operations that can still be cancelled, by the id of the new task */
+  private newTaskMoves = new Map<string, { entry: UndoEntry; subId: string; parentId: string; index: number }>();
+
+  /**
+   * "Move to new task": move the subtask `id` into a new top-level task, inserted right after the top-level task it
+   * belongs to. The new task copies its title and other fields from the subtask's parent (not its id, block id,
+   * created date or subtasks). Returns the new task's id, or null for a top-level task. Until
+   * `endMoveToNewTask(newId)`, `cancelMoveToNewTask(newId)` puts everything back.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]
+  async moveToNewTask(id: string): Promise<string | null> {
+    const hit = this.find(id);
+    const parent = this.parentOf(id);
+    if (!hit || !parent) return null;
+    const top = hit.list.tasks.find((t) => t === parent || !!findTask(t.children, parent.id));
+    if (!top) return null;
+    const index = parent.children.indexOf(hit.task);
+    this.pushUndo(tr("undo.moveToNewTask", { title: hit.task.title }), [hit.list]);
+    const entry = this.undoStack[this.undoStack.length - 1];
+    const detached = detachTask(hit.list.tasks, id);
+    if (!detached) return null;
+    const node: TaskNode = {
+      ...blankNode(),
+      title: parent.title,
+      status: parent.status,
+      createdAt: this.createdDate(),
+      startDate: parent.startDate,
+      due: parent.due,
+      time: parent.time,
+      repeat: parent.repeat,
+      important: parent.important,
+      urgent: parent.urgent,
+      shelved: parent.shelved,
+      completedAt: parent.completedAt,
+      postponed: parent.postponed,
+      order: parent.order,
+      tags: [...parent.tags],
+      note: [...parent.note],
+      children: [detached],
+    };
+    hit.list.tasks.splice(hit.list.tasks.indexOf(top) + 1, 0, node);
+    this.newTaskMoves.set(node.id, { entry, subId: id, parentId: parent.id, index });
+    await this.persist(hit.list);
+    return node.id;
+  }
+
+  /** Keep the task created by `moveToNewTask`: it can no longer be cancelled (undo still works) */
+  endMoveToNewTask(newId: string) {
+    this.newTaskMoves.delete(newId);
+  }
+
+  /**
+   * Cancel `moveToNewTask`: the subtask goes back to its parent and position, and the new task is removed. Restores
+   * the file exactly as it was when nothing else changed it in between; otherwise puts the subtask back by hand.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]
+  async cancelMoveToNewTask(newId: string): Promise<boolean> {
+    const move = this.newTaskMoves.get(newId);
+    if (!move) return false;
+    this.newTaskMoves.delete(newId);
+    if (this.undoStack[this.undoStack.length - 1] === move.entry) {
+      await this.undo();
+      return true;
+    }
+    const hit = this.find(newId);
+    const parent = this.find(move.parentId);
+    const sub = this.find(move.subId);
+    if (!hit || !parent || !sub || parent.list !== hit.list || sub.list !== hit.list || findTask(sub.task.children, move.parentId)) return false;
+    this.pushUndo(tr("undo.moveSubtask", { title: sub.task.title, parent: parent.task.title }), [hit.list]);
+    const detached = detachTask(hit.list.tasks, move.subId);
+    if (!detached) return false;
+    parent.task.children.splice(Math.min(move.index, parent.task.children.length), 0, detached);
+    // The new task goes too, unless something else was added under it in the meantime
+    if (!hit.task.children.length) removeTask(hit.list.tasks, newId);
+    await this.persist(hit.list);
+    return true;
+  }
+
   /**
    * Move the task `id` right before or after its sibling `targetId` (e.g. a subtask among the other subtasks of its parent),
    * keeping its note and subtasks. Returns false if they aren't siblings or the order didn't change.

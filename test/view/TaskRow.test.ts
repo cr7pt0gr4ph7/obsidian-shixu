@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { flushSync } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Menu } from "obsidian";
+import { tr } from "../../src/i18n";
+import ListBoard from "../../src/view/boards/ListBoard.svelte";
 import TaskRow from "../../src/view/task/TaskRow.svelte";
 import { makeContext } from "./context";
 
@@ -80,5 +83,89 @@ describe("TaskRow", () => {
     expect(container.querySelector(".sx-inline-edit")).toBeNull();
     expect(calls).toEqual([]);
     expect(screen.getByText("Rename me")).toBeTruthy();
+  });
+});
+
+describe("Move to new task", () => {
+  // Not implemented by jsdom
+  Element.prototype.scrollIntoView ??= () => {};
+
+  const setup = () => {
+    const made = makeContext({ Inbox: "- [ ] Plan trip #travel\n  - [ ] Book flight\n  - [ ] Book hotel\n- [ ] Other\n" });
+    const { ctx, store } = made;
+    store.on("update", () => ctx.refresh());
+    ctx.setSection("list");
+    const r = render(ListBoard, { target: ctx.contentEl, props: { ctx } });
+    flushSync();
+    ctx.expanded.add("Inbox:0");
+    flushSync();
+    const menuOf = (title: string) => {
+      const line = [...r.container.querySelectorAll<HTMLElement>(".sx-task-line")].find((el) => el.querySelector(".sx-title-text")?.textContent === title)!;
+      fireEvent.contextMenu(line);
+      return Menu.last!.items.filter((i) => !i.isSeparator);
+    };
+    const titles = () => [...r.container.querySelectorAll(".sx-task:not(.sx-is-subtask) > .sx-task-line .sx-title-text")].map((el) => el.textContent);
+    const choose = async (title: string) => {
+      menuOf(title).find((i) => i.title === tr("view.moveToNewTask"))!.callback!();
+      await vi.waitFor(() => expect(ctx.newTaskDraft).not.toBeNull());
+      flushSync();
+      return r.container.querySelector<HTMLInputElement>(".sx-newtask-input")!;
+    };
+    return { ...made, ...r, menuOf, titles, choose };
+  };
+
+  // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Menu item only for subtasks]]
+  it("is offered below Move to tomorrow for subtasks only", () => {
+    const { menuOf } = setup();
+    const sub = menuOf("Book hotel").map((i) => i.title);
+    expect(sub[sub.indexOf(tr("view.moveToTomorrow")) + 1]).toBe(tr("view.moveToNewTask"));
+    expect(menuOf("Plan trip").map((i) => i.title)).not.toContain(tr("view.moveToNewTask"));
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Keep the parent's title]]
+  it("shows an empty field with the parent's title as placeholder, and keeps that title on Enter", async () => {
+    const { choose, ctx, store, titles, container } = setup();
+    const input = await choose("Book hotel");
+    expect(input.value).toBe("");
+    expect(input.placeholder).toBe("Plan trip");
+    expect(document.activeElement).toBe(input);
+    await fireEvent.keyDown(input, { key: "Enter" });
+    flushSync();
+    expect(container.querySelector(".sx-newtask-input")).toBeNull();
+    expect(ctx.newTaskDraft).toBeNull();
+    expect(titles()).toEqual(["Plan trip", "Plan trip", "Other"]);
+    const created = store.lists[0].tasks[1];
+    expect(created).toMatchObject({ title: "Plan trip", tags: ["travel"] });
+    expect(created.children.map((c) => c.title)).toEqual(["Book hotel"]);
+    // Expanded, so the moved subtask shows
+    expect(container.querySelector(`.sx-task[data-id="${created.id}"] .sx-is-subtask .sx-title-text`)?.textContent).toBe("Book hotel");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Type a title]]
+  it.each([["Enter"], ["blur"]])("uses the typed title (%s)", async (how) => {
+    const { choose, store } = setup();
+    const input = await choose("Book hotel");
+    input.value = "Hotel";
+    if (how === "Enter") await fireEvent.keyDown(input, { key: "Enter" });
+    else await fireEvent.blur(input);
+    await vi.waitFor(() => expect(store.lists[0].tasks[1].title).toBe("Hotel"));
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Escape cancels]]
+  it("cancels the move with Escape", async () => {
+    const { choose, store, ctx, container } = setup();
+    const input = await choose("Book hotel");
+    const newId = store.lists[0].tasks[1].id;
+    const cancelled: string[] = [];
+    store.cancelMoveToNewTask = async (id: string) => {
+      cancelled.push(id);
+      return true;
+    };
+    input.value = "Hotel";
+    await fireEvent.keyDown(input, { key: "Escape" });
+    flushSync();
+    expect(cancelled).toEqual([newId]);
+    expect(ctx.newTaskDraft).toBeNull();
+    expect(container.querySelector(".sx-newtask-input")).toBeNull();
   });
 });

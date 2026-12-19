@@ -95,12 +95,13 @@ Because the plugin postpones overdue tasks as it starts, an overdue repeating ta
 
 A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
 - defines:: [[openspec:task-operations#Manual order of subtasks]]
+- defines:: [[openspec:task-operations#Moving a subtask to a new task]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
 ## Deleting a task

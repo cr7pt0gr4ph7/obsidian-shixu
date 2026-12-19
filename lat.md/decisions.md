@@ -891,6 +891,22 @@ Remembering tags and lists per section group, as "Hide completed" is: the user w
 
 - motivated_by:: [[view#Header#Collapsing to one line]]
 
+## Move to new task writes at once
+
+"Move to new task" writes the new task and the moved subtask to the file right away, before the title is typed; Escape undoes that write instead of discarding an unsaved draft.
+
+The new task is then an ordinary task on every board: it is sorted, filtered and expanded like any other row, and only its title is shown as a field. Cancelling restores the file through the move's own undo step, so it reads exactly as before when nothing else wrote to it in between ([[src/store.ts#TaskStore#cancelMoveToNewTask]]); otherwise the subtask is put back by hand. A typed title is a second undo step.
+
+<option outcome="rejected">
+
+Keep the move in the view until it is confirmed, with a placeholder row and the subtask hidden from its parent: every board would need to draw the virtual row and hide the subtask, and the file and the view would disagree until then.
+
+</option>
+
+The new task copies the subtask's direct parent but is inserted after the top-level task, because a top-level task cannot sit below a nested one. Its created date is the day of the move, as for any new task.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+
 ## Day rollover in the plugin
 
 The plugin class, not the view, loads the lists at startup, checks for a new day every minute and runs auto-postpone, then shows a notice with the number of tasks moved.
