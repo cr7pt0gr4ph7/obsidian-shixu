@@ -12,7 +12,7 @@ The view only presents and edits what is in the list files; closing it loses not
 
 The plugin's one workspace tab, opened from the ribbon or a command. There is never more than one: opening it again reveals the existing tab and focuses it.
 
-On opening it loads the lists, runs auto-postpone and shows the default section. While open it checks for a new day every minute and redraws after every change, keeping scroll positions and focus.
+On opening it loads the lists and shows the default section. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
 
 - defines:: [[openspec:main-view#Opening the view]]
 - defines:: [[openspec:main-view#Day rollover]]

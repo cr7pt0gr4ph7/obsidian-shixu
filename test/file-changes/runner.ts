@@ -230,7 +230,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   const pathOf = (file: string) => `${folder}/${file}`;
   for (const [file, { before }] of Object.entries(fx.files)) app.vault.seed(pathOf(file), before);
   const store = new TaskStore(app as never, () => settings);
-  await store.load(false);
+  await store.load();
   const tasksOf = (s: TaskStore) =>
     Object.fromEntries(Object.keys(fx.files).map((f) => [f, summarizeTasks(s.list(f.replace(/\.md$/, ""))?.tasks ?? [])]));
   const tasksBefore = tasksOf(store);
@@ -345,6 +345,6 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     .filter((p) => p.startsWith(folder + "/") && !listed.has(p));
   // A new store reads the files as they were written: what the plugin recognizes in them after the changes
   const reread = new TaskStore(app as never, () => settings);
-  await reread.load(false);
+  await reread.load();
   return { files, extraFiles, tasks: { before: tasksBefore, after: tasksOf(reread) } };
 }

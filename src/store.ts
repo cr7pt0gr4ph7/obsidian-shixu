@@ -1048,7 +1048,7 @@ export class TaskStore extends Events {
       if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
       else await this.createFile(snap.path, snap.content);
     }
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return entry.label;
   }
@@ -1250,7 +1250,7 @@ export class TaskStore extends Events {
     names.splice(target, 0, name);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1266,7 +1266,7 @@ export class TaskStore extends Events {
     names.splice(toIdx, 0, fromName);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1296,7 +1296,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
   // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:d905558d59df"}
-  async load(runAutoPostpone = true) {
+  async load() {
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
@@ -1346,9 +1346,6 @@ export class TaskStore extends Events {
       if (cleaned) void this.saveSettings();
     }
 
-    if (runAutoPostpone && this.getSettings().autoPostpone !== false) {
-      await this.applyAutoPostpone();
-    }
   }
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
@@ -1454,7 +1451,7 @@ export class TaskStore extends Events {
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
     if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1462,7 +1459,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
   async applyDayEmoji(next: DayEmoji) {
     setDayEmoji(next);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1477,7 +1474,7 @@ export class TaskStore extends Events {
   }
 
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]]
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
@@ -1490,7 +1487,7 @@ export class TaskStore extends Events {
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return safe;
   }
@@ -1510,7 +1507,7 @@ export class TaskStore extends Events {
     if (s.listColors?.[name]) delete s.listColors[name];
     if (s.listIcons?.[name]) delete s.listIcons[name];
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return true;
   }
@@ -1546,7 +1543,7 @@ export class TaskStore extends Events {
       const content = await this.app.vault.read(f);
       await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
     }
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return true;
   }

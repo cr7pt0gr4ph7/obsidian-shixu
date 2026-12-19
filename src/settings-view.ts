@@ -43,8 +43,9 @@ export class ShixuSettingTab extends PluginSettingTab {
       void (async () => {
         await this.plugin.saveSettings();
         // Changing the memo folder also affects list lookup (recursion skips memo folders nested in the list folder)
-        await this.plugin.store.load(key === "folder");
+        await this.plugin.store.load();
         this.plugin.store.trigger("update");
+        if (key === "folder") await this.plugin.autoPostpone();
       })();
     };
     search.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key]);
