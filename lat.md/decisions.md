@@ -921,3 +921,37 @@ Keeping `title` beside `aria-label` on icon buttons: two tooltips can show at on
 </option>
 
 - motivated_by:: [[view#Tooltips]] {weight: primary}
+
+## Subtasks collapsed until needed
+
+The "Subtasks" section of the detail drawer and the "New task" dialog collapses from a chevron after its label, and opens collapsed when there are no subtasks yet.
+
+Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`src/view/controls/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
+
+<option outcome="chosen">
+
+Collapse on open when empty, expand when the task has subtasks: the section shows what is there and stays out of the way otherwise.
+
+</option>
+
+<option outcome="rejected">
+
+Remember the last state across tasks or in the settings: a task with subtasks could then open with them hidden, and a new setting for this is more than the gain.
+
+</option>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]]
+
+## Typing on the subtasks heading
+
+A character typed while the "Subtasks" heading has the focus expands the section and goes to the subtask input, which takes the focus.
+
+A user who tabs to the heading and starts typing wants a subtask. Keys that act on the heading itself keep their meaning: Enter and Space toggle it, Tab and Shift+Tab move on, and Ctrl/Cmd+Enter saves the drawer or creates the task. [[src/view/controls/typedText.ts#typedText]] decides what counts as typing: one printable character without Ctrl/Cmd, or with AltGr for keyboards that type characters with it. The keydown is cancelled and the character inserted by hand at the end of the input's text, because the input does not exist yet while the section is collapsed.
+
+<option outcome="rejected">
+
+Moving the focus during keydown and letting the browser deliver the character to the new input: it avoids inserting by hand, but whether the character follows the focus is up to the browser.
+
+</option>
+
+- motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: primary, note: "a collapsed section hides the input the text belongs in"}

@@ -153,6 +153,33 @@ or with Alt+↑ and Alt+↓ in a row; they SHALL be written in the order shown.
 - **WHEN** the user creates a task with two subtasks and then undoes
 - **THEN** the task and both subtasks are removed together
 
+### Requirement: Collapsible subtasks section
+
+The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the section's subtask rows and input. The `done/total` count SHALL stay
+visible while the section is collapsed. The dialog SHALL open with the section collapsed, since a new
+task has no subtasks yet. Collapsing SHALL NOT discard the subtasks or the text in the subtask input
+that are kept until the task is created.
+
+While the heading has the focus, typing a character (any key that types text, Space excluded, without
+Ctrl/Cmd) SHALL expand the section, move the focus to the subtask input and put the character at the
+end of its text. Enter and Space SHALL still toggle the section, Tab and Shift+Tab SHALL move the
+focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the dialog.
+
+#### Scenario: Opens collapsed
+- **WHEN** the user opens the "New task" dialog
+- **THEN** the "Subtasks" section is collapsed and its chevron points right
+
+#### Scenario: Collapse with subtasks
+- **GIVEN** the user expanded the section and added the subtasks `A` and `B`
+- **WHEN** the user clicks the chevron after "Subtasks"
+- **THEN** the rows are hidden, the heading still shows `0/2`, and creating the task writes both subtasks
+
+#### Scenario: Type on the heading
+- **GIVEN** the "Subtasks" heading has the focus and the section is collapsed
+- **WHEN** the user types `Buy`
+- **THEN** the section is expanded and the subtask input has the focus and holds `Buy`
+
 ### Requirement: Date presets and inputs
 
 A preset SHALL be shown as selected only while no start date is set. Choosing "No date" SHALL also clear the start date; setting a start date with no due date SHALL

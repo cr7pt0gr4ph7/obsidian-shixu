@@ -6,6 +6,7 @@ import { setQuickAddLanguages } from "../../src/parser/quickAdd";
 import PillGroup from "../../src/view/controls/PillGroup.svelte";
 import SmartPreview from "../../src/view/controls/SmartPreview.svelte";
 import { dropSlot, moveInArray, slideOffsets } from "../../src/view/controls/sortable";
+import { typedText } from "../../src/view/controls/typedText";
 
 const pills = [{ label: "One" }, { label: "Two", cls: "is-q2", dot: true }, { label: "Three" }];
 
@@ -109,5 +110,32 @@ describe("sortable", () => {
     const items = ["a", "b", "c"];
     expect(moveInArray(items, (x) => x, key, target, after)).toBe(changed);
     expect(items.join("")).toBe(order);
+  });
+});
+
+describe("typedText", () => {
+  const key = (key: string, init: KeyboardEventInit = {}) => new KeyboardEvent("keydown", { key, ...init });
+  it.each([
+    ["a", {}, "a"],
+    ["A", { shiftKey: true }, "A"],
+    ["ü", {}, "ü"],
+    ["@", { altKey: true }, "@"],
+    ["😀", {}, "😀"],
+  ] as const)("takes %s as typed text", (k, init, text) => {
+    expect(typedText(key(k, init))).toBe(text);
+  });
+  it.each([
+    ["Enter", {}],
+    ["Enter", { ctrlKey: true }],
+    [" ", {}],
+    ["Tab", { shiftKey: true }],
+    ["ArrowDown", {}],
+    ["Escape", {}],
+    ["a", { ctrlKey: true }],
+    ["a", { metaKey: true }],
+    ["Dead", {}],
+    ["a", { isComposing: true }],
+  ] as const)("does not take %s %o as typed text", (k, init) => {
+    expect(typedText(key(k, init))).toBeNull();
   });
 });

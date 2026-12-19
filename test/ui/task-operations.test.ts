@@ -72,6 +72,8 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] first #a", "- [ ] second #dialog #parsed"]);
 
       const drawer = await openDrawer(h, "first");
+      // "first" has no subtasks, so the section starts collapsed
+      await h.click(drawer.querySelector(".sx-collapse-toggle")!);
       const sub = drawer.querySelector(".sx-sub-add") as HTMLInputElement;
       sub.value = "child !!";
       await h.press("Enter", {}, sub);
