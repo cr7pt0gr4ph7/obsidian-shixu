@@ -85,7 +85,7 @@
       role="radio"
       aria-checked={i === selected}
       tabindex={i === tabStop ? 0 : -1}
-      title={withShortcut(p.label, numberKey(i))}
+      aria-label={withShortcut(p.label, numberKey(i))}
       data-focus-key={focusGroup ? `${focusGroup}:${p.label}` : undefined}
       data-focus-group={focusGroup}
       onclick={() => onSelect(i)}

@@ -101,7 +101,7 @@
           role="button"
           tabindex="0"
           aria-expanded={ctx.dayProgressExpanded}
-          title="{day.title} · {tr('common.tasksCompleted', { done: day.done, count: day.total, pct: day.pct })}"
+          aria-label="{day.title} · {tr('common.tasksCompleted', { done: day.done, count: day.total, pct: day.pct })}"
           onclick={toggleProgress}
           onkeydown={onProgressKey}
         >

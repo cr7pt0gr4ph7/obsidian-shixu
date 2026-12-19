@@ -20,7 +20,7 @@
 
 <button
   class="sx-rail-pin clickable-icon"
-  title={pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites")}
+  aria-label={pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites")}
   aria-pressed={pinned}
   {onclick}
 >

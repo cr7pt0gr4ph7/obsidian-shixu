@@ -93,7 +93,7 @@
   class:is-active={ctx.quadDateFilter === "custom"}
   type="date"
   value={ctx.quadCustomDate}
-  title={tr("view.filterByDate")}
+  aria-label={tr("view.filterByDate")}
   onchange={setCustomDate}
 />
 {#if filtered}

@@ -135,7 +135,7 @@
 {#if content !== null}
   <div class="sx-memo-head">
     <input class="sx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
-    <button class="sx-btn sx-btn-xs" title={withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E")} onclick={() => void togglePreview()}>
+    <button class="sx-btn sx-btn-xs" aria-label={withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E")} onclick={() => void togglePreview()}>
       {ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview")}
     </button>
   </div>

@@ -54,10 +54,10 @@ export class TextPromptModal extends Modal {
     });
 
     const btns = this.contentEl.createDiv("sx-modal-btns");
-    const cancelBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { title: withShortcut(tr("common.cancel"), "Esc") } });
+    const cancelBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc") } });
     cancelBtn.addEventListener("click", () => this.close());
     const okText = this.opts.confirmText || tr("common.ok");
-    const okBtn = btns.createEl("button", { cls: "sx-btn-primary", text: okText, attr: { title: withShortcut(okText, "Enter") } });
+    const okBtn = btns.createEl("button", { cls: "sx-btn-primary", text: okText, attr: { "aria-label": withShortcut(okText, "Enter") } });
     okBtn.addEventListener("click", () => void submit());
 
     window.setTimeout(() => {

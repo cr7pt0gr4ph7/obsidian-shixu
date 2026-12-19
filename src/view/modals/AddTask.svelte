@@ -270,7 +270,7 @@
   <div class="sx-sub-list" {@attach reorderSubs}>
     {#each subs as c, i (c.key)}
       <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-        <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+        <span class="sx-sort-grip" aria-label={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
         <input type="checkbox" bind:checked={c.done} />
         <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
         <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
@@ -351,12 +351,11 @@
     class="sx-add-keep-open clickable-icon"
     class:is-active={keepOpen}
     aria-label={tr("modal.keepOpen")}
-    title={tr("modal.keepOpen")}
     aria-pressed={keepOpen}
     onclick={() => (keepOpen = !keepOpen)}
     {@attach icon("infinity")}
   ></button>
-  <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  <button class="sx-btn" aria-label={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" aria-label={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" aria-label={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>

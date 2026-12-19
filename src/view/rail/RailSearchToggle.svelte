@@ -31,7 +31,7 @@
 <button
   class="sx-rail-plus sx-rail-search-toggle"
   class:is-active={shown}
-  title={tr("view.search")}
+  aria-label={tr("view.search")}
   aria-pressed={shown}
   onclick={toggle}
   {@attach icon("search")}

@@ -22,6 +22,6 @@
 </script>
 
 {#if resetOrder?.enabled}
-  <button class="sx-sec-add-btn sx-reset-order-btn" title={tr("view.resetManualOrder")} onclick={reset} {@attach icon("rotate-ccw")}></button>
+  <button class="sx-sec-add-btn sx-reset-order-btn" aria-label={tr("view.resetManualOrder")} onclick={reset} {@attach icon("rotate-ccw")}></button>
 {/if}
-<button class="sx-sec-add-btn" {title} onclick={add} {@attach icon("plus")}></button>
+<button class="sx-sec-add-btn" aria-label={title} onclick={add} {@attach icon("plus")}></button>

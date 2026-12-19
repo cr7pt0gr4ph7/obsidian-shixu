@@ -1224,7 +1224,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope]]
     it("does not record list creation, renaming, deletion or settings changes", async () => {
       const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "list" } });
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Fresh");
       await h.click(h.button("OK", h.modal.contentEl));
       await h.contextmenu(h.railItem("Home"));

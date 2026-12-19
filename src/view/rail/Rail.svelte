@@ -89,7 +89,7 @@
   <div class="sx-logo">
     <span class="sx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="sx-logo-text">{tr("common.shixu")}</span>
-    <button class="sx-logo-add" title={tr("common.newTask")} onclick={addTask} {@attach icon("plus")}></button>
+    <button class="sx-logo-add" aria-label={tr("common.newTask")} onclick={addTask} {@attach icon("plus")}></button>
   </div>
 
   {#each groups as g (g.label)}
@@ -117,12 +117,12 @@
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.listTree}
-        title={info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        aria-label={info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
         aria-pressed={info.listTree}
         onclick={() => toggleTree("listTreeView")}
         {@attach icon("folder-tree")}
       ></button>
-      <button class="sx-rail-plus" title={tr("common.newList")} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
+      <button class="sx-rail-plus" aria-label={tr("common.newList")} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
     </div>
   </RailGroupHead>
   {#if !info.listsCollapsed}
@@ -137,14 +137,14 @@
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.tagTree}
-        title={info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        aria-label={info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
         aria-pressed={info.tagTree}
         onclick={() => toggleTree("tagTreeView")}
         {@attach icon("folder-tree")}
       ></button>
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
-      <button class="sx-rail-tag-clear" title={tr("view.clearTagFilter")} onclick={clearTag} {@attach icon("x")}></button>
+      <button class="sx-rail-tag-clear" aria-label={tr("view.clearTagFilter")} onclick={clearTag} {@attach icon("x")}></button>
     {/if}
   </RailGroupHead>
   {#if !info.tagsCollapsed}
@@ -155,6 +155,6 @@
   <!-- Gear at the bottom: opens this plugin's settings page (sticky at the bottom, always visible however long the list is) -->
   <div class="sx-rail-spacer"></div>
   <div class="sx-rail-foot">
-    <button class="sx-rail-settings" title={tr("view.openSettings")} onclick={openSettings} {@attach icon("settings")}></button>
+    <button class="sx-rail-settings" aria-label={tr("view.openSettings")} onclick={openSettings} {@attach icon("settings")}></button>
   </div>
 </div>

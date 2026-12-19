@@ -58,6 +58,6 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="sx-search-wrap {cls}" class:is-mobile-open={mobileOpen || !!value} data-rail-search={railSearch} onmousedown={onMouseDown}>
   <span class="sx-search-ic" {@attach icon("search")}></span>
-  <input class="sx-search" type="text" {placeholder} {title} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
-  <button class="sx-search-clear" class:sx-hidden={!text.trim()} title={tr("view.clear")} onclick={clear}>×</button>
+  <input class="sx-search" type="text" {placeholder} aria-label={title} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
+  <button class="sx-search-clear" class:sx-hidden={!text.trim()} aria-label={tr("view.clear")} onclick={clear}>×</button>
 </div>
