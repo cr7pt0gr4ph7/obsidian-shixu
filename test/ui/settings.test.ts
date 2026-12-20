@@ -306,6 +306,14 @@ describe("settings", () => {
       expect(text(t.setting("List color property").querySelector(".setting-item-description"))).toContain("Default: color.");
     });
 
+    it("shows field syntax and defaults in the descriptions as code", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      const codes = (name: string) => [...t.setting(name).querySelectorAll(".setting-item-description code")].map((c) => c.textContent);
+      expect(codes("Important field")).toEqual(["[name::yes]", "important", "重要"]);
+      expect(codes("List icon property")).toEqual(["icon: star", "icon"]);
+    });
+
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field names link]]
     it("links to the field names from Markdown fields instead of listing them, showing Default", async () => {
       const h = await setup({ files: { Home: "" } });
