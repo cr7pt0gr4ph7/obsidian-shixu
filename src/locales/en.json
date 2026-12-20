@@ -635,6 +635,8 @@
     "selectAllInSection": "Select all tasks here",
     "selectOrCreateAMemo": "Select or create a memo",
     "selectedCount": "{{n}} selected",
+    "tasksSelected_one": "{{count}} task selected",
+    "tasksSelected_other": "{{count}} tasks selected",
     "shelve": "Shelve",
     "shelvedTasks": "Shelved tasks",
     "shelvedTasksNotice_one": "Moved {{count}} task to the shelf",

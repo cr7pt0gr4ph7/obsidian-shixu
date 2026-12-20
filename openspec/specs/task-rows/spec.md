@@ -475,7 +475,7 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection. Shown subtasks SHALL get checkboxes too
+task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
 have a border in its task's list color, as the circle it replaces has.
 
@@ -560,9 +560,74 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 - **WHEN** the user clicks the section header's checkbox
 - **THEN** the task is checked and its subtask is not
 
+### Requirement: Batch selection per view
+
+In batch mode each view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
+"Schedule", "Matrix", "Unscheduled", "Recurring") and each list opened on its own. Selecting a task in one view SHALL
+NOT select it in another view that shows it too. Switching to another view and back while batch mode stays on SHALL
+keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
+every view, so turning it on again starts with nothing selected anywhere.
+
+The bar's "n selected" and the batch actions, from the bar or from the task menu of a selected row, SHALL cover
+only the selected tasks that are rows of the current board's cards, collapsed cards and collapsed groups of completed
+tasks included, and the selected subtasks of such rows at any depth, also under a collapsed task. A selected task
+that the board no longer shows (because it was rescheduled with the usual task menu, or a filter or search hides it)
+SHALL stay selected, but SHALL NOT be counted or changed until the board shows it again. A task deleted with the
+usual task menu SHALL leave the selection of every view.
+
+#### Scenario: Selection kept when switching views
+- **GIVEN** batch mode is on in "All" with the tasks `a` and `b` selected
+- **WHEN** the user switches to "My day" and back to "All"
+- **THEN** `a` and `b` are still checked and the bar shows "2 selected"
+
+#### Scenario: Each view selects on its own
+- **GIVEN** batch mode is on, and the task `a`, due today, is selected in "All"
+- **WHEN** the user switches to "My day"
+- **THEN** `a` is not checked there and the bar shows "0 selected"
+
+#### Scenario: Leaving batch mode clears every view
+- **GIVEN** batch mode is on with a task selected in "All" and another in "My day"
+- **WHEN** the user leaves batch mode, turns it on again and visits both views
+- **THEN** no task is selected in either view
+
+#### Scenario: Actions skip tasks the board no longer shows
+- **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected
+- **WHEN** the user searches for "apple"
+- **THEN** the bar shows "1 selected", and "Complete" completes only `apple`
+
+#### Scenario: Hidden tasks count again once shown
+- **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected, and a search for "apple"
+- **WHEN** the user clears the search
+- **THEN** `bread` is checked again and the bar shows "2 selected"
+
+#### Scenario: Collapsed cards and tasks still count
+- **GIVEN** batch mode is on in "All" with a task `p` and its subtask `s` selected
+- **WHEN** the user collapses `p` and then the section of its list
+- **THEN** the bar still shows "2 selected" and a batch action changes both
+
+### Requirement: Selection count chips
+
+In batch mode the header of a card whose rows, or their subtasks at any depth, include selected tasks SHALL show a
+chip "N tasks selected" ("1 task selected" for one) counting them, selected subtasks included. A task row with
+selected subtasks, at any depth, SHALL show the same chip after its subtask progress, counting those subtasks; its
+own selection does not count. Outside batch mode, and while nothing is counted, no chip SHALL be shown.
+
+#### Scenario: Chip in a card header
+- **GIVEN** batch mode is on in "All" with the task `p` and its subtask `s` of the list `Home` selected
+- **THEN** the header of the `Home` section shows "2 tasks selected"
+
+#### Scenario: Chip in a task row
+- **GIVEN** batch mode is on in "All" and the task `p` has the subtasks `s1` and `s2`
+- **WHEN** the user selects `s1` and `s2`, but not `p`
+- **THEN** the row of `p` shows "2 tasks selected", even while `p` is collapsed
+
+#### Scenario: No chip without a selection
+- **GIVEN** batch mode is on in "All" and nothing is selected
+- **THEN** no card header and no task row shows a chip
+
 ### Requirement: Task menu of a batch selection
 
-In batch mode, when more than one task is selected, the task menu (see "Task menu") of a selected row SHALL apply
+In batch mode, when more than one of the tasks the batch actions apply to (see "Batch selection per view") is selected, the task menu (see "Task menu") of a selected row SHALL apply
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",

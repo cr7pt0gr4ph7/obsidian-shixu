@@ -20,6 +20,9 @@ import type { BatchRange } from "./task/batchSelect";
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
 
+/** Batch selection of a view where nothing was selected yet */
+const NO_BATCH_IDS: ReadonlySet<string> = new Set();
+
 export class ShixuViewContext {
   readonly app: App;
   /** Root element of the view; everything is rendered into it */
@@ -90,9 +93,48 @@ export class ShixuViewContext {
 
   // Batch management state
   batchMode = $state(false);
-  readonly batchIds = new SvelteSet<string>();
-  /** Anchor of Shift+click ranges and the selection before the current one (see `task/batchSelect.ts`) */
-  batchRange: BatchRange | null = null;
+  /** Batch selection of each view, by `batchViewKey()`: kept while switching views, cleared when batch mode ends */
+  readonly batchSelections = new SvelteMap<string, SvelteSet<string>>();
+  /** Anchor of Shift+click ranges of each view (see `task/batchSelect.ts`) */
+  readonly batchRanges = new Map<string, BatchRange>();
+
+  /** The view a batch selection belongs to: the section, and for a single list the list */
+  batchViewKey(): string {
+    return this.section === "single-list" ? `single-list:${this.activeListName ?? ""}` : this.section;
+  }
+
+  /**
+   * Batch selection of the current view: the tasks the user checked in it, including ones the board no longer shows
+   * (see `batchSelection` in `task/batchSelect.ts` for the ones batch actions apply to). Change it with
+   * `batchSelectionForEdit()`.
+   */
+  // @tg: implements:: [[openspec:task-rows#Batch selection per view]]
+  get batchIds(): ReadonlySet<string> {
+    return this.batchSelections.get(this.batchViewKey()) ?? NO_BATCH_IDS;
+  }
+
+  /**
+   * The current view's batch selection, to change it; created on first use. Call it from event handlers, not while
+   * rendering: a set created inside a component's derived value would not be tracked by it.
+   */
+  batchSelectionForEdit(): SvelteSet<string> {
+    const key = this.batchViewKey();
+    let set = this.batchSelections.get(key);
+    if (!set) {
+      set = new SvelteSet<string>();
+      this.batchSelections.set(key, set);
+    }
+    return set;
+  }
+
+  /** Anchor of Shift+click ranges in the current view */
+  get batchRange(): BatchRange | null {
+    return this.batchRanges.get(this.batchViewKey()) ?? null;
+  }
+  set batchRange(range: BatchRange | null) {
+    if (range) this.batchRanges.set(this.batchViewKey(), range);
+    else this.batchRanges.delete(this.batchViewKey());
+  }
 
   // Memo state
   memoFolder: string | null = $state(null);

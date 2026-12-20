@@ -132,7 +132,7 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
 
-[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from `ctx.batchIds`.
+[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
 ### Dragging a selection
 
@@ -165,6 +165,19 @@ Subtask rows get batch checkboxes too and are selected one by one; a selected su
 - defines:: [[openspec:task-operations#Batch actions on subtasks]]
 
 A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
+
+### Selection per view
+
+Each view keeps its own batch selection while batch mode is on; leaving batch mode clears all of them. Counts and actions cover only the selected tasks the board shows.
+
+- defines:: [[openspec:task-rows#Batch selection per view]]
+- defines:: [[openspec:task-rows#Selection count chips]]
+
+A view is a section, or a list opened on its own; [[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[src/view/task/batchSelect.ts#setBatchMode]] clears both.
+
+The bar's count, the batch bar's actions and the batch task menu use [[src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
+
+The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out. The alternative of one selection shared by all views is recorded in the deferred change `batch-selection-shared-across-views`.
 
 ## Undo
 

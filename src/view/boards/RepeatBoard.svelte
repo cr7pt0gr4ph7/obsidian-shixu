@@ -11,6 +11,7 @@
   import { openSectionMenu } from "../widgets";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
   import { matchesQuery } from "../filters";
 
@@ -54,6 +55,7 @@
       <span class="sx-col-head-ic" {@attach icon(b.icon)}></span>
       <span class="sx-col-name">{b.label}</span>
       <ColCount n={b.open} />
+      <BatchChip {ctx} tasks={b.items.map((r) => r.task)} />
       {#if onAdd}<SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} />{/if}
     </div>
     <div class="sx-col-body" data-scroll-key="repeat:{b.key}"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>

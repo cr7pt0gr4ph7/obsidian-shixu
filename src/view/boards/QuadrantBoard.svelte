@@ -14,6 +14,7 @@
   import { openSectionMenu } from "../widgets";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
   import { taskDropZone } from "../task/dragDrop";
@@ -77,6 +78,7 @@
         {/if}
         <span class="sx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
         <ColCount n={open} />
+        <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button

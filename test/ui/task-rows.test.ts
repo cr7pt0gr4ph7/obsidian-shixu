@@ -978,6 +978,148 @@ describe("task rows", () => {
     });
   });
 
+  describe("batch selection per view", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    const checked = (h: Harness, title: string) => (h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement).checked;
+    const count = (h: Harness) => text(h.$(".sx-batch-count"));
+    const bar = (h: Harness, label: string) => h.click(h.button(label, h.$(".sx-batchbar")!));
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Selection kept when switching views]]
+    it("keeps a view's selection when switching away and back", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("My day"));
+      await h.click(h.railItem("All"));
+      expect(h.ctx.batchMode).toBe(true);
+      expect([checked(h, "a"), checked(h, "b"), checked(h, "c")]).toEqual([true, true, false]);
+      expect(count(h)).toBe("2 selected");
+      // the anchor is kept too: a Shift+click selects the range from "b"
+      await h.click(line(h.row("c")), { shiftKey: true });
+      expect([checked(h, "a"), checked(h, "b"), checked(h, "c")]).toEqual([false, true, true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Each view selects on its own]]
+    it("gives each view a selection of its own", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      expect(checked(h, "a")).toBe(false);
+      expect(count(h)).toBe("0 selected");
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("All"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, false]);
+      await h.click(h.railItem("My day"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([false, true]);
+      // a list opened on its own is a view of its own as well
+      await h.click(h.railItem("Home"));
+      expect(count(h)).toBe("0 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Leaving batch mode clears every view]]
+    it("clears the selection of every view when batch mode ends", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      await h.click(line(h.row("b")));
+      await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      expect(count(h)).toBe("0 selected");
+      await h.click(h.railItem("All"));
+      expect(count(h)).toBe("0 selected");
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([false, false]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Actions skip tasks the board no longer shows]]
+    it("leaves selected tasks the board doesn't show out of the count and the actions", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple\n- [ ] bread" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("apple")));
+      await h.click(line(h.row("bread")));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      expect(count(h)).toBe("1 selected");
+      await bar(h, "Complete");
+      expect(h.lines("Home")).toEqual(["- [x] apple ✅ 2026-12-05", "- [ ] bread"]);
+      expect(h.notices).toContain("Completed 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Hidden tasks count again once shown]]
+    it("counts a hidden selected task again once the board shows it", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple\n- [ ] bread" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("apple")));
+      await h.click(line(h.row("bread")));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      expect(count(h)).toBe("1 selected");
+      await h.type(h.$(".sx-search") as HTMLInputElement, "");
+      expect(checked(h, "bread")).toBe(true);
+      expect(count(h)).toBe("2 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Collapsed cards and tasks still count]]
+    it("counts and changes selected tasks in collapsed cards and under collapsed tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      await h.click(line(h.row("s")));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-list-sec-head")!);
+      expect(h.queryRow("p")).toBeNull();
+      expect(count(h)).toBe("2 selected");
+      await bar(h, "Complete");
+      expect(h.lines("Home")).toEqual(["- [x] p ✅ 2026-12-05", "  - [x] s ✅ 2026-12-05"]);
+    });
+  });
+
+  describe("selection count chips", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    const rowChip = (row: HTMLElement) => line(row).querySelector(".sx-batch-chip");
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#Chip in a card header]]
+    it("shows the number of selected tasks, subtasks included, in the card header", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] q", Work: "- [ ] w" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      expect(text(h.$(".sx-list-section[data-list='Home'] .sx-batch-chip"))).toBe("1 task selected");
+      await h.click(line(h.row("s")));
+      expect(text(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head .sx-batch-chip"))).toBe("2 tasks selected");
+      expect(h.$(".sx-list-section[data-list='Work'] .sx-batch-chip")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#Chip in a task row]]
+    it("shows the number of selected subtasks in their parent's row", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s1\n  - [ ] s2\n    - [ ] deep" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("s2")));
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+      expect(rowChip(h.row("s1"))).toBeNull();
+      // the parent's own selection doesn't count
+      await h.click(line(h.row("p")));
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#No chip without a selection]]
+    it("shows no chip while nothing is selected or outside batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      expect(h.$(".sx-batch-chip")).toBeNull();
+      await h.click(line(h.row("s")));
+      expect(h.$$(".sx-batch-chip")).toHaveLength(2);
+      await h.click(h.button("Exit batch"));
+      expect(h.$(".sx-batch-chip")).toBeNull();
+    });
+  });
+
   describe("task menu of a batch selection", () => {
     const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
     const select = async (h: Harness, ...titles: string[]) => {

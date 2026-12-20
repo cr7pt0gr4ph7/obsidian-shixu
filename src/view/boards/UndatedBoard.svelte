@@ -10,6 +10,7 @@
   import Empty from "../Empty.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
@@ -61,6 +62,7 @@
         <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
+        <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="sx-col-more"

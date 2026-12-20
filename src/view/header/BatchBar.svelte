@@ -3,7 +3,7 @@
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { runBatch } from "../task/batchSelect";
+  import { batchSelection, runBatch } from "../task/batchSelect";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -18,10 +18,12 @@
   // In My day and My week, the selection can be put on the shelf, or taken off it when every selected top-level task is
   // shelved; subtasks are never shelved and don't count
   // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
-  const topLevel = $derived.by(() => {
+  // Only the selected tasks the board shows count, and only they are changed (see `batchSelection`)
+  const selection = $derived.by(() => {
     void ctx.rev;
-    return [...ctx.batchIds].map((id) => ctx.store.find(id)).filter((h) => !!h && h.list.tasks.includes(h.task));
+    return batchSelection(ctx);
   });
+  const topLevel = $derived(selection.map((id) => ctx.store.find(id)).filter((h) => !!h && h.list.tasks.includes(h.task)));
   const allShelved = $derived(topLevel.length > 0 && topLevel.every((h) => h!.task.shelved));
 
   const tomorrow = () => fmtDate(addDays(parseDateOrToday(today()), 1));
@@ -34,7 +36,7 @@
 </script>
 
 <div class="sx-batchbar">
-  <span class="sx-batch-count">{tr("view.selectedCount", { n: ctx.batchIds.size })}</span>
+  <span class="sx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
   <div class="sx-batch-acts">
     <button class="sx-btn-primary sx-btn-xs" onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }))}>
       {tr("common.complete")}

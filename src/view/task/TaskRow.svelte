@@ -15,6 +15,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
+  import BatchChip from "./BatchChip.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:13045faabf44"}
   let {
@@ -346,6 +347,7 @@
               {@attach icon(expanded ? "chevron-down" : "chevron-right")}
             ></span></button
           >
+          <BatchChip {ctx} tasks={t.children} />
         {/if}
       </div>
     </div>
