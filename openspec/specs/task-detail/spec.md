@@ -513,3 +513,32 @@ without confirmation and closes the drawer).
 - **GIVEN** a task with a long note and many subtasks
 - **WHEN** the user scrolls the drawer
 - **THEN** the footer buttons stay visible
+
+### Requirement: Completing on another day
+
+Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Completed
+yesterday" and "Completed on…". "Completed yesterday" SHALL complete the task with yesterday's
+date as its completion date. "Completed on…" SHALL open a popover above the button with a date
+field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
+with "Complete" or Enter SHALL complete the task with the entered date; Escape, "Cancel" or a click
+outside SHALL close it without changing the task. A repeating task SHALL get its next occurrence as
+when it is completed today. "Reopen" SHALL have no such menu.
+
+#### Scenario: Completed yesterday
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on `- [ ] a` and chooses "Completed yesterday"
+- **THEN** the line becomes `- [x] a ✅ 2026-12-04` and the footer shows "Reopen"
+
+#### Scenario: Completed on a picked date
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on `- [ ] a`, chooses "Completed on…", enters 2026-11-28 and presses Enter
+- **THEN** the line becomes `- [x] a ✅ 2026-11-28`
+
+#### Scenario: Cancel the popover
+- **WHEN** the user opens the "Completed on…" popover and presses Escape
+- **THEN** the popover closes, the task stays open and the drawer stays open
+
+#### Scenario: No future completion date
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters 2026-12-06 in the "Completed on…" popover
+- **THEN** its "Complete" button is disabled
