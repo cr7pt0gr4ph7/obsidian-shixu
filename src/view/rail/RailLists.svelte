@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
@@ -65,7 +65,7 @@
       {@const collapsed = isCollapsed(child.path)}
       {@const cnt = openCount(child)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="sx-rail-item sx-rail-folder-item" aria-label={child.path} onclick={() => toggleFolder(child.path)}>
+      <div class="sx-rail-item sx-rail-folder-item" {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
         <div class="sx-rail-left" style:--sx-depth={String(depth)}>
           <span class="sx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
           <span class="sx-rail-label">{child.name}</span>

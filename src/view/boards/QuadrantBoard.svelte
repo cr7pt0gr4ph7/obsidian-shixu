@@ -7,7 +7,7 @@
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -93,12 +93,13 @@
         {:else}
           <span class="sx-quad-idx">{q.idx}</span>
         {/if}
-        <span class="sx-quad-title" aria-label={q.title}>{q.title}</span>
+        <span class="sx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
         <ColCount n={open} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
+        <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="sx-icon-btn sx-quad-zoom"
-          aria-label={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
+          {@attach tooltip(ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant"))}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>

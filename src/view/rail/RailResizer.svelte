@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Drag the sidebar's right border to resize; width is saved to settings, double-click restores the default
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
@@ -52,4 +53,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-rail-resizer" class:is-dragging={dragging} aria-label={tr("view.resizeSidebar")} {onpointerdown} {ondblclick}></div>
+<div class="sx-rail-resizer" class:is-dragging={dragging} {@attach tooltip(tr("view.resizeSidebar"), { placement: "right" })} {onpointerdown} {ondblclick}></div>

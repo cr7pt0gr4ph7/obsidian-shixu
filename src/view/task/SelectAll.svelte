@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Batch mode: card header checkbox that selects or deselects every task row the card shows
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
@@ -31,7 +32,7 @@
     checked={all}
     indeterminate={selected > 0 && !all}
     disabled={!ids.length}
-    aria-label={tr("view.selectAllInSection")}
+    {@attach tooltip(tr("view.selectAllInSection"))}
     onclick={(ev) => ev.stopPropagation()}
     onchange={toggle}
   />

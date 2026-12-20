@@ -2,7 +2,7 @@
   // Search input with a clear button (header search and the sidebar's list / tag filters)
   import { untrack } from "svelte";
   import { tr } from "../../i18n";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
 
   // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:2c41decec04a"}
   let {
@@ -58,6 +58,6 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="sx-search-wrap {cls}" class:is-mobile-open={mobileOpen || !!value} data-rail-search={railSearch} onmousedown={onMouseDown}>
   <span class="sx-search-ic" {@attach icon("search")}></span>
-  <input class="sx-search" type="text" {placeholder} aria-label={title} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
-  <button class="sx-search-clear" class:sx-hidden={!text.trim()} aria-label={tr("view.clear")} onclick={clear}>×</button>
+  <input class="sx-search" type="text" {placeholder} {@attach tooltip(title)} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
+  <button class="sx-search-clear" class:sx-hidden={!text.trim()} {@attach tooltip(tr("view.clear"))} onclick={clear}>×</button>
 </div>

@@ -7,7 +7,7 @@
   import { ListAppearanceModal } from "../modals/appearance";
   import { SECTIONS } from "../sections";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
@@ -145,22 +145,23 @@
 </script>
 
 {#snippet navBtn(label: string, onclick: () => void, title?: string)}
-  <button class="sx-btn" aria-label={title} {onclick}>{label}</button>
+  <button class="sx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
 {/snippet}
 
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string)}
-  <button class={cls} aria-label={title} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
+  <button class={cls} {@attach tooltip(title)} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
 {/snippet}
 
 <div class="sx-header" bind:this={headerEl}>
   <div class="sx-title-wrap">
-    <button class="sx-mobile-menu-btn" aria-label={tr("view.menu")} onclick={toggleMobileNav} {@attach icon("menu")}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-mobile-menu-btn" {@attach tooltip(tr("view.menu"))} onclick={toggleMobileNav} {@attach icon("menu")}></button>
     {#if info.list}
       {@const l = info.list}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span
         class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)}
-        aria-label={tr("view.changeIconColor")}
+        {@attach tooltip(tr("view.changeIconColor"))}
         onclick={() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()}
         {@attach icon(l.icon)}
       ></span>
@@ -192,7 +193,7 @@
           <button
             class="sx-seg-btn"
             class:is-on={info.daySpan === sp}
-            aria-label={compact >= 2 ? label : undefined}
+            {@attach tooltip(compact >= 2 ? label : undefined)}
             data-short={sp}
             onclick={() => setDaySpan(ctx, sp)}
           >
@@ -253,10 +254,11 @@
 
   <div class="sx-header-right">
     {#if isTaskView}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
-        aria-label={withShortcut(tr("view.search"), "/")}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
@@ -269,41 +271,46 @@
       {/if}
       <div class="sx-view-toggles">
       {#if ctx.section !== "month"}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="sx-btn sx-hide-done-btn"
           class:is-on={!info.hideDone}
-          aria-label={info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted")}
+          {@attach tooltip(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"))}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
           {@attach icon(info.hideDone ? "square" : "square-check-big")}
         ></button>
       {/if}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-btn sx-row-tags-btn"
         class:is-on={info.showTags}
-        aria-label={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
+        {@attach tooltip(info.showTags ? tr("view.hideTags") : tr("view.showTags"))}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
         {@attach icon("tag")}
       ></button>
       {#if rowsShowLists(ctx)}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="sx-btn sx-row-lists-btn"
           class:is-on={info.showLists}
-          aria-label={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
+          {@attach tooltip(info.showLists ? tr("view.hideLists") : tr("view.showLists"))}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
           {@attach icon("folder")}
         ></button>
       {/if}
       </div>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-mobile-more-btn"
-        aria-label={tr("view.moreOptions")}
+        {@attach tooltip(tr("view.moreOptions"))}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}
       ></button>
-      <button class="sx-header-add" aria-label={withShortcut(tr("common.newTask"), "N")} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N"))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memo"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} />
     {/if}

@@ -28,6 +28,7 @@ export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: 
       if (dom && !resetOrder.enabled) {
         dom.addClass("sx-menu-item-hint");
         dom.setAttribute("aria-label", tr("view.noManuallyOrderedTasks"));
+        dom.setAttribute("data-tooltip-position", "right");
       }
     });
   }

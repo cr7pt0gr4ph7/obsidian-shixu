@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
   import { normalizePath, Notice, type TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
@@ -135,7 +136,7 @@
 {#if content !== null}
   <div class="sx-memo-head">
     <input class="sx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
-    <button class="sx-btn sx-btn-xs" aria-label={withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E")} onclick={() => void togglePreview()}>
+    <button class="sx-btn sx-btn-xs" {@attach tooltip(withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E"))} onclick={() => void togglePreview()}>
       {ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview")}
     </button>
   </div>

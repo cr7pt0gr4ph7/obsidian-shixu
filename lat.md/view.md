@@ -299,7 +299,15 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 
 Tooltips and accessible names of the view's controls come from `aria-label`, never from `title`: Obsidian shows its own styled tooltip for any element with an `aria-label`.
 
-The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `aria-label={...}`; the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
+The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `{@attach tooltip(text, options)}` ([[src/view/attach.ts#tooltip]]); the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
+
+Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
+
+- **Right** of the sidebar's sections, lists, tags and folders, of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
+- **Top** of the buttons in the sidebar's group heads, of the icon and pin button inside a sidebar row, of the settings button at the foot of the sidebar, of the buttons at the bottom of dialogs and the detail drawer, of subtask rows' grips and delete buttons, of the inline add row and its buttons, of list fields with suggestions and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
+- **Bottom** (Obsidian's default) everywhere else, such as the header, the filter bars and the controls of task rows.
+
+See [[decisions#Tooltip placement by position]].
 
 ## Saving indicator
 

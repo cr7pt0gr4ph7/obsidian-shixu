@@ -5,7 +5,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
@@ -64,7 +64,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="sx-col-more"
-          aria-label={tr("view.moreOptions")}
+          {@attach tooltip(tr("view.moreOptions"))}
           onclick={(ev) => {
             ev.stopPropagation();
             openListMenu(ctx, ev, l);

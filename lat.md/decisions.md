@@ -982,6 +982,31 @@ Keeping `title` beside `aria-label` on icon buttons: two tooltips can show at on
 
 - motivated_by:: [[view#Tooltips]] {weight: primary}
 
+## Tooltip placement by position
+
+Each tooltip in the view gets a placement chosen from where its control sits, instead of Obsidian's default below the element.
+
+A tooltip covers what lies on its side of the control. In a row of controls (a toolbar, the header, a filter bar, a task row) the neighbours sit left and right, so the tooltip goes above or below; in a column (the sidebar's items, a menu) they sit above and below, so it goes to the right. Inside that rule, the top is chosen where something opens below the control (suggestions, date pickers) or where the control sits at the bottom of a dialog, the drawer or the sidebar's foot. The list is in [[view#Tooltips]].
+
+The options go through the `tooltip()` attachment, which writes the same `aria-label` and `data-tooltip-*` attributes as Obsidian's `setTooltip()`, and removes them again when its text or options change, which `setTooltip()` does not.
+
+<option outcome="rejected">
+
+Calling Obsidian's `setTooltip()` from the attachment: it never removes a `data-tooltip-*` attribute, so a tooltip whose options change keeps stale ones, and the test stub would need it too.
+
+</option>
+
+- motivated_by:: [[view#Tooltips]] {weight: primary}
+- motivated_by:: [[decisions#Tooltips from aria-label]]
+
+## Explicit-label warning ignored on tooltip buttons
+
+Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- svelte-ignore a11y_consider_explicit_label -->`, since the compiler can't see the `aria-label` that the attachment sets at runtime.
+
+`npm run build` fails on every warning, and the warning would otherwise fire on each icon-only button. The ignore comments are temporary: the deferred change `openspec/changes/explicit-tooltip-attributes` proposes writing `aria-label` and the `data-tooltip-*` attributes out in the markup again, which the compiler can check.
+
+- motivated_by:: [[decisions#Tooltip placement by position]]
+
 ## Subtasks collapsed until needed
 
 The "Subtasks" section of the detail drawer and the "New task" dialog collapses from a chevron after its label, and opens collapsed when there are no subtasks yet.

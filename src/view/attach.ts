@@ -1,5 +1,5 @@
 // Svelte attachments shared by the view's components
-import { setIcon } from "obsidian";
+import { setIcon, type TooltipOptions } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { bindDrawerSwipeClose } from "./mobile";
 
@@ -8,6 +8,31 @@ export function icon(name: string): Attachment<HTMLElement> {
   return (el) => {
     setIcon(el, name);
     return () => el.empty();
+  };
+}
+
+/** Attributes that {@link tooltip} sets, from `aria-label` to the `data-tooltip-*` options */
+const TOOLTIP_ATTRS = ["aria-label", "data-tooltip-position", "data-tooltip-classes", "data-tooltip-delay", "data-tooltip-gap"];
+
+/**
+ * Gives the element a tooltip, as Obsidian's `setTooltip()` does: the text goes into `aria-label` (Obsidian shows its
+ * tooltip for any element that has one, and it is also the accessible name) and the options into `data-tooltip-*`
+ * attributes, which Obsidian reads when it shows the tooltip. No text (`undefined` or empty) means no tooltip.
+ * Unlike `setTooltip()`, it removes the attributes again when the text or options change or the element goes away
+ */
+// @tg: implements:: [[decisions#Tooltip placement by position]]
+export function tooltip(text: string | null | undefined, options?: TooltipOptions): Attachment<HTMLElement> {
+  return (el) => {
+    if (!text) return;
+    el.setAttribute("aria-label", text);
+    const { placement, classes, delay, gap } = options || {};
+    if (placement && placement !== "bottom") el.setAttribute("data-tooltip-position", placement);
+    if (classes?.length) el.setAttribute("data-tooltip-classes", classes.join(" "));
+    if (delay) el.setAttribute("data-tooltip-delay", String(delay));
+    if (gap) el.setAttribute("data-tooltip-gap", String(gap));
+    return () => {
+      for (const attr of TOOLTIP_ATTRS) el.removeAttribute(attr);
+    };
   };
 }
 

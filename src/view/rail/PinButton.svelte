@@ -5,7 +5,7 @@
    */
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { anchorRailRow } from "./rail";
 
   let { ctx, pinned, row, toggle }: { ctx: ShixuViewContext; pinned: boolean; row: () => HTMLElement | null; toggle: () => Promise<void> } =
@@ -20,7 +20,7 @@
 
 <button
   class="sx-rail-pin clickable-icon"
-  aria-label={pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites")}
+  {@attach tooltip(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"), { placement: "top" })}
   aria-pressed={pinned}
   {onclick}
 >

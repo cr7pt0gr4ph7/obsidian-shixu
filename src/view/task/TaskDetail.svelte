@@ -14,7 +14,7 @@
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, swipeClose } from "../attach";
+  import { icon, swipeClose, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
@@ -466,7 +466,7 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id}>
-    <span class="sx-sort-grip" aria-label={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
@@ -482,7 +482,7 @@
     <div
       class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}"
       style:--sx-c={listColorVar(listInfo.color)}
-      aria-label={tr("view.clickToChangeList")}
+      {@attach tooltip(tr("view.clickToChangeList"), { placement: "top" })}
       onclick={(ev) => {
         if (ev.target !== listEl) listEl?.focus();
       }}
@@ -491,7 +491,7 @@
       <input
         class="sx-detail-list-input"
         type="text"
-        aria-label={tr("view.changeList")}
+        {@attach tooltip(tr("view.changeList"), { placement: "top" })}
         data-focus-key="list"
         value={list.name}
         bind:this={listEl}
@@ -499,7 +499,8 @@
       />
       <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
-    <button class="sx-icon-btn" aria-label={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
 
   <div class="sx-detail-body">
@@ -575,20 +576,20 @@
             class="sx-field-date"
             type="date"
             value={t.startDate || ""}
-            aria-label={tr("view.startDateOptionalForMultiDay")}
+            {@attach tooltip(tr("view.startDateOptionalForMultiDay"), { placement: "top" })}
             data-focus-key="start"
             {@attach startSave}
           />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
-          <input class="sx-field-date" type="date" value={t.due || ""} aria-label={tr("common.dueDate")} data-focus-key="due" {@attach dueSave} />
+          <input class="sx-field-date" type="date" value={t.due || ""} {@attach tooltip(tr("common.dueDate"), { placement: "top" })} data-focus-key="due" {@attach dueSave} />
         </div>
       </div>
       <div class="sx-detail-row sx-detail-pair">
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.time")}</span>
-          <input class="sx-field-date" type="time" value={t.time || ""} aria-label={tr("view.timeOptional")} data-focus-key="time" {@attach timeSave} />
+          <input class="sx-field-date" type="time" value={t.time || ""} {@attach tooltip(tr("view.timeOptional"), { placement: "top" })} data-focus-key="time" {@attach timeSave} />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.repeat")}</span>
@@ -651,7 +652,7 @@
   <div class="sx-detail-btns">
     <button
       class="sx-btn-primary"
-      aria-label={t.status === " " ? tips.complete : undefined}
+      {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
       onclick={() => void ctx.store.toggle(task.id)}

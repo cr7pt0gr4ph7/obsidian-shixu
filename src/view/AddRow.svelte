@@ -13,7 +13,7 @@
   import { parseSmartInput } from "../parser/quickAdd";
   import { listColorClass, listColorVar } from "../store";
   import type { ShixuViewContext } from "./context.svelte";
-  import { icon } from "./attach";
+  import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";
   import { isImeEvent } from "./ime";
   import { isCoarsePointer } from "./mobile";
@@ -209,7 +209,7 @@
         class="sx-addrow-input"
         type="text"
         placeholder={tr("view.addTask")}
-        aria-label={tr("view.addTask")}
+        {@attach tooltip(tr("view.addTask"), { placement: "top" })}
         value={text}
         oninput={(ev) => setText(ev.currentTarget.value)}
         onkeydown={onKey}
@@ -221,20 +221,22 @@
           class="sx-addrow-list {listColorClass(chipColor)}"
           style:--sx-c={listColorVar(chipColor)}
           type="text"
-          aria-label={tr("view.changeList")}
+          {@attach tooltip(tr("view.changeList"), { placement: "top" })}
           value={targetList}
           size={Math.max(2, Math.min(targetList.length, 16))}
           onkeydown={onChipKey}
           {@attach chipInput}
         />
       {/if}
-      <button class="sx-addrow-btn sx-addrow-send clickable-icon" aria-label={tips.send} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
-      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" aria-label={tips.expand} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-addrow-btn sx-addrow-send clickable-icon" {@attach tooltip(tips.send, { placement: "top" })} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" {@attach tooltip(tips.expand, { placement: "top" })} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
     </div>
     <SmartPreview {text} />
   </div>
 {:else}
-  <button class="sx-addrow" data-card={cardKey} aria-label={tips.line} onclick={() => ctx.openAddRow(cardKey)}>
+  <button class="sx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>
     <span class="sx-addrow-ic" {@attach icon("plus")}></span><span class="sx-addrow-label">{tr("view.addTask")}</span>
   </button>
 {/if}

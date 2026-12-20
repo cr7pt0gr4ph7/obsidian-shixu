@@ -11,7 +11,7 @@
     type QuickFilter,
     type ViewFilter,
   } from "../filters";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
 
@@ -76,7 +76,7 @@
         <button
           class="sx-filter-pill sx-filter-tag"
           class:is-active={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false })}
-          aria-label={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined}
+          {@attach tooltip(hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined)}
           onclick={() => toggleTag(item.tag)}
         >
           #{item.tag}
@@ -96,7 +96,7 @@
     {@render clearAllButton()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query}
-      <button class="sx-filter-pill is-active" aria-label={tr("view.removeFilterTip", { filter: ctx.query })} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
+      <button class="sx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
 {/if}
@@ -108,7 +108,7 @@
       class:sx-filter-tag={f.kind === "tag"}
       class:sx-filter-list={f.kind === "list"}
       class:is-negated={f.negated}
-      aria-label={tr("view.removeFilterTip", { filter: filterLabel(f) })}
+      {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
     >
   {/each}
@@ -116,10 +116,11 @@
 
 <!-- A faint filter icon, turning into "remove filters" on hover while there is something to remove -->
 {#snippet clearAllButton()}
+  <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
     class="sx-filter-clear-all clickable-icon"
     disabled={!active}
-    aria-label={active ? tr("view.removeAllFilters") : undefined}
+    {@attach tooltip(active ? tr("view.removeAllFilters") : undefined)}
     onclick={clearAll}
   >
     <span class="sx-filter-clear-idle" {@attach icon("filter")}></span>

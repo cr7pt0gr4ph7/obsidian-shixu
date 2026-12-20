@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
   import { tr } from "../../i18n";
@@ -152,7 +153,7 @@
           class="sx-hm-cell hm-{c.level}"
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
-          aria-label={tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN })}
+          {@attach tooltip(tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN }))}
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >

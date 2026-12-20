@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
   import { tr } from "../../i18n";
   import { matchesQuery, type QuadDateFilter } from "../filters";
@@ -93,7 +94,7 @@
   class:is-active={ctx.quadDateFilter === "custom"}
   type="date"
   value={ctx.quadCustomDate}
-  aria-label={tr("view.filterByDate")}
+  {@attach tooltip(tr("view.filterByDate"), { placement: "top" })}
   onchange={setCustomDate}
 />
 {#if filtered}
