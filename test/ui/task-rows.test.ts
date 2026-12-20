@@ -257,6 +257,9 @@ describe("task rows", () => {
       expect(getComputedStyle(button).paddingBottom).toBe("4px");
       expect(getComputedStyle(button).marginTop).toBe("-2px");
       expect(getComputedStyle(button).marginBottom).toBe("-2px");
+      // The count's text sits on the title's baseline
+      expect(getComputedStyle(button).alignSelf).toBe("baseline");
+      expect(getComputedStyle(h.$(".sx-title-text", title)!).alignSelf).toBe("baseline");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]
