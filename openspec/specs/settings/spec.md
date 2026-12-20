@@ -11,8 +11,8 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General": "Default view" (the section shown when the view opens),
-"Task folder", "Memo folder", "Default sort order" ("Priority first", "Date first", "Manual"),
-"Auto-postpone overdue tasks" (on by default) and "Set creation date on new tasks" (off by default). Changes SHALL
+"Task folder", "Memo folder", "Default sort order" ("Priority first", "Date first", "Manual")
+and "Auto-postpone overdue tasks" (on by default). Changes SHALL
 be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: Change the default view
@@ -21,11 +21,11 @@ be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Set creation date on new tasks"
+- **THEN** "General" offers "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", and "Auto-postpone overdue tasks"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
-- **THEN** "Auto-postpone overdue tasks" is on and "Set creation date on new tasks" is off
+- **THEN** "Auto-postpone overdue tasks" is on
 
 #### Scenario: Sort order updates the open view
 - **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
@@ -33,8 +33,8 @@ be saved immediately; a changed sort order SHALL update an open view.
 - **THEN** the open view is sorted "Date first" without reopening it
 
 #### Scenario: Saved immediately
-- **WHEN** the user turns "Set creation date on new tasks" on and restarts Obsidian right away
-- **THEN** the setting is still on
+- **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
+- **THEN** the setting is still off
 
 ### Requirement: Folder settings
 
@@ -188,7 +188,8 @@ task-file-format "Configurable field names").
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis" and the
 "Date emoji" ("📅 Due date" or "⏳ Scheduled date"). Changing these SHALL re-read the lists without
-rewriting files.
+rewriting files. The section SHALL end with "Set creation date on new tasks" (off by default; see
+task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
 - **WHEN** the user picks "⏳ Scheduled date"
@@ -197,6 +198,11 @@ rewriting files.
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown fields"
 - **THEN** it offers "Use emoji shorthands", "Space after date emojis" and "Date emoji" with "📅 Due date" and "⏳ Scheduled date"
+
+#### Scenario: Creation date setting last
+- **GIVEN** a new installation
+- **WHEN** the user opens "Markdown fields"
+- **THEN** its last setting is "Set creation date on new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
 - **GIVEN** a list file contains `- [ ] a [important::yes]`
@@ -435,7 +441,8 @@ containing `:` or a line break, starting with `#` or `-`, or equal to the other 
 
 ### Requirement: Storing the list appearance
 
-"Markdown fields" SHALL end with the toggle "Store list appearance in frontmatter", off by default.
+"Markdown fields" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+before "Set creation date on new tasks".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
