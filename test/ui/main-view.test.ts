@@ -217,17 +217,32 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Undo button]]
-    it("shows Undo with the step's label as tooltip after completing a task", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+    it("shows Undo with its icon and label after completing a task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       expect(h.$(".sx-undo-btn")).toBeNull();
       await h.click(h.$(".sx-circle", h.row("a"))!);
       const undo = h.$(".sx-undo-btn")!;
-      // only the icon, between Groups and Batch
-      expect(text(undo)).toBe("");
+      // icon and label, between Groups and Batch
+      expect(text(undo)).toBe("Undo");
       expect(h.$(".sx-btn-ic", undo)).not.toBeNull();
+      expect(css(h.$(".sx-btn-label", undo)!).display).not.toBe("none");
       expect(undo.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
-      const nav = h.$$(".sx-header .sx-nav > button").map((b) => (b === undo ? "undo" : text(b)));
-      expect(nav.slice(-3)).toEqual(["Groups", "undo", "Batch"]);
+      const nav = h.$$(".sx-header .sx-nav > button").map((b) => text(b));
+      expect(nav.slice(-3)).toEqual(["Groups", "Undo", "Batch"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header stays on one line#Narrow pane]]
+    it("collapses Undo to its icon together with Groups and Batch", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      // what fitLayout() sets when only the header's second breakpoint fits (jsdom has no layout)
+      h.header.classList.add("sx-cmp-btns");
+      for (const sel of [".sx-undo-btn", ".sx-groups-btn"]) {
+        const btn = h.$(sel, h.header)!;
+        expect(css(btn).display, sel).not.toBe("none");
+        expect(css(h.$(".sx-btn-label", btn)!).display, sel).toBe("none");
+      }
+      expect(h.$(".sx-undo-btn", h.header)!.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
     });
 
     // @tg: verifies:: [[openspec:main-view#Header]]

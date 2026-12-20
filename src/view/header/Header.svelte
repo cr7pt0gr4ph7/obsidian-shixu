@@ -231,12 +231,13 @@
         )}
       {/if}
       {#if info.canUndo}
-        <!-- Only an icon, named by its tooltip -->
-        <button
-          class="sx-btn sx-undo-btn"
-          aria-label={withShortcut(tr("view.undo"), "Mod+Z")}
-          onclick={() => void ctx.doUndo()}
-        ><span class="sx-btn-ic" {@attach icon("undo-2")}></span></button>
+        {@render iconBtn(
+          "sx-btn sx-undo-btn sx-collapsible",
+          "undo-2",
+          tr("view.undo"),
+          () => void ctx.doUndo(),
+          withShortcut(tr("view.undo"), "Mod+Z")
+        )}
       {/if}
       {#if ctx.section !== "month" && ctx.section !== "schedule"}
         {@render iconBtn(
