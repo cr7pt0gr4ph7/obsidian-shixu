@@ -9,7 +9,7 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 ## Plugin entry
 
-The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders.
+The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
@@ -24,6 +24,8 @@ The in-memory model of all lists and the only code that writes list files. It of
 It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[src/store.ts#TaskStore]].
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
+
+Every file write goes through its [[src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 

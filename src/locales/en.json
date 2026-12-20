@@ -569,6 +569,7 @@
     "reset": "Reset",
     "resetManualOrder": "Reset manual order",
     "resizeSidebar": "Drag to resize the sidebar (double-click to reset)",
+    "savingChanges": "Saving changes to tasks…",
     "scheduledFor": "Scheduled for {{hourStr}}",
     "search": "Search",
     "searchLists": "Search lists",

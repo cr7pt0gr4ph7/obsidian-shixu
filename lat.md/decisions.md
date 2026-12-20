@@ -497,6 +497,36 @@ Virtualize the lists (mount only visible rows while scrolling): less work in tot
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the same per-row cost, avoided for rows below the first screen"}
 
+## Saving indicator after one second
+
+The saving indicator appears only when writes have been running for one second, and stays at least half a second once shown.
+
+One second is where users stop feeling that the program reacts directly and start wondering whether it got their input (Nielsen's response-time limits); before that, a spinner only adds flicker. The boards change only once the files are written, so without it a slow save looks like a click that was lost. The minimum time keeps an indicator that appears at 1.0 s and would vanish at 1.1 s from flashing. Writes of one action to several files are one stretch: the count must stay at zero until the next macrotask before it ends.
+
+<option outcome="rejected">
+
+Showing it at once: most saves take a few milliseconds, so it would flash on every click.
+
+</option>
+
+- motivated_by:: [[constraints#Writes to the vault can be slow]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary, note: "every action is a file write"}
+
+## Saving indicator as an Obsidian notice
+
+The saving indicator is an Obsidian notice, shown by the plugin, not an element of the Shixu view.
+
+Notices are where Obsidian and other plugins report background work, so the indicator looks native and shows up wherever the write came from: the view, the "New task" dialog, a command or auto-postpone while the view is closed. A notice normally closes after a few seconds and a new one appears per call; this one is created with no timeout, closed by the plugin as soon as the writes are done, and only one is open at a time. Notices from every plugin share one corner, so the text names what is being saved, "Saving changes to tasks…", which tells the user that Shixu is at work.
+
+<option outcome="rejected">
+
+A pill floating in the view, first at the bottom of the board, then right below the header: it is invisible when the write starts outside the view, and it lies over the board's filter bar.
+
+</option>
+
+- motivated_by:: [[decisions#Saving indicator after one second]] {weight: primary}
+- motivated_by:: [[constraints#Writes to the vault can be slow]] {weight: secondary}
+
 ## Menu button for every context menu
 
 An item that has a context menu also shows a `⋯` button that opens the same menu, unless every entry of the menu is already a visible button next to it.

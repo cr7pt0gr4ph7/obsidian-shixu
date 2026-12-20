@@ -79,6 +79,12 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
 
+## Writes to the vault can be slow
+
+Saving a file can take seconds: large files, vaults in synced or network folders, phones with slow storage and other plugins reacting to the change. The plugin cannot speed it up. Source: Obsidian vault API, user reports.
+
+- constrains:: [[openspec:main-view#Progress indicator for slow saves]] {strength: must, source: "Obsidian vault.modify"}
+
 ## Trash follows Obsidian
 
 Deleted files go to the trash chosen in Obsidian's "Files and links" settings (system trash, vault `.trash` or permanent). Source: Obsidian file manager.

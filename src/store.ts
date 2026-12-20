@@ -5,6 +5,7 @@ import { parseSmartInput } from "./parser/quickAdd";
 import { tr } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
 import { extractTags, firstTagIndex } from "./tags";
+import { WriteActivity } from "./writeActivity";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -978,6 +979,8 @@ export class TaskStore extends Events {
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
   private selfWriteTimestamps = new Map<string, number>();
+  /** Writes to Markdown files in progress; triggers `"writing"` with `true` once they take long, `false` when done */
+  readonly writes = new WriteActivity((busy) => this.trigger("writing", busy));
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
@@ -1038,17 +1041,19 @@ export class TaskStore extends Events {
     if (this.undoStack.length > 30) this.undoStack.shift();
   }
 
-  // @tg: implements:: [[openspec:task-operations#Undo]]
+  // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:56cf56eaf362"}
   async undo(): Promise<string | null> {
     const entry = this.undoStack.pop();
     if (!entry) return null;
-    for (const snap of entry.snapshots) {
-      this.markSelfWrite(snap.path);
-      const file = this.app.vault.getAbstractFileByPath(snap.path);
-      if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-      else await this.createFile(snap.path, snap.content);
-    }
-    await this.load();
+    await this.writes.track(async () => {
+      for (const snap of entry.snapshots) {
+        this.markSelfWrite(snap.path);
+        const file = this.app.vault.getAbstractFileByPath(snap.path);
+        if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
+        else await this.createFile(snap.path, snap.content);
+      }
+      await this.load();
+    });
     this.trigger("update");
     return entry.label;
   }
@@ -1290,8 +1295,10 @@ export class TaskStore extends Events {
   }
 
   private async createFile(path: string, content: string): Promise<TFile> {
-    await this.ensureParentFolder(path);
-    return this.app.vault.create(path, content);
+    return this.writes.track(async () => {
+      await this.ensureParentFolder(path);
+      return this.app.vault.create(path, content);
+    });
   }
 
   // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
@@ -1466,9 +1473,11 @@ export class TaskStore extends Events {
   private async persist(list: ListInfo, emit = true) {
     const text = this.formatListFile(list);
     this.markSelfWrite(list.path);
-    const file = this.app.vault.getAbstractFileByPath(list.path);
-    if (file instanceof TFile) await this.app.vault.modify(file, text);
-    else await this.createFile(list.path, text);
+    await this.writes.track(async () => {
+      const file = this.app.vault.getAbstractFileByPath(list.path);
+      if (file instanceof TFile) await this.app.vault.modify(file, text);
+      else await this.createFile(list.path, text);
+    });
     list.source = text;
     if (emit) this.trigger("update");
   }
@@ -1492,27 +1501,29 @@ export class TaskStore extends Events {
     return safe;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Deleting lists]]
+  // @tg: implements:: [[openspec:task-lists#Deleting lists]] {reviewed: "fp:a05e8457b407"}
   async deleteList(name: string): Promise<boolean> {
     const list = this.list(name);
     if (!list) return false;
     const file = this.app.vault.getAbstractFileByPath(list.path);
-    if (file) {
-      this.markSelfWrite(list.path);
-      await this.app.fileManager.trashFile(file);
-    }
-    const s = this.getSettings();
-    s.listOrder = (s.listOrder || []).filter((n) => n !== name);
-    s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
-    if (s.listColors?.[name]) delete s.listColors[name];
-    if (s.listIcons?.[name]) delete s.listIcons[name];
-    await this.saveSettings();
-    await this.load();
+    await this.writes.track(async () => {
+      if (file) {
+        this.markSelfWrite(list.path);
+        await this.app.fileManager.trashFile(file);
+      }
+      const s = this.getSettings();
+      s.listOrder = (s.listOrder || []).filter((n) => n !== name);
+      s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
+      if (s.listColors?.[name]) delete s.listColors[name];
+      if (s.listIcons?.[name]) delete s.listIcons[name];
+      await this.saveSettings();
+      await this.load();
+    });
     this.trigger("update");
     return true;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Renaming lists]]
+  // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:7e59fb9f00fe"}
   async renameList(oldName: string, newName: string): Promise<boolean> {
     const target = this.listTarget(newName);
     if (!target || target.name === oldName) return false;
@@ -1533,17 +1544,19 @@ export class TaskStore extends Events {
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
-    await this.saveSettings();
-    this.markSelfWrite(list.path);
-    this.markSelfWrite(targetPath);
-    await this.ensureParentFolder(targetPath);
-    await this.app.fileManager.renameFile(file, targetPath);
-    const f = this.app.vault.getAbstractFileByPath(targetPath);
-    if (f instanceof TFile) {
-      const content = await this.app.vault.read(f);
-      await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
-    }
-    await this.load();
+    await this.writes.track(async () => {
+      await this.saveSettings();
+      this.markSelfWrite(list.path);
+      this.markSelfWrite(targetPath);
+      await this.ensureParentFolder(targetPath);
+      await this.app.fileManager.renameFile(file, targetPath);
+      const f = this.app.vault.getAbstractFileByPath(targetPath);
+      if (f instanceof TFile) {
+        const content = await this.app.vault.read(f);
+        await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
+      }
+      await this.load();
+    });
     this.trigger("update");
     return true;
   }

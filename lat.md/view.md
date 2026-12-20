@@ -282,6 +282,14 @@ Tooltips and accessible names of the view's controls come from `aria-label`, nev
 
 The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `aria-label={...}`; the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
 
+## Saving indicator
+
+An Obsidian notice "Saving changes to tasks…" with a spinner, shown while writes to list or memo files have been running for over a second, also when the view is closed.
+
+The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The plugin turns the store's `"writing"` event into the notice with [[src/savingNotice.ts#savingNotice]]: created with no timeout and closed when the writes are done, as a status region. See [[decisions#Saving indicator after one second]] and [[decisions#Saving indicator as an Obsidian notice]].
+
+- defines:: [[openspec:main-view#Progress indicator for slow saves]]
+
 ## Phone layout
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.

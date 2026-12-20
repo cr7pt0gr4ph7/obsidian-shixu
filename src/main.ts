@@ -16,6 +16,7 @@ import {
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import { savingNotice } from "./savingNotice";
 import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
@@ -27,7 +28,7 @@ export default class ShixuPlugin extends Plugin {
   /** The date the day rollover last saw */
   private currentDay = today();
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:7a040f33b227"}
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
   async onload() {
     let loaded: Partial<ShixuSettings> = {};
     try {
@@ -70,6 +71,10 @@ export default class ShixuPlugin extends Plugin {
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
+    // "Saving changes to tasks…" while writes to the list files take long, also when the Shixu view is not open
+    const showSaving = savingNotice();
+    this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
+    this.register(() => showSaving(false));
 
     this.registerView(
       VIEW_TYPE_SHIXU,
@@ -178,6 +183,7 @@ export default class ShixuPlugin extends Plugin {
   }
 
   onunload() {
+    this.store?.writes.dispose();
     if (this.reloadTimer !== null) {
       window.clearTimeout(this.reloadTimer);
       this.reloadTimer = null;
