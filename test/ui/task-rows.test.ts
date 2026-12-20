@@ -242,6 +242,34 @@ describe("task rows", () => {
       expect(h.titles()).toEqual(["parent"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Count and chevron after the title]]
+    it("shows the subtask count and the chevron as one button after the title", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
+      const title = h.$(".sx-task-title", h.row("parent"))!;
+      const cls = (els: Iterable<Element>) => [...els].map((el) => el.className.split(" ")[0]);
+      expect(cls(title.children)).toEqual(["sx-title-text", "sx-chevron"]);
+      const button = h.$(".sx-chevron", title)!;
+      expect(button.tagName).toBe("BUTTON");
+      expect(cls(button.children)).toEqual(["sx-task-prog", "sx-chevron-icon"]);
+      expect(text(button)).toBe("0/1");
+      // As tall as the ⋯ button, without making the row taller
+      expect(getComputedStyle(button).paddingTop).toBe("4px");
+      expect(getComputedStyle(button).paddingBottom).toBe("4px");
+      expect(getComputedStyle(button).marginTop).toBe("-2px");
+      expect(getComputedStyle(button).marginBottom).toBe("-2px");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]
+    it("toggles the subtasks when the subtask count is clicked, without opening the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-task-prog", h.row("parent"))!);
+      expect(h.titles()).toEqual(["parent", "open 1"]);
+      expect(h.$(".sx-chevron", h.row("parent"))!.classList).toContain("is-open");
+      expect(h.detail).toBeNull();
+      await h.click(h.$(".sx-task-prog", h.row("parent"))!);
+      expect(h.titles()).toEqual(["parent"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows]]
     it("opens the completed subtasks while a search is active", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
@@ -295,7 +323,7 @@ describe("task rows", () => {
       // jsdom has no :hover; the button is hidden until the row is hovered or has the focus
       expect(getComputedStyle(more).opacity).toBe("0"); // not hidden, so Tab reaches it
       expect(getComputedStyle(more).position).toBe("absolute"); // an overlay: the row's layout doesn't change
-      expect(getComputedStyle(more).right).toBe("47px"); // left of the subtask chevron, with the row's gap between them
+      expect(getComputedStyle(more).right).toBe("8px"); // the chevron sits next to the title, not at the right end
       more.focus();
       expect(getComputedStyle(more).opacity).toBe("1");
       await h.click(more);

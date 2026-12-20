@@ -536,7 +536,7 @@ A right-click menu cannot be seen, so without a button users don't know it exist
 Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
-- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron with the row's usual gap between them, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).
@@ -1056,3 +1056,22 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 - motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
 - -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}
+
+## Subtask chevron next to the title
+
+A task row's subtask count and chevron are one button right after the title (`0/2 ›`), highlighted as a whole on hover.
+
+At the row's right end, after the meta information, the chevron was far from the title it belongs to and its place moved with the length of the meta information. Next to the title it reads as part of it. The count comes first and the chevron last, so the chevron points away from the title at what it opens; as one button, the count is part of the click target and the hover highlight shows that both do the same. The button is as tall as the row's `⋯` button (22 pixels), with negative vertical margins so rows with subtasks keep the height of rows without. The `⋯` overlay no longer needs to leave room for a chevron at the right end.
+
+<option outcome="rejected">
+
+Chevron between the title and the count, with the count as a separate click target: two targets for one action, highlighted apart.
+
+</option>
+
+<option outcome="rejected">
+
+Chevron at the row's right end, after the meta information: the `⋯` overlay had to be shifted left of it, and in two-row rows it took a grid column of its own.
+
+</option>
+
