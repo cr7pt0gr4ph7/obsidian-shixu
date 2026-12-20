@@ -1043,9 +1043,15 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 ## Subtask chevron next to the title
 
-A task row's subtask chevron sits between the title and the `done/total` count, and clicking the count toggles the subtasks too.
+A task row's subtask count and chevron are one button right after the title (`0/2 ›`), highlighted as a whole on hover.
 
-At the row's right end, after the meta information, the chevron was far from the title it belongs to and its place moved with the length of the meta information. Next to the title and the count it reads as part of them, matching the drawer's "Subtasks" heading, where the chevron follows the label and the count stays beside it. The count is a larger target for the same toggle; the chevron stays the button that the keyboard reaches. The `⋯` overlay no longer needs to leave room for a chevron at the right end.
+At the row's right end, after the meta information, the chevron was far from the title it belongs to and its place moved with the length of the meta information. Next to the title it reads as part of it. The count comes first and the chevron last, so the chevron points away from the title at what it opens; as one button, the count is part of the click target and the hover highlight shows that both do the same. The `⋯` overlay no longer needs to leave room for a chevron at the right end.
+
+<option outcome="rejected">
+
+Chevron between the title and the count, with the count as a separate click target: two targets for one action, highlighted apart.
+
+</option>
 
 <option outcome="rejected">
 
@@ -1053,4 +1059,3 @@ Chevron at the row's right end, after the meta information: the `⋯` overlay ha
 
 </option>
 
-- motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: secondary, note: "same chevron-then-count order as the drawer heading"}

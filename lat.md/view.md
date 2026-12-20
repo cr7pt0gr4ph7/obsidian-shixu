@@ -161,7 +161,7 @@ The header's tags and lists buttons hide the tag chips and the list names of all
 
 Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
 
-A task with subtasks shows a chevron between its title and its `done/total` count; clicking either toggles its subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
+A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
 On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
 

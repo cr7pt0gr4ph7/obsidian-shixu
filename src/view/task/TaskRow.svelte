@@ -12,7 +12,7 @@
   import { openTaskMenu, taskMeta } from "./row";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:0a1ef12f19a0"}
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:13045faabf44"}
   let {
     ctx,
     list,
@@ -55,7 +55,7 @@
   const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
   // The planning boards mix tasks of all lists: their rows name the list after the tags. The header's tags and
   // lists buttons hide either.
-  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:0a1ef12f19a0"}
+  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:13045faabf44"}
   const showTags = $derived.by(() => {
     void ctx.rev;
     return ctx.showRowTags();
@@ -99,7 +99,7 @@
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:0a1ef12f19a0"}
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:13045faabf44"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -117,7 +117,7 @@
     box.checked = ctx.batchIds.has(t.id);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:ef7a36d42aea"}
+  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:13045faabf44"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -130,8 +130,8 @@
     void ctx.store.toggle(t.id);
   }
 
-  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:0a1ef12f19a0"}
-  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:0a1ef12f19a0"}
+  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:13045faabf44"}
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:13045faabf44"}
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
     clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
@@ -283,15 +283,17 @@
           >
         {/if}
         {#if t.children.length}
-          <!-- Between the title and the subtask count, so it stays next to the title it belongs to -->
+          <!-- The subtask count and the chevron are one button right after the title, highlighted together on hover -->
           <button
             class="sx-chevron"
             class:is-open={expanded}
             aria-label={expanded ? tr("common.collapse") : tr("common.expand")}
-            onclick={toggleExpanded} {@attach icon(expanded ? "chevron-down" : "chevron-right")}></button>
-          <!-- A larger target for the same toggle; the chevron is the keyboard-reachable one -->
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="sx-task-prog" onclick={toggleExpanded}>{doneChildren.length}/{t.children.length}</span>
+            onclick={toggleExpanded}
+            ><span class="sx-task-prog">{doneChildren.length}/{t.children.length}</span><span
+              class="sx-chevron-icon"
+              {@attach icon(expanded ? "chevron-down" : "chevron-right")}
+            ></span></button
+          >
         {/if}
       </div>
     </div>

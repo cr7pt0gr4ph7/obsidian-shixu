@@ -128,7 +128,7 @@ marked by priority color.
 ### Requirement: Row actions
 
 Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
-drawer, except on the subtask chevron or the subtask count, which toggle the subtasks instead (see
+drawer, except on the subtask count and chevron, which toggle the subtasks instead (see
 "Subtasks in rows"). Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
 by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
 non-empty title, Escape cancels.
@@ -194,8 +194,9 @@ on the subtask, not on its parent.
 
 ### Requirement: Subtasks in rows
 
-A task with subtasks SHALL show a chevron between its title and its `done/total` subtask count that
-expands or collapses its subtasks for the session; clicking the count SHALL do the same.
+A task with subtasks SHALL show its `done/total` subtask count and a chevron right after its title, as
+one button (`0/2 ›`) that is highlighted as a whole on hover and expands or collapses its subtasks for
+the session.
 Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
 "Completed subtasks (n)" toggle, which is open while a search is active.
 
@@ -203,9 +204,9 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 - **WHEN** the user clicks the chevron of a task with two open and one completed subtask
 - **THEN** the two open subtasks and a "Completed subtasks (1)" toggle are shown
 
-#### Scenario: Chevron between title and count
-- **GIVEN** a task with subtasks
-- **THEN** its row shows the chevron right after the title and before the `done/total` count
+#### Scenario: Count and chevron after the title
+- **GIVEN** a task with one open subtask
+- **THEN** its row shows one button `0/1 ›` right after the title, with the count before the chevron
 
 #### Scenario: Click the subtask count
 - **WHEN** the user clicks the `done/total` count of a task whose subtasks are collapsed
