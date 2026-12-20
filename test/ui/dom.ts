@@ -34,8 +34,8 @@ function applyInfo(el: HTMLElement, o?: DomElementInfo | string) {
 
 let installed = false;
 
-/** Coarse pointer (touch device) emulation for `(pointer: coarse)` */
-export const media = { coarse: false, width: 1200 };
+/** Coarse pointer (touch device) emulation for `(pointer: coarse)`, and `(prefers-reduced-motion: reduce)` */
+export const media = { coarse: false, width: 1200, reducedMotion: true };
 
 /** What the plugin wrote to the clipboard; set `failing` to make writes reject */
 export const clipboard = { text: "" as string | null, failing: false };
@@ -161,7 +161,7 @@ export function installDom() {
   // `matches` is live, as on a real MediaQueryList: the plugin keeps the list it got and reads it again later
   w.matchMedia = (q: string) => ({
     get matches() {
-      return /pointer:\s*coarse/.test(q) ? media.coarse : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false;
+      return /pointer:\s*coarse/.test(q) ? media.coarse : /prefers-reduced-motion:\s*reduce/.test(q) ? media.reducedMotion : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false;
     },
     media: q,
     addEventListener() {},

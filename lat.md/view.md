@@ -182,6 +182,10 @@ Enter or leaving the field keeps the new task, with the typed title or else the 
 
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
 
+Clicking the circle of an open task fills it with a ✓ and plays a short pop, then the row slides out to the right of its list section and the rows below move up; only then is the task completed, so the row doesn't vanish unseen. See [[decisions#Completing after the checking animation]].
+
+- defines:: [[openspec:task-rows#Checking animation]]
+
 In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. While unchecked, its border has the list color the circle has (gray for a failed task). The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
 
 ## Add task line

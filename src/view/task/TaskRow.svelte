@@ -11,6 +11,7 @@
   import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
   import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
+  import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:13045faabf44"}
@@ -46,6 +47,7 @@
   });
   const meta = $derived(taskMeta(t, contextDate));
   const open = $derived(t.status === " ");
+  const popping = $derived(isPopping(t.id));
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
   // In batch mode every row, subtasks included, shows a checkbox
   const batchRow = $derived(ctx.batchMode);
@@ -130,7 +132,7 @@
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:ef7a36d42aea"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
-    void ctx.store.toggle(t.id);
+    void toggleFromCircle(ctx, t.id, rowEl);
   }
 
   // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:13045faabf44"}
@@ -287,7 +289,7 @@
         onclick={onBatchCheckboxClick}
       />
     {:else}
-      <button class="sx-circle {listColorClass(color)}" style:--sx-c={listColorVar(color)} onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" ? "✓" : t.status === "-" ? "✕" : ""}</button>
+      <button class="sx-circle {listColorClass(color)}" class:is-popping={popping} style:--sx-c={listColorVar(color)} onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}
 
     <div class="sx-task-text">

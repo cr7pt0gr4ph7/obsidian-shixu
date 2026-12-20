@@ -10,6 +10,7 @@
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { taskDrag } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
@@ -90,7 +91,7 @@
 
   function toggle(ev: MouseEvent, id: string) {
     ev.stopPropagation();
-    void ctx.store.toggle(id);
+    void toggleFromCircle(ctx, id);
   }
 
   function select(ev: MouseEvent, id: string) {
@@ -140,7 +141,7 @@
           {#if hour.isNow}<div class="sx-tl-nowline" style:top={data.nowTop}></div>{/if}
           {#each hour.items as r (r.task.id)}
             <div class="sx-tl-event {listColorClass(r.color)}" style:--sx-c={listColorVar(r.color)} class:is-done={r.status !== " "} onclick={(ev) => select(ev, r.task.id)} {@attach taskDrag(ctx, r.task.id)}>
-              <button class="sx-circle {listColorClass(r.color)}" style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" ? "✓" : r.status === "-" ? "✕" : ""}</button>
+              <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
               <span class="sx-tl-time">{r.time || hour.label}</span>
               <span class="sx-tl-title">{r.title}</span>
             </div>

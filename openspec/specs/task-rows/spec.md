@@ -165,6 +165,38 @@ non-empty title, Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: Checking animation
+
+Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
+circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL start to slide out
+to the right while the circle still pops, just before its peak (about 70 ms after the click), until it is
+past the right edge of the list section, column or card it is in (about 240 ms), and the rows below
+it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed only
+after these steps, so rows that leave the open tasks when completed stay visible until the animation
+has played. Clicks on the circle while it plays SHALL be ignored. Reopening a task SHALL happen at
+once, and so SHALL checking when the system asks for reduced motion. A task completed in another way
+while the animation plays SHALL stay completed.
+
+#### Scenario: Pop before completing
+- **WHEN** the user clicks the circle of an open task on the Tasks board, which hides completed tasks
+- **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the animation the task is completed and its row hides
+
+#### Scenario: Slide out and close the gap
+- **WHEN** the user clicks the circle of an open task in a list section
+- **THEN** the row starts to slide right while the circle still pops, slides until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
+
+#### Scenario: Double click while popping
+- **WHEN** the user clicks the circle of an open task twice in quick succession
+- **THEN** the task is completed once and not reopened
+
+#### Scenario: Reopen at once
+- **WHEN** the user clicks the circle of a completed task
+- **THEN** the task is reopened at once, without the pop
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion and the user clicks the circle of an open task
+- **THEN** the task is completed at once
+
 ### Requirement: Row frame
 
 The frame of a row SHALL belong to the row: clicking the border drawn around a row, the glow around a

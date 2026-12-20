@@ -281,6 +281,27 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
+// Checking a task: the circle fills and pops, and the check mark grows in, before the task is completed (checkPop.ts)
+.sx-root button.sx-circle.is-popping:not(.clickable-icon) {
+  background-color: var(--sx-c, var(--sx-primary));
+  color: #ffffff;
+  animation: sx-check-pop 0.28s ease-out;
+}
+
+@keyframes sx-check-pop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sx-c, var(--sx-primary)) 45%, transparent);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
 .sx-root button.sx-circle {
   &:not(.clickable-icon) {
     margin-top: 0;
