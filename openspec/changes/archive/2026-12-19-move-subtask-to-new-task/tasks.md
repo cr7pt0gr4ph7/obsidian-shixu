@@ -7,7 +7,7 @@
 
 ## 2. View
 
-- [x] 2.1 "Move to new task" below "Move to tomorrow" in subtask menus only.
+- [x] 2.1 "Move to new task" below "Postpone one week" in subtask menus only.
 - [x] 2.2 The new row shows an empty field with the parent's title as placeholder, focused and
       expanded. Enter or blur keeps (typed title, if any); Escape cancels. Verify: TaskRow tests.
 - [x] 2.3 `npx vitest run` and `npm run build` pass.

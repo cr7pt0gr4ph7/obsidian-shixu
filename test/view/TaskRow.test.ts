@@ -115,10 +115,10 @@ describe("Move to new task", () => {
   };
 
   // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Menu item only for subtasks]]
-  it("is offered below Move to tomorrow for subtasks only", () => {
+  it("is offered below Postpone one week for subtasks only", () => {
     const { menuOf } = setup();
     const sub = menuOf("Book hotel").map((i) => i.title);
-    expect(sub[sub.indexOf(tr("view.moveToTomorrow")) + 1]).toBe(tr("view.moveToNewTask"));
+    expect(sub[sub.indexOf(tr("view.postponeOneWeek")) + 1]).toBe(tr("view.moveToNewTask"));
     expect(menuOf("Plan trip").map((i) => i.title)).not.toContain(tr("view.moveToNewTask"));
   });
 

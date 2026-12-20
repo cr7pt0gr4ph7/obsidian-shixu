@@ -7,7 +7,7 @@ attributes, keeps it where the user was looking.
 
 ## What Changes
 
-- Subtask menus get "Move to new task", directly below "Move to tomorrow".
+- Subtask menus get "Move to new task", directly below "Postpone one week".
 - It moves the subtask into a new top-level task, inserted right below the top-level task it belongs
   to. The new task copies the parent's attributes; the subtask becomes its only subtask.
 - The new task's row shows an empty title field with the parent's title as placeholder, like the

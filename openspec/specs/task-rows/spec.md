@@ -230,8 +230,8 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
-complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", for subtasks "Move to new task" (see "Moving a subtask to a new task"), in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete". In batch mode the menu
+complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -294,7 +294,7 @@ offer it.
 
 #### Scenario: Menu item only for subtasks
 - **WHEN** the user opens the menu of a subtask
-- **THEN** "Move to new task" follows "Move to tomorrow"; the menu of a top-level task has no such item
+- **THEN** "Move to new task" follows "Postpone one week"; the menu of a top-level task has no such item
 
 #### Scenario: Keep the parent's title
 - **GIVEN** the task "Plan trip" with the subtask "Book hotel"

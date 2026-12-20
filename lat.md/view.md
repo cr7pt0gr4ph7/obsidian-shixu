@@ -172,7 +172,7 @@ On hover or focus a `⋯` button over the row's right end (left of the subtask c
 
 ### Move to new task
 
-The menu of a subtask offers "Move to new task" below "Move to tomorrow": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
+The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
 
 Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[src/view/context.svelte.ts#ShixuViewContext#moveToNewTask]] and [[src/view/context.svelte.ts#ShixuViewContext#finishNewTaskDraft]]; the field is in `src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
 
