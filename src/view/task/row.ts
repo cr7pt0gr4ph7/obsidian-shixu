@@ -98,10 +98,18 @@ export function openTaskMenu(
     menu.addItem((m) => {
       m.setTitle(tr("view.moveToList")).setIcon("folder-input");
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
-      if (sub) {
-        for (const l of others) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void ctx.store.moveTask(t.id, l.name)));
+      if (!sub) return;
+      const move = (name: string) => void ctx.store.moveTask(t.id, name);
+      for (const target of moveTargets(ctx.store.lists.map((l) => l.name), list.name)) {
+        if (target.kind === "list") {
+          sub.addItem((s: MenuItem) => s.setTitle(target.name).onClick(() => move(target.name)));
+          continue;
         }
+        sub.addItem((s: MenuItem) => {
+          s.setTitle(target.path).setIcon("folder");
+          const folderMenu = (s as SubmenuCapableItem).setSubmenu?.();
+          for (const l of target.lists) folderMenu?.addItem((f: MenuItem) => f.setTitle(l.label).onClick(() => move(l.name)));
+        });
       }
     });
   }
@@ -118,4 +126,65 @@ export function openTaskMenu(
   );
   if ("pageX" in ev) menu.showAtMouseEvent(ev);
   else menu.showAtPosition(ev);
+}
+
+/** An entry of the "Move to list" submenu: a list, or a folder whose submenu holds the lists directly inside it */
+export type MoveTarget =
+  | { kind: "list"; name: string }
+  | { kind: "folder"; path: string; lists: { name: string; label: string }[] };
+
+interface MoveFolder {
+  path: string;
+  /** Lists and subfolders, in the order their first list appears */
+  children: (MoveFolder | string)[];
+  folders: Map<string, MoveFolder>;
+  count: number;
+}
+
+// @tg: implements:: [[openspec:task-rows#Task menu]]
+/**
+ * The entries of the "Move to list" submenu, from the list names in list order, leaving out `current`. Top-level lists
+ * stay entries of their own; every folder that holds lists directly becomes one entry with those lists, followed by its
+ * subfolders, so the menu never nests deeper than two levels. A folder (and its subfolders) with a single list in all is
+ * shown as that list under its full name. Entries keep the order of their first list.
+ */
+export function moveTargets(names: string[], current?: string): MoveTarget[] {
+  const root: MoveFolder = { path: "", children: [], folders: new Map(), count: 0 };
+  for (const name of names) {
+    let node = root;
+    node.count++;
+    for (const seg of name.split("/").slice(0, -1)) {
+      let child = node.folders.get(seg);
+      if (!child) {
+        child = { path: node.path ? `${node.path}/${seg}` : seg, children: [], folders: new Map(), count: 0 };
+        node.folders.set(seg, child);
+        node.children.push(child);
+      }
+      node = child;
+      node.count++;
+    }
+    node.children.push(name);
+  }
+  const out: MoveTarget[] = [];
+  const firstList = (node: MoveFolder): string => {
+    const c = node.children[0];
+    return typeof c === "string" ? c : firstList(c);
+  };
+  const visit = (node: MoveFolder) => {
+    if (node.count === 1) {
+      const name = firstList(node);
+      if (name !== current) out.push({ kind: "list", name });
+      return;
+    }
+    const lists = node.children
+      .filter((c): c is string => typeof c === "string" && c !== current)
+      .map((name) => ({ name, label: name.slice(node.path.length + 1) }));
+    if (lists.length) out.push({ kind: "folder", path: node.path, lists });
+    for (const c of node.children) if (typeof c !== "string") visit(c);
+  };
+  for (const c of root.children) {
+    if (typeof c !== "string") visit(c);
+    else if (c !== current) out.push({ kind: "list", name: c });
+  }
+  return out;
 }

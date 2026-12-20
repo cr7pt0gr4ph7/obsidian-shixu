@@ -231,7 +231,7 @@ Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pre
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists, in which every folder of lists is one entry with a submenu of the lists directly inside it; "Edit details"; "Open file"; "Delete".
 
 #### Scenario: Postpone a week
 - **GIVEN** today is 2026-12-05
@@ -250,6 +250,11 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 - **GIVEN** the lists `Inbox`, `Work` and `Home`, and a task in `Inbox`
 - **WHEN** the user opens "Move to list"
 - **THEN** the submenu offers `Work` and `Home`
+
+#### Scenario: Move to list in folders
+- **GIVEN** the lists `A1`, `B/B1`, `B/Sub/B11`, `B/Sub/B22`, `B/Sub/Sub/B111`, `B/Sub/Sub/B112`, `C1`, `D/Sub/D1` and `E1`, in this order, and a task in `E1`
+- **WHEN** the user opens "Move to list"
+- **THEN** the submenu offers, in list order, the top-level lists `A1` and `C1`, the folders `B` (with `B1`), `B/Sub` (with `B11` and `B22`) and `B/Sub/Sub` (with `B111` and `B112`), each a submenu of the lists directly inside it under their own names, and `D/Sub/D1` under its full name, since its folder holds no other list
 
 #### Scenario: Move to today and tomorrow
 - **GIVEN** today is 2026-12-05

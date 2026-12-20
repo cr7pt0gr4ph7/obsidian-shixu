@@ -287,6 +287,24 @@ describe("task rows", () => {
       expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list in folders]]
+    it("groups the lists of each folder into one submenu entry under \"Move to list\"", async () => {
+      const names = ["A1", "B/B1", "B/Sub/B11", "B/Sub/B22", "B/Sub/Sub/B111", "B/Sub/Sub/B112", "C1", "D/Sub/D1", "E1"];
+      const h = await setup({
+        files: { ...Object.fromEntries(names.map((n) => [n, ""])), E1: "- [ ] a" },
+        settings: { defaultSection: "list", listOrder: names },
+      });
+      await h.contextmenu(line(h.row("a")));
+      const sub = h.menuItem("Move to list").submenu!;
+      expect(sub.titles()).toEqual(["A1", "B", "B/Sub", "B/Sub/Sub", "C1", "D/Sub/D1"]);
+      expect(sub.items.map((i) => i.icon)).toEqual([null, "folder", "folder", "folder", null, null]);
+      expect(h.menuItem("B", sub).submenu!.titles()).toEqual(["B1"]);
+      expect(h.menuItem("B/Sub", sub).submenu!.titles()).toEqual(["B11", "B22"]);
+      expect(h.menuItem("B/Sub/Sub", sub).submenu!.titles()).toEqual(["B111", "B112"]);
+      await h.chooseMenu("Move to list", "B/Sub/Sub", "B112");
+      expect(h.lines("B/Sub/Sub/B112")).toEqual(["- [ ] a"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu button on hover]]
     it("shows a ⋯ button over the row's right end while it has the focus, which opens the menu", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
