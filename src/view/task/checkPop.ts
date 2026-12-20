@@ -8,8 +8,8 @@ import type { ShixuViewContext } from "../context.svelte";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
 export const CHECK_POP_MS = 280;
-/** The row starts to slide out while the pop settles, just after it has peaked (at 45 %, about 126 ms) */
-export const SLIDE_DELAY_MS = 140;
+/** The row starts to slide out while the pop settles, just before it has peaked (at 45 %, about 126 ms) */
+export const SLIDE_DELAY_MS = 70;
 /** The row slides out to the right edge of the card it is in */
 export const SLIDE_OUT_MS = 240;
 /** The rows below move up into the space the row leaves */
