@@ -1,0 +1,69 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats]]
+description: German keywords, times and dates
+languages: [de]
+
+groups:
+  - name: Keywords
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German sentence]]
+      - input: "Bericht morgen um 15 Uhr wichtig #arbeit"
+        expect: { title: Bericht, due: 2026-12-06, time: "15:00", important: true, tags: [arbeit] }
+      - input: Steuer bis monatsende dringend
+        expect: { title: Steuer bis, due: 2026-12-31, urgent: true }
+      - input: Termin 24.12. um 9 Uhr
+        expect: { title: Termin, due: 2026-12-24, time: "09:00" }
+      - input: Ablesen jedes Jahr
+        expect: { title: Ablesen, repeat: every year }
+      - input: Lauf alle 3 Tage
+        expect: { title: Lauf, repeat: every 3 days }
+      - input: Fix wichtig und dringend
+        expect: { title: Fix, important: true, urgent: true }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German weekdays]]
+  - name: Weekdays
+    cases:
+      - input: [freitag, diesen freitag, am freitag]
+        expect: { due: 2026-12-11 }
+      - input: nächsten montag
+        expect: { due: 2026-12-14 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German repeat]]
+  - name: Repeat rules
+    cases:
+      - input: täglich
+        expect: { repeat: every day }
+      - input: alle 2 wochen
+        expect: { repeat: every 2 weeks }
+      - input: jeden montag
+        expect: { repeat: every week, due: 2026-12-07 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German times and dates]]
+  - name: Times and dates
+    cases:
+      - input: [9:30 uhr, 9.30 uhr]
+        expect: { time: "09:30" }
+      - input: 9.12.
+        expect: { due: 2026-12-09 }
+      - input: 1.2.2027
+        expect: { due: 2027-02-01 }
+
+  - name: More times and dates
+    cases:
+      - input: [x um 9:30 Uhr, x 9:30 Uhr]
+        expect: { title: x, time: "09:30" }
+      - input: x 9.12.
+        today: 2026-12-20
+        expect: { title: x, due: 2026-12-09 }
+      - input: x 1.6.
+        expect: { title: x, due: 2027-06-01 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#Spelling without umlauts]]
+  - name: Spelling without umlauts
+    cases:
+      - input: [uebermorgen, übermorgen]
+        expect: { due: 2026-12-07 }
+
+  - name: Left alone
+    cases:
+      - input: [x 30.2., x 25 Uhr, Release 1.2.3, Morgenrunde, Wochenendeinkauf]
+        expect: {}

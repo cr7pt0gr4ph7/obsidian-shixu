@@ -43,3 +43,23 @@ Vitest tests that build store state in code. They tend to check only the lines a
 
 - motivated_by:: [[decisions#Text outside tasks stays in place]] {weight: primary}
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary}
+
+## Quick-add fixtures
+
+What quick add recognizes is tested with data files: each fixture in `test/quick-add/fixtures/` lists typed inputs, grouped, with the enabled languages, "today" and the expected result.
+
+The runner (`test/quick-add/quick-add.test.ts`) parses every input with [[src/parser/quickAdd.ts#parseSmartInput]] as its own test. The expected result is strict: fields a case leaves out must come out empty and the title defaults to the input, so a keyword recognized where it should not be fails the case. There is one file per language, one for language combinations and one for language-neutral forms; the format is described in `test/quick-add/README.md`.
+
+`# @tg: verifies::` comments sit directly above the case or group that matches a scenario one to one, and at the top of a file only when they apply to all of it.
+
+<option id="quick-add-yaml" outcome="chosen">
+
+YAML fixtures with one line per input. Adding a language or a keyword is a few lines of data, and every language's cases read alike.
+
+</option>
+
+<option id="quick-add-inline" outcome="rejected">
+
+Vitest tests calling the parser in code. They checked only some fields with `toMatchObject`, so stray recognitions went unnoticed.
+
+</option>

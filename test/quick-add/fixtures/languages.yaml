@@ -1,0 +1,51 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages]]
+description: Which keywords and formats each combination of quick-add languages recognizes
+
+groups:
+  - name: Only English
+    languages: [en]
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#Chinese keywords ignored when Chinese is disabled]]
+      - input: 周报 明天
+        expect: {}
+      - input: 明天下午3点 评审 重要
+        expect: {}
+
+  - name: Only Chinese
+    languages: [zh]
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#English keywords ignored when English is disabled]]
+      - input: x tomorrow 明天
+        expect: { title: x tomorrow, due: 2026-12-06 }
+      - input: Report tomorrow 3pm important
+        expect: {}
+      - input: x every monday
+        expect: {}
+
+  - name: Chinese and English
+    languages: [zh, en]
+    cases:
+      - input: 明天 Report 3pm important 每周
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true, repeat: every week }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German ignored when German is disabled]]
+  - name: German off
+    languages: [zh, en]
+    cases:
+      - input: Bericht morgen 15 Uhr 9.12.
+        expect: {}
+
+  - name: No language
+    languages: []
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#No language enabled]]
+      - input: Plan 12/9 15:30 tomorrow
+        expect: { title: Plan tomorrow, due: 2026-12-09, time: "15:30" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#Always recognized without a language]]
+      - input: "Plan 2026-12-09 #work"
+        expect: { title: Plan, due: 2026-12-09, tags: [work] }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#Language-specific times need their language]]
+      - input: x 9:30am 下午3点
+        expect: {}
+      - input: "明天 tomorrow 15:30 12/9 #tag"
+        expect: { title: 明天 tomorrow, time: "15:30", due: 2026-12-09, tags: [tag] }

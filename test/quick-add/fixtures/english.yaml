@@ -1,0 +1,67 @@
+description: English keywords, times and repeat rules
+languages: [en]
+
+groups:
+  - name: Keywords
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#English only]]
+      - input: "Report tomorrow 3pm important #work"
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true, tags: [work] }
+      - input: Retro every 2 weeks next Monday
+        expect: { title: Retro, repeat: every 2 weeks, due: 2026-12-14 }
+      - input: Standup weekdays 9:30am Important and Urgent
+        expect: { title: Standup, repeat: every weekday, time: "09:30", important: true, urgent: true }
+      - input: Pay rent end of month daily 12pm
+        expect: { title: Pay rent, due: 2026-12-31, repeat: every day, time: "12:00" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#Case-insensitive keywords]]
+      - input: Call TOMORROW
+        expect: { title: Call, due: 2026-12-06 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Dates#End of month]]
+      - input: Pay bills eom
+        expect: { title: Pay bills, due: 2026-12-31 }
+      - input: x next monday
+        expect: { title: x, due: 2026-12-14 }
+
+  - name: Repeat rules
+    cases:
+      - input: x every week
+        expect: { title: x, repeat: every week }
+      - input: x every 2 weeks
+        expect: { title: x, repeat: every 2 weeks }
+      - input: x every weekday
+        expect: { title: x, repeat: every weekday }
+
+  - name: Whole words
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#English keyword inside a word]]
+      - input: Todays plan
+        expect: {}
+      - input: Todays notes on Mondays
+        expect: {}
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Multi-word keyword with any whitespace]]
+      - input: "x day   after\ttomorrow"
+        expect: { title: x, due: 2026-12-07 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Priority#Not inside a word]]
+      - input: [importantly x, x!!]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback]]
+  - name: Title fallback
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only a keyword]]
+      - input: tomorrow
+        expect: { due: 2026-12-06 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only keywords]]
+      - input: tomorrow 3pm
+        expect: { due: 2026-12-06, time: "15:00" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+  - name: Weekly repeat on a weekday
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Every Friday in English]]
+      - input: Team lunch every friday
+        expect: { title: Team lunch, repeat: every week, due: 2026-12-11 }
+      - input: every Monday standup
+        expect: { title: standup, repeat: every week, due: 2026-12-07 }
+      - input: Clean every saturday
+        expect: { title: Clean, repeat: every week, due: 2026-12-05 }

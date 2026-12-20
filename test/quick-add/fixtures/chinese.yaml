@@ -1,0 +1,88 @@
+description: Chinese keywords, times and repeat rules
+languages: [zh]
+
+groups:
+  - name: Dates, times and priority
+    cases:
+      - input: TTA溶解方案 明天 重要
+        expect: { title: TTA溶解方案, due: 2026-12-06, important: true }
+      - input: 写周报 明天 9:30 每月 重要
+        expect: { title: 写周报, due: 2026-12-06, time: "09:30", repeat: every month, important: true }
+      - input: 站会 今天 9点
+        expect: { title: 站会, due: 2026-12-05, time: "09:00" }
+      - input: " lunch 12点半"
+        expect: { title: lunch, time: "12:30" }
+      - input: 学习 每月 重要且紧急
+        expect: { title: 学习, repeat: every month, important: true, urgent: true }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#Chinese evening time]]
+      - input: 跑步 晚上8点15分
+        expect: { title: 跑步, time: "20:15" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Priority#Both flags]]
+      - input: Fix outage !!
+        expect: { title: Fix outage, important: true, urgent: true }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates]]
+  - name: Weekdays
+    cases:
+      - input: 周报 下周一
+        expect: { title: 周报, due: 2026-12-14 }
+      - input: 开会 周五
+        expect: { title: 开会, due: 2026-12-11 }
+      - input: x 本周五
+        expect: { title: x, due: 2026-12-11 }
+      - input: x 周一
+        expect: { title: x, due: 2026-12-07 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Repeat rules]]
+  - name: Repeat rules
+    cases:
+      - input: 日报 每天
+        expect: { title: 日报, repeat: every day }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Repeat rules#Interval]]
+      - input: 每2周 复盘
+        expect: { title: 复盘, repeat: every 2 weeks }
+      - input: x 每周
+        expect: { title: x, repeat: every week }
+      - input: x 每2周
+        expect: { title: x, repeat: every 2 weeks }
+      - input: x 每周末
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords]]
+  - name: Whole words and prefixes
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Chinese prefix without spaces]]
+      - input: 明天下午3点评审
+        expect: { title: 评审, due: 2026-12-06, time: "15:00" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Keyword inside a word]]
+      - input: 工作日志
+        expect: {}
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Chinese repeat prefix]]
+      - input: 每天跑步
+        expect: { title: 跑步, repeat: every day }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Chinese date prefix]]
+      - input: 后天见
+        expect: { title: 见, due: 2026-12-07 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Chinese keyword not at the start]]
+      - input: 开会明天
+        expect: {}
+      - input: 版本 1.2.3 发布
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+  - name: Weekly repeat on a weekday
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Every Monday in Chinese]]
+      - input: 每周一 例会
+        expect: { title: 例会, repeat: every week, due: 2026-12-07 }
+      - input: [例会 每周一, 每周一例会]
+        expect: { title: 例会, repeat: every week, due: 2026-12-07 }
+      - input: 每周五 周报
+        expect: { title: 周报, repeat: every week, due: 2026-12-11 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Today is that weekday]]
+      - input: 每周六 打扫
+        expect: { title: 打扫, repeat: every week, due: 2026-12-05 }
+      - input: [每周日 复盘, 每周天 复盘, 每星期天 复盘]
+        expect: { title: 复盘, repeat: every week, due: 2026-12-06 }
+      - input: 每星期一 例会
+        expect: { title: 例会, repeat: every week, due: 2026-12-07 }

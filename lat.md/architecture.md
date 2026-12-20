@@ -115,4 +115,4 @@ Realizes: [[import]].
 
 ## Tests
 
-Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, and file change fixtures in `test/file-changes/`. See [[testing]].
+Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, file change fixtures in `test/file-changes/` and quick-add fixtures in `test/quick-add/`. See [[testing]].
