@@ -1,10 +1,10 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, inContext, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
+import { contextProblem, deleteContext, inContext, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
 import { parseMarkdown } from "../src/store";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
-const ctx = (tag: string, includeSubtags = true): TaskContext => ({ name: "Work", tags: [{ tag, includeSubtags }] });
+const ctx = (tag: string, includeSubtags = true): TaskContext => ({ name: "Work", tags: [{ tag, includeSubtags }], color: "blue", icon: "briefcase" });
 
 describe("tasks in a context", () => {
   // @tg: verifies:: [[openspec:contexts#Tasks in a context#Own tag]]
@@ -37,33 +37,35 @@ describe("tasks in a context", () => {
 
   // @tg: verifies:: [[openspec:contexts#Tasks in a context#Context without tags]]
   it("matches nothing without tags", () => {
-    expect(inContext(task("- [ ] report #work"), { name: "Empty", tags: [] })).toBe(false);
+    expect(inContext(task("- [ ] report #work"), { name: "Empty", tags: [], color: "blue", icon: "layers" })).toBe(false);
   });
 });
 
 describe("checking and saving contexts", () => {
-  const settings = (): ContextSettings => ({ contexts: [ctx("work"), { name: "Home", tags: [] }], activeContext: "Work" });
+  const settings = (): ContextSettings => ({ contexts: [ctx("work"), { name: "Home", tags: [], color: "green", icon: "home" }], activeContext: "Work" });
 
   it("reports an empty name, a taken name and an invalid tag", () => {
     const s = settings();
-    expect(contextProblem(s.contexts, { name: " ", tags: [] }, null)).toEqual({ kind: "noName" });
-    expect(contextProblem(s.contexts, { name: "home", tags: [] }, null)).toEqual({ kind: "nameTaken", name: "home" });
-    expect(contextProblem(s.contexts, { name: "WORK", tags: [] }, "Work")).toBeNull();
-    expect(contextProblem(s.contexts, { name: "X", tags: [{ tag: "#123", includeSubtags: true }] }, null)).toEqual({ kind: "invalidTag", tag: "123" });
+    expect(contextProblem(s.contexts, { name: " ", tags: [], color: "blue", icon: "layers" }, null)).toEqual({ kind: "noName" });
+    expect(contextProblem(s.contexts, { name: "home", tags: [], color: "blue", icon: "layers" }, null)).toEqual({ kind: "nameTaken", name: "home" });
+    expect(contextProblem(s.contexts, { name: "WORK", tags: [], color: "blue", icon: "layers" }, "Work")).toBeNull();
+    expect(contextProblem(s.contexts, { name: "X", tags: [{ tag: "#123", includeSubtags: true }], color: "blue", icon: "layers" }, null)).toEqual({ kind: "invalidTag", tag: "123" });
   });
 
   it("replaces a context in its place and keeps it chosen under its new name", () => {
     const s = settings();
-    saveContext(s, { name: " Job ", tags: [{ tag: "#work", includeSubtags: true }, { tag: "WORK", includeSubtags: false }, { tag: "", includeSubtags: true }] }, "Work");
+    saveContext(s, { name: " Job ", tags: [{ tag: "#work", includeSubtags: true }, { tag: "WORK", includeSubtags: false }, { tag: "", includeSubtags: true }], color: "#2563eb", icon: "rocket" }, "Work");
     expect(s.contexts.map((c) => c.name)).toEqual(["Job", "Home"]);
     expect(s.contexts[0].tags).toEqual([{ tag: "work", includeSubtags: true }]);
+    expect(s.contexts[0]).toMatchObject({ color: "#2563eb", icon: "rocket" });
     expect(s.activeContext).toBe("Job");
   });
 
   it("appends a new context", () => {
     const s = settings();
-    saveContext(s, { name: "Errands", tags: [] }, null);
+    saveContext(s, { name: "Errands", tags: [], color: "teal", icon: "unknown-icon" }, null);
     expect(s.contexts.map((c) => c.name)).toEqual(["Work", "Home", "Errands"]);
+    expect(s.contexts[2]).toMatchObject({ color: "teal", icon: "layers" });
     expect(s.activeContext).toBe("Work");
   });
 
@@ -83,15 +85,26 @@ describe("normalizeContexts", () => {
       normalizeContexts([
         null,
         "x",
-        { name: "Work", tags: [{ tag: "work" }, { tag: "#office", includeSubtags: false }, { tag: "123" }, "bad"] },
+        { name: "Work", tags: [{ tag: "work" }, { tag: "#office", includeSubtags: false }, { tag: "123" }, "bad"], color: "Teal", icon: "rocket" },
         { name: "work", tags: [] },
         { name: "  " },
-        { name: "Home" },
+        { name: "Home", color: "not a color", icon: "nope" },
+        { name: "Custom", color: "#2563eb" },
       ])
     ).toEqual([
-      { name: "Work", tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: false }] },
-      { name: "Home", tags: [] },
+      { name: "Work", tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: false }], color: "teal", icon: "rocket" },
+      { name: "Home", tags: [], color: "blue", icon: "layers" },
+      { name: "Custom", tags: [], color: "#2563eb", icon: "layers" },
     ]);
     expect(normalizeContexts(undefined)).toEqual([]);
+  });
+});
+
+describe("context colors", () => {
+  // @tg: verifies:: [[openspec:contexts#Context color and icon#Default color and icon]]
+  it("gives a new context the first theme color no context has", () => {
+    const c = (color: string): TaskContext => ({ name: color, tags: [], color, icon: "layers" });
+    expect(nextContextColor([])).toBe("blue");
+    expect(nextContextColor([c("blue"), c("purple")])).toBe("green");
   });
 });

@@ -1,0 +1,90 @@
+<script lang="ts">
+  // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker) and icons
+  import { tr } from "../../i18n";
+  import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "../../store";
+  import { icon } from "../attach";
+  import { colorName } from "./modals";
+
+  let {
+    color = $bindable(),
+    iconId = $bindable(),
+    usedBy,
+  }: {
+    color: string;
+    iconId: string;
+    /** Names of the other items (lists, contexts) whose color matches `matches`, as a tooltip suffix, or "" */
+    usedBy: (matches: (c: string) => boolean) => string;
+  } = $props();
+
+  /** The custom color while the dialog is open: the item's hex color, or the last one picked; kept when a theme color is chosen */
+  // svelte-ignore state_referenced_locally
+  let custom = $state<string | null>(isHexColor(color) ? color : null);
+  let picker: HTMLInputElement | undefined = $state();
+
+  /** Tooltip of a color swatch: its name and the items already using it */
+  function swatchTitle(c: string) {
+    return colorName(c) + usedBy((other) => other === c);
+  }
+
+  /** Tooltip of the custom swatch: "Choose a custom color", then the custom color and the items with the same hex color on a second line */
+  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+  function customTitle(): string {
+    if (!custom) return tr("modal.customColor");
+    const hex = normalizeHexColor(custom);
+    return `${tr("modal.customColor")}\n${hex}` + usedBy((other) => normalizeHexColor(other) === hex);
+  }
+
+  /** Select a custom color (lowercase #rrggbb, or a hex color from the file as it is) */
+  function pickCustom(value: string) {
+    custom = value;
+    color = value;
+  }
+
+  /** Clicking the custom swatch selects the custom color, if there is one, and opens the system color picker */
+  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+  function openPicker() {
+    if (custom) pickCustom(custom);
+    if (!picker) return;
+    picker.value = normalizeHexColor(custom ?? "") ?? "#2563eb";
+    try {
+      if (typeof picker.showPicker === "function") {
+        picker.showPicker();
+        return;
+      }
+    } catch {
+      // showPicker can refuse (e.g. outside a user gesture); fall back to a click
+    }
+    picker.click();
+  }
+
+  function onPicked() {
+    const hex = picker && normalizeHexColor(picker.value);
+    if (hex) pickCustom(hex);
+  }
+</script>
+
+<div class="sx-appear-sec-title">{tr("modal.color")}</div>
+<div class="sx-appear-colors">
+  {#each PALETTE as c (c)}
+    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} aria-label={swatchTitle(c)} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
+  {/each}
+  <span class="sx-appear-custom-wrap">
+    <button
+      class="sx-appear-swatch sx-appear-custom"
+      class:is-empty={!custom}
+      class:is-on={custom !== null && color === custom}
+      style:--sx-c={custom ?? undefined}
+      aria-label={customTitle()}
+      onclick={openPicker}
+      >{#if custom !== null && color === custom}✓{:else}<span class="sx-appear-plus" {@attach icon("plus")}></span>{/if}</button
+    >
+    <input class="sx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
+  </span>
+</div>
+<div class="sx-appear-sec-title">{tr("modal.icon")}</div>
+<div class="sx-appear-icons {listColorClass(color)}" style:--sx-c={listColorVar(color)}>
+  {#each LIST_ICONS as ic (ic.id)}
+    <button class="sx-appear-icon-btn" class:is-on={ic.id === iconId} aria-label={ic.label} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
+  {/each}
+</div>
+

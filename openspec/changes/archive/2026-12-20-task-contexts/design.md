@@ -43,11 +43,18 @@ chosen one, so the user sees where the work is before switching.
 
 ### Editing in a dialog, stored in the settings
 
-Contexts live in `data.json` (`contexts: { name, tags: { tag, includeSubtags }[] }[]`), next to
+Contexts live in `data.json` (`contexts: { name, color, icon, tags: { tag, includeSubtags }[] }[]`), next to
 grouping rules, not in the vault: they describe how the user wants to look at tasks, not the tasks.
 They are created and edited in a dialog opened from the sidebar, with tag suggestions that include
 parent paths (as in the grouping rules). Names are unique without case; renaming the chosen context
 keeps it chosen, deleting it clears the choice.
+
+### Color and icon like a list's
+
+A context has a color and an icon from the same choices as a list, picked in the context dialog
+with the picker of "List appearance", which becomes a shared component. A new context takes the
+first theme color no other context has, as a new list does, and the `layers` icon. Clicking the
+icon of an entry opens "Edit context", as clicking a list's icon opens "List appearance".
 
 ### Assigning (later step)
 

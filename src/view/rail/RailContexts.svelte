@@ -19,7 +19,7 @@
     const items = (st.contexts || []).map((c) => {
       let open = 0;
       for (const l of ctx.store.lists) for (const t of l.tasks) if (t.status === " " && inContext(t, c)) open++;
-      return { name: c.name, open };
+      return { name: c.name, color: c.color, icon: c.icon, open };
     });
     return { items, active: ctx.activeContext()?.name ?? null, collapsed: isRailGroupCollapsed(ctx, "contexts") };
   });
@@ -45,7 +45,7 @@
       <div class="sx-rail-empty-context">{tr("view.noContextsYet")}</div>
     {:else}
       {#each info.items as c (c.name)}
-        <RailContextItem {ctx} name={c.name} count={c.open} active={info.active === c.name} />
+        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} count={c.open} active={info.active === c.name} />
       {/each}
     {/if}
   </div>

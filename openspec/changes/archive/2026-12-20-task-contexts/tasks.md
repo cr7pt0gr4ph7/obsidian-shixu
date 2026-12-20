@@ -24,7 +24,10 @@
       for "Context menu".
 - [x] 3.3 The context dialog: name, tag rows with "Include sub-tags" and a remove button, "Add tag",
       tag suggestions, validation. Verify: component tests for "Context dialog".
-- [x] 3.4 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
+- [x] 3.4 Color and icon: move the picker of `ListAppearance.svelte` into a shared component, use
+      it in the context dialog, show the icon in its color in the sidebar and open "Edit context"
+      from it. Verify: tests for "Context color and icon".
+- [x] 3.5 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
 
 ## 4. Traceability and docs
 

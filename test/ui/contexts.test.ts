@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { TaskContext } from "../../src/contexts";
 import { Harness, settle, setup, text } from "./harness";
 
-const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }] };
-const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }] };
+const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
 
 /** Entries of "My contexts" */
 const contextItems = (h: Harness) => h.$$(".sx-rail-contexts .sx-rail-item");
@@ -102,6 +102,8 @@ describe("contexts", () => {
             { tag: "work", includeSubtags: true },
             { tag: "office", includeSubtags: false },
           ],
+          color: "blue",
+          icon: "layers",
         },
       ]);
     });
@@ -115,7 +117,7 @@ describe("contexts", () => {
       await h.press("Enter", {}, nameField(h));
       expect(h.modals).toHaveLength(0);
       expect(contextLabels(h)).toEqual(["Job", "Home"]);
-      expect(h.saved.contexts[0]).toEqual({ name: "Job", tags: [{ tag: "work", includeSubtags: true }] });
+      expect(h.saved.contexts[0]).toEqual({ name: "Job", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" });
     });
 
     // @tg: verifies:: [[openspec:contexts#Context dialog#Rename the chosen context]]
@@ -170,7 +172,7 @@ describe("contexts", () => {
       await h.click(tagRows(h)[1].querySelector(".sx-context-tag-remove")!);
       expect(tagRows(h)).toHaveLength(2);
       await h.click(h.button("Save", h.modal.contentEl));
-      expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: true }] }]);
+      expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }]);
     });
   });
 
@@ -244,7 +246,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Together with a tag filter]]
     it("applies tag filters inside the context", async () => {
-      const work: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: true }] };
+      const work: TaskContext = { ...WORK, tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: true }] };
       const h = await setup({
         files: { Inbox: "- [ ] a #work #urgent\n- [ ] b #office\n- [ ] c #home #urgent" },
         settings: { contexts: [work], activeContext: "Work", defaultSection: "list" },
@@ -303,10 +305,51 @@ describe("contexts", () => {
     });
   });
 
+  describe("context color and icon", () => {
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Icon in its color]]
+    it("shows the context's icon in its color", async () => {
+      const h = await setup({ settings: { contexts: [WORK, { ...HOME, color: "#2563eb" }] } });
+      const ic = (name: string) => contextItem(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+      expect(ic("Work").dataset.icon).toBe("briefcase");
+      expect(ic("Work").classList).toContain("c-blue");
+      expect(ic("Home").dataset.icon).toBe("home");
+      expect(ic("Home").style.getPropertyValue("--sx-c")).toBe("#2563eb");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Default color and icon]]
+    it("gives a new context the next free theme color and the layers icon", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.is-on")!.getAttribute("aria-label")).toBe("Green");
+      expect(h.modal.contentEl.querySelector<HTMLElement>(".sx-appear-icon-btn.is-on")!.dataset.icon).toBe("layers");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Change color and icon]]
+    it("saves the color and icon picked in the dialog", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      await h.click(h.modal.contentEl.querySelector('.sx-appear-swatch.c-rose')!);
+      await h.click(h.modal.contentEl.querySelector('.sx-appear-icon-btn[data-icon="rocket"]')!);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts[0]).toMatchObject({ color: "rose", icon: "rocket" });
+      const ic = contextItem(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!;
+      expect(ic.classList).toContain("c-rose");
+      expect(ic.dataset.icon).toBe("rocket");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Icon opens Edit context]]
+    it("opens Edit context from the icon without choosing the context", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(contextItem(h, "Work").querySelector(".sx-list-ic")!);
+      expect(h.modal.titleEl.textContent).toBe("Edit context");
+      expect(h.saved.activeContext ?? null).toBeNull();
+    });
+  });
+
   describe("context menu", () => {
     // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
     it("opens the Edit context dialog with the name and tags", async () => {
-      const h = await setup({ settings: { contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }] }] } });
+      const h = await setup({ settings: { contexts: [{ ...WORK, tags: [{ tag: "work", includeSubtags: false }] }] } });
       await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
       await h.chooseMenu("Edit context");

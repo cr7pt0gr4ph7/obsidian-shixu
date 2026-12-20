@@ -1,7 +1,7 @@
 // Contexts ("Work", "Home"): named sets of tags. A task belongs to a context when it or one of its subtasks has
 // one of the context's tags; choosing a context in the sidebar narrows every board to its tasks (see
 // `matchesFilters`). Contexts are kept in the settings, together with the name of the chosen one.
-import type { TaskNode } from "./store";
+import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "./store";
 import { isValidTag } from "./tags";
 
 /** A tag of a context: `includeSubtags` also covers the tags nested below it (`work` covers `work/meetings`) */
@@ -13,6 +13,26 @@ export interface ContextTag {
 export interface TaskContext {
   name: string;
   tags: ContextTag[];
+  /** A theme color name or a hex color, as for lists */
+  color: string;
+  /** One of the list icons */
+  icon: string;
+}
+
+/** Icon of a context that has none (or an unknown one) */
+export const DEFAULT_CONTEXT_ICON = "layers";
+
+/** Color for a new context: the first theme color no context has, as lists get theirs */
+// @tg: implements:: [[openspec:contexts#Context color and icon]]
+export function nextContextColor(contexts: readonly TaskContext[]): string {
+  const used = new Set(contexts.map((c) => c.color));
+  return PALETTE.find((c) => !used.has(c)) || PALETTE[contexts.length % PALETTE.length];
+}
+
+/** A saved icon if it is one of the list icons, otherwise the default */
+function contextIcon(value: unknown): string {
+  const id = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return LIST_ICONS.some((ic) => ic.id === id) ? id : DEFAULT_CONTEXT_ICON;
 }
 
 /** Whether a tag of a task matches a tag of a context; case is ignored, as in Obsidian */
@@ -86,7 +106,7 @@ export interface ContextSettings {
  * chosen), or append a new one when `original` is null or unknown. The name is trimmed and the tags deduplicated
  */
 export function saveContext(s: ContextSettings, c: TaskContext, original: string | null) {
-  const saved: TaskContext = { name: c.name.trim(), tags: dedupeContextTags(c.tags) };
+  const saved: TaskContext = { name: c.name.trim(), tags: dedupeContextTags(c.tags), color: listColorValue(c.color) ?? nextContextColor(s.contexts), icon: contextIcon(c.icon) };
   const old = findContext(s.contexts, original);
   if (old) {
     s.contexts = s.contexts.map((x) => (x === old ? saved : x));
@@ -105,7 +125,10 @@ export function deleteContext(s: ContextSettings, name: string) {
   if (findContext([old], s.activeContext)) s.activeContext = null;
 }
 
-/** Contexts as loaded from data.json: drop malformed entries, empty and repeated names, invalid and repeated tags */
+/**
+ * Contexts as loaded from data.json: drop malformed entries, empty and repeated names, invalid and repeated tags; a
+ * missing or unknown color becomes the next free theme color, a missing or unknown icon the default icon
+ */
 export function normalizeContexts(raw: unknown): TaskContext[] {
   if (!Array.isArray(raw)) return [];
   const out: TaskContext[] = [];
@@ -119,7 +142,8 @@ export function normalizeContexts(raw: unknown): TaskContext[] {
         .filter((t): t is { tag?: unknown; includeSubtags?: unknown } => !!t && typeof t === "object")
         .map((t) => ({ tag: String(t.tag ?? ""), includeSubtags: t.includeSubtags !== false }))
     ).filter((t) => isValidTag(t.tag));
-    out.push({ name, tags });
+    const color = listColorValue((r as { color?: unknown }).color) ?? nextContextColor(out);
+    out.push({ name, tags, color, icon: contextIcon((r as { icon?: unknown }).icon) });
   }
   return out;
 }

@@ -130,10 +130,13 @@ A context ("Work", "Home") is a named set of tags, listed under "My contexts" in
 
 A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contexts.ts#inContext]]). One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
 
-Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths; the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
+
+Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths; the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
 
 - defines:: [[openspec:contexts#My contexts group]]
 - defines:: [[openspec:contexts#Context dialog]]
+- defines:: [[openspec:contexts#Context color and icon]]
 - defines:: [[openspec:contexts#Tasks in a context]]
 - defines:: [[openspec:contexts#Choosing a context]]
 - defines:: [[openspec:contexts#Chosen context narrows every board]]

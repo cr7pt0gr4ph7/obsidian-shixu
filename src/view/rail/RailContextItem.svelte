@@ -3,9 +3,17 @@
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
-  import { openContextMenu } from "./menus";
+  import { listColorClass, listColorVar } from "../../store";
+  import { openContextDialog, openContextMenu } from "./menus";
 
-  let { ctx, name, count, active }: { ctx: ShixuViewContext; name: string; count: number; active: boolean } = $props();
+  let {
+    ctx,
+    name,
+    color,
+    iconId,
+    count,
+    active,
+  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; count: number; active: boolean } = $props();
 
   // @tg: implements:: [[openspec:contexts#Choosing a context]]
   async function onclick() {
@@ -15,6 +23,13 @@
     }
     ctx.mobileNavOpen = false;
     await ctx.setActiveContext(active ? null : name);
+  }
+
+  /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
+  // @tg: implements:: [[openspec:contexts#Context color and icon]]
+  function openEdit(ev: MouseEvent) {
+    ev.stopPropagation();
+    openContextDialog(ctx, name);
   }
 
   // @tg: implements:: [[openspec:contexts#Context menu]]
@@ -34,7 +49,7 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left">
-    <span class="sx-rail-icon" {@attach icon("layers")}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(color)}" style:--sx-c={listColorVar(color)} aria-label={tr("view.editContext")} onclick={openEdit} {@attach icon(iconId)}></span>
     <span class="sx-rail-label">{name}</span>
   </div>
   <span class="sx-rail-trail">

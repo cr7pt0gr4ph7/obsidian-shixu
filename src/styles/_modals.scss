@@ -544,12 +544,6 @@
 }
 
 // Context dialog: the name, then one row per tag with "Include sub-tags" and a remove button
-.sx-context-tags-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sx-muted);
-}
-
 .sx-context-tags {
   display: flex;
   flex-direction: column;

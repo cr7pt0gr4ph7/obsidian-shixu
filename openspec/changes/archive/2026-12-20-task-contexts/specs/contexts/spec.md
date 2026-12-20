@@ -32,7 +32,8 @@ be saved like the other sidebar groups.
 
 ### Requirement: Context dialog
 
-The "New context" and "Edit context" dialogs SHALL have a name field and a list of tag rows. Each
+The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
+(see "Context color and icon") and a list of tag rows. Each
 tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
 "Include sub-tags" checkbox (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
 A leading `#` in a tag field SHALL be ignored, and empty rows and repeated tags SHALL be dropped.
@@ -70,6 +71,31 @@ chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL c
 #### Scenario: Empty and repeated rows
 - **WHEN** the user saves the context `Work` with the tag rows `work`, an empty row and `#Work`
 - **THEN** the context contains only the tag `work`
+
+### Requirement: Context color and icon
+
+Each context SHALL have a color and an icon, chosen from the same theme colors, custom color and
+icons as a list's in "List appearance". The context dialog SHALL show the color and icon picker
+between the name and the tags. A new context SHALL start with the first theme color no other
+context has and the `layers` icon. The sidebar entry SHALL show the icon in the context's color;
+clicking the icon SHALL open "Edit context" without choosing the context.
+
+#### Scenario: Icon in its color
+- **GIVEN** the context `Work` with the color blue and the icon briefcase
+- **THEN** its entry in "My contexts" shows a briefcase icon in blue
+
+#### Scenario: Default color and icon
+- **GIVEN** the context `Work` is blue
+- **WHEN** the user opens "New context"
+- **THEN** green and the `layers` icon are selected
+
+#### Scenario: Change color and icon
+- **WHEN** the user picks rose and the rocket icon in "Edit context" of `Work` and saves
+- **THEN** the entry of `Work` shows a rocket icon in rose
+
+#### Scenario: Icon opens Edit context
+- **WHEN** the user clicks the icon of `Work` in "My contexts"
+- **THEN** the "Edit context" dialog opens and `Work` is not chosen
 
 ### Requirement: Tasks in a context
 
