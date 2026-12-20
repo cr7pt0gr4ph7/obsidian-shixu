@@ -2,7 +2,7 @@
 import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
-import type { TaskContext } from "./contexts";
+import type { ContextChoice, TaskContext } from "./contexts";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -115,8 +115,8 @@ export interface ShixuSettings {
   groupingRules: GroupingRule[];
   /** Contexts of the sidebar group "My contexts", in the order they were created */
   contexts: TaskContext[];
-  /** Name of the chosen context, which narrows every board to its tasks; null for none */
-  activeContext: string | null;
+  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
+  activeContext: ContextChoice | null;
 }
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";

@@ -15,24 +15,24 @@
     active,
   }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; count: number; active: boolean } = $props();
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:f31b5158cbd7"}
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:6881fa730ed6"}
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
       ctx.pendingMemoFlush = null;
     }
     ctx.mobileNavOpen = false;
-    await ctx.setActiveContext(active ? null : name);
+    await ctx.setActiveContext(active ? null : { kind: "context", name });
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
-  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:f31b5158cbd7"}
+  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:6881fa730ed6"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
     openContextDialog(ctx, name);
   }
 
-  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:f31b5158cbd7"}
+  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:6881fa730ed6"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();

@@ -56,6 +56,13 @@ with the picker of "List appearance", which becomes a shared component. A new co
 first theme color no other context has, as a new list does, and the `layers` icon. Clicking the
 icon of an entry opens "Edit context", as clicking a list's icon opens "List appearance".
 
+### "Unassigned" as a choice of its own
+
+"Unassigned" (the tasks in no context) is chosen like a context, so the saved choice is either a
+context by name or "unassigned" rather than a bare name; a context may then be called
+"Unassigned" without clashing. It is only listed while contexts exist, since without contexts it
+would show every task, and it has no menu, since there is nothing to edit or delete.
+
 ### Assigning (later step)
 
 Assigning a task to a context will add the context's first tag to the task, unless the task already

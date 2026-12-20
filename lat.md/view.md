@@ -130,9 +130,11 @@ A context ("Work", "Home") is a named set of tags, listed under "My contexts" in
 
 A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contexts.ts#inContext]]). One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
 
+While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[src/contexts.ts#inNoContext]]). The choice is a [[src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
+
 Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
-Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths; the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
 
 - defines:: [[openspec:contexts#My contexts group]]
 - defines:: [[openspec:contexts#Context dialog]]
@@ -142,6 +144,7 @@ Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svel
 - defines:: [[openspec:contexts#Chosen context narrows every board]]
 - defines:: [[openspec:contexts#Counts in a chosen context]]
 - defines:: [[openspec:contexts#Context menu]]
+- defines:: [[openspec:contexts#Unassigned tasks]]
 
 See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
 

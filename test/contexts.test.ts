@@ -1,6 +1,6 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, inContext, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
+import { contextProblem, deleteContext, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
 import { parseMarkdown } from "../src/store";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
@@ -42,7 +42,7 @@ describe("tasks in a context", () => {
 });
 
 describe("checking and saving contexts", () => {
-  const settings = (): ContextSettings => ({ contexts: [ctx("work"), { name: "Home", tags: [], color: "green", icon: "home" }], activeContext: "Work" });
+  const settings = (): ContextSettings => ({ contexts: [ctx("work"), { name: "Home", tags: [], color: "green", icon: "home" }], activeContext: { kind: "context", name: "Work" } });
 
   it("reports an empty name, a taken name and an invalid tag", () => {
     const s = settings();
@@ -58,7 +58,7 @@ describe("checking and saving contexts", () => {
     expect(s.contexts.map((c) => c.name)).toEqual(["Job", "Home"]);
     expect(s.contexts[0].tags).toEqual([{ tag: "work", includeSubtags: true }]);
     expect(s.contexts[0]).toMatchObject({ color: "#2563eb", icon: "rocket" });
-    expect(s.activeContext).toBe("Job");
+    expect(s.activeContext).toEqual({ kind: "context", name: "Job" });
   });
 
   it("appends a new context", () => {
@@ -66,15 +66,43 @@ describe("checking and saving contexts", () => {
     saveContext(s, { name: "Errands", tags: [], color: "teal", icon: "unknown-icon" }, null);
     expect(s.contexts.map((c) => c.name)).toEqual(["Work", "Home", "Errands"]);
     expect(s.contexts[2]).toMatchObject({ color: "teal", icon: "layers" });
-    expect(s.activeContext).toBe("Work");
+    expect(s.activeContext).toEqual({ kind: "context", name: "Work" });
   });
 
   it("clears the choice when the chosen context is deleted", () => {
     const s = settings();
     deleteContext(s, "Home");
-    expect(s.activeContext).toBe("Work");
+    expect(s.activeContext).toEqual({ kind: "context", name: "Work" });
     deleteContext(s, "work");
     expect(s.contexts).toEqual([]);
+    expect(s.activeContext).toBeNull();
+  });
+});
+
+describe("unassigned tasks", () => {
+  const contexts = [ctx("work")];
+
+  // @tg: verifies:: [[openspec:contexts#Unassigned tasks]]
+  it("matches tasks in no context", () => {
+    expect(inNoContext(task("- [ ] laundry #home"), contexts)).toBe(true);
+    expect(inNoContext(task("- [ ] report #work"), contexts)).toBe(false);
+    expect(matchesChoice(task("- [ ] laundry"), { kind: "unassigned" }, contexts)).toBe(true);
+    expect(matchesChoice(task("- [ ] report #work"), { kind: "context", name: "work" }, contexts)).toBe(true);
+    expect(matchesChoice(task("- [ ] report #work"), null, contexts)).toBe(true);
+  });
+
+  it("loads a saved choice, including the older bare name", () => {
+    expect(validChoice("work", contexts)).toEqual({ kind: "context", name: "Work" });
+    expect(validChoice({ kind: "context", name: "Work" }, contexts)).toEqual({ kind: "context", name: "Work" });
+    expect(validChoice({ kind: "unassigned" }, contexts)).toEqual({ kind: "unassigned" });
+    expect(validChoice({ kind: "unassigned" }, [])).toBeNull();
+    expect(validChoice("Gone", contexts)).toBeNull();
+    expect(validChoice(42, contexts)).toBeNull();
+  });
+
+  it("clears Unassigned when the last context is deleted", () => {
+    const s: ContextSettings = { contexts: [ctx("work")], activeContext: { kind: "unassigned" } };
+    deleteContext(s, "Work");
     expect(s.activeContext).toBeNull();
   });
 });

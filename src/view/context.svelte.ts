@@ -12,7 +12,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
-import { findContext, inContext, type TaskContext } from "../contexts";
+import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
@@ -343,27 +343,32 @@ export class ShixuViewContext {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
   }
 
-  /** The chosen context (see "My contexts" in the sidebar), or null; read `rev` to follow changes */
+  /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */
+  activeChoice(): ContextChoice | null {
+    const st = this.store.getSettings();
+    return validChoice(st.activeContext, st.contexts || []);
+  }
+
+  /** The chosen context, or null (also while "Unassigned" is chosen) */
   activeContext(): TaskContext | null {
-    const st = this.store.getSettings();
-    return findContext(st.contexts, st.activeContext);
+    const choice = this.activeChoice();
+    return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
   }
 
-  /** Whether a top-level task belongs to the chosen context; every task does while none is chosen */
+  /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */
   inActiveContext(t: TaskNode): boolean {
-    const c = this.activeContext();
-    return !c || inContext(t, c);
+    return matchesChoice(t, this.activeChoice(), this.store.getSettings().contexts || []);
   }
 
-  /** Every tag with its open count inside the chosen context (see `TaskStore.allTags`) */
+  /** Every tag with its open count inside the chosen context or "Unassigned" (see `TaskStore.allTags`) */
   allTags(): { tag: string; count: number }[] {
-    return this.activeContext() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
+    return this.activeChoice() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
   }
 
-  /** Choose a context by name (null: none); the choice is saved */
-  async setActiveContext(name: string | null) {
+  /** Choose a context or "Unassigned" (null: nothing); the choice is saved */
+  async setActiveContext(choice: ContextChoice | null) {
     const st = this.store.getSettings();
-    st.activeContext = findContext(st.contexts, name)?.name ?? null;
+    st.activeContext = validChoice(choice, st.contexts || []);
     await this.saveSettings();
     this.refresh();
   }

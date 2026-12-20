@@ -79,6 +79,11 @@ chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL c
 - **WHEN** the user saves the context `Work` with the tag rows `work`, an empty row and `#Work`
 - **THEN** the context contains only the tag `work`
 
+#### Scenario: Pick a suggestion for the typed tag
+- **GIVEN** a task has the tag `#home`
+- **WHEN** the user types `#home` in a tag field, picks the suggestion `#home` with Enter and saves
+- **THEN** the field shows `#home` after the pick, and the context contains the tag `home`
+
 ### Requirement: Context color and icon
 
 Each context SHALL have a color and an icon, chosen from the same theme colors, custom color and
@@ -167,6 +172,44 @@ sidebar drawer.
 - **GIVEN** `Work` is chosen
 - **WHEN** Obsidian restarts
 - **THEN** `Work` is still chosen
+
+### Requirement: Unassigned tasks
+
+While at least one context exists, "My contexts" SHALL end with an entry "Unassigned" that shows the
+number of open top-level tasks belonging to no context (hidden when zero). Clicking it SHALL choose
+it in place of a context: every board, count and statistic then covers only the tasks that belong
+to no context, as for a chosen context. Choosing a context replaces it and choosing it replaces a
+chosen context; clicking it again or the `×` in the heading SHALL clear it. The choice SHALL be
+saved. "Unassigned" SHALL have no menu and no `⋯` button. Deleting the last context while
+"Unassigned" is chosen SHALL clear the choice.
+
+#### Scenario: Unassigned entry
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c`
+- **THEN** "My contexts" ends with "Unassigned" showing 2
+
+#### Scenario: No entry without contexts
+- **GIVEN** no context is defined
+- **THEN** "My contexts" shows no "Unassigned" entry
+
+#### Scenario: Show unassigned tasks
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c` in `Inbox`
+- **WHEN** the user clicks "Unassigned" and shows "All"
+- **THEN** "All" shows `b` and `c`, and "All" counts 2
+
+#### Scenario: Switch between Unassigned and a context
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** the user clicks `Work`
+- **THEN** `Work` is chosen and "Unassigned" is not
+
+#### Scenario: Unassigned kept after a restart
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** Obsidian restarts
+- **THEN** "Unassigned" is still chosen
+
+#### Scenario: Deleting the last context
+- **GIVEN** the only context `Work`, and "Unassigned" is chosen
+- **WHEN** the user deletes `Work`
+- **THEN** nothing is chosen and every task is shown
 
 ### Requirement: Chosen context narrows every board
 

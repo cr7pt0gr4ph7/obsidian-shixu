@@ -655,6 +655,7 @@
     "contextNeedsName": "Give the context a name",
     "contextNameTaken": "A context named \"{{name}}\" already exists",
     "invalidContextTag": "\"{{tag}}\" is not a valid tag",
-    "saveContext": "Save"
+    "saveContext": "Save",
+    "unassigned": "Unassigned"
   }
 }

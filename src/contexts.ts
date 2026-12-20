@@ -53,6 +53,36 @@ export function inContext(t: TaskNode, c: TaskContext): boolean {
   return hasContextTag(t, c) || t.children.some((child) => inContext(child, c));
 }
 
+/** Whether the task belongs to none of the contexts ("Unassigned") */
+// @tg: implements:: [[openspec:contexts#Unassigned tasks]]
+export function inNoContext(t: TaskNode, contexts: readonly TaskContext[]): boolean {
+  return !contexts.some((c) => inContext(t, c));
+}
+
+/** What is chosen in "My contexts": a context by name, or "Unassigned" (the tasks in no context) */
+export type ContextChoice = { kind: "context"; name: string } | { kind: "unassigned" };
+
+/** Whether a top-level task passes the choice; every task does without one */
+export function matchesChoice(t: TaskNode, choice: ContextChoice | null, contexts: readonly TaskContext[]): boolean {
+  if (!choice) return true;
+  if (choice.kind === "unassigned") return inNoContext(t, contexts);
+  const c = findContext(contexts, choice.name);
+  return !c || inContext(t, c);
+}
+
+/**
+ * A saved choice that still applies: a context that exists (under its current spelling) or "Unassigned" while there are
+ * contexts; null for anything else. A plain string is read as a context name
+ */
+export function validChoice(raw: unknown, contexts: readonly TaskContext[]): ContextChoice | null {
+  if (typeof raw === "string") raw = { kind: "context", name: raw };
+  if (!raw || typeof raw !== "object" || !contexts.length) return null;
+  const r = raw as { kind?: unknown; name?: unknown };
+  if (r.kind === "unassigned") return { kind: "unassigned" };
+  const c = r.kind === "context" && typeof r.name === "string" ? findContext(contexts, r.name) : null;
+  return c ? { kind: "context", name: c.name } : null;
+}
+
 /** The context named `name` (case ignored), or null */
 export function findContext(contexts: readonly TaskContext[] | undefined, name: string | null | undefined): TaskContext | null {
   if (!name) return null;
@@ -98,7 +128,12 @@ export function contextProblem(contexts: readonly TaskContext[], c: TaskContext,
 /** What the settings hold about contexts */
 export interface ContextSettings {
   contexts: TaskContext[];
-  activeContext: string | null;
+  activeContext: ContextChoice | null;
+}
+
+/** Whether the choice names this context */
+function choosesContext(choice: ContextChoice | null, c: TaskContext): boolean {
+  return choice?.kind === "context" && !!findContext([c], choice.name);
 }
 
 /**
@@ -110,19 +145,19 @@ export function saveContext(s: ContextSettings, c: TaskContext, original: string
   const old = findContext(s.contexts, original);
   if (old) {
     s.contexts = s.contexts.map((x) => (x === old ? saved : x));
-    if (findContext([old], s.activeContext)) s.activeContext = saved.name;
+    if (choosesContext(s.activeContext, old)) s.activeContext = { kind: "context", name: saved.name };
   } else {
     s.contexts = [...s.contexts, saved];
   }
 }
 
-/** Remove a context; clear the choice if it was the chosen one */
-// @tg: implements:: [[openspec:contexts#Context menu]]
+/** Remove a context; clear the choice if it was the chosen one, or if it was "Unassigned" and no context is left */
+// @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:aed38dc75c50"}
 export function deleteContext(s: ContextSettings, name: string) {
   const old = findContext(s.contexts, name);
   if (!old) return;
   s.contexts = s.contexts.filter((x) => x !== old);
-  if (findContext([old], s.activeContext)) s.activeContext = null;
+  if (choosesContext(s.activeContext, old) || (s.activeContext?.kind === "unassigned" && !s.contexts.length)) s.activeContext = null;
 }
 
 /**

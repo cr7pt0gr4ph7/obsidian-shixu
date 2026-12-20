@@ -27,7 +27,9 @@
 - [x] 3.4 Color and icon: move the picker of `ListAppearance.svelte` into a shared component, use
       it in the context dialog, show the icon in its color in the sidebar and open "Edit context"
       from it. Verify: tests for "Context color and icon".
-- [x] 3.5 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
+- [x] 3.5 "Unassigned" at the end of "My contexts", chosen like a context and saved as a choice of
+      its own. Verify: tests for "Unassigned tasks".
+- [x] 3.6 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
 
 ## 4. Traceability and docs
 

@@ -8,7 +8,8 @@ const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: 
 const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
 
 /** Entries of "My contexts" */
-const contextItems = (h: Harness) => h.$$(".sx-rail-contexts .sx-rail-item");
+const contextItems = (h: Harness) => h.$$(".sx-rail-contexts .sx-rail-item:not(.sx-rail-unassigned)");
+const unassigned = (h: Harness) => h.$(".sx-rail-contexts .sx-rail-unassigned");
 const contextItem = (h: Harness, name: string) => h.$(`.sx-rail-contexts [data-rail-key="contexts:${name}"]`)!;
 const contextLabels = (h: Harness) => contextItems(h).map((el) => text(el.querySelector(".sx-rail-label")));
 const badge = (el: Element) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
@@ -112,6 +113,20 @@ describe("contexts", () => {
       ]);
     });
 
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Pick a suggestion for the typed tag]]
+    it("keeps a picked suggestion that equals the typed text", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] laundry #home" } });
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.type(nameField(h), "Home");
+      const field = tagRows(h)[0].querySelector(".sx-context-tag") as HTMLInputElement;
+      await h.type(field, "#home");
+      await h.press("Enter", {}, field);
+      expect(field.value).toBe("#home");
+      expect(h.modals).toHaveLength(1);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts[0].tags).toEqual([{ tag: "home", includeSubtags: true }]);
+    });
+
     // @tg: verifies:: [[openspec:contexts#Context dialog#Edit a context]]
     it("renames a context in its place", async () => {
       const h = await setup({ settings: { contexts: [WORK, HOME] } });
@@ -130,7 +145,7 @@ describe("contexts", () => {
       await contextMenu(h, "Work", "Edit context");
       await h.type(nameField(h), "Job");
       await h.click(h.button("Save", h.modal.contentEl));
-      expect(h.saved.activeContext).toBe("Job");
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Job" });
       expect(contextItem(h, "Job").classList).toContain("is-active");
     });
 
@@ -186,7 +201,7 @@ describe("contexts", () => {
       const h = await setup({ settings: { contexts: [WORK, HOME] } });
       await h.click(contextItem(h, "Work"));
       expect(contextItem(h, "Work").classList).toContain("is-active");
-      expect(h.saved.activeContext).toBe("Work");
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
     });
 
     // @tg: verifies:: [[openspec:contexts#Choosing a context#Choose another context]]
@@ -276,8 +291,73 @@ describe("contexts", () => {
       await settle();
       await h.click(h.$(".sx-filterbar .sx-filter-clear-all")!);
       expect(h.ctx.filters).toEqual([]);
-      expect(h.saved.activeContext).toBe("Work");
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
       expect(contextItem(h, "Work").classList).toContain("is-active");
+    });
+  });
+
+  describe("unassigned tasks", () => {
+    const FILES = { Inbox: "- [ ] a #work\n- [ ] b #home\n- [ ] c" };
+    const UNASSIGNED = { kind: "unassigned" } as const;
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Unassigned entry]]
+    it("ends My contexts with Unassigned and its count", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: [WORK] } });
+      const items = h.$$(".sx-rail-contexts .sx-rail-item");
+      expect(items.at(-1)).toBe(unassigned(h));
+      expect(text(unassigned(h)!.querySelector(".sx-rail-label"))).toBe("Unassigned");
+      expect(badge(unassigned(h)!)).toBe("2");
+      expect(unassigned(h)!.querySelector(".sx-rail-more")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#No entry without contexts]]
+    it("shows no Unassigned without contexts", async () => {
+      const h = await setup({ files: FILES });
+      expect(unassigned(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Show unassigned tasks]]
+    it("shows only the tasks in no context", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: [WORK], defaultSection: "list" } });
+      await h.click(unassigned(h)!);
+      expect(unassigned(h)!.classList).toContain("is-active");
+      expect(h.saved.activeContext).toEqual(UNASSIGNED);
+      expect(h.titles()).toEqual(["b", "c"]);
+      expect(badge(h.railItem("All"))).toBe("2");
+      expect(badge(contextItem(h, "Work"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Switch between Unassigned and a context]]
+    it("switches between Unassigned and a context, and clears it", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: [WORK], activeContext: UNASSIGNED } });
+      await h.click(contextItem(h, "Work"));
+      expect(unassigned(h)!.classList).not.toContain("is-active");
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
+      await h.click(unassigned(h)!);
+      expect(contextItem(h, "Work").classList).not.toContain("is-active");
+      await h.click(unassigned(h)!);
+      expect(h.saved.activeContext).toBeNull();
+      await h.click(unassigned(h)!);
+      await h.click(clearButton(h)!);
+      expect(h.saved.activeContext).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Unassigned kept after a restart]]
+    it("keeps Unassigned after a restart", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: [WORK] } });
+      await h.click(unassigned(h)!);
+      await h.restart();
+      expect(unassigned(h)!.classList).toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Deleting the last context]]
+    it("clears Unassigned when the last context is deleted", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: [WORK], activeContext: UNASSIGNED, defaultSection: "list" } });
+      await contextMenu(h, "Work", "Delete context");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.saved.activeContext).toBeNull();
+      expect(unassigned(h)).toBeNull();
+      expect(h.titles()).toEqual(["a", "b", "c"]);
     });
   });
 

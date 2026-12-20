@@ -60,9 +60,9 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 ### Contexts
 
-The contexts of the sidebar group "My contexts" are saved as `contexts` (each a name, a color, an icon and tags with `includeSubtags`), and the chosen one by name as `activeContext`.
+The contexts of the sidebar group "My contexts" are saved as `contexts` (each a name, a color, an icon and tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
 
-Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[src/contexts.ts#normalizeContexts]]), and forgets a chosen name no context has. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[src/contexts.ts#normalizeContexts]]), and reads the choice with [[src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
 
 ### View preferences
 

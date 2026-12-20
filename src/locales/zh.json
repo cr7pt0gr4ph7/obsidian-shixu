@@ -626,6 +626,7 @@
     "contextNeedsName": "请为情境命名",
     "contextNameTaken": "已存在名为「{{name}}」的情境",
     "invalidContextTag": "「{{tag}}」不是有效的标签",
-    "saveContext": "保存"
+    "saveContext": "保存",
+    "unassigned": "未归类"
   }
 }

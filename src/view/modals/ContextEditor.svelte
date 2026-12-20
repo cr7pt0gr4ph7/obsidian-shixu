@@ -43,7 +43,12 @@
         parents: true,
         // Tags of the other rows are not suggested again
         exclude: () => rows.filter((_, j) => j !== i).map((r) => r.tag.trim().replace(/^#+/, "")),
-        onPick: (tag) => (rows[i].tag = `#${tag}`),
+        // The suggester empties the field before calling this; when the typed text already was `#tag`, the state doesn't
+        // change and Svelte wouldn't write it back, so the field is set directly too
+        onPick: (tag) => {
+          rows[i].tag = `#${tag}`;
+          el.value = `#${tag}`;
+        },
       });
       suggests.add(s);
       return () => {

@@ -19,6 +19,8 @@ switches back.
 - While a context is chosen, every board shows only the tasks in it, on top of the board's own
   filters, the search and "Matches in other views" included. The sidebar badges (sections, lists,
   tags, favorites) and the statistics count only those tasks. Memos are not affected.
+- After the contexts, an entry "Unassigned" chooses the tasks that belong to no context, in the
+  same way.
 - Each context entry shows its icon in its color, and the number of its open tasks and has a menu (right-click or `⋯`) with
   "Edit context" and "Delete context".
 - Contexts are stored in the plugin's settings; task files do not change.
@@ -45,7 +47,7 @@ the tasks a chosen context lets through; `contexts` states this once.
 ## Impact
 
 - Requirements added: [[openspec:contexts#My contexts group]], [[openspec:contexts#Context dialog]],
-  [[openspec:contexts#Context color and icon]],
+  [[openspec:contexts#Context color and icon]], [[openspec:contexts#Unassigned tasks]],
   [[openspec:contexts#Tasks in a context]], [[openspec:contexts#Choosing a context]],
   [[openspec:contexts#Chosen context narrows every board]],
   [[openspec:contexts#Counts in a chosen context]], [[openspec:contexts#Context menu]].
