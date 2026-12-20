@@ -77,8 +77,8 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
-"My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), which shows
-only its icon (`undo-2`), and last the "Batch" button (not in "My month" and "Schedule").
+"My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
+(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule").
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
@@ -86,7 +86,7 @@ only its icon (`undo-2`), and last the "Batch" button (not in "My month" and "Sc
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows the "Undo" icon, without a label, between "Groups" and "Batch", with the tooltip "Undo (Ctrl+Z)"
+- **THEN** the header shows the "Undo" button, with its icon and label, between "Groups" and "Batch", with the tooltip "Undo (Ctrl+Z)"
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -153,7 +153,7 @@ search box and "Statistics" none of these controls.
 ### Requirement: Header stays on one line
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
-as far as needed: first the "Report", sort, "Batch" and "Groups" buttons show only their icon, then
+as far as needed: first the "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon, then
 the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
 mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags
 and lists buttons, "Completed only" and "Undo" leave the header and only the
@@ -164,10 +164,10 @@ their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
-- **THEN** "Report", the sort button, "Batch" and "Groups" show only their icons, before the day span buttons change
+- **THEN** "Report", the sort button, "Groups", "Undo" and "Batch" show only their icons, before the day span buttons change
 
 #### Scenario: Very narrow pane
-- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Batch" and "Groups" buttons
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Groups", "Undo" and "Batch" buttons
 - **THEN** the day span buttons read "1", "3" and "7"
 
 #### Scenario: Menu button before the phone header
