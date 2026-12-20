@@ -1,6 +1,6 @@
 # Bugs to fix
 
-Known bugs in the current implementation, found by the UI tests in `test/ui/`, the file change fixtures in `test/file-changes/` and the quick-add fixtures in `test/quick-add/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+Known bugs in the current implementation, found by the UI tests in `test/ui/` and the file change fixtures in `test/file-changes/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
 ## Overdue repeating tasks get their next date counted from today
 
@@ -73,12 +73,3 @@ jsdom has no layout and no hit testing. The tests click the row's own element, w
 
 - Spec: `openspec/specs/task-rows/spec.md`, requirement "Row frame", scenario "Glow is clickable".
 - Test in `test/ui/task-rows.test.ts`, under "row frame": "gives a selected row a hit ring over its border and glow".
-
-## English times with a space before am/pm lose the am/pm
-
-With English on, `Call Bob 3:30 pm` gets the time 03:30 and the title `Call Bob pm`, instead of 15:30 and `Call Bob`. `parseSmartInput` (`src/parser/quickAdd.ts`) looks for 24-hour `H:MM` times first, and that pattern takes `3:30` because a space follows it; the English pattern then no longer sees the `pm`. `3:30pm`, `3 pm` and `3 p.m.` work. The code comment above the time patterns names `3:30 pm` as an English form, and the spec's English times include forms with a space (`12 pm`, `3 p.m.`).
-
-- Spec: `openspec/specs/quick-add-parsing/spec.md`, requirement "Times".
-- Tests: the cases marked `known_failure` in the group "English times" of `test/quick-add/fixtures/english.yaml` (`3:30 pm`, `3:30 P.M.`, `12:30 pm`, `9:05 am`).
-
-Possible fix: run the English pattern before the 24-hour one, as the German `Uhr` pattern already does.

@@ -49,7 +49,7 @@ Text-to-value functions without Obsidian dependencies. The quick-add parser turn
 
 The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day.
 
-Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German time runs before the generic `HH:MM`, so `9:30 Uhr` is taken whole.
+Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
 Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 

@@ -52,7 +52,7 @@ The runner (`test/quick-add/quick-add.test.ts`) parses every input with [[src/pa
 
 Each language file covers every keyword of its language: dates on a Saturday, a Sunday and a Wednesday, across month and year ends, weekdays with every this and next prefix, every repeat keyword and interval form, the weekly repeat on each weekday, priority, upper case, whitespace, keywords inside longer words and tags named like keywords. It also combines dates, times, repeat rules, priority and tags in one text, in different orders.
 
-`# @tg: verifies::` comments sit directly above the case or group that matches a scenario one to one, and at the top of a file only when they apply to all of it.
+`# @tg: verifies::` comments sit directly above the case or group that matches a scenario one to one, and at the top of a file only when they apply to all of it. A case that exposes a known bug says why in `known_failure:` and stays in place, with the bug listed in `bugs-to-fix.md`.
 
 <option id="quick-add-yaml" outcome="chosen">
 

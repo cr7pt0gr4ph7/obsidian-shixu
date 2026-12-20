@@ -210,16 +210,16 @@ const alt = (words: string[]) =>
  * - Tags: #项目 #化学 #复盘
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
-// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Dates]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:fe4fd3d1ce28"}
+// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Dates]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:a36bffcc3be0"}
 // @tg: implements:: [[openspec:quick-add-parsing#Times]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]]
+// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]] {reviewed: "fp:a36bffcc3be0"}
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
   let due: string | null = null;
@@ -437,16 +437,10 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   });
 
   // 4. Time detection: 9:30 is always recognized; 3pm / 3:30 pm need English enabled; "下午3点半开会" etc. need Chinese enabled; "um 15 Uhr" needs German enabled
-  // German first, so that "9:30 Uhr" is not taken as "9:30" with "Uhr" left in the title
+  // German and English first, so that "9:30 Uhr" and "3:30 pm" are not taken as 24-hour times with "Uhr" or "pm" left in the title
   if (deSyntax) take(/(?:^|\s)(?:um\s+)?(\d{1,2})(?:[:.](\d{2}))?\s?uhr(?=\s|$)/i, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2] || 0);
-    if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
-    time = `${pad(h)}:${pad(mi)}`;
-  });
-  take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
-    const h = Number(m[1]);
-    const mi = Number(m[2]);
     if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
     time = `${pad(h)}:${pad(mi)}`;
   });
@@ -456,6 +450,12 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     if (h < 1 || h > 12 || mi < 0 || mi > 59) return false;
     if (m[3].toLowerCase() === "p" && h !== 12) h += 12;
     if (m[3].toLowerCase() === "a" && h === 12) h = 0;
+    time = `${pad(h)}:${pad(mi)}`;
+  });
+  take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
+    const h = Number(m[1]);
+    const mi = Number(m[2]);
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
     time = `${pad(h)}:${pad(mi)}`;
   });
   if (zhSyntax) take(/(?:^(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?|(?:\s)(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?(?=\s|$))/, (m) => {

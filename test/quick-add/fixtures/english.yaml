@@ -604,17 +604,14 @@ groups:
         expect: { title: Call Bob, time: "12:00" }
       - input: Call Bob 1am
         expect: { title: Call Bob, time: "01:00" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#English time with a space before pm]]
       - input: "Call Bob 3:30 pm"
-        known_failure: "The 24-hour pattern takes H:MM before the English pattern sees the am/pm after the space (bugs-to-fix.md)"
         expect: { title: Call Bob, time: "15:30" }
       - input: "Call Bob 3:30 P.M."
-        known_failure: "The 24-hour pattern takes H:MM before the English pattern sees the am/pm after the space (bugs-to-fix.md)"
         expect: { title: Call Bob, time: "15:30" }
       - input: "Call Bob 12:30 pm"
-        known_failure: "The 24-hour pattern takes H:MM before the English pattern sees the am/pm after the space (bugs-to-fix.md)"
         expect: { title: Call Bob, time: "12:30" }
       - input: "Call Bob 9:05 am"
-        known_failure: "The 24-hour pattern takes H:MM before the English pattern sees the am/pm after the space (bugs-to-fix.md)"
         expect: { title: Call Bob, time: "09:05" }
       - input: Call Bob 0am
         expect: {}

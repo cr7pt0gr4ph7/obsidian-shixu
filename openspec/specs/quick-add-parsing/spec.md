@@ -213,7 +213,7 @@ Invalid dates (e.g. `2/30`) SHALL be left in the title.
 ### Requirement: Times
 
 The plugin SHALL recognize `H:MM` / `HH:MM` (24-hour), with English enabled `3pm`, `9:30am`,
-`12 pm`, `3 p.m.`, and with Chinese enabled `9点`, `9点半`, `9点15分` with an optional period word:
+`3:30 pm`, `12 pm`, `3 p.m.`, and with Chinese enabled `9点`, `9点半`, `9点15分` with an optional period word:
 `下午`, `傍晚` and `晚上` add 12 hours to hours 1–11, `中午` adds 12 hours to hours 1–5, and `凌晨`,
 `早上`, `上午` keep the hour. Out-of-range values SHALL be left in the title, and version-like text
 such as `1.2.3` SHALL NOT be read as a time.
@@ -233,6 +233,11 @@ such as `1.2.3` SHALL NOT be read as a time.
 #### Scenario: English times
 - **GIVEN** English is enabled
 - **THEN** `9:30am` gives 09:30 and `3 p.m.` and `3pm` give 15:00
+
+#### Scenario: English time with a space before pm
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Call Bob 3:30 pm`
+- **THEN** the title is `Call Bob` and the time 15:30
 
 #### Scenario: Chinese times
 - **GIVEN** Chinese is enabled
