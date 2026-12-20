@@ -389,6 +389,13 @@ $task-two-rows-max: 480px;
 }
 
 .sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
+  // Slightly move the text down to make it look more in sync with
+  // the task title. Kind of a hack, might need adjustment later.
+  position: relative;
+  top: 1px;
+}
+
+.sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
   display: inline-flex;
 }
 
