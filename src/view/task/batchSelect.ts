@@ -1,7 +1,8 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
-import { Notice } from "obsidian";
+import { Notice, Platform } from "obsidian";
+import { platformChoiceApplies } from "../../settings";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
@@ -52,7 +53,7 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
  * Click on the row `rowEl` (task `id`) in batch mode.
  *
  * - Ctrl+Click, a click on the checkbox, or (by default) a Click: toggle the row; it becomes the anchor.
- * - Click with the "batchClickSelectsOnly" setting: select only this row; it becomes the anchor.
+ * - Click with the "batchClickSelectsOnly" setting on for this device: select only this row; it becomes the anchor.
  * - Shift+Click: select the rows from the anchor to this row and deselect all others; the anchor stays.
  * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
  *   selected, deselect them if not); other rows keep theirs and the anchor stays.
@@ -88,7 +89,7 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
     }
   }
   ctx.batchRange = { anchor: id };
-  if (!mods.shift && !mods.ctrl && !mods.checkbox && ctx.store.getSettings().batchClickSelectsOnly) {
+  if (!mods.shift && !mods.ctrl && !mods.checkbox && platformChoiceApplies(ctx.store.getSettings().batchClickSelectsOnly, Platform.isMobile)) {
     setSelection(ctx, new Set([id]));
     return;
   }

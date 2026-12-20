@@ -682,7 +682,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click selects only one task]]
     it("selects only the clicked row with the single-selection setting, while Ctrl+click and checkboxes still toggle", async () => {
-      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: true } });
+      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: "on" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("b")), CTRL);

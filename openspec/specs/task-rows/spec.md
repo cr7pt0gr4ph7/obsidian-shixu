@@ -458,7 +458,7 @@ is turned on from the header. The click SHALL NOT select the row's text.
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
 its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same by
-default; with the setting "Click selects only one task in batch mode" (see settings) it SHALL instead
+default; where the setting "Click selects only one task in batch mode" (see settings) is on for the device it SHALL instead
 select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the

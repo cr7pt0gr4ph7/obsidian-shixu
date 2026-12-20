@@ -42,6 +42,8 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   fieldNames: { ...ENGLISH_FIELD_NAMES },
   quickAddLanguages: ["zh", "en"],
   listOrder: [],
+  // The tests of batch mode expect a click to toggle a task, as before this setting existed
+  batchClickSelectsOnly: "off",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */

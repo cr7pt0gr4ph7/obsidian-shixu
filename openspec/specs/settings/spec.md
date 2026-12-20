@@ -251,19 +251,34 @@ earlier versions, pinned lists and tags, the "Groups" toggle, and whether task r
 ### Requirement: Customizations
 
 The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
-before "Markdown fields", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode"
-(off by default), with a description: when on, a plain click on a task in batch mode selects only that
-task, as in file managers (see task-rows, "Batch range selection"); when off, a click adds or removes
-the task like Ctrl+Click. Changes SHALL be saved immediately and apply to an open view.
+before "Markdown fields", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
+with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
+`on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
+desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
+selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
+removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
+(`true`) or "Off" (`false`). Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and is off
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
-- **WHEN** the user turns "Click selects only one task in batch mode" on and clicks a third task
-- **THEN** only the third task is selected, and the setting is still on after a restart
+- **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
+- **THEN** only the third task is selected, and the setting is still "On" after a restart
+
+#### Scenario: Single selection by click on some devices
+- **GIVEN** "Click selects only one task in batch mode" is "Desktop only"
+- **WHEN** the user clicks two tasks in batch mode in the desktop app
+- **THEN** only the second task is selected
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** both tasks are selected
+
+#### Scenario: Saved value of the former toggle
+- **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
+- **WHEN** the plugin starts
+- **THEN** the setting is "On" or "Off"
 
 ### Requirement: Initial values of unsaved settings
 
