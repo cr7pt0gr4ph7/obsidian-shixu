@@ -161,6 +161,8 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 On hover or focus a `⋯` button over the row's right end (left of the subtask chevron, set apart from it by the row's usual gap) opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]].
 
+The menu's "Move to list" submenu has at most two levels however deeply lists are nested: folders that hold several entries become submenus named by their full path, other lists keep their full name; see [[decisions#Two-level move to list submenu]].
+
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
 - defines:: [[openspec:task-rows#Tag and list visibility]]

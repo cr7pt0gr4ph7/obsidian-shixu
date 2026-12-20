@@ -60,8 +60,47 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   };
 }
 
+/** An entry of the "Move to list" submenu: a list, or a folder with a submenu of the lists directly in it */
+export type MoveTarget = { kind: "list"; name: string } | { kind: "folder"; path: string; lists: string[] };
+
+/**
+ * Groups list names for the "Move to list" submenu, keeping their order. Lists directly in a folder that holds more
+ * than one entry (lists or subfolders) are grouped under that folder's path; every other list is shown by its full
+ * name. Each entry takes the place of its first list, so the result is a two-level list however deep the folders go
+ */
 // @tg: implements:: [[openspec:task-rows#Task menu]]
-// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
+export function moveTargets(names: string[]): MoveTarget[] {
+  const parent = (name: string) => name.slice(0, Math.max(0, name.lastIndexOf("/")));
+  // Number of entries (lists and subfolders) directly in each folder
+  const entries = new Map<string, Set<string>>();
+  for (const name of names) {
+    let child = name;
+    for (let dir = parent(name); dir; child = dir, dir = parent(dir)) {
+      if (!entries.has(dir)) entries.set(dir, new Set());
+      entries.get(dir)!.add(child);
+    }
+  }
+  const result: MoveTarget[] = [];
+  const folders = new Map<string, MoveTarget & { kind: "folder" }>();
+  for (const name of names) {
+    const dir = parent(name);
+    if (!dir || entries.get(dir)!.size < 2) {
+      result.push({ kind: "list", name });
+      continue;
+    }
+    let folder = folders.get(dir);
+    if (!folder) {
+      folder = { kind: "folder", path: dir, lists: [] };
+      folders.set(dir, folder);
+      result.push(folder);
+    }
+    folder.lists.push(name);
+  }
+  return result;
+}
+
+// @tg: implements:: [[openspec:task-rows#Task menu]]
+// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:fd87cd982360"}
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
  * "Matches in other views", which My day and My week don't show
@@ -98,10 +137,20 @@ export function openTaskMenu(
     menu.addItem((m) => {
       m.setTitle(tr("view.moveToList")).setIcon("folder-input");
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
-      if (sub) {
-        for (const l of others) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void ctx.store.moveTask(t.id, l.name)));
+      if (!sub) return;
+      const move = (name: string) => () => void ctx.store.moveTask(t.id, name);
+      for (const e of moveTargets(others.map((l) => l.name))) {
+        if (e.kind === "list") {
+          sub.addItem((s: MenuItem) => s.setTitle(e.name).onClick(move(e.name)));
+          continue;
         }
+        sub.addItem((s: MenuItem) => {
+          s.setTitle(e.path).setIcon("folder");
+          const folderMenu = (s as SubmenuCapableItem).setSubmenu?.();
+          for (const name of e.lists) {
+            folderMenu?.addItem((f: MenuItem) => f.setTitle(name.slice(e.path.length + 1)).onClick(move(name)));
+          }
+        });
       }
     });
   }

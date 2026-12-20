@@ -985,3 +985,15 @@ Moving the focus during keydown and letting the browser deliver the character to
 </option>
 
 - motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: primary, note: "a collapsed section hides the input the text belongs in"}
+
+## Two-level move to list submenu
+
+The task menu's "Move to list" submenu groups the lists directly in a folder under that folder's full path when the folder holds more than one entry, and shows every other list by its full name.
+
+With many lists a flat submenu of full names gets long and repeats the folder prefixes, while a submenu per folder level makes deeply nested lists several hovers away. Grouping by the immediate folder keeps every list at most two levels deep. A folder with a single entry, such as `D/Sub` holding only `D1`, would be a submenu with one item, so its list stays flat as `D/Sub/D1`. Entries keep the list order, each in the place of its first list. [[src/view/task/row.ts#moveTargets]] builds the entries.
+
+<option outcome="rejected">
+
+Mirroring the sidebar's tree with one submenu per folder level: it matches "My lists", but a list three folders down needs four hovers, and folders that only hold another folder add a step without a choice.
+
+</option>

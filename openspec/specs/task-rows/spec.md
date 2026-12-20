@@ -233,6 +233,11 @@ open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
 tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
 
+The "Move to list" submenu SHALL have at most two levels, in list order. A folder that directly holds
+more than one entry (lists or subfolders) among the other lists, and at least one list, SHALL be one
+entry named by its full path, with a submenu of the lists directly in it by their own names; it SHALL
+take the place of its first list. Every other list SHALL be an entry with its full name.
+
 #### Scenario: Postpone a week
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user chooses "Postpone one week"
@@ -250,6 +255,11 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 - **GIVEN** the lists `Inbox`, `Work` and `Home`, and a task in `Inbox`
 - **WHEN** the user opens "Move to list"
 - **THEN** the submenu offers `Work` and `Home`
+
+#### Scenario: Move to list submenu with folders
+- **GIVEN** the lists `A1`, `B/B1`, `B/Sub/B11`, `B/Sub/B22`, `B/Sub/Sub/B111`, `B/Sub/Sub/B112`, `C1`, `D/Sub/D1` and `E1`, in this order, and a task in `E1`
+- **WHEN** the user opens "Move to list"
+- **THEN** the submenu offers `A1`, `B` (with `B1`), `B/Sub` (with `B11` and `B22`), `B/Sub/Sub` (with `B111` and `B112`), `C1` and `D/Sub/D1`
 
 #### Scenario: Move to today and tomorrow
 - **GIVEN** today is 2026-12-05
