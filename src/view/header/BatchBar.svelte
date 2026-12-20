@@ -1,10 +1,9 @@
 <script lang="ts">
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
-  import { Notice } from "obsidian";
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { setBatchMode } from "../task/batchSelect";
+  import { runBatch } from "../task/batchSelect";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -14,14 +13,7 @@
     return ctx.store.lists.map((l) => l.name);
   });
 
-  async function run(fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
-    const ids = [...ctx.batchIds];
-    if (!ids.length) return;
-    const n = await fn(ids);
-    setBatchMode(ctx, false);
-    ctx.render();
-    if (n > 0) new Notice(msg(n));
-  }
+  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => runBatch(ctx, fn, msg);
 
   // In My day and My week, the selection can be put on the shelf, or taken off it when every selected task is shelved
   // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]

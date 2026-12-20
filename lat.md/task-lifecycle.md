@@ -119,6 +119,14 @@ In batch mode the user selects several top-level tasks and completes, reschedule
 
 A checkbox in each card header (day card, "Shelved tasks" card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.
 
+### Task menu of a selection
+
+In batch mode, the task menu of a selected row acts on the whole selection, like the batch bar; the menu of an unselected row, or of the only selected one, stays the usual one.
+
+- defines:: [[openspec:task-rows#Task menu of a batch selection]]
+
+[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from `ctx.batchIds`.
+
 ### Range selection
 
 Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and makes it the anchor, Shift+Click selects only the rows from the anchor to the clicked row.

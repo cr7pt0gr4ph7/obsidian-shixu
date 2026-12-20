@@ -4,6 +4,7 @@ import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseD
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
+import { menuActsOnBatch, runBatch } from "./batchSelect";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -73,6 +74,12 @@ export function openTaskMenu(
   list: ListInfo,
   { shelf = true }: { shelf?: boolean } = {}
 ) {
+  const menu = menuActsOnBatch(ctx, t.id) ? batchTaskMenu(ctx) : singleTaskMenu(ctx, t, list, shelf);
+  if ("pageX" in ev) menu.showAtMouseEvent(ev);
+  else menu.showAtPosition(ev);
+}
+
+function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => ctx.store.toggle(t.id)));
   if (t.status === " ") {
@@ -113,9 +120,63 @@ export function openTaskMenu(
     m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
       await ctx.store.remove(t.id);
       if (ctx.selectedId === t.id) ctx.selectedId = null;
+      // The usual menu leaves batch mode on; a deleted task drops out of the selection
+      ctx.batchIds.delete(t.id);
       new Notice(tr("common.deleted"));
     })
   );
-  if ("pageX" in ev) menu.showAtMouseEvent(ev);
-  else menu.showAtPosition(ev);
+  return menu;
 }
+
+/**
+ * Task menu of a row that is part of the batch selection: every action applies to all selected tasks, like the batch
+ * bar's buttons, and ends batch mode. Actions for a single task ("Edit details", "Open file") are left out.
+ */
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+function batchTaskMenu(ctx: ShixuViewContext): Menu {
+  const menu = new Menu();
+  const tasks = [...ctx.batchIds].map((id) => ctx.store.find(id)).filter((h) => !!h);
+  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => void runBatch(ctx, fn, msg);
+  const reschedule = (date: string, msg: (n: number) => string) => run((ids) => ctx.store.batchPostpone(ids, date), msg);
+
+  if (tasks.some((h) => h.task.status === " ")) {
+    menu.addItem((m) => m.setTitle(tr("view.markComplete")).setIcon("check").onClick(() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }))));
+    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => run((ids) => ctx.store.batchFail(ids), (n) => tr("view.failedTasks", { count: n }))));
+  }
+  if (tasks.some((h) => h.task.status !== " ")) {
+    menu.addItem((m) => m.setTitle(tr("common.reopen")).setIcon("rotate-ccw").onClick(() => run((ids) => ctx.store.batchReopen(ids), (n) => tr("view.reopenedTasks", { count: n }))));
+  }
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => reschedule(today(), (n) => tr("view.movedTasksToToday", { count: n }))));
+  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => reschedule(fmtDate(addDays(parseDateOrToday(today()), 1)), (n) => tr("view.movedTasksToTomorrow", { count: n }))));
+  if (ctx.section === "day" || ctx.section === "week") {
+    const allShelved = tasks.length > 0 && tasks.every((h) => h.task.shelved);
+    menu.addItem((m) =>
+      m
+        .setTitle(allShelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
+        .setIcon(allShelved ? "archive-restore" : "archive")
+        .onClick(() => run((ids) => ctx.store.setShelved(ids, !allShelved), (n) => tr(allShelved ? "view.unshelvedTasksNotice" : "view.shelvedTasksNotice", { count: n })))
+    );
+  }
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => reschedule(fmtDate(addDays(parseDateOrToday(today()), 7)), (n) => tr("view.postponedTasksOneWeek", { count: n }))));
+
+  // Lists that hold every selected task are left out: moving there would change nothing
+  const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
+  if (targets.length) {
+    menu.addSeparator();
+    menu.addItem((m) => {
+      m.setTitle(tr("view.moveToList")).setIcon("folder-input");
+      const sub = (m as SubmenuCapableItem).setSubmenu?.();
+      if (sub) {
+        for (const l of targets) {
+          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => run((ids) => ctx.store.batchMove(ids, l.name), (n) => tr("view.movedTasksTo", { count: n, target: l.name }))));
+        }
+      }
+    });
+  }
+
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }))));
+  return menu;
+}
+
