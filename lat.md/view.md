@@ -211,10 +211,13 @@ It overlays the board without narrowing it and saves pending edits whenever it c
 
 The "Subtasks" heading collapses its section from a chevron after the label, and the `done/total` count stays beside it; the section opens collapsed for a task without subtasks (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
+Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
+
 Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
 
 - defines:: [[openspec:task-detail#Opening and closing]]
 - defines:: [[openspec:task-detail#Drawer footer]]
+- defines:: [[openspec:task-detail#Completing on another day]]
 - defines:: [[openspec:task-detail#Reordering subtasks]]
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]

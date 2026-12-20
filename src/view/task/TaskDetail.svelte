@@ -1,6 +1,6 @@
 <script lang="ts">
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
-  import { Notice } from "obsidian";
+  import { Menu, Notice } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
@@ -18,6 +18,7 @@
   import ColCount from "../ColCount.svelte";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
+  import CompletedOnPopover from "./CompletedOnPopover.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:fd429814e830"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -418,6 +419,45 @@
     new Notice(tr("common.deleted"));
   }
 
+  // ---------- Completing on another day ----------
+
+  /** The "Complete" button, the anchor of the "Completed on..." popover; set while the popover is open */
+  let completedOnAnchor = $state<HTMLElement | null>(null);
+
+  /** Right-click menu of "Complete" (open tasks only): complete yesterday, or on a date picked in a popover */
+  // @tg: implements:: [[openspec:task-detail#Completing on another day]]
+  function openCompleteMenu(ev: MouseEvent) {
+    if (task.status !== " ") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const button = ev.currentTarget as HTMLElement;
+    const menu = new Menu();
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("view.completedYesterday"))
+        .setIcon("calendar-minus")
+        .onClick(() => completeOn(fmtDate(addDays(new Date(), -1))))
+    );
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("view.completedOnMenu"))
+        .setIcon("calendar-check")
+        .onClick(() => (completedOnAnchor = button))
+    );
+    menu.showAtMouseEvent(ev);
+  }
+
+  function completeOn(date: string) {
+    completedOnAnchor = null;
+    if (task.status === " ") void ctx.store.toggle(task.id, false, date);
+  }
+
+  function cancelCompletedOn() {
+    const anchor = completedOnAnchor;
+    completedOnAnchor = null;
+    if (anchor?.isConnected && document.activeElement?.closest(".sx-completed-on")) anchor.focus();
+  }
+
   // @tg: implements:: [[openspec:task-detail#Drawer footer]]
   function openInFile() {
     void ctx.flushPendingEdits().then(() => ctx.openTaskInFile(task.id));
@@ -615,6 +655,7 @@
       data-focus-key="btn:done"
       data-focus-group="bottom"
       onclick={() => void ctx.store.toggle(task.id)}
+      oncontextmenu={openCompleteMenu}
     >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
@@ -625,3 +666,13 @@
     <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
   </div>
 </div>
+
+{#if completedOnAnchor && t.status === " "}
+  <CompletedOnPopover
+    anchor={completedOnAnchor}
+    initial={fmtDate(addDays(new Date(), -1))}
+    max={today()}
+    onCommit={completeOn}
+    onCancel={cancelCompletedOn}
+  />
+{/if}

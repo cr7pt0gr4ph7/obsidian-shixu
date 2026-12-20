@@ -1315,6 +1315,95 @@ describe("task detail", () => {
     });
   });
 
+  describe("completing on another day", () => {
+    const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
+    const footer = (h: Harness) => h.$$(".sx-detail-btns button", d(h)).map(text);
+    const popover = () => document.querySelector<HTMLElement>(".sx-completed-on");
+    const openPopover = async (h: Harness) => {
+      await h.contextmenu(h.button("Complete", d(h)));
+      await h.chooseMenu("Completed on…");
+      expect(popover()).not.toBeNull();
+      return popover()!.querySelector<HTMLInputElement>("input[type=date]")!;
+    };
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed yesterday]]
+    it("completes the task with yesterday's date from the right-click menu of Complete", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      await h.contextmenu(h.button("Complete", d(h)));
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on…"]);
+      await h.chooseMenu("Completed yesterday");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
+      expect(footer(h)[0]).toBe("Reopen");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on a picked date]]
+    it("completes the task with the date entered in the popover, defaulting to yesterday", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      expect(input.value).toBe("2026-12-04");
+      expect(input.max).toBe("2026-12-05");
+      expect(document.activeElement).toBe(input);
+      await h.change(input, "2026-11-28");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-11-28"]);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
+    });
+
+    it("commits with the popover's Complete button and spawns the next occurrence of a repeating task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 🔁 every week" }, settings: SHOW_DONE });
+      await open(h, "a");
+      await openPopover(h);
+      await h.click(h.button("Complete", popover()!));
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 🔁 every week ✅ 2026-12-04", "- [ ] a 📅 2026-12-12 🔁 every week"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Cancel the popover]]
+    it("closes the popover without changes on Escape, Cancel and a click outside", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      await h.press("Escape", {}, input);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
+      expect(document.activeElement).toBe(h.button("Complete", d(h)));
+
+      await openPopover(h);
+      await h.click(h.button("Cancel", popover()!));
+      expect(popover()).toBeNull();
+
+      await openPopover(h);
+      const title = field<HTMLTextAreaElement>(h, "title");
+      title.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      await settle();
+      expect(popover()).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No future completion date]]
+    it("disables the popover's Complete for a date after today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      await h.change(input, "2026-12-06");
+      expect(h.button("Complete", popover()!).disabled).toBe(true);
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day]]
+    it("has no menu on Reopen", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: SHOW_DONE });
+      await h.click(h.$(".sx-done-head")!);
+      await open(h, "a");
+      await h.contextmenu(h.button("Reopen", d(h)));
+      expect(() => h.menu).toThrow();
+    });
+  });
+
   describe("shortcuts in tooltips", () => {
     // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#Close and Complete tooltips]]
     it("names Escape on the close button and Ctrl+Shift+Enter on Complete", async () => {

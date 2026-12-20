@@ -64,9 +64,10 @@ An empty title SHALL be ignored and the old title kept.
 
 ### Requirement: Completing, failing and reopening
 
-Completing an open task SHALL set its status to `[x]` and its completion date to today. Marking an
-open task as failed SHALL set its status to `[-]` and its failure date to today. Toggling a
-completed or failed task SHALL reopen it and remove the completion date.
+Completing an open task SHALL set its status to `[x]` and its completion date to today, or to the
+date the user chose when completing it on another day (see task-detail "Completing on another
+day"). Marking an open task as failed SHALL set its status to `[-]` and its failure date to today.
+Toggling a completed or failed task SHALL reopen it and remove the completion date.
 
 #### Scenario: Complete a task
 - **GIVEN** today is 2026-12-05

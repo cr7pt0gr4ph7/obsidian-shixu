@@ -1640,8 +1640,9 @@ export class TaskStore extends Events {
     await this.persist(hit.list, emit);
   }
 
+  /** Complete (or with `fail`, fail) an open task, or reopen a closed one; `completedAt` dates the completion on another day than today */
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
-  async toggle(id: string, fail = false) {
+  async toggle(id: string, fail = false, completedAt?: string) {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
@@ -1657,7 +1658,7 @@ export class TaskStore extends Events {
       t.completedAt = null;
     } else {
       t.status = fail ? "-" : "x";
-      t.completedAt = today();
+      t.completedAt = completedAt || today();
       if (!fail && t.repeat) {
         this.spawnNextRepeatIfNeeded(hit.list, t);
       }

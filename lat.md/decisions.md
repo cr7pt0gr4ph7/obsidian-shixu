@@ -1011,3 +1011,32 @@ Use Obsidian's icon set alone: an icon renamed in a newer Lucide (or not yet pre
 </option>
 
 - motivated_by:: [[constraints#Obsidian's icon set varies by version]] {weight: primary}
+
+## Completion date from the Complete button's menu
+
+A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" at once, "Completed on…" through a date popover.
+
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The completion date (`✅`) could otherwise only be changed in the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+
+The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
+
+<option outcome="chosen">
+
+Right-click menu on "Complete", with a popover for any date.
+
+</option>
+
+<option outcome="rejected">
+
+A completion date field in the drawer body: it would take a row from every open task for something rarely needed.
+
+</option>
+
+<option outcome="rejected">
+
+A `⋯` or chevron next to "Complete" that opens the same menu: no room in the phone footer, and a smaller primary button.
+
+</option>
+
+- motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
+- -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}

@@ -57,7 +57,7 @@ Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. S
 
 * **Instant List Switching & Soft Color Coding**: Tap the color-coded list pill at the top-left of the detail drawer to move a task between lists; subtle pastel accents distinguish dates, recurrence, tags, and notes at a glance.
 
-* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach.
+* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick.
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
