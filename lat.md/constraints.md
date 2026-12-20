@@ -115,3 +115,11 @@ Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and
 Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
 
 - constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}
+
+## Obsidian's icon set varies by version
+
+Obsidian ships its own copy of Lucide and renames or drops icons between versions, so an icon name that `setIcon()` draws in one release can draw nothing in another. Shixu supports 1.7.2 and later. Source: Obsidian API (`setIcon`, `getIcon`).
+
+Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
+
+- constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}

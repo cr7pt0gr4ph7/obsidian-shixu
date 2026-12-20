@@ -985,3 +985,29 @@ Moving the focus during keydown and letting the browser deliver the character to
 </option>
 
 - motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: primary, note: "a collapsed section hides the input the text belongs in"}
+
+## Bundled Lucide icons
+
+Every icon the plugin draws is bundled from the `lucide` package; on load, the plugin adds the ones Obsidian doesn't know with `addIcon()` and removes exactly those again on unload.
+
+Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. A test scans `src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used. List icons from the frontmatter are limited to the curated set, which is bundled too.
+
+<option id="register-missing" outcome="chosen">
+
+Add only the icons `getIcon()` doesn't find, under their plain names, and remove those on unload.
+
+</option>
+
+<option id="register-all-prefixed" outcome="rejected">
+
+Add every bundled icon under a plugin prefix (`shixu-check`) and draw only those: the icons would stop following Obsidian's own Lucide version, and every call site would need the prefix.
+
+</option>
+
+<option id="rely-on-obsidian" outcome="rejected">
+
+Use Obsidian's icon set alone: an icon renamed in a newer Lucide (or not yet present in an older Obsidian) leaves an empty button.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian's icon set varies by version]] {weight: primary}

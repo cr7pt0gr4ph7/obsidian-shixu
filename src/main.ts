@@ -17,6 +17,7 @@ import {
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
 import { savingNotice } from "./savingNotice";
+import { registerMissingIcons, unregisterIcons } from "./icons";
 import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
@@ -27,9 +28,12 @@ export default class ShixuPlugin extends Plugin {
   private firstLoad: Promise<void> | null = null;
   /** The date the day rollover last saw */
   private currentDay = today();
+  /** Bundled Lucide icons this plugin added to Obsidian's icon set on load, removed again on unload */
+  private addedIcons: string[] = [];
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
   async onload() {
+    this.addedIcons = registerMissingIcons();
     let loaded: Partial<ShixuSettings> = {};
     try {
       const raw: unknown = await this.loadData();
@@ -183,6 +187,8 @@ export default class ShixuPlugin extends Plugin {
   }
 
   onunload() {
+    unregisterIcons(this.addedIcons);
+    this.addedIcons = [];
     this.store?.writes.dispose();
     if (this.reloadTimer !== null) {
       window.clearTimeout(this.reloadTimer);
