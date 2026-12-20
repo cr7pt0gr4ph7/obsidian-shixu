@@ -323,11 +323,28 @@ $task-two-rows-max: 480px;
   font-size: 9.5px;
 }
 
+// A subtask's batch checkbox takes the place of its smaller circle, so batch mode doesn't move the subtask's title
+.sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  flex-basis: 15px;
+}
+
 @include phone {
-  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle {
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle,
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
     width: 16px !important;
     height: 16px !important;
+  }
+
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle {
     font-size: 10px !important;
+  }
+
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
+    min-width: 16px;
+    flex-basis: 16px;
   }
 }
 

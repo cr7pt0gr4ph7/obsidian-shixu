@@ -1992,11 +1992,29 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /**
+   * The tasks among `ids` that are not inside another task among `ids`: a selected subtask of a selected task travels
+   * with it when the selection is moved or deleted
+   */
+  // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
+  private outermostHits(ids: string[]): { list: ListInfo; task: TaskNode }[] {
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const inner = new Set<string>();
+    const walk = (t: TaskNode) => {
+      for (const c of t.children) {
+        inner.add(c.id);
+        walk(c);
+      }
+    };
+    for (const h of hits) walk(h.task);
+    return hits.filter((h, i) => !inner.has(h.task.id) && hits.findIndex((o) => o.task === h.task) === i);
+  }
+
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchMove(ids: string[], targetName: string) {
     const target = this.list(targetName);
     if (!target) return 0;
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list !== target);
+    const hits = this.outermostHits(ids).filter((x) => x.list !== target);
     if (!hits.length) return 0;
     const affected = [...new Set([...hits.map((h) => h.list), target])];
     this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
@@ -2011,7 +2029,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchDelete(ids: string[]) {
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/settings/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { apiVersion } from "obsidian";
+import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
-import { TASKS, setup, text } from "./harness";
+import { BASE_SETTINGS, TASKS, setup, text } from "./harness";
 
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
@@ -709,16 +709,24 @@ describe("settings", () => {
     const NAME = "Click selects only one task in batch mode";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
-    it("has a described Customizations section with the batch click setting, off by default", async () => {
-      const h = await setup({ files: { Home: "" } });
+    it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
+      const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
+      const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h);
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
       expect(section(t.el, "Customizations")).toEqual([NAME]);
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
-      expect(t.toggle(NAME).checked).toBe(false);
-      expect(h.settings.batchClickSelectsOnly).toBe(false);
+      const select = t.select(NAME);
+      expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+        ["on", "On"],
+        ["desktop", "Desktop only"],
+        ["mobile", "Mobile only"],
+        ["off", "Off"],
+      ]);
+      expect(select.value).toBe("desktop");
+      expect(h.settings.batchClickSelectsOnly).toBe("desktop");
       // between General and Markdown fields; help stays last
       expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown fields"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
@@ -733,13 +741,46 @@ describe("settings", () => {
       await h.click(line("b"));
       expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
       const t = settingsTab(h);
-      t.toggle(NAME).click();
+      await h.change(t.select(NAME), "on");
       await h.click(line("c"));
       expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
       expect((h.$(".sx-batch-chk", h.row("c")) as HTMLInputElement).checked).toBe(true);
       await h.restart();
-      expect(h.settings.batchClickSelectsOnly).toBe(true);
-      expect(settingsTab(h).toggle(NAME).checked).toBe(true);
+      expect(h.settings.batchClickSelectsOnly).toBe("on");
+      expect(settingsTab(h).select(NAME).value).toBe("on");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Single selection by click on some devices]]
+    it.each([
+      ["desktop", false, true],
+      ["desktop", true, false],
+      ["mobile", false, false],
+      ["mobile", true, true],
+      ["on", true, true],
+      ["off", false, false],
+    ] as const)("with %s, on a mobile device: %s, a click selects only one task: %s", async (choice, mobile, only) => {
+      const was = Platform.isMobile;
+      Platform.isMobile = mobile;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", batchClickSelectsOnly: choice } });
+        const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+        await h.click(h.button("Batch"));
+        await h.click(line("a"));
+        await h.click(line("b"));
+        expect(text(h.$(".sx-batch-count"))).toBe(only ? "1 selected" : "2 selected");
+      } finally {
+        Platform.isMobile = was;
+      }
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Saved value of the former toggle]]
+    it.each([
+      [true, "on"],
+      [false, "off"],
+    ] as const)("reads the former toggle's saved %s as %s", async (saved, choice) => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
+      expect(h.settings.batchClickSelectsOnly).toBe(choice);
+      expect(settingsTab(h).select(NAME).value).toBe(choice);
     });
   });
 

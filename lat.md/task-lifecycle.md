@@ -111,7 +111,7 @@ Deleting removes the task's lines, subtasks and note included, without asking; u
 
 ## Batch actions
 
-In batch mode the user selects several top-level tasks and completes, reschedules ("Today", "Tomorrow"), moves or deletes them at once, as a single undo step.
+In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves or deletes them at once, as a single undo step.
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
@@ -133,11 +133,20 @@ Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and 
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
-Outside batch mode, Shift+Click on a top-level row turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
+Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
 
 - defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
 
-Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]) makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+
+### Subtasks in a selection
+
+Subtask rows get batch checkboxes too and are selected one by one; a selected subtask moved or deleted with its selected parent stays under it.
+
+- defines:: [[openspec:task-rows#Batch selection of subtasks]]
+- defines:: [[openspec:task-operations#Batch actions on subtasks]]
+
+A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
 
 ## Undo
 

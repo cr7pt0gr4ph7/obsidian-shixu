@@ -12,6 +12,8 @@ import {
   isValidPropertyName,
   LIST_PROPERTY_KEYS,
   ListPropertyKey,
+  PLATFORM_CHOICES,
+  PlatformChoice,
 } from "./settings";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
@@ -433,7 +435,12 @@ export class ShixuSettingTab extends PluginSettingTab {
         {
           name: tr("settings.batchClickSelectsOnly"),
           desc: tr("settings.batchClickSelectsOnlyDesc"),
-          control: { type: "toggle", key: "batchClickSelectsOnly" },
+          control: {
+            type: "dropdown",
+            key: "batchClickSelectsOnly",
+            defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
+            options: platformChoiceOptions(),
+          },
         },
       ],
     };
@@ -595,4 +602,15 @@ export class ShixuSettingTab extends PluginSettingTab {
       ],
     };
   }
+}
+
+/** Dropdown options of a `PlatformChoice` setting, in the order of `PLATFORM_CHOICES` */
+function platformChoiceOptions(): Record<PlatformChoice, string> {
+  const label: Record<PlatformChoice, string> = {
+    on: tr("settings.platformOn"),
+    desktop: tr("settings.platformDesktop"),
+    mobile: tr("settings.platformMobile"),
+    off: tr("settings.platformOff"),
+  };
+  return Object.fromEntries(PLATFORM_CHOICES.map((c) => [c, label[c]])) as Record<PlatformChoice, string>;
 }

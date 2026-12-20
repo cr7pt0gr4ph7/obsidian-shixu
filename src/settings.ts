@@ -4,6 +4,27 @@ import { QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
 
 export type SortMode = "smart" | "time" | "manual";
+
+/** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
+export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
+
+export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
+
+/**
+ * A saved value as a `PlatformChoice`: a legacy boolean of a setting that used to be a toggle becomes "on" (`true`) or
+ * "off" (`false`), a valid choice stays as it is, and anything else becomes `fallback`
+ */
+// @tg: implements:: [[openspec:settings#Customizations]]
+export function toPlatformChoice(value: unknown, fallback: PlatformChoice): PlatformChoice {
+  if (value === true) return "on";
+  if (value === false) return "off";
+  return PLATFORM_CHOICES.includes(value as PlatformChoice) ? (value as PlatformChoice) : fallback;
+}
+
+/** Whether a `PlatformChoice` setting applies on this device (`mobile`: Obsidian runs as its mobile app) */
+export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): boolean {
+  return choice === "on" || choice === (mobile ? "mobile" : "desktop");
+}
 export type BoardLayout = "list" | "kanban";
 
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
@@ -75,8 +96,8 @@ export interface ShixuSettings {
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
-  /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
-  batchClickSelectsOnly: boolean;
+  /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
+  batchClickSelectsOnly: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -125,7 +146,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   daySpan: 3,
   railWidth: 196,
   collapsedRailGroups: { favorites: false, lists: false, tags: false },
-  batchClickSelectsOnly: false,
+  batchClickSelectsOnly: "desktop",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,

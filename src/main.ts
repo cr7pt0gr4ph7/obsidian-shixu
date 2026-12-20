@@ -4,7 +4,7 @@ import { tr } from "./i18n";
 import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { buildDailyMarkdownReport } from "./stats";
-import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings } from "./settings";
+import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -51,6 +51,8 @@ export default class ShixuPlugin extends Plugin {
     this.settings.listIcons = Object.assign({}, loaded.listIcons || {});
     this.settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
     this.settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
+    // Was a toggle before it could be limited to desktop or mobile devices
+    this.settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
 
     this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     this.settings.emojiShorthands = loaded.emojiShorthands === true;
