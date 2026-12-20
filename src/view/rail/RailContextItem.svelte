@@ -11,11 +11,12 @@
     name,
     color,
     iconId,
+    tip,
     count,
     active,
-  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; count: number; active: boolean } = $props();
+  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; tip: string; count: number; active: boolean } = $props();
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:6881fa730ed6"}
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:cbae66d55e7e"}
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
@@ -26,13 +27,13 @@
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
-  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:6881fa730ed6"}
+  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:cbae66d55e7e"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
     openContextDialog(ctx, name);
   }
 
-  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:6881fa730ed6"}
+  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:cbae66d55e7e"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -45,6 +46,7 @@
   class="sx-rail-item sx-rail-context-item sx-rail-has-more"
   class:is-active={active}
   data-rail-key="contexts:{name}"
+  {@attach tooltip(tip, { placement: "right" })}
   {onclick}
   oncontextmenu={openMenu}
 >

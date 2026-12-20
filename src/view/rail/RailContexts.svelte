@@ -1,7 +1,7 @@
 <script lang="ts">
   // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks
   import { tr } from "../../i18n";
-  import { inContext, inNoContext } from "../../contexts";
+  import { contextTagsLabel, inContext, inNoContext } from "../../contexts";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { openContextDialog } from "./menus";
@@ -23,7 +23,7 @@
       for (const l of ctx.store.lists) for (const t of l.tasks) if (t.status === " " && test(t)) open++;
       return open;
     };
-    const items = contexts.map((c) => ({ name: c.name, color: c.color, icon: c.icon, open: count((t) => inContext(t, c)) }));
+    const items = contexts.map((c) => ({ name: c.name, color: c.color, icon: c.icon, tip: contextTagsLabel(c), open: count((t) => inContext(t, c)) }));
     const choice = ctx.activeChoice();
     return {
       items,
@@ -35,7 +35,7 @@
     };
   });
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:77eea2c7dfe9"}
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:b2cbc66f374a"}
   function clear() {
     ctx.mobileNavOpen = false;
     void ctx.setActiveContext(null);
@@ -58,7 +58,7 @@
       <div class="sx-rail-empty-context">{tr("view.noContextsYet")}</div>
     {:else}
       {#each info.items as c (c.name)}
-        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} count={c.open} active={info.active === c.name} />
+        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={info.active === c.name} />
       {/each}
       <RailUnassignedItem {ctx} count={info.unassigned} active={info.unassignedActive} />
     {/if}

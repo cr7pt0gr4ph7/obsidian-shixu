@@ -29,7 +29,9 @@
       from it. Verify: tests for "Context color and icon".
 - [x] 3.5 "Unassigned" at the end of "My contexts", chosen like a context and saved as a choice of
       its own. Verify: tests for "Unassigned tasks".
-- [x] 3.6 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
+- [x] 3.6 Context pills at the end of the filter bar of "All". Verify: tests for "Context pills in
+      All".
+- [x] 3.7 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
 
 ## 4. Traceability and docs
 

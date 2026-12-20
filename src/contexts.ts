@@ -1,6 +1,7 @@
 // Contexts ("Work", "Home"): named sets of tags. A task belongs to a context when it or one of its subtasks has
 // one of the context's tags; choosing a context in the sidebar narrows every board to its tasks (see
-// `matchesFilters`). Contexts are kept in the settings, together with the name of the chosen one.
+// `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
+import { tr } from "./i18n";
 import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "./store";
 import { isValidTag } from "./tags";
 
@@ -81,6 +82,13 @@ export function validChoice(raw: unknown, contexts: readonly TaskContext[]): Con
   if (r.kind === "unassigned") return { kind: "unassigned" };
   const c = r.kind === "context" && typeof r.name === "string" ? findContext(contexts, r.name) : null;
   return c ? { kind: "context", name: c.name } : null;
+}
+
+/** The tooltip of a context's sidebar entry: its tags, marking those that include their sub-tags */
+export function contextTagsLabel(c: Pick<TaskContext, "tags">): string {
+  if (!c.tags.length) return tr("view.contextNoTags");
+  const tags = c.tags.map((t) => (t.includeSubtags ? tr("view.contextTagWithSubtags", { tag: `#${t.tag}` }) : `#${t.tag}`));
+  return tr("view.contextTagsTip", { tags: tags.join(tr("view.contextTagSep")) });
 }
 
 /** The context named `name` (case ignored), or null */

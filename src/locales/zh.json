@@ -627,6 +627,11 @@
     "contextNameTaken": "已存在名为「{{name}}」的情境",
     "invalidContextTag": "「{{tag}}」不是有效的标签",
     "saveContext": "保存",
-    "unassigned": "未归类"
+    "unassigned": "未归类",
+    "contextTagsTip": "标签：{{tags}}",
+    "contextTagWithSubtags": "{{tag}}（含子标签）",
+    "contextTagSep": "、",
+    "contextNoTags": "还没有标签：编辑情境以添加",
+    "unassignedTip": "不属于任何情境的任务"
   }
 }

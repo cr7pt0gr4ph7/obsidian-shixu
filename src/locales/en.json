@@ -656,6 +656,11 @@
     "contextNameTaken": "A context named \"{{name}}\" already exists",
     "invalidContextTag": "\"{{tag}}\" is not a valid tag",
     "saveContext": "Save",
-    "unassigned": "Unassigned"
+    "unassigned": "Unassigned",
+    "contextTagsTip": "Tags: {{tags}}",
+    "contextTagWithSubtags": "{{tag}} (with sub-tags)",
+    "contextTagSep": ", ",
+    "contextNoTags": "No tags yet: edit the context to add some",
+    "unassignedTip": "Tasks that belong to no context"
   }
 }

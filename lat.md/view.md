@@ -132,6 +132,10 @@ A top-level task is in a context when it or a subtask has one of its tags, case 
 
 While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[src/contexts.ts#inNoContext]]). The choice is a [[src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
 
+The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
+
+An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip.
+
 Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
 Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
@@ -145,6 +149,7 @@ Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svel
 - defines:: [[openspec:contexts#Counts in a chosen context]]
 - defines:: [[openspec:contexts#Context menu]]
 - defines:: [[openspec:contexts#Unassigned tasks]]
+- defines:: [[openspec:contexts#Context pills in All]]
 
 See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
 
@@ -340,7 +345,7 @@ The same text serves both, so screen readers hear what the tooltip shows, shortc
 
 Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
 
-- **Right** of the sidebar's sections, lists, tags and folders, of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
+- **Right** of the sidebar's sections, lists, tags, folders and contexts (including "Unassigned"), of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
 - **Top** of the buttons in the sidebar's group heads, of the icon and pin button inside a sidebar row, of the settings button at the foot of the sidebar, of the buttons at the bottom of dialogs and the detail drawer, of subtask rows' grips and delete buttons, of the inline add row and its buttons, of list fields with suggestions, of the tag fields of the context dialog and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
 - **Bottom** (Obsidian's default) everywhere else, such as the header, the filter bars and the controls of task rows.
 

@@ -56,6 +56,15 @@ describe("contexts", () => {
       expect(badge(contextItem(h, "Home"))).toBe("1");
     });
 
+    // @tg: verifies:: [[openspec:contexts#My contexts group#Entry tooltip]]
+    it("shows the tags of a context in its tooltip, to the right", async () => {
+      const work: TaskContext = { ...WORK, tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: false }] };
+      const h = await setup({ settings: { contexts: [work, { ...HOME, name: "Empty", tags: [] }] } });
+      expect(contextItem(h, "Work").getAttribute("aria-label")).toBe("Tags: #work (with sub-tags), #office");
+      expect(contextItem(h, "Work").dataset.tooltipPosition).toBe("right");
+      expect(contextItem(h, "Empty").getAttribute("aria-label")).toBe("No tags yet: edit the context to add some");
+    });
+
     // @tg: verifies:: [[openspec:contexts#My contexts group#No contexts]]
     it("shows a hint without contexts", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a" } });
@@ -308,6 +317,8 @@ describe("contexts", () => {
       expect(text(unassigned(h)!.querySelector(".sx-rail-label"))).toBe("Unassigned");
       expect(badge(unassigned(h)!)).toBe("2");
       expect(unassigned(h)!.querySelector(".sx-rail-more")).toBeNull();
+      expect(unassigned(h)!.getAttribute("aria-label")).toBe("Tasks that belong to no context");
+      expect(unassigned(h)!.dataset.tooltipPosition).toBe("right");
     });
 
     // @tg: verifies:: [[openspec:contexts#Unassigned tasks#No entry without contexts]]
@@ -358,6 +369,61 @@ describe("contexts", () => {
       expect(h.saved.activeContext).toBeNull();
       expect(unassigned(h)).toBeNull();
       expect(h.titles()).toEqual(["a", "b", "c"]);
+    });
+  });
+
+  describe("context pills in All", () => {
+    const pills = (h: Harness) => h.$$(".sx-filterbar .sx-filter-context");
+    const pill = (h: Harness, label: string) => pills(h).find((el) => text(el) === label)!;
+
+    // @tg: verifies:: [[openspec:contexts#Context pills in All#Pills after the tags]]
+    it("ends the filter bar of All with a separator and the contexts, then Unassigned", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], defaultSection: "list" } });
+      expect(pills(h).map(text)).toEqual(["Work", "Home", "Unassigned"]);
+      const bar = [...h.$(".sx-filterbar")!.children];
+      const first = bar.indexOf(pills(h)[0]);
+      expect(bar[first - 1].classList).toContain("sx-filter-sep");
+      expect(bar.slice(first).every((el) => el.classList.contains("sx-filter-context"))).toBe(true);
+      expect(bar.slice(0, first).some((el) => el.classList.contains("sx-filter-tag"))).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context pills in All#Choose a context from its pill]]
+    it("chooses a context from its pill", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      await h.click(pill(h, "Work"));
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
+      expect(pill(h, "Work").classList).toContain("is-active");
+      expect(pill(h, "Unassigned").classList).not.toContain("is-active");
+      expect(contextItem(h, "Work").classList).toContain("is-active");
+      expect(h.titles()).toEqual(["a"]);
+      await h.click(pill(h, "Unassigned"));
+      expect(h.titles()).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context pills in All#Clear from the pill]]
+    it("clears the choice from the chosen pill, but not with Remove all filters", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], activeContext: { kind: "unassigned" }, defaultSection: "list" } });
+      expect(pill(h, "Unassigned").classList).toContain("is-active");
+      h.ctx.activeTag = "work";
+      await settle();
+      await h.click(h.$(".sx-filterbar .sx-filter-clear-all")!);
+      expect(h.saved.activeContext ?? { kind: "unassigned" }).toEqual({ kind: "unassigned" });
+      expect(pill(h, "Unassigned").classList).toContain("is-active");
+      await h.click(pill(h, "Unassigned"));
+      expect(h.saved.activeContext).toBeNull();
+      expect(h.titles()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context pills in All#No pills without contexts or outside All]]
+    it("shows no pills without contexts, in a single list or on My day", async () => {
+      const none = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { defaultSection: "list" } });
+      expect(pills(none)).toHaveLength(0);
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      await h.click(h.$('.sx-rail-lists [data-rail-key="lists:list:Inbox"]')!);
+      expect(h.ctx.section).toBe("single-list");
+      expect(pills(h)).toHaveLength(0);
+      await h.click(h.railItem("My day"));
+      expect(pills(h)).toHaveLength(0);
     });
   });
 

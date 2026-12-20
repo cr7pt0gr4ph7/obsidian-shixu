@@ -12,7 +12,8 @@ narrows every board, the sidebar counts and the statistics.
 The sidebar SHALL show a collapsible group "My contexts" between the sections and "My favorites".
 Each context SHALL be listed by name, in the order it was created, with the number of open
 top-level tasks in it (hidden when zero) and a `⋯` menu button shown on hover. The number SHALL NOT
-depend on the chosen context. The heading SHALL have a `+` button that opens the "New context"
+depend on the chosen context. Hovering an entry SHALL show a tooltip with the context's tags,
+marking those that include their sub-tags, or a hint that it has no tags yet. The heading SHALL have a `+` button that opens the "New context"
 dialog. Without contexts the group SHALL show the hint "No contexts yet". Collapsing the group SHALL
 be saved like the other sidebar groups.
 
@@ -24,6 +25,10 @@ be saved like the other sidebar groups.
 - **GIVEN** the contexts `Work` (`#work`) and `Home` (`#home`), and the open task `- [ ] c #home`
 - **WHEN** the user chooses `Work`
 - **THEN** `Home` still shows 1
+
+#### Scenario: Entry tooltip
+- **GIVEN** the context `Work` with the tags `work` (Include sub-tags on) and `office` (off), and the context `Empty` without tags
+- **THEN** the tooltip of `Work` reads "Tags: #work (with sub-tags), #office", and that of `Empty` says it has no tags yet
 
 #### Scenario: No contexts
 - **GIVEN** no context is defined
@@ -180,7 +185,8 @@ number of open top-level tasks belonging to no context (hidden when zero). Click
 it in place of a context: every board, count and statistic then covers only the tasks that belong
 to no context, as for a chosen context. Choosing a context replaces it and choosing it replaces a
 chosen context; clicking it again or the `×` in the heading SHALL clear it. The choice SHALL be
-saved. "Unassigned" SHALL have no menu and no `⋯` button. Deleting the last context while
+saved. Its tooltip SHALL explain that it stands for the tasks in no context. "Unassigned" SHALL
+have no menu and no `⋯` button. Deleting the last context while
 "Unassigned" is chosen SHALL clear the choice.
 
 #### Scenario: Unassigned entry
@@ -210,6 +216,33 @@ saved. "Unassigned" SHALL have no menu and no `⋯` button. Deleting the last co
 - **GIVEN** the only context `Work`, and "Unassigned" is chosen
 - **WHEN** the user deletes `Work`
 - **THEN** nothing is chosen and every task is shown
+
+### Requirement: Context pills in All
+
+While at least one context exists, the filter bar of "All" SHALL end with a separator followed by
+one pill per context, in the order of "My contexts", and a pill "Unassigned". Clicking a pill SHALL
+choose that context or "Unassigned" exactly like its sidebar entry, and clicking the chosen pill
+again SHALL clear the choice. The chosen pill SHALL be shown active. The pills SHALL NOT appear in
+a single list or on other boards, and "Remove all filters" SHALL leave the choice alone.
+
+#### Scenario: Pills after the tags
+- **GIVEN** the contexts `Work` and `Home`, in that order
+- **WHEN** the user shows "All"
+- **THEN** the filter bar ends with a separator and the pills `Work`, `Home` and `Unassigned`
+
+#### Scenario: Choose a context from its pill
+- **GIVEN** the context `Work` with the tag `work`, and the tasks `- [ ] a #work` and `- [ ] b`
+- **WHEN** the user clicks the pill `Work` in "All"
+- **THEN** `Work` is chosen, its pill and its sidebar entry are active, and only `a` is shown
+
+#### Scenario: Clear from the pill
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** the user clicks the pill `Unassigned`
+- **THEN** nothing is chosen
+
+#### Scenario: No pills without contexts or outside All
+- **GIVEN** no context is defined, or a single list is shown
+- **THEN** the filter bar shows no context pills
 
 ### Requirement: Chosen context narrows every board
 
