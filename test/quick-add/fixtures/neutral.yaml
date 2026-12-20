@@ -1,0 +1,49 @@
+description: Tags, numeric dates and 24-hour times, which need no language
+languages: []
+
+groups:
+  - name: Tags (consistent with Obsidian)
+    cases:
+      - input: "Einkaufen #Küche #Bücher/Größe #straße"
+        expect: { title: Einkaufen, tags: [Küche, Bücher/Größe, straße] }
+      - input: "任务 #工作, #café. #日本語 #tag-a_b #🎉"
+        expect: { title: "任务 , .", tags: [工作, café, 日本語, tag-a_b, 🎉] }
+      - input: "Issue #123 修复"
+        expect: {}
+      - input: "见 [[笔记#章节]] a#b #ok"
+        expect: { title: "见 [[笔记#章节]] a#b", tags: [ok] }
+      - input: "#y2024 #a1 长标签 #abcdefghijklmnopqrstuvwxyz0123"
+        expect: { title: 长标签, tags: [y2024, a1, abcdefghijklmnopqrstuvwxyz0123] }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only a tag]]
+      - input: "#work"
+        expect: { tags: [work] }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates]]
+  - name: Numeric dates
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#Month/day in the past]]
+      - input: Plan 1/10
+        expect: { title: Plan, due: 2027-01-10 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#Recent past stays in the current year]]
+      - input: Plan 7/1
+        expect: { title: Plan, due: 2026-07-01 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#More than 180 days ago]]
+      - input: Plan 6/1
+        expect: { title: Plan, due: 2027-06-01 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#Invalid date]]
+      - input: [x 2/30, x 2026-02-30]
+        expect: {}
+      - input: 年报 12/9
+        expect: { title: 年报, due: 2026-12-09 }
+
+  - name: 24-hour times
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#24-hour times]]
+      - input: x 7:05
+        expect: { title: x, time: "07:05" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#Out-of-range time]]
+      - input: x 25:00
+        expect: {}
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#Version number]]
+      - input: Release 1.2.3
+        expect: {}

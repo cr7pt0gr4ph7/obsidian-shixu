@@ -1,6 +1,6 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr } from "./i18n";
-import { QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
 
 export type SortMode = "smart" | "time" | "manual";
@@ -112,7 +112,7 @@ export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:e4cedd1ef628"}
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2f656d5bf0e9"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   folder: tr("defaults.taskFolder"),
   memoFolder: tr("defaults.memoFolder"),
@@ -130,7 +130,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
-  quickAddLanguages: [...QUICK_ADD_LANGS],
+  quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   dayEmoji: "📅",
   defaultSection: "day",
   hideDone: false,
@@ -164,7 +164,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
  * - Folders: keep the legacy Chinese default folders if they exist in the vault, otherwise use the current language's default folders
  * - Field names: keep Chinese if legacy data exists (data.json or legacy folders), otherwise use the current language
- * - Quick-add parsing languages: Chinese and English both enabled by default
+ * - Quick-add parsing languages: Chinese and English enabled by default, German off
  * Returns the fields that need filling in (fields already fully saved are not returned).
  */
 // @tg: implements:: [[openspec:settings#Initial values of unsaved settings]]

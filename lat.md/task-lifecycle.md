@@ -28,7 +28,9 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 
 Natural-language parsing of a new task's text: tags, dates, weekdays, times, repeat rules and priority words are recognized, removed from the title and applied to the task.
 
-Keywords exist in English and Chinese and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
+Keywords exist in English, Chinese and German (German is opt-in) and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting, while `3pm`, `下午3点`, `15 Uhr` and `9.12.` need their language. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
+
+Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is the coming Friday, today included; `coming friday` / `kommenden Freitag` the next one after today; `next friday` / `下周五` / `nächsten Freitag` the Friday of the next Monday-to-Sunday week.
 
 `每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.
 
@@ -37,6 +39,7 @@ Keywords exist in English and Chinese and only count as whole words; numeric dat
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+- defines:: [[openspec:quick-add-parsing#German keywords and formats]]
 
 ### Context defaults
 
@@ -75,7 +78,7 @@ Giving a task another date: from the task menu, the drawer's quick date buttons,
 
 "This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[src/parser/dates.ts#nextSaturday]], so they always pick the same day.
 
-Quick add also knows `next weekend` / `下周末`, the same day as `next saturday` (7–13 days ahead), and `coming weekend`, the next Saturday after today (1–7 days ahead). On a Saturday both give the Saturday a week later, while `weekend` gives today.
+Quick add also knows `next weekend` / `下周末`, the same day as `next saturday`: the Saturday of the next Monday-to-Sunday week. `coming weekend` is the next Saturday after today (1–7 days ahead). On a Saturday both give the Saturday a week later, while `weekend` gives today; on a Sunday all three give the coming Saturday.
 
 `this weekend` / `本周末` / `这周末` in quick add differs from `weekend` only on a Sunday: Sunday still belongs to this weekend, so it gives today, while `weekend` gives the next Saturday.
 

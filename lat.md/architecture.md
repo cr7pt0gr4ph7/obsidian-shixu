@@ -47,7 +47,9 @@ Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes fol
 
 Text-to-value functions without Obsidian dependencies. The quick-add parser turns a new task's text into title and attributes; the date module formats dates and computes repeat occurrences.
 
-The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day.
+The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day. `next friday` and `next weekend` count in Monday-to-Sunday weeks, like the weekly statistics.
+
+Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
 Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 
@@ -113,4 +115,4 @@ Realizes: [[import]].
 
 ## Tests
 
-Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, and file change fixtures in `test/file-changes/`. See [[testing]].
+Vitest unit tests for the store, parsers and settings in `test/`, UI tests against a fake Obsidian in `test/ui/`, one file per capability, file change fixtures in `test/file-changes/` and quick-add fixtures in `test/quick-add/`. See [[testing]].

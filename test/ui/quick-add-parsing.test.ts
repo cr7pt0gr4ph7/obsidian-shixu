@@ -11,7 +11,7 @@ const preview = (h: Harness) => m(h).querySelector(".sx-smart-preview") as HTMLE
 const chips = (h: Harness) => [...preview(h).querySelectorAll(".sx-smart-chip")].map(text);
 
 /** Boot with an empty list "Home" in the All view; `langs` sets the enabled quick-add languages */
-function boot(langs: ("zh" | "en")[] = ["zh", "en"], opts: SetupOptions = {}) {
+function boot(langs: ("zh" | "en" | "de")[] = ["zh", "en"], opts: SetupOptions = {}) {
   return setup({ files: { Home: "" }, ...opts, settings: { ...ALL, quickAddLanguages: langs, ...(opts.settings ?? {}) } });
 }
 
@@ -45,6 +45,13 @@ describe("quick add parsing", () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...unchanged, ...ALL } });
       expect(h.settings.quickAddLanguages).toEqual(["zh", "en"]);
       expect(await add(h, "Report tomorrow 下午3点")).toMatchObject({ title: "Report", due: "2026-12-06", time: "15:00" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#German off by default]]
+    it("ignores German keywords when the setting was never changed", async () => {
+      const { quickAddLanguages: _, ...unchanged } = BASE_SETTINGS;
+      const h = await setup({ files: { Home: "" }, rawData: { ...unchanged, ...ALL } });
+      expect(await add(h, "Bericht morgen")).toMatchObject({ title: "Bericht morgen", due: null });
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#English keywords ignored when English is disabled]]
@@ -183,11 +190,11 @@ describe("quick add parsing", () => {
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Sunday]]
-    it("gives the Saturday six days later for coming weekend and 13 days later for next weekend on a Sunday", async () => {
+    it("gives the Saturday of the next calendar week for next, coming and plain weekend on a Sunday", async () => {
       const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
       expect(await dues(h, ["next weekend", "下周末", "coming weekend", "weekend"])).toEqual({
-        "next weekend": "2026-12-19",
-        下周末: "2026-12-19",
+        "next weekend": "2026-12-12",
+        下周末: "2026-12-12",
         "coming weekend": "2026-12-12",
         weekend: "2026-12-12",
       });
@@ -208,13 +215,14 @@ describe("quick add parsing", () => {
 
   describe("weekday dates", () => {
     // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Today's weekday]]
-    it("gives today for today's weekday and a week later with next", async () => {
+    it("gives today for today's weekday and a week later with next and coming", async () => {
       const h = await boot();
-      expect(await dues(h, ["saturday", "周六", "next saturday", "下周六"])).toEqual({
+      expect(await dues(h, ["saturday", "周六", "next saturday", "下周六", "coming saturday"])).toEqual({
         saturday: "2026-12-05",
         周六: "2026-12-05",
         "next saturday": "2026-12-12",
         下周六: "2026-12-12",
+        "coming saturday": "2026-12-12",
       });
     });
 
@@ -231,10 +239,30 @@ describe("quick add parsing", () => {
       });
     });
 
-    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday is at least a week ahead]]
-    it("gives the Sunday of next week for next sunday on a Saturday", async () => {
-      const h = await boot(["en"]);
-      expect(await add(h, "x next sunday")).toMatchObject({ title: "x", due: "2026-12-13" });
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday in the middle of the week]]
+    it("gives the weekday of the next calendar week for next and the coming one for this and coming", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["next friday", "下周五", "next monday", "下周一", "friday", "this friday", "coming friday"])).toEqual({
+        "next friday": "2026-12-18",
+        下周五: "2026-12-18",
+        "next monday": "2026-12-14",
+        下周一: "2026-12-14",
+        friday: "2026-12-11",
+        "this friday": "2026-12-11",
+        "coming friday": "2026-12-11",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday on a Sunday]]
+    it("gives tomorrow for next monday on a Sunday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
+      expect(await dues(h, ["next monday", "下周一", "next sunday"])).toEqual({ "next monday": "2026-12-07", 下周一: "2026-12-07", "next sunday": "2026-12-13" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Coming weekday on that weekday]]
+    it("gives a week later for coming friday on a Friday", async () => {
+      const h = await boot(["en"], { now: "2026-12-11T10:00" });
+      expect(await dues(h, ["coming friday", "friday", "this friday"])).toEqual({ "coming friday": "2026-12-18", friday: "2026-12-11", "this friday": "2026-12-11" });
     });
   });
 
@@ -491,6 +519,13 @@ describe("quick add parsing", () => {
       for (const k of ["明天", "下周五", "每3周", "重要", "下午3点半"]) expect(d, k).toContain(k);
     });
 
+    // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#English description]]
+    it("lists English keywords and examples in the English toggle's description", async () => {
+      const h = await boot();
+      const d = desc(h, "English");
+      for (const k of ["tomorrow", "tmr", "next friday", "this friday", "coming friday", "every 3 weeks", "important", "3pm"]) expect(d, k).toContain(k);
+    });
+
     // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Listed in the keyword help]]
     it("lists the weekly repeat on a weekday among the repeat examples", async () => {
       const h = await boot();
@@ -510,6 +545,65 @@ describe("quick add parsing", () => {
 
       // and the parser recognizes them
       expect(await add(h, "x eom")).toMatchObject({ title: "x", due: "2026-12-31" });
+    });
+  });
+  describe("German keywords and formats", () => {
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German sentence]]
+    it("recognizes a German date, time, priority and tag", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "Bericht morgen um 15 Uhr wichtig #arbeit")).toMatchObject({
+        title: "Bericht", due: "2026-12-06", time: "15:00", important: true, urgent: false, tags: ["arbeit"],
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German weekdays]]
+    it("recognizes German weekdays with this, coming and next prefixes", async () => {
+      const h = await boot(["de"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["freitag", "diesen freitag", "am Freitag", "kommenden Freitag", "nächsten Freitag", "nächster freitag"])).toEqual({
+        freitag: "2026-12-11", "diesen freitag": "2026-12-11", "am Freitag": "2026-12-11", "kommenden Freitag": "2026-12-11",
+        "nächsten Freitag": "2026-12-18", "nächster freitag": "2026-12-18",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German repeat]]
+    it("recognizes German repeat rules", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "Joggen täglich")).toMatchObject({ title: "Joggen", repeat: "every day" });
+      expect(await add(h, "Retro alle 2 Wochen")).toMatchObject({ title: "Retro", repeat: "every 2 weeks" });
+      expect(await add(h, "Teamrunde jeden Montag")).toMatchObject({ title: "Teamrunde", repeat: "every week", due: "2026-12-07" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German times and dates]]
+    it("recognizes German times and dates", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "x 9:30 Uhr")).toMatchObject({ title: "x", time: "09:30" });
+      expect(await add(h, "x 9.30 uhr")).toMatchObject({ title: "x", time: "09:30" });
+      expect(await add(h, "x 9.12.")).toMatchObject({ title: "x", due: "2026-12-09" });
+      expect(await add(h, "x 1.2.2027")).toMatchObject({ title: "x", due: "2027-02-01" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#Spelling without umlauts]]
+    it("accepts ue for ü", async () => {
+      const h = await boot(["de"]);
+      expect(await dues(h, ["uebermorgen", "übermorgen"])).toEqual({ uebermorgen: "2026-12-07", übermorgen: "2026-12-07" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German ignored when German is disabled]]
+    it("ignores German keywords and formats when German is off", async () => {
+      const h = await boot(["zh", "en"]);
+      expect(await add(h, "Bericht morgen 15 Uhr 9.12.")).toMatchObject({ title: "Bericht morgen 15 Uhr 9.12.", due: null, time: null });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#German description]]
+    it("lists German keywords and examples in the German toggle's description", async () => {
+      const h = await boot();
+      const tab = h.app.__settingTabs[0];
+      document.body.appendChild(tab.containerEl);
+      tab.display();
+      const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "German (Deutsch)")!;
+      const d = text(s.querySelector(".setting-item-description"));
+      for (const k of ["morgen", "nächsten freitag", "diesen freitag", "kommenden freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
+      expect(d).not.toContain("nächster freitag");
     });
   });
 });

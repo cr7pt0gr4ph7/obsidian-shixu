@@ -312,6 +312,7 @@
     },
     "quickAddHeading": "Quick add parsing",
     "quickAddLang": {
+      "de": "German (Deutsch)",
       "en": "English",
       "zh": "Chinese (中文)"
     },

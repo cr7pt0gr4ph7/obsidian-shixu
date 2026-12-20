@@ -1,0 +1,795 @@
+description: English keywords, times and repeat rules
+languages: [en]
+
+groups:
+  - name: Keywords
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#English only]]
+      - input: "Report tomorrow 3pm important #work"
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true, tags: [work] }
+      - input: Retro every 2 weeks next Monday
+        expect: { title: Retro, repeat: every 2 weeks, due: 2026-12-07 }
+      - input: Standup weekdays 9:30am Important and Urgent
+        expect: { title: Standup, repeat: every weekday, time: "09:30", important: true, urgent: true }
+      - input: Pay rent end of month daily 12pm
+        expect: { title: Pay rent, due: 2026-12-31, repeat: every day, time: "12:00" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#Case-insensitive keywords]]
+      - input: Call TOMORROW
+        expect: { title: Call, due: 2026-12-06 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Dates#End of month]]
+      - input: Pay bills eom
+        expect: { title: Pay bills, due: 2026-12-31 }
+      - input: x next monday
+        expect: { title: x, due: 2026-12-07 }
+
+  - name: Repeat rules
+    cases:
+      - input: x every week
+        expect: { title: x, repeat: every week }
+      - input: x every 2 weeks
+        expect: { title: x, repeat: every 2 weeks }
+      - input: x every weekday
+        expect: { title: x, repeat: every weekday }
+
+  - name: Whole words
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#English keyword inside a word]]
+      - input: Todays plan
+        expect: {}
+      - input: Todays notes on Mondays
+        expect: {}
+      # @tg: verifies:: [[openspec:quick-add-parsing#Whole-word keywords#Multi-word keyword with any whitespace]]
+      - input: "x day   after\ttomorrow"
+        expect: { title: x, due: 2026-12-07 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Priority#Not inside a word]]
+      - input: [importantly x, x!!]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback]]
+  - name: Title fallback
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only a keyword]]
+      - input: tomorrow
+        expect: { due: 2026-12-06 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only keywords]]
+      - input: tomorrow 3pm
+        expect: { due: 2026-12-06, time: "15:00" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+  - name: Weekly repeat on a weekday
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Every Friday in English]]
+      - input: Team lunch every friday
+        expect: { title: Team lunch, repeat: every week, due: 2026-12-11 }
+      - input: every Monday standup
+        expect: { title: standup, repeat: every week, due: 2026-12-07 }
+      - input: Clean every saturday
+        expect: { title: Clean, repeat: every week, due: 2026-12-05 }
+
+  - name: Date keywords on a Saturday
+    cases:
+      - input: [Call Bob today, today Call Bob]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob tomorrow, tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob tmr, tmr Call Bob]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob day after tomorrow, day after tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob in 3 days, in 3 days Call Bob]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob weekend, weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob this weekend, this weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob coming weekend, coming weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob next weekend, next weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob end of month, end of month Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: [Call Bob eom, eom Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+
+  - name: Date keywords on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [Call Bob today, today Call Bob]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob tomorrow, tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob tmr, tmr Call Bob]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob day after tomorrow, day after tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob in 3 days, in 3 days Call Bob]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: [Call Bob weekend, weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob this weekend, this weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob coming weekend, coming weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob next weekend, next weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob end of month, end of month Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: [Call Bob eom, eom Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+
+  - name: Date keywords on a Wednesday
+    today: 2026-12-09
+    cases:
+      - input: [Call Bob today, today Call Bob]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: [Call Bob tomorrow, tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob tmr, tmr Call Bob]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob day after tomorrow, day after tomorrow Call Bob]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob in 3 days, in 3 days Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob weekend, weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob this weekend, this weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob coming weekend, coming weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob next weekend, next weekend Call Bob]
+        expect: { title: Call Bob, due: 2026-12-19 }
+      - input: [Call Bob end of month, end of month Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: [Call Bob eom, eom Call Bob]
+        expect: { title: Call Bob, due: 2026-12-31 }
+
+  - name: Date keywords in the middle of the title
+    cases:
+      - input: Call Bob today later
+        expect: { title: Call Bob later, due: 2026-12-05 }
+      - input: Call Bob tomorrow later
+        expect: { title: Call Bob later, due: 2026-12-06 }
+      - input: Call Bob tmr later
+        expect: { title: Call Bob later, due: 2026-12-06 }
+      - input: Call Bob day after tomorrow later
+        expect: { title: Call Bob later, due: 2026-12-07 }
+      - input: Call Bob in 3 days later
+        expect: { title: Call Bob later, due: 2026-12-08 }
+      - input: Call Bob weekend later
+        expect: { title: Call Bob later, due: 2026-12-05 }
+      - input: Call Bob this weekend later
+        expect: { title: Call Bob later, due: 2026-12-05 }
+      - input: Call Bob coming weekend later
+        expect: { title: Call Bob later, due: 2026-12-12 }
+      - input: Call Bob next weekend later
+        expect: { title: Call Bob later, due: 2026-12-12 }
+      - input: Call Bob end of month later
+        expect: { title: Call Bob later, due: 2026-12-31 }
+      - input: Call Bob eom later
+        expect: { title: Call Bob later, due: 2026-12-31 }
+
+  - name: End of month in different months
+    cases:
+      - input: Call Bob end of month
+        today: 2027-02-10
+        expect: { title: Call Bob, due: 2027-02-28 }
+      - input: Call Bob eom
+        today: 2027-02-10
+        expect: { title: Call Bob, due: 2027-02-28 }
+      - input: Call Bob end of month
+        today: 2028-02-10
+        expect: { title: Call Bob, due: 2028-02-29 }
+      - input: Call Bob eom
+        today: 2028-02-10
+        expect: { title: Call Bob, due: 2028-02-29 }
+      - input: Call Bob end of month
+        today: 2027-04-30
+        expect: { title: Call Bob, due: 2027-04-30 }
+      - input: Call Bob eom
+        today: 2027-04-30
+        expect: { title: Call Bob, due: 2027-04-30 }
+      - input: Call Bob end of month
+        today: 2026-12-31
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: Call Bob eom
+        today: 2026-12-31
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: Call Bob end of month
+        today: 2027-01-01
+        expect: { title: Call Bob, due: 2027-01-31 }
+      - input: Call Bob eom
+        today: 2027-01-01
+        expect: { title: Call Bob, due: 2027-01-31 }
+
+  - name: Relative dates across the year end
+    today: 2026-12-30
+    cases:
+      - input: Call Bob today
+        expect: { title: Call Bob, due: 2026-12-30 }
+      - input: Call Bob tomorrow
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: Call Bob tmr
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: Call Bob day after tomorrow
+        expect: { title: Call Bob, due: 2027-01-01 }
+      - input: Call Bob in 3 days
+        expect: { title: Call Bob, due: 2027-01-02 }
+      - input: Call Bob weekend
+        expect: { title: Call Bob, due: 2027-01-02 }
+      - input: Call Bob next weekend
+        expect: { title: Call Bob, due: 2027-01-09 }
+
+  - name: Weekdays on a Saturday
+    cases:
+      - input: [Call Bob sunday, Call Bob this sunday]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: Call Bob next sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: Call Bob coming sunday
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob monday, Call Bob this monday]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: Call Bob next monday
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: Call Bob coming monday
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob tuesday, Call Bob this tuesday]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: Call Bob next tuesday
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: Call Bob coming tuesday
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob wednesday, Call Bob this wednesday]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob next wednesday
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob coming wednesday
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: [Call Bob thursday, Call Bob this thursday]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob next thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob coming thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob friday, Call Bob this friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob next friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob coming friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob saturday, Call Bob this saturday]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: Call Bob next saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob coming saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+
+  - name: Weekdays on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [Call Bob sunday, Call Bob this sunday]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: Call Bob next sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: Call Bob coming sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: [Call Bob monday, Call Bob this monday]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: Call Bob next monday
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: Call Bob coming monday
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob tuesday, Call Bob this tuesday]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: Call Bob next tuesday
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: Call Bob coming tuesday
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob wednesday, Call Bob this wednesday]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob next wednesday
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob coming wednesday
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: [Call Bob thursday, Call Bob this thursday]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob next thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob coming thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob friday, Call Bob this friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob next friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob coming friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob saturday, Call Bob this saturday]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob next saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob coming saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+
+  - name: Weekdays on a Wednesday
+    today: 2026-12-09
+    cases:
+      - input: [Call Bob sunday, Call Bob this sunday]
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: Call Bob next sunday
+        expect: { title: Call Bob, due: 2026-12-20 }
+      - input: Call Bob coming sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: [Call Bob monday, Call Bob this monday]
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: Call Bob next monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: Call Bob coming monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: [Call Bob tuesday, Call Bob this tuesday]
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: Call Bob next tuesday
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: Call Bob coming tuesday
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: [Call Bob wednesday, Call Bob this wednesday]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob next wednesday
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: Call Bob coming wednesday
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: [Call Bob thursday, Call Bob this thursday]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob next thursday
+        expect: { title: Call Bob, due: 2026-12-17 }
+      - input: Call Bob coming thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob friday, Call Bob this friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob next friday
+        expect: { title: Call Bob, due: 2026-12-18 }
+      - input: Call Bob coming friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob saturday, Call Bob this saturday]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob next saturday
+        expect: { title: Call Bob, due: 2026-12-19 }
+      - input: Call Bob coming saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+
+  - name: Weekdays on a Monday
+    today: 2026-12-07
+    cases:
+      - input: [Call Bob sunday, Call Bob this sunday]
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: Call Bob next sunday
+        expect: { title: Call Bob, due: 2026-12-20 }
+      - input: Call Bob coming sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: [Call Bob monday, Call Bob this monday]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: Call Bob next monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: Call Bob coming monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: [Call Bob tuesday, Call Bob this tuesday]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: Call Bob next tuesday
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: Call Bob coming tuesday
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob wednesday, Call Bob this wednesday]
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: Call Bob next wednesday
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: Call Bob coming wednesday
+        expect: { title: Call Bob, due: 2026-12-09 }
+      - input: [Call Bob thursday, Call Bob this thursday]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob next thursday
+        expect: { title: Call Bob, due: 2026-12-17 }
+      - input: Call Bob coming thursday
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: [Call Bob friday, Call Bob this friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob next friday
+        expect: { title: Call Bob, due: 2026-12-18 }
+      - input: Call Bob coming friday
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob saturday, Call Bob this saturday]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob next saturday
+        expect: { title: Call Bob, due: 2026-12-19 }
+      - input: Call Bob coming saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+
+  - name: Weekdays on a Friday
+    today: 2026-12-11
+    cases:
+      - input: [Call Bob sunday, Call Bob this sunday]
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: Call Bob next sunday
+        expect: { title: Call Bob, due: 2026-12-20 }
+      - input: Call Bob coming sunday
+        expect: { title: Call Bob, due: 2026-12-13 }
+      - input: [Call Bob monday, Call Bob this monday]
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: Call Bob next monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: Call Bob coming monday
+        expect: { title: Call Bob, due: 2026-12-14 }
+      - input: [Call Bob tuesday, Call Bob this tuesday]
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: Call Bob next tuesday
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: Call Bob coming tuesday
+        expect: { title: Call Bob, due: 2026-12-15 }
+      - input: [Call Bob wednesday, Call Bob this wednesday]
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: Call Bob next wednesday
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: Call Bob coming wednesday
+        expect: { title: Call Bob, due: 2026-12-16 }
+      - input: [Call Bob thursday, Call Bob this thursday]
+        expect: { title: Call Bob, due: 2026-12-17 }
+      - input: Call Bob next thursday
+        expect: { title: Call Bob, due: 2026-12-17 }
+      - input: Call Bob coming thursday
+        expect: { title: Call Bob, due: 2026-12-17 }
+      - input: [Call Bob friday, Call Bob this friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: Call Bob next friday
+        expect: { title: Call Bob, due: 2026-12-18 }
+      - input: Call Bob coming friday
+        expect: { title: Call Bob, due: 2026-12-18 }
+      - input: [Call Bob saturday, Call Bob this saturday]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: Call Bob next saturday
+        expect: { title: Call Bob, due: 2026-12-19 }
+      - input: Call Bob coming saturday
+        expect: { title: Call Bob, due: 2026-12-12 }
+
+  - name: Repeat keywords
+    cases:
+      - input: [Call Bob daily, daily Call Bob]
+        expect: { title: Call Bob, repeat: every day }
+      - input: [Call Bob every day, every day Call Bob]
+        expect: { title: Call Bob, repeat: every day }
+      - input: [Call Bob every weekday, every weekday Call Bob]
+        expect: { title: Call Bob, repeat: every weekday }
+      - input: [Call Bob weekdays, weekdays Call Bob]
+        expect: { title: Call Bob, repeat: every weekday }
+      - input: [Call Bob weekly, weekly Call Bob]
+        expect: { title: Call Bob, repeat: every week }
+      - input: [Call Bob every week, every week Call Bob]
+        expect: { title: Call Bob, repeat: every week }
+      - input: [Call Bob monthly, monthly Call Bob]
+        expect: { title: Call Bob, repeat: every month }
+      - input: [Call Bob every month, every month Call Bob]
+        expect: { title: Call Bob, repeat: every month }
+      - input: [Call Bob yearly, yearly Call Bob]
+        expect: { title: Call Bob, repeat: every year }
+      - input: [Call Bob every year, every year Call Bob]
+        expect: { title: Call Bob, repeat: every year }
+
+  - name: Repeat intervals
+    cases:
+      - input: [Call Bob every 1 day, Call Bob every 1 days]
+        expect: { title: Call Bob, repeat: every day }
+      - input: [Call Bob every 2 day, Call Bob every 2 days]
+        expect: { title: Call Bob, repeat: every 2 days }
+      - input: [Call Bob every 3 day, Call Bob every 3 days]
+        expect: { title: Call Bob, repeat: every 3 days }
+      - input: [Call Bob every 12 day, Call Bob every 12 days]
+        expect: { title: Call Bob, repeat: every 12 days }
+      - input: [Call Bob every 1 week, Call Bob every 1 weeks]
+        expect: { title: Call Bob, repeat: every week }
+      - input: [Call Bob every 2 week, Call Bob every 2 weeks]
+        expect: { title: Call Bob, repeat: every 2 weeks }
+      - input: [Call Bob every 3 week, Call Bob every 3 weeks]
+        expect: { title: Call Bob, repeat: every 3 weeks }
+      - input: [Call Bob every 12 week, Call Bob every 12 weeks]
+        expect: { title: Call Bob, repeat: every 12 weeks }
+      - input: [Call Bob every 1 month, Call Bob every 1 months]
+        expect: { title: Call Bob, repeat: every month }
+      - input: [Call Bob every 2 month, Call Bob every 2 months]
+        expect: { title: Call Bob, repeat: every 2 months }
+      - input: [Call Bob every 3 month, Call Bob every 3 months]
+        expect: { title: Call Bob, repeat: every 3 months }
+      - input: [Call Bob every 12 month, Call Bob every 12 months]
+        expect: { title: Call Bob, repeat: every 12 months }
+      - input: [Call Bob every 1 year, Call Bob every 1 years]
+        expect: { title: Call Bob, repeat: every year }
+      - input: [Call Bob every 2 year, Call Bob every 2 years]
+        expect: { title: Call Bob, repeat: every 2 years }
+      - input: [Call Bob every 3 year, Call Bob every 3 years]
+        expect: { title: Call Bob, repeat: every 3 years }
+      - input: [Call Bob every 12 year, Call Bob every 12 years]
+        expect: { title: Call Bob, repeat: every 12 years }
+
+  - name: Interval of zero is left in the title
+    cases:
+      - input: Call Bob every 0 days
+        expect: {}
+      - input: Call Bob every 0 weeks
+        expect: {}
+      - input: Call Bob every 0 months
+        expect: {}
+      - input: Call Bob every 0 years
+        expect: {}
+
+  - name: "Weekly repeat on each weekday, on a Saturday"
+    cases:
+      - input: Call Bob every sunday
+        expect: { title: Call Bob, due: 2026-12-06, repeat: every week }
+      - input: Call Bob every monday
+        expect: { title: Call Bob, due: 2026-12-07, repeat: every week }
+      - input: Call Bob every tuesday
+        expect: { title: Call Bob, due: 2026-12-08, repeat: every week }
+      - input: Call Bob every wednesday
+        expect: { title: Call Bob, due: 2026-12-09, repeat: every week }
+      - input: Call Bob every thursday
+        expect: { title: Call Bob, due: 2026-12-10, repeat: every week }
+      - input: Call Bob every friday
+        expect: { title: Call Bob, due: 2026-12-11, repeat: every week }
+      - input: Call Bob every saturday
+        expect: { title: Call Bob, due: 2026-12-05, repeat: every week }
+
+  - name: "Weekly repeat on each weekday, on a Wednesday"
+    today: 2026-12-09
+    cases:
+      - input: Call Bob every sunday
+        expect: { title: Call Bob, due: 2026-12-13, repeat: every week }
+      - input: Call Bob every monday
+        expect: { title: Call Bob, due: 2026-12-14, repeat: every week }
+      - input: Call Bob every tuesday
+        expect: { title: Call Bob, due: 2026-12-15, repeat: every week }
+      - input: Call Bob every wednesday
+        expect: { title: Call Bob, due: 2026-12-09, repeat: every week }
+      - input: Call Bob every thursday
+        expect: { title: Call Bob, due: 2026-12-10, repeat: every week }
+      - input: Call Bob every friday
+        expect: { title: Call Bob, due: 2026-12-11, repeat: every week }
+      - input: Call Bob every saturday
+        expect: { title: Call Bob, due: 2026-12-12, repeat: every week }
+
+  - name: Priority keywords
+    cases:
+      - input: [Call Bob important, important Call Bob, Call Bob IMPORTANT]
+        expect: { title: Call Bob, important: true }
+      - input: [Call Bob urgent, urgent Call Bob, Call Bob URGENT]
+        expect: { title: Call Bob, urgent: true }
+      - input: [Call Bob important and urgent, important and urgent Call Bob]
+        expect: { title: Call Bob, important: true, urgent: true }
+      - input: [Call Bob urgent and important, urgent and important Call Bob]
+        expect: { title: Call Bob, important: true, urgent: true }
+      - input: [Call Bob !!, "!! Call Bob"]
+        expect: { title: Call Bob, important: true, urgent: true }
+      - input: [Call Bob important urgent, Call Bob urgent important]
+        expect: { title: Call Bob, important: true, urgent: true }
+
+  - name: Keywords inside longer words
+    description: A keyword glued to other letters is part of the title
+    cases:
+      - input: [Call Bob comingx, Call Bob xcoming]
+        expect: {}
+      - input: [Call Bob dailyx, Call Bob xdaily]
+        expect: {}
+      - input: [Call Bob eomx, Call Bob xeom]
+        expect: {}
+      - input: [Call Bob fridayx, Call Bob xfriday]
+        expect: {}
+      - input: [Call Bob importantx, Call Bob ximportant]
+        expect: {}
+      - input: [Call Bob mondayx, Call Bob xmonday]
+        expect: {}
+      - input: [Call Bob monthlyx, Call Bob xmonthly]
+        expect: {}
+      - input: [Call Bob saturdayx, Call Bob xsaturday]
+        expect: {}
+      - input: [Call Bob sundayx, Call Bob xsunday]
+        expect: {}
+      - input: [Call Bob thursdayx, Call Bob xthursday]
+        expect: {}
+      - input: [Call Bob tmrx, Call Bob xtmr]
+        expect: {}
+      - input: [Call Bob todayx, Call Bob xtoday]
+        expect: {}
+      - input: [Call Bob tomorrowx, Call Bob xtomorrow]
+        expect: {}
+      - input: [Call Bob tuesdayx, Call Bob xtuesday]
+        expect: {}
+      - input: [Call Bob urgentx, Call Bob xurgent]
+        expect: {}
+      - input: [Call Bob wednesdayx, Call Bob xwednesday]
+        expect: {}
+      - input: [Call Bob weekdaysx, Call Bob xweekdays]
+        expect: {}
+      - input: [Call Bob weekendx, Call Bob xweekend]
+        expect: {}
+      - input: [Call Bob weeklyx, Call Bob xweekly]
+        expect: {}
+      - input: [Call Bob yearlyx, Call Bob xyearly]
+        expect: {}
+      - input: [Call Bob !!!, Call Bob!!, "!!Call Bob"]
+        expect: {}
+
+  - name: Upper and mixed case
+    cases:
+      - input: [Call Bob TODAY, Call Bob Today]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob TOMORROW, Call Bob Tomorrow]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob TMR, Call Bob Tmr]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: [Call Bob DAY AFTER TOMORROW, Call Bob Day After Tomorrow]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob IN 3 DAYS, Call Bob In 3 Days]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob WEEKEND, Call Bob Weekend]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob THIS WEEKEND, Call Bob This Weekend]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob COMING WEEKEND, Call Bob Coming Weekend]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob NEXT WEEKEND, Call Bob Next Weekend]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob END OF MONTH, Call Bob End Of Month]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: [Call Bob EOM, Call Bob Eom]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: [Call Bob DAILY, Call Bob Daily]
+        expect: { title: Call Bob, repeat: every day }
+      - input: [Call Bob EVERY DAY, Call Bob Every Day]
+        expect: { title: Call Bob, repeat: every day }
+      - input: [Call Bob EVERY WEEKDAY, Call Bob Every Weekday]
+        expect: { title: Call Bob, repeat: every weekday }
+      - input: [Call Bob WEEKDAYS, Call Bob Weekdays]
+        expect: { title: Call Bob, repeat: every weekday }
+      - input: [Call Bob WEEKLY, Call Bob Weekly]
+        expect: { title: Call Bob, repeat: every week }
+      - input: [Call Bob EVERY WEEK, Call Bob Every Week]
+        expect: { title: Call Bob, repeat: every week }
+      - input: [Call Bob MONTHLY, Call Bob Monthly]
+        expect: { title: Call Bob, repeat: every month }
+      - input: [Call Bob EVERY MONTH, Call Bob Every Month]
+        expect: { title: Call Bob, repeat: every month }
+      - input: [Call Bob YEARLY, Call Bob Yearly]
+        expect: { title: Call Bob, repeat: every year }
+      - input: [Call Bob EVERY YEAR, Call Bob Every Year]
+        expect: { title: Call Bob, repeat: every year }
+      - input: [Call Bob NEXT FRIDAY, Call Bob Next Friday]
+        expect: { title: Call Bob, due: 2026-12-11 }
+      - input: [Call Bob EVERY 2 WEEKS, Call Bob Every 2 Weeks]
+        expect: { title: Call Bob, repeat: every 2 weeks }
+
+  - name: Whitespace
+    description: Spaces inside multi-word keywords may be any whitespace; the title's spaces are collapsed
+    cases:
+      - input: [Call Bob day   after   tomorrow, "Call Bob day\tafter\ttomorrow"]
+        expect: { title: Call Bob, due: 2026-12-07 }
+      - input: [Call Bob in   3   days, "Call Bob in\t3\tdays"]
+        expect: { title: Call Bob, due: 2026-12-08 }
+      - input: [Call Bob this   weekend, "Call Bob this\tweekend"]
+        expect: { title: Call Bob, due: 2026-12-05 }
+      - input: [Call Bob coming   weekend, "Call Bob coming\tweekend"]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob next   weekend, "Call Bob next\tweekend"]
+        expect: { title: Call Bob, due: 2026-12-12 }
+      - input: [Call Bob end   of   month, "Call Bob end\tof\tmonth"]
+        expect: { title: Call Bob, due: 2026-12-31 }
+      - input: ["  Call Bob   tomorrow  ", "Call Bob\ttomorrow"]
+        expect: { title: Call Bob, due: 2026-12-06 }
+      - input: a  b   tomorrow  c
+        expect: { title: a b c, due: 2026-12-06 }
+      - input: "  a   b  "
+        expect: { title: a b }
+
+  - name: Only keywords
+    cases:
+      - input: tomorrow
+        expect: { due: 2026-12-06 }
+      - input: tomorrow important
+        expect: { due: 2026-12-06, important: true }
+      - input: daily urgent
+        expect: { repeat: every day, urgent: true }
+      - input: "friday #x"
+        expect: { due: 2026-12-11, tags: [x] }
+
+  - name: Tags named like keywords
+    cases:
+      - input: "Call Bob #tomorrow"
+        expect: { title: Call Bob, tags: [tomorrow] }
+      - input: "Call Bob #important"
+        expect: { title: Call Bob, tags: [important] }
+      - input: "Call Bob #daily"
+        expect: { title: Call Bob, tags: [daily] }
+      - input: "Call Bob #friday"
+        expect: { title: Call Bob, tags: [friday] }
+      - input: "Call Bob #tomorrow tomorrow"
+        expect: { title: Call Bob, due: 2026-12-06, tags: [tomorrow] }
+
+  - name: English times
+    cases:
+      - input: Call Bob 3pm
+        expect: { title: Call Bob, time: "15:00" }
+      - input: Call Bob 3 pm
+        expect: { title: Call Bob, time: "15:00" }
+      - input: Call Bob 3PM
+        expect: { title: Call Bob, time: "15:00" }
+      - input: Call Bob 3p.m.
+        expect: { title: Call Bob, time: "15:00" }
+      - input: Call Bob 3 p.m.
+        expect: { title: Call Bob, time: "15:00" }
+      - input: "Call Bob 3:30pm"
+        expect: { title: Call Bob, time: "15:30" }
+      - input: "Call Bob 3:30PM"
+        expect: { title: Call Bob, time: "15:30" }
+      - input: Call Bob 9am
+        expect: { title: Call Bob, time: "09:00" }
+      - input: Call Bob 9 a.m.
+        expect: { title: Call Bob, time: "09:00" }
+      - input: "Call Bob 9:05am"
+        expect: { title: Call Bob, time: "09:05" }
+      - input: "Call Bob 11:59pm"
+        expect: { title: Call Bob, time: "23:59" }
+      - input: Call Bob 12am
+        expect: { title: Call Bob, time: "00:00" }
+      - input: "Call Bob 12:30am"
+        expect: { title: Call Bob, time: "00:30" }
+      - input: Call Bob 12pm
+        expect: { title: Call Bob, time: "12:00" }
+      - input: Call Bob 1am
+        expect: { title: Call Bob, time: "01:00" }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Times#English time with a space before pm]]
+      - input: "Call Bob 3:30 pm"
+        expect: { title: Call Bob, time: "15:30" }
+      - input: "Call Bob 3:30 P.M."
+        expect: { title: Call Bob, time: "15:30" }
+      - input: "Call Bob 12:30 pm"
+        expect: { title: Call Bob, time: "12:30" }
+      - input: "Call Bob 9:05 am"
+        expect: { title: Call Bob, time: "09:05" }
+      - input: Call Bob 0am
+        expect: {}
+      - input: Call Bob 13pm
+        expect: {}
+      - input: "Call Bob 3:60pm"
+        expect: {}
+      - input: Call Bob 3pmx
+        expect: {}
+      - input: Call Bob x3pm
+        expect: {}
+      - input: "Call Bob 3:5pm"
+        expect: {}
+
+  - name: Several features in one text
+    description: "Date, time, repeat rule, priority and tags together, in different orders"
+    cases:
+      - input: "Report tomorrow 3pm important #work"
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true, tags: [work] }
+      - input: "#work important 3pm tomorrow Report"
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true, tags: [work] }
+      - input: "Standup every weekday 9:30am #team"
+        expect: { title: Standup, time: "09:30", repeat: every weekday, tags: [team] }
+      - input: Retro every 2 weeks next friday 4pm urgent
+        expect: { title: Retro, due: 2026-12-11, time: "16:00", repeat: every 2 weeks, urgent: true }
+      - input: Pay rent monthly end of month important
+        expect: { title: Pay rent, due: 2026-12-31, repeat: every month, important: true }
+      - input: "Team lunch every friday 12pm #team #food"
+        expect: { title: Team lunch, due: 2026-12-11, time: "12:00", repeat: every week, tags: [team, food] }
+      - input: Birthday yearly 12/9
+        expect: { title: Birthday, due: 2026-12-09, repeat: every year }
+      - input: "Sync weekly monday 10:00"
+        expect: { title: Sync, due: 2026-12-07, time: "10:00", repeat: every week }
+      - input: Hike next weekend 7am
+        expect: { title: Hike, due: 2026-12-12, time: "07:00" }
+      - input: "Fix outage today !! #ops"
+        expect: { title: Fix outage, due: 2026-12-05, important: true, urgent: true, tags: [ops] }
+      - input: "Gym daily 6:30am"
+        expect: { title: Gym, time: "06:30", repeat: every day }
+      - input: Taxes 2027-04-15 9am important and urgent
+        expect: { title: Taxes, due: 2027-04-15, time: "09:00", important: true, urgent: true }
+      - input: Call mom this weekend 5 pm
+        expect: { title: Call mom, due: 2026-12-05, time: "17:00" }
+      - input: Review in 3 days urgent important
+        expect: { title: Review, due: 2026-12-08, important: true, urgent: true }
