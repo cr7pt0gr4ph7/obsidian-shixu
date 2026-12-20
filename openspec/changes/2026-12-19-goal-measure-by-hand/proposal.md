@@ -1,3 +1,6 @@
+---
+status: deferred
+---
 ## Why
 
 With `2026-12-19-goals-section` a goal's target counts completed linked tasks: "Read 12 books" works
@@ -5,7 +8,7 @@ when each book is a task. Goals measured in something else ("Run 300 km", "Save 
 kg") cannot be tracked that way. This change proposes the variant the user set aside for later: a
 number the user updates by hand, next to the count from tasks.
 
-**Status: proposed for a later decision. Not scheduled for implementation.**
+**Status: deferred. Not scheduled for implementation.**
 
 ## What Changes
 
