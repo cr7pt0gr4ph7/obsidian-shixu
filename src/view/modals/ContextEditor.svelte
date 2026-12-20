@@ -8,10 +8,10 @@
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";
   import { TagSuggest } from "../suggest/tag";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import AppearancePicker from "./AppearancePicker.svelte";
 
-  // @tg: implements:: [[openspec:contexts#Context dialog]]
+  // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
   let {
     app,
     store,
@@ -91,7 +91,7 @@
   }
 </script>
 
-<input class="sx-modal-input sx-context-name" type="text" placeholder={tr("view.contextName")} aria-label={tr("view.contextName")} bind:value={name} bind:this={nameEl} {onkeydown} />
+<input class="sx-modal-input sx-context-name" type="text" placeholder={tr("view.contextName")} {@attach tooltip(tr("view.contextName"))} bind:value={name} bind:this={nameEl} {onkeydown} />
 
 <AppearancePicker bind:color bind:iconId {usedBy} />
 
@@ -99,18 +99,19 @@
 <div class="sx-context-tags">
   {#each rows as row, i (i)}
     <div class="sx-context-tag-row">
-      <input class="sx-modal-input sx-context-tag" type="text" placeholder="#tag" aria-label={tr("view.contextTag")} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
+      <input class="sx-modal-input sx-context-tag" type="text" placeholder="#tag" {@attach tooltip(tr("view.contextTag"), { placement: "top" })} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
       <label class="sx-toggle sx-context-subtags">
         <input type="checkbox" role="switch" bind:checked={row.includeSubtags} />
         <span>{tr("view.includeSubtags")}</span>
       </label>
-      <button class="sx-context-tag-remove clickable-icon" aria-label={tr("view.removeContextTag")} onclick={() => removeRow(i)} {@attach icon("x")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-context-tag-remove clickable-icon" {@attach tooltip(tr("view.removeContextTag"), { placement: "top" })} onclick={() => removeRow(i)} {@attach icon("x")}></button>
     </div>
   {/each}
   <button class="sx-btn sx-context-add-tag" onclick={addRow}>{tr("view.addContextTag")}</button>
 </div>
 
 <div class="sx-modal-btns">
-  <button class="sx-btn" aria-label={withShortcut(tr("common.cancel"), "Esc")} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn-primary" aria-label={withShortcut(tr("view.saveContext"), "Enter")} onclick={() => void save()}>{tr("view.saveContext")}</button>
+  <button class="sx-btn" {@attach tooltip(withShortcut(tr("common.cancel"), "Esc"), { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn-primary" {@attach tooltip(withShortcut(tr("view.saveContext"), "Enter"), { placement: "top" })} onclick={() => void save()}>{tr("view.saveContext")}</button>
 </div>

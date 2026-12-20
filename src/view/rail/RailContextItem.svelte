@@ -2,7 +2,7 @@
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { listColorClass, listColorVar } from "../../store";
   import { openContextDialog, openContextMenu } from "./menus";
 
@@ -15,7 +15,7 @@
     active,
   }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; count: number; active: boolean } = $props();
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]]
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:f31b5158cbd7"}
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
@@ -26,13 +26,13 @@
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
-  // @tg: implements:: [[openspec:contexts#Context color and icon]]
+  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:f31b5158cbd7"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
     openContextDialog(ctx, name);
   }
 
-  // @tg: implements:: [[openspec:contexts#Context menu]]
+  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:f31b5158cbd7"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -49,13 +49,14 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left">
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(color)}" style:--sx-c={listColorVar(color)} aria-label={tr("view.editContext")} onclick={openEdit} {@attach icon(iconId)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(color)}" style:--sx-c={listColorVar(color)} {@attach tooltip(tr("view.editContext"), { placement: "top" })} onclick={openEdit} {@attach icon(iconId)}></span>
     <span class="sx-rail-label">{name}</span>
   </div>
   <span class="sx-rail-trail">
     <span class="sx-rail-slot">
       {#if count > 0}<span class="sx-rail-badge">{count}</span>{/if}
-      <button class="sx-rail-more clickable-icon" aria-label={tr("view.moreOptions")} onclick={openMenu} {@attach icon("ellipsis")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
   </span>
 </div>

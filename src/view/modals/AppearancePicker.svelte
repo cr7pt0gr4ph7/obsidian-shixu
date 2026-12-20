@@ -2,7 +2,7 @@
   // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker) and icons
   import { tr } from "../../i18n";
   import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "../../store";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { colorName } from "./modals";
 
   let {
@@ -27,7 +27,7 @@
   }
 
   /** Tooltip of the custom swatch: "Choose a custom color", then the custom color and the items with the same hex color on a second line */
-  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]] {reviewed: "fp:229712875dd8"}
   function customTitle(): string {
     if (!custom) return tr("modal.customColor");
     const hex = normalizeHexColor(custom);
@@ -66,7 +66,7 @@
 <div class="sx-appear-sec-title">{tr("modal.color")}</div>
 <div class="sx-appear-colors">
   {#each PALETTE as c (c)}
-    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} aria-label={swatchTitle(c)} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
+    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} {@attach tooltip(swatchTitle(c))} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
   {/each}
   <span class="sx-appear-custom-wrap">
     <button
@@ -74,7 +74,7 @@
       class:is-empty={!custom}
       class:is-on={custom !== null && color === custom}
       style:--sx-c={custom ?? undefined}
-      aria-label={customTitle()}
+      {@attach tooltip(customTitle())}
       onclick={openPicker}
       >{#if custom !== null && color === custom}✓{:else}<span class="sx-appear-plus" {@attach icon("plus")}></span>{/if}</button
     >
@@ -84,7 +84,8 @@
 <div class="sx-appear-sec-title">{tr("modal.icon")}</div>
 <div class="sx-appear-icons {listColorClass(color)}" style:--sx-c={listColorVar(color)}>
   {#each LIST_ICONS as ic (ic.id)}
-    <button class="sx-appear-icon-btn" class:is-on={ic.id === iconId} aria-label={ic.label} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-appear-icon-btn" class:is-on={ic.id === iconId} {@attach tooltip(ic.label)} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
   {/each}
 </div>
 
