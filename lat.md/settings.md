@@ -76,6 +76,14 @@ The "Groups" toggle of the list boards is saved the same way, and so are the hea
 
 - defines:: [[openspec:settings#View preferences]]
 
+### Settings changed outside the plugin
+
+When a sync service or another device changes `data.json`, Obsidian calls the plugin's `onExternalSettingsChange` hook and the plugin loads the file again without a restart.
+
+[[src/main.ts#ShixuPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[src/settings-view.ts#ShixuSettingTab#refreshIfShown]] redraws the settings tab while it is open.
+
+- defines:: [[openspec:settings#Settings changed outside the plugin]]
+
 ## Initial settings
 
 The values the plugin picks and saves on first launch for settings that have no saved value: task folder, memo folder, field names and quick-add languages.

@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
-import { BASE_SETTINGS, TASKS, setup, text } from "./harness";
+import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
@@ -1405,6 +1405,82 @@ describe("settings", () => {
       ]);
       expect(update).toHaveBeenCalledTimes(3);
       expect(display).not.toHaveBeenCalled();
+    });
+  });
+  describe("settings changed outside the plugin", () => {
+    /** Replace data.json as a sync service would (not through the plugin) and tell the plugin, as Obsidian does */
+    async function changeExternally(h: Harness, changes: Record<string, unknown>) {
+      h.data.value = { ...(h.data.value as Record<string, unknown>), ...changes };
+      await h.plugin.onExternalSettingsChange();
+      await settle();
+    }
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced sort order]]
+    it("sorts the open All board by date when the synced settings say Date first", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] late 📅 2026-12-09 [important::yes]\n- [ ] soon 📅 2026-12-06" },
+        settings: { defaultSection: "list", sortMode: "smart" },
+      });
+      expect(h.titles()).toEqual(["late", "soon"]);
+      const saves = h.data.saves;
+      await changeExternally(h, { sortMode: "time" });
+      expect(text(h.$(".sx-sort"))).toBe("Date first");
+      expect(h.titles()).toEqual(["soon", "late"]);
+      expect(h.data.saves).toBe(saves);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced task folder]]
+    it("shows the lists of Projects when the synced task folder changes to it", async () => {
+      const h = await setup({ files: { Home: "- [ ] old", "Projects/Work.md": "# Work\n\n- [ ] new\n" }, settings: { defaultSection: "list" } });
+      expect(h.railLabels()).toContain("Home");
+      await changeExternally(h, { folder: "Projects" });
+      expect(h.railLabels()).toContain("Work");
+      expect(h.railLabels()).not.toContain("Home");
+      expect(h.titles()).toEqual(["new"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced field names]]
+    it("reads [wichtig:: ja] as important after the synced field names change to German words", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [wichtig:: ja]" }, settings: { defaultSection: "list" } });
+      const task = () => h.store.lists.find((l) => l.name === "Home")!.tasks[0];
+      expect(task().important).toBeFalsy();
+      await changeExternally(h, { fieldNames: { ...EN_FIELDS, important: "wichtig", yes: "ja" } });
+      expect(task().title).toBe("a");
+      expect(task().important).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced interface language]]
+    it("shows the open view and the commands in Chinese when the synced language changes to 中文", async () => {
+      const h = await setup({ files: { Home: "" } });
+      expect(text(h.$(".sx-title"))).toBe("My day");
+      await changeExternally(h, { language: "zh" });
+      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(h.command("open").name).toBe("打开任务面板");
+      expect(h.app.__commands.filter((c) => c.id === "open")).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Open settings tab]]
+    it("shows the synced default view in the open settings tab", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "day" } });
+      const t = settingsTab(h);
+      expect(t.select("Default view").value).toBe("day");
+      await changeExternally(h, { defaultSection: "week" });
+      expect(t.select("Default view").value).toBe("week");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Unreadable change]]
+    it("keeps Date first and saves nothing when the changed settings file cannot be read", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { sortMode: "time" } });
+      const saves = h.data.saves;
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      h.app.__pluginData.load = async () => {
+        throw new SyntaxError("Unexpected end of JSON input");
+      };
+      await h.plugin.onExternalSettingsChange();
+      await settle();
+      error.mockRestore();
+      expect(h.settings.sortMode).toBe("time");
+      expect(h.data.saves).toBe(saves);
     });
   });
 });
