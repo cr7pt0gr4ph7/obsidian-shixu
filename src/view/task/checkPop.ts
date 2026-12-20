@@ -1,5 +1,5 @@
 // Checking a task from its completion circle: the circle fills with a short pop, the row slides out to the right
-// (starting while the pop settles)
+// (starting while the circle still pops)
 // and the rows below move up into its place; only then is the task completed, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
 import { tick } from "svelte";
@@ -8,7 +8,7 @@ import type { ShixuViewContext } from "../context.svelte";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
 export const CHECK_POP_MS = 280;
-/** The row starts to slide out while the pop settles, just before it has peaked (at 45 %, about 126 ms) */
+/** The row starts to slide out while the circle still pops, before the pop peaks (at 45 %, about 126 ms) */
 export const SLIDE_DELAY_MS = 70;
 /** The row slides out to the right edge of the card it is in */
 export const SLIDE_OUT_MS = 240;

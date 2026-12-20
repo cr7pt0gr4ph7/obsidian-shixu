@@ -169,7 +169,7 @@ non-empty title, Escape cancels.
 
 Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
 circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL start to slide out
-to the right while the pop settles, just after its peak (about 140 ms after the click), until it is
+to the right while the circle still pops, just before its peak (about 70 ms after the click), until it is
 past the right edge of the list section, column or card it is in (about 240 ms), and the rows below
 it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed only
 after these steps, so rows that leave the open tasks when completed stay visible until the animation
@@ -183,7 +183,7 @@ while the animation plays SHALL stay completed.
 
 #### Scenario: Slide out and close the gap
 - **WHEN** the user clicks the circle of an open task in a list section
-- **THEN** the row starts to slide right while the circle's pop settles, slides until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
+- **THEN** the row starts to slide right while the circle still pops, slides until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
 
 #### Scenario: Double click while popping
 - **WHEN** the user clicks the circle of an open task twice in quick succession

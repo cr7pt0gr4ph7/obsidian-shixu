@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import { css, Harness, setup, text } from "./harness";
+import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
@@ -174,7 +175,7 @@ describe("task rows", () => {
   describe("checking animation", () => {
     const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
     // Pop until the slide starts, slide out, close the gap
-    const ALL_MS = 140 + 240 + 200;
+    const ALL_MS = SLIDE_DELAY_MS + SLIDE_OUT_MS + CLOSE_GAP_MS;
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
     it("fills the circle and keeps the row until the animation has played, then completes the task", async () => {
@@ -208,17 +209,18 @@ describe("task rows", () => {
         section.getBoundingClientRect = () => ({ left: 0, right: 500, top: 0, bottom: 300, width: 500, height: 300 }) as DOMRect;
         row.getBoundingClientRect = () => ({ left: 20, right: 480, top: 40, bottom: 80, width: 460, height: 40 }) as DOMRect;
         await h.click(circle(h, "a"));
-        await h.advance(130);
+        await h.advance(SLIDE_DELAY_MS - 10);
         expect(calls).toHaveLength(0);
-        await h.advance(10); // the slide starts while the pop is still settling
+        await h.advance(10); // the slide starts while the circle still pops
+        expect(SLIDE_DELAY_MS).toBeLessThan(CHECK_POP_MS);
         expect(calls).toHaveLength(1);
         expect(calls[0].el).toBe(row);
         expect(calls[0].frames.at(-1)).toMatchObject({ transform: "translateX(480px)", opacity: 0 });
-        await h.advance(240);
+        await h.advance(SLIDE_OUT_MS);
         expect(calls).toHaveLength(2);
         expect(calls[1].frames.at(-1)).toMatchObject({ height: "0px" });
         expect(h.lines("Home")[0]).toBe("- [ ] a");
-        await h.advance(200);
+        await h.advance(CLOSE_GAP_MS);
         expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
         expect(calls.every((c) => c.cancelled)).toBe(true);
       } finally {
