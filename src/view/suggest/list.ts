@@ -1,4 +1,5 @@
-import { AbstractInputSuggest, App, Notice, setIcon } from "obsidian";
+import { App, Notice, setIcon } from "obsidian";
+import { StableInputSuggest } from "./placement";
 import { tr } from "../../i18n";
 import { listColorClass, listColorVar, type TaskStore } from "../../store";
 import { TextPromptModal } from "../modals/prompt";
@@ -19,7 +20,7 @@ const MAX_LISTS = 50;
  */
 // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:879c3b7519b6"}
 // @tg: implements:: [[openspec:new-task-dialog#List input]] {reviewed: "fp:879c3b7519b6"}
-export class ListSuggest extends AbstractInputSuggest<ListChoice> {
+export class ListSuggest extends StableInputSuggest<ListChoice> {
   private isOpen = false;
   private lastSelectEvent: Event | null = null;
 

@@ -769,6 +769,28 @@ same control of the detail drawer or sidebar search box, with the same text sele
 - **WHEN** the view redraws
 - **THEN** the search box still has focus with the cursor at the same position
 
+### Requirement: Stable suggestion popups
+
+A suggestion popup of an input (lists, tags, folders) SHALL open below the input if it fits there,
+else above it if it fits there, else on the side with more room, scrolling. While it stays open and
+its suggestions change, it SHALL keep its side and its horizontal position as long as it fits there,
+and SHALL only move when it has grown too large for its place.
+
+#### Scenario: List suggestions stay above while typing
+- **GIVEN** the list selector of the detail drawer sits low in the window, so the suggestions of all lists open above it
+- **WHEN** the user types part of a list name, leaving few suggestions that would fit below the input
+- **THEN** the popup stays above the input, its bottom edge where it was
+
+#### Scenario: Popup moves when it no longer fits
+- **GIVEN** a suggestion popup opened below its input with few suggestions
+- **WHEN** the suggestions grow until they no longer fit below the input but fit above it
+- **THEN** the popup moves above the input
+
+#### Scenario: Popup keeps its horizontal position
+- **GIVEN** a suggestion popup was pushed left to stay inside the window, because it is wider than the room right of its input
+- **WHEN** the suggestions get narrower
+- **THEN** the popup keeps its left edge
+
 ### Requirement: Saving pending edits when leaving
 
 Pending edits in the detail drawer and memo editor SHALL be saved before the view closes, before
