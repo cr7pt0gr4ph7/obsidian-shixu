@@ -610,6 +610,22 @@
     "hideTags": "隐藏标签",
     "showTags": "显示标签",
     "hideLists": "隐藏清单",
-    "showLists": "显示清单"
+    "showLists": "显示清单",
+    "myContexts": "我的情境",
+    "newContext": "新建情境",
+    "editContext": "编辑情境",
+    "deleteContext": "删除情境",
+    "deleteTheContext": "删除情境「{{name}}」？其中的任务和标签保持不变。",
+    "clearContext": "显示全部任务（清除情境）",
+    "noContextsYet": "暂无情境（点 + 按标签归组任务，如「工作」「家庭」）",
+    "contextName": "名称",
+    "contextTag": "标签",
+    "includeSubtags": "包含子标签",
+    "removeContextTag": "移除标签",
+    "addContextTag": "添加标签",
+    "contextNeedsName": "请为情境命名",
+    "contextNameTaken": "已存在名为「{{name}}」的情境",
+    "invalidContextTag": "「{{tag}}」不是有效的标签",
+    "saveContext": "保存"
   }
 }

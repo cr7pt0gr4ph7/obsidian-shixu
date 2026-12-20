@@ -63,6 +63,8 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
+It also gives the chosen context (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#inContext]].
+
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first.

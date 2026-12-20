@@ -639,6 +639,22 @@
     "hideTags": "Hide tags",
     "showTags": "Show tags",
     "hideLists": "Hide lists",
-    "showLists": "Show lists"
+    "showLists": "Show lists",
+    "myContexts": "My contexts",
+    "newContext": "New context",
+    "editContext": "Edit context",
+    "deleteContext": "Delete context",
+    "deleteTheContext": "Delete the context \"{{name}}\"? Its tasks and tags stay as they are.",
+    "clearContext": "Show all tasks (clear context)",
+    "noContextsYet": "No contexts yet (click + to group tasks by tags, e.g. Work or Home)",
+    "contextName": "Name",
+    "contextTag": "Tag",
+    "includeSubtags": "Include sub-tags",
+    "removeContextTag": "Remove tag",
+    "addContextTag": "Add tag",
+    "contextNeedsName": "Give the context a name",
+    "contextNameTaken": "A context named \"{{name}}\" already exists",
+    "invalidContextTag": "\"{{tag}}\" is not a valid tag",
+    "saveContext": "Save"
   }
 }

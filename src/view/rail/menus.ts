@@ -1,8 +1,10 @@
-// Context menus and prompts of lists and tags (sidebar, list sections and kanban columns)
+// Context menus and prompts of lists, tags and contexts (sidebar, list sections and kanban columns)
 import { Menu, Notice } from "obsidian";
 import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { ConfirmModal } from "../modals/confirm";
+import { ContextModal } from "../modals/context";
+import { deleteContext } from "../../contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
@@ -98,6 +100,37 @@ export function openTagMenu(ctx: ShixuViewContext, ev: MouseEvent, tag: string) 
         anchorRailRow(ctx, railRow);
         void ctx.store.setTagPinned(tag, !pinned);
       })
+  );
+  menu.showAtMouseEvent(ev);
+}
+
+/** Open the "New context" dialog (`name` null) or the "Edit context" dialog of the context named `name` */
+export function openContextDialog(ctx: ShixuViewContext, name: string | null) {
+  new ContextModal(ctx.app, ctx.store, name, async () => {
+    await ctx.saveSettings();
+    ctx.refresh();
+  }).open();
+}
+
+// @tg: implements:: [[openspec:contexts#Context menu]]
+export function openContextMenu(ctx: ShixuViewContext, ev: MouseEvent, name: string) {
+  const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
+  menu.addSeparator();
+  menu.addItem((m) =>
+    m.setTitle(tr("view.deleteContext")).setIcon("trash-2").onClick(() => {
+      new ConfirmModal(ctx.app, {
+        title: tr("view.deleteContext"),
+        message: tr("view.deleteTheContext", { name }),
+        confirmText: tr("common.delete"),
+        danger: true,
+        onConfirm: async () => {
+          deleteContext(ctx.store.getSettings(), name);
+          await ctx.saveSettings();
+          ctx.refresh();
+        },
+      }).open();
+    })
   );
   menu.showAtMouseEvent(ev);
 }

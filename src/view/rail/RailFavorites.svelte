@@ -15,7 +15,7 @@
     void ctx.rev;
     const st = ctx.store.getSettings();
     const lists = (st.pinnedLists || []).map((name) => ctx.store.lists.find((l) => l.name === name)).filter((l): l is ListInfo => !!l);
-    const tagCounts = new Map(ctx.store.allTags().map((t) => [t.tag, t.count]));
+    const tagCounts = new Map(ctx.allTags().map((t) => [t.tag, t.count]));
     const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag)).map((tag) => ({ tag, count: tagCounts.get(tag) || 0 }));
     return { collapsed: isRailGroupCollapsed(ctx, "favorites"), lists, tags };
   });

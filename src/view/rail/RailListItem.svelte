@@ -29,7 +29,7 @@
     return {
       color: ctx.store.colorOf(list.name),
       icon: ctx.store.iconOf(list.name),
-      open: list.tasks.filter((t) => t.status === " ").length,
+      open: list.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length,
       pinned: ctx.store.isListPinned(list.name),
     };
   });

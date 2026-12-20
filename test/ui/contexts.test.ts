@@ -1,0 +1,329 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/contexts/spec.md
+import { describe, expect, it } from "vitest";
+import type { TaskContext } from "../../src/contexts";
+import { Harness, settle, setup, text } from "./harness";
+
+const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }] };
+const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }] };
+
+/** Entries of "My contexts" */
+const contextItems = (h: Harness) => h.$$(".sx-rail-contexts .sx-rail-item");
+const contextItem = (h: Harness, name: string) => h.$(`.sx-rail-contexts [data-rail-key="contexts:${name}"]`)!;
+const contextLabels = (h: Harness) => contextItems(h).map((el) => text(el.querySelector(".sx-rail-label")));
+const badge = (el: Element) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
+const heading = (h: Harness) => h.byText(".sx-rail-group-row", "My contexts");
+const clearButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-tag-clear");
+/** Tag rows of the open context dialog */
+const tagRows = (h: Harness) => [...h.modal.contentEl.querySelectorAll<HTMLElement>(".sx-context-tag-row")];
+const nameField = (h: Harness) => h.modal.contentEl.querySelector(".sx-context-name") as HTMLInputElement;
+
+/** Fill in the open context dialog: the name, then one tag row per entry (the first row exists already) */
+async function fillDialog(h: Harness, name: string, tags: [string, boolean][]) {
+  await h.type(nameField(h), name);
+  for (let i = 0; i < tags.length; i++) {
+    if (i >= tagRows(h).length) await h.click(h.button("Add tag", h.modal.contentEl));
+    const row = tagRows(h)[i];
+    await h.type(row.querySelector(".sx-context-tag") as HTMLInputElement, tags[i][0]);
+    const box = row.querySelector("input[type=checkbox]") as HTMLInputElement;
+    if (box.checked !== tags[i][1]) await h.toggle(box);
+  }
+}
+
+async function contextMenu(h: Harness, name: string, item: string) {
+  await h.contextmenu(contextItem(h, name));
+  await h.chooseMenu(item);
+}
+
+describe("contexts", () => {
+  describe("My contexts group", () => {
+    // @tg: verifies:: [[openspec:contexts#My contexts group#Entries with counts]]
+    it("lists the contexts with the number of their open tasks", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b #work\n- [ ] c #home\n- [x] d #home" }, settings: { contexts: [WORK, HOME] } });
+      expect(contextLabels(h)).toEqual(["Work", "Home"]);
+      expect(badge(contextItem(h, "Work"))).toBe("2");
+      expect(badge(contextItem(h, "Home"))).toBe("1");
+      // Between the sections and "My favorites"
+      const groups = h.$$(".sx-rail-group-row").map((g) => text(g.querySelector(".sx-rail-group-toggle")));
+      expect(groups.slice(0, 2)).toEqual(["My contexts", "My favorites"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#My contexts group#Counts ignore the chosen context]]
+    it("keeps the counts of the other contexts while one is chosen", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] c #home" }, settings: { contexts: [WORK, HOME] } });
+      await h.click(contextItem(h, "Work"));
+      expect(badge(contextItem(h, "Home"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#My contexts group#No contexts]]
+    it("shows a hint without contexts", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a" } });
+      expect(contextItems(h)).toHaveLength(0);
+      expect(text(h.$(".sx-rail-empty-context"))).toMatch(/^No contexts yet/);
+      expect(heading(h).querySelector(".sx-rail-plus")!.getAttribute("aria-label")).toBe("New context");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#My contexts group#New context button]]
+    it("opens the New context dialog from the + in its heading", async () => {
+      const h = await setup();
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      expect(h.modal.titleEl.textContent).toBe("New context");
+      expect(tagRows(h)).toHaveLength(1);
+      expect((tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#My contexts group#Collapse the group]]
+    it("collapses the group and keeps it collapsed after a restart", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(heading(h).querySelector(".sx-rail-group-toggle")!);
+      expect(contextItems(h)).toHaveLength(0);
+      expect(h.saved.collapsedRailGroups.contexts).toBe(true);
+      await h.restart();
+      expect(contextItems(h)).toHaveLength(0);
+    });
+  });
+
+  describe("context dialog", () => {
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Create a context]]
+    it("creates a context with its tags and their Include sub-tags setting", async () => {
+      const h = await setup();
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await fillDialog(h, "Work", [
+        ["#work", true],
+        ["office", false],
+      ]);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(contextLabels(h)).toEqual(["Work"]);
+      expect(h.saved.contexts).toEqual([
+        {
+          name: "Work",
+          tags: [
+            { tag: "work", includeSubtags: true },
+            { tag: "office", includeSubtags: false },
+          ],
+        },
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Edit a context]]
+    it("renames a context in its place", async () => {
+      const h = await setup({ settings: { contexts: [WORK, HOME] } });
+      await contextMenu(h, "Work", "Edit context");
+      expect(h.modal.titleEl.textContent).toBe("Edit context");
+      await h.type(nameField(h), "Job");
+      await h.press("Enter", {}, nameField(h));
+      expect(h.modals).toHaveLength(0);
+      expect(contextLabels(h)).toEqual(["Job", "Home"]);
+      expect(h.saved.contexts[0]).toEqual({ name: "Job", tags: [{ tag: "work", includeSubtags: true }] });
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Rename the chosen context]]
+    it("keeps a renamed context chosen", async () => {
+      const h = await setup({ settings: { contexts: [WORK], activeContext: "Work" } });
+      await contextMenu(h, "Work", "Edit context");
+      await h.type(nameField(h), "Job");
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.activeContext).toBe("Job");
+      expect(contextItem(h, "Job").classList).toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Duplicate name]]
+    it("refuses a name another context has", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await fillDialog(h, "work", [["x", true]]);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.notices.at(-1)).toBe('A context named "work" already exists');
+      expect(h.modals).toHaveLength(1);
+      expect(h.saved.contexts).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Empty name]]
+    it("asks for a name", async () => {
+      const h = await setup();
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.notices.at(-1)).toBe("Give the context a name");
+      expect(h.modals).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Invalid tag]]
+    it("refuses a tag that is not a valid tag", async () => {
+      const h = await setup();
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await fillDialog(h, "Work", [["#123", true]]);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.notices.at(-1)).toBe('"123" is not a valid tag');
+      expect(h.modals).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Empty and repeated rows]]
+    it("drops empty rows and repeated tags", async () => {
+      const h = await setup();
+      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await fillDialog(h, "Work", [
+        ["work", true],
+        ["", true],
+        ["#Work", false],
+      ]);
+      await h.click(tagRows(h)[1].querySelector(".sx-context-tag-remove")!);
+      expect(tagRows(h)).toHaveLength(2);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: true }] }]);
+    });
+  });
+
+  describe("choosing a context", () => {
+    // @tg: verifies:: [[openspec:contexts#Choosing a context#Choose a context]]
+    it("marks the clicked context as chosen", async () => {
+      const h = await setup({ settings: { contexts: [WORK, HOME] } });
+      await h.click(contextItem(h, "Work"));
+      expect(contextItem(h, "Work").classList).toContain("is-active");
+      expect(h.saved.activeContext).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Choosing a context#Choose another context]]
+    it("replaces the chosen context", async () => {
+      const h = await setup({ settings: { contexts: [WORK, HOME], activeContext: "Work" } });
+      await h.click(contextItem(h, "Home"));
+      expect(contextItem(h, "Home").classList).toContain("is-active");
+      expect(contextItem(h, "Work").classList).not.toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Choosing a context#Clear by clicking again]]
+    it("clears the choice when the chosen context is clicked again", async () => {
+      const h = await setup({ settings: { contexts: [WORK], activeContext: "Work" } });
+      await h.click(contextItem(h, "Work"));
+      expect(contextItem(h, "Work").classList).not.toContain("is-active");
+      expect(h.saved.activeContext).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Choosing a context#Clear with the heading button]]
+    it("clears the choice with the × in the heading", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      expect(clearButton(h)).toBeNull();
+      await h.click(contextItem(h, "Work"));
+      await h.click(clearButton(h)!);
+      expect(h.saved.activeContext).toBeNull();
+      expect(clearButton(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Choosing a context#Kept after a restart]]
+    it("keeps the chosen context after a restart", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(contextItem(h, "Work"));
+      await h.restart();
+      expect(contextItem(h, "Work").classList).toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Choosing a context]]
+    it("stays on Memos and Statistics", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await h.click(h.railItem("Statistics"));
+      await h.click(contextItem(h, "Work"));
+      expect(h.ctx.section).toBe("stats");
+    });
+  });
+
+  describe("chosen context narrows every board", () => {
+    // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Board shows only the context]]
+    it("shows only the tasks of the context in All", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] report #work\n- [ ] laundry #home" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      expect(h.titles()).toEqual(["report", "laundry"]);
+      await h.click(contextItem(h, "Work"));
+      expect(h.titles()).toEqual(["report"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board]]
+    it("narrows My day too", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] report #work 📅 2026-12-05\n- [ ] laundry #home 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      expect(h.ctx.section).toBe("day");
+      expect(h.titles()).toEqual(["report"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Together with a tag filter]]
+    it("applies tag filters inside the context", async () => {
+      const work: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: true }] };
+      const h = await setup({
+        files: { Inbox: "- [ ] a #work #urgent\n- [ ] b #office\n- [ ] c #home #urgent" },
+        settings: { contexts: [work], activeContext: "Work", defaultSection: "list" },
+      });
+      expect(h.titles()).toEqual(["a", "b"]);
+      h.ctx.activeTag = "urgent";
+      await settle();
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Other matches stay in the context]]
+    it("lists only matches of the context under Matches in other views", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] report #work\n- [ ] report card #home" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      h.ctx.query = "report";
+      await settle();
+      expect(h.$$(".sx-other-match-title").map(text)).toEqual(["report"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Remove all filters keeps the context]]
+    it("keeps the context when all filters are removed", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work #urgent 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      h.ctx.activeTag = "urgent";
+      await settle();
+      await h.click(h.$(".sx-filterbar .sx-filter-clear-all")!);
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.saved.activeContext).toBe("Work");
+      expect(contextItem(h, "Work").classList).toContain("is-active");
+    });
+  });
+
+  describe("counts in a chosen context", () => {
+    // @tg: verifies:: [[openspec:contexts#Counts in a chosen context#Section and list counts]]
+    it("counts only tasks of the context in the sections and lists", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b #home" }, settings: { contexts: [WORK] } });
+      expect(badge(h.railItem("All"))).toBe("2");
+      await h.click(contextItem(h, "Work"));
+      expect(badge(h.railItem("All"))).toBe("1");
+      expect(badge(h.$('.sx-rail-lists [data-rail-key="lists:list:Inbox"]')!)).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Counts in a chosen context#Tag counts]]
+    it("counts only tasks of the context in Tags", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work #call\n- [ ] b #home #call" }, settings: { contexts: [WORK] } });
+      const tag = () => h.$('.sx-rail-tags [data-rail-key="tags:tag:call"]')!;
+      expect(badge(tag())).toBe("2");
+      await h.click(contextItem(h, "Work"));
+      expect(badge(tag())).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Counts in a chosen context#Statistics]]
+    it("counts only tasks of the context in the statistics", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b #home" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      await h.click(h.railItem("Statistics"));
+      const kpi = h.$$(".sx-kpi-card").find((c) => text(c.querySelector(".sx-kpi-label")) === "Open tasks")!;
+      expect(text(kpi.querySelector(".sx-kpi-val"))).toBe("1");
+    });
+  });
+
+  describe("context menu", () => {
+    // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
+    it("opens the Edit context dialog with the name and tags", async () => {
+      const h = await setup({ settings: { contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }] }] } });
+      await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
+      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
+      await h.chooseMenu("Edit context");
+      expect(h.modal.titleEl.textContent).toBe("Edit context");
+      expect(nameField(h).value).toBe("Work");
+      expect((tagRows(h)[0].querySelector(".sx-context-tag") as HTMLInputElement).value).toBe("#work");
+      expect((tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context menu#Delete the chosen context]]
+    it("deletes the chosen context after confirmation and leaves the tasks alone", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      await contextMenu(h, "Work", "Delete context");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(contextItems(h)).toHaveLength(0);
+      expect(h.saved.activeContext).toBeNull();
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work"]);
+    });
+  });
+});

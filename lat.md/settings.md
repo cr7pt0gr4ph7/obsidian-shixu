@@ -58,6 +58,12 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
+### Contexts
+
+The contexts of the sidebar group "My contexts" are saved as `contexts` (each a name and tags with `includeSubtags`), and the chosen one by name as `activeContext`.
+
+Loading drops malformed entries, repeated names and invalid tags ([[src/contexts.ts#normalizeContexts]]), and forgets a chosen name no context has. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+
 ### View preferences
 
 Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.

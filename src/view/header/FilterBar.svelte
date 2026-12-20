@@ -22,7 +22,7 @@
   const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "list" ? "all" : ctx.quickFilter);
   const tags = $derived.by(() => {
     void ctx.rev;
-    return ctx.store.allTags().slice(0, 8);
+    return ctx.allTags().slice(0, 8);
   });
   // Active filters without a tag pill of their own in the list boards' bar
   const extraFilters = $derived(

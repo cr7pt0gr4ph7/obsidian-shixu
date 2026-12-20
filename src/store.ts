@@ -994,16 +994,24 @@ export class TaskStore extends Events {
     return this.undoStack.length ? this.undoStack[this.undoStack.length - 1].label : "";
   }
 
-  allTags(): { tag: string; count: number }[] {
+  /**
+   * Every tag of every task, with the number of open tasks and subtasks that have it, most used first.
+   * `counted`: only count inside the top-level tasks it accepts (the chosen context); every tag is still listed
+   */
+  // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
+  allTags(counted?: (t: TaskNode) => boolean): { tag: string; count: number }[] {
     const openMap = new Map<string, number>();
     const allSet = new Set<string>();
     for (const l of this.lists) {
-      walkTasks(l.tasks, (t) => {
-        for (const tag of t.tags || []) {
-          allSet.add(tag);
-          if (t.status === " ") openMap.set(tag, (openMap.get(tag) || 0) + 1);
-        }
-      });
+      for (const top of l.tasks) {
+        const count = !counted || counted(top);
+        walkTasks([top], (t) => {
+          for (const tag of t.tags || []) {
+            allSet.add(tag);
+            if (count && t.status === " ") openMap.set(tag, (openMap.get(tag) || 0) + 1);
+          }
+        });
+      }
     }
     return [...allSet]
       .map((tag) => ({ tag, count: openMap.get(tag) || 0 }))

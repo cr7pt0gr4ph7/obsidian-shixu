@@ -17,7 +17,7 @@
 
   const s = $derived.by(() => {
     void ctx.rev;
-    return computeStats(ctx.store, ctx.statsTrendDays);
+    return computeStats(ctx.store, ctx.statsTrendDays, undefined, (t) => ctx.inActiveContext(t));
   });
 </script>
 

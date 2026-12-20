@@ -23,7 +23,7 @@
     void ctx.rev;
     return {
       lists: ctx.store.lists.map((l) => l.name),
-      tags: ctx.store.allTags(),
+      tags: ctx.allTags(),
       listValue: ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "",
     };
   });

@@ -1,0 +1,30 @@
+import { App } from "obsidian";
+import { tr } from "../../i18n";
+import type { TaskStore } from "../../store";
+import ContextEditor from "./ContextEditor.svelte";
+import { SvelteModal } from "./svelteModal";
+
+/** "New context" (`name` null) or "Edit context" dialog: the context's name and its tags; `onSaved` runs after the settings changed */
+// @tg: implements:: [[openspec:contexts#Context dialog]]
+export class ContextModal extends SvelteModal {
+  constructor(
+    app: App,
+    private store: TaskStore,
+    private name: string | null,
+    private onSaved: () => void | Promise<void>
+  ) {
+    super(app);
+  }
+
+  onOpen() {
+    this.contentEl.classList.add("sx-modal", "sx-context-modal");
+    this.titleEl.setText(this.name === null ? tr("view.newContext") : tr("view.editContext"));
+    this.mountContent(ContextEditor, {
+      app: this.app,
+      store: this.store,
+      name: this.name,
+      onSaved: this.onSaved,
+      close: () => this.close(),
+    });
+  }
+}

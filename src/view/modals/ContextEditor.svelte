@@ -1,0 +1,103 @@
+<script lang="ts">
+  // Content of the context dialog: the name, and tag rows with "Include sub-tags" and a remove button
+  import { Notice, type App } from "obsidian";
+  import type { Attachment } from "svelte/attachments";
+  import { tr } from "../../i18n";
+  import { contextProblem, findContext, saveContext, type ContextTag, type TaskContext } from "../../contexts";
+  import type { TaskStore } from "../../store";
+  import { isImeEvent } from "../ime";
+  import { withShortcut } from "../shortcuts";
+  import { TagSuggest } from "../suggest/tag";
+  import { icon } from "../attach";
+
+  // @tg: implements:: [[openspec:contexts#Context dialog]]
+  let {
+    app,
+    store,
+    name: original,
+    onSaved,
+    close,
+  }: { app: App; store: TaskStore; name: string | null; onSaved: () => void | Promise<void>; close: () => void } = $props();
+
+  // svelte-ignore state_referenced_locally
+  const existing = findContext(store.getSettings().contexts, original);
+  let name = $state(existing?.name ?? "");
+  let rows: ContextTag[] = $state(existing ? existing.tags.map((t) => ({ tag: `#${t.tag}`, includeSubtags: t.includeSubtags })) : [{ tag: "", includeSubtags: true }]);
+  let nameEl: HTMLInputElement | undefined = $state();
+  const suggests = new Set<TagSuggest>();
+
+  $effect(() => {
+    nameEl?.focus();
+  });
+
+  function tagInput(i: number): Attachment<HTMLInputElement> {
+    return (el) => {
+      // Parents of nested tags are suggested too, since a tag with "Include sub-tags" covers them
+      const s = new TagSuggest(app, el, store, {
+        multi: false,
+        parents: true,
+        // Tags of the other rows are not suggested again
+        exclude: () => rows.filter((_, j) => j !== i).map((r) => r.tag.trim().replace(/^#+/, "")),
+        onPick: (tag) => (rows[i].tag = `#${tag}`),
+      });
+      suggests.add(s);
+      return () => {
+        s.close();
+        suggests.delete(s);
+      };
+    };
+  }
+
+  function addRow() {
+    rows.push({ tag: "", includeSubtags: true });
+  }
+
+  function removeRow(i: number) {
+    rows.splice(i, 1);
+  }
+
+  async function save() {
+    const st = store.getSettings();
+    const draft: TaskContext = { name, tags: rows.filter((r) => r.tag.trim().replace(/^#+/, "")) };
+    const problem = contextProblem(st.contexts || [], draft, existing ? existing.name : null);
+    if (problem) {
+      if (problem.kind === "noName") new Notice(tr("view.contextNeedsName"));
+      else if (problem.kind === "nameTaken") new Notice(tr("view.contextNameTaken", { name: problem.name }));
+      else new Notice(tr("view.invalidContextTag", { tag: problem.tag }));
+      return;
+    }
+    st.contexts = st.contexts || [];
+    saveContext(st, draft, existing ? existing.name : null);
+    close();
+    await onSaved();
+  }
+
+  function onkeydown(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Enter") return;
+    if ([...suggests].some((s) => s.consumes(ev))) return;
+    ev.preventDefault();
+    void save();
+  }
+</script>
+
+<input class="sx-modal-input sx-context-name" type="text" placeholder={tr("view.contextName")} aria-label={tr("view.contextName")} bind:value={name} bind:this={nameEl} {onkeydown} />
+
+<div class="sx-context-tags-title">{tr("common.tags")}</div>
+<div class="sx-context-tags">
+  {#each rows as row, i (i)}
+    <div class="sx-context-tag-row">
+      <input class="sx-modal-input sx-context-tag" type="text" placeholder="#tag" aria-label={tr("view.contextTag")} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
+      <label class="sx-context-subtags">
+        <input type="checkbox" bind:checked={row.includeSubtags} />
+        {tr("view.includeSubtags")}
+      </label>
+      <button class="sx-context-tag-remove clickable-icon" aria-label={tr("view.removeContextTag")} onclick={() => removeRow(i)} {@attach icon("x")}></button>
+    </div>
+  {/each}
+  <button class="sx-btn sx-context-add-tag" onclick={addRow}>{tr("view.addContextTag")}</button>
+</div>
+
+<div class="sx-modal-btns">
+  <button class="sx-btn" aria-label={withShortcut(tr("common.cancel"), "Esc")} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn-primary" aria-label={withShortcut(tr("view.saveContext"), "Enter")} onclick={() => void save()}>{tr("view.saveContext")}</button>
+</div>

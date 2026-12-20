@@ -542,3 +542,40 @@
 .theme-dark .modal .sx-modal select.sx-field-repeat option {
   color: #a78bfa;
 }
+
+// Context dialog: the name, then one row per tag with "Include sub-tags" and a remove button
+.sx-context-tags-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-muted);
+}
+
+.sx-context-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sx-context-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .sx-context-tag {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.sx-context-subtags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--sx-muted);
+  white-space: nowrap;
+}
+
+.sx-context-add-tag {
+  align-self: flex-start;
+}

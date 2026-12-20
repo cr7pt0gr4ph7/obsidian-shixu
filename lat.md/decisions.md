@@ -1231,6 +1231,16 @@ Obsidian places the popup anew for every change of the suggestions. A long list 
 
 Keep the first placement while it fits: the popup's anchored edge (the top below the input, the bottom above it) stays put, so only its far edge moves while typing.
 
+## Chosen context as a saved filter
+
+The chosen context is kept in the settings by name and checked before the tag and list filters; it is not one of the per-session filters in `ctx.filters`.
+
+A context is a mode the user works in for hours or days ("at work"), so it survives restarts and is not dropped by "Remove all filters" or by the next click on a tag in a task row, which replaces the filters. Only one context is chosen at a time, so choosing one is a single click with nothing to combine.
+
+<option outcome="rejected">
+
+Adding the context's tags as tag filters: tag filters need every tag, a context needs one of them, and the first click on a tag in a row would silently drop the context.
+
 </option>
 
 <option outcome="rejected">
@@ -1246,3 +1256,29 @@ A fixed height for the popup: short lists would leave an empty box, and it would
 </option>
 
 - motivated_by:: [[view#Suggestion popups]] {weight: primary}
+
+Keeping the choice for the session only: reopening Obsidian at work should still show work.
+
+</option>
+
+- motivated_by:: [[view#Contexts]] {weight: primary}
+- motivated_by:: [[view#Filters]] {note: "the tag filter is per session and replaced by row clicks"}
+
+## Counts follow the chosen context
+
+While a context is chosen, the sidebar badges, list and tag counts and the statistics count only its tasks; the context entries always count their own tasks.
+
+A badge that counts tasks the board then hides would send the user looking for them. The context entries stay independent so the user sees where the work is before switching. The memo count stays, since memos have no tags in the plugin. The Markdown reports are not narrowed: they are written to a file for later reading, not shown in the view.
+
+- motivated_by:: [[decisions#Chosen context as a saved filter]]
+- motivated_by:: [[view#Contexts]]
+
+## Contexts stored in the settings
+
+Contexts live in `data.json` next to the grouping rules, not in the vault, and are edited in a dialog opened from the sidebar.
+
+They describe how the user wants to look at tasks, not the tasks, like grouping rules and pins; deleting a context changes no task. Names are unique without case, so a context can be found by name; renaming keeps the chosen context chosen.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "data.json holds view preferences, the vault holds tasks"}
+- motivated_by:: [[decisions#Settings never rewrite list files]]
+- motivated_by:: [[settings#Settings#Contexts]]

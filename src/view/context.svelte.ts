@@ -12,6 +12,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
+import { findContext, inContext, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
@@ -340,6 +341,31 @@ export class ShixuViewContext {
   /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
   groupingRules(): ActiveGroupingRule[] {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
+  }
+
+  /** The chosen context (see "My contexts" in the sidebar), or null; read `rev` to follow changes */
+  activeContext(): TaskContext | null {
+    const st = this.store.getSettings();
+    return findContext(st.contexts, st.activeContext);
+  }
+
+  /** Whether a top-level task belongs to the chosen context; every task does while none is chosen */
+  inActiveContext(t: TaskNode): boolean {
+    const c = this.activeContext();
+    return !c || inContext(t, c);
+  }
+
+  /** Every tag with its open count inside the chosen context (see `TaskStore.allTags`) */
+  allTags(): { tag: string; count: number }[] {
+    return this.activeContext() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
+  }
+
+  /** Choose a context by name (null: none); the choice is saved */
+  async setActiveContext(name: string | null) {
+    const st = this.store.getSettings();
+    st.activeContext = findContext(st.contexts, name)?.name ?? null;
+    await this.saveSettings();
+    this.refresh();
   }
 
   sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {

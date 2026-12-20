@@ -20,7 +20,7 @@
 
   const allTags = $derived.by(() => {
     void ctx.rev;
-    return ctx.store.allTags();
+    return ctx.allTags();
   });
   const treeOn = $derived.by(() => {
     void ctx.rev;

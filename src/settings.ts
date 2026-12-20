@@ -2,6 +2,7 @@
 import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
+import type { TaskContext } from "./contexts";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -112,9 +113,13 @@ export interface ShixuSettings {
   showRowLists: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
+  /** Contexts of the sidebar group "My contexts", in the order they were created */
+  contexts: TaskContext[];
+  /** Name of the chosen context, which narrows every board to its tasks; null for none */
+  activeContext: string | null;
 }
 
-export type RailGroupKey = "favorites" | "lists" | "tags";
+export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /**
@@ -163,7 +168,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
-  collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
   checkingAnimation: "on",
   pinnedLists: [],
@@ -172,6 +177,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   showRowTags: true,
   showRowLists: true,
   groupingRules: [],
+  contexts: [],
+  activeContext: null,
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
