@@ -168,9 +168,10 @@ non-empty title, Escape cancels.
 ### Requirement: Checking animation
 
 Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
-circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL then slide out to
-the right, past the right edge of the list section, column or card it is in (about 240 ms), and the
-rows below it SHALL move up into the space it leaves (about 200 ms). The task SHALL be completed only
+circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL start to slide out
+to the right while the pop settles, just after its peak (about 140 ms after the click), until it is
+past the right edge of the list section, column or card it is in (about 240 ms), and the rows below
+it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed only
 after these steps, so rows that leave the open tasks when completed stay visible until the animation
 has played. Clicks on the circle while it plays SHALL be ignored. Reopening a task SHALL happen at
 once, and so SHALL checking when the system asks for reduced motion. A task completed in another way
@@ -181,8 +182,8 @@ while the animation plays SHALL stay completed.
 - **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the animation the task is completed and its row hides
 
 #### Scenario: Slide out and close the gap
-- **WHEN** the user clicks the circle of an open task in a list section, after the pop
-- **THEN** the row slides right until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
+- **WHEN** the user clicks the circle of an open task in a list section
+- **THEN** the row starts to slide right while the circle's pop settles, slides until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
 
 #### Scenario: Double click while popping
 - **WHEN** the user clicks the circle of an open task twice in quick succession

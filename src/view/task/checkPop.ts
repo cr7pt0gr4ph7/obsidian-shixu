@@ -1,4 +1,5 @@
 // Checking a task from its completion circle: the circle fills with a short pop, the row slides out to the right
+// (starting while the pop settles)
 // and the rows below move up into its place; only then is the task completed, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
 import { tick } from "svelte";
@@ -7,6 +8,8 @@ import type { ShixuViewContext } from "../context.svelte";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
 export const CHECK_POP_MS = 280;
+/** The row starts to slide out while the pop settles, just after it has peaked (at 45 %, about 126 ms) */
+export const SLIDE_DELAY_MS = 140;
 /** The row slides out to the right edge of the card it is in */
 export const SLIDE_OUT_MS = 240;
 /** The rows below move up into the space the row leaves */
@@ -82,7 +85,8 @@ export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: 
   popping.add(id);
   const anims: (Animation | null)[] = [];
   try {
-    await wait(CHECK_POP_MS);
+    // Without a row to slide (Schedule board events), the pop plays to its end
+    await wait(row ? SLIDE_DELAY_MS : CHECK_POP_MS);
     if (row?.isConnected && isOpen(ctx, id)) {
       anims.push(slideOut(row));
       await wait(SLIDE_OUT_MS);
