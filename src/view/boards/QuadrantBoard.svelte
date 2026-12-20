@@ -16,9 +16,10 @@
   import SelectAll from "../task/SelectAll.svelte";
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
+  import { taskDropZone } from "../task/dragDrop";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:dc1a30353efc"}
-  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]]
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:e4445e1a64de"}
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:e4445e1a64de"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
@@ -44,28 +45,10 @@
     });
   });
 
-  let dragOver = $state<string | null>(null);
-
-  function ondragover(ev: DragEvent, cls: string) {
-    if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-      ev.preventDefault();
-      dragOver = cls;
-    }
-  }
-
-  function ondragleave(ev: DragEvent) {
-    if (!(ev.currentTarget as HTMLElement).contains(ev.relatedTarget as Node)) dragOver = null;
-  }
-
   // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
-  async function ondrop(ev: DragEvent, q: (typeof QUADS)[number]) {
-    dragOver = null;
-    const taskId = ev.dataTransfer?.getData("text/shixu-task");
-    if (taskId) {
-      ev.preventDefault();
-      await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
-      new Notice(tr("view.movedToQuadrant", { title: q.title }));
-    }
+  async function ondrop(taskId: string, q: (typeof QUADS)[number]) {
+    await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
+    new Notice(tr("view.movedToQuadrant", { title: q.title }));
   }
 
   // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]] {reviewed: "fp:dc1a30353efc"}
@@ -79,14 +62,8 @@
 
 <div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="sx-quad-card {q.cls}"
-      class:is-drag-over={dragOver === q.cls}
-      ondragover={(ev) => ondragover(ev, q.cls)}
-      {ondragleave}
-      ondrop={(ev) => ondrop(ev, q)}
-    >
+    <div class="sx-quad-card {q.cls}" {@attach taskDropZone(ctx, (taskId) => void ondrop(taskId, q))}>
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="sx-quad-head" oncontextmenu={(ev) => openSectionMenu(ev, () => add(q))}>
         {#if ctx.batchMode}
           <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />

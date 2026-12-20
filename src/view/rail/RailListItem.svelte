@@ -38,11 +38,20 @@
   function ondragstart(ev: DragEvent) {
     ev.dataTransfer?.setData("text/shixu-col", list.name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+    ctx.draggingListName = list.name;
     dragging = true;
   }
 
+  function ondragend() {
+    ctx.draggingListName = null;
+    dragging = dropBefore = dragOver = false;
+  }
+
+  // @tg: implements:: [[openspec:task-rows#Drop indicators]]
   function ondragover(ev: DragEvent) {
     if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+      // Dropped on itself a list keeps its place: no mark
+      if (ctx.draggingListName === list.name) return;
       ev.preventDefault();
       dropBefore = true;
     } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !draggingSubtask(ctx)) {
@@ -103,9 +112,12 @@
   {@attach tooltip(depth > 0 ? list.name : undefined, { placement: "right" })}
   draggable="true"
   {ondragstart}
-  ondragend={() => (dragging = dropBefore = dragOver = false)}
+  {ondragend}
   {ondragover}
-  ondragleave={() => (dropBefore = dragOver = false)}
+  ondragleave={(ev) => {
+    // Not when the pointer only moves onto the entry's icon, name or count
+    if (!row.contains(ev.relatedTarget as Node | null)) dropBefore = dragOver = false;
+  }}
   {ondrop}
   {onclick}
   oncontextmenu={openMenu}

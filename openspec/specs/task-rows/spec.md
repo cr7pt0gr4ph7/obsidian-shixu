@@ -362,7 +362,8 @@ On devices with a fine pointer, task rows SHALL be draggable; drop targets are l
 list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
 hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
 where it would become a top-level task. While a task is dragged over a
-target, the target SHALL be highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
+target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled in batch mode and on
+touch devices.
 
 #### Scenario: Touch device
 - **GIVEN** a device with a coarse pointer
@@ -380,6 +381,53 @@ target, the target SHALL be highlighted. Dragging SHALL be disabled in batch mod
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
 - **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, a day card, a calendar day, a schedule hour slot or a matrix quadrant
+
+### Requirement: Drop indicators
+
+While a task, a list or a memo is dragged, the place where it would land if released SHALL be
+marked, on every board and in the light and dark themes: a line where it would be inserted between
+rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
+subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
+hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
+under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
+drop, and the dragged item's own row, sidebar entry or column, SHALL NOT be marked. The mark SHALL go
+away when the pointer leaves the place, and when the item is dropped or the drag is cancelled.
+
+#### Scenario: Subtask over another day card
+- **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
+- **WHEN** the user drags `a` over the row of `c`, then over the row of `C`, then over an empty part of tomorrow's card
+- **THEN** a line is shown above `c`, then `C` is outlined, then tomorrow's card is highlighted, each time with no other mark
+
+#### Scenario: Today's card in the dark theme
+- **GIVEN** the dark theme and a task of tomorrow
+- **WHEN** the user drags it over today's card in "My day"
+- **THEN** today's card is outlined in the accent color
+
+#### Scenario: Calendar day
+- **WHEN** the user drags a task over December 21 in the calendar of "My month"
+- **THEN** that day is outlined until the task leaves it
+
+#### Scenario: One mark at a time
+- **GIVEN** the list `Home` in "All" with the open tasks `a` and `b`
+- **WHEN** the user drags `a` across the section of `Home` onto its end zone
+- **THEN** only the end zone shows a line, and the section of `Home` is not highlighted
+
+#### Scenario: Back from a row to a quadrant
+- **GIVEN** a subtask dragged in the matrix
+- **WHEN** the user drags it over a task row in quadrant Ⅳ and then over an empty part of quadrant Ⅳ
+- **THEN** the row is outlined, then quadrant Ⅳ is highlighted
+
+#### Scenario: Own row
+- **WHEN** the user drags the task `a` over its own row
+- **THEN** nothing is marked, not even the section or day card around it, and dropping it there changes nothing
+
+#### Scenario: Refused place
+- **WHEN** the user drags a subtask over the list `Home` in the sidebar
+- **THEN** `Home` is not highlighted
+
+#### Scenario: Memo category
+- **WHEN** the user drags a memo over the category "Ideas"
+- **THEN** "Ideas" is highlighted until the memo leaves it
 
 ### Requirement: Batch mode
 

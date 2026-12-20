@@ -1331,3 +1331,33 @@ They describe how the user wants to look at tasks, not the tasks, like grouping 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "data.json holds view preferences, the vault holds tasks"}
 - motivated_by:: [[decisions#Settings never rewrite list files]]
 - motivated_by:: [[settings#Settings#Contexts]]
+
+## One drop mark, on the innermost target
+
+While a task, list or memo is dragged, exactly one place is marked: the innermost drop target under the pointer. Cards and columns show it as an inset outline in the accent color.
+
+Drop targets nest: subtask rows in task rows, rows and end zones in day cards and list sections, which take drops themselves. Each attachment in `src/view/task/dragDrop.ts` marks its element through [[src/view/task/dragDrop.ts#markDrop]], which first clears every other mark, and unmarks it only when the pointer leaves it for something outside it ([[src/view/task/dragDrop.ts#unmarkOnLeave]]). Whole-target drops (day cards, calendar days, quadrants, hour slots) share [[src/view/task/dragDrop.ts#taskDropZone]]. A dragged row stops `dragover` without accepting it, so neither it nor the card or section around it is marked, and a drop there does nothing. Sidebar entries keep their marks in Svelte state, because they are sidebar components; the attachments leave their classes alone.
+
+<option outcome="rejected">
+
+Mark every target the pointer is in (the card and the row in it): two marks promise two different results, such as "end of the day" and "before this task".
+
+</option>
+
+<option outcome="chosen">
+
+An outline (`drop-highlight` in `_mixins.scss`): cards have no border and set their shadow per state (today's card, the selected day, the dark theme), which hid the earlier border color and shadow on exactly those cards. Nothing else draws an outline on them.
+
+</option>
+
+<option outcome="rejected">
+
+Svelte state per board for the marked target, as the matrix and the schedule had: clearing the marks from an attachment removed the class but left the state, so a quadrant stayed unmarked after a subtask had been over one of its rows.
+
+</option>
+
+<consequence kind="good">
+
+Every board marks drops the same way, so a change to the look or to the rules applies everywhere.
+
+</consequence>

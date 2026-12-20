@@ -1,9 +1,12 @@
 // Reusable declaration groups shared by several components.
 
-// Highlight of a card while a task is dragged over it.
-@mixin drop-highlight {
-  border-color: var(--sx-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 18%, transparent);
+// Drop target highlight of cards, columns, quadrants and calendar days: an outline in the accent color. Cards have no
+// border and set their shadow per state (today, selected day, dark theme), so neither could show it reliably; nothing
+// else draws an outline on them. Inset by default, so the scroll container around a card doesn't clip it
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+@mixin drop-highlight($offset: -2px) {
+  outline: 2px solid var(--sx-primary) !important;
+  outline-offset: $offset;
 }
 
 // Clean white panel with layered floating shadows and no coloured borders.

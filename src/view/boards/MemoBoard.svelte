@@ -77,7 +77,11 @@
     class:is-drag-over={value !== null && dragOver === value}
     onclick={() => void selectCategory(value)}
     ondragover={value !== null ? (ev) => onDragOver(ev, value) : undefined}
-    ondragleave={value !== null ? () => (dragOver = null) : undefined}
+    ondragleave={value !== null
+      ? (ev) => {
+          if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) dragOver = null;
+        }
+      : undefined}
     ondrop={value !== null ? (ev) => void onDrop(ev, value) : undefined}
   >
     <span>{label}</span>

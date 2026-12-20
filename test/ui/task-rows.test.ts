@@ -480,6 +480,144 @@ describe("task rows", () => {
     });
   });
 
+  describe("drop indicators", () => {
+    /** Kind (task title, list, or first class) and drop classes of every element that shows a drop mark */
+    const marks = (h: Harness) =>
+      h.$$(".is-drag-over, .is-drop-before, .is-drop-into").map((el) => {
+        const title = el.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent;
+        const kind = title ?? el.dataset.list ?? el.className.split(" ")[0];
+        return `${kind}:${[...el.classList].filter((c) => /^is-(drag-over|drop-)/.test(c)).join("+")}`;
+      });
+    const card = (h: Harness, label: string) =>
+      h.$$(".sx-day-card").find((c) => c.querySelector(".sx-day-card-title")?.textContent?.includes(label))!;
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Subtask over another day card]]
+    it("marks the row, then the parent, then the card a subtask is dragged over on another day card", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] A 📅 2026-12-05\n  - [ ] a\n- [ ] C 📅 2026-12-06\n  - [ ] c" },
+        settings: { defaultSection: "day", daySpan: 3 },
+      });
+      await h.click(h.$(".sx-chevron", h.row("A"))!);
+      await h.click(h.$(".sx-chevron", h.row("C"))!);
+      const tomorrow = card(h, "Tomorrow");
+      const c = h.row("c");
+      const C = h.row("C");
+
+      let drag = await h.dragAcross(h.row("a"), card(h, "Today"), h.row("A"), tomorrow, line(c));
+      expect(marks(h)).toEqual(["c:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), tomorrow, line(c), line(C));
+      expect(marks(h)).toEqual(["C:is-drop-into"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), line(c), tomorrow.querySelector(".sx-day-card-head")!);
+      expect(marks(h)).toEqual(["sx-day-card:is-drag-over"]);
+      expect(tomorrow.classList).toContain("is-drag-over");
+      await drag.cancel();
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Today's card in the dark theme]]
+    it("outlines today's card in the accent color, also in the dark theme", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] A 📅 2026-12-05\n- [ ] T 📅 2026-12-06" },
+        settings: { defaultSection: "day", daySpan: 3 },
+        width: 1200,
+      });
+      document.body.classList.add("theme-dark");
+      try {
+        const today = card(h, "Today");
+        expect(today.classList).toContain("is-today");
+        const drag = await h.dragAcross(h.row("T"), today);
+        expect(today.classList).toContain("is-drag-over");
+        expect(css(today).outlineStyle).toBe("solid");
+        expect(css(today).outlineWidth).toBe("2px");
+        await drag.drop();
+        expect(h.lines("Home")).toEqual(["- [ ] A 📅 2026-12-05", "- [ ] T 📅 2026-12-05"]);
+        expect(today.classList).not.toContain("is-drag-over");
+      } finally {
+        document.body.classList.remove("theme-dark");
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Calendar day]]
+    it("outlines a calendar day of My month while a task is over it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "month" }, width: 1200 });
+      const days = h.$$(".sx-hm-cell:not(.is-blank)");
+      const day = days[20];
+      expect(day.querySelector(".sx-hm-num")?.textContent).toBe("21");
+      let drag = await h.dragAcross(h.row("a"), day);
+      expect(day.classList).toContain("is-drag-over");
+      expect(css(day).outlineStyle).toBe("solid");
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), day, days[21]);
+      expect(day.classList).not.toContain("is-drag-over");
+      expect(days[21].classList).toContain("is-drag-over");
+      await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#One mark at a time]]
+    it("marks only the end zone, not the list section around it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const section = h.$(".sx-list-section[data-list='Home']")!;
+      const end = h.$(".sx-task-drop-end", section)!;
+      let drag = await h.dragAcross(h.row("a"), section);
+      expect(marks(h)).toEqual(["Home:is-drag-over"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), section, line(h.row("b")), end);
+      expect(marks(h)).toEqual(["sx-task-drop-end:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Back from a row to a quadrant]]
+    it("highlights a quadrant again after a subtask was over one of its rows", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] q" }, settings: { defaultSection: "quadrant" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const q4 = h.$(".sx-quad-card.q4")!;
+      const drag = await h.dragAcross(h.row("s"), q4, line(h.row("q")));
+      expect(marks(h)).toEqual(["q:is-drop-into"]);
+      await h.dragAcross(h.row("s"), line(h.row("q")), q4);
+      expect(marks(h)).toEqual(["sx-quad-card:is-drag-over"]);
+      await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
+    it.each([
+      ["list", "- [ ] a\n- [ ] b"],
+      ["day", "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05"],
+    ])("marks nothing while a task is over its own row in %s", async (defaultSection, file) => {
+      const h = await setup({ files: { Home: file }, settings: { defaultSection } });
+      const a = h.row("a");
+      const drag = await h.dragAcross(a, line(a));
+      expect(marks(h)).toEqual([]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(file.split("\n"));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
+    it("marks nothing while a subtask is over its own row", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] s\n  - [ ] t" }, settings: { defaultSection: "day" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const s = h.row("s");
+      const drag = await h.dragAcross(s, line(s));
+      expect(marks(h)).toEqual([]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] s", "  - [ ] t"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]
+    it("does not highlight a sidebar list, list section or end zone for a dragged subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const work = h.$(".sx-list-section[data-list='Work']")!;
+      const rail = h.$(".sx-rail-list-item[data-rail-key='lists:list:Home']")!;
+      const drag = await h.dragAcross(h.row("s"), rail, work, h.$(".sx-task-drop-end", work)!);
+      expect(marks(h)).toEqual([]);
+      await drag.cancel();
+    });
+  });
+
   describe("batch mode", () => {
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Select by clicking rows]]
     it("checks clicked rows and counts them in the bar", async () => {

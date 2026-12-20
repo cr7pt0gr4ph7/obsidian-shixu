@@ -11,7 +11,7 @@
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
-  import { taskDrag } from "../task/dragDrop";
+  import { taskDrag, taskDropZone } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
   // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
@@ -63,18 +63,11 @@
     };
   });
 
-  let dragOverHour = $state<number | null>(null);
-
   // Drag a task onto an hour slot → set it to this date + HH:00
   // @tg: implements:: [[openspec:planning-boards#Schedule interactions]] {reviewed: "fp:2b62e96564fc"}
-  async function ondrop(ev: DragEvent, hourStr: string) {
-    dragOverHour = null;
-    const taskId = ev.dataTransfer?.getData("text/shixu-task");
-    if (taskId) {
-      ev.preventDefault();
-      await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
-      new Notice(tr("view.scheduledFor", { hourStr }));
-    }
+  async function ondrop(taskId: string, hourStr: string) {
+    await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
+    new Notice(tr("view.scheduledFor", { hourStr }));
   }
 
   // Click an empty slot to create an event at that time directly
@@ -127,15 +120,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
           class="sx-tl-slot"
-          class:is-drag-over={dragOverHour === hour.h}
-          ondragover={(ev) => {
-            if (ev.dataTransfer?.types.includes("text/shixu-task")) {
-              ev.preventDefault();
-              dragOverHour = hour.h;
-            }
-          }}
-          ondragleave={() => (dragOverHour = null)}
-          ondrop={(ev) => ondrop(ev, hour.label)}
+          {@attach taskDropZone(ctx, (taskId) => void ondrop(taskId, hour.label))}
           onclick={(ev) => onSlotClick(ev, hour.label)}
         >
           {#if hour.isNow}<div class="sx-tl-nowline" style:top={data.nowTop}></div>{/if}

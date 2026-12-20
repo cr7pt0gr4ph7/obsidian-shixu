@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/memos/spec.md
 import { describe, expect, it, vi } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
-import { MEMOS, setup, text } from "./harness";
+import { css, MEMOS, setup, text } from "./harness";
 
 const M = (p: string) => `${MEMOS}/${p}`;
 const MEMO = { defaultSection: "memo" as const };
@@ -458,6 +458,20 @@ describe("memos", () => {
       expect(h.vault.has(M("Ideas/a.md"))).toBe(true);
       expect(h.vault.has(M("a.md"))).toBe(false);
       expect(h.notices.at(-1)).toBe('Moved to "Ideas"');
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Memo category]]
+    it("highlights the category a memo is dragged over until the memo leaves it", async () => {
+      const h = await memos({ "a.md": "x", "Ideas/b.md": "" }, { width: 1200 });
+      const ideas = cat(h, "Ideas");
+      const plain = css(ideas).backgroundColor;
+      const drag = await h.dragAcross(item(h, "a"), ideas, ideas.querySelector(".sx-col-count")!);
+      expect(ideas.classList).toContain("is-drag-over");
+      expect(css(ideas).backgroundColor).not.toBe(plain);
+      await h.dragAcross(item(h, "a"), ideas, cat(h, "All"));
+      expect(ideas.classList).not.toContain("is-drag-over");
+      expect(css(ideas).backgroundColor).toBe(plain);
+      await drag.cancel();
     });
 
     // @tg: verifies:: [[openspec:memos#Moving, opening and deleting memos#Move with the selector]]

@@ -33,8 +33,40 @@ function listeners(bind: (el: HTMLElement, on: On) => void | (() => void)): Atta
   };
 }
 
+const MARKS = ["is-drag-over", "is-drop-before", "is-drop-into"] as const;
+type Mark = (typeof MARKS)[number];
+
+/**
+ * Remove every drop mark set by these attachments. Sidebar entries are left alone: their marks are Svelte state
+ * (RailListItem, MemoBoard), which a removed class would no longer match
+ */
 function clearDropMarks(ctx: ShixuViewContext) {
-  ctx.contentEl.querySelectorAll(".is-drag-over, .is-drop-before, .is-drop-into").forEach((el) => el.classList.remove("is-drag-over", "is-drop-before", "is-drop-into"));
+  ctx.contentEl
+    .querySelectorAll(".is-drag-over:not(.sx-rail-item), .is-drop-before:not(.sx-rail-item), .is-drop-into:not(.sx-rail-item)")
+    .forEach((el) => el.classList.remove(...MARKS));
+}
+
+/**
+ * Mark `el` as the place where the dragged item would land. Targets are nested (rows in rows, rows and end zones
+ * in day cards and list sections, which also take drops): only the innermost one under the pointer is marked, so
+ * marks left on the others are cleared first
+ */
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+function markDrop(ctx: ShixuViewContext, el: HTMLElement, mark: Mark) {
+  if (el.classList.contains(mark)) return;
+  clearDropMarks(ctx);
+  el.classList.add(mark);
+}
+
+/** Unmark `el` when the pointer leaves it, but not when it only moves onto one of its children */
+function unmarkOnLeave(el: HTMLElement, ev: DragEvent) {
+  if (!el.contains(ev.relatedTarget as Node | null)) el.classList.remove(...MARKS);
+}
+
+/** Refuse the drop here, and keep the targets around this one from taking it (and showing a mark) */
+function refuse(ctx: ShixuViewContext, ev: DragEvent) {
+  ev.stopPropagation();
+  clearDropMarks(ctx);
 }
 
 /**
@@ -59,7 +91,7 @@ async function ensureManualSort(ctx: ShixuViewContext) {
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
 // @tg: implements:: [[openspec:task-rows#Dragging tasks]] {reviewed: "fp:4292912d2bf7"}
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:4292912d2bf7"}
-// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:4292912d2bf7"}
+// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:47b95df010cd"}
 export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((row, on) => {
@@ -76,17 +108,21 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       row.classList.remove("is-dragging");
       clearDropMarks(ctx);
     });
+    // Dropped on its own row a task stays where it is: no mark here, nor on the row, card or section around it
+    on("dragover", (ev) => {
+      if (ctx.draggingTaskId === taskId) refuse(ctx, ev);
+    });
     if (inlineListName) {
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx) || ctx.draggingTaskId === taskId) return;
         ev.preventDefault();
         ev.stopPropagation();
-        row.classList.add("is-drop-before");
+        markDrop(ctx, row, "is-drop-before");
       });
-      on("dragleave", () => row.classList.remove("is-drop-before"));
+      on("dragleave", (ev) => unmarkOnLeave(row, ev));
       on("drop", (ev) => {
-        row.classList.remove("is-drop-before");
+        row.classList.remove(...MARKS);
         const draggedId = ev.dataTransfer?.getData(TASK);
         if (!draggedId || draggedId === taskId || draggingSubtask(ctx)) return;
         ev.preventDefault();
@@ -112,11 +148,11 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
       if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
-      zone.classList.add("is-drop-before");
+      markDrop(ctx, zone, "is-drop-before");
     });
-    on("dragleave", () => zone.classList.remove("is-drop-before"));
+    on("dragleave", (ev) => unmarkOnLeave(zone, ev));
     on("drop", (ev) => {
-      zone.classList.remove("is-drop-before");
+      zone.classList.remove(...MARKS);
       const draggedId = ev.dataTransfer?.getData(TASK);
       if (!draggedId || draggingSubtask(ctx)) return;
       ev.preventDefault();
@@ -134,16 +170,17 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
 export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
   return listeners((col, on) => {
     on("dragover", (ev) => {
-      if ((ev.dataTransfer?.types.includes(TASK) && !draggingSubtask(ctx)) || ev.dataTransfer?.types.includes(COL)) {
+      const types = ev.dataTransfer?.types;
+      // A column dropped on itself keeps its place: no mark
+      if (types?.includes(COL) && ctx.draggingListName === listName) return;
+      if ((types?.includes(TASK) && !draggingSubtask(ctx)) || types?.includes(COL)) {
         ev.preventDefault();
-        col.classList.add("is-drag-over");
+        markDrop(ctx, col, "is-drag-over");
       }
     });
-    on("dragleave", (ev) => {
-      if (!col.contains(ev.relatedTarget as Node)) col.classList.remove("is-drag-over");
-    });
+    on("dragleave", (ev) => unmarkOnLeave(col, ev));
     on("drop", (ev) => {
-      col.classList.remove("is-drag-over");
+      col.classList.remove(...MARKS);
       const taskId = ev.dataTransfer?.getData(TASK);
       if (taskId) {
         if (draggingSubtask(ctx)) return;
@@ -169,11 +206,36 @@ export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<
     on("dragstart", (ev) => {
       ev.dataTransfer?.setData(COL, listName);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      ctx.draggingListName = listName;
       col()?.classList.add("is-dragging");
     });
     on("dragend", () => {
+      ctx.draggingListName = null;
       col()?.classList.remove("is-dragging");
       clearDropMarks(ctx);
+    });
+  });
+}
+
+/**
+ * A target that takes a dropped task as a whole (a day card, calendar day, matrix quadrant or hour slot): marked
+ * while a task is dragged over it, then `drop` gets the task's id
+ */
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string) => void): Attachment<HTMLElement> {
+  return listeners((el, on) => {
+    on("dragover", (ev) => {
+      if (!ev.dataTransfer?.types.includes(TASK)) return;
+      ev.preventDefault();
+      markDrop(ctx, el, "is-drag-over");
+    });
+    on("dragleave", (ev) => unmarkOnLeave(el, ev));
+    on("drop", (ev) => {
+      el.classList.remove(...MARKS);
+      const taskId = ev.dataTransfer?.getData(TASK);
+      if (!taskId) return;
+      ev.preventDefault();
+      drop(taskId);
     });
   });
 }
@@ -181,27 +243,9 @@ export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<
 /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]] {reviewed: "fp:6406a3112f5e"}
 export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: string[]): Attachment<HTMLElement> {
-  return listeners((el, on) => {
-    on("dragover", (ev) => {
-      if (ev.dataTransfer?.types.includes(TASK)) {
-        ev.preventDefault();
-        el.classList.add("is-drag-over");
-      }
-    });
-    on("dragleave", (ev) => {
-      if (!el.contains(ev.relatedTarget as Node)) el.classList.remove("is-drag-over");
-    });
-    on("drop", (ev) => {
-      el.classList.remove("is-drag-over");
-      const taskId = ev.dataTransfer?.getData(TASK);
-      if (taskId && dayIds?.includes(taskId)) {
-        ev.preventDefault();
-        void reorderWithinDay(ctx, dayIds, taskId, null);
-      } else if (taskId) {
-        ev.preventDefault();
-        void ctx.store.postpone(taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
-      }
-    });
+  return taskDropZone(ctx, (taskId) => {
+    if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
+    else void ctx.store.postpone(taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
   });
 }
 
@@ -215,11 +259,11 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
       if (!accepts()) return;
       ev.preventDefault();
       ev.stopPropagation();
-      row.classList.add("is-drop-before");
+      markDrop(ctx, row, "is-drop-before");
     });
-    on("dragleave", () => row.classList.remove("is-drop-before"));
+    on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
-      row.classList.remove("is-drop-before");
+      row.classList.remove(...MARKS);
       if (!accepts()) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
@@ -241,7 +285,7 @@ async function reorderWithinDay(ctx: ShixuViewContext, dayIds: string[], dragged
  * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
  * the other targets (list and day order, rescheduling, moving to a list)
  */
-// @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+// @tg: implements:: [[openspec:task-operations#Manual order of subtasks]] {reviewed: "fp:6e4445a46f45"}
 export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   const accepts = () => {
@@ -257,17 +301,11 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
       ev.preventDefault();
       ev.stopPropagation();
       // Rows are nested: only the innermost row under the pointer is marked (and not the day card around it)
-      const mark = isSubtask ? "is-drop-before" : "is-drop-into";
-      if (!row.classList.contains(mark)) {
-        clearDropMarks(ctx);
-        row.classList.add(mark);
-      }
+      markDrop(ctx, row, isSubtask ? "is-drop-before" : "is-drop-into");
     });
-    on("dragleave", (ev) => {
-      if (!row.contains(ev.relatedTarget as Node)) row.classList.remove("is-drop-before", "is-drop-into");
-    });
+    on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
-      row.classList.remove("is-drop-before", "is-drop-into");
+      row.classList.remove(...MARKS);
       if (!accepts()) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
