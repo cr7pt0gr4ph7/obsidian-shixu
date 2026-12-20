@@ -190,11 +190,11 @@ describe("quick add parsing", () => {
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Sunday]]
-    it("gives the Saturday six days later for coming weekend and 13 days later for next weekend on a Sunday", async () => {
+    it("gives the Saturday of the next calendar week for next, coming and plain weekend on a Sunday", async () => {
       const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
       expect(await dues(h, ["next weekend", "下周末", "coming weekend", "weekend"])).toEqual({
-        "next weekend": "2026-12-19",
-        下周末: "2026-12-19",
+        "next weekend": "2026-12-12",
+        下周末: "2026-12-12",
         "coming weekend": "2026-12-12",
         weekend: "2026-12-12",
       });
@@ -215,13 +215,14 @@ describe("quick add parsing", () => {
 
   describe("weekday dates", () => {
     // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Today's weekday]]
-    it("gives today for today's weekday and a week later with next", async () => {
+    it("gives today for today's weekday and a week later with next and coming", async () => {
       const h = await boot();
-      expect(await dues(h, ["saturday", "周六", "next saturday", "下周六"])).toEqual({
+      expect(await dues(h, ["saturday", "周六", "next saturday", "下周六", "coming saturday"])).toEqual({
         saturday: "2026-12-05",
         周六: "2026-12-05",
         "next saturday": "2026-12-12",
         下周六: "2026-12-12",
+        "coming saturday": "2026-12-12",
       });
     });
 
@@ -238,10 +239,30 @@ describe("quick add parsing", () => {
       });
     });
 
-    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday is at least a week ahead]]
-    it("gives the Sunday of next week for next sunday on a Saturday", async () => {
-      const h = await boot(["en"]);
-      expect(await add(h, "x next sunday")).toMatchObject({ title: "x", due: "2026-12-13" });
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday in the middle of the week]]
+    it("gives the weekday of the next calendar week for next and the coming one for this and coming", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["next friday", "下周五", "next monday", "下周一", "friday", "this friday", "coming friday"])).toEqual({
+        "next friday": "2026-12-18",
+        下周五: "2026-12-18",
+        "next monday": "2026-12-14",
+        下周一: "2026-12-14",
+        friday: "2026-12-11",
+        "this friday": "2026-12-11",
+        "coming friday": "2026-12-11",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday on a Sunday]]
+    it("gives tomorrow for next monday on a Sunday", async () => {
+      const h = await boot(["zh", "en"], { now: "2026-12-06T10:00" });
+      expect(await dues(h, ["next monday", "下周一", "next sunday"])).toEqual({ "next monday": "2026-12-07", 下周一: "2026-12-07", "next sunday": "2026-12-13" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Coming weekday on that weekday]]
+    it("gives a week later for coming friday on a Friday", async () => {
+      const h = await boot(["en"], { now: "2026-12-11T10:00" });
+      expect(await dues(h, ["coming friday", "friday", "this friday"])).toEqual({ "coming friday": "2026-12-18", friday: "2026-12-11", "this friday": "2026-12-11" });
     });
   });
 
@@ -498,6 +519,13 @@ describe("quick add parsing", () => {
       for (const k of ["明天", "下周五", "每3周", "重要", "下午3点半"]) expect(d, k).toContain(k);
     });
 
+    // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#English description]]
+    it("lists English keywords and examples in the English toggle's description", async () => {
+      const h = await boot();
+      const d = desc(h, "English");
+      for (const k of ["tomorrow", "tmr", "next friday", "this friday", "coming friday", "every 3 weeks", "important", "3pm"]) expect(d, k).toContain(k);
+    });
+
     // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Listed in the keyword help]]
     it("lists the weekly repeat on a weekday among the repeat examples", async () => {
       const h = await boot();
@@ -529,10 +557,11 @@ describe("quick add parsing", () => {
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German weekdays]]
-    it("recognizes German weekdays with this and next prefixes", async () => {
-      const h = await boot(["de"]);
-      expect(await dues(h, ["freitag", "diesen freitag", "am Freitag", "nächsten Montag"])).toEqual({
-        freitag: "2026-12-11", "diesen freitag": "2026-12-11", "am Freitag": "2026-12-11", "nächsten Montag": "2026-12-14",
+    it("recognizes German weekdays with this, coming and next prefixes", async () => {
+      const h = await boot(["de"], { now: "2026-12-09T10:00" });
+      expect(await dues(h, ["freitag", "diesen freitag", "am Freitag", "kommenden Freitag", "nächsten Freitag", "nächster freitag"])).toEqual({
+        freitag: "2026-12-11", "diesen freitag": "2026-12-11", "am Freitag": "2026-12-11", "kommenden Freitag": "2026-12-11",
+        "nächsten Freitag": "2026-12-18", "nächster freitag": "2026-12-18",
       });
     });
 
@@ -573,7 +602,8 @@ describe("quick add parsing", () => {
       tab.display();
       const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "German (Deutsch)")!;
       const d = text(s.querySelector(".setting-item-description"));
-      for (const k of ["morgen", "nächsten freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
+      for (const k of ["morgen", "nächsten freitag", "diesen freitag", "kommenden freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
+      expect(d).not.toContain("nächster freitag");
     });
   });
 });

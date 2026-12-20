@@ -25,7 +25,7 @@ groups:
   - name: Weekdays
     cases:
       - input: 周报 下周一
-        expect: { title: 周报, due: 2026-12-14 }
+        expect: { title: 周报, due: 2026-12-07 }
       - input: 开会 周五
         expect: { title: 开会, due: 2026-12-11 }
       - input: x 本周五
@@ -128,9 +128,9 @@ groups:
       - input: [开会 这周末, 这周末 开会]
         expect: { title: 开会, due: 2026-12-06 }
       - input: [开会 下周末, 下周末 开会]
-        expect: { title: 开会, due: 2026-12-19 }
+        expect: { title: 开会, due: 2026-12-12 }
       - input: [开会 下个周末, 下个周末 开会]
-        expect: { title: 开会, due: 2026-12-19 }
+        expect: { title: 开会, due: 2026-12-12 }
       - input: [开会 月底, 月底 开会]
         expect: { title: 开会, due: 2026-12-31 }
 
@@ -226,9 +226,73 @@ groups:
       - input: [开会 周一, 开会 星期一, 开会 本 周一]
         expect: { title: 开会, due: 2026-12-07 }
       - input: [开会 下 周一, 开会 下 星期一]
-        expect: { title: 开会, due: 2026-12-14 }
+        expect: { title: 开会, due: 2026-12-07 }
       - input: [开会 周二, 开会 星期二, 开会 本 周二]
         expect: { title: 开会, due: 2026-12-08 }
+      - input: [开会 下 周二, 开会 下 星期二]
+        expect: { title: 开会, due: 2026-12-08 }
+      - input: [开会 周三, 开会 星期三, 开会 本 周三]
+        expect: { title: 开会, due: 2026-12-09 }
+      - input: [开会 下 周三, 开会 下 星期三]
+        expect: { title: 开会, due: 2026-12-09 }
+      - input: [开会 周四, 开会 星期四, 开会 本 周四]
+        expect: { title: 开会, due: 2026-12-10 }
+      - input: [开会 下 周四, 开会 下 星期四]
+        expect: { title: 开会, due: 2026-12-10 }
+      - input: [开会 周五, 开会 星期五, 开会 本 周五]
+        expect: { title: 开会, due: 2026-12-11 }
+      - input: [开会 下 周五, 开会 下 星期五]
+        expect: { title: 开会, due: 2026-12-11 }
+      - input: [开会 周六, 开会 星期六, 开会 本 周六]
+        expect: { title: 开会, due: 2026-12-05 }
+      - input: [开会 下 周六, 开会 下 星期六]
+        expect: { title: 开会, due: 2026-12-12 }
+
+  - name: Weekdays on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [开会 周日, 开会 周天, 开会 星期日, 开会 星期天, 开会 本 周日]
+        expect: { title: 开会, due: 2026-12-06 }
+      - input: [开会 下 周日, 开会 下 周天, 开会 下 星期日, 开会 下 星期天]
+        expect: { title: 开会, due: 2026-12-13 }
+      - input: [开会 周一, 开会 星期一, 开会 本 周一]
+        expect: { title: 开会, due: 2026-12-07 }
+      - input: [开会 下 周一, 开会 下 星期一]
+        expect: { title: 开会, due: 2026-12-07 }
+      - input: [开会 周二, 开会 星期二, 开会 本 周二]
+        expect: { title: 开会, due: 2026-12-08 }
+      - input: [开会 下 周二, 开会 下 星期二]
+        expect: { title: 开会, due: 2026-12-08 }
+      - input: [开会 周三, 开会 星期三, 开会 本 周三]
+        expect: { title: 开会, due: 2026-12-09 }
+      - input: [开会 下 周三, 开会 下 星期三]
+        expect: { title: 开会, due: 2026-12-09 }
+      - input: [开会 周四, 开会 星期四, 开会 本 周四]
+        expect: { title: 开会, due: 2026-12-10 }
+      - input: [开会 下 周四, 开会 下 星期四]
+        expect: { title: 开会, due: 2026-12-10 }
+      - input: [开会 周五, 开会 星期五, 开会 本 周五]
+        expect: { title: 开会, due: 2026-12-11 }
+      - input: [开会 下 周五, 开会 下 星期五]
+        expect: { title: 开会, due: 2026-12-11 }
+      - input: [开会 周六, 开会 星期六, 开会 本 周六]
+        expect: { title: 开会, due: 2026-12-12 }
+      - input: [开会 下 周六, 开会 下 星期六]
+        expect: { title: 开会, due: 2026-12-12 }
+
+  - name: Weekdays on a Wednesday
+    today: 2026-12-09
+    cases:
+      - input: [开会 周日, 开会 周天, 开会 星期日, 开会 星期天, 开会 本 周日]
+        expect: { title: 开会, due: 2026-12-13 }
+      - input: [开会 下 周日, 开会 下 周天, 开会 下 星期日, 开会 下 星期天]
+        expect: { title: 开会, due: 2026-12-20 }
+      - input: [开会 周一, 开会 星期一, 开会 本 周一]
+        expect: { title: 开会, due: 2026-12-14 }
+      - input: [开会 下 周一, 开会 下 星期一]
+        expect: { title: 开会, due: 2026-12-14 }
+      - input: [开会 周二, 开会 星期二, 开会 本 周二]
+        expect: { title: 开会, due: 2026-12-15 }
       - input: [开会 下 周二, 开会 下 星期二]
         expect: { title: 开会, due: 2026-12-15 }
       - input: [开会 周三, 开会 星期三, 开会 本 周三]
@@ -244,17 +308,17 @@ groups:
       - input: [开会 下 周五, 开会 下 星期五]
         expect: { title: 开会, due: 2026-12-18 }
       - input: [开会 周六, 开会 星期六, 开会 本 周六]
-        expect: { title: 开会, due: 2026-12-05 }
-      - input: [开会 下 周六, 开会 下 星期六]
         expect: { title: 开会, due: 2026-12-12 }
+      - input: [开会 下 周六, 开会 下 星期六]
+        expect: { title: 开会, due: 2026-12-19 }
 
-  - name: Weekdays on a Sunday
-    today: 2026-12-06
+  - name: Weekdays on a Monday
+    today: 2026-12-07
     cases:
       - input: [开会 周日, 开会 周天, 开会 星期日, 开会 星期天, 开会 本 周日]
-        expect: { title: 开会, due: 2026-12-06 }
-      - input: [开会 下 周日, 开会 下 周天, 开会 下 星期日, 开会 下 星期天]
         expect: { title: 开会, due: 2026-12-13 }
+      - input: [开会 下 周日, 开会 下 周天, 开会 下 星期日, 开会 下 星期天]
+        expect: { title: 开会, due: 2026-12-20 }
       - input: [开会 周一, 开会 星期一, 开会 本 周一]
         expect: { title: 开会, due: 2026-12-07 }
       - input: [开会 下 周一, 开会 下 星期一]
@@ -280,8 +344,8 @@ groups:
       - input: [开会 下 周六, 开会 下 星期六]
         expect: { title: 开会, due: 2026-12-19 }
 
-  - name: Weekdays on a Wednesday
-    today: 2026-12-09
+  - name: Weekdays on a Friday
+    today: 2026-12-11
     cases:
       - input: [开会 周日, 开会 周天, 开会 星期日, 开会 星期天, 开会 本 周日]
         expect: { title: 开会, due: 2026-12-13 }
@@ -290,17 +354,17 @@ groups:
       - input: [开会 周一, 开会 星期一, 开会 本 周一]
         expect: { title: 开会, due: 2026-12-14 }
       - input: [开会 下 周一, 开会 下 星期一]
-        expect: { title: 开会, due: 2026-12-21 }
+        expect: { title: 开会, due: 2026-12-14 }
       - input: [开会 周二, 开会 星期二, 开会 本 周二]
         expect: { title: 开会, due: 2026-12-15 }
       - input: [开会 下 周二, 开会 下 星期二]
-        expect: { title: 开会, due: 2026-12-22 }
+        expect: { title: 开会, due: 2026-12-15 }
       - input: [开会 周三, 开会 星期三, 开会 本 周三]
-        expect: { title: 开会, due: 2026-12-09 }
+        expect: { title: 开会, due: 2026-12-16 }
       - input: [开会 下 周三, 开会 下 星期三]
         expect: { title: 开会, due: 2026-12-16 }
       - input: [开会 周四, 开会 星期四, 开会 本 周四]
-        expect: { title: 开会, due: 2026-12-10 }
+        expect: { title: 开会, due: 2026-12-17 }
       - input: [开会 下 周四, 开会 下 星期四]
         expect: { title: 开会, due: 2026-12-17 }
       - input: [开会 周五, 开会 星期五, 开会 本 周五]
@@ -334,43 +398,43 @@ groups:
       - input: 开会 本周一
         expect: { title: 开会, due: 2026-12-07 }
       - input: 开会 下周一
-        expect: { title: 开会, due: 2026-12-14 }
+        expect: { title: 开会, due: 2026-12-07 }
       - input: 开会 本星期一
         expect: { title: 开会, due: 2026-12-07 }
       - input: 开会 下星期一
-        expect: { title: 开会, due: 2026-12-14 }
+        expect: { title: 开会, due: 2026-12-07 }
       - input: 开会 本周二
         expect: { title: 开会, due: 2026-12-08 }
       - input: 开会 下周二
-        expect: { title: 开会, due: 2026-12-15 }
+        expect: { title: 开会, due: 2026-12-08 }
       - input: 开会 本星期二
         expect: { title: 开会, due: 2026-12-08 }
       - input: 开会 下星期二
-        expect: { title: 开会, due: 2026-12-15 }
+        expect: { title: 开会, due: 2026-12-08 }
       - input: 开会 本周三
         expect: { title: 开会, due: 2026-12-09 }
       - input: 开会 下周三
-        expect: { title: 开会, due: 2026-12-16 }
+        expect: { title: 开会, due: 2026-12-09 }
       - input: 开会 本星期三
         expect: { title: 开会, due: 2026-12-09 }
       - input: 开会 下星期三
-        expect: { title: 开会, due: 2026-12-16 }
+        expect: { title: 开会, due: 2026-12-09 }
       - input: 开会 本周四
         expect: { title: 开会, due: 2026-12-10 }
       - input: 开会 下周四
-        expect: { title: 开会, due: 2026-12-17 }
+        expect: { title: 开会, due: 2026-12-10 }
       - input: 开会 本星期四
         expect: { title: 开会, due: 2026-12-10 }
       - input: 开会 下星期四
-        expect: { title: 开会, due: 2026-12-17 }
+        expect: { title: 开会, due: 2026-12-10 }
       - input: 开会 本周五
         expect: { title: 开会, due: 2026-12-11 }
       - input: 开会 下周五
-        expect: { title: 开会, due: 2026-12-18 }
+        expect: { title: 开会, due: 2026-12-11 }
       - input: 开会 本星期五
         expect: { title: 开会, due: 2026-12-11 }
       - input: 开会 下星期五
-        expect: { title: 开会, due: 2026-12-18 }
+        expect: { title: 开会, due: 2026-12-11 }
       - input: 开会 本周六
         expect: { title: 开会, due: 2026-12-05 }
       - input: 开会 下周六
@@ -679,7 +743,7 @@ groups:
       - input: 每周 周五 下午4点 周报
         expect: { title: 周报, due: 2026-12-11, time: "16:00", repeat: every week }
       - input: 每2周 下周一 复盘 紧急
-        expect: { title: 复盘, due: 2026-12-14, repeat: every 2 weeks, urgent: true }
+        expect: { title: 复盘, due: 2026-12-07, repeat: every 2 weeks, urgent: true }
       - input: 每月 月底 交房租 重要
         expect: { title: 交房租, due: 2026-12-31, repeat: every month, important: true }
       - input: 每年 12月9日 生日

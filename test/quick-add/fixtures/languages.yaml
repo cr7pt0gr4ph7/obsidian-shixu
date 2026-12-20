@@ -68,15 +68,19 @@ groups:
       - input: Mixed jeden Montag 9am 紧急
         expect: { title: Mixed, due: 2026-12-07, time: "09:00", repeat: every week, urgent: true }
       - input: Mixed 每2周 next friday dringend
-        expect: { title: Mixed, due: 2026-12-18, repeat: every 2 weeks, urgent: true }
+        expect: { title: Mixed, due: 2026-12-11, repeat: every 2 weeks, urgent: true }
+      - input: Mixed coming Freitag
+        expect: { title: Mixed, due: 2026-12-11 }
+      - input: Mixed kommenden friday
+        expect: { title: Mixed, due: 2026-12-11 }
       - input: Mixed alle 3 days
         expect: { title: Mixed, repeat: every 3 days }
       - input: Mixed every 3 Tage
         expect: { title: Mixed, repeat: every 3 days }
       - input: Mixed nächsten friday
-        expect: { title: Mixed, due: 2026-12-18 }
+        expect: { title: Mixed, due: 2026-12-11 }
       - input: Mixed next Freitag
-        expect: { title: Mixed, due: 2026-12-18 }
+        expect: { title: Mixed, due: 2026-12-11 }
       - input: Mixed !!
         expect: { title: Mixed, important: true, urgent: true }
 

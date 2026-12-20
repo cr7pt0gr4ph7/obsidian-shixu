@@ -112,7 +112,7 @@ The plugin SHALL recognize these dates relative to today:
 | `weekend` | `周末` | the coming Saturday (today if Saturday) |
 | `this weekend` | `本周末`, `这周末` | today on a Saturday or Sunday, otherwise the coming Saturday |
 | `coming weekend` | | the next Saturday after today (1–7 days ahead) |
-| `next weekend` | `下周末`, `下个周末` | the same as `next saturday`: Saturday of the following week (7–13 days ahead) |
+| `next weekend` | `下周末`, `下个周末` | the same as `next saturday`: Saturday of the next calendar week (Monday to Sunday) |
 | `end of month`, `eom` | `月底` | last day of the month |
 
 #### Scenario: End of month
@@ -150,7 +150,7 @@ The plugin SHALL recognize these dates relative to today:
 
 #### Scenario: Next and coming weekend on a Sunday
 - **GIVEN** today is Sunday 2026-12-06
-- **THEN** `next weekend` and `下周末` give 2026-12-19, while `coming weekend` and `weekend` give 2026-12-12
+- **THEN** `next weekend`, `下周末`, `coming weekend` and `weekend` give 2026-12-12, the Saturday of the next calendar week
 
 #### Scenario: End of month in Chinese
 - **GIVEN** today is 2026-12-05
@@ -163,23 +163,32 @@ The plugin SHALL recognize these weekday dates:
 | English | Chinese | Date |
 | --- | --- | --- |
 | `monday` … `sunday`, `this friday` | `周一`/`星期一` … `周日`/`周天`/`星期日`/`星期天`, `本周五` | the next such weekday (today if it is that weekday) |
-| `next monday` … | `下周一` … | that weekday in the following week (always 7–13 days ahead) |
+| `coming monday` … | | the next such weekday after today (1–7 days ahead, never today) |
+| `next monday` … | `下周一` … | that weekday in the next calendar week; weeks run from Monday to Sunday |
 
 #### Scenario: Weekdays
 - **GIVEN** today is Saturday 2026-12-05
-- **THEN** `周五` gives 2026-12-11, `下周一` gives 2026-12-14 and `monday` gives 2026-12-07
+- **THEN** `周五` gives 2026-12-11, `下周一` gives 2026-12-07 and `monday` gives 2026-12-07
 
 #### Scenario: Today's weekday
 - **GIVEN** today is Saturday 2026-12-05
-- **THEN** `saturday` and `周六` give 2026-12-05, while `next saturday` and `下周六` give 2026-12-12
+- **THEN** `saturday` and `周六` give 2026-12-05, while `next saturday`, `下周六` and `coming saturday` give 2026-12-12
 
 #### Scenario: This and Chinese variants
 - **GIVEN** today is Saturday 2026-12-05
 - **THEN** `this friday`, `friday` and `本周五` give 2026-12-11, and `星期天`, `周天` and `周日` give 2026-12-06
 
-#### Scenario: Next weekday is at least a week ahead
-- **GIVEN** today is Saturday 2026-12-05
-- **THEN** `next sunday` gives 2026-12-13, not 2026-12-06
+#### Scenario: Next weekday in the middle of the week
+- **GIVEN** today is Wednesday 2026-12-09
+- **THEN** `next friday` and `下周五` give 2026-12-18 and `next monday` and `下周一` give 2026-12-14, while `friday`, `this friday` and `coming friday` give 2026-12-11
+
+#### Scenario: Next weekday on a Sunday
+- **GIVEN** today is Sunday 2026-12-06
+- **THEN** `next monday` and `下周一` give 2026-12-07 and `next sunday` gives 2026-12-13
+
+#### Scenario: Coming weekday on that weekday
+- **GIVEN** today is Friday 2026-12-11
+- **THEN** `coming friday` gives 2026-12-18, while `friday` and `this friday` give 2026-12-11
 
 ### Requirement: Numeric dates
 
@@ -345,7 +354,7 @@ the same keyword table the parser uses.
 
 #### Scenario: English description
 - **WHEN** the user opens the settings
-- **THEN** the English toggle's description lists e.g. `tomorrow`, `tmr`, `next friday`, `every 2 weeks`, `important` and `3pm`
+- **THEN** the English toggle's description lists e.g. `tomorrow`, `tmr`, `next friday`, `this friday`, `coming friday`, `every 3 weeks`, `important` and `3pm`
 
 #### Scenario: Chinese description
 - **WHEN** the user opens the settings
@@ -353,7 +362,7 @@ the same keyword table the parser uses.
 
 #### Scenario: German description
 - **WHEN** the user opens the settings
-- **THEN** the German toggle's description lists e.g. `morgen`, `nächsten freitag`, `alle 3 wochen`, `wichtig` and `15 uhr`
+- **THEN** the German toggle's description lists e.g. `morgen`, `nächsten freitag`, `diesen freitag`, `kommenden freitag`, `alle 3 wochen`, `wichtig` and `15 uhr`
 
 #### Scenario: Help follows the keyword table
 - **GIVEN** a keyword is recognized by the parser, e.g. `eom`
@@ -398,7 +407,7 @@ their English counterparts. Umlauts MAY also be written as `ae`, `oe`, `ue` (e.g
 | today, tomorrow, +2 days, +3 days | `heute`, `morgen`, `übermorgen`, `in 3 tagen` |
 | weekend, this weekend, coming weekend, next weekend | `wochenende`/`am wochenende`, `dieses wochenende`, `kommendes wochenende`, `nächstes wochenende` |
 | end of month | `monatsende`, `ende des monats` |
-| weekdays | `montag` … `samstag`/`sonnabend`, `sonntag`; prefixes `diesen`/`dieser`/`diese`/`am` (this) and `nächsten`/`nächster`/`nächste` (next) |
+| weekdays | `montag` … `samstag`/`sonnabend`, `sonntag`; prefixes `diesen`/`dieser`/`diese`/`am` (this), `kommenden`/`kommender`/`kommende` (coming) and `nächsten`/`nächster`/`nächste` (next) |
 | repeat | `täglich`/`jeden tag`, `werktags`/`jeden werktag`/`an werktagen`, `wöchentlich`/`jede woche`, `monatlich`/`jeden monat`, `jährlich`/`jedes jahr` |
 | intervals | `alle`/`jeden`/`jede`/`jedes` + N + `tage`/`wochen`/`monate`/`jahre` (also singular and dative forms) |
 | weekly on a weekday | `jeden montag` … `jeden sonntag` |
@@ -414,8 +423,8 @@ Out-of-range or invalid values SHALL be left in the title.
 - **THEN** the task is titled `Bericht`, dated 2026-12-06, timed 15:00, important and tagged `arbeit`
 
 #### Scenario: German weekdays
-- **GIVEN** German is enabled and today is Saturday 2026-12-05
-- **THEN** `freitag`, `diesen freitag` and `am freitag` give 2026-12-11, and `nächsten montag` gives 2026-12-14
+- **GIVEN** German is enabled and today is Wednesday 2026-12-09
+- **THEN** `freitag`, `diesen freitag`, `am freitag` and `kommenden freitag` give 2026-12-11, and `nächsten freitag` and `nächster freitag` give 2026-12-18
 
 #### Scenario: German repeat
 - **GIVEN** German is enabled and today is Saturday 2026-12-05

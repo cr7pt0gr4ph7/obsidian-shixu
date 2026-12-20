@@ -62,9 +62,7 @@ groups:
   - name: Next and coming weekend on a Sunday
     today: 2026-12-06
     cases:
-      - input: [next weekend, 下周末]
-        expect: { due: 2026-12-19 }
-      - input: [coming weekend, weekend]
+      - input: [next weekend, 下周末, coming weekend, weekend]
         expect: { due: 2026-12-12 }
 
   # @tg: verifies:: [[openspec:quick-add-parsing#Dates#End of month in Chinese]]
@@ -79,7 +77,7 @@ groups:
       - input: 周五
         expect: { due: 2026-12-11 }
       - input: 下周一
-        expect: { due: 2026-12-14 }
+        expect: { due: 2026-12-07 }
       - input: monday
         expect: { due: 2026-12-07 }
 
@@ -88,7 +86,7 @@ groups:
     cases:
       - input: [saturday, 周六]
         expect: { due: 2026-12-05 }
-      - input: [next saturday, 下周六]
+      - input: [next saturday, 下周六, coming saturday]
         expect: { due: 2026-12-12 }
 
   # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#This and Chinese variants]]
@@ -99,11 +97,34 @@ groups:
       - input: [星期天, 周天, 周日]
         expect: { due: 2026-12-06 }
 
-  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday is at least a week ahead]]
-  - name: Next weekday is at least a week ahead
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday in the middle of the week]]
+  - name: Next weekday in the middle of the week
+    today: 2026-12-09
     cases:
+      - input: [next friday, 下周五]
+        expect: { due: 2026-12-18 }
+      - input: [next monday, 下周一]
+        expect: { due: 2026-12-14 }
+      - input: [friday, this friday, coming friday]
+        expect: { due: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday on a Sunday]]
+  - name: Next weekday on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [next monday, 下周一]
+        expect: { due: 2026-12-07 }
       - input: next sunday
         expect: { due: 2026-12-13 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Coming weekday on that weekday]]
+  - name: Coming weekday on that weekday
+    today: 2026-12-11
+    cases:
+      - input: coming friday
+        expect: { due: 2026-12-18 }
+      - input: [friday, this friday]
+        expect: { due: 2026-12-11 }
 
   # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#Numeric forms]]
   - name: Numeric forms

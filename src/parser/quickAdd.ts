@@ -23,7 +23,7 @@ interface ParsedInput {
 type KeywordKey =
   | "today" | "tomorrow" | "dayAfterTomorrow" | "inThreeDays" | "weekend" | "thisWeekend" | "comingWeekend" | "nextWeekend" | "endOfMonth"
   | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"
-  | "next" | "this"
+  | "next" | "this" | "coming"
   | "daily" | "weekdays" | "weekly" | "monthly" | "yearly"
   | "every" | "unitDay" | "unitWeek" | "unitMonth" | "unitYear"
   | "important" | "urgent" | "importantAndUrgent";
@@ -33,7 +33,7 @@ type QuickAddKeywords = Record<KeywordKey, string[]>;
 /** Keyword groups (used to list each language's recognized keywords in the settings description) */
 const KEYWORD_GROUPS: { group: "dates" | "weekdays" | "repeat" | "priority"; keys: KeywordKey[] }[] = [
   { group: "dates", keys: ["today", "tomorrow", "dayAfterTomorrow", "inThreeDays", "weekend", "thisWeekend", "comingWeekend", "nextWeekend", "endOfMonth"] },
-  { group: "weekdays", keys: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next", "this"] },
+  { group: "weekdays", keys: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next", "this", "coming"] },
   { group: "repeat", keys: ["daily", "weekdays", "weekly", "monthly", "yearly", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"] },
   { group: "priority", keys: ["important", "urgent", "importantAndUrgent"] },
 ];
@@ -60,6 +60,7 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     sunday: ["周日", "周天", "星期日", "星期天"],
     next: ["下"],
     this: ["本"],
+    coming: [],
     daily: ["每天", "每个天"],
     weekdays: ["每个工作日", "每工作日", "工作日"],
     weekly: ["每周", "每个周"],
@@ -93,6 +94,7 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     sunday: ["sunday"],
     next: ["next"],
     this: ["this"],
+    coming: ["coming"],
     daily: ["daily", "every day"],
     weekdays: ["every weekday", "weekdays"],
     weekly: ["weekly", "every week"],
@@ -127,6 +129,7 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     sunday: ["sonntag"],
     next: ["nächsten", "nächster", "nächste", "naechsten", "naechster", "naechste"],
     this: ["diesen", "dieser", "diese", "am"],
+    coming: ["kommenden", "kommender", "kommende"],
     daily: ["täglich", "taeglich", "jeden tag"],
     weekdays: ["werktags", "jeden werktag", "an werktagen"],
     weekly: ["wöchentlich", "woechentlich", "jede woche"],
@@ -146,8 +149,8 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
 /** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
 const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
   zh: { weekdays: ["下周五", "本周五"], repeat: ["每周一", "每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
-  en: { weekdays: ["next friday", "this friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
-  de: { weekdays: ["nächsten freitag", "diesen freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
+  en: { weekdays: ["next friday", "this friday", "coming friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
+  de: { weekdays: ["nächsten freitag", "diesen freitag", "kommenden freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
 };
 
 let quickAddLangs: QuickAddLang[] = ["zh"];
@@ -176,7 +179,7 @@ export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
   const kw = QUICK_ADD_KEYWORDS[l];
   const sep = tr("common.listSeparator");
   // "下/本/每" and unit words are only part of combined forms, shown as examples
-  const structural = new Set<KeywordKey>(["next", "this", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
+  const structural = new Set<KeywordKey>(["next", "this", "coming", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
   const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
     const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);
     const examples = group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [];
@@ -191,6 +194,12 @@ export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
   });
 }
 
+/** The given weekday (0 = Sunday) in the calendar week after the one containing `d`; weeks run from Monday to Sunday */
+function inNextWeek(d: Date, weekday: number): Date {
+  const monday = addDays(d, -((d.getDay() + 6) % 7));
+  return addDays(monday, 7 + ((weekday + 6) % 7));
+}
+
 const WEEKDAY_KEYS: KeywordKey[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const UNIT_KEYS: [KeywordKey, string][] = [["unitDay", "day"], ["unitWeek", "week"], ["unitMonth", "month"], ["unitYear", "year"]];
 const CJK_END = /[㐀-鿿豈-﫿]$/;
@@ -202,7 +211,7 @@ const alt = (words: string[]) =>
 
 /**
  * Flagship natural-language smart parsing (Chinese, English and/or German keywords can be enabled in settings):
- * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09
+ * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / coming friday / 12/9 / 12月9日 / 2026-12-09
  * - Times: 9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
  * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
  * - Weekly repeat on a weekday: 每周一 / 每星期天 / every monday (repeat every week, date on the next such weekday)
@@ -210,15 +219,15 @@ const alt = (words: string[]) =>
  * - Tags: #项目 #化学 #复盘
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
-// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:d7016c65a464"}
 // @tg: implements:: [[openspec:quick-add-parsing#Dates]] {reviewed: "fp:a36bffcc3be0"}
 // @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]] {reviewed: "fp:a36bffcc3be0"}
-// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:a36bffcc3be0"}
-// @tg: implements:: [[openspec:quick-add-parsing#Times]] {reviewed: "fp:fe4fd3d1ce28"}
-// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:a36bffcc3be0"}
-// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]] {reviewed: "fp:a36bffcc3be0"}
-// @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:a36bffcc3be0"}
-// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:a36bffcc3be0"}
+// @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:d7016c65a464"}
+// @tg: implements:: [[openspec:quick-add-parsing#Times]] {reviewed: "fp:d7016c65a464"}
+// @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:d7016c65a464"}
+// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]] {reviewed: "fp:d7016c65a464"}
+// @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:d7016c65a464"}
+// @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:d7016c65a464"}
 // @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]] {reviewed: "fp:a36bffcc3be0"}
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
@@ -367,8 +376,8 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     due = t.getDay() === 0 ? now : fmtDate(nextSaturday(t));
   });
   takeWords(kw.nextWeekend, () => {
-    // Same as "next saturday": Saturday of the following week, 7–13 days ahead
-    due = fmtDate(addDays(nextSaturday(t), 7));
+    // Same as "next saturday": Saturday of the next calendar week (Monday to Sunday)
+    due = fmtDate(inNextWeek(t, 6));
   });
   takeWords(kw.comingWeekend, () => {
     // The next Saturday after today, 1–7 days ahead
@@ -385,8 +394,15 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
       takePattern(`(?:${alt(kw.next)})\\s*(${allWeekdays})`, (m) => {
         const target = weekdayOf(m[1]);
         if (target < 0) return false;
-        const add = (target - t.getDay() + 7) % 7;
-        due = fmtDate(addDays(t, add === 0 ? 7 : add + 7));
+        due = fmtDate(inNextWeek(t, target));
+      });
+    }
+    // "coming friday": the next such weekday after today, 1–7 days ahead (like "coming weekend")
+    if (kw.coming.length) {
+      takePattern(`(?:${alt(kw.coming)})\\s*(${allWeekdays})`, (m) => {
+        const target = weekdayOf(m[1]);
+        if (target < 0) return false;
+        due = fmtDate(addDays(t, (target - t.getDay() + 7) % 7 || 7));
       });
     }
     const thisPrefix = kw.this.length ? `(?:(?:${alt(kw.this)})\\s*)?` : "";
