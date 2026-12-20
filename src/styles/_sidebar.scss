@@ -202,11 +202,15 @@
   padding-left: calc(var(--sx-depth, 0) * 14px);
 }
 
+// Every icon of a sidebar row sits in a 17px slot, the size of the list icons (.sx-list-ic-xs), so the labels of
+// sections, lists, folders, tags and contexts start at the same position
 .sx-rail-icon {
   display: flex;
   align-items: center;
+  justify-content: center;
   color: var(--sx-muted);
-  flex: 0 0 auto;
+  flex: 0 0 17px;
+  width: 17px;
   svg {
     width: 15px;
     height: 15px;
@@ -215,11 +219,6 @@
 
 .sx-rail-item.is-active .sx-rail-icon {
   color: var(--sx-primary);
-}
-
-.sx-rail-folder-item .sx-rail-icon {
-  width: 17px;
-  justify-content: center;
 }
 
 .sx-rail-folder-item .sx-rail-icon svg {
@@ -691,7 +690,7 @@
   font-size: 12.5px;
   font-weight: 500;
   color: #9ca3af;
-  width: 16px;
+  width: 17px; // the icon slot of every sidebar row, see .sx-rail-icon
   text-align: center;
   flex-shrink: 0;
 }

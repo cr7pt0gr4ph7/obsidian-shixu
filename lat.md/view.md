@@ -118,6 +118,8 @@ In tree display a parent path that no task uses as a tag is a group row: a click
 
 Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
 
+Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
+
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#My lists]]
 - defines:: [[openspec:sidebar#List tree display]]
