@@ -600,8 +600,12 @@
 
 // Section heading that collapses its section (CollapseToggle.svelte): the label and a small chevron, no button look.
 // The doubled class outweighs Obsidian's `button:not(.clickable-icon)` in the modal, which is outside `.sx-root`.
+// It grows to fill its heading row (up to the count beside it), so the whole row is the click target.
 button.sx-collapse-toggle.sx-collapse-toggle {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
   align-items: center;
   gap: 2px;
   height: auto;
