@@ -98,8 +98,8 @@ export interface ShixuSettings {
   pinnedTags: string[];
   /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: PlatformChoice;
-  /** Play the checking animation (pop, slide out, close the gap) before a task checked from its circle is completed */
-  checkingAnimation: boolean;
+  /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
+  checkingAnimation: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -149,7 +149,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   railWidth: 196,
   collapsedRailGroups: { favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
-  checkingAnimation: true,
+  checkingAnimation: "on",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,

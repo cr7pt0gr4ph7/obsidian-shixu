@@ -238,7 +238,7 @@
     "platformMobile": "Mobile only",
     "platformOff": "Off",
     "checkingAnimation": "Animate checking a task",
-    "checkingAnimationDesc": "When you check a task with its circle, the circle pops, the task slides out to the right and the tasks below move up before the task is completed. Off: the task is completed at once. The animation is also left out when your system asks for reduced motion.",
+    "checkingAnimationDesc": "When you check a task with its circle, the circle pops, the task slides out to the right and the tasks below move up before the task is completed. Where it is off, the task is completed at once. The animation is also left out when your system asks for reduced motion.",
     "customizations": "Customizations",
     "customizationsDesc": "Adjust how the view responds to your mouse and keyboard.",
     "dayEmoji": "Date emoji",

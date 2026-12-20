@@ -53,7 +53,7 @@ export default class ShixuPlugin extends Plugin {
     this.settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
     // Was a toggle before it could be limited to desktop or mobile devices
     this.settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
-    this.settings.checkingAnimation = loaded.checkingAnimation !== false;
+    this.settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
 
     this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     this.settings.emojiShorthands = loaded.emojiShorthands === true;
