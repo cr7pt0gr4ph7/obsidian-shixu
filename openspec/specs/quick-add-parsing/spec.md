@@ -3,7 +3,7 @@
 ## Purpose
 
 Defines the natural-language parsing of a new task's text: tags, dates, times, repeat rules and
-priority are recognized in English and/or Chinese, removed from the title and applied to the
+priority are recognized in English, Chinese and/or German, removed from the title and applied to the
 task. The same parser drives the live preview in the "New task" dialog.
 
 ## Requirements
@@ -11,7 +11,7 @@ task. The same parser drives the live preview in the "New task" dialog.
 ### Requirement: Recognized languages
 
 The plugin SHALL recognize the keywords of the languages enabled under Settings → "Quick add
-parsing" (English, Chinese, or both; both by default). `#tags`, times such as `15:30` and dates such
+parsing" (any combination of English, Chinese and German; English and Chinese by default). `#tags`, times such as `15:30` and dates such
 as `12/9` and `2026-12-09` SHALL always be recognized, even with no language enabled. Keywords SHALL
 be matched case-insensitively.
 
@@ -54,6 +54,11 @@ be matched case-insensitively.
 - **GIVEN** English is enabled and today is 2026-12-05
 - **WHEN** the user enters `Call TOMORROW`
 - **THEN** the title is `Call` and the date 2026-12-06
+
+#### Scenario: German off by default
+- **GIVEN** the setting "Quick add parsing" was never changed
+- **WHEN** the user enters `Bericht morgen`
+- **THEN** the title is `Bericht morgen` and no date is set
 
 ### Requirement: Whole-word keywords
 
@@ -341,6 +346,10 @@ the same keyword table the parser uses.
 - **WHEN** the user opens the settings
 - **THEN** the Chinese toggle's description lists e.g. `明天`, `下周五`, `每3周`, `重要` and `下午3点半`
 
+#### Scenario: German description
+- **WHEN** the user opens the settings
+- **THEN** the German toggle's description lists e.g. `morgen`, `nächsten freitag`, `alle 3 wochen`, `wichtig` and `15 uhr`
+
 #### Scenario: Help follows the keyword table
 - **GIVEN** a keyword is recognized by the parser, e.g. `eom`
 - **THEN** it is listed in the description of its language's toggle
@@ -373,3 +382,49 @@ weekday (today if it is that weekday).
 
 #### Scenario: Listed in the keyword help
 - **THEN** the description of the Chinese toggle under "Quick add parsing" lists `每周一` and that of the English toggle lists `every monday`
+
+### Requirement: German keywords and formats
+
+With German enabled, the plugin SHALL recognize these German keywords with the same meaning as
+their English counterparts. Umlauts MAY also be written as `ae`, `oe`, `ue` (e.g. `uebermorgen`).
+
+| Meaning | German |
+| --- | --- |
+| today, tomorrow, +2 days, +3 days | `heute`, `morgen`, `übermorgen`, `in 3 tagen` |
+| weekend, this weekend, coming weekend, next weekend | `wochenende`/`am wochenende`, `dieses wochenende`, `kommendes wochenende`, `nächstes wochenende` |
+| end of month | `monatsende`, `ende des monats` |
+| weekdays | `montag` … `samstag`/`sonnabend`, `sonntag`; prefixes `diesen`/`dieser`/`diese`/`am` (this) and `nächsten`/`nächster`/`nächste` (next) |
+| repeat | `täglich`/`jeden tag`, `werktags`/`jeden werktag`/`an werktagen`, `wöchentlich`/`jede woche`, `monatlich`/`jeden monat`, `jährlich`/`jedes jahr` |
+| intervals | `alle`/`jeden`/`jede`/`jedes` + N + `tage`/`wochen`/`monate`/`jahre` (also singular and dative forms) |
+| weekly on a weekday | `jeden montag` … `jeden sonntag` |
+| priority | `wichtig`, `dringend`, `wichtig und dringend`, `dringend und wichtig` |
+
+It SHALL also recognize the times `H Uhr`, `H:MM Uhr` and `H.MM Uhr` (24-hour, optionally preceded
+by `um`) and the dates `D.M.` and `D.M.YYYY`. `D.M.` SHALL follow the same year rule as `M/D`.
+Out-of-range or invalid values SHALL be left in the title.
+
+#### Scenario: German sentence
+- **GIVEN** German is enabled and today is Saturday 2026-12-05
+- **WHEN** the user enters `Bericht morgen um 15 Uhr wichtig #arbeit`
+- **THEN** the task is titled `Bericht`, dated 2026-12-06, timed 15:00, important and tagged `arbeit`
+
+#### Scenario: German weekdays
+- **GIVEN** German is enabled and today is Saturday 2026-12-05
+- **THEN** `freitag`, `diesen freitag` and `am freitag` give 2026-12-11, and `nächsten montag` gives 2026-12-14
+
+#### Scenario: German repeat
+- **GIVEN** German is enabled and today is Saturday 2026-12-05
+- **THEN** `täglich` gives `every day`, `alle 2 wochen` gives `every 2 weeks`, and `jeden montag` gives `every week` dated 2026-12-07
+
+#### Scenario: German times and dates
+- **GIVEN** German is enabled and today is 2026-12-05
+- **THEN** `9:30 uhr` gives 09:30, `9.30 uhr` gives 09:30, `9.12.` gives 2026-12-09 and `1.2.2027` gives 2027-02-01
+
+#### Scenario: Spelling without umlauts
+- **GIVEN** German is enabled and today is Saturday 2026-12-05
+- **THEN** `uebermorgen` and `übermorgen` give 2026-12-07
+
+#### Scenario: German ignored when German is disabled
+- **GIVEN** only English and Chinese are enabled
+- **WHEN** the user enters `Bericht morgen 15 Uhr 9.12.`
+- **THEN** the title is `Bericht morgen 15 Uhr 9.12.` and no date or time is set

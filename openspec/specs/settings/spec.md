@@ -216,7 +216,7 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English) as
+Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English, German) as
 described in quick-add-parsing, and at the end a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
@@ -226,7 +226,7 @@ search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Language toggles
 - **WHEN** the user opens "Quick add parsing"
-- **THEN** there is one toggle for Chinese and one for English, each describing the keywords of its language
+- **THEN** there is one toggle each for Chinese, English and German, each describing the keywords of its language
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
@@ -404,13 +404,13 @@ other built-in set's name for that field SHALL be used instead.
 
 ### Requirement: Initial and saved quick-add languages
 
-The initial quick-add languages SHALL be Chinese and English. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
+The initial quick-add languages SHALL be Chinese and English; German SHALL start turned off. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
 languages turned off) SHALL be kept.
 
 #### Scenario: All languages turned off
-- **GIVEN** the user turned off both quick-add languages
+- **GIVEN** the user turned off all quick-add languages
 - **WHEN** Obsidian restarts
-- **THEN** both languages are still off
+- **THEN** all languages are still off
 
 #### Scenario: Unsupported value dropped
 - **GIVEN** the saved quick-add languages are English and `fr`

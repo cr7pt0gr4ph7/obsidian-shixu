@@ -28,7 +28,7 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 
 Natural-language parsing of a new task's text: tags, dates, weekdays, times, repeat rules and priority words are recognized, removed from the title and applied to the task.
 
-Keywords exist in English and Chinese and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
+Keywords exist in English, Chinese and German (German is opt-in) and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting, while `3pm`, `下午3点`, `15 Uhr` and `9.12.` need their language. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
 
 `每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.
 
@@ -37,6 +37,7 @@ Keywords exist in English and Chinese and only count as whole words; numeric dat
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+- defines:: [[openspec:quick-add-parsing#German keywords and formats]]
 
 ### Context defaults
 

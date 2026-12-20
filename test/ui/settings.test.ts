@@ -678,13 +678,14 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Language toggles]]
-    it("has a toggle for Chinese and one for English under Quick add parsing, each describing its keywords", async () => {
+    it("has a toggle for Chinese, English and German under Quick add parsing, each describing its keywords", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Quick add parsing")).toEqual(["Chinese (中文)", "English"]);
+      expect(section(t.el, "Quick add parsing")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       expect(desc("Chinese (中文)")).toContain("明天");
       expect(desc("English")).toContain("tomorrow");
+      expect(desc("German (Deutsch)")).toContain("morgen");
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]
@@ -1064,9 +1065,18 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]
+    it("starts with German turned off and saves it when turned on", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: {} });
+      const t = settingsTab(h);
+      expect(t.toggle("German (Deutsch)").checked).toBe(false);
+      await h.toggle(t.toggle("German (Deutsch)"));
+      expect(h.saved.quickAddLanguages).toEqual(["zh", "en", "de"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]
     it("drops unsupported saved languages", async () => {
       const h = await setup({ files: {}, rawData: { quickAddLanguages: ["de", "en", "fr"] } });
-      expect(h.saved.quickAddLanguages).toEqual(["en"]);
+      expect(h.saved.quickAddLanguages).toEqual(["en", "de"]);
     });
   });
 
@@ -1213,7 +1223,7 @@ describe("settings", () => {
         expect(new Set(ids).size).toBe(ids.length);
       }
       expect(list(h).items).toHaveLength(2);
-      expect(defs.find((d) => d.heading === "Quick add parsing")!.items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en"]);
+      expect(defs.find((d) => d.heading === "Quick add parsing")!.items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
     it("reads and saves control values through the tab, with the side effects of each setting", async () => {

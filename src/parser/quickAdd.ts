@@ -1,11 +1,13 @@
-// Quick add: natural-language parsing of task input (mixed Chinese/English keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
+// Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
 import { tr } from "../i18n";
 import { extractTags } from "../tags";
 import { addDays, fmtDate, nextSaturday, pad, parseDate, today } from "./dates";
 
 /** Languages that can be enabled for quick-add parsing */
-export type QuickAddLang = "zh" | "en";
-export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
+export type QuickAddLang = "zh" | "en" | "de";
+export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en", "de"];
+/** Languages enabled when the setting was never saved (German is opt-in) */
+export const DEFAULT_QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 
 interface ParsedInput {
   title: string;
@@ -105,12 +107,47 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
     urgent: ["urgent"],
     importantAndUrgent: ["important and urgent", "urgent and important", "!!"],
   },
+  // Umlauts may also be typed as ae/oe/ue
+  de: {
+    today: ["heute"],
+    tomorrow: ["morgen"],
+    dayAfterTomorrow: ["übermorgen", "uebermorgen"],
+    inThreeDays: ["in 3 tagen"],
+    weekend: ["wochenende", "am wochenende"],
+    thisWeekend: ["dieses wochenende"],
+    comingWeekend: ["kommendes wochenende"],
+    nextWeekend: ["nächstes wochenende", "naechstes wochenende"],
+    endOfMonth: ["monatsende", "ende des monats"],
+    monday: ["montag"],
+    tuesday: ["dienstag"],
+    wednesday: ["mittwoch"],
+    thursday: ["donnerstag"],
+    friday: ["freitag"],
+    saturday: ["samstag", "sonnabend"],
+    sunday: ["sonntag"],
+    next: ["nächsten", "nächster", "nächste", "naechsten", "naechster", "naechste"],
+    this: ["diesen", "dieser", "diese", "am"],
+    daily: ["täglich", "taeglich", "jeden tag"],
+    weekdays: ["werktags", "jeden werktag", "an werktagen"],
+    weekly: ["wöchentlich", "woechentlich", "jede woche"],
+    monthly: ["monatlich", "jeden monat"],
+    yearly: ["jährlich", "jaehrlich", "jedes jahr"],
+    every: ["jeden", "jede", "jedes", "alle"],
+    unitDay: ["tag", "tage", "tagen"],
+    unitWeek: ["woche", "wochen"],
+    unitMonth: ["monat", "monate", "monaten"],
+    unitYear: ["jahr", "jahre", "jahren"],
+    important: ["wichtig"],
+    urgent: ["dringend"],
+    importantAndUrgent: ["wichtig und dringend", "dringend und wichtig", "!!"],
+  },
 };
 
 /** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
 const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
   zh: { weekdays: ["下周五", "本周五"], repeat: ["每周一", "每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
   en: { weekdays: ["next friday", "this friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
+  de: { weekdays: ["nächsten freitag", "diesen freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
 };
 
 let quickAddLangs: QuickAddLang[] = ["zh"];
@@ -164,7 +201,7 @@ const alt = (words: string[]) =>
   [...words].sort((a, b) => b.length - a.length).map((w) => escapeRe(w).replace(/ /g, "\\s+")).join("|");
 
 /**
- * Flagship natural-language smart parsing (Chinese and/or English keywords can be enabled in settings):
+ * Flagship natural-language smart parsing (Chinese, English and/or German keywords can be enabled in settings):
  * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / 12/9 / 12月9日 / 2026-12-09
  * - Times: 9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
  * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
@@ -174,14 +211,15 @@ const alt = (words: string[]) =>
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:7cff829ffb3e"}
-// @tg: implements:: [[openspec:quick-add-parsing#Dates]]
+// @tg: implements:: [[openspec:quick-add-parsing#Dates]] {reviewed: "fp:fe4fd3d1ce28"}
 // @tg: implements:: [[openspec:quick-add-parsing#Weekday dates]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Numeric dates]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Times]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Repeat rules]] {reviewed: "fp:7cff829ffb3e"}
-// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
+// @tg: implements:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]] {reviewed: "fp:fe4fd3d1ce28"}
 // @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:7cff829ffb3e"}
 // @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:7cff829ffb3e"}
+// @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
   let title = raw.trim();
   let due: string | null = null;
@@ -193,6 +231,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   const kw = keywords;
   const zhSyntax = quickAddLangs.includes("zh");
   const enSyntax = quickAddLangs.includes("en");
+  const deSyntax = quickAddLangs.includes("de");
 
   const t = parseDate(now) || new Date();
   const remove = (index: number, length: number) => {
@@ -380,8 +419,31 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
     if (d < addDays(t, -180)) d.setFullYear(d.getFullYear() + 1);
     due = fmtDate(d);
   });
+  // German D.M. and D.M.YYYY (the trailing dot of D.M. keeps version numbers like 1.2.3 and decimals out)
+  if (deSyntax) take(/(?:^|\s)(\d{1,2})\.(\d{1,2})\.(\d{4})?(?=\s|$)/, (m) => {
+    const mo = Number(m[2]);
+    const da = Number(m[1]);
+    if (m[3]) {
+      const candidate = `${m[3]}-${pad(mo)}-${pad(da)}`;
+      if (!parseDate(candidate)) return false;
+      due = candidate;
+      return;
+    }
+    if (mo < 1 || mo > 12 || da < 1 || da > 31) return false;
+    const d = new Date(t.getFullYear(), mo - 1, da);
+    if (d.getMonth() !== mo - 1 || d.getDate() !== da) return false;
+    if (d < addDays(t, -180)) d.setFullYear(d.getFullYear() + 1);
+    due = fmtDate(d);
+  });
 
-  // 4. Time detection: 9:30 is always recognized; 3pm / 3:30 pm need English enabled; "下午3点半开会" etc. need Chinese enabled
+  // 4. Time detection: 9:30 is always recognized; 3pm / 3:30 pm need English enabled; "下午3点半开会" etc. need Chinese enabled; "um 15 Uhr" needs German enabled
+  // German first, so that "9:30 Uhr" is not taken as "9:30" with "Uhr" left in the title
+  if (deSyntax) take(/(?:^|\s)(?:um\s+)?(\d{1,2})(?:[:.](\d{2}))?\s?uhr(?=\s|$)/i, (m) => {
+    const h = Number(m[1]);
+    const mi = Number(m[2] || 0);
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
+    time = `${pad(h)}:${pad(mi)}`;
+  });
   take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2]);

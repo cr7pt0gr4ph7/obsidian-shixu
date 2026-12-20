@@ -11,7 +11,7 @@ const preview = (h: Harness) => m(h).querySelector(".sx-smart-preview") as HTMLE
 const chips = (h: Harness) => [...preview(h).querySelectorAll(".sx-smart-chip")].map(text);
 
 /** Boot with an empty list "Home" in the All view; `langs` sets the enabled quick-add languages */
-function boot(langs: ("zh" | "en")[] = ["zh", "en"], opts: SetupOptions = {}) {
+function boot(langs: ("zh" | "en" | "de")[] = ["zh", "en"], opts: SetupOptions = {}) {
   return setup({ files: { Home: "" }, ...opts, settings: { ...ALL, quickAddLanguages: langs, ...(opts.settings ?? {}) } });
 }
 
@@ -45,6 +45,13 @@ describe("quick add parsing", () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...unchanged, ...ALL } });
       expect(h.settings.quickAddLanguages).toEqual(["zh", "en"]);
       expect(await add(h, "Report tomorrow 下午3点")).toMatchObject({ title: "Report", due: "2026-12-06", time: "15:00" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#German off by default]]
+    it("ignores German keywords when the setting was never changed", async () => {
+      const { quickAddLanguages: _, ...unchanged } = BASE_SETTINGS;
+      const h = await setup({ files: { Home: "" }, rawData: { ...unchanged, ...ALL } });
+      expect(await add(h, "Bericht morgen")).toMatchObject({ title: "Bericht morgen", due: null });
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Recognized languages#English keywords ignored when English is disabled]]
@@ -510,6 +517,63 @@ describe("quick add parsing", () => {
 
       // and the parser recognizes them
       expect(await add(h, "x eom")).toMatchObject({ title: "x", due: "2026-12-31" });
+    });
+  });
+  describe("German keywords and formats", () => {
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German sentence]]
+    it("recognizes a German date, time, priority and tag", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "Bericht morgen um 15 Uhr wichtig #arbeit")).toMatchObject({
+        title: "Bericht", due: "2026-12-06", time: "15:00", important: true, urgent: false, tags: ["arbeit"],
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German weekdays]]
+    it("recognizes German weekdays with this and next prefixes", async () => {
+      const h = await boot(["de"]);
+      expect(await dues(h, ["freitag", "diesen freitag", "am Freitag", "nächsten Montag"])).toEqual({
+        freitag: "2026-12-11", "diesen freitag": "2026-12-11", "am Freitag": "2026-12-11", "nächsten Montag": "2026-12-14",
+      });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German repeat]]
+    it("recognizes German repeat rules", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "Joggen täglich")).toMatchObject({ title: "Joggen", repeat: "every day" });
+      expect(await add(h, "Retro alle 2 Wochen")).toMatchObject({ title: "Retro", repeat: "every 2 weeks" });
+      expect(await add(h, "Teamrunde jeden Montag")).toMatchObject({ title: "Teamrunde", repeat: "every week", due: "2026-12-07" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German times and dates]]
+    it("recognizes German times and dates", async () => {
+      const h = await boot(["de"]);
+      expect(await add(h, "x 9:30 Uhr")).toMatchObject({ title: "x", time: "09:30" });
+      expect(await add(h, "x 9.30 uhr")).toMatchObject({ title: "x", time: "09:30" });
+      expect(await add(h, "x 9.12.")).toMatchObject({ title: "x", due: "2026-12-09" });
+      expect(await add(h, "x 1.2.2027")).toMatchObject({ title: "x", due: "2027-02-01" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#Spelling without umlauts]]
+    it("accepts ue for ü", async () => {
+      const h = await boot(["de"]);
+      expect(await dues(h, ["uebermorgen", "übermorgen"])).toEqual({ uebermorgen: "2026-12-07", übermorgen: "2026-12-07" });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German ignored when German is disabled]]
+    it("ignores German keywords and formats when German is off", async () => {
+      const h = await boot(["zh", "en"]);
+      expect(await add(h, "Bericht morgen 15 Uhr 9.12.")).toMatchObject({ title: "Bericht morgen 15 Uhr 9.12.", due: null, time: null });
+    });
+
+    // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#German description]]
+    it("lists German keywords and examples in the German toggle's description", async () => {
+      const h = await boot();
+      const tab = h.app.__settingTabs[0];
+      document.body.appendChild(tab.containerEl);
+      tab.display();
+      const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "German (Deutsch)")!;
+      const d = text(s.querySelector(".setting-item-description"));
+      for (const k of ["morgen", "nächsten freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
     });
   });
 });

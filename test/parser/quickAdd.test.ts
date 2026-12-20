@@ -107,6 +107,25 @@ describe("parseSmartInput (quick-add languages)", () => {
     expect(p).toMatchObject({ due: "2026-12-06", time: "15:00", important: true, repeat: "every week", title: "Report" });
   });
 
+  describe("German", () => {
+    it("recognizes German keywords, times and dates", () => {
+      setQuickAddLanguages(["de"]);
+      expect(parseSmartInput("Steuer bis monatsende dringend", NOW)).toMatchObject({ title: "Steuer bis", due: "2026-12-31", urgent: true });
+      expect(parseSmartInput("Termin 24.12. um 9 Uhr", NOW)).toMatchObject({ title: "Termin", due: "2026-12-24", time: "09:00" });
+      expect(parseSmartInput("Ablesen jedes Jahr", NOW)).toMatchObject({ title: "Ablesen", repeat: "every year" });
+      expect(parseSmartInput("Lauf alle 3 Tage", NOW)).toMatchObject({ title: "Lauf", repeat: "every 3 days" });
+      expect(parseSmartInput("Fix wichtig und dringend", NOW)).toMatchObject({ title: "Fix", important: true, urgent: true });
+    });
+
+    it("leaves invalid German dates and times, version numbers and words containing keywords alone", () => {
+      setQuickAddLanguages(["de"]);
+      for (const input of ["x 30.2.", "x 25 Uhr", "Release 1.2.3", "Morgenrunde", "Wochenendeinkauf"]) {
+        const p = parseSmartInput(input, NOW);
+        expect(p, input).toMatchObject({ title: input, due: null, time: null });
+      }
+    });
+  });
+
   it("recognizes only language-neutral formats when all languages are disabled", () => {
     setQuickAddLanguages([]);
     const p = parseSmartInput("明天 tomorrow 15:30 12/9 #tag", NOW);
