@@ -71,7 +71,7 @@ export default class ShixuPlugin extends Plugin {
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
-    // "Saving changes…" while writes to the list files take long, also when the Shixu view is not open
+    // "Saving changes to tasks…" while writes to the list files take long, also when the Shixu view is not open
     const showSaving = savingNotice();
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));

@@ -2,7 +2,7 @@ import { Notice } from "obsidian";
 import { tr } from "./i18n";
 
 /**
- * Shows "Saving changes…" as an Obsidian notice while writes to the list and memo files take long, and hides it
+ * Shows "Saving changes to tasks…" as an Obsidian notice while writes to the list and memo files take long, and hides it
  * when they are done. `busy` comes from the task store's `"writing"` event (see `writeActivity.ts`).
  * Returns the function to call on each change; calling it with `false` also cleans up when the plugin unloads.
  */

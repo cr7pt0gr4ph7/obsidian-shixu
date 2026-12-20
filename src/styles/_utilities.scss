@@ -14,7 +14,7 @@
   cursor: default;
 }
 
-// "Saving changes…": the Obsidian notice shown while slow writes to the list files run (`src/savingNotice.ts`).
+// "Saving changes to tasks…": the Obsidian notice shown while slow writes to the list files run (`src/savingNotice.ts`).
 // Notices are outside the view, so they use Obsidian's variables, not the view's --sx-* tokens.
 .sx-saving-notice {
   display: flex;

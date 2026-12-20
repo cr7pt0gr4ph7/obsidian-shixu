@@ -547,7 +547,7 @@
     "reset": "重置",
     "resetManualOrder": "重置手动排序",
     "resizeSidebar": "拖动调整侧栏宽度（双击恢复默认）",
-    "savingChanges": "正在保存更改…",
+    "savingChanges": "正在保存事项更改…",
     "scheduledFor": "已排期至 {{hourStr}}",
     "search": "搜索",
     "searchLists": "搜索清单",
