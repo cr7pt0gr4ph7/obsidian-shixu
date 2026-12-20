@@ -20,7 +20,17 @@ import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./settings-compat";
+import { html } from "./utilities/html-fragments";
 import type ShixuPlugin from "./main";
+
+/**
+ * A translated setting description whose markup (`<code>` around literal syntax) is rendered. Interpolated values
+ * are escaped, so a custom name shows as text.
+ */
+function trHtml(key: string, options?: Record<string, unknown>): DocumentFragment {
+  const translate = tr as (key: string, options?: Record<string, unknown>) => string;
+  return html`${html.raw(translate(key, { ...options, interpolation: { escapeValue: true } }))}`;
+}
 
 /** Prefix of the control keys of the quick-add language toggles, e.g. `quickAddLang.en` */
 const QUICK_ADD_LANG_KEY = "quickAddLang.";
@@ -180,13 +190,13 @@ export class ShixuSettingTab extends PluginSettingTab {
           {
             id: "folder",
             name: tr("settings.taskFolder"),
-            desc: tr("settings.taskFolderDesc"),
+            desc: trHtml("settings.taskFolderDesc"),
             render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
           },
           {
             id: "memoFolder",
             name: tr("settings.memoFolder"),
-            desc: tr("settings.memoFolderDesc"),
+            desc: trHtml("settings.memoFolderDesc"),
             render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
           },
           {
@@ -242,17 +252,17 @@ export class ShixuSettingTab extends PluginSettingTab {
         this.fieldNamesPage(),
         {
           name: tr("settings.emojiShorthands"),
-          desc: tr("settings.emojiShorthandsDesc"),
+          desc: trHtml("settings.emojiShorthandsDesc"),
           control: { type: "toggle", key: "emojiShorthands" },
         },
         {
           name: tr("settings.insertSpaceAfterDateEmoji"),
-          desc: tr("settings.insertSpaceAfterDateEmojiDesc"),
+          desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
           control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
         },
         {
           name: tr("settings.dayEmoji"),
-          desc: tr("settings.dayEmojiDesc"),
+          desc: trHtml("settings.dayEmojiDesc"),
           control: {
             type: "dropdown",
             key: "dayEmoji",
@@ -266,7 +276,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         },
         {
           name: tr("settings.setCreatedDate"),
-          desc: tr("settings.setCreatedDateDesc"),
+          desc: trHtml("settings.setCreatedDateDesc"),
           control: { type: "toggle", key: "setCreatedDate" },
         },
       ],
@@ -283,17 +293,17 @@ export class ShixuSettingTab extends PluginSettingTab {
     const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
       tr("common.listSeparator")
     );
-    const rows: { key: keyof FieldNames; name: string; desc: string }[] = [
-      { key: "important", name: tr("settings.fieldImportant"), desc: tr("settings.fieldImportantDesc") },
-      { key: "urgent", name: tr("settings.fieldUrgent"), desc: tr("settings.fieldUrgentDesc") },
-      { key: "shelved", name: tr("settings.fieldShelved"), desc: tr("settings.fieldShelvedDesc") },
-      { key: "postponed", name: tr("settings.fieldPostponed"), desc: tr("settings.fieldPostponedDesc") },
-      { key: "order", name: tr("settings.fieldOrder"), desc: tr("settings.fieldOrderDesc") },
-      { key: "yes", name: tr("settings.fieldYes"), desc: tr("settings.fieldYesDesc") },
+    const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
+      { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
+      { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
+      { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
+      { key: "postponed", name: tr("settings.fieldPostponed"), desc: trHtml("settings.fieldPostponedDesc") },
+      { key: "order", name: tr("settings.fieldOrder"), desc: trHtml("settings.fieldOrderDesc") },
+      { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
     ];
-    const props: { key: ListPropertyKey; name: string; desc: string }[] = [
-      { key: "listIconField", name: tr("settings.listIconField"), desc: tr("settings.listIconFieldDesc") },
-      { key: "listColorField", name: tr("settings.listColorField"), desc: tr("settings.listColorFieldDesc") },
+    const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
+      { key: "listIconField", name: tr("settings.listIconField"), desc: trHtml("settings.listIconFieldDesc") },
+      { key: "listColorField", name: tr("settings.listColorField"), desc: trHtml("settings.listColorFieldDesc") },
     ];
     return {
       type: "page",
@@ -308,7 +318,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         {
           type: "group",
           items: [
-            groupDescription(tr("settings.fieldsDesc")),
+            groupDescription(trHtml("settings.fieldsDesc")),
             {
               name: tr("settings.fieldsReset"),
               desc: tr("settings.fieldsResetDesc", { names: defaultList }),
@@ -337,10 +347,12 @@ export class ShixuSettingTab extends PluginSettingTab {
               (row): SettingDefinition => ({
                 id: `field-${row.key}`,
                 name: row.name,
-                desc: `${row.desc} ${tr("settings.fieldDefaults", {
-                  en: resources.en.translation.defaults.fields[row.key],
-                  zh: resources.zh.translation.defaults.fields[row.key],
-                })}`,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(
+                  trHtml("settings.fieldDefaults", {
+                    en: resources.en.translation.defaults.fields[row.key],
+                    zh: resources.zh.translation.defaults.fields[row.key],
+                  })
+                )}`,
                 render: (setting) =>
                   void setting.addText((text) => {
                     text.setPlaceholder(DEFAULT_SETTINGS.fieldNames[row.key]).setValue(this.plugin.settings.fieldNames[row.key]);
@@ -360,7 +372,7 @@ export class ShixuSettingTab extends PluginSettingTab {
               (row): SettingDefinition => ({
                 id: row.key,
                 name: row.name,
-                desc: `${row.desc} ${tr("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] })}`,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(trHtml("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] }))}`,
                 render: (setting) =>
                   void setting.addText((text) => {
                     text.setPlaceholder(DEFAULT_SETTINGS[row.key]).setValue(this.plugin.settings[row.key] || DEFAULT_SETTINGS[row.key]);
@@ -591,7 +603,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.quickAddHeading"),
       items: [
-        groupDescription(tr("settings.quickAddDesc")),
+        groupDescription(trHtml("settings.quickAddDesc")),
         ...QUICK_ADD_LANGS.map(
           (l): SettingDefinition => ({
             name: tr(`settings.quickAddLang.${l}`),

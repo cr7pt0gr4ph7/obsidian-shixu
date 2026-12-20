@@ -113,7 +113,7 @@ Small helpers in `src/utilities/` that have no Shixu concepts of their own and c
 
 The `html` tagged template builds a DocumentFragment from HTML markup, such as a setting description with `<code>` in it. Interpolated values are escaped unless wrapped as `html.Raw`.
 
-Only `html.raw()` (an HTML string) and `html.fragment()` (a DocumentFragment) create `html.Raw` values; the class itself is not exported and its constructor refuses other callers, so escaping can only be skipped on purpose. A fragment's nodes are moved into the result, keeping their event listeners. Code: [[src/utilities/html-fragments.ts#html]].
+Only `html.raw()` (an HTML string) and `html.fragment()` (a DocumentFragment) create `html.Raw` values; the class itself is not exported and its constructor refuses other callers, so escaping can only be skipped on purpose. A fragment's nodes are moved into the result, keeping their event listeners. Code: [[src/utilities/html-fragments.ts#html]]. The settings tab uses it for descriptions with `<code>` in their translations.
 
 ## Import tool
 
