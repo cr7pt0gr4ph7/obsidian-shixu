@@ -435,7 +435,7 @@
     menu.addItem((m) =>
       m
         .setTitle(tr("view.completedYesterday"))
-        .setIcon("calendar-minus")
+        .setIcon("calendar-arrow-left")
         .onClick(() => completeOn(fmtDate(addDays(new Date(), -1))))
     );
     menu.addItem((m) =>
