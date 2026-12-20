@@ -244,7 +244,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Count and chevron after the title]]
     it("shows the subtask count and the chevron as one button after the title", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
       const title = h.$(".sx-task-title", h.row("parent"))!;
       const cls = (els: Iterable<Element>) => [...els].map((el) => el.className.split(" ")[0]);
       expect(cls(title.children)).toEqual(["sx-title-text", "sx-chevron"]);
@@ -252,6 +252,11 @@ describe("task rows", () => {
       expect(button.tagName).toBe("BUTTON");
       expect(cls(button.children)).toEqual(["sx-task-prog", "sx-chevron-icon"]);
       expect(text(button)).toBe("0/1");
+      // As tall as the ⋯ button, without making the row taller
+      expect(getComputedStyle(button).paddingTop).toBe("4px");
+      expect(getComputedStyle(button).paddingBottom).toBe("4px");
+      expect(getComputedStyle(button).marginTop).toBe("-2px");
+      expect(getComputedStyle(button).marginBottom).toBe("-2px");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]

@@ -100,8 +100,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:d916574f8417"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:d916574f8417"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:b6b6eb5f4fb8"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:b6b6eb5f4fb8"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -169,7 +169,7 @@ $task-two-rows-max: 480px;
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
 // row's backgrounds are translucent tints. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:d916574f8417"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:b6b6eb5f4fb8"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -380,8 +380,12 @@ $task-two-rows-max: 480px;
 
 // The subtask count and its chevron form one button (`0/2 ›`): they share its hover highlight, and the count takes
 // the button's text color while it is hovered
-.sx-root .sx-task-title > button.sx-chevron {
+// As tall as the row's ⋯ button (22px: the 14px icon and 4px above and below it); the negative margins keep the
+// taller button from making rows with subtasks taller than rows without
+.sx-root .sx-task-title > button.sx-chevron:not(.clickable-icon) {
   gap: 3px;
+  padding: 4px 6px;
+  margin-block: -2px;
 }
 
 .sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
@@ -487,7 +491,7 @@ $task-two-rows-max: 480px;
 
 // A small folder icon before the list name: Lucide's "folder" drawn as a mask in the text color, so rows need no
 // setIcon() call
-// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:d916574f8417"}
+// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:b6b6eb5f4fb8"}
 .sx-root .sx-task-meta > .sx-task-list::before {
   content: "";
   flex-shrink: 0;
