@@ -383,18 +383,13 @@ $task-two-rows-max: 480px;
 // As tall as the row's ⋯ button (22px: the 14px icon and 4px above and below it); the negative margins keep the
 // taller button from making rows with subtasks taller than rows without
 .sx-root .sx-task-title > button.sx-chevron:not(.clickable-icon) {
-  gap: 3px;
+  gap: 4px;
   padding: 4px 6px;
   margin-block: -2px;
 }
 
 .sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
   display: inline-flex;
-}
-
-.sx-root .sx-task-title > button.sx-chevron:hover > .sx-task-prog {
-  color: inherit;
-  opacity: 1;
 }
 
 .sx-root .sx-task-meta {
