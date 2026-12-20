@@ -20,6 +20,7 @@ import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./settings-compat";
+import { setStableSuggestPopups } from "./view/suggest/placement";
 import { html } from "./utilities/html-fragments";
 import type ShixuPlugin from "./main";
 
@@ -71,6 +72,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
+    stableSuggestPopups: (on) => setStableSuggestPopups(on as boolean),
   };
 
   getControlValue(key: string): unknown {
@@ -85,6 +87,8 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.autoPostpone !== false;
       case "storeListAppearanceInFrontmatter":
         return s.storeListAppearanceInFrontmatter === true;
+      case "stableSuggestPopups":
+        return s.stableSuggestPopups !== false;
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -239,6 +243,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       ...this.groupingDefinitions(),
       this.fieldDefinitions(),
       this.keywordDefinitions(),
+      this.quirkDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -640,6 +645,23 @@ export class ShixuSettingTab extends PluginSettingTab {
             control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
           })
         ),
+      ],
+    };
+  }
+
+  /** "Quirks & workarounds": toggles for workarounds of Obsidian behavior */
+  // @tg: implements:: [[openspec:settings#Quirks and workarounds]]
+  private quirkDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.quirksHeading"),
+      items: [
+        groupDescription(tr("settings.quirksDesc")),
+        {
+          name: tr("settings.stableSuggestPopups"),
+          desc: tr("settings.stableSuggestPopupsDesc"),
+          control: { type: "toggle", key: "stableSuggestPopups" },
+        },
       ],
     };
   }

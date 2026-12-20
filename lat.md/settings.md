@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown fields and format (ending with created dates), quick-add languages and customizations of input handling.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown fields and format, quick-add languages, input customizations and workarounds of Obsidian quirks.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
@@ -22,6 +22,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Quick add settings and help]]
 - defines:: [[openspec:settings#Customizations]]
 - defines:: [[openspec:settings#Markdown field settings]]
+- defines:: [[openspec:settings#Quirks and workarounds]]
 
 "Markdown fields" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options stay on the main page, followed by "Store list appearance in frontmatter" and, last, "Set creation date on new tasks".
 
@@ -30,6 +31,8 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 "Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing after the checking animation]] for users who want a checked task completed at once. Both are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so either can apply to one kind of device only, and both are read at click time.
 
 It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
+
+"Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place" (on by default), switches [[view#Suggestion popups]] back to Obsidian's own placement. The setting sets a module flag in [[src/view/suggest/placement.ts#setStableSuggestPopups]] when the plugin loads and when it changes, and the next placement reads it.
 
 ### List property names
 

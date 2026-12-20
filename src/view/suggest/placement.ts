@@ -88,6 +88,18 @@ function boundsOf(parent: HTMLElement): SuggestBounds {
   return { top, bottom, left, right, height: parent.scrollTop + parent.clientHeight };
 }
 
+let stablePopups = true;
+
+/** Turns the stable placement of `StableInputSuggest` on or off (setting "Keep suggestion popups in place") */
+export function setStableSuggestPopups(on: boolean) {
+  stablePopups = on;
+}
+
+/** Whether `StableInputSuggest` keeps its popups in place */
+export function stableSuggestPopups(): boolean {
+  return stablePopups;
+}
+
 /** Obsidian's internal members used here; not part of obsidian.d.ts, so each may be missing */
 type SuggestInternals = {
   suggestEl?: HTMLElement;
@@ -100,8 +112,8 @@ type SuggestInternals = {
  * a popup pushed left by the window edge jumped back when it got narrower. This keeps the side and horizontal
  * position chosen when the popup opened, and only moves it when it no longer fits there.
  *
- * Relies on Obsidian's internal `reposition(rect)` and `suggestEl`; without them, or for right-to-left text,
- * Obsidian's own placement is used.
+ * Relies on Obsidian's internal `reposition(rect)` and `suggestEl`; without them, for right-to-left text, or with the
+ * setting "Keep suggestion popups in place" turned off, Obsidian's own placement is used.
  */
 export abstract class StableInputSuggest<T> extends AbstractInputSuggest<T> {
   private placement: SuggestPlacement | null = null;
@@ -110,7 +122,8 @@ export abstract class StableInputSuggest<T> extends AbstractInputSuggest<T> {
   reposition(rect: Rect) {
     const base = (AbstractInputSuggest.prototype as unknown as SuggestInternals).reposition;
     const el = (this as unknown as SuggestInternals).suggestEl;
-    if (!el || getComputedStyle(el).direction === "rtl") {
+    if (!stablePopups || !el || getComputedStyle(el).direction === "rtl") {
+      this.placement = null;
       base?.call(this, rect);
       return;
     }

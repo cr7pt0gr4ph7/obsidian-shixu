@@ -3,6 +3,7 @@ import { setQuickAddLanguages } from "../src/parser/quickAdd";
 import { setLang } from "../src/i18n";
 import { LEGACY_FIELD_NAMES } from "../src/settings";
 import { setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/store";
+import { setStableSuggestPopups } from "../src/view/suggest/placement";
 
 // The source modules keep their configuration in module-level state.
 // Reset it before every test so that tests do not depend on each other's order.
@@ -13,6 +14,7 @@ beforeEach(() => {
   setEmojiShorthands(false);
   setDayEmoji("📅");
   setInsertSpaceAfterDateEmoji(true);
+  setStableSuggestPopups(true);
 });
 
 // Tests in jsdom (test/ui, test/view): give the elements Obsidian's DOM helpers (installs only once)

@@ -1,6 +1,7 @@
 import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import type { Command } from "obsidian";
 import { setQuickAddLanguages } from "./parser/quickAdd";
+import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
 import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
@@ -84,6 +85,7 @@ export default class ShixuPlugin extends Plugin {
     setInsertSpaceAfterDateEmoji(this.settings.insertSpaceAfterDateEmoji);
     setDayEmoji(this.settings.dayEmoji);
     setQuickAddLanguages(this.settings.quickAddLanguages);
+    setStableSuggestPopups(this.settings.stableSuggestPopups !== false);
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();

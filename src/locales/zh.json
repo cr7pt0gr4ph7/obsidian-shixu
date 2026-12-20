@@ -319,9 +319,13 @@
       "zh": "中文"
     },
     "quickAddLine": "{{label}}：{{items}}",
+    "quirksDesc": "针对 Obsidian 某些碍事行为的变通处理。如果某项与你的 Obsidian 版本或主题有冲突，可以将其关闭。",
+    "quirksHeading": "怪癖与变通",
     "setCreatedDate": "新建任务时写入创建日期",
     "setCreatedDateDesc": "开启后，新建任务时会写入创建日期，位于其他日期之前，如 <code>➕ 2026-02-08</code>。重复任务自动生成的下一次任务同样适用。已有任务不会被修改。",
     "sortOrderDesc": "重要优先：先重要紧急后到期日；时间优先：先到期日后重要紧急；手动排序：按拖拽顺序排列",
+    "stableSuggestPopups": "保持建议弹窗位置不变",
+    "stableSuggestPopupsDesc": "在带有建议的输入框（清单、标签、文件夹）中输入时，弹窗保持在打开时所在的输入框上方或下方，水平位置也不变；只有放不下时才会移动。关闭时由 Obsidian 每次按键都重新放置弹窗，因此弹窗可能从输入框上方跳到下方。",
     "storeListAppearanceInFrontmatter": "在 frontmatter 中保存清单外观",
     "storeListAppearanceInFrontmatterDesc": "将在“图标与颜色”中选择的颜色和图标写入清单文件的 frontmatter（使用上方的属性名），复制、同步或重命名文件时随之保留，并从中读取。关闭后只保存在插件设置中，不会因此修改清单文件，清单文件中的图标和颜色属性也会被忽略。切换此选项不会重写或迁移已有的值。",
     "taskFolder": "事项文件夹",

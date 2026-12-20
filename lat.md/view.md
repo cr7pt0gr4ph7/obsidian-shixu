@@ -254,7 +254,7 @@ The list chip of an "Add task" field on a day card is the same input; after any 
 
 The suggestions of the list, tag and folder inputs open in Obsidian's popup, below the input if they fit, else above, else on the side with more room.
 
-While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). Code: [[src/view/suggest/placement.ts#StableInputSuggest]], [[src/view/suggest/placement.ts#layoutSuggest]].
+While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off. Code: [[src/view/suggest/placement.ts#StableInputSuggest]], [[src/view/suggest/placement.ts#layoutSuggest]].
 
 - defines:: [[openspec:main-view#Stable suggestion popups]]
 
