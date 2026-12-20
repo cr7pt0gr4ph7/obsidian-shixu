@@ -284,7 +284,7 @@ The same text serves both, so screen readers hear what the tooltip shows, shortc
 
 ## Saving indicator
 
-A "Saving changes…" pill with a spinner floats at the bottom of the board while writes to list or memo files have been running for over a second.
+A "Saving changes…" pill with a spinner floats near the top of the board, right below the header, while writes to list or memo files have been running for over a second.
 
 The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The view copies the store's `"writing"` event into the context; the pill is `src/view/SavingIndicator.svelte`, in a status region. See [[decisions#Saving indicator after one second]].
 

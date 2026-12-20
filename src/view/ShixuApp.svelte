@@ -26,8 +26,8 @@
 <RailResizer {ctx} />
 <div class="sx-main">
   <Header {ctx} />
-  <Body {ctx} />
   <SavingIndicator {ctx} />
+  <Body {ctx} />
   {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
     <BatchBar {ctx} />
   {/if}

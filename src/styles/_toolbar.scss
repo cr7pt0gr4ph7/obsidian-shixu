@@ -650,18 +650,19 @@
   }
 }
 
-// "Saving changes…" while slow writes to the list files run: floats at the bottom of the board, above the
-// batch bar when it is shown. The anchor has no height, so it never moves the board or the batch bar.
+// "Saving changes…" while slow writes to the list files run: floats near the top of the board, right below
+// the header. The anchor has no height, so it never moves the header or the board.
 .sx-saving-anchor {
   position: relative;
   height: 0;
   flex: none;
-  z-index: 20;
+  // Over the filter bar (26), which lies over the top of the board, and below the detail drawer
+  z-index: 27;
 }
 
 .sx-saving {
   position: absolute;
-  bottom: 12px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

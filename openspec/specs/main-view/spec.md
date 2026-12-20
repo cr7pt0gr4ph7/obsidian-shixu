@@ -769,8 +769,8 @@ the drawer closes and before switching sections, lists or memos.
 ### Requirement: Progress indicator for slow saves
 
 When saving changes to the list or memo files takes longer than one second, e.g. "Move to shelf" in
-a large vault or on a slow sync folder, the view SHALL show "Saving changes…" with a spinner at the
-bottom of the board until the files are written. Writes of one action to several files SHALL count
+a large vault or on a slow sync folder, the view SHALL show "Saving changes…" with a spinner near the
+top of the board, right below the header, until the files are written. Writes of one action to several files SHALL count
 as one save. Once shown, the indicator SHALL stay at least half a second. Saves that finish within
 one second SHALL show nothing. The text SHALL be announced to screen readers.
 
