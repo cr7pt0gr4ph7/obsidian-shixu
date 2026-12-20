@@ -16,7 +16,7 @@
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:4d6c6105c5a9"}
+  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {

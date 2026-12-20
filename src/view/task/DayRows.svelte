@@ -7,7 +7,7 @@
   import { groupRows } from "../../grouping";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:59cf6ff63ec1"}
+  // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:bd23236ecefa"}
   let {
     ctx,
     rows,

@@ -17,7 +17,7 @@
   import { openListMenu, promptNewList } from "../rail/menus";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:3315f1b430c0"}
+  // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const data = $derived.by(() => {

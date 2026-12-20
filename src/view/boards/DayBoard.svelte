@@ -17,7 +17,7 @@
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:d7b714c52730"}
+  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -53,14 +53,14 @@
     return out;
   });
 
-  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:d7b714c52730"}
+  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:c93bcee09629"}
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:d7b714c52730"}
+  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:c93bcee09629"}
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }

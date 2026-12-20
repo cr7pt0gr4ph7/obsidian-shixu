@@ -48,7 +48,7 @@
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
   const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
 
-  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:e1d08691568f"}
+  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:3376dbac9908"}
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
     else ctx.expandedDoneCols.add(colKey);
