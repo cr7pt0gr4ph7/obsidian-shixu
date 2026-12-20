@@ -358,9 +358,10 @@ have a border in its task's list color, as the circle it replaces has.
 
 In batch mode a subtask's row SHALL be selected like a top-level row: clicking it, Ctrl+clicking it or
 clicking its checkbox SHALL toggle it and make it the anchor, as described in "Batch range selection",
-without toggling its parent. A Shift+click or Ctrl+Shift+click range SHALL include every shown subtask
-between its ends when either end (the anchor or the clicked row) is a subtask, and only top-level rows
-otherwise. Subtasks of a collapsed task are not shown and SHALL NOT be added to a range; a selected subtask
+without toggling its parent. Which rows a Shift+click or Ctrl+Shift+click range takes in SHALL depend on
+its ends (the anchor and the clicked row): only the top-level rows between them when both are top-level
+rows, only the shown subtasks between them when both are subtasks, and every shown row between them, top-level
+rows and subtasks, when one is a top-level row and the other a subtask. Subtasks of a collapsed task are not shown and SHALL NOT be added to a range; a selected subtask
 SHALL stay selected when its parent is collapsed. The card header's checkbox (see "Select all tasks of a
 card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n selected".
 
@@ -374,15 +375,20 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 - **WHEN** the user clicks `a`, then Shift+clicks `b`
 - **THEN** `a`, `p` and `b` are checked and `s` is not
 
-#### Scenario: Range ending at a subtask includes subtasks
+#### Scenario: Range from a top-level row to a subtask includes both
 - **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtasks `s1` and `s2`
 - **WHEN** the user clicks `a`, then Shift+clicks `s2`
 - **THEN** `a`, `p`, `s1` and `s2` are checked and `b` is not
 
-#### Scenario: Range starting at a subtask includes subtasks
+#### Scenario: Range between subtasks skips top-level rows
 - **GIVEN** batch mode is on with the rows `p` and `b`, `p` expanded with the subtasks `s1` and `s2`, and `b` expanded with the subtask `t`
-- **WHEN** the user clicks `s2`, then Shift+clicks `t`
-- **THEN** `s2`, `b` and `t` are checked, and `p` and `s1` are not
+- **WHEN** the user clicks `s1`, then Shift+clicks `t`
+- **THEN** `s1`, `s2` and `t` are checked, and `p` and `b` are not
+
+#### Scenario: Range from a subtask to a top-level row includes both
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtasks `s1` and `s2`
+- **WHEN** the user clicks `s2`, then Shift+clicks `a`
+- **THEN** `a`, `p`, `s1` and `s2` are checked and `b` is not
 
 #### Scenario: Select all leaves subtasks alone
 - **GIVEN** batch mode is on and a list section shows an expanded task with a subtask

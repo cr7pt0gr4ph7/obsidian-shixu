@@ -781,8 +781,8 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["a", "p", "b"]);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range ending at a subtask includes subtasks]]
-    it("includes the shown subtasks in a range that ends at a subtask", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range from a top-level row to a subtask includes both]]
+    it("includes top-level rows and subtasks in a range from a top-level row to a subtask", async () => {
       const h = await batch();
       await h.click(line(h.row("a")));
       await h.click(line(h.row("s2")), { shiftKey: true });
@@ -792,15 +792,28 @@ describe("task rows", () => {
       expect(down.defaultPrevented).toBe(true); // no text selection
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range starting at a subtask includes subtasks]]
-    it("includes the shown subtasks in a range that starts at a subtask", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range between subtasks skips top-level rows]]
+    it("takes in only subtasks in a range between two subtasks", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("t")), { shiftKey: true });
+      expect(checked(h)).toEqual(["s1", "s2", "t"]);
+      // Ctrl+Shift+click between subtasks changes subtasks only too: b stays selected while the range is removed
+      await h.click(line(h.row("b")));
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("t")), { ctrlKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range from a subtask to a top-level row includes both]]
+    it("includes top-level rows and subtasks in a range from a subtask to a top-level row", async () => {
       const h = await batch();
       await h.click(line(h.row("s2")));
-      await h.click(line(h.row("t")), { shiftKey: true });
-      expect(checked(h)).toEqual(["s2", "b", "t"]);
-      // Ctrl+Shift+click back to a top-level row: still a range with subtasks, since the anchor is one
-      await h.click(line(h.row("a")), { ctrlKey: true, shiftKey: true });
-      expect(checked(h)).toEqual(["a", "p", "s1", "s2", "b", "t"]);
+      await h.click(line(h.row("a")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2"]);
+      // Ctrl+Shift+click from the subtask anchor to a top-level row below adds every row in between
+      await h.click(line(h.row("b")), { ctrlKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2", "b"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks]]

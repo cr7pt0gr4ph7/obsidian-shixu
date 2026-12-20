@@ -146,7 +146,7 @@ Subtask rows get batch checkboxes too and are selected one by one; a selected su
 - defines:: [[openspec:task-rows#Batch selection of subtasks]]
 - defines:: [[openspec:task-operations#Batch actions on subtasks]]
 
-A range ([[task-lifecycle#Batch actions#Range selection]]) takes in the shown subtasks between its ends only when the anchor or the clicked row is a subtask, so ranges between top-level rows stay as before; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
+A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
 
 ## Undo
 

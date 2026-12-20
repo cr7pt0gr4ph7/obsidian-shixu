@@ -25,13 +25,20 @@ function isSubtaskRow(el: HTMLElement): boolean {
   return el.classList.contains("sx-is-subtask");
 }
 
-/**
- * Rows with a batch checkbox, in display order: every shown row, subtasks included, or only the top-level ones when
- * `subtasks` is false
- */
-function batchRows(ctx: ShixuViewContext, subtasks: boolean): HTMLElement[] {
+/** Which rows a range takes in: only top-level rows, only subtasks, or both */
+type RangeKind = "top" | "sub" | "all";
+
+/** The rows a range between `a` and `b` takes in: the kind of both ends when they agree, every row when they don't */
+function rangeKind(a: HTMLElement, b: HTMLElement): RangeKind {
+  const subA = isSubtaskRow(a);
+  const subB = isSubtaskRow(b);
+  return subA !== subB ? "all" : subA ? "sub" : "top";
+}
+
+/** Shown rows with a batch checkbox of the given kind, in display order */
+function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
   return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter(
-    (el) => el.querySelector(":scope > .sx-task-line > .sx-batch-chk") && (subtasks || !isSubtaskRow(el)),
+    (el) => el.querySelector(":scope > .sx-task-line > .sx-batch-chk") && (kind === "all" || (kind === "sub") === isSubtaskRow(el)),
   );
 }
 
@@ -50,7 +57,8 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
  * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
  *   selected, deselect them if not); other rows keep theirs and the anchor stays.
  *
- * A range covers the shown subtasks between its ends when either end is a subtask, otherwise only top-level rows.
+ * A range between two top-level rows takes in only top-level rows, one between two subtasks only (shown) subtasks,
+ * and one between a top-level row and a subtask every shown row.
  * Without an anchor on the board (none clicked yet, or it is no longer shown), a Shift+Click toggles the row and
  * makes it the anchor, like a Ctrl+Click.
  */
@@ -60,7 +68,7 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
   const anchor = ctx.batchRange?.anchor;
   if (mods.shift && anchor) {
     const anchorEl = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].find((el) => el.dataset.id === anchor);
-    const rows = batchRows(ctx, isSubtaskRow(rowEl) || (!!anchorEl && isSubtaskRow(anchorEl)));
+    const rows = batchRows(ctx, anchorEl ? rangeKind(anchorEl, rowEl) : "all");
     const from = rows.findIndex((el) => el.dataset.id === anchor);
     const to = rows.indexOf(rowEl);
     if (from >= 0 && to >= 0) {
