@@ -774,8 +774,8 @@ same control of the detail drawer or sidebar search box, with the same text sele
 A suggestion popup of an input (lists, tags, folders) SHALL open below the input if it fits there,
 else above it if it fits there, else on the side with more room, scrolling. While it stays open and
 its suggestions change, it SHALL keep its side and its horizontal position as long as it fits there,
-and SHALL only move when it has grown too large for its place. With "Keep suggestion popups in place"
-turned off in the settings, Obsidian's own placement SHALL be used instead (see settings "Quirks and
+and SHALL only move when it has grown too large for its place. On devices where "Keep suggestion
+popups in place" is off in the settings, Obsidian's own placement SHALL be used instead (see settings "Quirks and
 workarounds").
 
 #### Scenario: List suggestions stay above while typing

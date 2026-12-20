@@ -64,6 +64,7 @@ export default class ShixuPlugin extends Plugin {
     // Was a toggle before it could be limited to desktop or mobile devices
     this.settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
     this.settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
+    this.settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
 
     this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     this.settings.emojiShorthands = loaded.emojiShorthands === true;
@@ -85,7 +86,7 @@ export default class ShixuPlugin extends Plugin {
     setInsertSpaceAfterDateEmoji(this.settings.insertSpaceAfterDateEmoji);
     setDayEmoji(this.settings.dayEmoji);
     setQuickAddLanguages(this.settings.quickAddLanguages);
-    setStableSuggestPopups(this.settings.stableSuggestPopups !== false);
+    setStableSuggestPopups(this.settings.stableSuggestPopups);
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();

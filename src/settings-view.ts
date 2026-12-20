@@ -72,7 +72,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
-    stableSuggestPopups: (on) => setStableSuggestPopups(on as boolean),
+    stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
   };
 
   getControlValue(key: string): unknown {
@@ -87,8 +87,6 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.autoPostpone !== false;
       case "storeListAppearanceInFrontmatter":
         return s.storeListAppearanceInFrontmatter === true;
-      case "stableSuggestPopups":
-        return s.stableSuggestPopups !== false;
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -660,7 +658,12 @@ export class ShixuSettingTab extends PluginSettingTab {
         {
           name: tr("settings.stableSuggestPopups"),
           desc: tr("settings.stableSuggestPopupsDesc"),
-          control: { type: "toggle", key: "stableSuggestPopups" },
+          control: {
+            type: "dropdown",
+            key: "stableSuggestPopups",
+            defaultValue: DEFAULT_SETTINGS.stableSuggestPopups,
+            options: platformChoiceOptions(),
+          },
         },
       ],
     };

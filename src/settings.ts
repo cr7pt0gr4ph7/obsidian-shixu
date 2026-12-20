@@ -94,8 +94,8 @@ export interface ShixuSettings {
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
-  /** Keep an open suggestion popup on its side of the input and at its horizontal position while it fits (off: Obsidian's own placement) */
-  stableSuggestPopups: boolean;
+  /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
+  stableSuggestPopups: PlatformChoice;
   dayEmoji: DayEmoji;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
@@ -148,7 +148,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
-  stableSuggestPopups: true,
+  stableSuggestPopups: "on",
   dayEmoji: "📅",
   defaultSection: "day",
   hideDone: false,

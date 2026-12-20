@@ -1,4 +1,5 @@
-import { AbstractInputSuggest } from "obsidian";
+import { AbstractInputSuggest, Platform } from "obsidian";
+import { platformChoiceApplies, type PlatformChoice } from "../../settings";
 
 /** Gap between the input and the popup, and margin to the window edges, as Obsidian uses them */
 const GAP = 5;
@@ -88,16 +89,16 @@ function boundsOf(parent: HTMLElement): SuggestBounds {
   return { top, bottom, left, right, height: parent.scrollTop + parent.clientHeight };
 }
 
-let stablePopups = true;
+let stablePopups: PlatformChoice = "on";
 
-/** Turns the stable placement of `StableInputSuggest` on or off (setting "Keep suggestion popups in place") */
-export function setStableSuggestPopups(on: boolean) {
-  stablePopups = on;
+/** On which devices `StableInputSuggest` keeps its popups in place (setting "Keep suggestion popups in place") */
+export function setStableSuggestPopups(choice: PlatformChoice) {
+  stablePopups = choice;
 }
 
-/** Whether `StableInputSuggest` keeps its popups in place */
+/** Whether `StableInputSuggest` keeps its popups in place on this device */
 export function stableSuggestPopups(): boolean {
-  return stablePopups;
+  return platformChoiceApplies(stablePopups, Platform.isMobile);
 }
 
 /** Obsidian's internal members used here; not part of obsidian.d.ts, so each may be missing */
@@ -112,8 +113,8 @@ type SuggestInternals = {
  * a popup pushed left by the window edge jumped back when it got narrower. This keeps the side and horizontal
  * position chosen when the popup opened, and only moves it when it no longer fits there.
  *
- * Relies on Obsidian's internal `reposition(rect)` and `suggestEl`; without them, for right-to-left text, or with the
- * setting "Keep suggestion popups in place" turned off, Obsidian's own placement is used.
+ * Relies on Obsidian's internal `reposition(rect)` and `suggestEl`; without them, for right-to-left text, or on devices
+ * where the setting "Keep suggestion popups in place" is off, Obsidian's own placement is used.
  */
 export abstract class StableInputSuggest<T> extends AbstractInputSuggest<T> {
   private placement: SuggestPlacement | null = null;
@@ -122,7 +123,7 @@ export abstract class StableInputSuggest<T> extends AbstractInputSuggest<T> {
   reposition(rect: Rect) {
     const base = (AbstractInputSuggest.prototype as unknown as SuggestInternals).reposition;
     const el = (this as unknown as SuggestInternals).suggestEl;
-    if (!stablePopups || !el || getComputedStyle(el).direction === "rtl") {
+    if (!stableSuggestPopups() || !el || getComputedStyle(el).direction === "rtl") {
       this.placement = null;
       base?.call(this, rect);
       return;

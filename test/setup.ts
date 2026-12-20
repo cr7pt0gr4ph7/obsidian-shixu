@@ -14,7 +14,7 @@ beforeEach(() => {
   setEmojiShorthands(false);
   setDayEmoji("📅");
   setInsertSpaceAfterDateEmoji(true);
-  setStableSuggestPopups(true);
+  setStableSuggestPopups("on");
 });
 
 // Tests in jsdom (test/ui, test/view): give the elements Obsidian's DOM helpers (installs only once)
