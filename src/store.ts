@@ -1041,7 +1041,7 @@ export class TaskStore extends Events {
     if (this.undoStack.length > 30) this.undoStack.shift();
   }
 
-  // @tg: implements:: [[openspec:task-operations#Undo]]
+  // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:56cf56eaf362"}
   async undo(): Promise<string | null> {
     const entry = this.undoStack.pop();
     if (!entry) return null;
@@ -1501,7 +1501,7 @@ export class TaskStore extends Events {
     return safe;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Deleting lists]]
+  // @tg: implements:: [[openspec:task-lists#Deleting lists]] {reviewed: "fp:a05e8457b407"}
   async deleteList(name: string): Promise<boolean> {
     const list = this.list(name);
     if (!list) return false;
@@ -1523,7 +1523,7 @@ export class TaskStore extends Events {
     return true;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Renaming lists]]
+  // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:7e59fb9f00fe"}
   async renameList(oldName: string, newName: string): Promise<boolean> {
     const target = this.listTarget(newName);
     if (!target || target.name === oldName) return false;

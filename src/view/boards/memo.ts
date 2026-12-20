@@ -66,7 +66,7 @@ export function promptNewCategory(ctx: ShixuViewContext) {
   }).open();
 }
 
-// @tg: implements:: [[openspec:memos#Creating memos and categories]]
+// @tg: implements:: [[openspec:memos#Creating memos and categories]] {reviewed: "fp:bf58f78d353f"}
 export function promptNewMemo(ctx: ShixuViewContext) {
   const folder = ctx.store.memoFolder;
   const dir = ctx.memoFolder === null || ctx.memoFolder === UNCATEGORIZED ? folder : `${folder}/${ctx.memoFolder}`;

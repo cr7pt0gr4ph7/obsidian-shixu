@@ -28,7 +28,7 @@ export default class ShixuPlugin extends Plugin {
   /** The date the day rollover last saw */
   private currentDay = today();
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:7a040f33b227"}
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
   async onload() {
     let loaded: Partial<ShixuSettings> = {};
     try {

@@ -9,7 +9,7 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, moveMemo } from "./memo";
 
-  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: ShixuViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
@@ -32,7 +32,7 @@
     });
   });
 
-  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:96ac6b536ae9"}
   const count = $derived.by(() => {
     const txt = content ?? "";
     // Count characters for Chinese, words for other languages
@@ -89,13 +89,13 @@
     ctx.refresh();
   }
 
-  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:96ac6b536ae9"}
   async function togglePreview() {
     await flushSave();
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:c7a3db917847"}
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:96ac6b536ae9"}
   async function move(ev: Event) {
     const sel = ev.currentTarget as HTMLSelectElement;
     if (!sel.value) return;
