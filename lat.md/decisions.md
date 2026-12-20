@@ -870,6 +870,8 @@ The header's collapse step is chosen by comparing the width it has with breakpoi
 
 Resizing only compares numbers, so the result depends on the widths alone: refitting after a refit, or after the sidebar has become a drawer, can't give a different answer. The breakpoints are measured again when the header's content changes (section, title, buttons shown, language) and when web fonts have loaded, since labels change width then.
 
+The sidebar's width in that comparison is the one it has now, read from the `--sx-rail-width` variable on the view, not the saved setting: while the border is dragged only the variable follows the pointer, and the setting is saved on release, so the saved width would lag one drag behind.
+
 <option outcome="rejected">
 
 Detecting the wrap after each step (collapse while the header's children sit on more than one line): the answer depended on the layout of the moment, so the drawer had to measure the header at a width estimated from the view, which switched back and forth whenever the estimate was off (the view's padding in Obsidian). It also missed some two-line headers.

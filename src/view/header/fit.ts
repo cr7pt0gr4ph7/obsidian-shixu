@@ -52,6 +52,15 @@ export function applyHeaderLevel(el: HTMLElement, level: number) {
   HEADER_COMPACT_CLASSES.forEach((c, i) => el.classList.toggle(c, i < level));
 }
 
+/**
+ * The width the sidebar has now: `--sx-rail-width` on `root`, which follows the pointer while the sidebar is
+ * dragged (the setting is only saved on release), or `fallback` (the saved width) when it isn't set.
+ */
+export function currentRailWidth(root: HTMLElement, fallback: number): number {
+  const w = parseFloat(root.style.getPropertyValue("--sx-rail-width"));
+  return isFinite(w) ? w : fallback;
+}
+
 /** The width the header has beside the sidebar: the view's width less its padding and `railWidth` */
 export function widthBesideRail(root: HTMLElement, railWidth: number): number {
   const style = (root.ownerDocument.defaultView ?? window).getComputedStyle(root);
