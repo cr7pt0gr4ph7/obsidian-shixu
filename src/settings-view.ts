@@ -202,11 +202,6 @@ export class ShixuSettingTab extends PluginSettingTab {
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
           },
-          {
-            name: tr("settings.setCreatedDate"),
-            desc: tr("settings.setCreatedDateDesc"),
-            control: { type: "toggle", key: "setCreatedDate" },
-          },
         ],
       },
       this.customizationDefinitions(),
@@ -236,7 +231,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Markdown fields": a link to the page with the field names, followed by the format options */
+  /** "Markdown fields": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
   private fieldDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
@@ -266,6 +261,11 @@ export class ShixuSettingTab extends PluginSettingTab {
           name: tr("settings.storeListAppearanceInFrontmatter"),
           desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
+        },
+        {
+          name: tr("settings.setCreatedDate"),
+          desc: tr("settings.setCreatedDateDesc"),
+          control: { type: "toggle", key: "setCreatedDate" },
         },
       ],
     };

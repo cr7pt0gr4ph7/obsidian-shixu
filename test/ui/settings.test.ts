@@ -97,7 +97,7 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers Default view, both folders, Default sort order, Auto-postpone and the creation date under General", async () => {
+    it("offers Default view, both folders, Default sort order and Auto-postpone under General", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
@@ -107,17 +107,15 @@ describe("settings", () => {
         "Memo folder",
         "Default sort order",
         "Auto-postpone overdue tasks",
-        "Set creation date on new tasks",
       ]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Toggle defaults]]
-    it("has Auto-postpone on and the creation date off in a new installation", async () => {
+    it("has Auto-postpone on in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h);
       expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
-      expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Sort order updates the open view]]
@@ -135,17 +133,17 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Saved immediately]]
-    it("keeps Set creation date on after an immediate restart", async () => {
+    it("keeps Auto-postpone off after an immediate restart", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      t.toggle("Set creation date on new tasks").click(); // no waiting before the restart
+      t.toggle("Auto-postpone overdue tasks").click(); // no waiting before the restart
       await h.restart();
-      expect(h.settings.setCreatedDate).toBe(true);
-      expect(settingsTab(h).toggle("Set creation date on new tasks").checked).toBe(true);
+      expect(h.settings.autoPostpone).toBe(false);
+      expect(settingsTab(h).toggle("Auto-postpone overdue tasks").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings]]
-    it("offers folders, sort order (updating the open view), auto-postpone on and creation date off by default", async () => {
+    it("offers folders, sort order (updating the open view) and auto-postpone on by default", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
@@ -153,13 +151,12 @@ describe("settings", () => {
       expect(t.input("Memo folder").value).toBe("Shixu/Memos");
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
       expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
-      expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
 
       await h.change(t.select("Default sort order"), "manual");
       expect(h.saved.sortMode).toBe("manual");
       expect(text(h.$(".sx-sort"))).toBe("Manual");
-      await h.toggle(t.toggle("Set creation date on new tasks"));
-      expect(h.saved.setCreatedDate).toBe(true);
+      await h.toggle(t.toggle("Auto-postpone overdue tasks"));
+      expect(h.saved.autoPostpone).toBe(false);
     });
   });
 
@@ -499,10 +496,10 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
-    it("is the last setting under Markdown fields and describes both modes", async () => {
+    it("comes right before the creation date under Markdown fields and describes both modes", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields").at(-1)).toBe(TOGGLE);
+      expect(section(t.el, "Markdown fields").slice(-2)).toEqual([TOGGLE, "Set creation date on new tasks"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("frontmatter");
       expect(desc).toContain("settings only");
@@ -618,6 +615,17 @@ describe("settings", () => {
         expect.arrayContaining(["Use emoji shorthands", "Space after date emojis", "Date emoji"])
       );
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting last]]
+    it("ends Markdown fields with Set creation date on new tasks, off in a new installation", async () => {
+      const h = await setup({ files: {}, rawData: undefined });
+      const t = settingsTab(h);
+      expect(section(t.el, "Markdown fields").at(-1)).toBe("Set creation date on new tasks");
+      expect(section(t.el, "General")).not.toContain("Set creation date on new tasks");
+      expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
+      await h.toggle(t.toggle("Set creation date on new tasks"));
+      expect(h.saved.setCreatedDate).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Emoji shorthands do not rewrite files]]
