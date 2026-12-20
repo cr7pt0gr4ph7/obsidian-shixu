@@ -506,16 +506,31 @@
   }
 }
 
-.sx-other-matches-head {
+// A button that runs the search in "All", styled as the list's header
+.sx-root .sx-other-matches-head {
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  height: auto;
   padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11px;
-  border-bottom: 1px solid var(--background-modifier-border);
+  text-align: left;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: var(--text-normal);
+    text-decoration: underline;
+  }
 }
 
 .sx-other-matches-count {

@@ -6,12 +6,21 @@ import { matchesText } from "./filters";
 
 /** Up to this many other matches are all listed */
 export const OTHER_MATCHES_ALL_UP_TO = 10;
-/** Tasks listed under "Matches in other views" when there are more than `OTHER_MATCHES_ALL_UP_TO` */
+/** Tasks listed under "Matches in other views" when there are more than `OTHER_MATCHES_ALL_UP_TO`, and tasks each
+ * click on "and N more" adds while at least `OTHER_MATCHES_ALL_UP_TO` are left */
 export const OTHER_MATCHES_LIMIT = 5;
 
 /** How many of `total` other matches are listed: all of a few, otherwise the first `OTHER_MATCHES_LIMIT` */
 export function otherMatchesListed(total: number): number {
   return total <= OTHER_MATCHES_ALL_UP_TO ? total : OTHER_MATCHES_LIMIT;
+}
+
+/**
+ * How many of `total` other matches are listed after a click on "and N more" while `listed` are: `OTHER_MATCHES_LIMIT`
+ * more while at least `OTHER_MATCHES_ALL_UP_TO` are left, otherwise all of them
+ */
+export function otherMatchesListedMore(listed: number, total: number): number {
+  return total - listed >= OTHER_MATCHES_ALL_UP_TO ? listed + OTHER_MATCHES_LIMIT : total;
 }
 
 /**

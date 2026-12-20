@@ -103,8 +103,54 @@ describe("Matches in other views", () => {
     );
   });
 
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Show more matches]]
+  it("lists 5 more matches per click while at least 10 are left, otherwise all of them", async () => {
+    const lines = Array.from({ length: 25 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const { ctx } = makeContext({ Work: lines });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    const more = () => container.querySelector(".sx-other-matches-more");
+    for (const [listed, left] of [
+      [5, 20],
+      [10, 15],
+      [15, 10],
+      [20, 5],
+    ]) {
+      expect(titles(container)).toHaveLength(listed);
+      expect(more()?.textContent).toBe(tr("view.moreMatches", { n: left }));
+      await fireEvent.click(more()!);
+      flushSync();
+    }
+    expect(titles(container)).toHaveLength(25);
+    expect(more()).toBeNull();
+    expect(ctx.section).toBe("day");
+    // A new search lists the first matches again
+    ctx.query = "invoice ";
+    flushSync();
+    expect(titles(container)).toHaveLength(25);
+    ctx.query = "invoic";
+    flushSync();
+    expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
+  });
+
+  it("lists all remaining matches when fewer than 10 are left", async () => {
+    const lines = Array.from({ length: OTHER_MATCHES_ALL_UP_TO + 4 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
+    const { ctx } = makeContext({ Work: lines });
+    ctx.setSection("day");
+    ctx.query = "invoice";
+    const { container } = render(Body, { props: { ctx } });
+    flushSync();
+    expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
+    await fireEvent.click(container.querySelector(".sx-other-matches-more")!);
+    flushSync();
+    expect(titles(container)).toHaveLength(OTHER_MATCHES_ALL_UP_TO + 4);
+    expect(container.querySelector(".sx-other-matches-more")).toBeNull();
+  });
+
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Show all matches]]
-  it("runs the search in All when the number of further matches is clicked", async () => {
+  it("runs the search in All when the header is clicked", async () => {
     const lines = Array.from({ length: OTHER_MATCHES_ALL_UP_TO + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
     const { ctx } = makeContext({ Work: lines });
     ctx.setSection("day");
@@ -113,7 +159,7 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    await fireEvent.click(container.querySelector(".sx-other-matches-more")!);
+    await fireEvent.click(container.querySelector(".sx-other-matches-head")!);
     flushSync();
     expect(ctx.section).toBe("list");
     expect(ctx.query).toBe("invoice");
