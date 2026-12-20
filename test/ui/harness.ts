@@ -50,7 +50,7 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
 
 /** Wait until pending promises (store writes, async click handlers) have run */
 export async function settle() {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     await vi.advanceTimersByTimeAsync(0);
   }
 }

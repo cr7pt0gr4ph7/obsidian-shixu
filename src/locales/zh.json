@@ -79,6 +79,8 @@
     "priorityFirst": "重要优先",
     "recurring": "重复",
     "reopen": "重新打开",
+    "saveConflict": "清单「{{list}}」已在时序之外被修改，尚未保存的更改已撤销。",
+    "saveFailed": "无法保存对清单「{{list}}」的更改，已撤销。",
     "schedule": "日程",
     "shixu": "时序",
     "startDateOptionalMultiDay": "开始日期（多天可选）",

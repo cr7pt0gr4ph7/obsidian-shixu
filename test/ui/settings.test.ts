@@ -890,9 +890,10 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" }, motion: true });
       const circle = (x: string) => h.$(".sx-circle", h.row(x))!;
       await h.click(circle("a"));
-      expect(h.lines("Home")[0]).toBe("- [ ] a"); // still animating
-      await h.advance(1000);
+      expect(circle("a").classList).toContain("is-popping"); // still animating, already saved
       expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+      await h.advance(1000);
+      expect(h.titles()).toEqual(["b", "c"]);
 
       await h.change(settingsTab(h).select(ANIMATION), "off");
       expect(h.settings.checkingAnimation).toBe("off");
@@ -920,9 +921,10 @@ describe("settings", () => {
       try {
         const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", checkingAnimation: choice }, motion: true });
         await h.click(h.$(".sx-circle", h.row("a"))!);
-        expect(h.lines("Home")[0]).toBe(animates ? "- [ ] a" : "- [x] a ✅ 2026-12-05");
-        await h.advance(1000);
         expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+        expect(h.titles()).toEqual(animates ? ["a", "b"] : ["b"]);
+        await h.advance(1000);
+        expect(h.titles()).toEqual(["b"]);
       } finally {
         Platform.isMobile = was;
       }

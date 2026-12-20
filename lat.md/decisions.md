@@ -311,6 +311,41 @@ The view picks up outside edits within moments without re-reading after each of 
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 
+## Optimistic saves with rollback
+
+A task change shows in the view at once; the store writes the list files in the background and, if a write fails or the file changed meanwhile, reads the list back from its file and says so.
+
+The store's in-memory lists are the cache between the files and the view. An operation changes them, queues the new text of each changed list and triggers `"update"` right away, so the view follows the click without waiting for the vault. One writer per file writes the newest queued text, so changes made during a write go out together in the next one. [[src/store.ts#TaskStore#persist]] queues, [[src/store.ts#TaskStore#whenSaved]] waits for the queue; re-reading the lists, undo, list renames and deletions wait for it first.
+
+Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written.
+
+<option outcome="chosen">
+
+Roll back the whole list to its file: simple and always matches the disk, at the cost of also undoing other unsaved changes to that list.
+
+</option>
+
+<option outcome="rejected">
+
+Replay the unsaved changes on top of the changed file: every operation would need to be re-applicable to a different task tree, the same problem as inverse operations in [[decisions#Undo by file snapshots]].
+
+</option>
+
+<option outcome="rejected">
+
+Keep writing first and updating the view afterwards: correct, but every click waits for the vault, which can take seconds with sync tools.
+
+</option>
+
+<consequence kind="risk">
+
+A change shows before it is on disk. If Obsidian quits within the moment the write takes, the change is lost, as an editor's unsaved text would be.
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "undo steps are file snapshots, so dropping a list's unsaved steps is enough"}
+
 ## Next occurrence as a new copy
 
 Completing a repeating task keeps it as a completed line and inserts the next occurrence as a new open line right after it. No copy is made if an open sibling with the same title, date and rule already exists.
@@ -1169,15 +1204,29 @@ Chevron at the row's right end, after the meta information: the `⋯` overlay ha
 </option>
 
 
-## Completing after the checking animation
+## Completing at the start of the checking animation
 
-Clicking the circle of an open task plays the whole animation first: the circle fills with a ✓ and pops, the row slides out to the right and the rows below move up. Only then is the task completed.
+Clicking the circle of an open task completes and saves it at once, then plays the animation: the circle fills with a ✓ and pops, the row slides out to the right and the rows below move up. Until it has played, the view shows the task as open.
 
-The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task completed at once loses its row before any animation on it is seen. [[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.sx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. The task is completed after the last step unless it was completed some other way meanwhile; once the store has written the file and the view redrawn, the animations are cancelled, so a row the board still shows comes back. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
+The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
+
+[[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.sx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
 
 <option outcome="chosen">
 
-Delay the toggle until the animation has played (about 510 ms): the animation is visible on every board, at the cost of a write that starts later.
+Save at the click and hold the completion back from the view in the store: the write runs during the animation instead of after it, and the boards need no change.
+
+</option>
+
+<option outcome="rejected">
+
+Delay the toggle until the animation has played (about 510 ms), as at first: the write started only after the animation, so a slow vault made the click feel slower still, and closing the view during the animation lost the completion.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and let the boards treat a completing task as open: the boards read a task's status in about 90 places (hiding, sorting, sections, counts), and each would need the check.
 
 </option>
 

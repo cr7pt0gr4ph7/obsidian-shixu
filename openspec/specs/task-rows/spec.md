@@ -171,20 +171,21 @@ Checking an open task with its circle, on a task row or a Schedule board event, 
 circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL start to slide out
 to the right while the circle still pops, just before its peak (about 70 ms after the click), until it is
 past the right edge of the list section, column or card it is in (about 240 ms), and the rows below
-it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed only
-after these steps, so rows that leave the open tasks when completed stay visible until the animation
-has played. Clicks on the circle while it plays SHALL be ignored. Reopening a task SHALL happen at
-once, and so SHALL checking when the system asks for reduced motion or the setting "Animate checking a
-task" is off on this device (see settings, "Customizations"). A task completed in another way
-while the animation plays SHALL stay completed.
+it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed and saved
+at the click, but the view SHALL show it as open until these steps are done, so rows that leave the
+open tasks when completed stay in place until the animation has played. Clicks on the circle while it
+plays SHALL be ignored, and completing the task in another way while it plays SHALL leave it completed.
+Reopening a task SHALL happen at once, and so SHALL checking when the system asks for reduced motion or
+the setting "Animate checking a task" is off on this device (see settings, "Customizations"). If the
+completion can't be saved, the task SHALL show as open again (see "Failed saves" in task-lists).
 
 #### Scenario: Pop before completing
 - **WHEN** the user clicks the circle of an open task on the Tasks board, which hides completed tasks
-- **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the animation the task is completed and its row hides
+- **THEN** the file has the task completed right away, the circle shows ✓ while the row stays, and after the animation its row hides
 
 #### Scenario: Slide out and close the gap
 - **WHEN** the user clicks the circle of an open task in a list section
-- **THEN** the row starts to slide right while the circle still pops, slides until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
+- **THEN** the row starts to slide right while the circle still pops, slides until it has left the section, then shrinks to nothing so the rows below move up, and the view shows the task completed after that
 
 #### Scenario: Double click while popping
 - **WHEN** the user clicks the circle of an open task twice in quick succession

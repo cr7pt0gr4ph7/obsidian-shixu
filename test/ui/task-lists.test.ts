@@ -684,6 +684,38 @@ describe("task lists", () => {
     });
   });
 
+  describe("failed saves", () => {
+    // @tg: verifies:: [[openspec:task-lists#Failed saves#Write error]]
+    it("shows the task as open again and says so when its list can't be written", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+      vi.spyOn(h.vault, "process").mockRejectedValue(new Error("disk full"));
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.store.whenSaved();
+      await h.advance(0);
+      expect(h.queryRow("a")).not.toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Couldn\'t save the changes to the list "Home". They were undone.');
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Failed saves#Changed outside the plugin]]
+    it("keeps a line added outside the plugin before the write, and says so", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      const process = h.vault.process.bind(h.vault);
+      vi.spyOn(h.vault, "process").mockImplementationOnce(async (file, fn) => {
+        await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a\n- [ ] typed elsewhere\n");
+        return process(file, fn);
+      });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.store.whenSaved();
+      await h.advance(300);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] typed elsewhere"]);
+      expect(h.queryRow("typed elsewhere")).not.toBeNull();
+      expect(h.queryRow("a")).not.toBeNull();
+      expect(h.notices.at(-1)).toBe('The list "Home" was changed outside Shixu. Your unsaved changes to it were undone.');
+    });
+  });
+
   describe("stable task identity", () => {
     // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads#Selection survives an external edit]]
     it("keeps the drawer on the task after another line is edited outside", async () => {
