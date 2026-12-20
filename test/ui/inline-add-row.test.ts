@@ -54,9 +54,32 @@ describe("inline add row", () => {
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty card]]
-    it("shows No tasks and the line in the section of a list without tasks", async () => {
+    it("shows only the line, without No tasks, in the section of a list without tasks", async () => {
       const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
-      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["No tasks", "+ Add task"]);
+      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["+ Add task"]);
+      expect(h.$(".sx-empty", section(h, "Home"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty kanban column]]
+    it("shows only the line, without No tasks, in the kanban column of a list without tasks", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: KANBAN });
+      expect(line(h, column(h, "Home"))).not.toBeNull();
+      expect(h.$(".sx-empty", column(h, "Home"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty card in batch mode]]
+    it("shows No tasks in place of the line in batch mode", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
+      await h.click(h.button("Batch"));
+      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["No tasks"]);
+    });
+
+    it("shows only the line, without No tasks, in an empty day card", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+      const empty = cards(h).find((c) => !c.querySelector(".sx-task-line"))!;
+      expect(bodyItems(empty.querySelector(".sx-day-card-body")!)).toEqual(["+ Add task"]);
+      await h.click(h.button("Batch"));
+      expect(text(empty.querySelector(".sx-empty"))).toBe("No tasks");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Pinned in a kanban column]]

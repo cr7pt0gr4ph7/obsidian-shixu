@@ -7,7 +7,7 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listRows } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#Single list]] {reviewed: "fp:000b5ba394da"}
+  // @tg: implements:: [[openspec:list-boards#Single list]] {reviewed: "fp:52800adb8952"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const l = $derived.by(() => {
@@ -30,11 +30,8 @@
   <div class="sx-stream-wrap" data-scroll-key="single:{l.name}">
     <div class="sx-list-section" data-list={l.name}>
       <div class="sx-list-sec-body">
-        <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name}>
-          {#snippet addRow()}
-            {#if !ctx.batchMode}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/if}
-          {/snippet}
-        </TaskGroup>
+        {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
+        <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} addRow={ctx.batchMode ? undefined : addRow} />
       </div>
     </div>
     <OtherMatches {ctx} />

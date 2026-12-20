@@ -19,6 +19,7 @@
     inlineDropList,
     rowsAbove = 0,
     addRow,
+    addRowBelow = false,
   }: {
     ctx: ShixuViewContext;
     rows: { list: ListInfo; task: TaskNode }[];
@@ -30,6 +31,8 @@
     rowsAbove?: number;
     /** The "Add task" line, shown after the open tasks and above the completed ones */
     addRow?: Snippet;
+    /** The card shows the "Add task" line below the group (pinned in a kanban column) */
+    addRowBelow?: boolean;
   } = $props();
 
   const { openRows, doneRows, expanded, limit, sortedDone, shownDone } = $derived(visibleGroupRows(ctx, rows, colKey));
@@ -45,7 +48,7 @@
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
   const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
 
-  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:e1d08691568f"}
+  // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:3376dbac9908"}
   function toggleDone() {
     if (ctx.expandedDoneCols.has(colKey)) ctx.expandedDoneCols.delete(colKey);
     else ctx.expandedDoneCols.add(colKey);
@@ -57,7 +60,8 @@
 {/snippet}
 
 {#if !openRows.length && !doneRows.length}
-  <Empty text={tr("common.noTasks")} />
+  <!-- The "Add task" line is enough to show that the card has no tasks -->
+  {#if !addRow && !addRowBelow}<Empty text={tr("common.noTasks")} />{/if}
 {:else}
   {#each openItems as it (it.kind === "row" ? it.row.task.id : it.key)}
     {#if it.kind === "row"}

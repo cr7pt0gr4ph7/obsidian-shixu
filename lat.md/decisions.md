@@ -753,6 +753,20 @@ A text field in every card: ten cards show ten inputs.
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary}
 - motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
 
+## Add task line instead of No tasks
+
+A card without tasks shows only its "Add task" line, without "No tasks" above it. Where the card has no line (batch mode, the other boards), "No tasks" is still shown.
+
+A card that holds nothing but the line already tells that it has no tasks; two muted lines saying the same thing made empty cards look busier than full ones.
+
+<option outcome="rejected">
+
+Keep both: "No tasks" and the line in every empty card, as first shipped.
+
+</option>
+
+It narrows [[decisions#Add task line always shown, muted]] for empty cards; the line itself stays as decided there.
+
 ## Plus buttons and N keep opening the dialog
 
 The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.

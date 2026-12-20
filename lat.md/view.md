@@ -190,6 +190,8 @@ A muted "Add task" line after the open tasks of list sections, the single list, 
 
 Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `src/view/AddRow.svelte`; opening it goes through [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
 
+In a card without tasks the line takes the place of "No tasks"; `TaskGroup` and `DayRows` show "No tasks" only when no line is passed to them (or, in kanban columns, pinned below them). See [[decisions#Add task line instead of No tasks]].
+
 It is not shown in collapsed cards, in batch mode, in the kanban "All" column or on the other boards (see the open change `inline-add-row-more-boards`).
 
 - defines:: [[openspec:inline-add-row#Add task line]]
