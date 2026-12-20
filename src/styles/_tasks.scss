@@ -100,8 +100,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:f1f3112ba747"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:f1f3112ba747"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:34267a9461ac"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:34267a9461ac"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -115,13 +115,9 @@
     grid-row: 1;
   }
   .sx-root .sx-task-line > .sx-task-text {
-    grid-column: 2;
+    grid-column: 2 / 4;
     grid-row: 1;
     width: 100%;
-  }
-  .sx-root .sx-task-line > button.sx-chevron {
-    grid-column: 3;
-    grid-row: 1;
   }
   .sx-root .sx-task-line > .sx-task-meta {
     grid-column: 2 / 4;
@@ -171,7 +167,7 @@ $task-two-rows-max: 480px;
 
 // "More options" button of a task row: an overlay at the row's right end, shown while the row is hovered or has the
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
-// row's backgrounds are translucent tints. Left of the chevron when there is one. Phones use long-press instead.
+// row's backgrounds are translucent tints. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
 // @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:8d641155fccd"}
 .sx-root .sx-task-line {
@@ -212,16 +208,6 @@ $task-two-rows-max: 480px;
     color: var(--text-normal);
     background: var(--background-primary-alt);
   }
-}
-
-// Left of the chevron with the row's usual gap between them: the row's right padding, the chevron (14px icon and 4px
-// padding on each side) and the row's gap
-.sx-root .sx-task-line.has-chevron > button.sx-task-more {
-  right: calc(14px + 22px + 11px);
-}
-
-.sx-root .sx-task.sx-is-subtask > .sx-task-line.has-chevron > button.sx-task-more {
-  right: calc(10px + 22px + 11px);
 }
 
 .sx-root .sx-task-line:hover > button.sx-task-more,
@@ -390,6 +376,11 @@ $task-two-rows-max: 480px;
 
 .sx-task-meta {
   flex-wrap: wrap;
+}
+
+// Clicking the subtask count toggles the subtasks, as the chevron next to it does
+.sx-root .sx-task-prog {
+  cursor: pointer;
 }
 
 .sx-root .sx-task-meta {

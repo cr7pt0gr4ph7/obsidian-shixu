@@ -128,7 +128,8 @@ marked by priority color.
 ### Requirement: Row actions
 
 Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
-drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
+drawer, except on the subtask chevron or the subtask count, which toggle the subtasks instead (see
+"Subtasks in rows"). Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
 by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
 non-empty title, Escape cancels.
 
@@ -193,13 +194,24 @@ on the subtask, not on its parent.
 
 ### Requirement: Subtasks in rows
 
-A task with subtasks SHALL show a chevron that expands or collapses its subtasks for the session.
+A task with subtasks SHALL show a chevron between its title and its `done/total` subtask count that
+expands or collapses its subtasks for the session; clicking the count SHALL do the same.
 Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
 "Completed subtasks (n)" toggle, which is open while a search is active.
 
 #### Scenario: Expand subtasks
 - **WHEN** the user clicks the chevron of a task with two open and one completed subtask
 - **THEN** the two open subtasks and a "Completed subtasks (1)" toggle are shown
+
+#### Scenario: Chevron between title and count
+- **GIVEN** a task with subtasks
+- **THEN** its row shows the chevron right after the title and before the `done/total` count
+
+#### Scenario: Click the subtask count
+- **WHEN** the user clicks the `done/total` count of a task whose subtasks are collapsed
+- **THEN** its subtasks are expanded and the drawer does not open
+- **WHEN** the user clicks the count again
+- **THEN** the subtasks are hidden
 
 #### Scenario: Collapse subtasks
 - **GIVEN** the subtasks of a task are expanded
@@ -264,7 +276,7 @@ selection").
 
 #### Scenario: Menu button on hover
 - **WHEN** the user hovers over a task row, or the focus is in it
-- **THEN** a `⋯` button is shown over the right end of the row, left of the subtask chevron, without moving the title or the meta information
+- **THEN** a `⋯` button is shown over the right end of the row without moving the title or the meta information
 - **WHEN** the user clicks it
 - **THEN** the task menu opens and the drawer does not open
 

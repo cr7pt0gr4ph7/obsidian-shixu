@@ -536,7 +536,7 @@ A right-click menu cannot be seen, so without a button users don't know it exist
 Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
-- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron with the row's usual gap between them, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).
@@ -1040,3 +1040,17 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 - motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
 - -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}
+
+## Subtask chevron next to the title
+
+A task row's subtask chevron sits between the title and the `done/total` count, and clicking the count toggles the subtasks too.
+
+At the row's right end, after the meta information, the chevron was far from the title it belongs to and its place moved with the length of the meta information. Next to the title and the count it reads as part of them, matching the drawer's "Subtasks" heading, where the chevron follows the label and the count stays beside it. The count is a larger target for the same toggle; the chevron stays the button that the keyboard reaches. The `⋯` overlay no longer needs to leave room for a chevron at the right end.
+
+<option outcome="rejected">
+
+Chevron at the row's right end, after the meta information: the `⋯` overlay had to be shifted left of it, and in two-row rows it took a grid column of its own.
+
+</option>
+
+- motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: secondary, note: "same chevron-then-count order as the drawer heading"}
