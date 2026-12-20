@@ -20,7 +20,7 @@
 
 <button
   class="sx-rail-pin clickable-icon"
-  {@attach tooltip(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"), { placement: "right" })}
+  {@attach tooltip(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"), { placement: "top" })}
   aria-pressed={pinned}
   {onclick}
 >

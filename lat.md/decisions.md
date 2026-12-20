@@ -986,7 +986,7 @@ Keeping `title` beside `aria-label` on icon buttons: two tooltips can show at on
 
 Each tooltip in the view gets a placement chosen from where its control sits, instead of Obsidian's default below the element.
 
-A tooltip below a control hides what comes after it: the next rows of the sidebar and of task lists, the suggestion and date picker popups that open below inputs, and, at the bottom of a dialog, often nothing at all because it runs off the dialog. The sidebar therefore uses the right side, as Obsidian's own ribbon does; controls at the bottom of dialogs, inputs with popups and the add row use the top; controls at the start or end of a task row use the left. The header and filter bars keep the default, since below them is the board. The list is in [[view#Tooltips]].
+A tooltip covers what lies on its side of the control. In a row of controls (a toolbar, the header, a filter bar, a task row) the neighbours sit left and right, so the tooltip goes above or below; in a column (the sidebar's items, a menu) they sit above and below, so it goes to the right. Inside that rule, the top is chosen where something opens below the control (suggestions, date pickers) or where the control sits at the bottom of a dialog, the drawer or the sidebar's foot. The list is in [[view#Tooltips]].
 
 The options go through the `tooltip()` attachment, which writes the same `aria-label` and `data-tooltip-*` attributes as Obsidian's `setTooltip()`, and removes them again when its text or options change, which `setTooltip()` does not.
 

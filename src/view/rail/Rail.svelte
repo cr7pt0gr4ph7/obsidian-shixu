@@ -90,7 +90,7 @@
     <span class="sx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="sx-logo-text">{tr("common.shixu")}</span>
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-logo-add" {@attach tooltip(tr("common.newTask"), { placement: "right" })} onclick={addTask} {@attach icon("plus")}></button>
+    <button class="sx-logo-add" {@attach tooltip(tr("common.newTask"))} onclick={addTask} {@attach icon("plus")}></button>
   </div>
 
   {#each groups as g (g.label)}
@@ -119,13 +119,13 @@
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.listTree}
-        {@attach tooltip(info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "right" })}
+        {@attach tooltip(info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "top" })}
         aria-pressed={info.listTree}
         onclick={() => toggleTree("listTreeView")}
         {@attach icon("folder-tree")}
       ></button>
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-rail-plus" {@attach tooltip(tr("common.newList"), { placement: "right" })} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
+      <button class="sx-rail-plus" {@attach tooltip(tr("common.newList"), { placement: "top" })} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
     </div>
   </RailGroupHead>
   {#if !info.listsCollapsed}
@@ -141,7 +141,7 @@
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.tagTree}
-        {@attach tooltip(info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "right" })}
+        {@attach tooltip(info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "top" })}
         aria-pressed={info.tagTree}
         onclick={() => toggleTree("tagTreeView")}
         {@attach icon("folder-tree")}
@@ -149,7 +149,7 @@
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-rail-tag-clear" {@attach tooltip(tr("view.clearTagFilter"), { placement: "right" })} onclick={clearTag} {@attach icon("x")}></button>
+      <button class="sx-rail-tag-clear" {@attach tooltip(tr("view.clearTagFilter"), { placement: "top" })} onclick={clearTag} {@attach icon("x")}></button>
     {/if}
   </RailGroupHead>
   {#if !info.tagsCollapsed}
@@ -161,6 +161,6 @@
   <div class="sx-rail-spacer"></div>
   <div class="sx-rail-foot">
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "right" })} onclick={openSettings} {@attach icon("settings")}></button>
+    <button class="sx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "top" })} onclick={openSettings} {@attach icon("settings")}></button>
   </div>
 </div>

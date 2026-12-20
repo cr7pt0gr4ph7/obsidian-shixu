@@ -298,7 +298,7 @@
             type="text"
             value=""
             placeholder={draft.placeholder}
-            aria-label={tr("view.newTaskTitle")}
+            {@attach tooltip(tr("view.newTaskTitle"))}
             onclick={(ev) => ev.stopPropagation()}
             onkeydown={onDraftKey}
             onblur={onDraftBlur}
@@ -364,7 +364,7 @@
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
     {#if !editing && !draft}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-task-more" {@attach tooltip(tr("view.moreOptions"), { placement: "left" })} onclick={openMenu}></button>
+      <button class="sx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu}></button>
     {/if}
   </div>
 

@@ -32,7 +32,7 @@
 <button
   class="sx-rail-plus sx-rail-search-toggle"
   class:is-active={shown}
-  {@attach tooltip(tr("view.search"), { placement: "right" })}
+  {@attach tooltip(tr("view.search"), { placement: "top" })}
   aria-pressed={shown}
   onclick={toggle}
   {@attach icon("search")}

@@ -466,7 +466,7 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id}>
-    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "left" })} {@attach icon("grip-vertical")}></span>
+    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>

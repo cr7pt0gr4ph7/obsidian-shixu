@@ -279,10 +279,10 @@
     <div class="sx-sub-list" {@attach reorderSubs}>
       {#each subs as c, i (c.key)}
         <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-          <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "left" })} {@attach icon("grip-vertical")}></span>
+          <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
           <input type="checkbox" bind:checked={c.done} />
           <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
-          <button {@attach tooltip(tr("common.delete"), { placement: "right" })} onclick={() => removeSub(i)}>×</button>
+          <button {@attach tooltip(tr("common.delete"), { placement: "top" })} onclick={() => removeSub(i)}>×</button>
         </div>
       {/each}
     </div>

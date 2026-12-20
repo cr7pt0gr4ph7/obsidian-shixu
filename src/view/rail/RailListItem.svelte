@@ -111,7 +111,7 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "right" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
     <span class="sx-rail-label">{label}</span>
   </div>
   <span class="sx-rail-trail">
