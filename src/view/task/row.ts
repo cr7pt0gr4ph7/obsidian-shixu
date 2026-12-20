@@ -98,6 +98,10 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
     );
   }
   menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 7)))));
+  // Subtasks can be split off into a new top-level task right below their task
+  if (!list.tasks.includes(t) && ctx.store.parentOf(t.id)) {
+    menu.addItem((m) => m.setTitle(tr("view.moveToNewTask")).setIcon("list-plus").onClick(() => void ctx.moveToNewTask(t.id)));
+  }
 
   const others = ctx.store.lists.filter((l) => l.name !== list.name);
   if (others.length) {
