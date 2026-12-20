@@ -600,8 +600,12 @@
 
 // Section heading that collapses its section (CollapseToggle.svelte): the label and a small chevron, no button look.
 // The doubled class outweighs Obsidian's `button:not(.clickable-icon)` in the modal, which is outside `.sx-root`.
+// It grows to fill its heading row (up to the count beside it), so the whole row is the click target.
 button.sx-collapse-toggle.sx-collapse-toggle {
   display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
   align-items: center;
   gap: 2px;
   height: auto;
@@ -613,8 +617,10 @@ button.sx-collapse-toggle.sx-collapse-toggle {
   box-shadow: none;
   color: inherit;
   cursor: pointer;
-  &:hover .sx-collapse-chev {
-    color: var(--text-normal);
+  // Label and chevron darken together, only a little: a mix of their gray with the text color.
+  // !important outweighs the phone label colors in the dialog, which are themselves !important.
+  &:hover > * {
+    color: color-mix(in srgb, #9ca3af 65%, var(--text-normal)) !important;
   }
   &:focus-visible {
     outline: 2px solid var(--interactive-accent);
