@@ -583,7 +583,10 @@ While the view has focus and no text field is focused, the plugin SHALL handle: 
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
 visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
-selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL be ignored.
+selected task; Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
+completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
+SHALL be ignored.
 
 #### Scenario: Select the next task
 - **WHEN** the user presses `↓` with no task selected
@@ -612,6 +615,12 @@ selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL b
 - **GIVEN** the user just deleted a task
 - **WHEN** the user presses Ctrl+Z (Cmd+Z on macOS)
 - **THEN** the task is restored
+
+#### Scenario: Undo right after completing from the checkbox
+- **GIVEN** the user opened "My day" with the "Open my day" command and completed a task by clicking its
+  checkbox, which hides the task
+- **WHEN** the user presses Ctrl+Z (Cmd+Z on macOS) without clicking anywhere first
+- **THEN** the task is open again
 
 #### Scenario: Keys in a text field
 - **GIVEN** the search box has focus
