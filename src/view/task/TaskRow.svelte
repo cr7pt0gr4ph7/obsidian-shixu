@@ -73,9 +73,9 @@
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fd705dc4c2fd"}
-  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:ef7a36d42aea"}
-  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fea0e259cd9d"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:fea0e259cd9d"}
+  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]] {reviewed: "fp:fea0e259cd9d"}
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
