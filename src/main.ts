@@ -16,6 +16,7 @@ import {
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import { savingNotice } from "./savingNotice";
 import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
@@ -70,6 +71,10 @@ export default class ShixuPlugin extends Plugin {
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
+    // "Saving changes…" while writes to the list files take long, also when the Shixu view is not open
+    const showSaving = savingNotice();
+    this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
+    this.register(() => showSaving(false));
 
     this.registerView(
       VIEW_TYPE_SHIXU,

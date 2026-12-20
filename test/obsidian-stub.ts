@@ -139,15 +139,32 @@ export function setTooltip(el: HTMLElement, tooltip: string) {
 
 export class Notice {
   static shown: string[] = [];
-  noticeEl: { setText: (s: string) => void } = { setText: () => {} };
-  constructor(message: string | DocumentFragment) {
-    Notice.shown.push(typeof message === "string" ? message : (message.textContent ?? ""));
+  /** Every notice created, newest last */
+  static instances: Notice[] = [];
+  noticeEl: { setText: (s: string) => void; setAttribute: (name: string, value: string) => void; attrs: Record<string, string> } = {
+    setText: () => {},
+    attrs: {},
+    setAttribute(name: string, value: string) {
+      this.attrs[name] = value;
+    },
+  };
+  message: string;
+  hidden = false;
+  constructor(
+    message: string | DocumentFragment,
+    public duration?: number,
+  ) {
+    this.message = typeof message === "string" ? message : (message.textContent ?? "");
+    Notice.shown.push(this.message);
+    Notice.instances.push(this);
   }
   setMessage(message: string) {
     Notice.shown.push(message);
     return this;
   }
-  hide() {}
+  hide() {
+    this.hidden = true;
+  }
 }
 
 export class MenuItem {

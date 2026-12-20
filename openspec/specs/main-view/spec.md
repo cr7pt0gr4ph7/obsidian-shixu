@@ -769,9 +769,10 @@ the drawer closes and before switching sections, lists or memos.
 ### Requirement: Progress indicator for slow saves
 
 When saving changes to the list or memo files takes longer than one second, e.g. "Move to shelf" in
-a large vault or on a slow sync folder, the view SHALL show "Saving changes…" with a spinner near the
-top of the board, right below the header, until the files are written. Writes of one action to several files SHALL count
-as one save. Once shown, the indicator SHALL stay at least half a second. Saves that finish within
+a large vault or on a slow sync folder, the plugin SHALL show an Obsidian notice "Saving changes…"
+with a spinner until the files are written, also when the Shixu view is not open. The notice SHALL
+not close by itself while writes are running, and SHALL close as soon as they are done. Writes of one
+action to several files SHALL count as one save and show one notice. Once shown, the indicator SHALL stay at least half a second. Saves that finish within
 one second SHALL show nothing. The text SHALL be announced to screen readers.
 
 #### Scenario: Slow save
@@ -791,11 +792,11 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 #### Scenario: Several files at once
 - **GIVEN** five selected tasks from three lists, each list file taking half a second to write
 - **WHEN** the user moves them to the shelf in batch mode
-- **THEN** "Saving changes…" appears after one second and stays until all three files are written, without flickering in between
+- **THEN** one "Saving changes…" notice appears after one second and stays until all three files are written, without flickering in between
 
 #### Scenario: Announced to screen readers
 - **WHEN** "Saving changes…" appears
-- **THEN** it is in a status region, and the spinner is hidden from screen readers
+- **THEN** the notice is a status region, and the spinner is hidden from screen readers
 
 ### Requirement: Menu buttons for context menus
 
