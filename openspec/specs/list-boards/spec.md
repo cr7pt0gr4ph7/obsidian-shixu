@@ -273,7 +273,8 @@ An expanded group SHALL show 20 tasks and a "Load more (n left)" button that sho
 
 On devices with a fine pointer, top-level task rows in the list boards SHALL accept dropped tasks
 (placed before the row) and an end zone below the open tasks SHALL accept tasks (placed at the end of
-the list); see task-operations "Manual order within lists".
+the list); see task-operations "Manual order within lists". A task dropped elsewhere in a section's or
+column's body SHALL be placed between two open tasks as task-rows "Drop indicators" describes.
 
 #### Scenario: Drop at the end
 - **WHEN** the user drops a task on the end zone of the list `Home`

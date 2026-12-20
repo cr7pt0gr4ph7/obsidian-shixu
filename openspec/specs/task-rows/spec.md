@@ -390,8 +390,17 @@ rows or sidebar lists, an outline around a task row that a dragged subtask would
 subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
 hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
-drop, and the dragged item's own row, sidebar entry or column, SHALL NOT be marked. The mark SHALL go
+drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
+task SHALL show the line above that row, and dropping it there SHALL change nothing. The mark SHALL go
 away when the pointer leaves the place, and when the item is dropped or the drag is cancelled.
+
+In the body of a card whose open tasks have a manual order (the day cards of "My day" and "My week",
+the list sections of "All" and of a single list, and kanban columns), a dragged task SHALL always land
+between two of the card's open tasks, never on the card as a whole: outside a row it goes before the
+first open task whose middle is below the pointer, after the last open task (the line below it, or on
+the list's end zone) when there is none, or at the top of a body without open tasks. The card's header
+still takes a drop on the card as a whole. A dragged subtask SHALL be refused in such a body outside
+the rows.
 
 #### Scenario: Subtask over another day card
 - **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
@@ -419,7 +428,14 @@ away when the pointer leaves the place, and when the item is dropped or the drag
 
 #### Scenario: Own row
 - **WHEN** the user drags the task `a` over its own row
-- **THEN** nothing is marked, not even the section or day card around it, and dropping it there changes nothing
+- **THEN** a line is shown above `a`, nothing else is marked, and dropping it there changes nothing
+
+#### Scenario: Between rows in a card body
+- **GIVEN** today's card in "My day" shows the open tasks `a` and `b`, and tomorrow's card the task `c`
+- **WHEN** the user drags `c` into today's card body above `a`, then into the gap between `a` and `b`, then below `b` onto the "Add task" line
+- **THEN** a line is shown above `a`, then above `b`, then below `b`, and today's card is never highlighted
+- **WHEN** the user drops it there
+- **THEN** `c` is due today as the last of today's tasks
 
 #### Scenario: Refused place
 - **WHEN** the user drags a subtask over the list `Home` in the sidebar

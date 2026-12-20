@@ -311,7 +311,8 @@ In "My day" and "My week", dropping a task onto another open task of the same da
 before that task, and dropping it onto the day card SHALL place it at the end of that day. An open
 task of another day, or a shelved task, dropped onto an open task of a day card SHALL be rescheduled
 to that day as a drop on the card does (with its notice) and placed before that task, undoable in one
-step. The day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks
+step. A task dropped elsewhere in a day card's body is placed between two of its open tasks in the same
+way (see task-rows "Drop indicators"). The day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks
 whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 #### Scenario: Reorder a day

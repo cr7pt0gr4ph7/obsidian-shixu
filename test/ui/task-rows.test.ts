@@ -483,7 +483,7 @@ describe("task rows", () => {
   describe("drop indicators", () => {
     /** Kind (task title, list, or first class) and drop classes of every element that shows a drop mark */
     const marks = (h: Harness) =>
-      h.$$(".is-drag-over, .is-drop-before, .is-drop-into").map((el) => {
+      h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into").map((el) => {
         const title = el.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent;
         const kind = title ?? el.dataset.list ?? el.className.split(" ")[0];
         return `${kind}:${[...el.classList].filter((c) => /^is-(drag-over|drop-)/.test(c)).join("+")}`;
@@ -586,24 +586,70 @@ describe("task rows", () => {
     it.each([
       ["list", "- [ ] a\n- [ ] b"],
       ["day", "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05"],
-    ])("marks nothing while a task is over its own row in %s", async (defaultSection, file) => {
+    ])("shows the line above a task's own row in %s, where a drop changes nothing", async (defaultSection, file) => {
       const h = await setup({ files: { Home: file }, settings: { defaultSection } });
       const a = h.row("a");
       const drag = await h.dragAcross(a, line(a));
-      expect(marks(h)).toEqual([]);
+      expect(marks(h)).toEqual(["a:is-drop-before"]);
       await drag.drop();
       expect(h.lines("Home")).toEqual(file.split("\n"));
     });
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
-    it("marks nothing while a subtask is over its own row", async () => {
+    it("shows the line above a subtask's own row, where a drop changes nothing", async () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] s\n  - [ ] t" }, settings: { defaultSection: "day" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       const s = h.row("s");
       const drag = await h.dragAcross(s, line(s));
-      expect(marks(h)).toEqual([]);
+      expect(marks(h)).toEqual(["s:is-drop-before"]);
       await drag.drop();
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] s", "  - [ ] t"]);
+    });
+
+    /** Give each row a 40px box, one under the other from y = 100, as a layout would */
+    const layOut = (rows: HTMLElement[]) =>
+      rows.forEach((r, i) => vi.spyOn(r, "getBoundingClientRect").mockReturnValue({ top: 100 + i * 40, height: 40, bottom: 140 + i * 40 } as DOMRect));
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between rows in a card body]]
+    it("marks a place between two rows wherever a task is in a day card's body, never the card", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-06" },
+        settings: { defaultSection: "day", daySpan: 3, sortMode: "smart" },
+      });
+      const body = h.$(".sx-day-card-body", card(h, "Today"))!;
+      layOut([h.row("a", body), h.row("b", body)]);
+      const c = h.row("c");
+
+      let drag = await h.dragAcross(c, [body, 90]);
+      expect(marks(h)).toEqual(["a:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(c, [body, 135]);
+      expect(marks(h)).toEqual(["b:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(c, [body, 175], [h.$(".sx-addrow", body) ?? body, 200]);
+      expect(marks(h)).toEqual(["b:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::1]", "- [ ] b 📅 2026-12-05 [order::2]", "- [ ] c 📅 2026-12-05 [order::3]"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between rows in a card body]]
+    it("drops a task between two rows of a list section and marks the top of an empty card body", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
+      layOut([h.row("a", body), h.row("b", body)]);
+      const drag = await h.dragAcross(h.row("w"), [body, 130]);
+      expect(marks(h)).toEqual(["b:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] w", "- [ ] b"]);
+
+      const empty = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "day", daySpan: 3 } });
+      const tomorrow = empty.$(".sx-day-card-body", card(empty, "Tomorrow"))!;
+      const toEmpty = await empty.dragAcross(empty.row("a"), tomorrow);
+      expect(tomorrow.classList).toContain("is-drop-before");
+      expect(card(empty, "Tomorrow").classList).not.toContain("is-drag-over");
+      await toEmpty.drop();
+      expect(empty.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1] [order::1]"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]

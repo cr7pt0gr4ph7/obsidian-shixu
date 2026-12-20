@@ -359,22 +359,26 @@ export class Harness {
    * Start dragging `source` and move the pointer over each of `targets` in turn: dragleave on the previous target
    * (with the next one as its relatedTarget), then dragenter and dragover on the next. `drop()` drops on the last
    * target, `cancel()` ends the drag there without a drop (as Escape does); both end with dragend. As in a browser,
-   * there is no drop where the last dragover was not accepted (not cancelled)
+   * there is no drop where the last dragover was not accepted (not cancelled). A target given as `[element, y]` gets the
+   * pointer's height `y` as clientY (jsdom has no layout: stub the boxes the code measures)
    */
-  async dragAcross(source: Element, ...targets: Element[]) {
+  async dragAcross(source: Element, ...targets: (Element | [Element, number])[]) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
     let prev: Element | null = null;
+    let y = 0;
     let accepted = false;
-    for (const target of targets) {
+    for (const t of targets) {
+      const [target, ty] = Array.isArray(t) ? t : [t, 0];
       if (prev) fireDrag(prev, "dragleave", dt, target);
-      fireDrag(target, "dragenter", dt, prev);
-      accepted = fireDrag(target, "dragover", dt).defaultPrevented;
+      fireDrag(target, "dragenter", dt, prev, ty);
+      accepted = fireDrag(target, "dragover", dt, null, ty).defaultPrevented;
       prev = target;
+      y = ty;
     }
     await settle();
     const end = async (drop: boolean) => {
-      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt);
+      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y);
       await settle();
       fireDrag(source, "dragend", dt);
       await settle();
@@ -412,10 +416,11 @@ class FakeDataTransfer {
   setDragImage() {}
 }
 
-function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null) {
+function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0) {
   const ev = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "dataTransfer", { value: dt });
   Object.defineProperty(ev, "relatedTarget", { value: relatedTarget });
+  Object.defineProperty(ev, "clientY", { value: clientY });
   el.dispatchEvent(ev);
   return ev;
 }

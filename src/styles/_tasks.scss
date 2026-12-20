@@ -26,6 +26,38 @@
   }
 }
 
+// After the last open row of a card body without an end zone (a day card): the task goes to the end
+.sx-task.is-drop-after {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -2px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+    z-index: 5;
+  }
+}
+
+// A card body without open tasks: the task goes to the top
+.sx-drop-body {
+  position: relative;
+  &.is-drop-before::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 4px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+    z-index: 5;
+  }
+}
+
 // A subtask dragged onto a task on a planning board becomes its last subtask
 .sx-task.is-drop-into > .sx-task-line {
   border-radius: 8px;

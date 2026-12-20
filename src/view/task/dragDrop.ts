@@ -33,7 +33,7 @@ function listeners(bind: (el: HTMLElement, on: On) => void | (() => void)): Atta
   };
 }
 
-const MARKS = ["is-drag-over", "is-drop-before", "is-drop-into"] as const;
+const MARKS = ["is-drag-over", "is-drop-before", "is-drop-after", "is-drop-into"] as const;
 type Mark = (typeof MARKS)[number];
 
 /**
@@ -42,7 +42,7 @@ type Mark = (typeof MARKS)[number];
  */
 function clearDropMarks(ctx: ShixuViewContext) {
   ctx.contentEl
-    .querySelectorAll(".is-drag-over:not(.sx-rail-item), .is-drop-before:not(.sx-rail-item), .is-drop-into:not(.sx-rail-item)")
+    .querySelectorAll(MARKS.map((m) => `.${m}:not(.sx-rail-item)`).join(", "))
     .forEach((el) => el.classList.remove(...MARKS));
 }
 
@@ -108,9 +108,19 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       row.classList.remove("is-dragging");
       clearDropMarks(ctx);
     });
-    // Dropped on its own row a task stays where it is: no mark here, nor on the row, card or section around it
+    // Dropped on its own row a task stays where it is: the line above the row says so, and the drop changes nothing
+    // (neither the row, card or section around it takes it)
     on("dragover", (ev) => {
-      if (ctx.draggingTaskId === taskId) refuse(ctx, ev);
+      if (ctx.draggingTaskId !== taskId) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      markDrop(ctx, row, "is-drop-before");
+    });
+    on("drop", (ev) => {
+      if (ctx.draggingTaskId !== taskId) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      clearDropMarks(ctx);
     });
     if (inlineListName) {
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
@@ -283,11 +293,84 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
   });
 }
 
-/** Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order */
-async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string, dateStr: string) {
+/** Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order (null: at its end) */
+async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string) {
   await ensureManualSort(ctx);
   if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId)) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
   else ctx.refresh();
+}
+
+/**
+ * The body of a card whose open tasks have a manual order (a day card, a list section, a kanban column). A task dragged
+ * anywhere in it outside a row lands between two rows, never on the card around it: before the first open row whose
+ * middle is below the pointer, or after the last one (on the list's end zone where there is one), or at the top of an
+ * empty body. Rows that take the drop themselves stop it before it gets here. Subtasks have no place between top-level
+ * tasks, so the body refuses them
+ */
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+export function orderedBody(ctx: ShixuViewContext, drop: (draggedId: string, beforeId: string | null) => void): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  /** The open top-level row a drop at height `y` goes before (null: after the last one) and all such rows */
+  const slot = (body: HTMLElement, y: number) => {
+    const rows = [...body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains("sx-task") && !el.classList.contains("is-done"));
+    const before = rows.find((r) => {
+      const box = r.getBoundingClientRect();
+      return box.top + box.height / 2 > y;
+    });
+    return { rows, before: before ?? null };
+  };
+  return listeners((body, on) => {
+    body.classList.add("sx-drop-body");
+    on("dragover", (ev) => {
+      if (!ev.dataTransfer?.types.includes(TASK)) return;
+      if (draggingSubtask(ctx)) return refuse(ctx, ev);
+      ev.preventDefault();
+      ev.stopPropagation();
+      const { rows, before } = slot(body, ev.clientY);
+      const end = body.querySelector<HTMLElement>(":scope > .sx-task-drop-end");
+      if (before) markDrop(ctx, before, "is-drop-before");
+      else if (end) markDrop(ctx, end, "is-drop-before");
+      else if (rows.length) markDrop(ctx, rows[rows.length - 1], "is-drop-after");
+      else markDrop(ctx, body, "is-drop-before");
+    });
+    on("dragleave", (ev) => {
+      if (body.contains(ev.relatedTarget as Node | null)) return;
+      body.classList.remove(...MARKS);
+      body.querySelectorAll(MARKS.map((m) => `.${m}`).join(", ")).forEach((el) => el.classList.remove(...MARKS));
+    });
+    on("drop", (ev) => {
+      const draggedId = ctx.draggingTaskId ?? ev.dataTransfer?.getData(TASK);
+      if (!draggedId || draggingSubtask(ctx)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const { before } = slot(body, ev.clientY);
+      clearDropMarks(ctx);
+      if (before?.dataset.id === draggedId) return;
+      drop(draggedId, before?.dataset.id ?? null);
+    });
+    return () => body.classList.remove("sx-drop-body");
+  });
+}
+
+/** Drop in the body of a day card: reorder a task of this day, reschedule an open task of another day into place, give a completed one the date */
+// @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+export function dayBodyDrop(ctx: ShixuViewContext, dateStr: string, dayIds: string[]) {
+  return (draggedId: string, beforeId: string | null) => {
+    if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
+    else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
+    else void ctx.store.postpone(draggedId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
+  };
+}
+
+/** Drop in the body of a list section or kanban column: move the task before that row, or to the end of the list */
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
+export function listBodyDrop(ctx: ShixuViewContext, listName: string) {
+  return (draggedId: string, beforeId: string | null) => {
+    void (async () => {
+      await ensureManualSort(ctx);
+      await ctx.store.moveTask(draggedId, listName, beforeId, !beforeId);
+    })();
+  };
 }
 
 /** Drag to sort within a day: switch to manual sort and rewrite the `[order::n]` indices of that day's tasks */
