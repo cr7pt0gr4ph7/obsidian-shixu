@@ -91,7 +91,7 @@
 
   function toggle(ev: MouseEvent, id: string) {
     ev.stopPropagation();
-    toggleFromCircle(ctx, id);
+    void toggleFromCircle(ctx, id);
   }
 
   function select(ev: MouseEvent, id: string) {

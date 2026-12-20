@@ -173,18 +173,55 @@ describe("task rows", () => {
 
   describe("checking animation", () => {
     const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
+    // Pop, slide out, close the gap
+    const ALL_MS = 280 + 240 + 200;
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
-    it("fills the circle and keeps the row until the pop has played, then completes the task", async () => {
+    it("fills the circle and keeps the row until the animation has played, then completes the task", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
       await h.click(circle(h, "a"));
       expect(circle(h, "a").classList).toContain("is-popping");
       expect(circle(h, "a").textContent).toBe("✓");
       expect(h.titles()).toEqual(["a", "b"]);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
-      await h.advance(300);
+      await h.advance(ALL_MS - 20);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+      await h.advance(20);
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
       expect(h.titles()).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Slide out and close the gap]]
+    it("slides the row out to the right edge of its list section, then shrinks it to nothing", async () => {
+      const calls: { el: Element; frames: Keyframe[]; cancelled: boolean }[] = [];
+      const proto = Element.prototype as any;
+      proto.animate = function (frames: Keyframe[]) {
+        const c = { el: this, frames, cancelled: false };
+        calls.push(c);
+        return { cancel: () => (c.cancelled = true) };
+      };
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+        const row = h.row("a");
+        const section = row.closest<HTMLElement>(".sx-list-section")!;
+        section.style.overflow = "hidden";
+        section.getBoundingClientRect = () => ({ left: 0, right: 500, top: 0, bottom: 300, width: 500, height: 300 }) as DOMRect;
+        row.getBoundingClientRect = () => ({ left: 20, right: 480, top: 40, bottom: 80, width: 460, height: 40 }) as DOMRect;
+        await h.click(circle(h, "a"));
+        await h.advance(280);
+        expect(calls).toHaveLength(1);
+        expect(calls[0].el).toBe(row);
+        expect(calls[0].frames.at(-1)).toMatchObject({ transform: "translateX(480px)", opacity: 0 });
+        await h.advance(240);
+        expect(calls).toHaveLength(2);
+        expect(calls[1].frames.at(-1)).toMatchObject({ height: "0px" });
+        expect(h.lines("Home")[0]).toBe("- [ ] a");
+        await h.advance(200);
+        expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+        expect(calls.every((c) => c.cancelled)).toBe(true);
+      } finally {
+        delete proto.animate;
+      }
     });
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Double click while popping]]
@@ -192,7 +229,7 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
       await h.click(circle(h, "a"));
       await h.click(circle(h, "a"));
-      await h.advance(300);
+      await h.advance(ALL_MS);
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
     });
 
@@ -201,7 +238,7 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
       await h.click(circle(h, "a"));
       await h.store.toggle(h.row("a").dataset.id!); // e.g. from the task menu
-      await h.advance(300);
+      await h.advance(ALL_MS);
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
     });
 

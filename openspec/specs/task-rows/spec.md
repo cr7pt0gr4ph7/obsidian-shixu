@@ -168,15 +168,21 @@ non-empty title, Escape cancels.
 ### Requirement: Checking animation
 
 Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
-circle in its color with a ✓ and play a short pop (about 280 ms), and SHALL complete the task only
-afterwards, so rows that hide completed tasks stay visible until the pop has played. Clicks on the
-circle while it pops SHALL be ignored. Reopening a task SHALL happen at once, and so SHALL checking
-when the system asks for reduced motion. A task completed in another way while its circle pops SHALL
-stay completed.
+circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL then slide out to
+the right, past the right edge of the list section, column or card it is in (about 240 ms), and the
+rows below it SHALL move up into the space it leaves (about 200 ms). The task SHALL be completed only
+after these steps, so rows that leave the open tasks when completed stay visible until the animation
+has played. Clicks on the circle while it plays SHALL be ignored. Reopening a task SHALL happen at
+once, and so SHALL checking when the system asks for reduced motion. A task completed in another way
+while the animation plays SHALL stay completed.
 
 #### Scenario: Pop before completing
 - **WHEN** the user clicks the circle of an open task on the Tasks board, which hides completed tasks
-- **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the pop the task is completed and its row hides
+- **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the animation the task is completed and its row hides
+
+#### Scenario: Slide out and close the gap
+- **WHEN** the user clicks the circle of an open task in a list section, after the pop
+- **THEN** the row slides right until it has left the section, then shrinks to nothing so the rows below move up, and the task is completed after that
 
 #### Scenario: Double click while popping
 - **WHEN** the user clicks the circle of an open task twice in quick succession

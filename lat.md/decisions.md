@@ -1076,15 +1076,15 @@ Chevron at the row's right end, after the meta information: the `⋯` overlay ha
 </option>
 
 
-## Completing after the checking pop
+## Completing after the checking animation
 
-Clicking the circle of an open task fills it with a ✓ and plays a pop of about 280 ms, and only then completes the task.
+Clicking the circle of an open task plays the whole animation first: the circle fills with a ✓ and pops, the row slides out to the right and the rows below move up. Only then is the task completed.
 
-The Tasks and Plan boards hide completed tasks by default, so a task completed at once loses its row before any animation on it is seen. [[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class, and completes the task in a timeout unless it was completed some other way meanwhile. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the pop on.
+The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task completed at once loses its row before any animation on it is seen. [[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: a slide to the right edge of the nearest clipping ancestor (the `.sx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. The task is completed after the last step unless it was completed some other way meanwhile; once the store has written the file and the view redrawn, the animations are cancelled, so a row the board still shows comes back. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
 
 <option outcome="chosen">
 
-Delay the toggle by the length of the pop: the animation is visible on every board, at the cost of a write that starts 280 ms later.
+Delay the toggle until the animation has played (about 720 ms): the animation is visible on every board, at the cost of a write that starts later.
 
 </option>
 
@@ -1097,6 +1097,12 @@ Complete at once and animate the circle only where the row stays (Month board, "
 <option outcome="rejected">
 
 Complete at once and keep the hidden row around until the animation ends: the board's rows are derived from the store, so a row that should be gone would need a separate "leaving" list in every board.
+
+</option>
+
+<option outcome="rejected">
+
+Svelte `out:` and `animate:flip` transitions on the rows: they would have to be added to the keyed blocks of every board, and they run when rows leave for any reason, such as a filter or switching boards.
 
 </option>
 

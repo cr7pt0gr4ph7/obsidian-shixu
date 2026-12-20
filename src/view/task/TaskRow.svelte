@@ -132,7 +132,7 @@
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:ef7a36d42aea"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
-    toggleFromCircle(ctx, t.id);
+    void toggleFromCircle(ctx, t.id, rowEl);
   }
 
   // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:13045faabf44"}
