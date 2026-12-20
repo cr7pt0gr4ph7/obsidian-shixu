@@ -297,7 +297,16 @@ The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut
 
 Tooltips and accessible names of the view's controls come from `aria-label`, never from `title`: Obsidian shows its own styled tooltip for any element with an `aria-label`.
 
-The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `aria-label={...}`; the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
+The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `{@attach tooltip(text, options)}` ([[src/view/attach.ts#tooltip]]); the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
+
+Each tooltip opens on the side that hides the least of what the user works with, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does):
+
+- **Right** of everything in the sidebar, as Obsidian's ribbon does, and of the "no manually ordered tasks" hint in the section `+` menu.
+- **Top** of the buttons at the bottom of dialogs and the detail drawer, of the inline add row and its buttons, of list fields with suggestions and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
+- **Left** of drag grips, of the expand chevron and of the `⋯` button of task rows, so the rows below stay visible.
+- **Bottom** (Obsidian's default) everywhere else, such as the header and the filter bars.
+
+See [[decisions#Tooltip placement by position]].
 
 ## Saving indicator
 

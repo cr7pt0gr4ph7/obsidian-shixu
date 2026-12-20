@@ -3,7 +3,7 @@
   import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import { computeStats } from "../../stats";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import { copyDailyReport, copyWeeklyReport } from "../header/actions";
 
@@ -60,7 +60,7 @@
       </div>
       <div class="sx-bar-chart" class:is-dense={s.trendDays === 30}>
         {#each s.trend as day (day.date)}
-          <div class="sx-bar-col" class:is-today={day.date === s.now} aria-label={tr("stats.trendBarTooltip", { date: day.date, count: day.count })}>
+          <div class="sx-bar-col" class:is-today={day.date === s.now} {@attach tooltip(tr("stats.trendBarTooltip", { date: day.date, count: day.count }), { placement: "top" })}>
             <div class="sx-bar-val">{day.showValue ? day.count : ""}</div>
             <div class="sx-bar-track"><div class="sx-bar-fill" class:is-zero={day.count === 0} style:height={day.height}></div></div>
             <div class="sx-bar-lbl">{day.label}</div>
@@ -78,7 +78,7 @@
               class="sx-stack-seg"
               style:width="{q.width}%"
               style:background={q.color}
-              aria-label={tr("stats.quadrantTooltip", { name: q.name, count: q.count })}
+              {@attach tooltip(tr("stats.quadrantTooltip", { name: q.name, count: q.count }))}
             ></div>
           {/if}
         {/each}

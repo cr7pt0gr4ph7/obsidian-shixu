@@ -21,7 +21,7 @@
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
@@ -279,10 +279,10 @@
     <div class="sx-sub-list" {@attach reorderSubs}>
       {#each subs as c, i (c.key)}
         <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-          <span class="sx-sort-grip" aria-label={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+          <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "left" })} {@attach icon("grip-vertical")}></span>
           <input type="checkbox" bind:checked={c.done} />
           <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
-          <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
+          <button {@attach tooltip(tr("common.delete"), { placement: "right" })} onclick={() => removeSub(i)}>×</button>
         </div>
       {/each}
     </div>
@@ -337,7 +337,7 @@
       class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}"
       style:--sx-c={listColorVar(store.colorOf(listName))}
       type="text"
-      aria-label={tr("view.changeList")}
+      {@attach tooltip(tr("view.changeList"), { placement: "top" })}
       value={listName}
       bind:this={listEl}
       {@attach listInput}
@@ -357,15 +357,16 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
+  <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
     class="sx-add-keep-open clickable-icon"
     class:is-active={keepOpen}
-    aria-label={tr("modal.keepOpen")}
+    {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
     aria-pressed={keepOpen}
     onclick={() => (keepOpen = !keepOpen)}
     {@attach icon("infinity")}
   ></button>
-  <button class="sx-btn" aria-label={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" aria-label={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" aria-label={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>

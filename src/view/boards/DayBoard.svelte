@@ -5,7 +5,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -101,7 +101,7 @@
           role="button"
           tabindex="0"
           aria-expanded={ctx.dayProgressExpanded}
-          aria-label="{day.title} · {tr('common.tasksCompleted', { done: day.done, count: day.total, pct: day.pct })}"
+          {@attach tooltip(`${day.title} · ${tr("common.tasksCompleted", { done: day.done, count: day.total, pct: day.pct })}`)}
           onclick={toggleProgress}
           onkeydown={onProgressKey}
         >

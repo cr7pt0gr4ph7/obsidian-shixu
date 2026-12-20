@@ -5,7 +5,7 @@
   import { AddTaskModal } from "../modals/addTask";
   import { SECTIONS, type Section } from "../sections";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, swipeClose } from "../attach";
+  import { icon, swipeClose, tooltip } from "../attach";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
   import { promptNewList } from "./menus";
   import RailFavorites from "./RailFavorites.svelte";
@@ -89,7 +89,8 @@
   <div class="sx-logo">
     <span class="sx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="sx-logo-text">{tr("common.shixu")}</span>
-    <button class="sx-logo-add" aria-label={tr("common.newTask")} onclick={addTask} {@attach icon("plus")}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-logo-add" {@attach tooltip(tr("common.newTask"), { placement: "right" })} onclick={addTask} {@attach icon("plus")}></button>
   </div>
 
   {#each groups as g (g.label)}
@@ -114,15 +115,17 @@
   <RailGroupHead {ctx} key="lists" label={tr("view.myLists")}>
     <div class="sx-rail-group-actions">
       <RailSearchToggle {ctx} key="lists" />
+      <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.listTree}
-        aria-label={info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        {@attach tooltip(info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "right" })}
         aria-pressed={info.listTree}
         onclick={() => toggleTree("listTreeView")}
         {@attach icon("folder-tree")}
       ></button>
-      <button class="sx-rail-plus" aria-label={tr("common.newList")} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-rail-plus" {@attach tooltip(tr("common.newList"), { placement: "right" })} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
     </div>
   </RailGroupHead>
   {#if !info.listsCollapsed}
@@ -134,17 +137,19 @@
   <RailGroupHead {ctx} key="tags" label={tr("common.tags")}>
     <div class="sx-rail-group-actions">
       <RailSearchToggle {ctx} key="tags" />
+      <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-rail-plus sx-rail-tree-toggle"
         class:is-active={info.tagTree}
-        aria-label={info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        {@attach tooltip(info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "right" })}
         aria-pressed={info.tagTree}
         onclick={() => toggleTree("tagTreeView")}
         {@attach icon("folder-tree")}
       ></button>
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
-      <button class="sx-rail-tag-clear" aria-label={tr("view.clearTagFilter")} onclick={clearTag} {@attach icon("x")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-rail-tag-clear" {@attach tooltip(tr("view.clearTagFilter"), { placement: "right" })} onclick={clearTag} {@attach icon("x")}></button>
     {/if}
   </RailGroupHead>
   {#if !info.tagsCollapsed}
@@ -155,6 +160,7 @@
   <!-- Gear at the bottom: opens this plugin's settings page (sticky at the bottom, always visible however long the list is) -->
   <div class="sx-rail-spacer"></div>
   <div class="sx-rail-foot">
-    <button class="sx-rail-settings" aria-label={tr("view.openSettings")} onclick={openSettings} {@attach icon("settings")}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "right" })} onclick={openSettings} {@attach icon("settings")}></button>
   </div>
 </div>

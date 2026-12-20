@@ -7,7 +7,7 @@
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
 
@@ -100,7 +100,7 @@
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
-  aria-label={depth > 0 ? list.name : undefined}
+  {@attach tooltip(depth > 0 ? list.name : undefined, { placement: "right" })}
   draggable="true"
   {ondragstart}
   ondragend={() => (dragging = dropBefore = dragOver = false)}
@@ -111,14 +111,15 @@
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} aria-label={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "right" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
     <span class="sx-rail-label">{label}</span>
   </div>
   <span class="sx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
     <span class="sx-rail-slot">
       {#if info.open > 0}<span class="sx-rail-badge">{info.open}</span>{/if}
-      <button class="sx-rail-more clickable-icon" aria-label={tr("view.moreOptions")} onclick={openMenu} {@attach icon("ellipsis")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
   </span>
 </div>
