@@ -1394,6 +1394,21 @@ describe("main view", () => {
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["keep", "gone"]);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Undo right after completing from the checkbox]]
+    it("undoes completing a task from its checkbox with Ctrl+Z while nothing has the focus", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, open: false });
+      await h.runCommand("Open My day");
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")[0]).toBe("- [x] a 📅 2026-12-05 ✅ 2026-12-05");
+      // the completed row and its checkbox are gone: the focus is on the page's body, outside the view
+      (document.activeElement as HTMLElement | null)?.blur();
+      const ev = new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(ev);
+      await settle();
+      expect(ev.defaultPrevented).toBe(true);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Keys in a text field]]
     it("types n into the search box instead of opening New task", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });

@@ -81,14 +81,16 @@ export class ShixuView extends ItemView {
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
-    // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
-    // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
     this.registerDomEvent(document, "keydown", (ev) => {
-      if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
-      // When no element has focus (e.g. after pressing Escape blurs an input), the key press doesn't pass through contentEl, so hand it to the view here
+      const plainEscape = ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
+      // When no element has focus, the key press doesn't pass through contentEl: hand it to the view here. That happens
+      // after opening the view by a command, after Escape blurs an input, and when the focused element goes away,
+      // e.g. the checkbox of a task row that completing it hides (Ctrl/Cmd+Z must still undo that)
       if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
-      ev.preventDefault();
+      // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
+      // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
+      if (plainEscape) ev.preventDefault();
     });
     // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:e514bf331f59"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
