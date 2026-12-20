@@ -72,13 +72,13 @@ const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.s
 
 /**
  * Toggle a task from its circle. Checking an open task plays the pop, slides `row` (when given) out to the right,
- * closes the gap it leaves and completes the task afterwards. Reopening a task, or any toggle with reduced motion,
- * happens at once. Further clicks while the animation plays are ignored.
+ * closes the gap it leaves and completes the task afterwards. Reopening a task, or any toggle with reduced motion or
+ * with the "checkingAnimation" setting off, happens at once. Further clicks while the animation plays are ignored.
  */
 // @tg: implements:: [[openspec:task-rows#Checking animation]]
 export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: HTMLElement) {
   if (popping.has(id)) return;
-  if (!isOpen(ctx, id) || reducedMotion()) {
+  if (!isOpen(ctx, id) || reducedMotion() || ctx.store.getSettings().checkingAnimation === false) {
     void ctx.store.toggle(id);
     return;
   }

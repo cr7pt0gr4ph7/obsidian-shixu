@@ -454,6 +454,11 @@ export class ShixuSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
+        {
+          name: tr("settings.checkingAnimation"),
+          desc: tr("settings.checkingAnimationDesc"),
+          control: { type: "toggle", key: "checkingAnimation", defaultValue: DEFAULT_SETTINGS.checkingAnimation },
+        },
       ],
     };
   }

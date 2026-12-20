@@ -263,11 +263,14 @@ with a description, as a selector with the choices "On", "Desktop only", "Mobile
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
 selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
 removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
-(`true`) or "Off" (`false`). Changes SHALL be saved immediately and apply to an open view.
+(`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
+as a toggle that is on by default; while it is off, a task checked with its circle is completed at once,
+without the checking animation (see task-rows, "Checking animation"). Changes SHALL be saved immediately and
+apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
@@ -280,6 +283,15 @@ removes the task like Ctrl+Click. A saved value from when the setting was a togg
 - **THEN** only the second task is selected
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** both tasks are selected
+
+#### Scenario: Checking animation on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Animate checking a task" has a description and is on
+
+#### Scenario: Turning off the checking animation
+- **GIVEN** the Shixu view is open
+- **WHEN** the user turns off "Animate checking a task" and checks a task with its circle
+- **THEN** the task is completed at once, and the setting is still off after a restart
 
 #### Scenario: Saved value of the former toggle
 - **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`

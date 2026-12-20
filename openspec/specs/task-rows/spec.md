@@ -174,7 +174,8 @@ past the right edge of the list section, column or card it is in (about 240 ms),
 it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed only
 after these steps, so rows that leave the open tasks when completed stay visible until the animation
 has played. Clicks on the circle while it plays SHALL be ignored. Reopening a task SHALL happen at
-once, and so SHALL checking when the system asks for reduced motion. A task completed in another way
+once, and so SHALL checking when the system asks for reduced motion or the setting "Animate checking a
+task" is off (see settings, "Customizations"). A task completed in another way
 while the animation plays SHALL stay completed.
 
 #### Scenario: Pop before completing

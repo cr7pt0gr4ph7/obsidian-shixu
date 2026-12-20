@@ -235,6 +235,8 @@
     "platformDesktop": "仅桌面端",
     "platformMobile": "仅移动端",
     "platformOff": "关闭",
+    "checkingAnimation": "勾选任务时播放动画",
+    "checkingAnimationDesc": "用圆圈勾选任务时，圆圈先弹跳，任务向右滑出，下方任务随后上移，然后才完成该任务。关闭后任务会立即完成。系统要求减少动态效果时也不会播放动画。",
     "customizations": "自定义",
     "customizationsDesc": "调整视图对鼠标和键盘操作的响应方式。",
     "dayEmoji": "日期 emoji",
