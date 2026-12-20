@@ -257,9 +257,11 @@ describe("task rows", () => {
       expect(getComputedStyle(button).paddingBottom).toBe("4px");
       expect(getComputedStyle(button).marginTop).toBe("-2px");
       expect(getComputedStyle(button).marginBottom).toBe("-2px");
-      // The count's text sits on the title's baseline
-      expect(getComputedStyle(button).alignSelf).toBe("baseline");
-      expect(getComputedStyle(h.$(".sx-title-text", title)!).alignSelf).toBe("baseline");
+      // The count's text sits on the title's baseline (aligned to a strut in the title's font), while the button and
+      // its chevron stay centered on the title's line
+      expect(getComputedStyle(button).alignItems).toBe("baseline");
+      expect(getComputedStyle(button).alignSelf).toBe("center");
+      expect(getComputedStyle(h.$(".sx-chevron-icon", button)!).alignSelf).toBe("center");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]
