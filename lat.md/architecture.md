@@ -11,6 +11,8 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
 
+Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
+
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
 Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingPages]] and [[src/settings-compat.ts#renderSettingDefinitions]].

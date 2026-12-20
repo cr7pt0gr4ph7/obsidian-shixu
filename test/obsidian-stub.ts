@@ -133,6 +133,21 @@ export function setIcon(el: HTMLElement, icon: string) {
   el.setAttribute("data-icon", icon);
 }
 
+/** Obsidian's icon set: the ids `addIcon()` registered, with their SVG content (tests can preset "built-in" icons) */
+export const iconRegistry = new Map<string, string>();
+
+export function addIcon(iconId: string, svgContent: string) {
+  iconRegistry.set(iconId, svgContent);
+}
+
+export function getIcon(iconId: string): SVGSVGElement | null {
+  return iconRegistry.has(iconId) ? ({} as SVGSVGElement) : null;
+}
+
+export function removeIcon(iconId: string) {
+  iconRegistry.delete(iconId);
+}
+
 export function setTooltip(el: HTMLElement, tooltip: string) {
   el.setAttribute("aria-label", tooltip);
 }

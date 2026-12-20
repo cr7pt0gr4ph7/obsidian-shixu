@@ -1,0 +1,204 @@
+// Lucide icons the plugin draws, bundled from the `lucide` package so they show on Obsidian versions whose own icon set
+// lacks some of them (Obsidian ships its own, older or newer, copy of Lucide and renames icons now and then)
+import { addIcon, getIcon, removeIcon } from "obsidian";
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Award,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  CalendarCheck,
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  CheckCircle2,
+  CheckSquare,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Clock,
+  Coffee,
+  Columns,
+  Compass,
+  Copy,
+  Edit3,
+  Ellipsis,
+  Eye,
+  FileText,
+  Filter,
+  FilterX,
+  Flame,
+  Folder,
+  FolderInput,
+  FolderTree,
+  Globe,
+  GripVertical,
+  Group,
+  Heart,
+  Home,
+  Inbox,
+  Infinity as InfinityIcon,
+  Layers,
+  LayoutGrid,
+  List,
+  Maximize2,
+  Menu,
+  Minimize2,
+  Palette,
+  Pencil,
+  Pin,
+  PinOff,
+  Plus,
+  Repeat,
+  Rocket,
+  RotateCcw,
+  Search,
+  SendHorizontal,
+  Settings,
+  Sliders,
+  Sparkles,
+  Square,
+  SquareCheckBig,
+  Star,
+  StickyNote,
+  Sun,
+  Sunrise,
+  Tag,
+  Target,
+  Trash2,
+  TrendingUp,
+  Undo2,
+  X,
+  XCircle,
+  Zap,
+  type IconNode,
+} from "lucide";
+
+/**
+ * Every icon the plugin names in `setIcon()`, the `icon` attachment, `MenuItem.setIcon()`, `addRibbonIcon()` and its
+ * section, board and list icon tables, by the name the code uses. `test/icons.test.ts` checks that no name is missing
+ */
+// @tg: implements:: [[decisions#Bundled Lucide icons]]
+export const BUNDLED_ICONS: Record<string, IconNode> = {
+  archive: Archive,
+  "archive-restore": ArchiveRestore,
+  "arrow-down": ArrowDown,
+  "arrow-up": ArrowUp,
+  "arrow-up-down": ArrowUpDown,
+  award: Award,
+  "bar-chart-3": BarChart3,
+  "book-open": BookOpen,
+  briefcase: Briefcase,
+  calendar: Calendar,
+  "calendar-check": CalendarCheck,
+  "calendar-days": CalendarDays,
+  "calendar-plus": CalendarPlus,
+  check: Check,
+  "check-circle-2": CheckCircle2,
+  "check-square": CheckSquare,
+  "chevron-down": ChevronDown,
+  "chevron-left": ChevronLeft,
+  "chevron-right": ChevronRight,
+  circle: Circle,
+  clock: Clock,
+  coffee: Coffee,
+  columns: Columns,
+  compass: Compass,
+  copy: Copy,
+  "edit-3": Edit3,
+  ellipsis: Ellipsis,
+  eye: Eye,
+  "file-text": FileText,
+  filter: Filter,
+  "filter-x": FilterX,
+  flame: Flame,
+  folder: Folder,
+  "folder-input": FolderInput,
+  "folder-tree": FolderTree,
+  globe: Globe,
+  "grip-vertical": GripVertical,
+  group: Group,
+  heart: Heart,
+  home: Home,
+  inbox: Inbox,
+  infinity: InfinityIcon,
+  layers: Layers,
+  "layout-grid": LayoutGrid,
+  list: List,
+  "maximize-2": Maximize2,
+  menu: Menu,
+  "minimize-2": Minimize2,
+  palette: Palette,
+  pencil: Pencil,
+  pin: Pin,
+  "pin-off": PinOff,
+  plus: Plus,
+  repeat: Repeat,
+  rocket: Rocket,
+  "rotate-ccw": RotateCcw,
+  search: Search,
+  "send-horizontal": SendHorizontal,
+  settings: Settings,
+  sliders: Sliders,
+  sparkles: Sparkles,
+  square: Square,
+  "square-check-big": SquareCheckBig,
+  star: Star,
+  "sticky-note": StickyNote,
+  sun: Sun,
+  sunrise: Sunrise,
+  tag: Tag,
+  target: Target,
+  "trash-2": Trash2,
+  "trending-up": TrendingUp,
+  "undo-2": Undo2,
+  x: X,
+  "x-circle": XCircle,
+  zap: Zap,
+};
+
+const escapeAttr = (v: string | number) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * The SVG for `addIcon()`. Obsidian draws added icons in a 100×100 view box, so the icon's 24×24 drawing is nested in
+ * an `<svg>` that fills it. The stroke width is left to Obsidian's `.svg-icon` style (`--icon-stroke`), which the
+ * nested drawing inherits in its own 24-unit coordinates, so it looks like Obsidian's built-in Lucide icons
+ */
+export function iconSvg(node: IconNode): string {
+  const children = node
+    .map(([tag, attrs]) => {
+      const a = Object.entries(attrs)
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => ` ${k}="${escapeAttr(v as string | number)}"`)
+        .join("");
+      return `<${tag}${a}/>`;
+    })
+    .join("");
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" ` +
+    `stroke-linecap="round" stroke-linejoin="round">${children}</svg>`
+  );
+}
+
+/** Adds every bundled icon that Obsidian doesn't know yet (`getIcon()` returns null); returns the ids it added */
+// @tg: implements:: [[decisions#Bundled Lucide icons]]
+export function registerMissingIcons(): string[] {
+  const added: string[] = [];
+  for (const [id, node] of Object.entries(BUNDLED_ICONS)) {
+    if (getIcon(id)) continue;
+    addIcon(id, iconSvg(node));
+    added.push(id);
+  }
+  return added;
+}
+
+/** Removes the icons `registerMissingIcons()` added, on unload, so Obsidian's own icon set is left as it was */
+export function unregisterIcons(ids: readonly string[]) {
+  for (const id of ids) removeIcon(id);
+}
