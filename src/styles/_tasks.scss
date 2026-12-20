@@ -100,8 +100,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:cb873798bb9c"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:cb873798bb9c"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:5f43c09741bf"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:5f43c09741bf"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -169,7 +169,7 @@ $task-two-rows-max: 480px;
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
 // row's backgrounds are translucent tints. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:cb873798bb9c"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:5f43c09741bf"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -387,29 +387,10 @@ $task-two-rows-max: 480px;
   margin-block: -2px;
 }
 
-// The count's text sits on the title's baseline while the button and its chevron stay centered on the title's line:
-// the count is aligned to a strut with the title's font and line height, centered in the button as the title is on
-// its line, so their baselines meet. Negative margins make the strut count as tall as the icon, so the button's
-// height is unchanged
+// The count's text sits on the title's baseline: the button's baseline is the count's, as its first item
+.sx-root .sx-task-title > .sx-title-text,
 .sx-root .sx-task-title > button.sx-chevron:not(.clickable-icon) {
-  align-items: baseline;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  // A preserved space (ASCII, so the stylesheet's encoding doesn't matter) in a box of no width
-  &::before {
-    content: " ";
-    white-space: pre;
-    width: 0;
-    margin-block: calc((14px - 1lh) / 2);
-  }
-  // No line box of its own, so the strut alone sets the button's height and baseline
-  > .sx-task-prog {
-    line-height: 0;
-  }
-  > .sx-chevron-icon {
-    align-self: center;
-  }
+  align-self: baseline;
 }
 
 .sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
@@ -510,7 +491,7 @@ $task-two-rows-max: 480px;
 
 // A small folder icon before the list name: Lucide's "folder" drawn as a mask in the text color, so rows need no
 // setIcon() call
-// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:cb873798bb9c"}
+// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:5f43c09741bf"}
 .sx-root .sx-task-meta > .sx-task-list::before {
   content: "";
   flex-shrink: 0;
