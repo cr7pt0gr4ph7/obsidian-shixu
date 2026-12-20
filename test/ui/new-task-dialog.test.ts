@@ -260,6 +260,14 @@ describe("new task dialog", () => {
       expect(h.lines("Homework")).toEqual(["- [ ] a"]);
     });
 
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#Lists matched word by word]]
+    it("matches the lists word by word, exact and in-order matches first", async () => {
+      const h = await setup({ files: { "Home office": "", "Office at home": "", "Home garden office": "", Garden: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(list(h), "home office");
+      expect(shown()).toEqual(["Home office", "Home garden office", "Office at home", "New list"]);
+    });
+
     // @tg: verifies:: [[openspec:new-task-dialog#List input#Name typed]]
     it("chooses the list whose name is typed, ignoring case, and reverts other text", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: ALL });

@@ -226,12 +226,13 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 
 A task's list is typed, in the "New task" dialog, the detail drawer's list pill and the chip of an "Add task" field. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
 
-The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those whose name starts with the text, followed by those that contain it. Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[src/view/suggest/list.ts#ListSuggest]].
+The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those matching the text word by word, ranked by [[src/view/suggest/match.ts#rankByWords]] (see [[decisions#Word-by-word ranking of list suggestions]]). Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[src/view/suggest/list.ts#ListSuggest]].
 
 The list chip of an "Add task" field on a day card is the same input; after any pick, the current list included, the focus goes back to the field.
 
 - defines:: [[openspec:task-detail#List selector]]
 - defines:: [[openspec:new-task-dialog#List input]]
+- defines:: [[openspec:task-lists#Word-by-word list matching]]
 
 ## Filters
 
