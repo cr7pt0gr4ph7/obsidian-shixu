@@ -20,7 +20,7 @@ The examples on this page assume that today is Saturday, 2026-12-19.
 | `/v\d+\.\d+/` | Tasks matching a regular expression |
 | `tag:#work` | Tasks tagged `#work` |
 | `list:Work` | Tasks in the list "Work" |
-| `status:open` | Open tasks |
+| `status:open` or `is:open` | Open tasks |
 | `is:important` | Important tasks |
 | `has:note` | Tasks with a note |
 | `date:today` | Tasks planned for today |
@@ -103,13 +103,16 @@ quotes (`list:"Side projects"`). A value in parentheses is a query of its own
 | | `done` | Completed tasks (`- [x]`) |
 | | `failed` | Failed tasks (`- [-]`) |
 | | `closed` | Completed or failed tasks |
-| `is:` | `important`, `urgent` | Tasks with that flag |
+| `is:` | `open`, `done`, `failed`, `closed` | The same as `status:`, so `is:done` is `status:done` |
+| | `important`, `urgent` | Tasks with that flag |
 | | `repeating` | Tasks with a repeat rule |
 | | `shelved` | Tasks on the shelf of "My day" and "My week" |
 | | `postponed` | Tasks that were postponed at least once |
 | | `overdue` | Open tasks whose date is before today |
 | | `subtask` | Subtasks. `-is:subtask` keeps only top-level tasks |
-| `has:` | `note`, `subtasks`, `tag` | Tasks that have a note, subtasks or any tag |
+| `has:` | `note` | Tasks that have a note |
+| | `subtasks` or `subtask` | Tasks that have subtasks |
+| | `tag` or `tags` | Tasks that have any tag |
 | | `date`, `start`, `time` | Tasks that have a date, a start date or a time |
 
 Obsidian's task operators work too. They take a query as their value:
@@ -119,6 +122,9 @@ Obsidian's task operators work too. They take a query as their value:
 | `task:call` | `call` |
 | `task-todo:call` | `call status:open` |
 | `task-done:call` | `call status:closed` |
+
+`is:subtask` (the task is a subtask) and `has:subtask` (the task has subtasks) are different
+questions.
 
 ### Numbers
 
@@ -237,7 +243,7 @@ or when one of its subtasks does; it then appears with its subtasks as usual.
 - **Completed tasks.** A query that contains a word, a phrase or a regular expression searches
   completed and failed tasks as well, even while "Hide completed" is on. A query made only of
   operators follows "Hide completed", unless it asks for closed tasks itself with `status:`,
-  `completed:` or `task-done:`.
+  `is:done` (or `failed`, `closed`), `completed:` or `task-done:`.
 - **Memos.** In "Memos" the box searches memo names. Words, phrases, `OR`, `-`, parentheses and
   regular expressions work; operators have no meaning there and a note below the box says so.
 
