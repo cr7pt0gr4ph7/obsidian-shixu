@@ -97,11 +97,8 @@
       </div>
       {#if !collapsed}
         <div class="sx-list-sec-body">
-          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]}>
-            {#snippet addRow()}
-              {#if !ctx.batchMode}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/if}
-            {/snippet}
-          </TaskGroup>
+          {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
+          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} addRow={ctx.batchMode ? undefined : addRow} />
         </div>
       {/if}
     </div>

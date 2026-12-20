@@ -22,7 +22,7 @@
     contextDate?: string;
     dayIds?: string[];
     emptyText: string;
-    /** The "Add task" line, shown after the open tasks and above the completed ones */
+    /** The "Add task" line, shown after the open tasks and above the completed ones; the card then shows no empty text */
     addRow?: Snippet;
   } = $props();
 
@@ -51,7 +51,8 @@
 {#each items.slice(0, split) as it (it.kind === "row" ? it.row.task.id : it.key)}
   {@render item(it)}
 {/each}
-{#if !items.length}
+<!-- The "Add task" line is enough to show that the card has no tasks -->
+{#if !items.length && !addRow}
   <div class="sx-empty sx-empty-compact">{emptyText}</div>
 {/if}
 <!-- Outside the blocks above, so the field is not remounted (and keeps the focus) when a task is added -->

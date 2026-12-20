@@ -14,7 +14,8 @@ The plugin SHALL show an "Add task" line with a plus icon after the open tasks a
 completed tasks of: each list section of "All" in the list layout, the single list, and each day
 card of "My day" and "My week". In each list column of the kanban layout the line SHALL be pinned
 below the column's tasks, so it stays visible while the column is scrolled. At rest the line SHALL
-be muted text without a field, also on cards without tasks. The line SHALL NOT be shown in a
+be muted text without a field, also on cards without tasks. On a card without tasks the line SHALL
+take the place of "No tasks": "No tasks" SHALL be shown only where the line is not. The line SHALL NOT be shown in a
 collapsed section or card, in batch mode, in the "All" column of the kanban layout, or on the other
 boards. Its tooltip SHALL be "Add task (Shift+N)".
 
@@ -30,7 +31,17 @@ boards. Its tooltip SHALL be "Add task (Shift+N)".
 #### Scenario: Empty card
 - **GIVEN** the list `Home` has no tasks
 - **WHEN** "All" is shown in the list layout with the quick filter "All"
-- **THEN** the `Home` section shows "No tasks" and the line "Add task"
+- **THEN** the `Home` section shows the line "Add task" and not "No tasks"
+
+#### Scenario: Empty kanban column
+- **GIVEN** the list `Home` has no tasks
+- **WHEN** "All" is shown in the kanban layout
+- **THEN** the `Home` column shows the line "Add task" and not "No tasks"
+
+#### Scenario: Empty card in batch mode
+- **GIVEN** the list `Home` has no tasks
+- **WHEN** batch mode is on in "All" in the list layout
+- **THEN** the `Home` section shows "No tasks" and no line "Add task"
 
 #### Scenario: Pinned in a kanban column
 - **GIVEN** the `Work` column of the kanban layout has more tasks than fit and is scrolled to its top

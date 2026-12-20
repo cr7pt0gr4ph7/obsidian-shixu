@@ -75,7 +75,7 @@ matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which m
 #### Scenario: All keeps empty lists
 - **GIVEN** the list `Home` has no tasks to show
 - **WHEN** the quick filter is "All" and no search or tag filter is active
-- **THEN** the `Home` section is shown, with "No tasks"
+- **THEN** the `Home` section is shown, with the line "Add task" and no task rows
 
 #### Scenario: Drop on a section
 - **GIVEN** a task in the list `Inbox`
@@ -199,11 +199,12 @@ In each list section or column, open tasks SHALL be listed first. Completed and 
 never be mixed in with them: when they are shown ("Hide completed" off, or a search query entered;
 see main-view "Hide completed tasks"), they SHALL follow in a "Completed (n)" group, newest completion
 first and tasks without a completion date by their date, newest date first. The groups of "Unscheduled" and the columns
-of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be shown.
+of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be shown, unless the
+section or column shows the "Add task" line instead (see inline-add-row "Add task line").
 
 #### Scenario: Hidden by default
 - **GIVEN** "Hide completed" is on and no search is entered
-- **THEN** no "Completed (n)" group is shown, and a list whose tasks are all completed shows "No tasks"
+- **THEN** no "Completed (n)" group is shown, and a list whose tasks are all completed shows no task rows
 
 #### Scenario: Shown with Hide completed off
 - **GIVEN** a list with two open tasks and three completed tasks
@@ -231,6 +232,7 @@ of "Recurring" SHALL do the same. With no tasks to show, "No tasks" SHALL be sho
 
 #### Scenario: Empty list
 - **GIVEN** a list without tasks
+- **WHEN** batch mode is on, so the section has no "Add task" line
 - **THEN** its section shows "No tasks"
 
 ### Requirement: Expanding the completed group

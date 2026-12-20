@@ -133,11 +133,8 @@
 
       {#if !collapsed}
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")}>
-            {#snippet addRow()}
-              {#if !ctx.batchMode}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/if}
-            {/snippet}
-          </DayRows>
+          {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
         </div>
       {/if}
     </div>
