@@ -97,11 +97,12 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers Default view, both folders, Default sort order and Auto-postpone under General", async () => {
+    it("offers Language, Default view, both folders, Default sort order and Auto-postpone under General", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
       expect(section(t.el, "General")).toEqual([
+        "Language",
         "Default view",
         "Task folder",
         "Memo folder",

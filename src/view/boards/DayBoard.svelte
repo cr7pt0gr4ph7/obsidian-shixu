@@ -1,6 +1,6 @@
 <script lang="ts">
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
-  import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
@@ -34,7 +34,7 @@
       const done = all.filter((r) => r.task.status === "x").length;
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
-      const dayDate = `${fmtMonthDay(dateObj)} ${WEEKDAYS[dateObj.getDay()]}`;
+      const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
       out.push({
         i,
         d,

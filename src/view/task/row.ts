@@ -1,6 +1,6 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
 import { Menu, MenuItem, Notice } from "obsidian";
-import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
@@ -27,7 +27,7 @@ export interface TaskMeta {
 export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   if (t.status !== " ") {
     const d = parseDate(t.completedAt);
-    const wd = d ? " " + WEEKDAYS[d.getDay()] : "";
+    const wd = d ? " " + weekdayShort(d.getDay()) : "";
     return {
       repeat: null,
       date: null,

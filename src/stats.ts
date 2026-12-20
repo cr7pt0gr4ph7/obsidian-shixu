@@ -1,7 +1,7 @@
 // Stats and review dashboard data: four KPI cards (with week-over-week and 30-day daily average), 14/30-day trend,
 // quadrant distribution, list progress and this week's completed log (shown by StatsBoard.svelte), plus the
 // Markdown daily/weekly/monthly reports
-import { WEEKDAYS, addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today } from "./parser/dates";
+import { addDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "./parser/dates";
 import { tr } from "./i18n";
 import { TaskNode, TaskStore } from "./store";
 
@@ -23,7 +23,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   }
 
   const lines: string[] = [
-    tr("stats.dailyReport", { now, weekday: WEEKDAYS[nowDate.getDay()] }),
+    tr("stats.dailyReport", { now, weekday: weekdayShort(nowDate.getDay()) }),
     "",
     tr("stats.dailySummary", { done: doneToday.length, open: openToday.length }),
     "",
@@ -261,7 +261,7 @@ export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = to
   }
 
   const avg30 = (doneLast30 / 30).toFixed(1);
-  const weekday = WEEKDAYS[nowDate.getDay()];
+  const weekday = weekdayShort(nowDate.getDay());
 
   const todayTotal = doneToday + openToday;
   const todayRate = todayTotal ? Math.round((doneToday / todayTotal) * 100) : 0;
@@ -332,7 +332,7 @@ export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = to
       const dObj = parseDate(date);
       return {
         date,
-        label: `${date.slice(5)} ${dObj ? WEEKDAYS[dObj.getDay()] : ""}`,
+        label: `${date.slice(5)} ${dObj ? weekdayShort(dObj.getDay()) : ""}`,
         items: (recentDoneByDay.get(date) ?? []).map((it) => ({ title: it.task.title, color: store.colorOf(it.list) })),
       };
     });

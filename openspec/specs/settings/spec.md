@@ -10,10 +10,10 @@ interface language.
 
 ### Requirement: General settings
 
-The settings tab SHALL offer under "General": "Default view" (the section shown when the view opens),
-"Task folder", "Memo folder", "Default sort order" ("Priority first", "Date first", "Manual")
-and "Auto-postpone overdue tasks" (on by default). Changes SHALL
-be saved immediately; a changed sort order SHALL update an open view.
+The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
+"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Default sort
+order" ("Priority first", "Date first", "Manual") and "Auto-postpone overdue tasks" (on by default).
+Changes SHALL be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: Change the default view
 - **WHEN** the user sets "Default view" to "My week" and reopens the view
@@ -21,7 +21,7 @@ be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", and "Auto-postpone overdue tasks"
+- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", and "Auto-postpone overdue tasks"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation

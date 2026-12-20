@@ -58,7 +58,8 @@ export function addMonthsClamped(d: Date, months: number): Date {
   return new Date(firstOfTarget.getFullYear(), firstOfTarget.getMonth(), Math.min(d.getDate(), lastDay));
 }
 
-export const WEEKDAYS: string[] = tr("date.weekdaysShort", { returnObjects: true });
+/** Short weekday name of `Date.getDay()`'s day (0 = Sunday): 周三 / Wed */
+export const weekdayShort = (day: number): string => tr("date.weekdaysShort", { returnObjects: true })[day];
 
 const monthName = (monthIndex: number): string => tr("date.monthsShort", { returnObjects: true })[monthIndex];
 
@@ -86,11 +87,11 @@ export function humanDate(dateStr: string, now: string = today()): string {
   if (diff === 2) return tr("common.in2Days");
   if (diff === -1) return tr("date.yesterday");
   if (diff === -2) return tr("date.twoDaysAgo");
-  if (diff > 2 && diff < 7) return WEEKDAYS[d.getDay()];
+  if (diff > 2 && diff < 7) return weekdayShort(d.getDay());
   if (d.getFullYear() !== t.getFullYear()) {
     return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
   }
-  return `${d.getMonth() + 1}/${d.getDate()} ${WEEKDAYS[d.getDay()]}`;
+  return `${d.getMonth() + 1}/${d.getDate()} ${weekdayShort(d.getDay())}`;
 }
 
 /** Incomplete and dated before the reference day → number of days postponed (positive integer); otherwise 0 */

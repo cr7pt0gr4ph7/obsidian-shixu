@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/localization/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
-import { MEMOS, setup, text } from "./harness";
+import { MEMOS, TASKS, setup, text } from "./harness";
 
 /** Load a fresh copy of the i18n module with Obsidian's language set as in localStorage */
 async function loadI18nWith(language: string | null) {
@@ -31,6 +31,23 @@ async function addTask(h: Harness, title: string, create: string, priority?: str
   await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
   if (priority) await h.click(h.byText(".sx-pri-pill", priority, m));
   await h.click(h.button(create, m));
+}
+
+/** Open the plugin's settings tab (attached to the document) and find its "Language" dropdown */
+function languageSetting(h: Harness) {
+  const tab = h.app.__settingTabs[0];
+  document.body.appendChild(tab.containerEl);
+  tab.display();
+  const el = tab.containerEl;
+  const select = () => {
+    const item = [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => ["Language", "语言"].includes(text(x.querySelector(".setting-item-name"))));
+    return item!.querySelector("select") as HTMLSelectElement;
+  };
+  return {
+    select,
+    options: () => [...select().options].map((o) => o.text),
+    firstHeading: () => text(el.querySelector(".setting-item-heading .setting-item-name")),
+  };
 }
 
 /** Dotted translation keys of a locale (plural suffixes removed) */
@@ -109,6 +126,82 @@ describe("localization", () => {
       localStorage.setItem("language", "zh");
       expect(en.lang()).toBe("en");
       expect((await loadI18nWith("zh")).lang()).toBe("zh");
+    });
+  });
+
+  describe("language setting", () => {
+    // @tg: verifies:: [[openspec:localization#Language setting#Language options]]
+    it("offers Same as Obsidian with its language, English and 中文, Same as Obsidian by default", async () => {
+      const h = await setup({ rawData: undefined });
+      const t = languageSetting(h);
+      expect(t.options()).toEqual(["Same as Obsidian (English)", "English", "中文"]);
+      expect(t.select().value).toBe("obsidian");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language setting#Choose Chinese]]
+    it("shows the open view, the settings tab and the commands in Chinese right after choosing 中文", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09" } });
+      expect(text(h.$(".sx-title"))).toBe("My day");
+      const t = languageSetting(h);
+      await h.change(t.select(), "zh");
+      expect(h.saved.language).toBe("zh");
+      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(h.railLabels()).toContain("我的一周");
+      expect(h.root.textContent).toContain("12月6日 周日");
+      expect(t.firstHeading()).toBe("基础设置");
+      expect(t.options()).toEqual(["跟随 Obsidian（English）", "English", "中文"]);
+      expect(h.command("open").name).toBe("打开任务面板");
+      expect(h.app.__commands.filter((c) => c.id === "open")).toHaveLength(1);
+      // Still a working view: a new task can be added in Chinese
+      await addTask(h, "b", "创建事项");
+      expect(h.vault.text(`${TASKS}/Home.md`)).toMatch(/^- \[ \] b/m);
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language setting#Chosen language after a restart]]
+    it("starts in the chosen language", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { language: "zh" } });
+      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(h.command("open").name).toBe("打开任务面板");
+      await h.restart();
+      expect(text(h.$(".sx-title"))).toBe("我的一天");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language setting#Choose English in a Chinese Obsidian]]
+    it("shows the interface in English after choosing English in a Chinese Obsidian", async () => {
+      const h = await setup({ files: { Home: "" }, lang: "zh" });
+      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      const t = languageSetting(h);
+      expect(t.options()[0]).toBe("跟随 Obsidian（中文）");
+      await h.change(t.select(), "en");
+      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(t.firstHeading()).toBe("General");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language setting#Back to Obsidian's language]]
+    it("goes back to Obsidian's language with Same as Obsidian", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { language: "zh" } });
+      const t = languageSetting(h);
+      expect(t.options()[0]).toBe("跟随 Obsidian（English）");
+      await h.change(t.select(), "obsidian");
+      expect(h.saved.language).toBe("obsidian");
+      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(h.command("open").name).toBe("Open task panel");
+    });
+
+    // @tg: verifies:: [[openspec:localization#Language setting#Saved settings unchanged]]
+    it("keeps the folders, field names and quick-add languages when the language changes", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const before = JSON.parse(JSON.stringify(h.saved));
+      await h.change(languageSetting(h).select(), "zh");
+      expect(h.saved).toMatchObject({ folder: before.folder, memoFolder: before.memoFolder, fieldNames: before.fieldNames, quickAddLanguages: before.quickAddLanguages });
+      await addTask(h, "a", "创建事项", "重要");
+      expect(h.vault.text(`${TASKS}/Home.md`)).toMatch(/^- \[ \] a .*\[important::yes\]$/m);
+    });
+
+    it("ignores a saved language that is not supported", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { language: "fr" as never } });
+      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(languageSetting(h).select().value).toBe("obsidian");
     });
   });
 

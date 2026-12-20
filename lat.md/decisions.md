@@ -216,6 +216,26 @@ Deriving defaults from the interface language on every start: switching Obsidian
 - motivated_by:: [[settings#Initial settings#Older installation]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian language is read at load]]
 
+## Plugin language applies at once
+
+The "Language" setting changes the plugin's texts as soon as it is chosen, without a restart: commands are re-registered, open views rebuilt and the settings tab rendered again.
+
+Unlike Obsidian's own language, which the plugin only reads at load, its own setting is under the plugin's control, so nothing forces a restart.
+
+<option outcome="rejected">
+
+Applying the choice at the next start, like Obsidian's language: simpler, as texts translated once at load could stay, but the user would have to restart Obsidian to see the effect of a dropdown.
+
+</option>
+
+<consequence kind="risk">
+
+Texts that a module translates once when it loads stay in the old language. Such tables go through `translatedTable`, and defaults are translated when read; a new one must too.
+
+</consequence>
+
+- motivated_by:: [[constraints#Obsidian language is read at load]] {weight: secondary}
+
 ## Task identity from content
 
 Tasks get in-memory ids when lists are read. After a re-read, a task keeps its old id if a task with the same list, title, date and status existed before.

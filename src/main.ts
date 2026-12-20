@@ -1,6 +1,7 @@
 import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
+import type { Command } from "obsidian";
 import { setQuickAddLanguages } from "./parser/quickAdd";
-import { tr } from "./i18n";
+import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
 import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { buildDailyMarkdownReport } from "./stats";
@@ -30,6 +31,10 @@ export default class ShixuPlugin extends Plugin {
   private currentDay = today();
   /** Bundled Lucide icons this plugin added to Obsidian's icon set on load, removed again on unload */
   private addedIcons: string[] = [];
+  /** The ribbon button that opens the view */
+  private ribbonEl: HTMLElement | null = null;
+  /** The ids of the commands `addCommands` added */
+  private commandIds: string[] = [];
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
   async onload() {
@@ -44,7 +49,11 @@ export default class ShixuPlugin extends Plugin {
       console.error("[Shixu] Failed to parse data.json, falling back to defaults:", e);
     }
 
+    // Before anything is translated, including the defaults below: the interface language the settings choose
+    const language = toLanguageChoice(loaded.language);
+    applyLanguage(language);
     this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+    this.settings.language = language;
     this.settings.hideDoneByView = Object.assign({}, DEFAULT_SETTINGS.hideDoneByView, loaded.hideDoneByView || {});
     this.settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
     this.settings.listColors = Object.assign({}, loaded.listColors || {});
@@ -87,42 +96,10 @@ export default class ShixuPlugin extends Plugin {
       (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings())
     );
 
-    this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
+    this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
-    this.addCommand({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
-    this.addCommand({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
-    this.addCommand({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
-    this.addCommand({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
-    this.addCommand({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
-    this.addCommand({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
-    this.addCommand({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
-    this.addCommand({ id: "open-stats", name: tr("command.openStatistics"), callback: () => void this.activate("stats") });
-    this.addCommand({
-      id: "quick-add",
-      name: tr("command.quickAddTask"),
-      callback: () => {
-        void (async () => {
-          await this.ensureTasksLoaded();
-          new AddTaskModal(this.app, this.store, {}).open();
-        })();
-      },
-    });
-    this.addCommand({
-      id: "copy-daily-report",
-      name: tr("common.copyDailyReport"),
-      callback: () => {
-        void (async () => {
-          await this.ensureTasksLoaded();
-          try {
-            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
-            new Notice(tr("common.dailyReportCopiedToClipboard"));
-          } catch {
-            new Notice(tr("common.dailyReportGenerated"));
-          }
-        })();
-      },
-    });
+    this.addCommands();
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
@@ -146,6 +123,67 @@ export default class ShixuPlugin extends Plugin {
     });
     this.currentDay = today();
     this.registerInterval(window.setInterval(() => void this.checkDayRollover(), 60000));
+  }
+
+  /** The plugin's commands, with names in the interface language */
+  private addCommands() {
+    const add = (command: Command) => {
+      this.commandIds.push(command.id);
+      this.addCommand(command);
+    };
+    add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
+    add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
+    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
+    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
+    add({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
+    add({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
+    add({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
+    add({ id: "open-stats", name: tr("command.openStatistics"), callback: () => void this.activate("stats") });
+    add({
+      id: "quick-add",
+      name: tr("command.quickAddTask"),
+      callback: () => {
+        void (async () => {
+          await this.ensureTasksLoaded();
+          new AddTaskModal(this.app, this.store, {}).open();
+        })();
+      },
+    });
+    add({
+      id: "copy-daily-report",
+      name: tr("common.copyDailyReport"),
+      callback: () => {
+        void (async () => {
+          await this.ensureTasksLoaded();
+          try {
+            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
+            new Notice(tr("common.dailyReportCopiedToClipboard"));
+          } catch {
+            new Notice(tr("common.dailyReportGenerated"));
+          }
+        })();
+      },
+    });
+  }
+
+  /**
+   * Show the interface in the language the "Language" setting chooses, at once: the commands, the ribbon button's
+   * tooltip, open Shixu views and the settings tab (which re-renders itself) get their texts again.
+   */
+  // @tg: implements:: [[openspec:localization#Language setting]]
+  // @tg: implements:: [[decisions#Plugin language applies at once]]
+  async setLanguage(choice: LanguageChoice) {
+    this.settings.language = choice;
+    await this.saveSettings();
+    const before = lang();
+    applyLanguage(choice);
+    if (lang() === before) return;
+    for (const id of this.commandIds.splice(0)) this.removeCommand(id);
+    this.addCommands();
+    this.ribbonEl?.setAttribute("aria-label", tr("command.openTaskPanel"));
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
+      if (leaf.view instanceof ShixuView) await leaf.view.remount();
+    }
   }
 
   /** Load the task lists the first time this is called and run automatic postponing; later calls wait for that load */
