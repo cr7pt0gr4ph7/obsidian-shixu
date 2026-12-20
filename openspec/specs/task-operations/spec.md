@@ -308,9 +308,11 @@ itself or one of its own subtasks.
 ### Requirement: Manual order within a day
 
 In "My day" and "My week", dropping a task onto another open task of the same day SHALL place it
-before that task, and dropping it onto the day card SHALL place it at the end of that day. The
-day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks whose
-number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
+before that task, and dropping it onto the day card SHALL place it at the end of that day. An open
+task of another day, or a shelved task, dropped onto an open task of a day card SHALL be rescheduled
+to that day as a drop on the card does (with its notice) and placed before that task, undoable in one
+step. The day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks
+whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 #### Scenario: Reorder a day
 - **GIVEN** today's open tasks are shown as a, b, c
@@ -331,6 +333,16 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **GIVEN** Wednesday's open tasks are shown as a, b in "My week"
 - **WHEN** the user drags b onto a
 - **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
+
+#### Scenario: Drop on a task of another day
+- **GIVEN** today's open tasks are shown as a, b and tomorrow's as c
+- **WHEN** the user drags c onto b
+- **THEN** c is due today, a gets `[order::1]`, c `[order::2]`, b `[order::3]`, the day is shown as a, c, b and the notice says it was rescheduled to today
+
+#### Scenario: Undo a drop on a task of another day
+- **GIVEN** tomorrow's task c was dropped onto today's task b
+- **WHEN** the user undoes once
+- **THEN** c is due tomorrow again and no task of today has a changed `[order::n]`
 
 ### Requirement: Manual order of subtasks
 

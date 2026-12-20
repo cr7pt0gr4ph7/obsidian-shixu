@@ -249,11 +249,20 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
   });
 }
 
-/** Task row in a day card: dropping another task of the same day places it before this task; tasks from other dates are left to the day card (reschedule) */
-// @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:ec1b9140e92e"}
-export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: string[]): Attachment<HTMLElement> | undefined {
+/**
+ * Task row in a day card: dropping another top-level task places it before this task. A task of the same day is
+ * reordered; a task of another day (or a shelved one) is also rescheduled to `dateStr`, in one undo step. Subtasks
+ * are left to subtaskDropTarget
+ */
+// @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: string[], dateStr: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
-  const accepts = () => !!ctx.draggingTaskId && ctx.draggingTaskId !== taskId && dayIds.includes(ctx.draggingTaskId);
+  // Open top-level tasks only: day orders number a day's open tasks, and a dropped completed task is left to the card
+  const accepts = () => {
+    const dragged = ctx.draggingTaskId;
+    if (!dragged || dragged === taskId || draggingSubtask(ctx)) return false;
+    return dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
+  };
   return listeners((row, on) => {
     on("dragover", (ev) => {
       if (!accepts()) return;
@@ -268,9 +277,17 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
-      void reorderWithinDay(ctx, dayIds, draggedId, taskId);
+      if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, taskId);
+      else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr);
     });
   });
+}
+
+/** Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order */
+async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string, dateStr: string) {
+  await ensureManualSort(ctx);
+  if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId)) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
+  else ctx.refresh();
 }
 
 /** Drag to sort within a day: switch to manual sort and rewrite the `[order::n]` indices of that day's tasks */

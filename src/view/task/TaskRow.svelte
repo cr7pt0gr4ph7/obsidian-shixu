@@ -266,7 +266,7 @@
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
   {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
-  {@attach !ctx.batchMode && depth === 0 && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds)}
+  {@attach !ctx.batchMode && depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
   {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

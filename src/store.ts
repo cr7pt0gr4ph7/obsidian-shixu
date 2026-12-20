@@ -992,6 +992,23 @@ export const LIST_ICONS = translatedTable<{ id: string; label: string }>(() => [
 
 const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
 
+/**
+ * Give a task the date `dateStr` (a drop on a day, a quick date, "Today"/"Tomorrow"): later dates add to its postponed
+ * counter, today, an earlier date or a first date reset it, and a shelved task comes off the shelf
+ */
+function rescheduleTask(t: TaskNode, dateStr: string) {
+  const now = today();
+  if (t.shelved && t.due === dateStr) {
+    t.shelved = false;
+  } else if (t.due && dateStr > t.due) {
+    t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
+  } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
+    t.postponed = 0;
+  }
+  t.due = dateStr;
+  t.shelved = false;
+}
+
 export class TaskStore extends Events {
   lists: ListInfo[] = [];
   saveSettings: () => Promise<void> = async () => {};
@@ -1929,23 +1946,14 @@ export class TaskStore extends Events {
 
   /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
   // @tg: implements:: [[openspec:task-operations#Postponed counter]]
-  // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
+  // @tg: implements:: [[openspec:task-operations#Shelving tasks]] {reviewed: "fp:c7f913b780e5"}
   async postpone(id: string, dateStr: string) {
     this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
-    const now = today();
-    if (t.shelved && t.due === dateStr) {
-      t.shelved = false;
-    } else if (t.due && dateStr > t.due) {
-      t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-    } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
-      t.postponed = 0;
-    }
-    t.due = dateStr;
-    t.shelved = false;
+    rescheduleTask(t, dateStr);
     await this.persist(hit.list);
   }
 
@@ -2150,6 +2158,33 @@ export class TaskStore extends Events {
    * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
    */
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  /**
+   * Reschedule a task to `dateStr` as `postpone` does, and place it in that day's manual order before `beforeId`
+   * (`dayIds`: the day's open tasks in display order, without the task). Undoable in one step
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  async rescheduleIntoDay(id: string, dateStr: string, dayIds: string[], beforeId: string | null): Promise<boolean> {
+    const hit = this.find(id);
+    if (!hit || id === beforeId) return false;
+    const ids = dayIds.filter((x) => x !== id);
+    const at = beforeId ? ids.indexOf(beforeId) : -1;
+    if (at >= 0) ids.splice(at, 0, id);
+    else ids.push(id);
+
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    ids.forEach((tid, i) => {
+      const h = tid === id ? hit : this.find(tid);
+      if (h && h.task.order !== i + 1) changes.push({ ...h, order: i + 1 });
+    });
+    const affected = [...new Set([hit.list, ...changes.map((c) => c.list)])];
+    this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
+    rescheduleTask(hit.task, dateStr);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return true;
+  }
+
   async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
     this.releaseHolds();
     if (id === beforeId || !dayIds.includes(id)) return false;
