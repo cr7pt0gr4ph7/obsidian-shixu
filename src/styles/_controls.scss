@@ -617,8 +617,10 @@ button.sx-collapse-toggle.sx-collapse-toggle {
   box-shadow: none;
   color: inherit;
   cursor: pointer;
-  &:hover .sx-collapse-chev {
-    color: var(--text-normal);
+  // Label and chevron darken together, only a little: a mix of their gray with the text color.
+  // !important outweighs the phone label colors in the dialog, which are themselves !important.
+  &:hover > * {
+    color: color-mix(in srgb, #9ca3af 65%, var(--text-normal)) !important;
   }
   &:focus-visible {
     outline: 2px solid var(--interactive-accent);
