@@ -171,6 +171,61 @@ describe("task rows", () => {
     });
   });
 
+  describe("checking animation", () => {
+    const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
+    it("fills the circle and keeps the row until the pop has played, then completes the task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      expect(circle(h, "a").classList).toContain("is-popping");
+      expect(circle(h, "a").textContent).toBe("✓");
+      expect(h.titles()).toEqual(["a", "b"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+      await h.advance(300);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
+      expect(h.titles()).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Double click while popping]]
+    it("ignores a second click while the circle pops", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      await h.click(circle(h, "a"));
+      await h.advance(300);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation]]
+    it("keeps a task completed some other way while its circle pops", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      await h.store.toggle(h.row("a").dataset.id!); // e.g. from the task menu
+      await h.advance(300);
+      expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Reopen at once]]
+    it("reopens a completed task at once", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a ✅ 2026-12-04" },
+        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        motion: true,
+      });
+      await h.click(h.$(".sx-done-head")!);
+      await h.click(circle(h, "a"));
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(circle(h, "a").classList).not.toContain("is-popping");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Reduced motion]]
+    it("completes at once when reduced motion is asked for", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.click(circle(h, "a"));
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+    });
+  });
+
   describe("actions", () => {
     // @tg: verifies:: [[openspec:task-rows#Row actions#Rename in place]]
     it("renames a task in place with double-click and Enter", async () => {

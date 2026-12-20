@@ -165,6 +165,31 @@ non-empty title, Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: Checking animation
+
+Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
+circle in its color with a ✓ and play a short pop (about 280 ms), and SHALL complete the task only
+afterwards, so rows that hide completed tasks stay visible until the pop has played. Clicks on the
+circle while it pops SHALL be ignored. Reopening a task SHALL happen at once, and so SHALL checking
+when the system asks for reduced motion. A task completed in another way while its circle pops SHALL
+stay completed.
+
+#### Scenario: Pop before completing
+- **WHEN** the user clicks the circle of an open task on the Tasks board, which hides completed tasks
+- **THEN** the circle shows ✓ while the row stays and the file is unchanged, and after the pop the task is completed and its row hides
+
+#### Scenario: Double click while popping
+- **WHEN** the user clicks the circle of an open task twice in quick succession
+- **THEN** the task is completed once and not reopened
+
+#### Scenario: Reopen at once
+- **WHEN** the user clicks the circle of a completed task
+- **THEN** the task is reopened at once, without the pop
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion and the user clicks the circle of an open task
+- **THEN** the task is completed at once
+
 ### Requirement: Row frame
 
 The frame of a row SHALL belong to the row: clicking the border drawn around a row, the glow around a

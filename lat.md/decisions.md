@@ -1075,3 +1075,29 @@ Chevron at the row's right end, after the meta information: the `⋯` overlay ha
 
 </option>
 
+
+## Completing after the checking pop
+
+Clicking the circle of an open task fills it with a ✓ and plays a pop of about 280 ms, and only then completes the task.
+
+The Tasks and Plan boards hide completed tasks by default, so a task completed at once loses its row before any animation on it is seen. [[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class, and completes the task in a timeout unless it was completed some other way meanwhile. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the pop on.
+
+<option outcome="chosen">
+
+Delay the toggle by the length of the pop: the animation is visible on every board, at the cost of a write that starts 280 ms later.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and animate the circle only where the row stays (Month board, "Show completed"): with the default settings nobody would see it.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and keep the hidden row around until the animation ends: the board's rows are derived from the store, so a row that should be gone would need a separate "leaving" list in every board.
+
+</option>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: secondary, note: "a thumb tap needs visible feedback before the row goes"}

@@ -32,6 +32,8 @@ export interface SetupOptions {
   open?: boolean;
   /** Emulate a touch device */
   coarse?: boolean;
+  /** Play animations, as without "reduce motion" (default: reduced motion, so actions take effect at once) */
+  motion?: boolean;
   /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
   width?: number;
 }
@@ -420,6 +422,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   vi.useFakeTimers({ now: new Date(`${opts.now ?? `${NOW}T10:00`}:00`), toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "requestAnimationFrame", "cancelAnimationFrame"] });
   setLang(opts.lang ?? "en");
   media.coarse = !!opts.coarse;
+  media.reducedMotion = !opts.motion;
   setViewWidth(opts.width ?? null);
   clipboard.text = null;
   clipboard.failing = false;
