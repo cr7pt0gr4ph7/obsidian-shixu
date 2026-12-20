@@ -198,11 +198,11 @@ export interface StatsData {
 }
 
 /** Everything the statistics board shows, computed from the store as of `now` */
-// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]]
-// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
-// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
-// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
-// @tg: implements:: [[openspec:statistics-and-reports#This week's log]]
+// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:389f3dbc9344"}
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
 export function computeStats(
   store: TaskStore,

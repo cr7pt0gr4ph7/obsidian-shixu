@@ -90,8 +90,8 @@ export function clearAllFilters(ctx: ShixuViewContext) {
  * subtask), must be in one of the lists filtered for, and must not have a negated tag itself or be in a
  * negated list
  */
-// @tg: implements:: [[openspec:main-view#Tag filter]]
-// @tg: implements:: [[openspec:main-view#List filter]]
+// @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:2ac0b687f306"}
+// @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
   if (!ctx.inActiveContext(t)) return false;

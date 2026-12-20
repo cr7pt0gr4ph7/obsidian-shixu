@@ -16,7 +16,7 @@
   import RailSearchToggle from "./RailSearchToggle.svelte";
   import RailTags from "./RailTags.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#Sidebar header]]
+  // @tg: implements:: [[openspec:sidebar#Sidebar header]] {reviewed: "fp:26bd1b2a137f"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
   let railEl: HTMLElement;
 
@@ -52,7 +52,7 @@
     }).open();
   }
 
-  // @tg: implements:: [[openspec:sidebar#Section entries and counts]]
+  // @tg: implements:: [[openspec:sidebar#Section entries and counts]] {reviewed: "fp:26bd1b2a137f"}
   async function openSection(key: Section) {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
@@ -75,7 +75,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:sidebar#Settings button]]
+  // @tg: implements:: [[openspec:sidebar#Settings button]] {reviewed: "fp:26bd1b2a137f"}
   function openSettings() {
     ctx.mobileNavOpen = false;
     ctx.openSettings();

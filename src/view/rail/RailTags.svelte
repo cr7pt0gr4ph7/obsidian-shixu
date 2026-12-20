@@ -6,7 +6,7 @@
   import RailNoMatch from "./RailNoMatch.svelte";
   import RailTagItem from "./RailTagItem.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#Tags group]]
+  // @tg: implements:: [[openspec:sidebar#Tags group]] {reviewed: "fp:d3c678e009dc"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   interface TagNode {
@@ -64,7 +64,7 @@
   };
   const isCollapsed = (path: string) => !ctx.railSearch.tags.query && ctx.collapsedTagGroups.has(path);
 
-  // @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial}
+  // @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial, reviewed: "fp:d3c678e009dc"}
   function toggleGroup(path: string) {
     if (isCollapsed(path)) ctx.collapsedTagGroups.delete(path);
     else ctx.collapsedTagGroups.add(path);

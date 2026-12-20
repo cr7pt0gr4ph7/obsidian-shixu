@@ -13,6 +13,8 @@ The plugin class loads and resolves the settings, creates the task store, regist
 
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
+Loading the settings also cleans the saved contexts and drops a chosen context that no longer exists ([[src/contexts.ts#normalizeContexts]]).
+
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
 Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingPages]] and [[src/settings-compat.ts#renderSettingDefinitions]].
@@ -28,6 +30,8 @@ It reads the task folder, parses each file, keeps ids stable across re-reads and
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
 Every file write goes through its [[src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
+
+Its list of all tags can count only inside the top-level tasks a predicate accepts, which the view uses for the chosen context ([[view#Contexts]]); every tag is still listed.
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
@@ -85,19 +89,21 @@ The sidebar is in `src/view/rail/`, the header and filter bars in `src/view/head
 
 Entry points: `src/view/rail/Rail.svelte`, `src/view/header/Header.svelte`, `src/view/Body.svelte` (picks the board), `src/view/task/TaskRow.svelte` and `src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[src/view/rail/rail.ts#sectionCount]], [[src/view/header/actions.ts#cycleSortMode]], [[src/view/task/row.ts#taskMeta]], [[src/view/task/dragDrop.ts#taskDrag]], [[src/view/modals/addTask.ts#AddTaskModal]].
 
-Sidebar badges count with the same predicates as the boards they open, e.g. [[src/store.ts#isUnscheduled]] for "Unscheduled". Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens.
+Sidebar badges count with the same predicates as the boards they open, e.g. [[src/store.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens.
 
 Realizes: [[view#Section]].
 
 ### Modals
 
-The new task and list appearance dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
+The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
 
-Code: [[src/view/modals/svelteModal.ts#SvelteModal]], [[src/view/modals/appearance.ts#ListAppearanceModal]], [[src/view/modals/confirm.ts#ConfirmModal]], [[src/view/modals/prompt.ts#TextPromptModal]].
+Code: [[src/view/modals/svelteModal.ts#SvelteModal]], [[src/view/modals/appearance.ts#ListAppearanceModal]], [[src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List appearance"), [[src/view/modals/confirm.ts#ConfirmModal]], [[src/view/modals/prompt.ts#TextPromptModal]].
 
 ### Statistics and reports
 
 The statistics board and the Markdown report builders read the store and compute counts over top-level tasks. The figures of the board are computed apart from its markup, so they can be tested without a DOM.
+
+The board passes a predicate that keeps only the tasks of the chosen context; the reports always cover all tasks.
 
 Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte`), [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]].
 

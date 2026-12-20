@@ -8,7 +8,7 @@
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#My lists]]
+  // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   interface FolderNode {
@@ -52,7 +52,7 @@
     node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : c.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length), 0);
   const isCollapsed = (path: string) => !ctx.railSearch.lists.query && ctx.collapsedListFolders.has(path);
 
-  // @tg: implements:: [[openspec:sidebar#List tree display]]
+  // @tg: implements:: [[openspec:sidebar#List tree display]] {reviewed: "fp:55f2fb35e97d"}
   function toggleFolder(path: string) {
     if (isCollapsed(path)) ctx.collapsedListFolders.delete(path);
     else ctx.collapsedListFolders.add(path);

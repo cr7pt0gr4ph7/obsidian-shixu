@@ -29,14 +29,14 @@
     ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
   );
 
-  // @tg: implements:: [[openspec:list-boards#Quick filters]]
+  // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:525acf8dffeb"}
   function setQuick(key: QuickFilter) {
     ctx.quickFilter = key;
     ctx.activeTag = null;
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:list-boards#Tag pills]]
+  // @tg: implements:: [[openspec:list-boards#Tag pills]] {reviewed: "fp:525acf8dffeb"}
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
     if (hasFilter(ctx, f)) removeFilter(ctx, f);
@@ -44,7 +44,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Filter pills]]
+  // @tg: implements:: [[openspec:main-view#Filter pills]] {reviewed: "fp:525acf8dffeb"}
   function clearFilter(f: ViewFilter) {
     removeFilter(ctx, f);
     ctx.render();

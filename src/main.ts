@@ -38,7 +38,7 @@ export default class ShixuPlugin extends Plugin {
   /** The ids of the commands `addCommands` added */
   private commandIds: string[] = [];
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:e9558ca32727"}
   async onload() {
     this.addedIcons = registerMissingIcons();
     let loaded: Partial<ShixuSettings> = {};

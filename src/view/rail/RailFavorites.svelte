@@ -8,7 +8,7 @@
   import RailListItem from "./RailListItem.svelte";
   import RailTagItem from "./RailTagItem.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#My favorites]]
+  // @tg: implements:: [[openspec:sidebar#My favorites]] {reviewed: "fp:71077ad805de"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const fav = $derived.by(() => {
