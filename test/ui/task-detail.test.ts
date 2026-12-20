@@ -181,6 +181,17 @@ describe("task detail", () => {
       expect((h.$("input", pill) as HTMLInputElement).value).toBe("Work");
     });
 
+    // @tg: verifies:: [[openspec:task-detail#List selector#Lists matched word by word]]
+    it("matches the lists word by word, exact and in-order matches first", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] report", "Home office": "", "Office at home": "", "Home garden office": "", Garden: "" },
+        settings: ALL,
+      });
+      await open(h, "report");
+      await h.type(field(h, "list"), "home office");
+      expect(suggestions()).toEqual(["Home office", "Home garden office", "Office at home", "New list"]);
+    });
+
     // @tg: verifies:: [[openspec:task-detail#List selector#Suggest matching lists]]
     it("suggests the lists matching the typed text, prefix matches first, then New list", async () => {
       const h = await setup({ files: { Work: "- [ ] report", Homework: "", Wishlist: "" }, settings: ALL });

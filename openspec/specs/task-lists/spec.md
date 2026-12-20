@@ -115,6 +115,38 @@ segments SHALL be dropped.
 - **WHEN** the user creates the list `  Work//./../Admin  `
 - **THEN** the file `<task folder>/Work/Admin.md` is created
 
+### Requirement: Word-by-word list matching
+
+The list suggestions of the "New task" dialog and the detail drawer SHALL match the typed text word
+by word. Words SHALL be runs of letters and digits, compared ignoring case. A list SHALL match when
+each typed word is found in a different word of its name, at the start of that word or, failing
+that, inside it. Matches SHALL be ordered by tier: first the list whose name equals the text, then
+lists with all typed words in the typed order, then lists with some of them in the typed order, then
+lists with all words in another order. Within a tier, lists SHALL come first where fewer typed words
+are only found inside a word, then where the name's first word matches the first typed word, then
+where fewer words of the name were not typed; remaining ties SHALL be ordered alphabetically,
+ignoring case and comparing numbers by value.
+
+#### Scenario: Order of the tiers
+- **GIVEN** the lists `Home office desk`, `Home desk office`, `Office desk home` and `Desk office home` exist
+- **WHEN** the user types `home office desk` in a list input
+- **THEN** they are suggested in the order `Home office desk`, `Home desk office`, `Office desk home`, `Desk office home`
+
+#### Scenario: Words at their start first
+- **GIVEN** the lists `Homework`, `Wishlist` and `Work` exist
+- **WHEN** the user types `w` in a list input
+- **THEN** `Wishlist`, `Work` and `Homework` are suggested in this order
+
+#### Scenario: Name starting with the typed word first
+- **GIVEN** the lists `Old home`, `Home office` and `Home` exist
+- **WHEN** the user types `ho` in a list input
+- **THEN** `Home`, `Home office` and `Old home` are suggested in this order
+
+#### Scenario: Alphabetical tie-breaker
+- **GIVEN** the lists `work 10`, `Work 9`, `work b` and `Work a` exist
+- **WHEN** the user types `work` in a list input
+- **THEN** `Work 9`, `work 10`, `Work a` and `work b` are suggested in this order
+
 ### Requirement: Duplicate and new list files
 
 If a list with that name already exists, the plugin SHALL show a notice

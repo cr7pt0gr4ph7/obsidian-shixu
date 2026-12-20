@@ -251,6 +251,38 @@ Cancelling the "New task" dialog after creating a list there keeps the new, empt
 
 - motivated_by:: [[view#List input]] {weight: primary}
 
+## Word-by-word ranking of list suggestions
+
+The list suggestions match the typed text word by word and rank the matches in tiers: the exact name, all words in the typed order, some in order, then all words in another order.
+
+Each typed word has to be found in a different word of the name, preferably at the start of that word. Within a tier, names come first where fewer words are only found inside a word, where the first word matches the first typed word, and with fewer untyped words; then alphabetically, with numbers compared by value. The pairing of typed and name words that keeps the most words in order is used.
+
+<option outcome="rejected">
+
+Prefix matches first, then names that contain the whole text: typing words in another order, or skipping a word of the name, finds nothing.
+
+</option>
+
+<option outcome="rejected">
+
+Showing names that contain only some of the typed words: each extra word would widen the suggestions instead of narrowing them.
+
+</option>
+
+<option outcome="rejected">
+
+Fuzzy matching of single letters (as in Obsidian's quick switcher): finds more, but ranks less predictably for short list names.
+
+</option>
+
+<consequence kind="good">
+
+A typed word found inside a word (`work` in `Homework`) still matches, as before, so CJK names without spaces keep working.
+
+</consequence>
+
+- motivated_by:: [[view#List input]] {weight: primary}
+
 ## Ignore own writes when syncing
 
 Vault events for files in the task and memo folders trigger a re-read, batched over 250 ms. Events for files the plugin wrote itself within the last 1.2 seconds are ignored.

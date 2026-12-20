@@ -3,6 +3,7 @@ import { tr } from "../../i18n";
 import { listColorClass, listColorVar, type TaskStore } from "../../store";
 import { TextPromptModal } from "../modals/prompt";
 import { isImeEvent } from "../ime";
+import { rankByWords } from "./match";
 
 /** A suggestion of the list input: an existing list, or the "New list" entry (with the typed name, if any) */
 export type ListChoice = { name: string; isNew: boolean };
@@ -13,7 +14,7 @@ const MAX_LISTS = 50;
 /**
  * List input of the "New task" dialog and the detail drawer: a text input showing the chosen list's name.
  * While it has focus, existing lists are suggested (all of them until the user types, then the ones matching the
- * text, prefix matches first), followed by "New list". Picking a list, or leaving the input / pressing Enter with
+ * text word by word, ranked by rankByWords), followed by "New list". Picking a list, or leaving the input / pressing Enter with
  * the name of an existing list typed, calls onPick; any other text is reverted to the current list.
  */
 // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:879c3b7519b6"}
@@ -87,18 +88,10 @@ export class ListSuggest extends AbstractInputSuggest<ListChoice> {
   protected getSuggestions(query: string): ListChoice[] {
     const current = this.opts.current();
     const q = query.trim();
-    const lower = q.toLowerCase();
     const names = this.store.lists.map((l) => l.name);
     // The input still shows the current list (just focused): suggest all lists
     const all = !q || q === current;
-    const prefix: string[] = [];
-    const contains: string[] = [];
-    for (const name of names) {
-      const n = name.toLowerCase();
-      if (all || n.startsWith(lower)) prefix.push(name);
-      else if (n.includes(lower)) contains.push(name);
-    }
-    const matches = [...prefix, ...contains].slice(0, MAX_LISTS).map((name) => ({ name, isNew: false }));
+    const matches = (all ? names : rankByWords(names, q)).slice(0, MAX_LISTS).map((name) => ({ name, isNew: false }));
     const newName = all || this.findList(q) ? "" : q;
     return [...matches, { name: newName, isNew: true }];
   }

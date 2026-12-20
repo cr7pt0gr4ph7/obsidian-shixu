@@ -88,17 +88,22 @@ tag suggestions that completes the tag under the cursor.
 ### Requirement: List input
 
 The list input SHALL show the chosen list's name. While it has focus, the existing lists SHALL be
-suggested (all of them until the user types, then those matching the text, prefix matches first),
-followed by "New list" with a plus icon. Picking a list, or leaving the input with the name of an
-existing list typed (ignoring case), SHALL choose that list; any other text SHALL be reverted, also
-when the task is created. Picking "New list" SHALL create a list named like the typed text right
-away and choose it; without typed text it SHALL ask for the name first. After Escape closed the
-suggestions, Arrow down SHALL open them again.
+suggested (all of them until the user types, then those matching the text word by word, in the order
+of the task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon.
+Picking a list, or leaving the input with the name of an existing list typed (ignoring case), SHALL
+choose that list; any other text SHALL be reverted, also when the task is created. Picking "New
+list" SHALL create a list named like the typed text right away and choose it; without typed text it
+SHALL ask for the name first. After Escape closed the suggestions, Arrow down SHALL open them again.
 
 #### Scenario: All lists on focus
 - **GIVEN** the lists `Home` and `Work` exist
 - **WHEN** the user focuses the list input
 - **THEN** `Home`, `Work` and "New list" are suggested
+
+#### Scenario: Lists matched word by word
+- **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist
+- **WHEN** the user types `home office` in the list input
+- **THEN** `Home office`, `Home garden office` and `Office at home` are suggested in this order, followed by "New list"
 
 #### Scenario: Name typed
 - **GIVEN** the list `Work` exists and `Home` is chosen

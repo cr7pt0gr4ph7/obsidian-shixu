@@ -50,15 +50,16 @@ exists, the drawer SHALL close.
 
 ### Requirement: List selector
 
-The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and
-the list's name in a text input. While the input has focus, the existing lists SHALL be suggested
-(all of them until the user types, then those matching the text, prefix matches first), followed
-by "New list" with a plus icon. Picking a list, or leaving the input or pressing Enter with the
-name of an existing list typed (ignoring case), SHALL move the task there (saving pending edits
-first), keep it open in the drawer and show a notice; any other text SHALL be reverted. Picking
-"New list" SHALL create a list named like the typed text and move the task there; without typed
-text it SHALL ask for the name first. While the suggestions are open, Enter and Escape SHALL act on
-them only; after Escape closed them, Arrow down SHALL open them again.
+The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and the
+list's name in a text input. While the input has focus, the existing lists SHALL be suggested (all
+of them until the user types, then those matching the text word by word, in the order of the
+task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon. Picking a
+list, or leaving the input or pressing Enter with the name of an existing list typed (ignoring
+case), SHALL move the task there (saving pending edits first), keep it open in the drawer and show a
+notice; any other text SHALL be reverted. Picking "New list" SHALL create a list named like the
+typed text and move the task there; without typed text it SHALL ask for the name first. While the
+suggestions are open, Enter and Escape SHALL act on them only; after Escape closed them, Arrow down
+SHALL open them again.
 
 #### Scenario: Move from the drawer
 - **WHEN** the user picks `Home` in the list pill
@@ -68,6 +69,11 @@ them only; after Escape closed them, Arrow down SHALL open them again.
 - **GIVEN** a task of the red list `Work`
 - **WHEN** it is opened in the drawer
 - **THEN** the top left shows a red pill with the icon and the name of `Work`
+
+#### Scenario: Lists matched word by word
+- **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist
+- **WHEN** the user types `home office` in the list pill
+- **THEN** `Home office`, `Home garden office` and `Office at home` are suggested in this order, followed by "New list"
 
 #### Scenario: Suggest matching lists
 - **GIVEN** the lists `Work`, `Homework` and `Wishlist` exist
