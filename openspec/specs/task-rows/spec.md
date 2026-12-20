@@ -309,11 +309,11 @@ target, the target SHALL be highlighted. Dragging SHALL be disabled in batch mod
 
 ### Requirement: Batch mode
 
-The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode top-level rows
+The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection. A checkbox SHALL take exactly the place
-of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
+task-operations). Leaving batch mode SHALL clear the selection. Shown subtasks SHALL get checkboxes too
+(see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
 have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
@@ -324,7 +324,7 @@ have a border in its task's list color, as the circle it replaces has.
 #### Scenario: Checkboxes and closed drawer
 - **GIVEN** a task is open in the detail drawer
 - **WHEN** the user clicks "Batch"
-- **THEN** the drawer closes and top-level rows show checkboxes instead of circles
+- **THEN** the drawer closes and the rows show checkboxes instead of circles
 
 #### Scenario: Deselect a row
 - **GIVEN** batch mode is on with two rows selected
@@ -348,6 +348,46 @@ have a border in its task's list color, as the circle it replaces has.
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** each row's checkbox has the size and position its circle had, and the title and meta information stay where they were
+
+#### Scenario: Subtasks keep their layout
+- **GIVEN** an expanded task with a subtask
+- **WHEN** the user turns batch mode on, on a desktop or a phone
+- **THEN** the subtask's checkbox has the size and position of the subtask's smaller circle
+
+### Requirement: Batch selection of subtasks
+
+In batch mode a subtask's row SHALL be selected like a top-level row: clicking it, Ctrl+clicking it or
+clicking its checkbox SHALL toggle it and make it the anchor, as described in "Batch range selection",
+without toggling its parent. A Shift+click or Ctrl+Shift+click range SHALL include every shown subtask
+between its ends when either end (the anchor or the clicked row) is a subtask, and only top-level rows
+otherwise. Subtasks of a collapsed task are not shown and SHALL NOT be added to a range; a selected subtask
+SHALL stay selected when its parent is collapsed. The card header's checkbox (see "Select all tasks of a
+card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n selected".
+
+#### Scenario: Select a subtask
+- **GIVEN** batch mode is on and an expanded task `p` has the subtasks `s1` and `s2`
+- **WHEN** the user clicks `s1`
+- **THEN** `s1` is checked, `p` and `s2` are not, and the bar shows "1 selected"
+
+#### Scenario: Range between top-level rows skips subtasks
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtask `s`
+- **WHEN** the user clicks `a`, then Shift+clicks `b`
+- **THEN** `a`, `p` and `b` are checked and `s` is not
+
+#### Scenario: Range ending at a subtask includes subtasks
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtasks `s1` and `s2`
+- **WHEN** the user clicks `a`, then Shift+clicks `s2`
+- **THEN** `a`, `p`, `s1` and `s2` are checked and `b` is not
+
+#### Scenario: Range starting at a subtask includes subtasks
+- **GIVEN** batch mode is on with the rows `p` and `b`, `p` expanded with the subtasks `s1` and `s2`, and `b` expanded with the subtask `t`
+- **WHEN** the user clicks `s2`, then Shift+clicks `t`
+- **THEN** `s2`, `b` and `t` are checked, and `p` and `s1` are not
+
+#### Scenario: Select all leaves subtasks alone
+- **GIVEN** batch mode is on and a list section shows an expanded task with a subtask
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** the task is checked and its subtask is not
 
 ### Requirement: Task menu of a batch selection
 
@@ -477,7 +517,7 @@ select the rows' text.
 
 In batch mode the header of every card that shows task rows (a day card, the "Shelved tasks" card, a list section, a kanban or
 recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
-be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
+be checked when all top-level rows the card shows are selected (subtasks don't count, see "Batch selection of subtasks"), indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
 were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
 and be lined up with them, with as much space after it as a row leaves between its checkbox and its title. A collapsed card SHALL keep its checkbox, which selects the rows the card

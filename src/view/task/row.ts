@@ -118,10 +118,11 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void ctx.openTaskInFile(t.id)));
   menu.addItem((m) =>
     m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
+      const gone = subtreeIds(t);
       await ctx.store.remove(t.id);
-      if (ctx.selectedId === t.id) ctx.selectedId = null;
-      // The usual menu leaves batch mode on; a deleted task drops out of the selection
-      ctx.batchIds.delete(t.id);
+      if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
+      // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of the selection
+      for (const id of gone) ctx.batchIds.delete(id);
       new Notice(tr("common.deleted"));
     })
   );
@@ -149,8 +150,10 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => reschedule(today(), (n) => tr("view.movedTasksToToday", { count: n }))));
   menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => reschedule(fmtDate(addDays(parseDateOrToday(today()), 1)), (n) => tr("view.movedTasksToTomorrow", { count: n }))));
-  if (ctx.section === "day" || ctx.section === "week") {
-    const allShelved = tasks.length > 0 && tasks.every((h) => h.task.shelved);
+  // Only top-level tasks can be shelved: selected subtasks neither get the item nor count for it
+  const topLevel = tasks.filter((h) => h.list.tasks.includes(h.task));
+  if ((ctx.section === "day" || ctx.section === "week") && topLevel.length) {
+    const allShelved = topLevel.every((h) => h.task.shelved);
     menu.addItem((m) =>
       m
         .setTitle(allShelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
@@ -180,3 +183,7 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
   return menu;
 }
 
+/** Ids of `t` and of all its subtasks, at any depth */
+function subtreeIds(t: TaskNode): string[] {
+  return [t.id, ...t.children.flatMap(subtreeIds)];
+}

@@ -462,8 +462,8 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 ### Requirement: Batch actions
 
-In batch mode the user SHALL be able to select several top-level tasks and apply one action to all
-of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
+In batch mode the user SHALL be able to select several tasks, top-level tasks and subtasks (see
+"Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
 "Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". After the
 action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
@@ -492,9 +492,39 @@ action SHALL be one undo step.
 - **WHEN** the user undoes once
 - **THEN** all three tasks have their previous dates again
 
-#### Scenario: Top-level tasks only
-- **GIVEN** batch mode is on
-- **THEN** only top-level tasks can be selected
+### Requirement: Batch actions on subtasks
+
+Batch actions SHALL apply to selected subtasks as the task menu applies them to a single subtask:
+completing, failing, reopening and rescheduling SHALL change the subtask only, and "Move to" a list SHALL
+take the subtask out of its parent and add it to the end of that list as a top-level task. A selected subtask
+of a task that is selected too SHALL travel with that task when the selection is moved or deleted: it SHALL stay
+under its parent and SHALL be counted once, as part of the parent. Shelving SHALL apply to the selected top-level
+tasks only; when only subtasks are selected, "Shelve" and "Unshelve" SHALL NOT be offered, and "Unshelve" SHALL be
+offered when every selected top-level task is shelved.
+
+#### Scenario: Complete a selected subtask
+- **GIVEN** batch mode with an open task `p`, its open subtask `s` and the open task `b`, and `s` and `b` selected
+- **WHEN** the user clicks "Complete"
+- **THEN** `s` and `b` are completed, `p` stays open and the notice reads "Completed 2 tasks"
+
+#### Scenario: Move a subtask to another list
+- **GIVEN** the task `p` in `Home` with the subtask `s`, and only `s` selected
+- **WHEN** the user picks `Work` in "Move to"
+- **THEN** `s` is the last top-level task of `Work`, and `p` stays in `Home` without it
+
+#### Scenario: Selected subtask travels with its parent
+- **GIVEN** the task `p` in `Home` with the subtask `s`, and both selected
+- **WHEN** the user picks `Work` in "Move to"
+- **THEN** `p` is in `Work` with `s` still under it, and the notice reports 1 task moved
+
+#### Scenario: Delete a task with its selected subtask
+- **GIVEN** the task `p` with the subtask `s`, the task `b`, and `p`, `s` and `b` selected
+- **WHEN** the user clicks "Delete"
+- **THEN** `p`, `s` and `b` are removed and the notice reads "Deleted 2 tasks"
+
+#### Scenario: No shelving for subtasks
+- **GIVEN** batch mode in "My day" with only a subtask selected
+- **THEN** the bar offers neither "Shelve" nor "Unshelve"
 
 ### Requirement: Undo
 

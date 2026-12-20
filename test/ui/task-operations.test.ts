@@ -1109,17 +1109,72 @@ describe("task operations", () => {
       expect(h.file("Home")).toBe(before);
       expect(h.$(".sx-undo-btn")).toBeNull();
     });
+  });
 
-    // @tg: verifies:: [[openspec:task-operations#Batch actions#Top-level tasks only]]
-    it("offers selection for top-level tasks only", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+  describe("batch actions on subtasks", () => {
+    const bar = (h: Harness) => h.$(".sx-batchbar")!;
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Complete a selected subtask]]
+    it("completes a selected subtask without its parent", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
       await h.click(h.button("Batch"));
-      expect(h.$$(".sx-batch-chk")).toHaveLength(2);
-      expect(h.$(".sx-batch-chk", h.row("c"))).toBeNull();
-      expect(h.$(".sx-batch-chk", line(h.row("p")))).not.toBeNull();
-      await h.click(line(h.row("c")));
-      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+      for (const t of ["s", "b"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Complete", bar(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [x] s ✅ 2026-12-05", "- [x] b ✅ 2026-12-05"]);
+      expect(h.notices.at(-1)).toBe("Completed 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Move a subtask to another list]]
+    it("moves a selected subtask out of its parent to the end of another list", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n  - [ ] t", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("s")));
+      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work");
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] t"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] s"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Selected subtask travels with its parent]]
+    it("keeps a selected subtask under its selected parent when moving", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] h", Work: "" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      // the subtask first, so the order of the selection doesn't decide it
+      for (const t of ["s", "p"]) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work");
+      expect(h.lines("Home")).toEqual(["- [ ] h"]);
+      expect(h.lines("Work")).toEqual(["- [ ] p", "  - [ ] s"]);
+      expect(h.notices.at(-1)).toBe('Moved 1 task to "Work"');
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Delete a task with its selected subtask]]
+    it("deletes a selected subtask with its selected parent and counts it once", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      for (const t of ["s", "p", "b"]) await h.click(line(h.row(t)));
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+      await h.click(h.button("Delete", bar(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] c"]);
+      expect(h.notices.at(-1)).toBe("Deleted 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#No shelving for subtasks]]
+    it("offers no shelving for a selection of subtasks, and unshelving when every selected top-level task is shelved", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05 [shelved::yes]\n  - [ ] s" } });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("s")));
+      const labels = () => h.$$("button", bar(h)).map((b) => text(b));
+      expect(labels()).not.toContain("Shelve");
+      expect(labels()).not.toContain("Unshelve");
+      await h.click(line(h.row("p")));
+      expect(labels()).toContain("Unshelve");
+      await h.contextmenu(line(h.row("s")));
+      expect(h.menu.titles()).toContain("Move out of shelf");
     });
   });
 

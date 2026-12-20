@@ -20,10 +20,18 @@ export function batchMods(ev: MouseEvent, checkbox = false): BatchClickMods {
   return { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey, checkbox };
 }
 
-/** Top-level rows with a batch checkbox, in display order */
-function batchRows(ctx: ShixuViewContext): HTMLElement[] {
-  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter((el) =>
-    el.querySelector(":scope > .sx-task-line > .sx-batch-chk"),
+/** Whether `el` is the row of a subtask */
+function isSubtaskRow(el: HTMLElement): boolean {
+  return el.classList.contains("sx-is-subtask");
+}
+
+/**
+ * Rows with a batch checkbox, in display order: every shown row, subtasks included, or only the top-level ones when
+ * `subtasks` is false
+ */
+function batchRows(ctx: ShixuViewContext, subtasks: boolean): HTMLElement[] {
+  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter(
+    (el) => el.querySelector(":scope > .sx-task-line > .sx-batch-chk") && (subtasks || !isSubtaskRow(el)),
   );
 }
 
@@ -42,14 +50,17 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
  * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
  *   selected, deselect them if not); other rows keep theirs and the anchor stays.
  *
+ * A range covers the shown subtasks between its ends when either end is a subtask, otherwise only top-level rows.
  * Without an anchor on the board (none clicked yet, or it is no longer shown), a Shift+Click toggles the row and
  * makes it the anchor, like a Ctrl+Click.
  */
 // @tg: implements:: [[openspec:task-rows#Batch range selection]]
+// @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
 export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
   const anchor = ctx.batchRange?.anchor;
   if (mods.shift && anchor) {
-    const rows = batchRows(ctx);
+    const anchorEl = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].find((el) => el.dataset.id === anchor);
+    const rows = batchRows(ctx, isSubtaskRow(rowEl) || (!!anchorEl && isSubtaskRow(anchorEl)));
     const from = rows.findIndex((el) => el.dataset.id === anchor);
     const to = rows.indexOf(rowEl);
     if (from >= 0 && to >= 0) {

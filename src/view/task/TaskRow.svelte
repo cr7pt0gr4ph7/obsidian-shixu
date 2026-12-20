@@ -46,7 +46,8 @@
   const meta = $derived(taskMeta(t, contextDate));
   const open = $derived(t.status === " ");
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
-  const batchRow = $derived(ctx.batchMode && depth === 0);
+  // In batch mode every row, subtasks included, shows a checkbox
+  const batchRow = $derived(ctx.batchMode);
   const selected = $derived(t.id === ctx.selectedId || (ctx.batchMode && ctx.batchIds.has(t.id)));
   const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
@@ -74,6 +75,7 @@
 
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fd705dc4c2fd"}
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:ef7a36d42aea"}
+  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
   function toggleBatch(ev: MouseEvent, checkbox = false) {
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
@@ -90,9 +92,10 @@
     ctx.selectedId = t.id;
   }
 
-  // Shift+click on a top-level row selects rows (entering batch mode if needed), not text
+  // Shift+click on a top-level row selects rows (entering batch mode if needed), not text; so does one on a subtask in
+  // batch mode
   function onLineMouseDown(ev: MouseEvent) {
-    if (ev.shiftKey && depth === 0) ev.preventDefault();
+    if (ev.shiftKey && (depth === 0 || ctx.batchMode)) ev.preventDefault();
   }
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the

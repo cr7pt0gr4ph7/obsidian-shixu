@@ -93,11 +93,12 @@ The title is what remains of the line after the plugin has removed every attribu
 
 ### Top-level task
 
-A task directly in the list, not a subtask. Boards, counts, quick filters, statistics and batch actions work on top-level tasks; subtasks travel with their parent.
+A task directly in the list, not a subtask. Boards, counts, quick filters, statistics, shelving and a card's "select all" work on top-level tasks; subtasks travel with their parent.
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:statistics-and-reports#KPI cards]]
-- defines:: [[openspec:task-operations#Batch actions]]
+
+Batch actions are the exception: subtasks can be selected one by one, see [[task-lifecycle#Batch actions#Subtasks in a selection]].
 
 ### Subtask
 

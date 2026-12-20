@@ -370,7 +370,7 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkboxes and closed drawer]]
-    it("closes the drawer and shows checkboxes instead of circles on top-level rows", async () => {
+    it("closes the drawer and shows checkboxes instead of circles", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub\n- [ ] b" }, settings: { defaultSection: "list" } });
       await h.click(line(h.row("a")));
       expect(h.detail).not.toBeNull();
@@ -380,9 +380,9 @@ describe("task rows", () => {
       expect(h.$(".sx-batch-chk", line(h.row("a")))).not.toBeNull();
       expect(h.$(".sx-circle", line(h.row("a")))).toBeNull();
       expect(h.$(".sx-batch-chk", line(h.row("b")))).not.toBeNull();
-      // subtasks keep their circle
-      expect(h.$(".sx-circle", h.row("sub"))).not.toBeNull();
-      expect(h.$(".sx-batch-chk", h.row("sub"))).toBeNull();
+      // subtasks get one too
+      expect(h.$(".sx-circle", h.row("sub"))).toBeNull();
+      expect(h.$(".sx-batch-chk", h.row("sub"))).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Deselect a row]]
@@ -748,6 +748,83 @@ describe("task rows", () => {
     });
   });
 
+  describe("batch selection of subtasks", () => {
+    const TREE = { files: { Home: "- [ ] a\n- [ ] p\n  - [ ] s1\n  - [ ] s2\n- [ ] b\n  - [ ] t" }, settings: { defaultSection: "list" as const } };
+    const ALL = ["a", "p", "s1", "s2", "b", "t"];
+    const box = (h: Harness, title: string) => h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement;
+    const shown = (h: Harness) => h.$$(".sx-task").map((r) => text(h.$(".sx-title-text", r)));
+    const checked = (h: Harness) => ALL.filter((x) => shown(h).includes(x) && box(h, x).checked);
+    async function batch(expand = ["p", "b"]) {
+      const h = await setup(TREE);
+      for (const t of expand) await h.click(h.$(".sx-chevron", h.row(t))!);
+      await h.click(h.button("Batch"));
+      return h;
+    }
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Select a subtask]]
+    it("selects a clicked subtask on its own", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s1")));
+      expect(checked(h)).toEqual(["s1"]);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.click(box(h, "s2"));
+      expect(checked(h)).toEqual(["s1", "s2"]);
+      await h.click(line(h.row("s1")), { ctrlKey: true });
+      expect(checked(h)).toEqual(["s2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range between top-level rows skips subtasks]]
+    it("leaves subtasks out of a range between top-level rows", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range ending at a subtask includes subtasks]]
+    it("includes the shown subtasks in a range that ends at a subtask", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("s2")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2"]);
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+      line(h.row("s1")).dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true); // no text selection
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range starting at a subtask includes subtasks]]
+    it("includes the shown subtasks in a range that starts at a subtask", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s2")));
+      await h.click(line(h.row("t")), { shiftKey: true });
+      expect(checked(h)).toEqual(["s2", "b", "t"]);
+      // Ctrl+Shift+click back to a top-level row: still a range with subtasks, since the anchor is one
+      await h.click(line(h.row("a")), { ctrlKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2", "b", "t"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks]]
+    it("skips the subtasks of collapsed tasks and keeps a selected subtask when its parent collapses", async () => {
+      const h = await batch(["p"]);
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("b")), { shiftKey: true });
+      expect(checked(h)).toEqual(["s1", "s2", "b"]);
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Select all leaves subtasks alone]]
+    it("leaves subtasks alone when selecting a whole card", async () => {
+      const h = await batch();
+      await h.click(h.$(".sx-list-sec-head > .sx-batch-all")!);
+      expect(checked(h)).toEqual(["a", "p", "b"]);
+      await h.click(line(h.row("t")));
+      expect((h.$(".sx-list-sec-head > .sx-batch-all") as HTMLInputElement).checked).toBe(true);
+      await h.click(h.$(".sx-list-sec-head > .sx-batch-all")!);
+      expect(checked(h)).toEqual(["t"]);
+    });
+  });
+
   describe("select all tasks of a card", () => {
     const all = (head: Element) => head.querySelector<HTMLInputElement>(":scope > .sx-batch-all");
     const checked = (h: Harness, root: ParentNode) =>
@@ -957,6 +1034,21 @@ describe("task rows", () => {
       const circle = box(h.$(".sx-circle", h.row("a"))!);
       await h.click(h.button("Batch"));
       expect(box(h.$(".sx-batch-chk", h.row("a"))!)).toEqual(circle);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Subtasks keep their layout]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("gives a subtask's checkbox the size and margins of its smaller circle (%s)", async (_, width) => {
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] s" }, settings: { defaultSection: "list" }, width });
+      obsidianCheckboxRule();
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      const circle = box(h.$(".sx-circle", h.row("s"))!);
+      await h.click(h.button("Batch"));
+      const chk = box(h.$(".sx-batch-chk", h.row("s"))!);
+      expect(chk).toEqual(circle);
+      expect(chk.width).not.toBe(box(h.$(".sx-batch-chk", line(h.row("a")))!).width);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Lined up with the rows]]
