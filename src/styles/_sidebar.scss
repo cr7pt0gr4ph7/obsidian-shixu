@@ -804,3 +804,12 @@
     color: var(--sx-primary);
   }
 }
+
+// The icon of "Unassigned" looks like a context icon but opens nothing
+.sx-list-ic.sx-unassigned-ic {
+  cursor: inherit;
+  &:hover {
+    transform: none;
+    background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 14%, transparent);
+  }
+}

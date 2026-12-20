@@ -317,6 +317,9 @@ describe("contexts", () => {
       expect(text(unassigned(h)!.querySelector(".sx-rail-label"))).toBe("Unassigned");
       expect(badge(unassigned(h)!)).toBe("2");
       expect(unassigned(h)!.querySelector(".sx-rail-more")).toBeNull();
+      const ic = unassigned(h)!.querySelector<HTMLElement>(".sx-list-ic")!;
+      expect(ic.classList).toContain("sx-list-ic-xs");
+      expect(ic.dataset.icon).toBe("inbox");
       expect(unassigned(h)!.getAttribute("aria-label")).toBe("Tasks that belong to no context");
       expect(unassigned(h)!.dataset.tooltipPosition).toBe("right");
     });

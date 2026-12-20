@@ -136,7 +136,7 @@ While contexts exist, the group ends with "Unassigned", chosen like a context, f
 
 The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
 
-An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip.
+An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
 Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
