@@ -49,3 +49,179 @@ groups:
         expect: {}
       - input: "明天 tomorrow 15:30 12/9 #tag"
         expect: { title: 明天 tomorrow, time: "15:30", due: 2026-12-09, tags: [tag] }
+
+  - name: All three languages together
+    languages: [zh, en, de]
+    cases:
+      - input: 周报 明天 下午3点 重要
+        expect: { title: 周报, due: 2026-12-06, time: "15:00", important: true }
+      - input: Report tomorrow 3pm important
+        expect: { title: Report, due: 2026-12-06, time: "15:00", important: true }
+      - input: Bericht morgen 15 Uhr wichtig
+        expect: { title: Bericht, due: 2026-12-06, time: "15:00", important: true }
+      - input: Mixed 明天 3pm wichtig
+        expect: { title: Mixed, due: 2026-12-06, time: "15:00", important: true }
+      - input: Mixed morgen 下午3点 urgent
+        expect: { title: Mixed, due: 2026-12-06, time: "15:00", urgent: true }
+      - input: Mixed every friday 15 Uhr 重要
+        expect: { title: Mixed, due: 2026-12-11, time: "15:00", repeat: every week, important: true }
+      - input: Mixed jeden Montag 9am 紧急
+        expect: { title: Mixed, due: 2026-12-07, time: "09:00", repeat: every week, urgent: true }
+      - input: Mixed 每2周 next friday dringend
+        expect: { title: Mixed, due: 2026-12-18, repeat: every 2 weeks, urgent: true }
+      - input: Mixed alle 3 days
+        expect: { title: Mixed, repeat: every 3 days }
+      - input: Mixed every 3 Tage
+        expect: { title: Mixed, repeat: every 3 days }
+      - input: Mixed nächsten friday
+        expect: { title: Mixed, due: 2026-12-18 }
+      - input: Mixed next Freitag
+        expect: { title: Mixed, due: 2026-12-18 }
+      - input: Mixed !!
+        expect: { title: Mixed, important: true, urgent: true }
+
+  - name: Each language's forms need that language
+    description: Every language-specific form is left in the title with only the other languages on
+    cases:
+      - input: x 3pm
+        languages: [zh, de]
+        expect: {}
+      - input: x 3pm
+        languages: []
+        expect: {}
+      - input: x 下午3点
+        languages: [en, de]
+        expect: {}
+      - input: x 下午3点
+        languages: []
+        expect: {}
+      - input: x 15 Uhr
+        languages: [zh, en]
+        expect: {}
+      - input: x 15 Uhr
+        languages: []
+        expect: {}
+      - input: x 12月9日
+        languages: [en, de]
+        expect: {}
+      - input: x 12月9日
+        languages: []
+        expect: {}
+      - input: x 9.12.
+        languages: [zh, en]
+        expect: {}
+      - input: x 9.12.
+        languages: []
+        expect: {}
+      - input: x tomorrow
+        languages: [zh, de]
+        expect: {}
+      - input: x tomorrow
+        languages: []
+        expect: {}
+      - input: x 明天
+        languages: [en, de]
+        expect: {}
+      - input: x 明天
+        languages: []
+        expect: {}
+      - input: x morgen
+        languages: [zh, en]
+        expect: {}
+      - input: x morgen
+        languages: []
+        expect: {}
+      - input: x important
+        languages: [zh, de]
+        expect: {}
+      - input: x important
+        languages: []
+        expect: {}
+      - input: x 重要
+        languages: [en, de]
+        expect: {}
+      - input: x 重要
+        languages: []
+        expect: {}
+      - input: x wichtig
+        languages: [zh, en]
+        expect: {}
+      - input: x wichtig
+        languages: []
+        expect: {}
+      - input: x every 2 weeks
+        languages: [zh, de]
+        expect: {}
+      - input: x every 2 weeks
+        languages: []
+        expect: {}
+      - input: x 每2周
+        languages: [en, de]
+        expect: {}
+      - input: x 每2周
+        languages: []
+        expect: {}
+      - input: x alle 2 Wochen
+        languages: [zh, en]
+        expect: {}
+      - input: x alle 2 Wochen
+        languages: []
+        expect: {}
+      - input: x every monday
+        languages: [zh, de]
+        expect: {}
+      - input: x every monday
+        languages: []
+        expect: {}
+      - input: x 每周一
+        languages: [en, de]
+        expect: {}
+      - input: x 每周一
+        languages: []
+        expect: {}
+      - input: x jeden Montag
+        languages: [zh, en]
+        expect: {}
+      - input: x jeden Montag
+        languages: []
+        expect: {}
+
+  - name: Language-neutral forms work with every language setting
+    cases:
+      - input: "Plan 2026-12-24 18:30 #work"
+        languages: []
+        expect: { title: Plan, due: 2026-12-24, time: "18:30", tags: [work] }
+      - input: "Plan 12/24 7:05 #a #b"
+        languages: []
+        expect: { title: Plan, due: 2026-12-24, time: "07:05", tags: [a, b] }
+      - input: "Plan 2026-12-24 18:30 #work"
+        languages: [zh]
+        expect: { title: Plan, due: 2026-12-24, time: "18:30", tags: [work] }
+      - input: "Plan 12/24 7:05 #a #b"
+        languages: [zh]
+        expect: { title: Plan, due: 2026-12-24, time: "07:05", tags: [a, b] }
+      - input: "Plan 2026-12-24 18:30 #work"
+        languages: [en]
+        expect: { title: Plan, due: 2026-12-24, time: "18:30", tags: [work] }
+      - input: "Plan 12/24 7:05 #a #b"
+        languages: [en]
+        expect: { title: Plan, due: 2026-12-24, time: "07:05", tags: [a, b] }
+      - input: "Plan 2026-12-24 18:30 #work"
+        languages: [de]
+        expect: { title: Plan, due: 2026-12-24, time: "18:30", tags: [work] }
+      - input: "Plan 12/24 7:05 #a #b"
+        languages: [de]
+        expect: { title: Plan, due: 2026-12-24, time: "07:05", tags: [a, b] }
+      - input: "Plan 2026-12-24 18:30 #work"
+        languages: [zh, en, de]
+        expect: { title: Plan, due: 2026-12-24, time: "18:30", tags: [work] }
+      - input: "Plan 12/24 7:05 #a #b"
+        languages: [zh, en, de]
+        expect: { title: Plan, due: 2026-12-24, time: "07:05", tags: [a, b] }
+
+  - name: German time with German off
+    description: "With German off, 9:30 is still a 24-hour time and Uhr stays in the title"
+    cases:
+      - input: "x 9:30 Uhr"
+        languages: [zh, en]
+        expect: { title: x Uhr, time: "09:30" }

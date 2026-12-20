@@ -67,3 +67,671 @@ groups:
     cases:
       - input: [x 30.2., x 25 Uhr, Release 1.2.3, Morgenrunde, Wochenendeinkauf]
         expect: {}
+
+  - name: Date keywords on a Saturday
+    cases:
+      - input: [Bericht heute, heute Bericht]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht morgen, morgen Bericht]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht übermorgen, übermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht uebermorgen, uebermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht in 3 tagen, in 3 tagen Bericht]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht wochenende, wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht am wochenende, am wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht dieses wochenende, dieses wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht kommendes wochenende, kommendes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächstes wochenende, nächstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht naechstes wochenende, naechstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht monatsende, monatsende Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: [Bericht ende des monats, ende des monats Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+
+  - name: Date keywords on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [Bericht heute, heute Bericht]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht morgen, morgen Bericht]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht übermorgen, übermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht uebermorgen, uebermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht in 3 tagen, in 3 tagen Bericht]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht wochenende, wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht am wochenende, am wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht dieses wochenende, dieses wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht kommendes wochenende, kommendes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächstes wochenende, nächstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-19 }
+      - input: [Bericht naechstes wochenende, naechstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-19 }
+      - input: [Bericht monatsende, monatsende Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: [Bericht ende des monats, ende des monats Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+
+  - name: Date keywords on a Wednesday
+    today: 2026-12-09
+    cases:
+      - input: [Bericht heute, heute Bericht]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht morgen, morgen Bericht]
+        expect: { title: Bericht, due: 2026-12-10 }
+      - input: [Bericht übermorgen, übermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-11 }
+      - input: [Bericht uebermorgen, uebermorgen Bericht]
+        expect: { title: Bericht, due: 2026-12-11 }
+      - input: [Bericht in 3 tagen, in 3 tagen Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht wochenende, wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht am wochenende, am wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht dieses wochenende, dieses wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht kommendes wochenende, kommendes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächstes wochenende, nächstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-19 }
+      - input: [Bericht naechstes wochenende, naechstes wochenende Bericht]
+        expect: { title: Bericht, due: 2026-12-19 }
+      - input: [Bericht monatsende, monatsende Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: [Bericht ende des monats, ende des monats Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+
+  - name: Date keywords in the middle of the title
+    cases:
+      - input: Bericht heute later
+        expect: { title: Bericht later, due: 2026-12-05 }
+      - input: Bericht morgen later
+        expect: { title: Bericht later, due: 2026-12-06 }
+      - input: Bericht übermorgen later
+        expect: { title: Bericht later, due: 2026-12-07 }
+      - input: Bericht uebermorgen later
+        expect: { title: Bericht later, due: 2026-12-07 }
+      - input: Bericht in 3 tagen later
+        expect: { title: Bericht later, due: 2026-12-08 }
+      - input: Bericht wochenende later
+        expect: { title: Bericht later, due: 2026-12-05 }
+      - input: Bericht am wochenende later
+        expect: { title: Bericht later, due: 2026-12-05 }
+      - input: Bericht dieses wochenende later
+        expect: { title: Bericht later, due: 2026-12-05 }
+      - input: Bericht kommendes wochenende later
+        expect: { title: Bericht later, due: 2026-12-12 }
+      - input: Bericht nächstes wochenende later
+        expect: { title: Bericht later, due: 2026-12-12 }
+      - input: Bericht naechstes wochenende later
+        expect: { title: Bericht later, due: 2026-12-12 }
+      - input: Bericht monatsende later
+        expect: { title: Bericht later, due: 2026-12-31 }
+      - input: Bericht ende des monats later
+        expect: { title: Bericht later, due: 2026-12-31 }
+
+  - name: End of month in different months
+    cases:
+      - input: Bericht monatsende
+        today: 2027-02-10
+        expect: { title: Bericht, due: 2027-02-28 }
+      - input: Bericht ende des monats
+        today: 2027-02-10
+        expect: { title: Bericht, due: 2027-02-28 }
+      - input: Bericht monatsende
+        today: 2028-02-10
+        expect: { title: Bericht, due: 2028-02-29 }
+      - input: Bericht ende des monats
+        today: 2028-02-10
+        expect: { title: Bericht, due: 2028-02-29 }
+      - input: Bericht monatsende
+        today: 2027-04-30
+        expect: { title: Bericht, due: 2027-04-30 }
+      - input: Bericht ende des monats
+        today: 2027-04-30
+        expect: { title: Bericht, due: 2027-04-30 }
+      - input: Bericht monatsende
+        today: 2026-12-31
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: Bericht ende des monats
+        today: 2026-12-31
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: Bericht monatsende
+        today: 2027-01-01
+        expect: { title: Bericht, due: 2027-01-31 }
+      - input: Bericht ende des monats
+        today: 2027-01-01
+        expect: { title: Bericht, due: 2027-01-31 }
+
+  - name: Relative dates across the year end
+    today: 2026-12-30
+    cases:
+      - input: Bericht heute
+        expect: { title: Bericht, due: 2026-12-30 }
+      - input: Bericht morgen
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: Bericht übermorgen
+        expect: { title: Bericht, due: 2027-01-01 }
+      - input: Bericht uebermorgen
+        expect: { title: Bericht, due: 2027-01-01 }
+      - input: Bericht in 3 tagen
+        expect: { title: Bericht, due: 2027-01-02 }
+      - input: Bericht wochenende
+        expect: { title: Bericht, due: 2027-01-02 }
+      - input: Bericht am wochenende
+        expect: { title: Bericht, due: 2027-01-02 }
+      - input: Bericht nächstes wochenende
+        expect: { title: Bericht, due: 2027-01-09 }
+      - input: Bericht naechstes wochenende
+        expect: { title: Bericht, due: 2027-01-09 }
+
+  - name: Weekdays on a Saturday
+    cases:
+      - input: [Bericht sonntag, Bericht diesen sonntag, Bericht dieser sonntag, Bericht diese sonntag, Bericht am sonntag]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht nächsten sonntag, Bericht nächster sonntag, Bericht nächste sonntag, Bericht naechsten sonntag, Bericht naechster sonntag, Bericht naechste sonntag]
+        expect: { title: Bericht, due: 2026-12-13 }
+      - input: [Bericht montag, Bericht diesen montag, Bericht dieser montag, Bericht diese montag, Bericht am montag]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht nächsten montag, Bericht nächster montag, Bericht nächste montag, Bericht naechsten montag, Bericht naechster montag, Bericht naechste montag]
+        expect: { title: Bericht, due: 2026-12-14 }
+      - input: [Bericht dienstag, Bericht diesen dienstag, Bericht dieser dienstag, Bericht diese dienstag, Bericht am dienstag]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht nächsten dienstag, Bericht nächster dienstag, Bericht nächste dienstag, Bericht naechsten dienstag, Bericht naechster dienstag, Bericht naechste dienstag]
+        expect: { title: Bericht, due: 2026-12-15 }
+      - input: [Bericht mittwoch, Bericht diesen mittwoch, Bericht dieser mittwoch, Bericht diese mittwoch, Bericht am mittwoch]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht nächsten mittwoch, Bericht nächster mittwoch, Bericht nächste mittwoch, Bericht naechsten mittwoch, Bericht naechster mittwoch, Bericht naechste mittwoch]
+        expect: { title: Bericht, due: 2026-12-16 }
+      - input: [Bericht donnerstag, Bericht diesen donnerstag, Bericht dieser donnerstag, Bericht diese donnerstag, Bericht am donnerstag]
+        expect: { title: Bericht, due: 2026-12-10 }
+      - input: [Bericht nächsten donnerstag, Bericht nächster donnerstag, Bericht nächste donnerstag, Bericht naechsten donnerstag, Bericht naechster donnerstag, Bericht naechste donnerstag]
+        expect: { title: Bericht, due: 2026-12-17 }
+      - input: [Bericht freitag, Bericht diesen freitag, Bericht dieser freitag, Bericht diese freitag, Bericht am freitag]
+        expect: { title: Bericht, due: 2026-12-11 }
+      - input: [Bericht nächsten freitag, Bericht nächster freitag, Bericht nächste freitag, Bericht naechsten freitag, Bericht naechster freitag, Bericht naechste freitag]
+        expect: { title: Bericht, due: 2026-12-18 }
+      - input: [Bericht samstag, Bericht sonnabend, Bericht diesen samstag, Bericht dieser samstag, Bericht diese samstag, Bericht am samstag]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht nächsten samstag, Bericht nächster samstag, Bericht nächste samstag, Bericht naechsten samstag, Bericht naechster samstag, Bericht naechste samstag, Bericht nächsten sonnabend]
+        expect: { title: Bericht, due: 2026-12-12 }
+
+  - name: Weekdays on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [Bericht sonntag, Bericht diesen sonntag, Bericht dieser sonntag, Bericht diese sonntag, Bericht am sonntag]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht nächsten sonntag, Bericht nächster sonntag, Bericht nächste sonntag, Bericht naechsten sonntag, Bericht naechster sonntag, Bericht naechste sonntag]
+        expect: { title: Bericht, due: 2026-12-13 }
+      - input: [Bericht montag, Bericht diesen montag, Bericht dieser montag, Bericht diese montag, Bericht am montag]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht nächsten montag, Bericht nächster montag, Bericht nächste montag, Bericht naechsten montag, Bericht naechster montag, Bericht naechste montag]
+        expect: { title: Bericht, due: 2026-12-14 }
+      - input: [Bericht dienstag, Bericht diesen dienstag, Bericht dieser dienstag, Bericht diese dienstag, Bericht am dienstag]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht nächsten dienstag, Bericht nächster dienstag, Bericht nächste dienstag, Bericht naechsten dienstag, Bericht naechster dienstag, Bericht naechste dienstag]
+        expect: { title: Bericht, due: 2026-12-15 }
+      - input: [Bericht mittwoch, Bericht diesen mittwoch, Bericht dieser mittwoch, Bericht diese mittwoch, Bericht am mittwoch]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht nächsten mittwoch, Bericht nächster mittwoch, Bericht nächste mittwoch, Bericht naechsten mittwoch, Bericht naechster mittwoch, Bericht naechste mittwoch]
+        expect: { title: Bericht, due: 2026-12-16 }
+      - input: [Bericht donnerstag, Bericht diesen donnerstag, Bericht dieser donnerstag, Bericht diese donnerstag, Bericht am donnerstag]
+        expect: { title: Bericht, due: 2026-12-10 }
+      - input: [Bericht nächsten donnerstag, Bericht nächster donnerstag, Bericht nächste donnerstag, Bericht naechsten donnerstag, Bericht naechster donnerstag, Bericht naechste donnerstag]
+        expect: { title: Bericht, due: 2026-12-17 }
+      - input: [Bericht freitag, Bericht diesen freitag, Bericht dieser freitag, Bericht diese freitag, Bericht am freitag]
+        expect: { title: Bericht, due: 2026-12-11 }
+      - input: [Bericht nächsten freitag, Bericht nächster freitag, Bericht nächste freitag, Bericht naechsten freitag, Bericht naechster freitag, Bericht naechste freitag]
+        expect: { title: Bericht, due: 2026-12-18 }
+      - input: [Bericht samstag, Bericht sonnabend, Bericht diesen samstag, Bericht dieser samstag, Bericht diese samstag, Bericht am samstag]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächsten samstag, Bericht nächster samstag, Bericht nächste samstag, Bericht naechsten samstag, Bericht naechster samstag, Bericht naechste samstag, Bericht nächsten sonnabend]
+        expect: { title: Bericht, due: 2026-12-19 }
+
+  - name: Weekdays on a Wednesday
+    today: 2026-12-09
+    cases:
+      - input: [Bericht sonntag, Bericht diesen sonntag, Bericht dieser sonntag, Bericht diese sonntag, Bericht am sonntag]
+        expect: { title: Bericht, due: 2026-12-13 }
+      - input: [Bericht nächsten sonntag, Bericht nächster sonntag, Bericht nächste sonntag, Bericht naechsten sonntag, Bericht naechster sonntag, Bericht naechste sonntag]
+        expect: { title: Bericht, due: 2026-12-20 }
+      - input: [Bericht montag, Bericht diesen montag, Bericht dieser montag, Bericht diese montag, Bericht am montag]
+        expect: { title: Bericht, due: 2026-12-14 }
+      - input: [Bericht nächsten montag, Bericht nächster montag, Bericht nächste montag, Bericht naechsten montag, Bericht naechster montag, Bericht naechste montag]
+        expect: { title: Bericht, due: 2026-12-21 }
+      - input: [Bericht dienstag, Bericht diesen dienstag, Bericht dieser dienstag, Bericht diese dienstag, Bericht am dienstag]
+        expect: { title: Bericht, due: 2026-12-15 }
+      - input: [Bericht nächsten dienstag, Bericht nächster dienstag, Bericht nächste dienstag, Bericht naechsten dienstag, Bericht naechster dienstag, Bericht naechste dienstag]
+        expect: { title: Bericht, due: 2026-12-22 }
+      - input: [Bericht mittwoch, Bericht diesen mittwoch, Bericht dieser mittwoch, Bericht diese mittwoch, Bericht am mittwoch]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht nächsten mittwoch, Bericht nächster mittwoch, Bericht nächste mittwoch, Bericht naechsten mittwoch, Bericht naechster mittwoch, Bericht naechste mittwoch]
+        expect: { title: Bericht, due: 2026-12-16 }
+      - input: [Bericht donnerstag, Bericht diesen donnerstag, Bericht dieser donnerstag, Bericht diese donnerstag, Bericht am donnerstag]
+        expect: { title: Bericht, due: 2026-12-10 }
+      - input: [Bericht nächsten donnerstag, Bericht nächster donnerstag, Bericht nächste donnerstag, Bericht naechsten donnerstag, Bericht naechster donnerstag, Bericht naechste donnerstag]
+        expect: { title: Bericht, due: 2026-12-17 }
+      - input: [Bericht freitag, Bericht diesen freitag, Bericht dieser freitag, Bericht diese freitag, Bericht am freitag]
+        expect: { title: Bericht, due: 2026-12-11 }
+      - input: [Bericht nächsten freitag, Bericht nächster freitag, Bericht nächste freitag, Bericht naechsten freitag, Bericht naechster freitag, Bericht naechste freitag]
+        expect: { title: Bericht, due: 2026-12-18 }
+      - input: [Bericht samstag, Bericht sonnabend, Bericht diesen samstag, Bericht dieser samstag, Bericht diese samstag, Bericht am samstag]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächsten samstag, Bericht nächster samstag, Bericht nächste samstag, Bericht naechsten samstag, Bericht naechster samstag, Bericht naechste samstag, Bericht nächsten sonnabend]
+        expect: { title: Bericht, due: 2026-12-19 }
+
+  - name: Repeat keywords
+    cases:
+      - input: [Bericht täglich, täglich Bericht]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht taeglich, taeglich Bericht]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht jeden tag, jeden tag Bericht]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht werktags, werktags Bericht]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht jeden werktag, jeden werktag Bericht]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht an werktagen, an werktagen Bericht]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht wöchentlich, wöchentlich Bericht]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht woechentlich, woechentlich Bericht]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht jede woche, jede woche Bericht]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht monatlich, monatlich Bericht]
+        expect: { title: Bericht, repeat: every month }
+      - input: [Bericht jeden monat, jeden monat Bericht]
+        expect: { title: Bericht, repeat: every month }
+      - input: [Bericht jährlich, jährlich Bericht]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht jaehrlich, jaehrlich Bericht]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht jedes jahr, jedes jahr Bericht]
+        expect: { title: Bericht, repeat: every year }
+
+  - name: Repeat intervals
+    cases:
+      - input: [Bericht jeden 1 tag, Bericht jeden 1 tage, Bericht jeden 1 tagen, Bericht jede 1 tag, Bericht jede 1 tage, Bericht jede 1 tagen, Bericht jedes 1 tag, Bericht jedes 1 tage, Bericht jedes 1 tagen, Bericht alle 1 tag, Bericht alle 1 tage, Bericht alle 1 tagen]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht jeden 2 tag, Bericht jeden 2 tage, Bericht jeden 2 tagen, Bericht jede 2 tag, Bericht jede 2 tage, Bericht jede 2 tagen, Bericht jedes 2 tag, Bericht jedes 2 tage, Bericht jedes 2 tagen, Bericht alle 2 tag, Bericht alle 2 tage, Bericht alle 2 tagen]
+        expect: { title: Bericht, repeat: every 2 days }
+      - input: [Bericht jeden 3 tag, Bericht jeden 3 tage, Bericht jeden 3 tagen, Bericht jede 3 tag, Bericht jede 3 tage, Bericht jede 3 tagen, Bericht jedes 3 tag, Bericht jedes 3 tage, Bericht jedes 3 tagen, Bericht alle 3 tag, Bericht alle 3 tage, Bericht alle 3 tagen]
+        expect: { title: Bericht, repeat: every 3 days }
+      - input: [Bericht jeden 12 tag, Bericht jeden 12 tage, Bericht jeden 12 tagen, Bericht jede 12 tag, Bericht jede 12 tage, Bericht jede 12 tagen, Bericht jedes 12 tag, Bericht jedes 12 tage, Bericht jedes 12 tagen, Bericht alle 12 tag, Bericht alle 12 tage, Bericht alle 12 tagen]
+        expect: { title: Bericht, repeat: every 12 days }
+      - input: [Bericht jeden 1 woche, Bericht jeden 1 wochen, Bericht jede 1 woche, Bericht jede 1 wochen, Bericht jedes 1 woche, Bericht jedes 1 wochen, Bericht alle 1 woche, Bericht alle 1 wochen]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht jeden 2 woche, Bericht jeden 2 wochen, Bericht jede 2 woche, Bericht jede 2 wochen, Bericht jedes 2 woche, Bericht jedes 2 wochen, Bericht alle 2 woche, Bericht alle 2 wochen]
+        expect: { title: Bericht, repeat: every 2 weeks }
+      - input: [Bericht jeden 3 woche, Bericht jeden 3 wochen, Bericht jede 3 woche, Bericht jede 3 wochen, Bericht jedes 3 woche, Bericht jedes 3 wochen, Bericht alle 3 woche, Bericht alle 3 wochen]
+        expect: { title: Bericht, repeat: every 3 weeks }
+      - input: [Bericht jeden 12 woche, Bericht jeden 12 wochen, Bericht jede 12 woche, Bericht jede 12 wochen, Bericht jedes 12 woche, Bericht jedes 12 wochen, Bericht alle 12 woche, Bericht alle 12 wochen]
+        expect: { title: Bericht, repeat: every 12 weeks }
+      - input: [Bericht jeden 1 monat, Bericht jeden 1 monate, Bericht jeden 1 monaten, Bericht jede 1 monat, Bericht jede 1 monate, Bericht jede 1 monaten, Bericht jedes 1 monat, Bericht jedes 1 monate, Bericht jedes 1 monaten, Bericht alle 1 monat, Bericht alle 1 monate, Bericht alle 1 monaten]
+        expect: { title: Bericht, repeat: every month }
+      - input: [Bericht jeden 2 monat, Bericht jeden 2 monate, Bericht jeden 2 monaten, Bericht jede 2 monat, Bericht jede 2 monate, Bericht jede 2 monaten, Bericht jedes 2 monat, Bericht jedes 2 monate, Bericht jedes 2 monaten, Bericht alle 2 monat, Bericht alle 2 monate, Bericht alle 2 monaten]
+        expect: { title: Bericht, repeat: every 2 months }
+      - input: [Bericht jeden 3 monat, Bericht jeden 3 monate, Bericht jeden 3 monaten, Bericht jede 3 monat, Bericht jede 3 monate, Bericht jede 3 monaten, Bericht jedes 3 monat, Bericht jedes 3 monate, Bericht jedes 3 monaten, Bericht alle 3 monat, Bericht alle 3 monate, Bericht alle 3 monaten]
+        expect: { title: Bericht, repeat: every 3 months }
+      - input: [Bericht jeden 12 monat, Bericht jeden 12 monate, Bericht jeden 12 monaten, Bericht jede 12 monat, Bericht jede 12 monate, Bericht jede 12 monaten, Bericht jedes 12 monat, Bericht jedes 12 monate, Bericht jedes 12 monaten, Bericht alle 12 monat, Bericht alle 12 monate, Bericht alle 12 monaten]
+        expect: { title: Bericht, repeat: every 12 months }
+      - input: [Bericht jeden 1 jahr, Bericht jeden 1 jahre, Bericht jeden 1 jahren, Bericht jede 1 jahr, Bericht jede 1 jahre, Bericht jede 1 jahren, Bericht jedes 1 jahr, Bericht jedes 1 jahre, Bericht jedes 1 jahren, Bericht alle 1 jahr, Bericht alle 1 jahre, Bericht alle 1 jahren]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht jeden 2 jahr, Bericht jeden 2 jahre, Bericht jeden 2 jahren, Bericht jede 2 jahr, Bericht jede 2 jahre, Bericht jede 2 jahren, Bericht jedes 2 jahr, Bericht jedes 2 jahre, Bericht jedes 2 jahren, Bericht alle 2 jahr, Bericht alle 2 jahre, Bericht alle 2 jahren]
+        expect: { title: Bericht, repeat: every 2 years }
+      - input: [Bericht jeden 3 jahr, Bericht jeden 3 jahre, Bericht jeden 3 jahren, Bericht jede 3 jahr, Bericht jede 3 jahre, Bericht jede 3 jahren, Bericht jedes 3 jahr, Bericht jedes 3 jahre, Bericht jedes 3 jahren, Bericht alle 3 jahr, Bericht alle 3 jahre, Bericht alle 3 jahren]
+        expect: { title: Bericht, repeat: every 3 years }
+      - input: [Bericht jeden 12 jahr, Bericht jeden 12 jahre, Bericht jeden 12 jahren, Bericht jede 12 jahr, Bericht jede 12 jahre, Bericht jede 12 jahren, Bericht jedes 12 jahr, Bericht jedes 12 jahre, Bericht jedes 12 jahren, Bericht alle 12 jahr, Bericht alle 12 jahre, Bericht alle 12 jahren]
+        expect: { title: Bericht, repeat: every 12 years }
+
+  - name: Interval of zero is left in the title
+    cases:
+      - input: Bericht jeden 0 tagen
+        expect: {}
+      - input: Bericht jeden 0 wochen
+        expect: {}
+      - input: Bericht jeden 0 monaten
+        expect: {}
+      - input: Bericht jeden 0 jahren
+        expect: {}
+
+  - name: "Weekly repeat on each weekday, on a Saturday"
+    cases:
+      - input: Bericht jeden sonntag
+        expect: { title: Bericht, due: 2026-12-06, repeat: every week }
+      - input: Bericht jeden montag
+        expect: { title: Bericht, due: 2026-12-07, repeat: every week }
+      - input: Bericht jeden dienstag
+        expect: { title: Bericht, due: 2026-12-08, repeat: every week }
+      - input: Bericht jeden mittwoch
+        expect: { title: Bericht, due: 2026-12-09, repeat: every week }
+      - input: Bericht jeden donnerstag
+        expect: { title: Bericht, due: 2026-12-10, repeat: every week }
+      - input: Bericht jeden freitag
+        expect: { title: Bericht, due: 2026-12-11, repeat: every week }
+      - input: [Bericht jeden samstag, Bericht jeden sonnabend]
+        expect: { title: Bericht, due: 2026-12-05, repeat: every week }
+
+  - name: "Weekly repeat on each weekday, on a Wednesday"
+    today: 2026-12-09
+    cases:
+      - input: Bericht jeden sonntag
+        expect: { title: Bericht, due: 2026-12-13, repeat: every week }
+      - input: Bericht jeden montag
+        expect: { title: Bericht, due: 2026-12-14, repeat: every week }
+      - input: Bericht jeden dienstag
+        expect: { title: Bericht, due: 2026-12-15, repeat: every week }
+      - input: Bericht jeden mittwoch
+        expect: { title: Bericht, due: 2026-12-09, repeat: every week }
+      - input: Bericht jeden donnerstag
+        expect: { title: Bericht, due: 2026-12-10, repeat: every week }
+      - input: Bericht jeden freitag
+        expect: { title: Bericht, due: 2026-12-11, repeat: every week }
+      - input: [Bericht jeden samstag, Bericht jeden sonnabend]
+        expect: { title: Bericht, due: 2026-12-12, repeat: every week }
+
+  - name: Priority keywords
+    cases:
+      - input: [Bericht wichtig, wichtig Bericht, Bericht WICHTIG]
+        expect: { title: Bericht, important: true }
+      - input: [Bericht dringend, dringend Bericht, Bericht DRINGEND]
+        expect: { title: Bericht, urgent: true }
+      - input: [Bericht wichtig und dringend, wichtig und dringend Bericht]
+        expect: { title: Bericht, important: true, urgent: true }
+      - input: [Bericht dringend und wichtig, dringend und wichtig Bericht]
+        expect: { title: Bericht, important: true, urgent: true }
+      - input: [Bericht !!, "!! Bericht"]
+        expect: { title: Bericht, important: true, urgent: true }
+      - input: [Bericht wichtig dringend, Bericht dringend wichtig]
+        expect: { title: Bericht, important: true, urgent: true }
+
+  - name: Keywords inside longer words
+    description: A keyword glued to other letters is part of the title
+    cases:
+      - input: [Bericht dienstagx, Bericht xdienstag]
+        expect: {}
+      - input: [Bericht donnerstagx, Bericht xdonnerstag]
+        expect: {}
+      - input: [Bericht dringendx, Bericht xdringend]
+        expect: {}
+      - input: [Bericht freitagx, Bericht xfreitag]
+        expect: {}
+      - input: [Bericht heutex, Bericht xheute]
+        expect: {}
+      - input: [Bericht jaehrlichx, Bericht xjaehrlich]
+        expect: {}
+      - input: [Bericht jährlichx, Bericht xjährlich]
+        expect: {}
+      - input: [Bericht mittwochx, Bericht xmittwoch]
+        expect: {}
+      - input: [Bericht monatlichx, Bericht xmonatlich]
+        expect: {}
+      - input: [Bericht monatsendex, Bericht xmonatsende]
+        expect: {}
+      - input: [Bericht montagx, Bericht xmontag]
+        expect: {}
+      - input: [Bericht morgenx, Bericht xmorgen]
+        expect: {}
+      - input: [Bericht samstagx, Bericht xsamstag]
+        expect: {}
+      - input: [Bericht sonnabendx, Bericht xsonnabend]
+        expect: {}
+      - input: [Bericht sonntagx, Bericht xsonntag]
+        expect: {}
+      - input: [Bericht taeglichx, Bericht xtaeglich]
+        expect: {}
+      - input: [Bericht täglichx, Bericht xtäglich]
+        expect: {}
+      - input: [Bericht uebermorgenx, Bericht xuebermorgen]
+        expect: {}
+      - input: [Bericht werktagsx, Bericht xwerktags]
+        expect: {}
+      - input: [Bericht wichtigx, Bericht xwichtig]
+        expect: {}
+      - input: [Bericht wochenendex, Bericht xwochenende]
+        expect: {}
+      - input: [Bericht woechentlichx, Bericht xwoechentlich]
+        expect: {}
+      - input: [Bericht wöchentlichx, Bericht xwöchentlich]
+        expect: {}
+      - input: [Bericht übermorgenx, Bericht xübermorgen]
+        expect: {}
+      - input: [Bericht !!!, Bericht!!, "!!Bericht"]
+        expect: {}
+
+  - name: Upper and mixed case
+    cases:
+      - input: [Bericht HEUTE, Bericht Heute]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht MORGEN, Bericht Morgen]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht ÜBERMORGEN, Bericht Übermorgen]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht UEBERMORGEN, Bericht Uebermorgen]
+        expect: { title: Bericht, due: 2026-12-07 }
+      - input: [Bericht IN 3 TAGEN, Bericht In 3 Tagen]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht WOCHENENDE, Bericht Wochenende]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht AM WOCHENENDE, Bericht Am Wochenende]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht DIESES WOCHENENDE, Bericht Dieses Wochenende]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht KOMMENDES WOCHENENDE, Bericht Kommendes Wochenende]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht NÄCHSTES WOCHENENDE, Bericht Nächstes Wochenende]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht NAECHSTES WOCHENENDE, Bericht Naechstes Wochenende]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht MONATSENDE, Bericht Monatsende]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: [Bericht ENDE DES MONATS, Bericht Ende Des Monats]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: [Bericht TÄGLICH, Bericht Täglich]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht TAEGLICH, Bericht Taeglich]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht JEDEN TAG, Bericht Jeden Tag]
+        expect: { title: Bericht, repeat: every day }
+      - input: [Bericht WERKTAGS, Bericht Werktags]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht JEDEN WERKTAG, Bericht Jeden Werktag]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht AN WERKTAGEN, Bericht An Werktagen]
+        expect: { title: Bericht, repeat: every weekday }
+      - input: [Bericht WÖCHENTLICH, Bericht Wöchentlich]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht WOECHENTLICH, Bericht Woechentlich]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht JEDE WOCHE, Bericht Jede Woche]
+        expect: { title: Bericht, repeat: every week }
+      - input: [Bericht MONATLICH, Bericht Monatlich]
+        expect: { title: Bericht, repeat: every month }
+      - input: [Bericht JEDEN MONAT, Bericht Jeden Monat]
+        expect: { title: Bericht, repeat: every month }
+      - input: [Bericht JÄHRLICH, Bericht Jährlich]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht JAEHRLICH, Bericht Jaehrlich]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht JEDES JAHR, Bericht Jedes Jahr]
+        expect: { title: Bericht, repeat: every year }
+      - input: [Bericht NÄCHSTEN FREITAG, Bericht Nächsten Freitag]
+        expect: { title: Bericht, due: 2026-12-18 }
+      - input: [Bericht JEDEN 2 WOCHEN, Bericht Alle 2 Wochen]
+        expect: { title: Bericht, repeat: every 2 weeks }
+
+  - name: Whitespace
+    description: Spaces inside multi-word keywords may be any whitespace; the title's spaces are collapsed
+    cases:
+      - input: [Bericht in   3   tagen, "Bericht in\t3\ttagen"]
+        expect: { title: Bericht, due: 2026-12-08 }
+      - input: [Bericht am   wochenende, "Bericht am\twochenende"]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht dieses   wochenende, "Bericht dieses\twochenende"]
+        expect: { title: Bericht, due: 2026-12-05 }
+      - input: [Bericht kommendes   wochenende, "Bericht kommendes\twochenende"]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht nächstes   wochenende, "Bericht nächstes\twochenende"]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht naechstes   wochenende, "Bericht naechstes\twochenende"]
+        expect: { title: Bericht, due: 2026-12-12 }
+      - input: [Bericht ende   des   monats, "Bericht ende\tdes\tmonats"]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: ["  Bericht   morgen  ", "Bericht\tmorgen"]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: a  b   morgen  c
+        expect: { title: a b c, due: 2026-12-06 }
+      - input: "  a   b  "
+        expect: { title: a b }
+
+  - name: Only keywords
+    cases:
+      - input: morgen
+        expect: { due: 2026-12-06 }
+      - input: morgen wichtig
+        expect: { due: 2026-12-06, important: true }
+      - input: täglich dringend
+        expect: { repeat: every day, urgent: true }
+      - input: "freitag #x"
+        expect: { due: 2026-12-11, tags: [x] }
+
+  - name: Tags named like keywords
+    cases:
+      - input: "Bericht #morgen"
+        expect: { title: Bericht, tags: [morgen] }
+      - input: "Bericht #wichtig"
+        expect: { title: Bericht, tags: [wichtig] }
+      - input: "Bericht #täglich"
+        expect: { title: Bericht, tags: [täglich] }
+      - input: "Bericht #freitag"
+        expect: { title: Bericht, tags: [freitag] }
+      - input: "Bericht #morgen morgen"
+        expect: { title: Bericht, due: 2026-12-06, tags: [morgen] }
+
+  - name: German times
+    cases:
+      - input: [Bericht 15 Uhr, 15 Uhr Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: [Bericht 15Uhr, 15Uhr Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: [Bericht 15 uhr, 15 uhr Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: [Bericht 15 UHR, 15 UHR Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: [Bericht um 15 Uhr, um 15 Uhr Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: [Bericht Um 15 Uhr, Um 15 Uhr Bericht]
+        expect: { title: Bericht, time: "15:00" }
+      - input: ["Bericht 9:30 Uhr", "9:30 Uhr Bericht"]
+        expect: { title: Bericht, time: "09:30" }
+      - input: [Bericht 9.30 Uhr, 9.30 Uhr Bericht]
+        expect: { title: Bericht, time: "09:30" }
+      - input: [Bericht um 9.30 Uhr, um 9.30 Uhr Bericht]
+        expect: { title: Bericht, time: "09:30" }
+      - input: ["Bericht 09:05 Uhr", "09:05 Uhr Bericht"]
+        expect: { title: Bericht, time: "09:05" }
+      - input: [Bericht 0 Uhr, 0 Uhr Bericht]
+        expect: { title: Bericht, time: "00:00" }
+      - input: ["Bericht 23:59 Uhr", "23:59 Uhr Bericht"]
+        expect: { title: Bericht, time: "23:59" }
+      - input: [Bericht 12 Uhr, 12 Uhr Bericht]
+        expect: { title: Bericht, time: "12:00" }
+      - input: Bericht 24 Uhr
+        expect: {}
+      - input: "Bericht 9:60 Uhr"
+        expect: {}
+      - input: Bericht 15 Uhrzeit
+        expect: {}
+      - input: Bericht um 15
+        expect: {}
+      - input: Bericht 15 Uhrx
+        expect: {}
+
+  - name: German day and month
+    cases:
+      - input: [Bericht 9.12., 9.12. Bericht]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht 09.12., 09.12. Bericht]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht 9.12.2026, 9.12.2026 Bericht]
+        expect: { title: Bericht, due: 2026-12-09 }
+      - input: [Bericht 6.1., 6.1. Bericht]
+        expect: { title: Bericht, due: 2027-01-06 }
+      - input: [Bericht 8.6., 8.6. Bericht]
+        expect: { title: Bericht, due: 2026-06-08 }
+      - input: [Bericht 7.6., 7.6. Bericht]
+        expect: { title: Bericht, due: 2027-06-07 }
+      - input: [Bericht 29.2.2028, 29.2.2028 Bericht]
+        expect: { title: Bericht, due: 2028-02-29 }
+      - input: [Bericht 1.1.2030, 1.1.2030 Bericht]
+        expect: { title: Bericht, due: 2030-01-01 }
+      - input: [Bericht 31.12., 31.12. Bericht]
+        expect: { title: Bericht, due: 2026-12-31 }
+      - input: Bericht 29.2.2027
+        expect: {}
+      - input: Bericht 31.4.
+        expect: {}
+      - input: Bericht 1.13.
+        expect: {}
+      - input: Bericht 0.5.
+        expect: {}
+      - input: Bericht 32.1.
+        expect: {}
+      - input: Bericht 9.12
+        expect: {}
+      - input: Bericht 9.12.26
+        expect: {}
+      - input: Bericht 1.2.3
+        expect: {}
+
+  - name: Several features in one text
+    description: "Date, time, repeat rule, priority and tags together, in different orders"
+    cases:
+      - input: "Bericht morgen 15 Uhr wichtig #arbeit"
+        expect: { title: Bericht, due: 2026-12-06, time: "15:00", important: true, tags: [arbeit] }
+      - input: "#arbeit wichtig um 15 Uhr morgen Bericht"
+        expect: { title: Bericht, due: 2026-12-06, time: "15:00", important: true, tags: [arbeit] }
+      - input: "Standup werktags 9:30 Uhr #team"
+        expect: { title: Standup, time: "09:30", repeat: every weekday, tags: [team] }
+      - input: Retro alle 2 Wochen nächsten Freitag 16 Uhr dringend
+        expect: { title: Retro, due: 2026-12-18, time: "16:00", repeat: every 2 weeks, urgent: true }
+      - input: Miete monatlich monatsende wichtig
+        expect: { title: Miete, due: 2026-12-31, repeat: every month, important: true }
+      - input: "Mittagessen jeden Freitag um 12 Uhr #team"
+        expect: { title: Mittagessen, due: 2026-12-11, time: "12:00", repeat: every week, tags: [team] }
+      - input: Geburtstag jährlich 9.12.
+        expect: { title: Geburtstag, due: 2026-12-09, repeat: every year }
+      - input: Wandern nächstes Wochenende um 7 Uhr
+        expect: { title: Wandern, due: 2026-12-12, time: "07:00" }
+      - input: "Störung heute !! #betrieb"
+        expect: { title: Störung, due: 2026-12-05, important: true, urgent: true, tags: [betrieb] }
+      - input: "Sport täglich 6:30 Uhr"
+        expect: { title: Sport, time: "06:30", repeat: every day }
+      - input: Steuer 15.4.2027 9 Uhr wichtig und dringend
+        expect: { title: Steuer, due: 2027-04-15, time: "09:00", important: true, urgent: true }
+      - input: Oma anrufen am Wochenende 17 Uhr
+        expect: { title: Oma anrufen, due: 2026-12-05, time: "17:00" }
+      - input: Review in 3 Tagen dringend wichtig
+        expect: { title: Review, due: 2026-12-08, important: true, urgent: true }
+      - input: "Treffen am Montag um 10:00 Uhr"
+        expect: { title: Treffen, due: 2026-12-07, time: "10:00" }
+      - input: "Einkaufen übermorgen #küche #bücher/größe"
+        expect: { title: Einkaufen, due: 2026-12-07, tags: [küche, bücher/größe] }
