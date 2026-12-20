@@ -4,6 +4,14 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
+// The sidebar's width, set on `.sx-rail` while its border is dragged. Not inherited, so changing it restyles the
+// sidebar alone, not every element in it.
+@property --sx-rail-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 196px;
+}
+
 .sx-rail {
   width: var(--sx-rail-width, 196px);
   flex: 0 0 var(--sx-rail-width, 196px);

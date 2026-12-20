@@ -11,7 +11,7 @@
   import SearchBox from "./SearchBox.svelte";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
-  import { fitLayout, isPhoneWindow, measureHeader } from "./fit";
+  import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
     copyMonthlyReport,
@@ -70,7 +70,8 @@
       return;
     }
     if (remeasure || !breakpoints) breakpoints = measureHeader(el);
-    const railWidth = clampRailWidth(ctx.store.getSettings().railWidth);
+    // The width the sidebar has now, not the saved one: while it is dragged, only the CSS variable follows
+    const railWidth = currentRailWidth(ctx.contentEl.querySelector(".sx-rail"), clampRailWidth(ctx.store.getSettings().railWidth));
     const { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
     compact = level;
     // A drawer left open would cover the board once the sidebar is shown beside it again

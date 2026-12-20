@@ -856,7 +856,7 @@ describe("settings", () => {
       expect(before).toEqual(["Work", "Home", "Area", "Plan"]);
 
       await h.restart();
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("260px");
       expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(before);
       expect(h.$(".sx-rail-folder-item")).not.toBeNull();
       const ic = h.railItem("Work").querySelector(".sx-list-ic")!;

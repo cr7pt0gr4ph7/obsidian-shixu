@@ -3,7 +3,7 @@
   import type { ShixuViewContext } from "./context.svelte";
   import Rail from "./rail/Rail.svelte";
   import RailResizer from "./rail/RailResizer.svelte";
-  import { clampRailWidth } from "./rail/rail";
+  import { clampRailWidth, setRailWidth } from "./rail/rail";
   import Header from "./header/Header.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
@@ -13,7 +13,7 @@
 
   $effect(() => {
     void ctx.rev;
-    ctx.contentEl.style.setProperty("--sx-rail-width", `${clampRailWidth(ctx.store.getSettings().railWidth)}px`);
+    setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
   });
 </script>
 

@@ -185,6 +185,11 @@ their tooltip.
 - **WHEN** the pane becomes wide enough for the full labels
 - **THEN** the header shows them again
 
+#### Scenario: Sidebar resized
+- **GIVEN** "My day" is shown with the sidebar beside the header
+- **WHEN** the user drags the sidebar's border, narrowing or widening the header
+- **THEN** the header takes or drops collapse steps for the width it has with the sidebar's new width while the border is dragged and after it is released, never wrapping onto a second line
+
 ### Requirement: Sort mode
 
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,

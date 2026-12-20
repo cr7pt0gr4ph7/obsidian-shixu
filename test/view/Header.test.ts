@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "../../src/i18n";
 import Header from "../../src/view/header/Header.svelte";
-import { applyHeaderLevel, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader } from "../../src/view/header/fit";
+import { applyHeaderLevel, currentRailWidth, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader } from "../../src/view/header/fit";
 import { makeContext } from "./context";
 
 /**
@@ -136,6 +136,29 @@ describe("fitLayout", () => {
     const root = fakeRoot(732, header, 16);
     expect(fitLayout(root, header, [560, 560, 560, 560], 150, false)).toEqual({ level: 4, drawer: true });
     expect(fitLayout(root, header, [550, 550, 550, 550], 150, false)).toEqual({ level: 0, drawer: false });
+  });
+});
+
+describe("currentRailWidth", () => {
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Sidebar resized]]
+  it("follows the sidebar's width while its border is dragged, before the setting is saved", () => {
+    // A 1556 pixel view with a 196 pixel sidebar (saved) leaves 1360 pixels: too narrow for a 1380 pixel header
+    const header = fakeHeader(1380, []);
+    const root = fakeRoot(1556, header);
+    const bp = [1380, 1330, 1280, 1180];
+    const rail = document.createElement("div");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(1);
+    // Dragged to its narrowest: 1406 pixels beside it, so the full header fits, though 196 is still saved
+    rail.style.setProperty("--sx-rail-width", "150px");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(0);
+    // Dragged wider: 1256 pixels beside it, so it takes three steps instead of wrapping
+    rail.style.setProperty("--sx-rail-width", "300px");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(3);
+  });
+
+  it("falls back to the saved width while the variable isn't set", () => {
+    expect(currentRailWidth(document.createElement("div"), 196)).toBe(196);
+    expect(currentRailWidth(null, 196)).toBe(196);
   });
 });
 

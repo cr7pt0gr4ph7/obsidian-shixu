@@ -902,6 +902,8 @@ The header's collapse step is chosen by comparing the width it has with breakpoi
 
 Resizing only compares numbers, so the result depends on the widths alone: refitting after a refit, or after the sidebar has become a drawer, can't give a different answer. The breakpoints are measured again when the header's content changes (section, title, buttons shown, language) and when web fonts have loaded, since labels change width then.
 
+The sidebar's width in that comparison is the one it has now, read from the `--sx-rail-width` variable on the sidebar, not the saved setting: while the border is dragged only the variable follows the pointer, and the setting is saved on release, so the saved width would lag one drag behind.
+
 <option outcome="rejected">
 
 Detecting the wrap after each step (collapse while the header's children sit on more than one line): the answer depended on the layout of the moment, so the drawer had to measure the header at a width estimated from the view, which switched back and forth whenever the estimate was off (the view's padding in Obsidian). It also missed some two-line headers.
@@ -1184,3 +1186,17 @@ Svelte `out:` and `animate:flip` transitions on the rows: they would have to be 
 </option>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: secondary, note: "a thumb tap needs visible feedback before the row goes"}
+
+## Sidebar width only on the sidebar
+
+The sidebar's width is the custom property `--sx-rail-width`, set on the sidebar element and registered as not inherited, so dragging its border restyles the sidebar alone.
+
+While the border is dragged the width changes on every pointer move. Set on the view, the inherited property made the browser recalculate the style of every element in it for each move (about 1,400 on "My day" with 3 days shown, 7 ms of the 13 ms a move took in Obsidian). On the sidebar, and not inherited, a move restyles only about 60 elements (0.6 ms), and the whole move takes about 5 ms. [[src/view/rail/rail.ts#setRailWidth]] sets it; the header reads it there too, see [[decisions#Header steps at measured breakpoints]].
+
+<option outcome="rejected">
+
+Setting `width` and `flex-basis` on the sidebar inline: the drawer's stylesheet width (`!important`) would have to be kept in step with inline styles, while the variable leaves the stylesheet in charge.
+
+</option>
+
+- motivated_by:: [[view#Sidebar]] {weight: primary}
