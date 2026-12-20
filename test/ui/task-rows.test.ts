@@ -729,12 +729,19 @@ describe("task rows", () => {
       });
 
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click on a subtask]]
-      it("keeps a Shift+click on a subtask a plain click", async () => {
-        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "list" } });
+      it("turns batch mode on with a Shift+click on a subtask and makes it the anchor", async () => {
+        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child\n  - [ ] other\n  - [ ] last" }, settings: { defaultSection: "list" } });
         await h.click(h.$(".sx-chevron", h.row("parent"))!);
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+        line(h.row("child")).dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true); // no text selection
         await h.click(line(h.row("child")), SHIFT);
-        expect(h.ctx.batchMode).toBe(false);
-        expect(h.row("child").classList).toContain("is-selected");
+        expect(h.ctx.batchMode).toBe(true);
+        expect(h.detail).toBeNull();
+        const isChecked = (t: string) => (h.$(".sx-batch-chk", line(h.row(t))) as HTMLInputElement).checked;
+        expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child"]);
+        await h.click(line(h.row("last")), SHIFT);
+        expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child", "other", "last"]);
       });
     });
 

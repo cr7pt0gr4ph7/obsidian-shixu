@@ -85,17 +85,16 @@
       toggleBatch(ev);
       return;
     }
-    if (ev.shiftKey && !ctx.batchMode && depth === 0) {
+    if (ev.shiftKey && !ctx.batchMode) {
       enterBatchWith(ctx, t.id, rowEl, batchMods(ev));
       return;
     }
     ctx.selectedId = t.id;
   }
 
-  // Shift+click on a top-level row selects rows (entering batch mode if needed), not text; so does one on a subtask in
-  // batch mode
+  // Shift+click on a row selects rows (entering batch mode if needed), not text
   function onLineMouseDown(ev: MouseEvent) {
-    if (ev.shiftKey && (depth === 0 || ctx.batchMode)) ev.preventDefault();
+    if (ev.shiftKey) ev.preventDefault();
   }
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the

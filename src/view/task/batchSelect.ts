@@ -104,7 +104,7 @@ export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
 }
 
 /**
- * Shift+Click on a top-level row outside batch mode: turn batch mode on and select the row as a Click would, so it
+ * Shift+Click on a row (a top-level task or a subtask) outside batch mode: turn batch mode on and select the row as a Click would, so it
  * becomes the anchor of later Shift+Clicks
  */
 // @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click]]

@@ -133,7 +133,7 @@ Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and 
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
-Outside batch mode, Shift+Click on a top-level row turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
+Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
 
 - defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
 
