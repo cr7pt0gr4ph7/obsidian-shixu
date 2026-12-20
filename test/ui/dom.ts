@@ -40,7 +40,27 @@ export const media = { coarse: false, width: 1200, reducedMotion: true };
 /** What the plugin wrote to the clipboard; set `failing` to make writes reject */
 export const clipboard = { text: "" as string | null, failing: false };
 
+/**
+ * `matchMedia` answering from this module's `media`. `matches` is live, as on a real MediaQueryList: the plugin keeps
+ * the list it got and reads it again later.
+ */
+function matchMedia(q: string) {
+  return {
+    get matches() {
+      return /pointer:\s*coarse/.test(q) ? media.coarse : /prefers-reduced-motion:\s*reduce/.test(q) ? media.reducedMotion : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false;
+    },
+    media: q,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+  };
+}
+
 export function installDom() {
+  // Every time: a test that imports a fresh copy of the harness (after `vi.resetModules()`) installs that copy's
+  // `matchMedia`, and the file's own harness must take it back, or its `media` settings would be ignored
+  (window as any).matchMedia = matchMedia;
   if (installed) return;
   installed = true;
   const P = Node.prototype as any;
@@ -158,17 +178,6 @@ export function installDom() {
   if (!w.CSS) w.CSS = {};
   if (!w.CSS.escape) w.CSS.escape = (s: string) => String(s).replace(/(["\\\]\[#.:>+~*^$|=!'(){}\s/])/g, "\\$1");
   globalThis.CSS = w.CSS;
-  // `matches` is live, as on a real MediaQueryList: the plugin keeps the list it got and reads it again later
-  w.matchMedia = (q: string) => ({
-    get matches() {
-      return /pointer:\s*coarse/.test(q) ? media.coarse : /prefers-reduced-motion:\s*reduce/.test(q) ? media.reducedMotion : /max-width:\s*(\d+)px/.test(q) ? media.width <= Number(/max-width:\s*(\d+)px/.exec(q)![1]) : false;
-    },
-    media: q,
-    addEventListener() {},
-    removeEventListener() {},
-    addListener() {},
-    removeListener() {},
-  });
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
     value: {
