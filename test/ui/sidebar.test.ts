@@ -882,9 +882,9 @@ describe("sidebar", () => {
     // @tg: verifies:: [[openspec:sidebar#Resizable sidebar#Reset the width]]
     it("restores the default width of 196 pixels on double-click", async () => {
       const h = await setup({ settings: { railWidth: 300 } });
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("300px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("300px");
       await h.dblclick(h.$(".sx-rail-resizer")!);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("196px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("196px");
       expect(h.saved.railWidth).toBe(196);
     });
 
@@ -894,11 +894,11 @@ describe("sidebar", () => {
       const pointer = railBorder(h);
       pointer("pointerdown", 196);
       pointer("pointermove", 296);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("296px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("296px");
       pointer("pointermove", 1000);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("480px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("480px");
       pointer("pointermove", 0);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("150px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("150px");
       pointer("pointermove", 246);
       pointer("pointerup", 246);
       await h.press("Shift", {}, h.root); // let pending saves run
@@ -911,9 +911,9 @@ describe("sidebar", () => {
       const pointer = railBorder(h);
       pointer("pointerdown", 196);
       pointer("pointermove", 100);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("150px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("150px");
       pointer("pointermove", 600);
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("480px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("480px");
       pointer("pointerup", 600);
       await settle();
       expect(h.saved.railWidth).toBe(480);
@@ -929,7 +929,7 @@ describe("sidebar", () => {
       await settle();
       expect(h.saved.railWidth).toBe(260);
       await h.restart();
-      expect(h.root.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("260px");
     });
   });
 

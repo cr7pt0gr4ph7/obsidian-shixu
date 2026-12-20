@@ -15,6 +15,15 @@ export function clampRailWidth(w: unknown): number {
   return Math.round(Math.min(RAIL_MAX_WIDTH, Math.max(RAIL_MIN_WIDTH, n)));
 }
 
+/**
+ * Sets the sidebar's width (`--sx-rail-width`) on the sidebar element of the view `root`. It is set there, not on
+ * the view, because changing an inherited custom property restyles every element below it: on the view that
+ * was the whole board for every pointer move while the border is dragged.
+ */
+export function setRailWidth(root: HTMLElement, w: number) {
+  root.querySelector<HTMLElement>(".sx-rail")?.style.setProperty("--sx-rail-width", `${w}px`);
+}
+
 export function isRailGroupCollapsed(ctx: ShixuViewContext, key: RailGroupKey): boolean {
   return !!ctx.store.getSettings().collapsedRailGroups?.[key];
 }

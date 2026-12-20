@@ -53,11 +53,11 @@ export function applyHeaderLevel(el: HTMLElement, level: number) {
 }
 
 /**
- * The width the sidebar has now: `--sx-rail-width` on `root`, which follows the pointer while the sidebar is
- * dragged (the setting is only saved on release), or `fallback` (the saved width) when it isn't set.
+ * The width the sidebar has now: `--sx-rail-width` on the sidebar element `rail`, which follows the pointer while
+ * the sidebar is dragged (the setting is only saved on release), or `fallback` (the saved width) when it isn't set.
  */
-export function currentRailWidth(root: HTMLElement, fallback: number): number {
-  const w = parseFloat(root.style.getPropertyValue("--sx-rail-width"));
+export function currentRailWidth(rail: HTMLElement | null, fallback: number): number {
+  const w = parseFloat(rail?.style.getPropertyValue("--sx-rail-width") ?? "");
   return isFinite(w) ? w : fallback;
 }
 

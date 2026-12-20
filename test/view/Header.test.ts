@@ -146,17 +146,19 @@ describe("currentRailWidth", () => {
     const header = fakeHeader(1380, []);
     const root = fakeRoot(1556, header);
     const bp = [1380, 1330, 1280, 1180];
-    expect(fitLayout(root, header, bp, currentRailWidth(root, 196), false).level).toBe(1);
+    const rail = document.createElement("div");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(1);
     // Dragged to its narrowest: 1406 pixels beside it, so the full header fits, though 196 is still saved
-    root.style.setProperty("--sx-rail-width", "150px");
-    expect(fitLayout(root, header, bp, currentRailWidth(root, 196), false).level).toBe(0);
+    rail.style.setProperty("--sx-rail-width", "150px");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(0);
     // Dragged wider: 1256 pixels beside it, so it takes three steps instead of wrapping
-    root.style.setProperty("--sx-rail-width", "300px");
-    expect(fitLayout(root, header, bp, currentRailWidth(root, 196), false).level).toBe(3);
+    rail.style.setProperty("--sx-rail-width", "300px");
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(3);
   });
 
   it("falls back to the saved width while the variable isn't set", () => {
     expect(currentRailWidth(document.createElement("div"), 196)).toBe(196);
+    expect(currentRailWidth(null, 196)).toBe(196);
   });
 });
 
