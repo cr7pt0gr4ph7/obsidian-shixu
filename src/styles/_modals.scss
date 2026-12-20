@@ -561,13 +561,8 @@
 }
 
 .sx-context-subtags {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   flex: 0 0 auto;
   font-size: 13px;
-  color: var(--sx-muted);
-  white-space: nowrap;
 }
 
 .sx-context-add-tag {

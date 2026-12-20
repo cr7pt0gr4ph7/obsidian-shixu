@@ -289,7 +289,8 @@
   user-select: none;
 }
 
-.sx-root .sx-toggle input {
+.sx-root .sx-toggle input,
+.sx-modal .sx-toggle input {
   appearance: none;
   width: 32px;
   height: 18px;
@@ -313,6 +314,9 @@
     background: #fff;
     transition: transform 0.16s ease;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    // Obsidian's rule for checked checkboxes masks ::after into a check mark; the knob stays a circle
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   &:checked {
     background: var(--sx-primary);

@@ -11,7 +11,7 @@ switches back.
 - A new collapsible group "My contexts" in the sidebar, between the sections and "My favorites".
   Its heading has a `+` button that opens the "New context" dialog.
 - A context has a name, a color and an icon (the same choices as a list's "List appearance"), and
-  a list of tags. Each tag has an "Include sub-tags" checkbox: on, the
+  a list of tags. Each tag has an "Include sub-tags" switch: on, the
   tag also covers the tags nested below it (`#work` covers `#work/meetings`).
 - A task belongs to a context when it, or one of its subtasks, has one of the context's tags.
 - Clicking a context in the sidebar chooses it; clicking it again, or the `×` in the group heading, clears it.

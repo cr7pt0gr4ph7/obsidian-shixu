@@ -100,9 +100,9 @@
   {#each rows as row, i (i)}
     <div class="sx-context-tag-row">
       <input class="sx-modal-input sx-context-tag" type="text" placeholder="#tag" aria-label={tr("view.contextTag")} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
-      <label class="sx-context-subtags">
-        <input type="checkbox" bind:checked={row.includeSubtags} />
-        {tr("view.includeSubtags")}
+      <label class="sx-toggle sx-context-subtags">
+        <input type="checkbox" role="switch" bind:checked={row.includeSubtags} />
+        <span>{tr("view.includeSubtags")}</span>
       </label>
       <button class="sx-context-tag-remove clickable-icon" aria-label={tr("view.removeContextTag")} onclick={() => removeRow(i)} {@attach icon("x")}></button>
     </div>

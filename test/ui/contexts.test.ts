@@ -69,7 +69,11 @@ describe("contexts", () => {
       await h.click(heading(h).querySelector(".sx-rail-plus")!);
       expect(h.modal.titleEl.textContent).toBe("New context");
       expect(tagRows(h)).toHaveLength(1);
-      expect((tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(true);
+      const sw = tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement;
+      expect(sw.checked).toBe(true);
+      // A switch, styled like the other toggles of the plugin
+      expect(sw.getAttribute("role")).toBe("switch");
+      expect(sw.closest("label")!.classList).toContain("sx-toggle");
     });
 
     // @tg: verifies:: [[openspec:contexts#My contexts group#Collapse the group]]

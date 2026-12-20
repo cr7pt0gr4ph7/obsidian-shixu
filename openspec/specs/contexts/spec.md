@@ -42,7 +42,7 @@ be saved like the other sidebar groups.
 The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
 (see "Context color and icon") and a list of tag rows. Each
 tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
-"Include sub-tags" checkbox (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
+"Include sub-tags" switch (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
 A leading `#` in a tag field SHALL be ignored, and empty rows and repeated tags SHALL be dropped.
 "Save" SHALL be refused with a notice when the name is empty, another context has the same name
 (case ignored), or a tag is not a valid tag. Saving SHALL keep a context's position; renaming the
