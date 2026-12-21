@@ -1,0 +1,346 @@
+// Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
+// resolved, regular expressions built) and testing it against each task and subtask on its own
+import { resolveDateValue, ResolvedDates } from "./dateValue";
+import type { DateField, QueryNode, TextField, TextTerm } from "./types";
+
+/** What a query reads of a task (a `TaskNode` of the store has all of it) */
+export interface QueryTask {
+  title: string;
+  status: " " | "x" | "-";
+  createdAt: string | null;
+  startDate: string | null;
+  due: string | null;
+  time: string | null;
+  repeat: string | null;
+  important: boolean;
+  urgent: boolean;
+  shelved: boolean;
+  completedAt: string | null;
+  postponed: number;
+  tags: string[];
+  note: string[];
+  children: QueryTask[];
+}
+
+/** What a query reads of the list a task is in */
+export interface QueryList {
+  name: string;
+  path: string;
+}
+
+/** Options of a match: whether the task is a subtask, and whether a word may match the list's name (default: yes) */
+export interface MatchOptions {
+  subtask?: boolean;
+  listText?: boolean;
+}
+
+interface Env {
+  list: QueryList;
+  subtask: boolean;
+  listText: boolean;
+  now: string;
+  /** The places text terms look at: every place, or the ones an `in` node names */
+  scope: "all" | Exclude<TextField, "line">;
+  /** Inside `line:`: the one line text terms look at */
+  line?: string;
+}
+
+type Test = (t: QueryTask, env: Env) => boolean;
+
+/** A tree prepared for matching against the day it was compiled for */
+export interface CompiledQuery {
+  readonly now: string;
+  readonly test: Test;
+}
+
+/**
+ * The tree without its `error` nodes, and without every `not`, operator or group they leave without a term. A group
+ * left with one term becomes that term; the empty result is `all`
+ */
+// @tg: implements:: [[openspec:search-query#Matching a query with problems]]
+export function withoutErrors(tree: QueryNode): QueryNode {
+  const strip = (n: QueryNode): QueryNode | null => {
+    switch (n.type) {
+      case "error":
+        return null;
+      case "and":
+      case "or": {
+        const terms = n.terms.map(strip).filter((x): x is QueryNode => !!x);
+        if (!terms.length) return null;
+        return terms.length === 1 ? terms[0] : { type: n.type, terms };
+      }
+      case "not":
+      case "in":
+      case "case": {
+        const term = strip(n.term);
+        return term ? { ...n, term } : null;
+      }
+      default:
+        return n;
+    }
+  };
+  return strip(tree) ?? { type: "all" };
+}
+
+function places(t: QueryTask, env: Env): string[] {
+  if (env.line !== undefined) return [env.line];
+  switch (env.scope) {
+    case "title":
+      return [t.title];
+    case "note":
+      return t.note;
+    case "content":
+      return [t.title, ...t.note];
+    default: {
+      const out = [t.title, ...t.note, ...(t.tags || []).map((tag) => "#" + tag)];
+      if (env.listText) out.push(env.list.name);
+      return out;
+    }
+  }
+}
+
+/** A test of one text: contains a word or phrase, or matches a regular expression */
+function textTest(term: TextTerm, sensitive: boolean): (s: string) => boolean {
+  if (term.type === "regex") {
+    const re = new RegExp(term.source, sensitive ? "" : "i");
+    return (s) => re.test(s);
+  }
+  if (sensitive) return (s) => s.includes(term.value);
+  const v = term.value.toLowerCase();
+  return (s) => s.toLowerCase().includes(v);
+}
+
+function dateOf(t: QueryTask, field: Exclude<DateField, "date">): string | null {
+  return field === "start" ? t.startDate : field === "completed" ? t.completedAt : t.createdAt;
+}
+
+function dateTest(field: DateField, r: ResolvedDates): Test {
+  if (r.kind === "nothing") return () => false;
+  const days = (t: QueryTask): [string, string] | null => {
+    if (field !== "date") {
+      const d = dateOf(t, field);
+      return d ? [d, d] : null;
+    }
+    if (!t.due) return null;
+    // A comparison looks at the date itself, not the span from the start date
+    if (r.kind === "span" && r.cmp) return [t.due, t.due];
+    return [t.startDate && t.startDate <= t.due ? t.startDate : t.due, t.due];
+  };
+  if (r.kind === "none") return (t) => !days(t);
+  if (r.kind === "any") return (t) => !!days(t);
+  return (t) => {
+    const d = days(t);
+    return !!d && (r.from === null || d[1] >= r.from) && (r.to === null || d[0] <= r.to);
+  };
+}
+
+function compile(n: QueryNode, sensitive: boolean, now: string): Test {
+  switch (n.type) {
+    case "all":
+    case "error":
+      // Errors are left out before compiling (`withoutErrors`); one that is not matches nothing
+      return n.type === "all" ? () => true : () => false;
+    case "and": {
+      const terms = n.terms.map((x) => compile(x, sensitive, now));
+      return (t, env) => terms.every((f) => f(t, env));
+    }
+    case "or": {
+      const terms = n.terms.map((x) => compile(x, sensitive, now));
+      return (t, env) => terms.some((f) => f(t, env));
+    }
+    case "not": {
+      const f = compile(n.term, sensitive, now);
+      return (t, env) => !f(t, env);
+    }
+    case "word":
+    case "phrase":
+    case "regex": {
+      const test = textTest(n, sensitive);
+      return (t, env) => places(t, env).some(test);
+    }
+    case "in": {
+      const f = compile(n.term, sensitive, now);
+      if (n.field === "line") return (t, env) => [t.title, ...t.note].some((line) => f(t, { ...env, line }));
+      const scope = n.field;
+      return (t, env) => f(t, { ...env, scope, line: undefined });
+    }
+    case "case":
+      return compile(n.term, n.sensitive, now);
+    case "list": {
+      const term = n.term;
+      if (n.by === "name") {
+        if (term.type === "regex") {
+          const test = textTest(term, sensitive);
+          return (_t, env) => test(env.list.name);
+        }
+        const v = sensitive ? term.value : term.value.toLowerCase();
+        return (_t, env) => (sensitive ? env.list.name : env.list.name.toLowerCase()) === v;
+      }
+      const test = textTest(term, sensitive);
+      if (n.by === "path") return (_t, env) => test(env.list.path);
+      return (_t, env) => test((env.list.path.split("/").pop() ?? "").replace(/\.md$/i, ""));
+    }
+    case "tag": {
+      const tag = n.tag.toLowerCase();
+      if (n.nested) return (t) => (t.tags || []).some((x) => x.toLowerCase().startsWith(tag + "/"));
+      return (t) => (t.tags || []).some((x) => x.toLowerCase() === tag);
+    }
+    case "status":
+      switch (n.value) {
+        case "open":
+          return (t) => t.status === " ";
+        case "done":
+          return (t) => t.status === "x";
+        case "failed":
+          return (t) => t.status === "-";
+        case "closed":
+          return (t) => t.status !== " ";
+      }
+      break;
+    case "is":
+      switch (n.flag) {
+        case "important":
+          return (t) => t.important;
+        case "urgent":
+          return (t) => t.urgent;
+        case "repeating":
+          return (t) => !!t.repeat;
+        case "shelved":
+          return (t) => t.shelved;
+        case "postponed":
+          return (t) => t.postponed > 0;
+        case "overdue":
+          return (t, env) => t.status === " " && !!t.due && t.due < env.now;
+        case "subtask":
+          return (_t, env) => env.subtask;
+      }
+      break;
+    case "has":
+      switch (n.what) {
+        case "note":
+          return (t) => t.note.some((l) => l.trim() !== "");
+        case "subtasks":
+          return (t) => t.children.length > 0;
+        case "tag":
+          return (t) => (t.tags || []).length > 0;
+        case "date":
+          return (t) => !!t.due;
+        case "start":
+          return (t) => !!t.startDate;
+        case "time":
+          return (t) => !!t.time;
+      }
+      break;
+    case "number": {
+      const v = n.value;
+      const get = n.field === "postponed" ? (t: QueryTask) => t.postponed || 0 : (t: QueryTask) => t.children.length;
+      if (v.kind === "eq") return (t) => get(t) === v.n;
+      if (v.kind === "range") return (t) => get(t) >= v.from && get(t) <= v.to;
+      switch (v.op) {
+        case "<":
+          return (t) => get(t) < v.n;
+        case "<=":
+          return (t) => get(t) <= v.n;
+        case ">":
+          return (t) => get(t) > v.n;
+        case ">=":
+          return (t) => get(t) >= v.n;
+      }
+      break;
+    }
+    case "repeat": {
+      const test = textTest(n.term, sensitive);
+      return (t) => !!t.repeat && test(t.repeat);
+    }
+    case "date":
+      return dateTest(n.field, resolveDateValue(n.value, now));
+  }
+  return () => false;
+}
+
+/** Prepare a tree without `error` nodes for matching: dates resolved against `now` (`YYYY-MM-DD`), regular expressions built */
+// @tg: implements:: [[openspec:search-query#Text operators]]
+// @tg: implements:: [[openspec:search-query#List and tag operators]]
+// @tg: implements:: [[openspec:search-query#Status and flag operators]]
+// @tg: implements:: [[openspec:search-query#Number operators]]
+// @tg: implements:: [[openspec:search-query#Date operators]]
+// @tg: implements:: [[openspec:search-query#Obsidian task operators]]
+export function compileQuery(tree: QueryNode, now: string): CompiledQuery {
+  return { now, test: compile(tree, false, now) };
+}
+
+/** Whether one task or subtask matches, on its own: its own title, note, tags, flags and dates, and the list it is in */
+// @tg: implements:: [[openspec:search-query#Subtasks in queries]]
+export function matches(q: CompiledQuery, task: QueryTask, list: QueryList, opts: MatchOptions = {}): boolean {
+  return q.test(task, { list, subtask: !!opts.subtask, listText: opts.listText ?? true, now: q.now, scope: "all" });
+}
+
+/** Whether a top-level task or any task below it matches */
+// @tg: implements:: [[openspec:search-query#Subtasks in queries]]
+export function matchesDeep(q: CompiledQuery, task: QueryTask, list: QueryList, opts: MatchOptions = {}): boolean {
+  if (matches(q, task, list, opts)) return true;
+  return task.children.some((c) => matchesDeep(q, c, list, { ...opts, subtask: true }));
+}
+
+/**
+ * Whether a query shows closed tasks under "Hide completed": it looks for text (a word, phrase or regular expression
+ * other than the value of `list:`, `file:`, `path:` or `repeat:`) or asks for closed tasks (`status:` done, failed or
+ * closed, or `completed:`). Call it with the tree without its errors
+ */
+// @tg: implements:: [[openspec:main-view#Hide completed tasks]]
+export function queryShowsClosed(tree: QueryNode): boolean {
+  switch (tree.type) {
+    case "word":
+    case "phrase":
+    case "regex":
+      return true;
+    case "status":
+      return tree.value !== "open";
+    case "date":
+      return tree.field === "completed";
+    case "and":
+    case "or":
+      return tree.terms.some(queryShowsClosed);
+    case "not":
+    case "in":
+    case "case":
+      return queryShowsClosed(tree.term);
+    default:
+      return false;
+  }
+}
+
+/** Nodes that work on a name (memos): everything else counts as matching there */
+const NAME_NODES = new Set(["all", "and", "or", "not", "word", "phrase", "regex", "case"]);
+
+/** Whether a tree has an operator that does not work on a name. Call it with the tree without its errors */
+// @tg: implements:: [[openspec:memos#Memo list]]
+export function hasTaskOperators(tree: QueryNode): boolean {
+  if (!NAME_NODES.has(tree.type)) return true;
+  if (tree.type === "and" || tree.type === "or") return tree.terms.some(hasTaskOperators);
+  if (tree.type === "not" || tree.type === "case") return hasTaskOperators(tree.term);
+  return false;
+}
+
+/** Whether a name (of a memo) matches a tree without errors: operators that do not work on a name count as matching */
+// @tg: implements:: [[openspec:memos#Memo list]]
+export function matchesName(tree: QueryNode, name: string, sensitive = false): boolean {
+  switch (tree.type) {
+    case "all":
+      return true;
+    case "and":
+      return tree.terms.every((t) => matchesName(t, name, sensitive));
+    case "or":
+      return tree.terms.some((t) => matchesName(t, name, sensitive));
+    case "not":
+      return NAME_NODES.has(tree.term.type) ? !matchesName(tree.term, name, sensitive) : true;
+    case "word":
+    case "phrase":
+    case "regex":
+      return textTest(tree, sensitive)(name);
+    case "case":
+      return matchesName(tree.term, name, tree.sensitive);
+    default:
+      return true;
+  }
+}

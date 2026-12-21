@@ -3,7 +3,8 @@ import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "ob
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
+import { DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode } from "./settings";
+import { setQueryFieldNames } from "./query/parse";
 import { extractTags, firstTagIndex } from "./tags";
 import { WriteActivity } from "./writeActivity";
 
@@ -97,9 +98,7 @@ let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/
  */
 // @tg: implements:: [[decisions#Configured field names shadow built-in names]]
 export function recognizedFieldNames(key: (typeof NAMED_FIELDS)[number]): string[] {
-  const taken = new Set(NAMED_FIELDS.filter((k) => k !== key).map((k) => fieldNames[k].toLowerCase()));
-  const builtins = BUILTIN_FIELD_NAMES.map((f) => f[key]).filter((n) => !taken.has(n.toLowerCase()));
-  return uniq([fieldNames[key], ...builtins]);
+  return recognizedNames(fieldNames, key);
 }
 
 function buildFieldRegexes() {
@@ -141,6 +140,7 @@ export function getEmojiShorthands(): boolean {
 export function setFieldNames(names: FieldNames) {
   fieldNames = { ...names };
   buildFieldRegexes();
+  setQueryFieldNames(names);
 }
 
 export function getFieldNames(): FieldNames {

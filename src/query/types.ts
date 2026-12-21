@@ -1,0 +1,85 @@
+// Node types of the search query tree. Trees are plain JSON data (no class instances), so they can be stored by saved
+// filters and by other plugins, and compared with a deep equality
+
+/** Problem codes of an `error` node */
+export type ProblemCode = "missing-value" | "bad-value" | "unsupported" | "unknown-field" | "bad-regex" | "empty-group";
+
+export type TextField = "title" | "note" | "content" | "line";
+export type ListBy = "name" | "file" | "path";
+export type StatusValue = "open" | "done" | "failed" | "closed";
+export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postponed" | "overdue" | "subtask";
+export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time";
+export type NumberField = "postponed" | "subtasks";
+export type DateField = "date" | "start" | "completed" | "created";
+
+export const STATUS_VALUES: StatusValue[] = ["open", "done", "failed", "closed"];
+export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "subtask"];
+export const HAS_WHAT: HasWhat[] = ["note", "subtasks", "tag", "date", "start", "time"];
+export const TEXT_FIELDS: TextField[] = ["title", "note", "content", "line"];
+export const LIST_BY: ListBy[] = ["name", "file", "path"];
+export const NUMBER_FIELDS: NumberField[] = ["postponed", "subtasks"];
+export const DATE_FIELDS: DateField[] = ["date", "start", "completed", "created"];
+
+/** A whole, non-negative number, a comparison with one, or a range of two (both included) */
+export type NumberValue =
+  | { kind: "eq"; n: number }
+  | { kind: "cmp"; op: "<" | "<=" | ">" | ">="; n: number }
+  | { kind: "range"; from: number; to: number };
+
+export type WeekdayName = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+/** A single day: a calendar date, an offset from today, a month and day of the current year, or a named day */
+export type DayValue =
+  | { kind: "date"; date: string }
+  | { kind: "offset"; n: number; unit: "d" | "w" | "m" }
+  | { kind: "md"; month: number; day: number }
+  | { kind: "named"; name: "today" | "tomorrow" | "yesterday" | "end-of-month" }
+  | { kind: "weekday"; weekday: WeekdayName; prefix: "next" | "coming" | null }
+  | { kind: "weekend"; prefix: "this" | "next" | "coming" | null };
+
+/** A date value: a day, a period, a comparison, a range, or the presence of the date */
+export type DateValue =
+  | { kind: "day"; day: DayValue }
+  | { kind: "period"; rel: "this" | "next" | "last"; unit: "week" | "month" | "year" }
+  | { kind: "count"; rel: "next" | "last"; n: number; unit: "d" | "w" | "m" }
+  | { kind: "month"; year: number; month: number }
+  | { kind: "year"; year: number }
+  | { kind: "cmp"; op: "<" | "<=" | ">" | ">="; day: DayValue }
+  | { kind: "range"; from: DayValue; to: DayValue }
+  | { kind: "none" }
+  | { kind: "any" };
+
+/** A term whose text could not be read: its text as typed (one complete term) and the problem's code */
+export interface ErrorNode {
+  type: "error";
+  text: string;
+  code: ProblemCode;
+}
+
+export type WordNode = { type: "word"; value: string };
+export type PhraseNode = { type: "phrase"; value: string };
+export type RegexNode = { type: "regex"; source: string };
+/** The value of `list:`, `file:`, `path:` and `repeat:` */
+export type TextTerm = WordNode | PhraseNode | RegexNode;
+
+export type QueryNode =
+  | { type: "all" }
+  | ErrorNode
+  | { type: "and"; terms: QueryNode[] }
+  | { type: "or"; terms: QueryNode[] }
+  | { type: "not"; term: QueryNode }
+  | WordNode
+  | PhraseNode
+  | RegexNode
+  | { type: "in"; field: TextField; term: QueryNode }
+  | { type: "case"; sensitive: boolean; term: QueryNode }
+  | { type: "list"; by: ListBy; term: TextTerm }
+  | { type: "tag"; tag: string; nested: boolean }
+  | { type: "status"; value: StatusValue }
+  | { type: "is"; flag: IsFlag }
+  | { type: "has"; what: HasWhat }
+  | { type: "number"; field: NumberField; value: NumberValue }
+  | { type: "repeat"; term: TextTerm }
+  | { type: "date"; field: DateField; value: DateValue };
+
+export type NodeType = QueryNode["type"];
