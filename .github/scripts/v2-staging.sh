@@ -448,6 +448,7 @@ check_merge_build() {
 
 git checkout --quiet --force -B "$STAGING_BRANCH" "$base_sha"
 
+declare -A pr_titles=() skip_reasons=()
 merged=() skipped=() rerere_used=() claude_used=() build_fixed=() build_failing_before=()
 fixups_applied=() fixups_dropped=() build_fixed_now=0 build_passed_now=0 build_note=
 rr_backup="$git_dir/v2-staging-rr-backup"
@@ -491,6 +492,9 @@ save_progress() {
   fi
 }
 
+# Records that the current pull request is left out, for reason $1 (shown in the run's summary).
+leave_out() { skipped+=("$num"); skip_reasons[$num]=$1; }
+
 # Each pull request's output goes into a collapsible group of the Actions log; its outcome is logged after the
 # group, so it stays visible while the group is collapsed.
 pr_done() {
@@ -507,6 +511,7 @@ pr_done() {
 # its prompt) would otherwise swallow the remaining pull requests and end the loop.
 while IFS=$'\t' read -r -u 3 num sha ref title; do
   [[ -n "$num" ]] || continue
+  pr_titles[$num]=$title
   claude_limit= build_passed_now=0
   claude_calls=0 claude_turns=0 claude_tokens=0 claude_seconds=0 claude_cost=0
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
@@ -527,13 +532,13 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
       else
         git merge --abort
         if [[ -n "$claude_limit" ]]; then
-          skipped+=("#$num ($claude_limit)")
+          leave_out "$claude_limit"
           pr_done "Leaving #$num out: $claude_limit while resolving conflicts in ${files[*]}"
         elif [[ "$CLAUDE_RESOLVE" != 1 ]]; then
-          skipped+=("#$num (does not merge automatically: $(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
+          leave_out "does not merge automatically: $(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//')"
           pr_done "Leaving #$num out: it does not merge automatically (conflicts in ${files[*]})"
         else
-          skipped+=("#$num ($(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
+          leave_out "$(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//')"
           pr_done "Leaving #$num out: unresolved conflicts in ${files[*]}"
         fi
         continue
@@ -542,7 +547,7 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
     # rerere (and Claude) resolved everything; files rerere resolved are staged by rerere.autoupdate.
     if [[ -n "$(has_markers $(git diff --cached --name-only))" ]]; then
       git merge --abort
-      skipped+=("#$num (conflict markers left)")
+      leave_out "conflict markers left"
       pr_done "Leaving #$num out: conflict markers left after resolution"
       continue
     fi
@@ -581,10 +586,10 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
       git clean -fdq   # files Claude Code created and left unstaged (ignored files such as node_modules stay)
       if [[ $how != clean ]]; then rm -rf "$rr_cache"; mv "$rr_backup" "$rr_cache"; fi
       if [[ -n "$claude_limit" ]]; then
-        skipped+=("#$num ($claude_limit while fixing the build)")
+        leave_out "$claude_limit while fixing the build"
         pr_done "Leaving #$num out: $claude_limit while fixing the build"
       else
-        skipped+=("#$num (build fails after merging)")
+        leave_out "build fails after merging"
         pr_done "Leaving #$num out: the build fails after merging"
       fi
       continue
@@ -639,14 +644,34 @@ summary "Base: \`$BASE_BRANCH\` @ \`${base_sha:0:8}\` → \`$STAGING_BRANCH\` @ 
 summary ""
 summary "Options: build_conflicts=$BUILD_CONFLICTS, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX, agent_transcripts=$AGENT_TRANSCRIPTS"
 summary ""
-summary "- Merged: ${merged[*]/#/#}"
-[[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
-[[ ${#claude_used[@]} -gt 0 ]] && summary "- Conflicts resolved by Claude Code: ${claude_used[*]/#/#}"
-[[ ${#build_fixed[@]} -gt 0 ]] && summary "- Build fixed by Claude Code after merging: ${build_fixed[*]/#/#}"
-[[ ${#fixups_applied[@]} -gt 0 ]] && summary "- Recorded fix-ups amended into the merge: ${fixups_applied[*]/#/#}"
-[[ ${#fixups_dropped[@]} -gt 0 ]] && summary "- Recorded fix-ups dropped (they no longer apply): ${fixups_dropped[*]/#/#}"
-[[ ${#build_failing_before[@]} -gt 0 ]] && summary "- Build fails, as it did before merging: ${build_failing_before[*]/#/#}"
-[[ ${#skipped[@]} -gt 0 ]] && summary "- **Left out:** ${skipped[*]}"
+# "#<number> (<title>)", linked to the pull request on GitHub; Markdown characters in the title are escaped.
+pr_link() {
+  local title
+  title=$(sed 's/[][\\`*_<>|~#]/\\&/g' <<<"${pr_titles[$1]}")
+  printf '[#%s (%s)](%s/%s/pull/%s)' "$1" "$title" "${GITHUB_SERVER_URL:-https://github.com}" "$REPO" "$1"
+}
+summary "### Merged (${#merged[@]})"
+summary ""
+[[ ${#merged[@]} -gt 0 ]] || summary "None."
+for n in "${merged[@]}"; do summary "- $(pr_link "$n")"; done
+summary ""
+summary "### Left out (${#skipped[@]})"
+summary ""
+[[ ${#skipped[@]} -gt 0 ]] || summary "None."
+for n in "${skipped[@]}"; do summary "- $(pr_link "$n"): ${skip_reasons[$n]}"; done
+details=()
+[[ ${#rerere_used[@]} -gt 0 ]] && details+=("- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}")
+[[ ${#claude_used[@]} -gt 0 ]] && details+=("- Conflicts resolved by Claude Code: ${claude_used[*]/#/#}")
+[[ ${#build_fixed[@]} -gt 0 ]] && details+=("- Build fixed by Claude Code after merging: ${build_fixed[*]/#/#}")
+[[ ${#fixups_applied[@]} -gt 0 ]] && details+=("- Recorded fix-ups amended into the merge: ${fixups_applied[*]/#/#}")
+[[ ${#fixups_dropped[@]} -gt 0 ]] && details+=("- Recorded fix-ups dropped (they no longer apply): ${fixups_dropped[*]/#/#}")
+[[ ${#build_failing_before[@]} -gt 0 ]] && details+=("- Build fails, as it did before merging: ${build_failing_before[*]/#/#}")
+if [[ ${#details[@]} -gt 0 ]]; then
+  summary ""
+  summary "### Details"
+  summary ""
+  for line in "${details[@]}"; do summary "$line"; done
+fi
 
 # --- Save the rerere cache and the manifest ---------------------------------------------------------------------
 
