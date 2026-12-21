@@ -210,15 +210,16 @@
     ]
   },
   "hints": {
-    "batchActions": "Tip: to apply “{{change}}” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once.",
-    "batchActionsMenu": "Tip: to apply “{{change}}” to several tasks at once, choose “Batch edit” in the ⋯ menu, select the tasks and choose the action once.",
+    "batchActions": "to apply “{{change}}” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once.",
+    "batchActionsMenu": "to apply “{{change}}” to several tasks at once, choose “Batch edit” in the ⋯ menu, select the tasks and choose the action once.",
     "close": "Close",
     "dontShowAgain": "Don't show again",
     "gotIt": "Got it",
-    "keepOpen": "Tip: turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.",
+    "keepOpen": "turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.",
     "moveTo": "Move to {{list}}",
-    "pinFavorites": "Tip: you often switch between {{names}}. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar.",
-    "showMe": "Show me"
+    "pinFavorites": "you often switch between {{names}}. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar.",
+    "showMe": "Show me",
+    "tip": "Tip: {{text}}"
   },
   "icon": {
     "award": "Achievements",

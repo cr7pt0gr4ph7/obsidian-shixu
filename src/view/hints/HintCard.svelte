@@ -11,12 +11,16 @@
     onNever,
     onShowMe,
   }: { card: HintCardData; onGotIt: () => void; onNever: () => void; onShowMe: () => void } = $props();
+
+  // "Tip: {{text}}": the part around the hint text comes from the locale, so the prefix can be bold without markup in it
+  const MARK = "\u0000";
+  const [tipBefore, tipAfter = ""] = $derived(tr("hints.tip", { text: MARK }).split(MARK));
 </script>
 
 <div class="sx-hint-card" role="status" data-hint-id={card.id}>
   <span class="sx-hint-icon" {@attach icon("lightbulb")}></span>
   <div class="sx-hint-body">
-    <div class="sx-hint-text">{card.text}</div>
+    <div class="sx-hint-text"><strong class="sx-hint-tip">{tipBefore.trimEnd()}</strong>{tipBefore.slice(tipBefore.trimEnd().length)}{card.text}{tipAfter}</div>
     <div class="sx-hint-btns">
       {#if card.target}
         <button class="sx-btn sx-btn-xs sx-hint-show" onclick={onShowMe}>{tr("hints.showMe")}</button>

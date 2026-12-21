@@ -280,6 +280,9 @@
   });
 </script>
 
+<!-- 0. Usage hint about "Keep open", above everything else so it is seen before typing -->
+<HintHost placement="newTaskDialog" root={() => modalEl} />
+
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="sx-add-editor-card">
   <input class="sx-add-title-inp" type="text" placeholder="" bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
@@ -389,4 +392,3 @@
   <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>
-<HintHost placement="newTaskDialog" root={() => modalEl} />

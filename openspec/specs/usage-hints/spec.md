@@ -9,14 +9,14 @@ Short, dismissible tips that point users to faster ways of doing what they alrea
 ### Requirement: Hint card
 
 The plugin SHALL show a usage hint as a card that doesn't block the view or dialog it is in: a
-lightbulb icon, the hint text, a close button and the buttons "Got it" and "Don't show again", and
+lightbulb icon, the hint text after a bold "Tip:", a close button and the buttons "Got it" and "Don't show again", and
 "Show me" when the hint is about a button. "Got it" and the close button SHALL close the card.
 "Don't show again" SHALL close it and keep the hint from ever showing again (until "Reset hints").
 "Show me" SHALL briefly highlight the button the hint is about and keep the card open. A card SHALL
 stay until it is closed, until its view or dialog closes, or until the user uses the feature it is
 about. Hints about the Shixu view SHALL show in the view, at its bottom right on desktop and along
-its bottom on phones; the hint about the "New task" dialog SHALL show inside that dialog, below its
-buttons.
+its bottom on phones; the hint about the "New task" dialog SHALL show inside that dialog, at its
+top.
 
 #### Scenario: Got it
 - **GIVEN** the batch actions hint is shown
@@ -42,6 +42,11 @@ buttons.
 - **GIVEN** a hint is shown in the view
 - **WHEN** the user clicks a task row
 - **THEN** the task is opened as without the card, and the card stays
+
+#### Scenario: Bold tip prefix
+- **GIVEN** the interface is in English or Chinese
+- **WHEN** a hint is shown
+- **THEN** its text starts with "Tip:" or "提示：" in bold, followed by the hint
 
 ### Requirement: Hint statuses
 
@@ -161,7 +166,7 @@ or creating two tasks in one opening of the dialog, SHALL count as knowing the f
 #### Scenario: Third opening in a row
 - **GIVEN** the user never turned on "Keep open"
 - **WHEN** the user creates a task in the "New task" dialog, opens it again and creates another, and opens it a third time, each within a minute
-- **THEN** the dialog shows a hint about "Keep open" below its buttons
+- **THEN** the dialog shows a hint about "Keep open" at its top
 
 #### Scenario: Show me in the dialog
 - **GIVEN** the keep-open hint is shown in the "New task" dialog

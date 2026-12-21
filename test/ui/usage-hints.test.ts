@@ -186,6 +186,24 @@ describe("usage hints", () => {
       expect(card(h)).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Bold tip prefix]]
+    it("starts its text with a bold Tip:", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      await threeTomorrows(h);
+      const tip = card(h)!.querySelector(".sx-hint-text strong");
+      expect(text(tip)).toBe("Tip:");
+      expect(tip!.previousSibling).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Bold tip prefix]]
+    it("starts its text with a bold 提示： in Chinese, without a space after it", async () => {
+      const h = await setup({ files: THREE, settings: ALL, lang: "zh" });
+      for (const t of ["a", "b", "c"]) await menu(h, t, "改期到明天");
+      const tip = card(h)!.querySelector(".sx-hint-text strong");
+      expect(text(tip)).toBe("提示：");
+      expect(tip!.nextSibling!.textContent!.startsWith("要把")).toBe(true);
+    });
+
     it("closes with its close button like Got it", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       await threeTomorrows(h);
@@ -260,7 +278,7 @@ describe("usage hints", () => {
     }
 
     // @tg: verifies:: [[openspec:usage-hints#Keep open hint#Third opening in a row]]
-    it("appears in the third opening in a row, below the buttons", async () => {
+    it("appears in the third opening in a row, at the top of the dialog", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
       await createInDialog(h, "two");
@@ -268,7 +286,9 @@ describe("usage hints", () => {
       await h.click(h.$(".sx-header-add")!);
       const hint = dialogCard(h)!;
       expect(text(hint.querySelector(".sx-hint-text"))).toBe("Tip: turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.");
-      expect(hint.closest(".sx-hint-host")!.previousElementSibling!.classList.contains("sx-add-btns")).toBe(true);
+      const host = hint.closest(".sx-hint-host")!;
+      expect(host.previousElementSibling).toBeNull();
+      expect(host.nextElementSibling!.classList.contains("sx-add-editor-card")).toBe(true);
       expect(card(h)).toBeNull();
     });
 
