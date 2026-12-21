@@ -1,0 +1,44 @@
+<script lang="ts">
+  // Root component of the main view, mounted into the view's content element
+  import type { ShixuViewContext } from "./context.svelte";
+  import Rail from "./rail/Rail.svelte";
+  import RailResizer from "./rail/RailResizer.svelte";
+  import { clampRailWidth, setRailWidth } from "./rail/rail";
+  import Header from "./header/Header.svelte";
+  import BatchBar from "./header/BatchBar.svelte";
+  import Body from "./Body.svelte";
+  import RailHandle from "./rail/RailHandle.svelte";
+  import { isHistorySection } from "./sections";
+
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const sidebarShown = $derived.by(() => {
+    void ctx.rev;
+    return ctx.sidebarShown();
+  });
+
+  $effect(() => {
+    void ctx.rev;
+    void sidebarShown;
+    setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
+  });
+</script>
+
+{#if ctx.mobileNavOpen}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
+{/if}
+{#if sidebarShown}
+  <Rail {ctx} />
+  <RailResizer {ctx} />
+{:else}
+  <RailHandle {ctx} />
+{/if}
+<div class="sx-main">
+  <Header {ctx} />
+  <Body {ctx} />
+  {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats" && !isHistorySection(ctx.section)}
+    <BatchBar {ctx} />
+  {/if}
+</div>
