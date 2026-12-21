@@ -151,6 +151,12 @@ The import tool reads whatever JSON the Shiguangxu app exports; its file names a
 - constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
 - constrains:: [[openspec:import#Task conversion]] {strength: must}
 
+## Wikilink target syntax
+
+In a wikilink, `#` starts a heading, `^` a block reference and `|` an alias, and `[` or `]` end the link, so a note whose name contains them cannot be linked by name. Source: Obsidian internal links.
+
+- constrains:: [[openspec:goals#Goal names]] {strength: must, source: "Obsidian help: Internal links"}
+
 ## Settings tab rendering by Obsidian version
 
 Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
@@ -207,3 +213,11 @@ An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the wi
 A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
 
 - constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
+
+## Obsidian's workspace owns view placement
+
+Obsidian's workspace decides where a view sits and restores it with the layout when Obsidian starts; the plugin only chooses the first place of a new view. Source: Obsidian API (`Workspace`).
+
+A plugin that detached its views on unload would lose the place the user gave them.
+
+- constrains:: [[openspec:today-panel#Opening the Today panel]] {strength: must, source: "Obsidian API"}
