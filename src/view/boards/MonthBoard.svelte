@@ -9,6 +9,7 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
+  import { pasteFromClipboard } from "../task/clipboard";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -174,6 +175,7 @@
   <div class="sx-month-stream" data-scroll-key="month-stream:{y}-{m}">
     {#each data.feed as day (day.ds)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.ds })}
+      {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.ds } }))}
       <div
         class="sx-month-day-card"
         class:is-active-day={day.ds === selected}
@@ -182,12 +184,12 @@
         {@attach dateDropTarget(ctx, day.ds)}
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd)}>
+        <div class="sx-day-card-head" oncontextmenu={onMenu}>
           <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
           <span class="sx-day-card-title">{day.title}</span>
           <ColCount n={day.rows.length} text={day.badge} />
           <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
-          <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} />
+          <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} onMore={onMenu} />
         </div>
         <div class="sx-day-card-body">
           <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={tr("view.noTasksOnThisDay")} />

@@ -9,6 +9,7 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
+  import { pasteFromClipboard } from "../task/clipboard";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -52,14 +53,15 @@
 <div class="sx-stream-wrap" data-scroll-key="week:stream">
   {#each days as day (day.d)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-    <div class="sx-day-card" class:is-today={day.isToday} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
+    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+    <div class="sx-day-card" class:is-today={day.isToday} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-day-card-head" oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}>
+      <div class="sx-day-card-head" oncontextmenu={onMenu}>
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
-        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
+        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
       <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
         {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}

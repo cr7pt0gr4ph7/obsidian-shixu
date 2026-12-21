@@ -7,6 +7,7 @@ import type { TaskStore } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
+import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -190,6 +191,7 @@ export function focusSearch(ctx: ShixuViewContext) {
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
 
@@ -260,6 +262,11 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
         .setIcon("group")
         .onClick(() => void toggleGroupTasks(ctx))
     );
+  }
+
+  if (canPasteHere(ctx)) {
+    menu.addSeparator();
+    menu.addItem((m) => m.setTitle(tr("view.paste")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx)));
   }
 
   if (ctx.store.canUndo) {

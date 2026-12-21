@@ -1,0 +1,47 @@
+# @tg: verifies:: [[openspec:task-clipboard#Pasting copied tasks#Paste several times]]
+description: Task lines pasted twice after a task become new tasks right after it, without block ids, in their order
+changes:
+  - type: paste
+    lines: |
+      - [ ] x ^xid
+        > n
+        - [ ] x1
+      - [x] y ✅ 2026-12-01
+    after: { text: "- [ ] a" }
+    to: { file: Home.md }
+  - type: undo
+  - type: paste
+    lines: |
+      - [ ] x
+    after: { text: "- [ ] a" }
+    to: { file: Home.md }
+  - type: paste
+    lines: |
+      - [ ] x
+    after: { text: "- [ ] a" }
+    to: { file: Home.md }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] a
+      - [ ] x
+      - [ ] x
+      - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: a
+      - title: x
+      - title: x
+      - title: b

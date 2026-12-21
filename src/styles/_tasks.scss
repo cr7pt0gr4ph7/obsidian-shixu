@@ -1204,3 +1204,12 @@ $task-two-rows-max: 480px;
     pointer-events: none;
   }
 }
+
+// A cut task until it is pasted (see task/clipboard.ts): dimmed, with a dashed frame
+.sx-task.is-cut > .sx-task-line {
+  opacity: 0.45;
+}
+
+.sx-task.is-cut {
+  border-style: dashed;
+}

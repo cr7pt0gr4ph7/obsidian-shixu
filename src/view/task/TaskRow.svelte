@@ -276,6 +276,7 @@
   class:is-done={!open}
   class:is-fail={t.status === "-"}
   class:is-selected={selected}
+  class:is-cut={ctx.cutIds.has(t.id)}
   data-id={t.id}
   bind:this={rowEl}
   onclick={onFrameClick}

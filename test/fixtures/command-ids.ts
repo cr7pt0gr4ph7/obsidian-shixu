@@ -39,4 +39,9 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["task-move-to-list", "Move selected task to list…"],
   ["task-delete", "Delete selected task"],
   ["task-open-in-file", "Open selected task in its file"],
+  ["task-move-up", "Move selected task up"],
+  ["task-move-down", "Move selected task down"],
+  ["task-cut", "Cut selected tasks"],
+  ["task-copy", "Copy selected tasks"],
+  ["view-paste", "Paste tasks"],
 ];

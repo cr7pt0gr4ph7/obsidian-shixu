@@ -37,15 +37,15 @@ describe("command availability", () => {
 
   it.each([
     // section, view commands besides new task, next/previous section and sidebar
-    ["all", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout"]],
-    ["single-list", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
-    ["matrix", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
-    ["schedule", ["view-toggle-hide-completed"]],
-    ["unscheduled", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
+    ["all", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout", "view-paste"]],
+    ["single-list", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
+    ["matrix", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
+    ["schedule", ["view-toggle-hide-completed", "view-paste"]],
+    ["unscheduled", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
     ["recurring", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
-    ["day", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
-    ["week", ["view-toggle-hide-completed", "view-toggle-batch-mode"]],
-    ["month", []],
+    ["day", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
+    ["week", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
+    ["month", ["view-paste"]],
     ["memos", []],
     ["stats", []],
   ] as [Section, string[]][])("in %s offers the view commands of its controls", (section, extra) => {
@@ -61,21 +61,27 @@ describe("command availability", () => {
   });
 
   const TASK = (ids: string[]) => ids.map((id) => `task-${id}`).sort();
-  const ALWAYS = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-important", "toggle-urgent", "delete", "open-in-file"];
+  const ALWAYS = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-important", "toggle-urgent", "delete", "open-in-file", "cut", "copy"];
+  // The keyboard moves: open tasks where Alt+↑/↓ move them, and the ticked tasks where they do
+  const MOVES = ["move-up", "move-down"];
+  const BATCH = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", ...MOVES];
 
   it.each([
     ["nothing selected", { select: undefined }, []],
-    ["an open task in All", { select: "open" }, [...ALWAYS, "mark-failed", "move-to-list"]],
+    ["an open task in All", { select: "open" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
     ["a completed task in All", { select: "done" }, [...ALWAYS, "move-to-list"]],
-    ["an open task in My day", { select: "open", section: "day" }, [...ALWAYS, "mark-failed", "move-to-list", "toggle-shelved"]],
-    ["a shelved task in My week", { select: "shelved", section: "week" }, [...ALWAYS, "mark-failed", "move-to-list", "toggle-shelved"]],
-    ["a subtask in My day", { select: "sub", section: "day" }, [...ALWAYS, "mark-failed", "move-to-list"]],
-    ["the only list's task", { select: "a", lists: { Inbox: "- [ ] a" } }, [...ALWAYS, "mark-failed"]],
-    ["two ticked tasks in All", { batch: ["open", "report"] }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "move-to-list", "delete"]],
-    ["two ticked tasks in My day", { batch: ["open", "report"], section: "day" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-shelved", "move-to-list", "delete"]],
-    ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "move-to-list", "delete"]],
+    ["an open task in My day", { select: "open", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
+    ["a shelved task in My week", { select: "shelved", section: "week" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
+    ["an open task in Recurring", { select: "open", section: "recurring" }, [...ALWAYS, "mark-failed", "move-to-list"]],
+    ["a subtask in My day", { select: "sub", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
+    ["a subtask in My month", { select: "sub", section: "month" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
+    ["the only list's task", { select: "a", lists: { Inbox: "- [ ] a" } }, [...ALWAYS, ...MOVES, "mark-failed"]],
+    ["two ticked tasks in All", { batch: ["open", "report"] }, [...BATCH, "move-to-list"]],
+    ["two ticked tasks in My day", { batch: ["open", "report"], section: "day" }, [...BATCH, "toggle-shelved", "move-to-list"]],
+    ["two ticked tasks in Schedule", { batch: ["open", "report"], section: "schedule" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "move-to-list"]],
+    ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, [...BATCH, "move-to-list"]],
     ["batch mode without ticked tasks, a task in the drawer", { batch: [], select: "open" }, []],
-    ["a ticked task of the only list", { batch: ["a"], lists: { Inbox: "- [ ] a" } }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete"]],
+    ["a ticked task of the only list", { batch: ["a"], lists: { Inbox: "- [ ] a" } }, BATCH],
   ] as [string, Parameters<typeof availableIn>[0], string[]][])("with %s offers its task commands", (_what, opts, expected) => {
     const got = [...availableIn(opts)].filter((id) => id.startsWith("task-"));
     expect(got.sort()).toEqual(TASK(expected));

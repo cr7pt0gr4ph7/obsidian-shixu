@@ -193,6 +193,7 @@ describe("mobile", () => {
         "Hide tags",
         "Hide lists",
         "Show groups",
+        "Paste",
       ]);
       await h.chooseMenu("Show completed");
       await open();
@@ -266,6 +267,7 @@ describe("mobile", () => {
         "Hide tags",
         "Hide lists",
         "Show groups",
+        "Paste",
       ]);
       await h.chooseMenu("Next day");
       expect(text(h.$(".sx-day-card-title"))).toContain("Tomorrow");

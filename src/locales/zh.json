@@ -49,7 +49,12 @@
     "toggleSidebar": "切换侧边栏",
     "toggleUrgent": "切换所选事项的紧急标记",
     "undo": "撤销上一步操作",
-    "updateListFigures": "更新清单统计"
+    "updateListFigures": "更新清单统计",
+    "moveUp": "上移所选事项",
+    "moveDown": "下移所选事项",
+    "cut": "剪切所选事项",
+    "copy": "复制所选事项",
+    "paste": "粘贴事项"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -223,7 +228,7 @@
         "items": [
           "单击圆圈：完成 / 重新打开；右键或手机长按任务行：标记失败、快捷改期、移动清单、删除；双击标题：原地改名",
           "点击左侧清单图标或清单菜单：自定义 16 种图标与 12 种主题色；PC 端拖拽侧边栏清单可自由调整排序",
-          "N 新建事项 ｜ / 全局搜索 ｜ ↑/↓ 切换任务 ｜ Space 完成/重开 ｜ Ctrl/Cmd + Z 多步撤销 ｜ Esc 关闭抽屉或清空搜索"
+          "N 新建事项 ｜ / 全局搜索 ｜ ↑/↓ 切换任务 ｜ Alt + ↑/↓ 移动任务 ｜ Space 完成/重开 ｜ Ctrl/Cmd + X/C/V 剪切、复制、粘贴事项 ｜ Ctrl/Cmd + Z 多步撤销 ｜ Esc 取消剪切、关闭抽屉或清空搜索"
         ]
       }
     ]
@@ -543,7 +548,7 @@
     "delete": "删除「{{title}}」",
     "deleteTasks_other": "批量删除 {{count}} 条事项",
     "edit": "修改「{{title}}」",
-    "editTasks_other": "修改 {{count}} 条任务",
+    "editTasks_other": "批量修改 {{count}} 条事项",
     "failTasks_other": "批量标记失败 {{count}} 条事项",
     "markFailed": "标记失败「{{title}}」",
     "move": "移动「{{title}}」到「{{targetName}}」",
@@ -554,7 +559,7 @@
     "postponeOverdue": "全部过期事项顺延到今天",
     "reopen": "重新打开「{{title}}」",
     "reorder": "调整「{{title}}」顺序",
-    "reorderTasks_other": "调整 {{count}} 条任务顺序",
+    "reorderTasks_other": "批量调整 {{count}} 条事项顺序",
     "reopenTasks_other": "批量重新打开 {{count}} 条事项",
     "reschedule": "改期「{{title}}」",
     "rescheduleTasks_other": "批量改期 {{count}} 条事项",
@@ -563,7 +568,9 @@
     "shelve": "将「{{title}}」移入搁置",
     "shelveTasks_other": "将 {{count}} 条事项移入搁置",
     "unshelve": "将「{{title}}」移出搁置",
-    "unshelveTasks_other": "将 {{count}} 条事项移出搁置"
+    "unshelveTasks_other": "将 {{count}} 条事项移出搁置",
+    "paste": "粘贴「{{title}}」",
+    "pasteTasks_other": "批量粘贴 {{count}} 条事项"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -792,6 +799,22 @@
     "contextSortCount": "排序：按任务数。点击恢复手动排序",
     "showSidebar": "显示侧边栏",
     "chooseListPlaceholder": "移动到清单…",
-    "noMatchingList": "没有匹配的清单"
+    "noMatchingList": "没有匹配的清单",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "copiedTasks_other": "已复制 {{count}} 条事项",
+    "cutTasks_other": "已剪切 {{count}} 条事项",
+    "cutTasksPasteWith_other": "已剪切 {{count}} 条事项，按 {{key}} 粘贴",
+    "pastedTasks_other": "已粘贴 {{count}} 条事项",
+    "cannotPasteHere": "此视图不能粘贴事项",
+    "clipboardHoldsNoTasks": "剪贴板中没有事项",
+    "couldNotCopy": "无法写入剪贴板",
+    "couldNotReadClipboard": "无法读取剪贴板",
+    "cannotReorderHere": "此视图中的事项不能调整顺序",
+    "selectTasksOfOneCard": "请只选择同一卡片中的事项再移动",
+    "sortModeManual": "排序方式：手动"
   }
 }

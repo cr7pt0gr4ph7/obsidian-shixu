@@ -1,0 +1,47 @@
+# @tg: verifies:: [[openspec:task-operations#Undo of keyboard moves#Another change starts a new step]]
+description: A change between two keyboard moves starts a new undo step, so one undo takes back only the second move
+changes:
+  - type: move-block
+    keyboard: true
+    tasks:
+      - text: "- [ ] a"
+    after: { text: "- [ ] b" }
+  - type: complete
+    text: "- [ ] d"
+  - type: move-block
+    keyboard: true
+    tasks:
+      - text: "- [ ] a"
+    after: { text: "- [ ] c" }
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+      - [ ] c
+      - [ ] d
+    after: |
+      # Home
+
+      - [ ] b
+      - [ ] a
+      - [ ] c
+      - [x] d ✅ 2026-12-05
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c
+      - title: d
+  after:
+    Home.md:
+      - title: b
+      - title: a
+      - title: c
+      - title: d
+        status: x
+        completedAt: 2026-12-05

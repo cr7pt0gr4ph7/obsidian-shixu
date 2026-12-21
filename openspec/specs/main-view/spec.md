@@ -591,9 +591,10 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
-inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
-visible task (wrapping around) and open it in the detail drawer, except in batch mode; Space completes or reopens the
-selected task; Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
+previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode; Alt+`↑`/`↓` move the
+selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
+selected task; Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
 SHALL be ignored.
@@ -652,11 +653,17 @@ SHALL be ignored.
 - **WHEN** the user presses Shift+`N`
 - **THEN** nothing happens
 
+#### Scenario: Alt with an arrow key does not select
+- **GIVEN** the sort mode is "Manual", the list `Home` shows a, b, c and a is selected
+- **WHEN** the user presses Alt+`↓`
+- **THEN** a is still the selected task and is shown below b
+
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: leave a focused text
-field, leave the zoomed matrix quadrant, close the detail drawer (saving pending edits), leave batch
-mode, or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
+field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
+close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
+While the view is the active tab, Escape SHALL NOT make
 Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
@@ -688,6 +695,13 @@ Obsidian switch to another tab.
 - **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active
 - **WHEN** the user presses Escape
 - **THEN** the search and the tag filter are cleared
+
+#### Scenario: Escape cancels a cut first
+- **GIVEN** no field has focus, the user cut the task a, and another task is open in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
+- **WHEN** the user presses Escape again
+- **THEN** the drawer closes
 
 ### Requirement: Context defaults for new tasks
 
@@ -862,15 +876,26 @@ Everything in the view that opens a menu on right-click (or long-press) SHALL al
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows). A header MAY go without one when every entry of its menu is also a visible
-button next to it, as on section headers whose menu holds only "New task" (`+`) and "Reset manual
-order". On phones, where long-press is the gesture, row buttons MAY be hidden.
+button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
+The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
+since their menu also holds "Paste" (see task-clipboard "Clipboard controls"). On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", and Kanban column headers each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
+- **GIVEN** the "Daily" column of "Recurring"
+- **THEN** its header shows a `+` button and no `⋯` button, and right-clicking it offers "New task"
+
+#### Scenario: Menu button of a day card
 - **GIVEN** a day card in "My week" with manually ordered tasks
-- **THEN** its header shows `+` and "Reset manual order" buttons and no `⋯` button, and right-clicking it offers the same two actions
+- **THEN** its header shows the `+`, "Reset manual order" and `⋯` buttons
+- **WHEN** the user clicks `⋯`, or right-clicks the header
+- **THEN** the menu offers "New task", "Reset manual order" and "Paste"
+
+#### Scenario: Menu button of a quadrant
+- **WHEN** the user clicks the `⋯` button of quadrant Ⅱ
+- **THEN** the menu offers "New task" and "Paste"
 
 ### Requirement: Shortcuts in tooltips
 

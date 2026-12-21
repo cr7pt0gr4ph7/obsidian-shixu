@@ -83,7 +83,7 @@ describe("matrix board", () => {
       expect(css(title)).toMatchObject({ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0px" });
       // Only the title gives way: the checkbox, number, count and buttons keep their width
       const others = [...head.children].filter((el) => el !== title);
-      expect(others.map((el) => el.className.split(" ")[0])).toEqual(["sx-batch-all", "sx-col-count", "sx-sec-add-btn", "sx-icon-btn"]);
+      expect(others.map((el) => el.className.split(" ")[0])).toEqual(["sx-batch-all", "sx-col-count", "sx-sec-add-btn", "sx-sec-more-btn", "sx-icon-btn"]);
       for (const el of others) expect(css(el).flexShrink, el.className).toBe("0");
     });
 

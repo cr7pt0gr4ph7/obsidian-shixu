@@ -609,7 +609,8 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn:not(.clickable-icon) {
+.sx-root button.sx-sec-add-btn:not(.clickable-icon),
+.sx-root button.sx-sec-more-btn:not(.clickable-icon) {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -635,13 +636,15 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn svg {
+.sx-root button.sx-sec-add-btn svg,
+.sx-root button.sx-sec-more-btn svg {
   width: 14px;
   height: 14px;
 }
 
-.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon) {
-  // Day card "Reset manual sort" button sits to the left of "+"
+.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon),
+.sx-root button.sx-sec-add-btn + button.sx-sec-more-btn:not(.clickable-icon) {
+  // Day card "Reset manual sort" button sits to the left of "+", the `⋯` button to its right
   margin-left: 2px;
 }
 

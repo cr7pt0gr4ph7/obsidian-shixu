@@ -1472,6 +1472,18 @@ describe("main view", () => {
     });
   });
 
+  describe("keyboard shortcuts with Alt", () => {
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Alt with an arrow key does not select]]
+    it("moves the selected task with Alt+Down instead of selecting the next one", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list", sortMode: "manual" } });
+      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      const id = h.ctx.selectedId;
+      await h.press("ArrowDown", { alt: true });
+      expect(h.ctx.selectedId).toBe(id);
+      expect(h.titles()).toEqual(["b", "a", "c"]);
+    });
+  });
+
   describe("escape key", () => {
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes the drawer]]
     it("saves pending edits, closes the drawer and keeps the Shixu tab active", async () => {
@@ -1492,6 +1504,23 @@ describe("main view", () => {
       expect(h.detail).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > remember this"]);
       expect(h.app.workspace.activeLeaf).toBe(h.leaf);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape cancels a cut first]]
+    it("cancels a pending cut before it closes the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      await h.clipboardEvent("cut");
+      await h.click(h.row("b").querySelector(":scope > .sx-task-line")!);
+      expect(h.detail).not.toBeNull();
+      expect(h.row("a").classList).toContain("is-cut");
+      await h.press("Escape");
+      expect(h.row("a").classList).not.toContain("is-cut");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+      expect(h.detail).not.toBeNull();
+      await h.press("Escape");
+      await h.advance(0);
+      expect(h.detail).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape in a field]]
@@ -1915,15 +1944,44 @@ describe("main view", () => {
       expect(h.$(".sx-list-sec-head .sx-col-more")).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
+    it("gives day cards, the days of My month and quadrants a ⋯ button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "week" } });
+      expect(h.$(".sx-day-card .sx-day-card-head .sx-sec-more-btn")).not.toBeNull();
+      await h.click(h.railItem("My month"));
+      expect(h.$(".sx-month-day-card .sx-day-card-head .sx-sec-more-btn")).not.toBeNull();
+      await h.click(h.railItem("Matrix"));
+      expect(h.$$(".sx-quad-head .sx-sec-more-btn")).toHaveLength(4);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Section header whose menu repeats its buttons]]
-    it("shows + and Reset manual order instead of ⋯ on a day card header with the same menu", async () => {
+    it("shows + and no ⋯ on the Daily column of Recurring, whose menu holds only New task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "repeat" } });
+      const head = h.$$(".sx-col-head").find((el) => text(el).includes("Daily"))!;
+      expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
+      expect(h.$(".sx-sec-more-btn", head)).toBeNull();
+      expect(h.$(".sx-col-more", head)).toBeNull();
+      await h.contextmenu(head);
+      expect(h.menu.titles()).toEqual(["New task"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Menu button of a day card]]
+    it("shows +, Reset manual order and ⋯ on a day card, whose menu adds Paste", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09 [order::1]" }, settings: { defaultSection: "week" }, now: "2026-12-07T10:00" });
       const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"))!;
       const head = h.$(".sx-day-card-head", card)!;
-      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Reset manual order", expect.stringContaining("New task")]);
-      expect(h.$(".sx-col-more", head)).toBeNull();
+      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Reset manual order", expect.stringContaining("New task"), "More options"]);
+      await h.click(h.$(".sx-sec-more-btn", head)!);
+      expect(h.menu.titles()).toEqual(["New task", "Reset manual order", "Paste (Ctrl+V)"]);
       await h.contextmenu(head);
-      expect(h.menu.titles()).toEqual(["New task", "Reset manual order"]);
+      expect(h.menu.titles()).toEqual(["New task", "Reset manual order", "Paste (Ctrl+V)"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Menu button of a quadrant]]
+    it("offers New task and Paste from the ⋯ button of a quadrant", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "quadrant" } });
+      await h.click(h.$(".sx-quad-card.q2 .sx-sec-more-btn")!);
+      expect(h.menu.titles()).toEqual(["New task", "Paste (Ctrl+V)"]);
     });
   });
 

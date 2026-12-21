@@ -37,8 +37,8 @@ let installed = false;
 /** Coarse pointer (touch device) emulation for `(pointer: coarse)`, and `(prefers-reduced-motion: reduce)` */
 export const media = { coarse: false, width: 1200, reducedMotion: true };
 
-/** What the plugin wrote to the clipboard; set `failing` to make writes reject */
-export const clipboard = { text: "" as string | null, failing: false };
+/** What the plugin wrote to the clipboard; set `failing` to make writes reject, `unreadable` to make reads reject */
+export const clipboard = { text: "" as string | null, failing: false, unreadable: false };
 
 /**
  * `matchMedia` answering from this module's `media`. `matches` is live, as on a real MediaQueryList: the plugin keeps
@@ -185,7 +185,10 @@ export function installDom() {
         if (clipboard.failing) throw new Error("clipboard unavailable");
         clipboard.text = t;
       },
-      readText: async () => clipboard.text ?? "",
+      readText: async () => {
+        if (clipboard.unreadable) throw new Error("clipboard unavailable");
+        return clipboard.text ?? "";
+      },
     },
   });
   if (!w.requestAnimationFrame) {

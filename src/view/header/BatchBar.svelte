@@ -4,8 +4,12 @@
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { batchSelection, runBatch, type BatchAction } from "../task/batchSelect";
+  import { copyToClipboard } from "../task/clipboard";
+  import { tooltip } from "../attach";
+  import { withShortcut } from "../shortcuts";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
+  // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const lists = $derived.by(() => {
@@ -69,6 +73,12 @@
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}
     </select>
+    <button class="sx-btn sx-btn-xs sx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>
+      {tr("view.cut")}
+    </button>
+    <button class="sx-btn sx-btn-xs sx-batch-copy" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.copy"), "Mod+C"))} onclick={() => void copyToClipboard(ctx, false)}>
+      {tr("view.copy")}
+    </button>
     <button class="sx-btn sx-btn-xs sx-btn-danger" onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
