@@ -1,14 +1,15 @@
 # Keeps the v2-staging branch at v2 plus every open, non-draft pull request against v2 (from branches of this
 # repository), merged in ascending PR number order. Rebuilt one minute after the last change to v2 or to such a
-# pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and
-# new conflicts are resolved by Claude Code when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the
-# `claude` environment is set. A merge whose conflicts were resolved is built with `npm run build`; if the build
-# fails, Claude Code is asked again to fix it, this time allowed to run the build, and the pull request is left
-# out if it still fails (unless the build already failed before the merge). Repairs beyond the lines that conflicted
+# pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and a
+# pull request that does not merge automatically is left out. A manual run can let Claude Code resolve new
+# conflicts (when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the `claude` environment is set). A
+# merge whose conflicts were resolved is built with `npm run build`; if the build fails, the pull request is left
+# out, unless the build already failed before the merge or a manual run lets Claude Code fix it, this time allowed
+# to run the build. Repairs beyond the lines that conflicted
 # are kept per pull request on v2-staging-rerere and amended into its merge commit until they no longer apply.
-# A manual run can turn off either use of Claude Code (conflict resolution, build fix), so PRs that need it are left
-# out, can turn off the build of merges whose conflicts were resolved, and can build every merge, leaving out PRs
-# whose merge does not build.
+# Claude Code is used only when a manual run turns on claude_resolve or claude_fix. A manual run can also turn off
+# the build of merges whose conflicts were resolved, and can build every merge, leaving out PRs whose merge does
+# not build.
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 
@@ -86,9 +87,9 @@ jobs:
     env:
       HAS_CLAUDE: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
       # Runs that are not started by hand have no inputs and use the defaults (`inputs.x == false` would also be
-      # true for a missing input, so test the event).
-      CLAUDE_RESOLVE: ${{ (github.event_name == 'workflow_dispatch' && !inputs.claude_resolve) && '0' || '1' }}
-      CLAUDE_FIX: ${{ (github.event_name == 'workflow_dispatch' && !inputs.claude_fix) && '0' || '1' }}
+      # true for a missing input, so test the event). Claude Code is used only when a manual run turns it on.
+      CLAUDE_RESOLVE: ${{ (github.event_name == 'workflow_dispatch' && inputs.claude_resolve) && '1' || '0' }}
+      CLAUDE_FIX: ${{ (github.event_name == 'workflow_dispatch' && inputs.claude_fix) && '1' || '0' }}
       AGENT_TRANSCRIPTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.agent_transcripts) && '0' || '1' }}
       BUILD_CONFLICTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.build_conflicts) && '0' || '1' }}
       BUILD_ALL: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_all) && '1' || '0' }}
