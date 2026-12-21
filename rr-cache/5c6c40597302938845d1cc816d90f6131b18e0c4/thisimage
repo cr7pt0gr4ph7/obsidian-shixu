@@ -16,7 +16,7 @@ The view only presents and edits what is in the list files; closing it loses not
 
 The plugin's one workspace tab, opened from the ribbon or a command ("Open task panel" or one per section, Unscheduled, Recurring and Memos included). There is never more than one: opening it again reveals the existing tab and focuses it.
 
-On opening it loads the lists and shows the default section. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
+On opening it loads the lists and shows the default section. Sections are keyed by their readable names (`all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`, and `single-list` for one list), listed in [[src/view/sections.ts#SECTIONS]]; see [[decisions#Readable section names]]. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
 
 - defines:: [[openspec:main-view#Opening the view]]
 - defines:: [[openspec:main-view#Day rollover]]
@@ -58,16 +58,6 @@ A header goes before every row whose group differs from the row above, so the sa
 - defines:: [[openspec:list-boards#Group headers in a task group]]
 - defines:: [[openspec:list-boards#Groups toggle]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
-- defines:: [[openspec:planning-boards#Day progress bar]]
-- defines:: [[openspec:planning-boards#Day complete]]
-- defines:: [[openspec:planning-boards#Days off]]
-- defines:: [[openspec:planning-boards#Streak at risk]]
-- defines:: [[openspec:planning-boards#Daily goal ring]]
-- defines:: [[openspec:planning-boards#Goal days in the heatmap]]
-
-The first card of "My day" has a progress bar of its day. Its total leaves out failed tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), and it follows the filters like every count on a board.
-
-Today's card can carry three quiet additions from the settings' "Motivation" section, all looking at the whole day whatever is filtered or chosen: the line "Day complete · N done" at the top of its body while nothing that ends today is open and something is done ([[decisions#A finished day is derived, not stored]]); from 18:00 the line "N-day streak · complete a task today to keep it" while a streak of 3 days or more would end without a completion today; and with a daily goal, a ring next to the open count that closes with a check mark at the goal ([[decisions#Daily goal as a number of completions]]). "My month" marks the days that reached the goal with a dot on top of the unchanged heatmap shading. Day-off tasks ([[data-model#Task dates#Day off]]) are shown as rows but count in none of these figures.
 
 Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
 
@@ -132,12 +122,6 @@ A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open t
 
 - defines:: [[openspec:statistics-and-reports#KPI cards]]
 - defines:: [[openspec:statistics-and-reports#Trend chart]]
-- defines:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
-- defines:: [[openspec:statistics-and-reports#Rest in the streak]]
-- defines:: [[openspec:statistics-and-reports#Personal records]]
-- defines:: [[openspec:statistics-and-reports#Goal streak]]
-
-The streak skips rest days, days off and, if allowed, one missed day a week, with no limit in days ([[decisions#Streak rest as a rule over days]]). Its card names a resting day or this week's bridged day, or the goal streak while a daily goal is set. Below the cards, "Longest streak: N days · Best day: M" gives the personal records by the same rules. [[src/stats.ts#computeStats]] works them out with [[src/stats.ts#streakFrom]] and [[src/stats.ts#longestStreak]].
 
 ## Sidebar
 
@@ -386,6 +370,20 @@ These fixed keys stay next to the [[view#Commands]], to which users bind their o
 A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)", "Add task (Shift+N)".
 
 The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
+
+Header controls whose action is also one of the [[view#Commands]] name the first hotkey the user bound to it after the fixed key, or alone: "New task (N, Alt+N)", "Batch (Alt+B)". See [[decisions#User hotkeys named after the fixed key]].
+
+| Control | Fixed key | Command |
+| --- | --- | --- |
+| `+` button | `N` | `view-new-task` |
+| search box, phone search button | `/` | `search-tasks` |
+| "Undo" | Ctrl+Z | `view-undo` |
+| "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
+| "Hide completed" toggle | – | `view-toggle-hide-completed` |
+| layout switch | – | `view-switch-layout` |
+| "Report" of "My day" | – | `copy-daily-report` |
+
+[[src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
 
 - defines:: [[openspec:main-view#Shortcuts in tooltips]]
 - defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]

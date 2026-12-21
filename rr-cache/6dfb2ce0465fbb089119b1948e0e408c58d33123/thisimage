@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import { Menu, MenuItem, Modal, Notice } from "obsidian";
 import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
-import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
+import { ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
 import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
@@ -12,7 +12,6 @@ import { clipboard, installDom, media, setViewWidth } from "./dom";
 export const NOW = "2026-12-05"; // a Saturday
 export const TASKS = "Shixu/Tasks";
 export const MEMOS = "Shixu/Memos";
-export const GOALS = "Shixu/Goals";
 
 export interface SetupOptions {
   /** Files in the vault: path → content. Paths without a folder are put into the task folder as lists: `{ Home: "- [ ] a" }` */
@@ -47,9 +46,7 @@ export interface SetupOptions {
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
   folder: TASKS,
   memoFolder: MEMOS,
-  goalFolder: GOALS,
   fieldNames: { ...ENGLISH_FIELD_NAMES },
-  goalNames: { ...ENGLISH_GOAL_NAMES },
   quickAddLanguages: ["zh", "en"],
   listOrder: [],
   // The tests of batch mode expect a click to toggle a task, as before this setting existed
