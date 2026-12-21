@@ -17,6 +17,7 @@ import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
+import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
@@ -173,6 +174,13 @@ export class ShixuViewContext {
 
   /** Bumped on every store update and by refresh(): components showing store data or settings recompute */
   rev = $state(0);
+
+  /**
+   * Bumped by refreshHotkeys() when a hotkey bound to one of the commands the header's tooltips name has changed:
+   * the tooltips read it to look the hotkeys up again
+   */
+  hotkeysRev = $state(0);
+  private hotkeysKey: string | null = null;
 
   /**
    * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
@@ -385,6 +393,18 @@ export class ShixuViewContext {
     this.batchSelections.clear();
     this.batchRanges.clear();
     this.batchScope = scope;
+  }
+
+  /**
+   * Look up the hotkeys of the commands that header tooltips name (HEADER_COMMANDS) again, and redraw those tooltips
+   * if one changed. Hotkeys change only in Obsidian's settings window, so the view calls this when it becomes active
+   * again and when the pointer or the focus enters the header.
+   */
+  // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
+  refreshHotkeys() {
+    const key = JSON.stringify(HEADER_COMMANDS.map((c) => commandHotkey(this.app, c)));
+    if (this.hotkeysKey !== null && key !== this.hotkeysKey) this.hotkeysRev++;
+    this.hotkeysKey = key;
   }
 
   /** refresh() and update the DOM right away, for the parts not yet converted to Svelte */

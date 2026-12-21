@@ -3,7 +3,7 @@
   import { listColorClass, listColorVar } from "../../store";
   import { fmtMonth } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { withShortcut } from "../shortcuts";
+  import { withShortcut, type CommandShortcut, type HeaderCommand } from "../shortcuts";
   import { ListAppearanceModal } from "../modals/appearance";
   import { SECTIONS } from "../sections";
   import type { ShixuViewContext } from "../context.svelte";
@@ -149,6 +149,33 @@
   // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:74d0be8de81f"}
   const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
 
+  // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
+  // The command whose hotkey a tooltip names after its fixed key; reading hotkeysRev looks the hotkey up again once it changed
+  function cmd(command: HeaderCommand): CommandShortcut {
+    void ctx.hotkeysRev;
+    return { app: ctx.app, command };
+  }
+
+  // Hotkeys change only in Obsidian's settings: look them up again before the user reads a tooltip of the header
+  $effect(() => {
+    const el = headerEl;
+    if (!el) return;
+    const refresh = () => ctx.refreshHotkeys();
+    el.addEventListener("pointerenter", refresh);
+    el.addEventListener("focusin", refresh);
+    return () => {
+      el.removeEventListener("pointerenter", refresh);
+      el.removeEventListener("focusin", refresh);
+    };
+  });
+
+  // "Exit batch" names Esc and the hotkey; "Batch" needs a tooltip only once it names a hotkey or its label is collapsed
+  function batchTooltip(on: boolean, level: number): string | undefined {
+    if (on) return withShortcut(tr("view.exitBatch"), "Esc", cmd("view-toggle-batch-mode"));
+    const tip = withShortcut(tr("view.batch"), null, cmd("view-toggle-batch-mode"));
+    return tip !== tr("view.batch") || level >= 1 ? tip : undefined;
+  }
+
   function setMemoQuery(v: string) {
     ctx.memoQuery = v;
     ctx.render();
@@ -193,7 +220,7 @@
         info.layout === "list" ? "columns" : "list",
         info.layout === "list" ? tr("view.board") : tr("view.listLayout"),
         toggleLayout,
-        tr("view.switchBetweenListAndBoard")
+        withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
       )}
     {:else if ctx.section === "month"}
       {@render navBtn("‹", () => moveMonth(ctx, -1))}
@@ -218,7 +245,7 @@
           </button>
         {/each}
       </div>
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), tr("common.copyDailyReport"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
@@ -254,7 +281,7 @@
           "undo-2",
           tr("view.undo"),
           () => void ctx.doUndo(),
-          withShortcut(tr("view.undo"), "Mod+Z")
+          withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo"))
         )}
       {/if}
       {#if hasBatchButton(ctx)}
@@ -263,7 +290,7 @@
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),
-          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined,
+          batchTooltip(ctx.batchMode, compact),
           "batch"
         )}
       {/if}
@@ -278,11 +305,11 @@
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
-        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        {@attach tooltip(withShortcut(tr("view.search"), "/", cmd("search-tasks")))}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query operators />
+      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
       {#if ctx.section === "month"}
         <label class="sx-toggle sx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
@@ -295,7 +322,7 @@
         <button
           class="sx-btn sx-hide-done-btn"
           class:is-on={!info.hideDone}
-          {@attach tooltip(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"))}
+          {@attach tooltip(withShortcut(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"), null, cmd("view-toggle-hide-completed")))}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
           {@attach icon(info.hideDone ? "square" : "square-check-big")}
@@ -331,7 +358,7 @@
         {@attach icon("ellipsis")}
       ></button>
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N"))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
     {/if}

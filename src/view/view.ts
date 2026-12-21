@@ -74,13 +74,21 @@ export class ShixuView extends ItemView {
     this.ctx.setSection(sec);
   }
 
-  // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:3144ee1ec2f0"}
-  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:3144ee1ec2f0"}
+  // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:83711110a73c"}
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:83711110a73c"}
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.render()));
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
+    // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
+    // Hotkeys change only in Obsidian's settings: look them up again when the view becomes active
+    this.ctx.refreshHotkeys();
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", (leaf) => {
+        if (leaf === this.leaf) this.ctx.refreshHotkeys();
+      })
+    );
     this.registerDomEvent(document, "keydown", (ev) => {
       if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
       const plainEscape = ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
