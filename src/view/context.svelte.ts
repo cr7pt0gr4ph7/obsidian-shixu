@@ -138,6 +138,8 @@ export class ShixuViewContext {
 
   setSection(sec: Section) {
     this.deferRowsUntilPainted();
+    // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
+    if ((sec === "memo" || sec === "stats") && this.selectedId) this.closeDetail();
     this.section = sec;
     this.addRowKey = null;
     this.addRowDrafts.clear();
@@ -147,7 +149,10 @@ export class ShixuViewContext {
     this.refresh();
   }
 
-  /** Close the detail drawer after saving its pending edits: the backdrop, the phone's "‹ Back" button and the swipe gesture */
+  /**
+   * Close the detail drawer after saving its pending edits: the backdrop, the phone's "‹ Back" button, the swipe gesture,
+   * and actions that hide the drawer (turning batch mode on, switching to memos or statistics)
+   */
   // @tg: implements:: [[openspec:task-detail#Opening and closing]]
   // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
   closeDetail() {

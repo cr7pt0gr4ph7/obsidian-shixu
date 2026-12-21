@@ -13,7 +13,9 @@ Selecting a task (clicking its row, "Edit details", `↑`/`↓`) SHALL open the 
 board, without narrowing it, on every section except "Memos" and "Statistics" and not in batch mode.
 The drawer SHALL close with its close button, a click on the backdrop, Escape, the mobile "Back"
 button or a swipe to the right on touch devices, saving pending edits first. If the task no longer
-exists, the drawer SHALL close.
+exists, the drawer SHALL close. Turning batch mode on or switching to "Memos" or "Statistics" SHALL
+close the drawer as its close button would, so that it stays closed when batch mode ends or the user
+switches back.
 
 #### Scenario: Close with the backdrop
 - **GIVEN** the user typed in the note
@@ -32,6 +34,16 @@ exists, the drawer SHALL close.
 - **GIVEN** batch mode is on
 - **WHEN** the user clicks a task row
 - **THEN** no detail drawer opens
+
+#### Scenario: Batch mode closes the drawer
+- **GIVEN** the drawer is open and the user typed in the note
+- **WHEN** the user turns batch mode on, then leaves it with Escape
+- **THEN** the note is saved and the drawer stays closed
+
+#### Scenario: Memos and Statistics close the drawer
+- **GIVEN** the drawer is open
+- **WHEN** the user switches to "Statistics" and back
+- **THEN** the drawer stays closed
 
 #### Scenario: Close button
 - **GIVEN** the user typed in the title
