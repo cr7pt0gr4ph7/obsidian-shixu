@@ -337,12 +337,12 @@ describe("commands", () => {
     it("walks through the sections in the sidebar's order", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       const seen = [title(h)];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 11; i++) {
         await h.runCommand("Next section");
         seen.push(h.ctx.section === "month" ? "My month" : title(h));
       }
-      expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Memos", "My day", "My week", "My month", "Goals", "Statistics"]);
-      expect(h.railLabels().slice(0, 11)).toEqual(seen);
+      expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Goals", "Statistics"]);
+      expect(h.railLabels().slice(0, 12)).toEqual(seen);
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling#From a list]]

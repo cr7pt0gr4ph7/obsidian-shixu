@@ -12,7 +12,7 @@ describe("FilterBar", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a #work\n- [ ] b #work #home\n" });
     ctx.section = "all";
     const { container } = render(FilterBar, { props: { ctx } });
-    expect(pills(container).filter((p) => !p.classList.contains("sx-filter-tag"))).toHaveLength(7);
+    expect(pills(container).filter((p) => !p.classList.contains("sx-filter-tag"))).toHaveLength(8);
     expect(pills(container).filter((p) => p.classList.contains("sx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["#work", "#home"]);
     expect(pills(container)[0].classList.contains("is-active")).toBe(true);
   });
@@ -21,7 +21,7 @@ describe("FilterBar", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
     ctx.section = "single-list";
     const { container } = render(FilterBar, { props: { ctx } });
-    expect(pills(container)).toHaveLength(6);
+    expect(pills(container)).toHaveLength(7);
   });
 
   it("switches quick filters and toggles a tag filter", async () => {

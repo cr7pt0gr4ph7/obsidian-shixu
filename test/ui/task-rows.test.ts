@@ -402,6 +402,8 @@ describe("task rows", () => {
         "Cut (Ctrl+X)",
         "Copy (Ctrl+C)",
         "Paste (Ctrl+V)",
+        "Blocked by…",
+        "Waiting for…",
         "Edit details",
         "Open file",
         "Delete",
@@ -414,6 +416,8 @@ describe("task rows", () => {
       await h.contextmenu(line(h.row("b")));
       expect(h.menu.titles()[0]).toBe("Reopen");
       expect(h.menu.titles()).not.toContain("Mark failed");
+      expect(h.menu.titles()).not.toContain("Blocked by…");
+      expect(h.menu.titles()).not.toContain("Waiting for…");
       await h.chooseMenu("Edit details");
       expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });

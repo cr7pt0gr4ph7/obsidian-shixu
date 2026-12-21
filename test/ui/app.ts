@@ -214,12 +214,24 @@ export class FakeVault extends Events {
   }
 }
 
+type FakeListItem = { task?: string; parent: number; position: { start: { line: number; col: number; offset: number }; end: { line: number; col: number; offset: number } } };
+type FakeBlock = { id: string; position: FakeListItem["position"] };
+
 /**
- * Obsidian's link resolution, as far as the plugin uses it: a link text is a path from the vault root (with or without
- * `.md`), else the name of a note (the one with the shortest path wins)
+ * Obsidian's metadata cache, as far as the plugin uses it. Link resolution: a link text is a path from the vault root
+ * (with or without `.md`), else the name of a note (the one with the shortest path wins). A file's cache, computed from
+ * the fake vault's text on demand, holds its list items (with their task character) and its block ids (lowercase keys,
+ * as in Obsidian); "changed" is triggered after a file is modified or created.
  */
-export class FakeMetadataCache {
-  constructor(private vault: FakeVault) {}
+export class FakeMetadataCache extends Events {
+  constructor(private vault: FakeVault) {
+    super();
+    vault.on("modify", (f: TAbstractFile) => this.trigger("changed", f, "", this.getFileCache(f as TFile)));
+    vault.on("create", (f: TAbstractFile) => {
+      if (f instanceof TFile) this.trigger("changed", f, "", this.getFileCache(f));
+    });
+  }
+
   getFirstLinkpathDest(linkpath: string, _sourcePath: string): TFile | null {
     const p = linkpath.trim();
     if (!p) return null;
@@ -236,6 +248,21 @@ export class FakeMetadataCache {
     const same = this.vault.getMarkdownFiles().filter((f) => f.name.toLowerCase() === file.name.toLowerCase());
     const text = same.length > 1 ? file.path : file.name;
     return omitMdExtension ? text.replace(/\.md$/i, "") : text;
+  }
+
+  getFileCache(file: TFile): { listItems?: FakeListItem[]; blocks?: Record<string, FakeBlock> } | null {
+    const content = this.vault.text(file.path);
+    if (content === undefined) return null;
+    const listItems: FakeListItem[] = [];
+    const blocks: Record<string, FakeBlock> = {};
+    content.split("\n").forEach((line, i) => {
+      const position = { start: { line: i, col: 0, offset: 0 }, end: { line: i, col: line.length, offset: 0 } };
+      const m = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[(.)\])?/.exec(line);
+      if (m) listItems.push({ task: m[1], parent: -1, position });
+      const b = /\s\^([A-Za-z0-9-]+)\s*$/.exec(line);
+      if (b) blocks[b[1].toLowerCase()] = { id: b[1], position };
+    });
+    return { listItems: listItems.length ? listItems : undefined, blocks: Object.keys(blocks).length ? blocks : undefined };
   }
 }
 

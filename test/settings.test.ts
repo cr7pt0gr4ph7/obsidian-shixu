@@ -26,7 +26,7 @@ describe("resolveInitialSettings: defaults on first launch", () => {
       folder: "Work",
       memoFolder: "Notes",
       goalFolder: "Goals",
-      fieldNames: { important: "i", urgent: "u", shelved: "s", postponed: "p", order: "o", goal: "g", yes: "y" },
+      fieldNames: { important: "i", urgent: "u", shelved: "s", postponed: "p", order: "o", goal: "g", blockedBy: "b", waiting: "w", since: "f", yes: "y" },
       goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
       quickAddLanguages: [],
     };

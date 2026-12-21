@@ -203,6 +203,8 @@ describe("Matches in other views", () => {
       `${tr("view.cut")} (Ctrl+X)`,
       `${tr("view.copy")} (Ctrl+C)`,
       `${tr("view.paste")} (Ctrl+V)`,
+      tr("view.blockedByMenu"),
+      tr("view.waitingForMenu"),
       tr("view.editDetails"),
       tr("common.openFile"),
       tr("common.delete"),

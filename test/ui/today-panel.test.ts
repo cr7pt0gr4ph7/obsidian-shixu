@@ -303,7 +303,7 @@ describe("today panel", () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21", Work: "" } });
       await h.contextmenu(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
       const titles = h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title);
-      expect(titles).toEqual(["Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Move to shelf", "Postpone one week", "Move to list", "Goals", "Edit details", "Open file", "Delete"]);
+      expect(titles).toEqual(["Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Move to shelf", "Postpone one week", "Move to list", "Goals", "Blocked by…", "Waiting for…", "Edit details", "Open file", "Delete"]);
       await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-more")!);
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(titles);
     });
