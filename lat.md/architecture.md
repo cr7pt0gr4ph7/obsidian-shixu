@@ -58,6 +58,12 @@ It reads and appends the focus log ([[src/store.ts#TaskStore#readFocusLog]], [[s
 
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
+### History files
+
+The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[src/history/stores.ts#DeletedTasks]] and [[src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[src/history/deleted.ts]] and [[src/history/log.ts]] are their codecs.
+
+Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[src/view/context.svelte.ts#ShixuViewContext#loadHistory]]).
+
 ### List file codec
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.

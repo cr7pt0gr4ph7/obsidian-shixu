@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log]
 ---
 # Data model
 
@@ -101,7 +101,7 @@ Free text between a list file's heading and its first task line. It belongs to t
 
 The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Shixu/Tasks` (`时序/事项` in Chinese); `/` means the vault root.
 
-If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round.
+If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round. The [[data-model#Deleted tasks file]] and the [[data-model#Activity log]] are neither lists nor memos, wherever they lie.
 
 - defines:: [[openspec:task-lists#List discovery]]
 - defines:: [[openspec:settings#Folder settings]]
@@ -404,3 +404,22 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 - defines:: [[openspec:memos#Memo categories]]
 - defines:: [[openspec:memos#Moving, opening and deleting memos]]
+
+## Deleted tasks file
+
+The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
+
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/shixu/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[src/history/deleted.ts]], [[src/history/stores.ts#DeletedTasks]].
+
+- defines:: [[openspec:recently-deleted#Deleted tasks file]]
+- defines:: [[openspec:recently-deleted#Retention period]]
+- defines:: [[openspec:recently-deleted#Deleted tasks file changed outside the plugin]]
+
+## Activity log
+
+The Markdown file of the changes the plugin made: a heading per day and a list item per change, with nested items for the tasks of a batch action or of auto-postpone.
+
+By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[src/history/log.ts]], [[src/history/stores.ts#ActivityLog]].
+
+- defines:: [[openspec:activity-log#Activity log file]]
+- defines:: [[openspec:activity-log#Log retention]]

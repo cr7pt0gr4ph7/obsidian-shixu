@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard, task-dependencies, waiting-for]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
 ---
 # Task lifecycle
 
@@ -103,7 +103,7 @@ Shelved, blocked and waiting tasks keep their date: a task that could not be don
 
 Day-off tasks keep their dates, and days off are not added to a moved task's counter ([[decisions#Days off are not postponed days]]).
 
-It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. A proposed time of a moved task is removed with its mark, also outside the undo history, since the user did not choose it; a chosen time stays. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
+It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step, but it is logged, and "Revert" on its entry sets the dates back after turning the setting off ([[decisions#Reverting auto-postpone turns it off]]). A proposed time of a moved task is removed with its mark, also outside the undo history, since the user did not choose it; a chosen time stays. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
 Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
 
@@ -170,9 +170,21 @@ A copy leaves out the block id, the postponed counter, the manual order and the 
 
 ## Deleting a task
 
-Deleting removes the task's lines, subtasks and note included, without asking; undo is the safety net.
+Deleting removes the task's lines, subtasks and note included, without asking; undo and "Recently deleted" are the safety nets.
+
+Before the lines are removed, the task is added to the [[data-model#Deleted tasks file]] (unless "Keep deleted tasks" is "Off"), one entry per task also for a batch delete; see [[decisions#Keeping before deleting]]. Tasks removed outside the plugin and the tasks of a deleted list are not kept.
 
 - defines:: [[openspec:task-operations#Deleting tasks]]
+- defines:: [[openspec:recently-deleted#Keeping deleted tasks]]
+
+### Restoring a deleted task
+
+"Restore" in "Recently deleted" appends a kept task to the end of its list, creating the list again if it is gone; a subtask goes under the first task titled like its parent. "Restore to list" picks the list.
+
+The entry leaves the deleted tasks file, and restoring is an undo step of its own. "Delete forever" and "Empty" remove entries for good and are not undoable. See [[decisions#Restored tasks go to the end of their list]] and [[decisions#Missing list created again on restore]]. Code: [[src/store.ts#TaskStore#restoreDeleted]], [[src/store.ts#TaskStore#purgeDeleted]].
+
+- defines:: [[openspec:recently-deleted#Restoring a deleted task]]
+- defines:: [[openspec:recently-deleted#Removing deleted tasks for good]]
 
 ## Batch actions
 
@@ -261,6 +273,10 @@ Up to 30 steps of task changes made in the plugin can be undone. Each step resto
 
 List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]]. Recording a focus session is one step that restores the list file; the focus log keeps the session.
 
+Undoing a deletion also takes its entries out of the deleted tasks file, and undoing a restore puts the entry back with its original time; see [[decisions#Undo changes the deleted tasks file by entry]].
+
+- defines:: [[openspec:recently-deleted#Undoing deletions and restores]]
+
 The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
 
 A run of keyboard moves of the same tasks is one step: the step keeps the snapshots taken before the first move and gains the files later moves touch ([[decisions#A run of keyboard moves is one undo step]]).
@@ -273,3 +289,22 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]
+
+## Activity log entries
+
+Every change the plugin makes to tasks and lists is added to the [[data-model#Activity log]]; a batch action and one run of auto-postpone are one entry each.
+
+That is each undoable task change, auto-postpone, restoring and removing deleted tasks, creating, renaming and deleting lists, undo and "Revert".
+
+Changes made outside the plugin, and changes to settings, memos, list appearance, list order and favorites, are not logged; with "Keep activity log" set to "Off" nothing is. See [[decisions#Activity log next to the undo steps]] and [[decisions#The log never blocks a change]].
+
+- defines:: [[openspec:activity-log#Logging changes]]
+
+### Reverting a logged change
+
+"Revert" on an entry that changed a date, a status or a list sets each of its tasks back, also after a restart, if the task is still found by list and title with the value the change gave it. It is one undo step and an entry of its own.
+
+Completing a repeating task that got its next occurrence offers no "Revert". See [[decisions#Revert as guarded inverse operations]] and [[decisions#Completing a repeating task is not revertible]].
+
+- defines:: [[openspec:activity-log#Reverting a logged change]]
+- defines:: [[openspec:activity-log#Reverting automatic postponing]]

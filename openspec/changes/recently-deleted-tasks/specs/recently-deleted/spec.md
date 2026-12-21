@@ -66,7 +66,7 @@ The fence SHALL be longer than any run of backticks inside the block.
 - **THEN** the entry is written to `.obsidian/plugins/shixu/deleted-tasks.md`
 
 #### Scenario: Entry of a task
-- **GIVEN** the list `Work` holds `- [ ] Send invoice 📅 2026-12-21` with the note `ask Kim` and the subtask `- [ ] Attach timesheet`
+- **GIVEN** the list `Work` holds `- [ ] Send invoice 📅 2026-12-21` with the note `ask Kim` (written as `> ask Kim`) and the subtask `- [ ] Attach timesheet`
 - **WHEN** the user deletes the task on 2026-12-20 at 14:02
 - **THEN** the deleted tasks file ends with
   ````
@@ -75,7 +75,7 @@ The fence SHALL be longer than any run of backticks inside the block.
 
   ```markdown
   - [ ] Send invoice 📅 2026-12-21
-    ask Kim
+    > ask Kim
     - [ ] Attach timesheet
   ```
   ````

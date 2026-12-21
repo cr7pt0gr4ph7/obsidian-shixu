@@ -1,12 +1,12 @@
 ---
 type: Concept
-openspec: [settings, localization, task-dependencies, waiting-for]
+openspec: [settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log]
 ---
 # Settings and language
 
 What the user can configure, where it is kept, and how the interface language and first-launch defaults are chosen.
 
-Settings live in the plugin's `data.json`; they are the only state outside the vault's Markdown files. See [[decisions#Plain Markdown as the only data store]].
+Settings live in the plugin's `data.json`; besides them, the plugin's folder holds only the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]] by default. See [[decisions#Plain Markdown as the only data store]].
 
 ## Settings
 
@@ -23,6 +23,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Customizations]]
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
+- defines:: [[openspec:settings#History settings]]
 - defines:: [[openspec:settings#Focus settings]]
 - defines:: [[openspec:settings#Motivation settings]]
 - defines:: [[openspec:settings#Streak settings]]
@@ -56,6 +57,14 @@ The section "Day planning", right after "General", holds the settings of "Fit my
 Each is a text input committed when it is left. [[src/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 
 - defines:: [[openspec:settings#Day planning settings]]
+
+### History
+
+"History", after "Quirks & workarounds", holds "Keep deleted tasks" and "Keep activity log" ("7 days", "30 days" by default, "90 days", "∞" — "永久" in Chinese — and "Off") and the paths "Deleted tasks file" and "Activity log file".
+
+A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
+
+- defines:: [[openspec:settings#History settings]]
 
 ### List property names
 
