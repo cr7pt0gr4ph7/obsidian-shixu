@@ -166,6 +166,7 @@
   }
 
   // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:13045faabf44"}
+  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
