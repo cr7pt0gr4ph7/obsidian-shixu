@@ -273,7 +273,7 @@ describe("settings", () => {
     });
   });
 
-  describe("Markdown fields", () => {
+  describe("Markdown settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("restores the field names of the interface language after confirmation", async () => {
       const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", postponed: "verschoben", order: "reihe", yes: "ja" } } });
@@ -317,11 +317,11 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field names link]]
-    it("links to the field names from Markdown fields instead of listing them, showing Default", async () => {
+    it("links to the field names from Markdown settings instead of listing them, showing Default", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields")[0]).toBe("Field names");
-      expect(section(t.el, "Markdown fields")).not.toContain("Important field");
+      expect(section(t.el, "Markdown settings")[0]).toBe("Field names");
+      expect(section(t.el, "Markdown settings")).not.toContain("Important field");
       expect(text(t.setting("Field names").querySelector(".sx-settings-page-value"))).toBe("Default");
       expect(t.el.querySelector("button[aria-label='Back']")).toBeNull();
     });
@@ -506,10 +506,10 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
-    it("comes right before the creation date under Markdown fields and describes both modes", async () => {
+    it("comes right before the creation date under Markdown settings and describes both modes", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields").slice(-2)).toEqual([TOGGLE, "Set creation date on new tasks"]);
+      expect(section(t.el, "Markdown settings").slice(-2)).toEqual([TOGGLE, "Set creation date on new tasks"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("frontmatter");
       expect(desc).toContain("settings only");
@@ -618,20 +618,22 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Format settings offered]]
-    it("offers the format settings under Markdown fields", async () => {
+    it("offers the format settings under Markdown settings", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields")).toEqual(
+      expect(section(t.el, "Markdown settings")).toEqual(
         expect.arrayContaining(["Use emoji shorthands", "Space after date emojis", "Date emoji"])
       );
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
+      expect(section(t.el, "Markdown settings")).toContain("Subtask indentation");
+      expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["2 spaces", "4 spaces", "1 tab"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting last]]
-    it("ends Markdown fields with Set creation date on new tasks, off in a new installation", async () => {
+    it("ends Markdown settings with Set creation date on new tasks, off in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown fields").at(-1)).toBe("Set creation date on new tasks");
+      expect(section(t.el, "Markdown settings").at(-1)).toBe("Set creation date on new tasks");
       expect(section(t.el, "General")).not.toContain("Set creation date on new tasks");
       expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
       await h.toggle(t.toggle("Set creation date on new tasks"));
@@ -649,6 +651,19 @@ describe("settings", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
       await h.click(h.$(".sx-circle", h.row("b"))!);
       expect(h.lines("Home")[0]).not.toContain("[important::yes]");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Indentation setting does not rewrite files]]
+    it("leaves the file unchanged after changing the subtask indentation until the list is saved again", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] b" }, settings: { defaultSection: "list", subtaskIndent: "2-spaces" } });
+      const t = settingsTab(h);
+      const writes = h.vault.writes.length;
+      await h.change(t.select("Subtask indentation"), "4-spaces");
+      expect(h.saved.subtaskIndent).toBe("4-spaces");
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] c", "- [ ] b"]);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      expect(h.lines("Home").slice(0, 2)).toEqual(["- [ ] p", "    - [ ] c"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Space setting does not rewrite files]]
@@ -821,8 +836,8 @@ describe("settings", () => {
       ]);
       expect(select.value).toBe("desktop");
       expect(h.settings.batchClickSelectsOnly).toBe("desktop");
-      // between General and Markdown fields; help stays last
-      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown fields"]);
+      // between General and Markdown settings; help stays last
+      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -1430,7 +1445,7 @@ describe("settings", () => {
         "group:Customizations",
         "group:Task groups",
         "list:",
-        "group:Markdown fields",
+        "group:Markdown settings",
         "group:Quick add parsing",
         "group:Quirks & workarounds",
         "group:Help & quick syntax",

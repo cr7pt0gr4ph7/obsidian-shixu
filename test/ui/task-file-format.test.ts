@@ -777,6 +777,43 @@ describe("task file format", () => {
     });
   });
 
+  describe("subtask indentation", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Default indentation]]
+    it.each(LANGUAGES)("indents subtasks with two spaces in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] p\n\t- [ ] c", async (h, save) => {
+        expect(h.settings.subtaskIndent).toBe("2-spaces");
+        expect(await save()).toEqual(["- [ ] p", "  - [ ] c"]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Four spaces]]
+    it("indents subtasks with four spaces and writes their notes at their content column", async () => {
+      expect(await roundTrip("- [ ] p\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "4-spaces" } })).toEqual([
+        "- [ ] p",
+        "    - [ ] c",
+        "      > n",
+        "        - [ ] d",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#One tab]]
+    it("indents subtasks with one tab per level and writes their notes after the tabs", async () => {
+      const lines = await roundTrip("- [ ] p\n  > m\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "tab" } });
+      expect(lines).toEqual(["- [ ] p", "  > m", "\t- [ ] c", "\t  > n", "\t\t- [ ] d"]);
+      const h = await boot(`${lines.join("\n")}\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      const p = task(h, "p");
+      expect(p.note).toEqual(["m"]);
+      expect(p.children.map((x) => [x.title, x.note, x.children.map((y) => y.title)])).toEqual([["c", ["n"], ["d"]]]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Other indentation read]]
+    it("reads subtasks indented with spaces while tabs are chosen", async () => {
+      const h = await boot(`- [ ] p\n  - [ ] c\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      expect(task(h, "p").children.map((x) => x.title)).toEqual(["c"]);
+      expect(await save(h)).toEqual(["- [ ] p", "\t- [ ] c"]);
+    });
+  });
+
   describe("space after date emojis", () => {
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Default writing]]
     it.each(LANGUAGES)("writes a space after each date emoji in a new installation of $obsidian Obsidian", async ({ language }) => {

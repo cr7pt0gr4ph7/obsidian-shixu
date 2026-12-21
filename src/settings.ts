@@ -31,6 +31,9 @@ export type BoardLayout = "list" | "kanban";
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
 
+/** Indentation of each subtask level in written list files: two spaces, four spaces or one tab */
+export type SubtaskIndent = "2-spaces" | "4-spaces" | "tab";
+
 /** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
 export interface FieldNames {
   important: string;
@@ -98,6 +101,8 @@ export interface ShixuSettings {
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
   stableSuggestPopups: PlatformChoice;
   dayEmoji: DayEmoji;
+  /** Indentation written before each subtask level (read: any indentation) */
+  subtaskIndent: SubtaskIndent;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
@@ -163,6 +168,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",
+  subtaskIndent: "2-spaces",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },

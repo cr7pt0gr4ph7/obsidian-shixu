@@ -5,6 +5,7 @@ import { parse as parseYaml } from "yaml";
 import {
   parseTaskSection,
   setDayEmoji,
+  setSubtaskIndent,
   setEmojiShorthands,
   setFieldNames,
   setInsertSpaceAfterDateEmoji,
@@ -223,6 +224,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   setEmojiShorthands(settings.emojiShorthands);
   setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
   setDayEmoji(settings.dayEmoji);
+  setSubtaskIndent(settings.subtaskIndent);
   setQuickAddLanguages(settings.quickAddLanguages);
 
   const app = new FakeApp({ value: settings, saves: 0 });

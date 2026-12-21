@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown fields and format, quick-add languages, input customizations and workarounds of Obsidian quirks.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown format and field names, quick-add languages, input customizations and workarounds of Obsidian quirks.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
@@ -24,7 +24,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
 
-"Markdown fields" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options stay on the main page, followed by "Store list appearance in frontmatter" and, last, "Set creation date on new tasks".
+"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter" and, last, "Set creation date on new tasks".
 
 Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`, which only settings descriptions may contain, and the tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
@@ -44,7 +44,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal the
 
 ### Storing the list appearance
 
-The toggle "Store list appearance in frontmatter" near the end of "Markdown fields", off by default. It decides whether list colors and icons live in the list files or in the settings only.
+The toggle "Store list appearance in frontmatter" near the end of "Markdown settings", off by default. It decides whether list colors and icons live in the list files or in the settings only.
 
 Switching it rewrites no file and moves no value. See [[decisions#List appearance in the frontmatter]].
 

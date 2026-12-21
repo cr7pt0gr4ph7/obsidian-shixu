@@ -113,7 +113,7 @@ open view.
 
 ### Requirement: Markdown field settings
 
-"Markdown fields" SHALL start with the entry "Field names", which opens a page of its own in place of
+"Markdown settings" SHALL start with the entry "Field names", which opens a page of its own in place of
 the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
@@ -123,7 +123,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
 - **WHEN** the user opens the plugin's settings tab on a new installation
-- **THEN** "Markdown fields" starts with "Field names", which shows "Default", and has no inputs for field names
+- **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
@@ -186,9 +186,10 @@ task-file-format "Configurable field names").
 
 ### Requirement: Markdown format settings
 
-The section SHALL also have "Use emoji shorthands", "Space after date emojis" and the
-"Date emoji" ("📅 Due date" or "⏳ Scheduled date"). Changing these SHALL re-read the lists without
-rewriting files. The section SHALL end with "Set creation date on new tasks" (off by default; see
+The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
+"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("2 spaces", "4 spaces" or
+"1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
+first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -196,18 +197,23 @@ task-file-format "Created date").
 - **THEN** tasks are shown unchanged and a list is written with `⏳` the next time it is saved
 
 #### Scenario: Format settings offered
-- **WHEN** the user opens "Markdown fields"
-- **THEN** it offers "Use emoji shorthands", "Space after date emojis" and "Date emoji" with "📅 Due date" and "⏳ Scheduled date"
+- **WHEN** the user opens "Markdown settings"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting last
 - **GIVEN** a new installation
-- **WHEN** the user opens "Markdown fields"
+- **WHEN** the user opens "Markdown settings"
 - **THEN** its last setting is "Set creation date on new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
 - **GIVEN** a list file contains `- [ ] a [important::yes]`
 - **WHEN** the user turns "Use emoji shorthands" on
 - **THEN** the file is unchanged until the list is saved again
+
+#### Scenario: Indentation setting does not rewrite files
+- **GIVEN** a list file contains `- [ ] p` and `  - [ ] c`
+- **WHEN** the user sets "Subtask indentation" to "4 spaces"
+- **THEN** the file is unchanged until the list is saved again, which writes `    - [ ] c`
 
 #### Scenario: Space setting does not rewrite files
 - **GIVEN** a list file contains `- [ ] a 📅 2026-12-05`
@@ -278,7 +284,7 @@ earlier versions, pinned lists and tags, the "Groups" toggle, and whether task r
 ### Requirement: Customizations
 
 The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
-before "Markdown fields", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
+before "Markdown settings", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
 with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
 `on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
@@ -302,7 +308,7 @@ apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
@@ -513,7 +519,7 @@ containing `:` or a line break, starting with `#` or `-`, or equal to the other 
 
 ### Requirement: Storing the list appearance
 
-"Markdown fields" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+"Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
 before "Set creation date on new tasks".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
