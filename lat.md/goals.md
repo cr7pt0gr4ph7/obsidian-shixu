@@ -73,6 +73,18 @@ The "Goals" pills and input of the detail drawer and the "New task" dialog (`src
 - defines:: [[openspec:goals#Goal suggestions]]
 - defines:: [[openspec:goals#Goals in the new task dialog]]
 
+### List goals
+
+A list file can name goals in its frontmatter, `goal: "[[Ship v2]]"` or a YAML list of links, under the configurable list goal property. Every top-level task of the list then counts for those goals too.
+
+[[src/store.ts#TaskStore#listGoals]] reads the property whether or not the list appearance is kept in the frontmatter; [[src/store.ts#TaskStore#setListGoals]] writes it from the "Goals" input of the list dialog as one undo step. Rows show no chip for an inherited goal, and goal cards name their linked lists. See [[decisions#A list names its goals in its frontmatter]].
+
+- defines:: [[openspec:task-lists#Goals of a list]]
+- defines:: [[openspec:task-lists#Goals in the list dialog]]
+- defines:: [[openspec:goals#Tasks of linked lists]]
+- defines:: [[openspec:goals#Linked lists on the goal card]]
+- defines:: [[openspec:settings#List goal property name]]
+
 ## Goals section
 
 The "Goals" section under "Planning" shows every active goal as a card, ordered by the end of its period, and the reached and dropped goals in a collapsed "Past goals" group.

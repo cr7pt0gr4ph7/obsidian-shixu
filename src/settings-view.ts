@@ -753,6 +753,7 @@ export class ShixuSettingTab extends PluginSettingTab {
 
   /** List icon / color property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance */
   // @tg: implements:: [[openspec:settings#List property names]]
+  // @tg: implements:: [[openspec:settings#List goal property name]]
   private async commitPropertyName(key: ListPropertyKey, input: HTMLInputElement) {
     const s = this.plugin.settings;
     const current = s[key] || DEFAULT_SETTINGS[key];

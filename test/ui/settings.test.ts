@@ -1983,4 +1983,27 @@ describe("settings", () => {
       expect(t.input("Mark goals as neglected after").value).toBe("14");
     });
   });
+
+  describe("list goal property name", () => {
+    // @tg: verifies:: [[openspec:settings#List goal property name#Rename the property]]
+    it("reads only the configured name and rewrites no file", async () => {
+      const content = '---\ngoal: "[[Ship v2]]"\n---\n# Website\n\n- [ ] a\n';
+      const h = await setup({ files: { [`${TASKS}/Website.md`]: content, "Shixu/Goals/Ship v2.md": "" } });
+      expect(h.store.listGoals("Website").map((g) => g.name)).toEqual(["Ship v2"]);
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("List goal property"), "shixu-goal");
+      expect(h.saved.listGoalField).toBe("shixu-goal");
+      expect(h.store.listGoals("Website")).toEqual([]);
+      expect(h.file("Website")).toBe(content);
+    });
+
+    // @tg: verifies:: [[openspec:settings#List goal property name#Name used by another property]]
+    it("rejects the name of the color property", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("List goal property"), "Color");
+      expect(h.notices.at(-1)).toMatch(/^Property names must not be empty/);
+      expect(t.input("List goal property").value).toBe("goal");
+    });
+  });
 });

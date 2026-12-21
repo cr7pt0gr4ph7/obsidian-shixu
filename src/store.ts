@@ -2979,6 +2979,7 @@ export class TaskStore extends Events {
   }
 
   /** Name of the list frontmatter property that holds a list's goals */
+  // @tg: implements:: [[openspec:settings#List goal property name]]
   listGoalField(): string {
     return this.getSettings().listGoalField || DEFAULT_SETTINGS.listGoalField;
   }

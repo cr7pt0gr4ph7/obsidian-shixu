@@ -1052,6 +1052,88 @@ describe("goals", () => {
     });
   });
 
+  describe("tasks of linked lists", () => {
+    const website = (tasks: string, fm = 'goal: "[[Ship v2]]"') => ({ "Shixu/Tasks/Website.md": `---\n${fm}\n---\n# Website\n\n${tasks}\n` });
+    const SHIP = goals({ "Ship v2": "", "Learn Rust": "" });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#Tasks of the list count]]
+    it("counts every top-level task of a linked list", async () => {
+      const h = await boot({ ...website("- [x] Design ✅ 2026-12-04\n- [ ] Build\n- [ ] Launch"), ...SHIP });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("1 of 3 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#List goal and own goal]]
+    it("counts a task for its list's goal and its own, with a chip for its own only", async () => {
+      const h = await boot({ ...website("- [ ] Port the parser [goal::[[Learn Rust]]]"), ...SHIP });
+      expect(chipTexts(h, "Port the parser")).toEqual(["◎ Learn Rust"]);
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("0 of 1 task");
+      expect(figures(card(h, "Learn Rust"))).toBe("0 of 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#Named twice]]
+    it("counts a task that also names the list's goal once", async () => {
+      const h = await boot({ ...website("- [ ] Build [goal::[[Ship v2]]]"), ...SHIP });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("0 of 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#Subtasks do not inherit]]
+    it("does not count subtasks through their list", async () => {
+      const h = await boot({ ...website("- [ ] Build\n  - [ ] Header\n  - [ ] Footer [goal::[[Ship v2]]]"), ...SHIP });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("0 of 2 tasks");
+      expect(h.titles(card(h, "Ship v2"))).toEqual(["Build", "Footer"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#New task in the list]]
+    it("counts a new task of the list without writing a goal field", async () => {
+      const h = await boot({ ...website("- [x] Design ✅ 2026-12-04\n- [ ] Build\n- [ ] Launch"), ...SHIP });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("1 of 3 tasks");
+      await h.store.addTask("Website", "Write copy");
+      await settle();
+      expect(figures(card(h, "Ship v2"))).toBe("1 of 4 tasks");
+      expect(h.lines("Shixu/Tasks/Website.md").at(-1)).toBe("- [ ] Write copy");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Tasks of linked lists#Goal filter]]
+    it("includes the tasks of a linked list in the goal filter", async () => {
+      const h = await setup({ now: "2026-12-21T10:00", files: { ...website("- [ ] Build 📅 2026-12-21"), Home: "- [ ] Other 📅 2026-12-21", ...SHIP }, settings: { defaultSection: "week" } });
+      h.ctx.filters = [{ kind: "goal", value: "Ship v2", negated: false }];
+      await settle();
+      expect(h.titles()).toEqual(["Build"]);
+    });
+  });
+
+  describe("linked lists on the goal card", () => {
+    const FILES = {
+      "Shixu/Tasks/Website.md": '---\ngoal: "[[Ship v2]]"\n---\n# Website\n\n- [ ] a\n',
+      "Shixu/Tasks/Plugin.md": '---\ngoal: "[[Ship v2]]"\n---\n# Plugin\n\n- [ ] b\n',
+      Home: "- [ ] c",
+      ...goals({ "Ship v2": "" }),
+    };
+
+    // @tg: verifies:: [[openspec:goals#Linked lists on the goal card#Linked list on the card]]
+    it("names the linked lists with their icons", async () => {
+      const h = await boot(FILES);
+      await openGoals(h);
+      const lists = [...card(h, "Ship v2").querySelectorAll(".sx-goal-list")];
+      expect(lists.map((l) => text(l.querySelector(".sx-goal-list-name"))).sort()).toEqual(["Plugin", "Website"]);
+      expect(lists.every((l) => l.querySelector(".sx-list-ic"))).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Linked lists on the goal card#Open the list]]
+    it("opens a list's section from the card", async () => {
+      const h = await boot(FILES);
+      await openGoals(h);
+      await h.click(h.byText(".sx-goal-list", "Website", card(h, "Ship v2")));
+      expect(h.ctx.section).toBe("single-list");
+      expect(h.$(".sx-title")?.textContent).toBe("Website");
+    });
+  });
+
   describe("goals section on phones", () => {
     // @tg: verifies:: [[openspec:goals#Goals section on phones#Cards on a phone]]
     it("shows the cards one below the other with their buttons", async () => {

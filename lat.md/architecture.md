@@ -46,6 +46,8 @@ It also keeps the text each list file had when the store last read or wrote it. 
 
 While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[src/store.ts#TaskStore#updateAllListFigures]], [[src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
+It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[src/goals.ts]]. See [[goals]].
+
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
 ### List file codec
@@ -143,6 +145,14 @@ The board passes a predicate that keeps only the tasks of the chosen context; th
 Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte`), [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]].
 
 Realizes: [[view#Report]].
+
+### Goal figures
+
+The "Goals" section's figures are computed apart from its markup too: work items, progress or target figures, next and repeating tasks and the neglected mark, for every goal in one pass.
+
+Code: [[src/goalStats.ts#goalWorkItems]] and [[src/goalStats.ts#goalFigures]] (shown by `src/view/goals/GoalCard.svelte`).
+
+Realizes: [[goals#Goals section]].
 
 ## Usage hints
 

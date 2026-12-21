@@ -2291,3 +2291,32 @@ Counting neglected goals: it would read as an alarm, and it is empty when the ne
 "Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal from many tasks is left to the task menu.
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}
+
+## A list names its goals in its frontmatter
+
+A list links to goals with `goal: "[[Ship v2]]"`, or a YAML list of such links, in its file's frontmatter. Obsidian treats a quoted wikilink in a property as a link, so backlinks and renames work as for task lines.
+
+The property is read and written whether or not "Store list appearance in frontmatter" is on; it is written only when the user links a list in its dialog. Its name is configurable and defaults to `goal` in every language, like `icon` and `color`.
+
+<option outcome="rejected">
+
+Storing the link in the settings like the list appearance: a rename of the goal would not reach it, and the list would lose its goal when the file moves to another vault.
+
+</option>
+
+- motivated_by:: [[decisions#One file per list]]
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## A task counts for its list's goals and its own
+
+A top-level task of a linked list is a work item of the list's goals and of the goals it names itself; a task naming a goal its list also names counts once. Subtasks of a linked list count only for goals they name themselves.
+
+Rows show chips only for the goals in their own line: in the list's own board every row would carry the same chip, and elsewhere the list name is already shown.
+
+<option outcome="rejected">
+
+The task's own goals replace its list's goals.
+
+</option>
+
+- motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "only top-level tasks inherit the list's goals"}
