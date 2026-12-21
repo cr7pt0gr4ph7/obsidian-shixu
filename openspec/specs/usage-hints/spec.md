@@ -12,7 +12,7 @@ The plugin SHALL show a usage hint as a card that doesn't block the view or dial
 lightbulb icon, the hint text after a bold "Tip:", a close button and the buttons "Got it" and "Don't show again", and
 "Show me" when the hint is about a button. "Got it" and the close button SHALL close the card.
 "Don't show again" SHALL close it and keep the hint from ever showing again (until "Reset hints").
-"Show me" SHALL briefly highlight the button the hint is about and keep the card open. A card SHALL
+"Show me" SHALL briefly highlight the button the hint is about, each time it is clicked, and keep the card open. A card SHALL
 stay until it is closed, until its view or dialog closes, or until the user uses the feature it is
 about. Hints about the Shixu view SHALL show in the view, at its bottom right on desktop and along
 its bottom on phones; the hint about the "New task" dialog SHALL show inside that dialog, at its
@@ -32,6 +32,11 @@ top.
 - **GIVEN** the batch actions hint is shown on a desktop
 - **WHEN** the user clicks "Show me"
 - **THEN** the "Batch" button is highlighted for a moment and the card stays open
+
+#### Scenario: Show me again
+- **GIVEN** the keep-open hint is shown and "Show me" is highlighting the "Keep open" toggle
+- **WHEN** the user clicks "Show me" again
+- **THEN** the highlight starts over and lasts its full time from that click
 
 #### Scenario: Using the feature closes the card
 - **GIVEN** the favorites hint is shown about `Work` and `Home`

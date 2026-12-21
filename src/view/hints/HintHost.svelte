@@ -45,6 +45,9 @@
   // @tg: implements:: [[openspec:usage-hints#Hint card]]
   function showMe() {
     const els = [...(root()?.querySelectorAll<HTMLElement>(`[data-hint-target="${card?.target}"]`) ?? [])];
+    // Restart the pulse on every click: re-adding a class that is still there would not replay the animation
+    for (const el of els) el.classList.remove("sx-hint-pulse");
+    if (els.length) void els[0].offsetWidth;
     for (const el of els) el.classList.add("sx-hint-pulse");
     if (pulseTimer !== null) clearTimeout(pulseTimer);
     pulseTimer = setTimeout(() => {

@@ -343,6 +343,32 @@ describe("usage hints", () => {
       expect(h.modal.contentEl.querySelector(".sx-add-keep-open")!.classList.contains("sx-hint-pulse")).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Show me again]]
+    it("restarts the highlight when Show me is clicked again while it runs", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await createInDialog(h, "one");
+      await createInDialog(h, "two");
+      await h.click(h.$(".sx-header-add")!);
+      const toggle = h.modal.contentEl.querySelector<HTMLElement>(".sx-add-keep-open")!;
+      await h.click(h.button("Show me", dialogCard(h)!));
+      await h.advance(1500);
+      // Re-adding a class that is still set would not replay the CSS animation: it has to go away first
+      const states: boolean[] = [];
+      const observer = new MutationObserver((records) => {
+        for (const r of records) states.push(r.oldValue?.includes("sx-hint-pulse") ?? false);
+      });
+      observer.observe(toggle, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+      await h.click(h.button("Show me", dialogCard(h)!));
+      const records = observer.takeRecords();
+      observer.disconnect();
+      expect([...states, ...records.map((r) => r.oldValue?.includes("sx-hint-pulse") ?? false)]).toEqual([true, false]);
+      expect(toggle.classList.contains("sx-hint-pulse")).toBe(true);
+      await h.advance(1500);
+      expect(toggle.classList.contains("sx-hint-pulse")).toBe(true);
+      await h.advance(600);
+      expect(toggle.classList.contains("sx-hint-pulse")).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:usage-hints#Keep open hint#Turning Keep open on closes the hint]]
     it("closes for good when Keep open is turned on", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
