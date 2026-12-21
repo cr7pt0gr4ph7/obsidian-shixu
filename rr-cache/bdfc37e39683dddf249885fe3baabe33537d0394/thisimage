@@ -298,11 +298,9 @@ export class FakeWorkspace extends Events {
     this.revealed.push(leaf);
   }
   setActiveLeaf(leaf: FakeLeaf, _opts?: { focus?: boolean }) {
-    const changed = this.activeLeaf !== leaf;
     this.activeLeaf = leaf;
     const el = (leaf.view as unknown as { contentEl?: HTMLElement })?.contentEl;
     if (_opts?.focus && el) el.focus();
-    if (changed) this.trigger("active-leaf-change", leaf);
   }
   getActiveViewOfType<T>(type: abstract new (...args: never[]) => T): T | null {
     const v = this.activeLeaf?.view;
@@ -313,35 +311,6 @@ export class FakeWorkspace extends Events {
   }
   onLayoutReady(cb: () => void) {
     cb();
-  }
-}
-
-/** A hotkey as Obsidian stores it */
-export interface FakeHotkey {
-  modifiers: string[];
-  key: string;
-}
-
-/**
- * Obsidian's hotkey manager (`app.hotkeyManager`, not public API): `customKeys` holds the hotkeys the user bound in the
- * Hotkeys settings by full command id (`shixu:view-new-task`); `getHotkeys` returns them, or undefined when the user
- * never changed the command's hotkeys
- */
-export class FakeHotkeyManager {
-  customKeys: Record<string, FakeHotkey[]> = {};
-  defaultKeys: Record<string, FakeHotkey[]> = {};
-  getHotkeys(id: string): FakeHotkey[] | undefined {
-    return this.customKeys[id];
-  }
-  getDefaultHotkeys(id: string): FakeHotkey[] | undefined {
-    return this.defaultKeys[id];
-  }
-  /** What the Hotkeys settings do: bind `hotkeys` (e.g. "Alt+B", "Mod+Shift+F") to the command, or remove its hotkeys with none */
-  bind(id: string, ...hotkeys: string[]) {
-    this.customKeys[id] = hotkeys.map((h) => {
-      const parts = h.split("+");
-      return { modifiers: parts.slice(0, -1), key: parts[parts.length - 1] };
-    });
   }
 }
 
@@ -361,9 +330,6 @@ export class FakeApp {
       this.setting.tabId = id;
     },
   };
-
-  /** Obsidian's hotkey manager (not public API); tests set it to null for an Obsidian that has none */
-  hotkeyManager: FakeHotkeyManager | null = new FakeHotkeyManager();
 
   // Plugin registrations (see the Plugin stand-in in test/obsidian-stub.ts)
   __viewFactories = new Map<string, (leaf: unknown) => View>();

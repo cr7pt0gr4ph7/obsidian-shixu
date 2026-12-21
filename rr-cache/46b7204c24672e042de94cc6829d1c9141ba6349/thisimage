@@ -36,11 +36,6 @@ export interface SetupOptions {
   motion?: boolean;
   /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
   width?: number;
-  /**
-   * Hotkeys the user bound in Obsidian's Hotkeys settings, by command id without the plugin id, e.g.
-   * `{ "view-toggle-batch-mode": ["Alt+B"] }`; null: Obsidian has no hotkey manager the plugin can read
-   */
-  hotkeys?: Record<string, string[]> | null;
 }
 
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
@@ -190,8 +185,6 @@ export class Harness {
     // keep the vault
     (app as { vault: unknown }).vault = this.app.vault;
     (app as { fileManager: unknown }).fileManager = this.app.fileManager;
-    // and the hotkeys the user bound
-    app.hotkeyManager = this.app.hotkeyManager;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();
@@ -537,8 +530,6 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       throw new SyntaxError("Unexpected token in JSON");
     };
   }
-  if (opts.hotkeys === null) h.app.hotkeyManager = null;
-  for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`shixu:${id}`, ...keys);
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
     // A full path with another extension (e.g. a `.base` file) is seeded as it is
