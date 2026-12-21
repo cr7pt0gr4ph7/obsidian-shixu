@@ -2,16 +2,6 @@
 // that host the real ShixuView. Only what the plugin calls is implemented.
 import { Events, MarkdownView, normalizePath, Scope, TAbstractFile, TFile, TFolder, View } from "obsidian";
 
-/** Whether a path lies in a hidden folder (one whose name starts with a dot), which the vault does not index */
-function isHidden(path: string): boolean {
-  return path.split("/").some((seg) => seg.startsWith("."));
-}
-
-/** A path above the first hidden folder (the vault root or a visible folder), which exists for the adapter */
-function isHiddenRoot(path: string): boolean {
-  return !isHidden(path);
-}
-
 function parentPath(path: string): string {
   const i = path.lastIndexOf("/");
   return i < 0 ? "/" : path.slice(0, i);
@@ -34,57 +24,8 @@ export class FakeVault extends Events {
     this.entries.set("/", this.root);
   }
 
-  /** Obsidian's configuration folder; files in it (and in other hidden folders) are only reached through the adapter */
-  configDir = ".obsidian";
-  /** Files and folders in hidden folders, which the vault does not index: path → content (null for a folder) */
-  hidden = new Map<string, string | null>();
-  /** Paths in hidden folders written by the adapter, in order */
-  hiddenWrites: string[] = [];
-  /** Paths the adapter cannot write (to test failed writes) */
-  unwritable = new Set<string>();
-
   adapter = {
-    exists: async (p: string) => {
-      const path = normalizePath(p) || "/";
-      return this.entries.has(path) || this.hidden.has(path);
-    },
-    read: async (p: string) => {
-      const path = normalizePath(p);
-      if (isHidden(path)) {
-        const c = this.hidden.get(path);
-        if (c === undefined || c === null) throw new Error(`ENOENT: ${path}`);
-        return c;
-      }
-      const c = this.contents.get(path);
-      if (c === undefined) throw new Error(`ENOENT: ${path}`);
-      return c;
-    },
-    write: async (p: string, data: string) => {
-      const path = normalizePath(p);
-      if (this.unwritable.has(path)) throw new Error(`EACCES: ${path}`);
-      if (isHidden(path)) {
-        if (this.hidden.get(parentPath(path)) !== null && !isHiddenRoot(parentPath(path))) throw new Error(`ENOENT: ${parentPath(path)}`);
-        this.hidden.set(path, data);
-        this.hiddenWrites.push(path);
-        return;
-      }
-      // Like Obsidian's file watcher: the vault picks up the change and triggers its events
-      const f = this.entries.get(path);
-      if (f instanceof TFile) await this.modify(f, data);
-      else await this.create(path, data);
-    },
-    mkdir: async (p: string) => {
-      const path = normalizePath(p);
-      if (isHidden(path)) {
-        let cur = "";
-        for (const seg of path.split("/")) {
-          cur = cur ? `${cur}/${seg}` : seg;
-          if (!this.hidden.has(cur)) this.hidden.set(cur, null);
-        }
-        return;
-      }
-      this.ensureFolder(path);
-    },
+    exists: async (p: string) => this.entries.has(normalizePath(p) || "/"),
   };
 
   getRoot() {
@@ -202,19 +143,6 @@ export class FakeVault extends Events {
     return f;
   }
 
-  /** Add a file in a hidden folder (e.g. the plugin's folder), with its folders */
-  seedHidden(path: string, content: string) {
-    const p = normalizePath(path);
-    const parent = parentPath(p);
-    if (isHidden(parent)) void this.adapter.mkdir(parent);
-    this.hidden.set(p, content);
-  }
-
-  /** Content of a file in a hidden folder, or undefined */
-  hiddenText(path: string): string | undefined {
-    return this.hidden.get(normalizePath(path)) ?? undefined;
-  }
-
   seedFolder(path: string) {
     return this.ensureFolder(normalizePath(path));
   }
@@ -283,56 +211,6 @@ export class FakeVault extends Events {
     this.entries.delete(file.path);
     this.contents.delete(file.path);
     if (file instanceof TFolder) for (const ch of [...file.children]) this.removeEntry(ch);
-  }
-}
-
-type FakeListItem = { task?: string; parent: number; position: { start: { line: number; col: number; offset: number }; end: { line: number; col: number; offset: number } } };
-type FakeBlock = { id: string; position: FakeListItem["position"] };
-
-/**
- * Obsidian's metadata cache, computed from the fake vault's text on demand: links resolve the way Obsidian resolves
- * them (a path, else a unique or nearest file name), and a file's cache holds its list items (with their task
- * character) and its block ids (lowercase keys, as in Obsidian). "changed" is triggered after a file is modified.
- */
-export class FakeMetadataCache extends Events {
-  constructor(private vault: FakeVault) {
-    super();
-    vault.on("modify", (f: TAbstractFile) => this.trigger("changed", f, "", this.getFileCache(f as TFile)));
-    vault.on("create", (f: TAbstractFile) => {
-      if (f instanceof TFile) this.trigger("changed", f, "", this.getFileCache(f));
-    });
-  }
-
-  getFirstLinkpathDest(linkpath: string, sourcePath: string): TFile | null {
-    const lp = linkpath.replace(/\.md$/, "");
-    const files = this.vault.getMarkdownFiles();
-    const exact = files.find((f) => f.path === `${lp}.md`);
-    if (exact) return exact;
-    const matches = files.filter((f) => f.path.endsWith(`/${lp}.md`));
-    if (!matches.length) return null;
-    const folder = sourcePath.includes("/") ? sourcePath.slice(0, sourcePath.lastIndexOf("/")) : "";
-    return matches.find((f) => f.parent?.path === folder) ?? [...matches].sort((a, b) => a.path.length - b.path.length)[0];
-  }
-
-  fileToLinktext(file: TFile, _sourcePath: string, omitMdExtension = true): string {
-    const unique = this.vault.getMarkdownFiles().filter((f) => f.basename === file.basename).length === 1;
-    const text = unique ? file.basename : file.path.replace(/\.md$/, "");
-    return omitMdExtension || !unique ? text : `${text}.md`;
-  }
-
-  getFileCache(file: TFile): { listItems?: FakeListItem[]; blocks?: Record<string, FakeBlock> } | null {
-    const content = this.vault.text(file.path);
-    if (content === undefined) return null;
-    const listItems: FakeListItem[] = [];
-    const blocks: Record<string, FakeBlock> = {};
-    content.split("\n").forEach((line, i) => {
-      const position = { start: { line: i, col: 0, offset: 0 }, end: { line: i, col: line.length, offset: 0 } };
-      const m = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[(.)\])?/.exec(line);
-      if (m) listItems.push({ task: m[1], parent: -1, position });
-      const b = /\s\^([A-Za-z0-9-]+)\s*$/.exec(line);
-      if (b) blocks[b[1].toLowerCase()] = { id: b[1], position };
-    });
-    return { listItems: listItems.length ? listItems : undefined, blocks: Object.keys(blocks).length ? blocks : undefined };
   }
 }
 
@@ -470,7 +348,6 @@ export class FakeHotkeyManager {
 export class FakeApp {
   vault = new FakeVault();
   fileManager = new FakeFileManager(this.vault);
-  metadataCache = new FakeMetadataCache(this.vault);
   workspace: FakeWorkspace;
   scope = new Scope();
   /** Obsidian's settings window (not public API): records which tab was opened */
@@ -497,18 +374,6 @@ export class FakeApp {
 >>>>>>>
   __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown }[] = [];
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
-  /** Status bar items added by the plugin */
-  __statusBar: HTMLElement[] = [];
-  /** Obsidian's per-vault local storage on this device (kept across restarts, see the harness) */
-  __localStorage = new Map<string, unknown>();
-  loadLocalStorage(key: string): unknown {
-    const v = this.__localStorage.get(key);
-    return v === undefined ? null : JSON.parse(JSON.stringify(v));
-  }
-  saveLocalStorage(key: string, value: unknown) {
-    if (value === null || value === undefined) this.__localStorage.delete(key);
-    else this.__localStorage.set(key, JSON.parse(JSON.stringify(value)));
-  }
   __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };
 
   constructor(public data: { value: unknown; saves: number }) {

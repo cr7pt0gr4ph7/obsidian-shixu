@@ -51,7 +51,8 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   listOrder: [],
   // The tests of batch mode expect a click to toggle a task, as before this setting existed
   batchClickSelectsOnly: "off",
-  focusLogFile: "Shixu/Focus log.md",
+  // The expected list files indent subtasks by two spaces, the default before this setting existed
+  subtaskIndent: "2-spaces",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */
@@ -189,11 +190,8 @@ export class Harness {
     // keep the vault
     (app as { vault: unknown }).vault = this.app.vault;
     (app as { fileManager: unknown }).fileManager = this.app.fileManager;
-    (app as { metadataCache: unknown }).metadataCache = this.app.metadataCache;
     // and the hotkeys the user bound
     app.hotkeyManager = this.app.hotkeyManager;
-    // Local storage stays on the device
-    app.__localStorage = this.app.__localStorage;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();
@@ -385,27 +383,31 @@ export class Harness {
   // ---------- Drag and drop ----------
 
   /** Drag `source` onto `target`: dragstart, dragover, drop and dragend with a shared DataTransfer */
-  async drag(source: Element, target: Element) {
+  /**
+   * Drag `source` onto `target` and drop it there. `x` is the pointer's clientX over the target: jsdom has no layout,
+   * so every box is at 0 with no width, and any `x` above 0 is on the right half of a row's line
+   */
+  async drag(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
-    fireDrag(target, "dragenter", dt);
-    fireDrag(target, "dragover", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
     await settle();
-    fireDrag(target, "drop", dt);
+    fireDrag(target, "drop", dt, null, 0, x);
     await settle();
     fireDrag(source, "dragend", dt);
     await settle();
   }
 
   /** Start dragging and hover over a target, returning a function that finishes the drag */
-  async dragOver(source: Element, target: Element) {
+  async dragOver(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
-    fireDrag(target, "dragenter", dt);
-    fireDrag(target, "dragover", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
     await settle();
     return async () => {
-      fireDrag(target, "drop", dt);
+      fireDrag(target, "drop", dt, null, 0, x);
       await settle();
       fireDrag(source, "dragend", dt);
       await settle();
@@ -417,25 +419,28 @@ export class Harness {
    * (with the next one as its relatedTarget), then dragenter and dragover on the next. `drop()` drops on the last
    * target, `cancel()` ends the drag there without a drop (as Escape does); both end with dragend. As in a browser,
    * there is no drop where the last dragover was not accepted (not cancelled). A target given as `[element, y]` gets the
-   * pointer's height `y` as clientY (jsdom has no layout: stub the boxes the code measures)
+   * pointer's height `y` as clientY, and `[element, y, x]` also `x` as clientX (jsdom has no layout: stub the boxes the
+   * code measures)
    */
-  async dragAcross(source: Element, ...targets: (Element | [Element, number])[]) {
+  async dragAcross(source: Element, ...targets: (Element | [Element, number] | [Element, number, number])[]) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
     let prev: Element | null = null;
     let y = 0;
+    let x = 0;
     let accepted = false;
     for (const t of targets) {
-      const [target, ty] = Array.isArray(t) ? t : [t, 0];
+      const [target, ty, tx = 0] = Array.isArray(t) ? t : [t, 0];
       if (prev) fireDrag(prev, "dragleave", dt, target);
-      fireDrag(target, "dragenter", dt, prev, ty);
-      accepted = fireDrag(target, "dragover", dt, null, ty).defaultPrevented;
+      fireDrag(target, "dragenter", dt, prev, ty, tx);
+      accepted = fireDrag(target, "dragover", dt, null, ty, tx).defaultPrevented;
       prev = target;
       y = ty;
+      x = tx;
     }
     await settle();
     const end = async (drop: boolean) => {
-      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y);
+      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y, x);
       await settle();
       fireDrag(source, "dragend", dt);
       await settle();
@@ -473,11 +478,12 @@ class FakeDataTransfer {
   setDragImage() {}
 }
 
-function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0) {
+function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0, clientX = 0) {
   const ev = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "dataTransfer", { value: dt });
   Object.defineProperty(ev, "relatedTarget", { value: relatedTarget });
   Object.defineProperty(ev, "clientY", { value: clientY });
+  Object.defineProperty(ev, "clientX", { value: clientX });
   el.dispatchEvent(ev);
   return ev;
 }
