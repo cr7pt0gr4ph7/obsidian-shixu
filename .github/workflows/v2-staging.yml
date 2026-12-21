@@ -2,7 +2,9 @@
 # repository), merged in ascending PR number order. Rebuilt one minute after the last change to v2 or to such a
 # pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and
 # new conflicts are resolved by Claude Code when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the
-# `claude` environment is set.
+# `claude` environment is set. A merge whose conflicts were resolved is built with `npm run build`; if the build
+# fails, Claude Code is asked again to fix it, this time allowed to run the build, and the pull request is left
+# out if it still fails (unless the build already failed before the merge).
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 
@@ -10,8 +12,9 @@ on:
   push:
     branches: [v2]
   # pull_request_target runs this file as it is on v2, never a pull request's copy, and sees the secrets. It
-  # does not run the pull request's code: it only merges it, and the conflict resolver can only edit files and
-  # run read-only git commands. Fork pull requests are left out of v2-staging.
+  # merges the pull requests, and runs their code only to build merges whose conflicts were resolved: those
+  # builds get no credentials in their environment (neither do the commands Claude Code runs), and fork pull
+  # requests are left out of v2-staging, so only branches of people who can push to this repository are built.
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed, edited]
   schedule:
@@ -65,6 +68,12 @@ jobs:
       # Run the script from outside the working tree: it checks out other commits while it runs.
       - name: Copy the script
         run: cp .github/scripts/v2-staging.sh "$RUNNER_TEMP/v2-staging.sh"
+
+      # For the build of merges whose conflicts were resolved.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
 
       - name: Install Claude Code
         if: env.HAS_CLAUDE == 'true'
