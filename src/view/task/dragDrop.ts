@@ -1,6 +1,6 @@
 // Drag and drop of tasks as Svelte attachments: moving between lists, rescheduling onto dates,
 // reordering within a day, and reordering list columns. In batch mode a selected row drags the whole selection
-import { Notice } from "obsidian";
+import { Notice, Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { humanDate } from "../../parser/dates";
 import { tr } from "../../i18n";
@@ -9,6 +9,7 @@ import { isCoarsePointer } from "../mobile";
 import { findTask } from "../../store";
 import { menuActsOnBatch, runBatchOn } from "./batchSelect";
 import { SubtasksToTopLevelModal } from "../modals/subtasksToTopLevel";
+import { platformChoiceApplies } from "../../settings";
 
 const TASK = "text/shixu-task";
 const COL = "text/shixu-col";
@@ -72,6 +73,34 @@ function unmarkOnLeave(el: HTMLElement, ev: DragEvent) {
 function onOwnLine(row: HTMLElement, ev: DragEvent): boolean {
   const line = row.querySelector(":scope > .sx-task-line");
   return !line || line.contains(ev.target as Node) || !row.querySelector(":scope > .sx-task");
+}
+
+/**
+ * Whether a drop at this point of task row `taskId` makes the dragged task (or the dragged batch selection) subtasks
+ * of that task (nestUnder): "dropRightHalfNests" applies on this device, the row is a top-level task's, the pointer is
+ * on the right half of its own line, and the drag is not one of subtasks only (those join a row's task on its whole
+ * line, see subtaskDropTarget) nor the task itself or a selection that holds it. The other targets of the row (list
+ * and day order) leave such a drop to subtaskDropTarget
+ */
+// @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+function nestsHere(ctx: ShixuViewContext, taskId: string, row: HTMLElement, ev: DragEvent): boolean {
+  if (!platformChoiceApplies(ctx.store.getSettings().dropRightHalfNests, Platform.isMobile)) return false;
+  const dragged = ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
+  if (!dragged.length || dragged.includes(taskId) || subtaskDrag(ctx) || !onOwnLine(row, ev)) return false;
+  if (ctx.store.parentOf(taskId)) return false;
+  const box = (row.querySelector(":scope > .sx-task-line") ?? row).getBoundingClientRect();
+  return ev.clientX > box.left + box.width / 2;
+}
+
+/** Make the dragged task (or batch selection) the last subtasks of the top-level task `parentId`, and show them there */
+async function nestUnder(ctx: ShixuViewContext, parentId: string) {
+  const group = ctx.draggingGroup;
+  const ids = group ?? [ctx.draggingTaskId!];
+  const done = ids.some((id) => ctx.store.find(id)?.task.status !== " ");
+  ctx.expanded.add(parentId);
+  if (done) ctx.expandedDoneSubs.add(parentId);
+  if (group) return void runBatchOn(ctx, group, (sel) => ctx.store.nestTasks(sel, parentId), undefined, ON_BOARD);
+  await ctx.store.nestTasks(ids, parentId);
 }
 
 /** Refuse the drop here, and keep the targets around this one from taking it (and showing a mark) */
@@ -283,6 +312,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
       on("dragover", (ev) => {
         if (!ev.dataTransfer?.types.includes(TASK) || subtaskDrag(ctx) || ctx.draggingTaskId === taskId || !onOwnLine(row, ev)) return;
+        if (nestsHere(ctx, taskId, row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         markDrop(ctx, row, "is-drop-before");
@@ -291,7 +321,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove(...MARKS);
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId || subtaskDrag(ctx) || !onOwnLine(row, ev)) return;
+        if (!draggedId || draggedId === taskId || subtaskDrag(ctx) || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, inlineListName, taskId);
@@ -442,7 +472,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
-      if (!accepts() || !onOwnLine(row, ev)) return;
+      if (!accepts() || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
       markDrop(ctx, row, "is-drop-before");
@@ -450,7 +480,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
     on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
       row.classList.remove(...MARKS);
-      if (!accepts() || !onOwnLine(row, ev)) return;
+      if (!accepts() || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
@@ -633,15 +663,23 @@ function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; a
 /**
  * Task row, as a drop target for a dragged subtask: a subtask row places it before that subtask
  * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
- * the other targets (list and day order, rescheduling, moving to a list)
+ * the other targets (list and day order, rescheduling, moving to a list), except on the right half of a top-level
+ * row's line, where they become its last subtasks (nestsHere)
  */
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]] {reviewed: "fp:6e4445a46f45"}
+// @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
 export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   // Not into its own subtasks, nor into a dragged selected task's
   const accepts = () => subtasksFit(ctx, taskId);
   return listeners((row, on) => {
     on("dragover", (ev) => {
+      // The right half of a top-level task's line: the dragged task would become its last subtask
+      if (!isSubtask && nestsHere(ctx, taskId, row, ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return markDrop(ctx, row, "is-drop-into");
+      }
       if (!accepts() || !onOwnLine(row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -655,6 +693,11 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
     on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
       row.classList.remove(...MARKS);
+      if (!isSubtask && nestsHere(ctx, taskId, row, ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return void nestUnder(ctx, taskId);
+      }
       if (!accepts() || !onOwnLine(row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();

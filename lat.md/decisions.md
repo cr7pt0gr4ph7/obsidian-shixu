@@ -1383,3 +1383,29 @@ Svelte state per board for the marked target, as the matrix and the schedule had
 Every board marks drops the same way, so a change to the look or to the rules applies everywhere.
 
 </consequence>
+
+## Nest a task on the right half of a row's line
+
+A top-level task dropped on the right half of another top-level task's line becomes that task's last subtask; the left half keeps reordering and moving. The selector "Drop on the right half of a task to make it a subtask" can turn it off per device.
+
+[[src/view/task/dragDrop.ts#nestsHere]] decides from the pointer's x against the middle of the row's line; [[src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the same outline a dragged subtask gets and drops through [[src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The list and day order targets of the row return early on the right half, so only one place is marked. Drops in the subtask area of an expanded task, outside its line, are unchanged: that is the deferred change `drop-task-among-subtasks`.
+
+- motivated_by:: [[decisions#One drop mark, on the innermost target]]
+
+<option outcome="chosen">
+
+Split the line in halves left and right: reordering is about the vertical position, so the horizontal one is free, and the right half matches the indent a subtask gets.
+
+</option>
+
+<option outcome="rejected">
+
+A modifier key while dropping: it cannot be seen before the drop, and Obsidian's drag events give no hint of it on every platform.
+
+</option>
+
+<consequence kind="risk">
+
+Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
+
+</consequence>

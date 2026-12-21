@@ -2471,6 +2471,36 @@ export class TaskStore extends Events {
   }
 
   /**
+   * Drag and drop onto the right half of a top-level task's line: the tasks among `ids` that are not inside another of
+   * them (top-level tasks and subtasks, in the order of `ids`) become the last subtasks of the top-level task
+   * `parentId`, also from another list, with their own subtasks, notes and attributes. Refused (0) when `parentId` is
+   * not a top-level task or is one of them. One undo step; returns how many tasks moved
+   */
+  // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+  async nestTasks(ids: string[], parentId: string): Promise<number> {
+    this.releaseHolds();
+    const target = this.find(parentId);
+    const hits = this.outermostHits(ids);
+    if (!target || !hits.length || this.parentOf(parentId)) return 0;
+    if (hits.some((h) => h.task === target.task)) return 0;
+    const siblings = target.task.children;
+    const moving = hits.map((h) => h.task);
+    // Already the last subtasks, in this order
+    if (siblings.length >= moving.length && siblings.slice(siblings.length - moving.length).every((t, i) => t === moving[i])) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    const title = target.task.title;
+    this.pushUndo(
+      hits.length === 1 ? tr("undo.moveSubtask", { title: moving[0].title, parent: title }) : tr("undo.moveSubtasks", { count: hits.length, parent: title }),
+      affected
+    );
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    siblings.push(...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
    * Drag and drop of a batch selection onto a day card: the tasks among `ids` that are not inside another of them get
    * the date `dateStr` as `postpone` gives it, except those already in `dayIds` (the day's open tasks in display order).
    * Those and the other open top-level tasks among them are then placed in the day's manual order before `beforeId`

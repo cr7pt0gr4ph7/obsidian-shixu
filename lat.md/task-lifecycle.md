@@ -100,12 +100,13 @@ A task moves to another list with its subtasks and note, from the menu, the draw
 
 A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's line becomes its last subtask in the same way ([[src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
 - defines:: [[openspec:task-operations#Manual order of subtasks]]
+- defines:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
 - defines:: [[openspec:task-operations#Moving a subtask to a new task]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
