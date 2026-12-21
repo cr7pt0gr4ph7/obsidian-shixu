@@ -31,7 +31,9 @@
       its own. Verify: tests for "Unassigned tasks".
 - [x] 3.6 Context pills at the end of the filter bar of "All". Verify: tests for "Context pills in
       All".
-- [x] 3.7 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
+- [x] 3.7 Drag and drop to reorder the contexts in the sidebar. Verify: tests for "Reorder
+      contexts".
+- [x] 3.8 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
 
 ## 4. Traceability and docs
 

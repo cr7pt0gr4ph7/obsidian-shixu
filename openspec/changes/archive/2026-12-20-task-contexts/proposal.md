@@ -23,6 +23,7 @@ switches back.
   same way.
 - The filter bar of "All" ends with a pill per context and "Unassigned", which choose them like the
   sidebar entries.
+- Contexts are reordered by drag and drop in the sidebar.
 - Each context entry shows its icon in its color, and the number of its open tasks and has a menu (right-click or `⋯`) with
   "Edit context" and "Delete context".
 - Contexts are stored in the plugin's settings; task files do not change.
@@ -49,7 +50,7 @@ the tasks a chosen context lets through; `contexts` states this once.
 ## Impact
 
 - Requirements added: [[openspec:contexts#My contexts group]], [[openspec:contexts#Context dialog]],
-  [[openspec:contexts#Context color and icon]], [[openspec:contexts#Unassigned tasks]], [[openspec:contexts#Context pills in All]],
+  [[openspec:contexts#Context color and icon]], [[openspec:contexts#Unassigned tasks]], [[openspec:contexts#Context pills in All]], [[openspec:contexts#Reorder contexts]],
   [[openspec:contexts#Tasks in a context]], [[openspec:contexts#Choosing a context]],
   [[openspec:contexts#Chosen context narrows every board]],
   [[openspec:contexts#Counts in a chosen context]], [[openspec:contexts#Context menu]].

@@ -499,6 +499,55 @@ describe("contexts", () => {
     });
   });
 
+  describe("reorder contexts", () => {
+    const ERRANDS: TaskContext = { name: "Errands", tags: [{ tag: "errands", includeSubtags: true }], color: "purple", icon: "layers" };
+    const THREE = { contexts: [WORK, HOME, ERRANDS], defaultSection: "list" as const };
+
+    // @tg: verifies:: [[openspec:contexts#Reorder contexts#Move a context up]]
+    it("moves a context before the one it is dropped on when moved up, kept after a restart", async () => {
+      const h = await setup({ settings: THREE });
+      await h.drag(contextItem(h, "Errands"), contextItem(h, "Work"));
+      expect(contextLabels(h)).toEqual(["Errands", "Work", "Home"]);
+      expect(h.saved.contexts.map((c: TaskContext) => c.name)).toEqual(["Errands", "Work", "Home"]);
+      await h.restart();
+      expect(contextLabels(h)).toEqual(["Errands", "Work", "Home"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Reorder contexts#Move a context down]]
+    it("moves a context after the one it is dropped on when moved down, also in the pills of All", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a" }, settings: THREE });
+      await h.drag(contextItem(h, "Work"), contextItem(h, "Errands"));
+      expect(contextLabels(h)).toEqual(["Home", "Errands", "Work"]);
+      expect(h.$$(".sx-filterbar .sx-filter-context").map(text)).toEqual(["Home", "Errands", "Work", "Unassigned"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Reorder contexts#Drop indicator]]
+    it("shows a line on the side where the dragged context will land", async () => {
+      const h = await setup({ settings: THREE });
+      const up = await h.dragOver(contextItem(h, "Errands"), contextItem(h, "Work"));
+      expect(contextItem(h, "Work").classList).toContain("is-drop-before");
+      expect(contextItem(h, "Work").classList).not.toContain("is-drop-after");
+      await up();
+      expect(contextItem(h, "Work").classList).not.toContain("is-drop-before");
+      expect(contextLabels(h)).toEqual(["Errands", "Work", "Home"]);
+      // Dragging Errands down onto Home lands below it
+      const down = await h.dragOver(contextItem(h, "Errands"), contextItem(h, "Home"));
+      expect(contextItem(h, "Home").classList).toContain("is-drop-after");
+      expect(contextItem(h, "Home").classList).not.toContain("is-drop-before");
+      await down();
+      expect(contextLabels(h)).toEqual(["Work", "Home", "Errands"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Reorder contexts#Unassigned stays last]]
+    it("keeps Unassigned last: it is neither draggable nor a drop target", async () => {
+      const h = await setup({ settings: THREE });
+      expect(unassigned(h)!.getAttribute("draggable")).toBeNull();
+      await h.drag(contextItem(h, "Work"), unassigned(h)!);
+      expect(contextLabels(h)).toEqual(["Work", "Home", "Errands"]);
+      expect(h.$$(".sx-rail-contexts .sx-rail-item").at(-1)).toBe(unassigned(h));
+    });
+  });
+
   describe("context menu", () => {
     // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
     it("opens the Edit context dialog with the name and tags", async () => {

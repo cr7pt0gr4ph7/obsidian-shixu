@@ -35,7 +35,7 @@
     };
   });
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:b2cbc66f374a"}
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:0aea057736cd"}
   function clear() {
     ctx.mobileNavOpen = false;
     void ctx.setActiveContext(null);
@@ -57,8 +57,8 @@
     {#if !info.items.length}
       <div class="sx-rail-empty-context">{tr("view.noContextsYet")}</div>
     {:else}
-      {#each info.items as c (c.name)}
-        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={info.active === c.name} />
+      {#each info.items as c, i (c.name)}
+        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={info.active === c.name} index={i} />
       {/each}
       <RailUnassignedItem {ctx} count={info.unassigned} active={info.unassignedActive} />
     {/if}

@@ -1,9 +1,15 @@
+<script lang="ts" module>
+  /** Position in "My contexts" of the entry being dragged, so a target can show on which side the entry will land */
+  let dragFrom: number | null = null;
+</script>
+
 <script lang="ts">
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { listColorClass, listColorVar } from "../../store";
+  import { moveContext } from "../../contexts";
   import { openContextDialog, openContextMenu } from "./menus";
 
   let {
@@ -14,9 +20,46 @@
     tip,
     count,
     active,
-  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; tip: string; count: number; active: boolean } = $props();
+    index,
+  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; tip: string; count: number; active: boolean; index: number } = $props();
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:cbae66d55e7e"}
+  const DRAG_TYPE = "text/shixu-context";
+  let dragging = $state(false);
+  /** Where a dragged entry would land: before this entry (moved up) or after it (moved down) */
+  let dropSide = $state<"before" | "after" | null>(null);
+
+  function ondragstart(ev: DragEvent) {
+    ev.dataTransfer?.setData(DRAG_TYPE, name);
+    if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+    dragFrom = index;
+    dragging = true;
+  }
+
+  function ondragover(ev: DragEvent) {
+    if (!ev.dataTransfer?.types.includes(DRAG_TYPE) || dragFrom === null || dragFrom === index) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "move";
+    dropSide = dragFrom > index ? "before" : "after";
+  }
+
+  // @tg: implements:: [[openspec:contexts#Reorder contexts]]
+  async function ondrop(ev: DragEvent) {
+    dropSide = null;
+    const from = ev.dataTransfer?.getData(DRAG_TYPE);
+    if (!from || from === name) return;
+    ev.preventDefault();
+    moveContext(ctx.store.getSettings(), from, name);
+    await ctx.saveSettings();
+    ctx.refresh();
+  }
+
+  function ondragend() {
+    dragFrom = null;
+    dragging = false;
+    dropSide = null;
+  }
+
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:fbc9ce01d9d2"}
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
@@ -27,13 +70,13 @@
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
-  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:cbae66d55e7e"}
+  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:fbc9ce01d9d2"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
     openContextDialog(ctx, name);
   }
 
-  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:cbae66d55e7e"}
+  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:fbc9ce01d9d2"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -45,7 +88,16 @@
 <div
   class="sx-rail-item sx-rail-context-item sx-rail-has-more"
   class:is-active={active}
+  class:is-dragging={dragging}
+  class:is-drop-before={dropSide === "before"}
+  class:is-drop-after={dropSide === "after"}
   data-rail-key="contexts:{name}"
+  draggable="true"
+  {ondragstart}
+  {ondragend}
+  {ondragover}
+  ondragleave={() => (dropSide = null)}
+  {ondrop}
   {@attach tooltip(tip, { placement: "right" })}
   {onclick}
   oncontextmenu={openMenu}

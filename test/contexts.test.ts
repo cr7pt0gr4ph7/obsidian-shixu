@@ -1,6 +1,6 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
+import { contextProblem, deleteContext, moveContext, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
 import { parseMarkdown } from "../src/store";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
@@ -66,6 +66,19 @@ describe("checking and saving contexts", () => {
     saveContext(s, { name: "Errands", tags: [], color: "teal", icon: "unknown-icon" }, null);
     expect(s.contexts.map((c) => c.name)).toEqual(["Work", "Home", "Errands"]);
     expect(s.contexts[2]).toMatchObject({ color: "teal", icon: "layers" });
+    expect(s.activeContext).toEqual({ kind: "context", name: "Work" });
+  });
+
+  // @tg: verifies:: [[openspec:contexts#Reorder contexts]]
+  it("moves a context to the place of another, keeping the choice", () => {
+    const s = settings();
+    s.contexts.push({ name: "Errands", tags: [], color: "purple", icon: "layers" });
+    moveContext(s, "errands", "Work");
+    expect(s.contexts.map((c) => c.name)).toEqual(["Errands", "Work", "Home"]);
+    moveContext(s, "Errands", "Home");
+    expect(s.contexts.map((c) => c.name)).toEqual(["Work", "Home", "Errands"]);
+    moveContext(s, "Work", "Gone");
+    expect(s.contexts.map((c) => c.name)).toEqual(["Work", "Home", "Errands"]);
     expect(s.activeContext).toEqual({ kind: "context", name: "Work" });
   });
 

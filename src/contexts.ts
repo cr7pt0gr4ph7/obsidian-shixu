@@ -159,6 +159,21 @@ export function saveContext(s: ContextSettings, c: TaskContext, original: string
   }
 }
 
+/**
+ * Move the context `from` to the place of `to`, as a dragged sidebar entry dropped on another: before it when moved
+ * up, after it when moved down
+ */
+// @tg: implements:: [[openspec:contexts#Reorder contexts]]
+export function moveContext(s: ContextSettings, from: string, to: string) {
+  const a = findContext(s.contexts, from);
+  const b = findContext(s.contexts, to);
+  if (!a || !b || a === b) return;
+  const rest = s.contexts.filter((x) => x !== a);
+  const at = s.contexts.indexOf(b);
+  rest.splice(at, 0, a);
+  s.contexts = rest;
+}
+
 /** Remove a context; clear the choice if it was the chosen one, or if it was "Unassigned" and no context is left */
 // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:aed38dc75c50"}
 export function deleteContext(s: ContextSettings, name: string) {

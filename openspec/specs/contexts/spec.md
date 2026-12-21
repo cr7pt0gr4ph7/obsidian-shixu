@@ -10,7 +10,7 @@ narrows every board, the sidebar counts and the statistics.
 ### Requirement: My contexts group
 
 The sidebar SHALL show a collapsible group "My contexts" between the sections and "My favorites".
-Each context SHALL be listed by name, in the order it was created, with the number of open
+Each context SHALL be listed by name, in the order it was created or dragged into, with the number of open
 top-level tasks in it (hidden when zero) and a `⋯` menu button shown on hover. The number SHALL NOT
 depend on the chosen context. Hovering an entry SHALL show a tooltip with the context's tags,
 marking those that include their sub-tags, or a hint that it has no tags yet. The heading SHALL have a `+` button that opens the "New context"
@@ -292,6 +292,32 @@ memo count SHALL stay the same.
 - **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work` and `- [ ] b #home`
 - **WHEN** the user chooses `Work` and shows "Statistics"
 - **THEN** the open tasks card shows 1
+
+### Requirement: Reorder contexts
+
+Contexts SHALL be reordered by dragging their entries in "My contexts". A context dropped on
+another SHALL take its place: before it when moved up, after it when moved down. While dragging,
+a line SHALL show where the context will land. The order SHALL be saved and SHALL also apply to the
+context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target.
+
+#### Scenario: Move a context up
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Errands` onto `Work`
+- **THEN** the order becomes `Errands`, `Work`, `Home`, and stays so after Obsidian restarts
+
+#### Scenario: Move a context down
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Work` onto `Errands`
+- **THEN** the order becomes `Home`, `Errands`, `Work`, also in the context pills of "All"
+
+#### Scenario: Drop indicator
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Errands` over `Work`, or `Work` over `Errands`
+- **THEN** a line shows above `Work`, or below `Errands`, respectively
+
+#### Scenario: Unassigned stays last
+- **WHEN** the user drags a context onto "Unassigned"
+- **THEN** nothing changes
 
 ### Requirement: Context menu
 
