@@ -2628,7 +2628,7 @@ Specified in [[openspec:statistics-and-reports#Year heatmap]].
 
 ## Shared filters apply to statistics
 
-The tag and list filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
+The tag, list and goal filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
 
 The board passes [[src/view/filters.ts#matchesFilters]] to [[src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[src/view/context.svelte.ts#ShixuViewContext#filterBy]], like the chips of task rows.
 
