@@ -4,12 +4,9 @@
 import { tr } from "./i18n";
 import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "./store";
 import { isValidTag } from "./tags";
+import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 
-/** A tag of a context: `includeSubtags` also covers the tags nested below it (`work` covers `work/meetings`) */
-export interface ContextTag {
-  tag: string;
-  includeSubtags: boolean;
-}
+export { hasContextTag, inContext, type ContextTag };
 
 export interface TaskContext {
   name: string;
@@ -34,24 +31,6 @@ export function nextContextColor(contexts: readonly TaskContext[]): string {
 function contextIcon(value: unknown): string {
   const id = typeof value === "string" ? value.trim().toLowerCase() : "";
   return LIST_ICONS.some((ic) => ic.id === id) ? id : DEFAULT_CONTEXT_ICON;
-}
-
-/** Whether a tag of a task matches a tag of a context; case is ignored, as in Obsidian */
-function tagMatches(have: string, want: ContextTag): boolean {
-  const h = have.toLowerCase();
-  const w = want.tag.toLowerCase();
-  return h === w || (want.includeSubtags && h.startsWith(w + "/"));
-}
-
-/** Whether the task itself (not its subtasks) has one of the context's tags */
-export function hasContextTag(t: TaskNode, c: TaskContext): boolean {
-  return (t.tags || []).some((tag) => c.tags.some((w) => tagMatches(tag, w)));
-}
-
-/** Whether the task belongs to the context: it or one of its subtasks has one of the context's tags */
-// @tg: implements:: [[openspec:contexts#Tasks in a context]]
-export function inContext(t: TaskNode, c: TaskContext): boolean {
-  return hasContextTag(t, c) || t.children.some((child) => inContext(child, c));
 }
 
 /** Whether the task belongs to none of the contexts ("Unassigned") */

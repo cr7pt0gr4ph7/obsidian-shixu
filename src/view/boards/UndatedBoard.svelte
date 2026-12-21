@@ -16,12 +16,12 @@
   import { matchesQuery } from "../filters";
   import { isUnscheduled } from "../../store";
 
-  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
+  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {
     void ctx.rev;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     return ctx.store.lists
       .map((l) => {
         const rows = ctx.sortRows(

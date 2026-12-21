@@ -9,6 +9,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
+  import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
   import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
@@ -32,7 +33,7 @@
     rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:8c9e6a08c56b"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:3300b303d052"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   // Global batch selection: the number of selected tasks in all views, for the chip next to the batch button
@@ -117,19 +118,19 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:8c9e6a08c56b"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:3300b303d052"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:3300b303d052"}
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:3300b303d052"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -142,12 +143,15 @@
     ctx.render();
   }
 
+  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:3300b303d052"}
+  const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
+
   function setMemoQuery(v: string) {
     ctx.memoQuery = v;
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:3300b303d052"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();
@@ -275,7 +279,7 @@
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query operators />
       {#if ctx.section === "month"}
         <label class="sx-toggle sx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
@@ -326,7 +330,7 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N"))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
-      <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} />
+      <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
     {/if}
   </div>
 </div>

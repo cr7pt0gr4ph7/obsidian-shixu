@@ -23,6 +23,7 @@ Obsidian decides what counts as a tag: `#` at the start or after whitespace, no 
 
 - constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
 - constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+- constrains:: [[openspec:search-query#List and tag operators]] {strength: must, note: "the value of tag: is a tag by the same rule"}
 
 ## Tasks plugin task format
 
@@ -41,6 +42,7 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 
 - constrains:: [[openspec:task-file-format#Status and field attributes]] {strength: must, source: "Dataview inline fields"}
 - constrains:: [[openspec:settings#Validating field names]] {strength: must}
+- constrains:: [[openspec:search-query#Fields in square brackets]] {strength: must, note: "[name::value] in a query splits at the first colon"}
 
 ## Obsidian keymap runs first
 
@@ -53,6 +55,8 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 - constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
+- constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "Enter and the arrow keys stay with the input method"}
+- constrains:: [[src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
 
 ## Input method editors
 
@@ -79,6 +83,8 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
 - constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
+- constrains:: [[openspec:main-view#Search problems]] {strength: must, note: "the problem line hangs below the single-row header"}
+- constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "chosen by tap, without hover"}
 
 ## Writes to the vault can be slow
 
@@ -133,6 +139,17 @@ Obsidian ships its own copy of Lucide and renames or drops icons between version
 Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
 
 - constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}
+
+## Obsidian search syntax
+
+Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Shixu's search from it. Source: Obsidian help, Search.
+
+The help page is https://obsidian.md/help/plugins/search.
+
+Where Obsidian matches a note, Shixu matches a task; `tag:#work` there includes nested tags.
+
+- constrains:: [[openspec:search-query#Combining terms]] {strength: should, source: "Obsidian help: Search"}
+- constrains:: [[openspec:search-query#Operators]] {strength: should}
 
 ## Hotkeys are stored per command id
 

@@ -1,0 +1,81 @@
+// The search box's help for the query language: the sentence of the problem shown below the box, and the operator list
+// shown while the box is empty
+import { tr } from "../../i18n";
+import { locateProblems, type LocatedProblem } from "../../query";
+
+/** The user documentation of the query language, opened by "Syntax help" */
+export const SEARCH_SYNTAX_URL = "https://github.com/cr7pt0gr4ph7/obsidian-shixu/blob/v2/docs/search-syntax.md";
+
+/** Operators in the order the list shows them */
+export const OPERATOR_LIST = [
+  "tag",
+  "list",
+  "context",
+  "tag-any",
+  "tag-self",
+  "context-any",
+  "context-self",
+  "status",
+  "is",
+  "has",
+  "date",
+  "start",
+  "completed",
+  "created",
+  "title",
+  "note",
+  "content",
+  "line",
+  "file",
+  "path",
+  "repeat",
+  "postponed",
+  "subtasks",
+  "task",
+  "task-todo",
+  "task-done",
+  "match-case",
+  "ignore-case",
+] as const;
+
+/** The description of an operator in the interface language */
+export function operatorDescription(name: (typeof OPERATOR_LIST)[number]): string {
+  return tr(`query.op.${name}`);
+}
+
+const DATE_OPS = new Set(["date", "start", "completed", "created"]);
+const NUMBER_OPS = new Set(["postponed", "subtasks"]);
+
+/** The problem shown for a text: its first one, except a missing value at the end with the cursor behind it */
+// @tg: implements:: [[openspec:main-view#Search problems]]
+export function shownProblem(text: string, cursor: number | null): LocatedProblem | null {
+  for (const p of locateProblems(text)) {
+    if (p.error.code === "missing-value" && p.end === text.length && cursor === text.length) continue;
+    return p;
+  }
+  return null;
+}
+
+/** The sentence of a problem in the interface language, quoting the term as typed */
+// @tg: implements:: [[openspec:main-view#Search problems]]
+export function problemMessage(p: LocatedProblem): string {
+  const term = p.error.text;
+  switch (p.error.code) {
+    case "missing-value":
+      return tr("query.problem.missingValue", { term });
+    case "bad-value": {
+      const name = /^\[?\s*([^:：\]\s]+)/.exec(term)?.[1].toLowerCase() ?? "";
+      if (DATE_OPS.has(name)) return tr("query.problem.badDate", { term });
+      if (NUMBER_OPS.has(name)) return tr("query.problem.badNumber", { term });
+      return tr("query.problem.badValue", { term });
+    }
+    case "unsupported":
+      return tr("query.problem.unsupported", { term });
+    case "unknown-field":
+      return tr("query.problem.unknownField", { term });
+    case "bad-regex":
+      return tr("query.problem.badRegex", { term });
+    case "empty-group":
+      return tr("query.problem.emptyGroup", { term });
+  }
+}

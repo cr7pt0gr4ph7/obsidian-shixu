@@ -20,8 +20,8 @@
   import { taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:e4445e1a64de"}
-  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:e4445e1a64de"}
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
@@ -33,7 +33,7 @@
 
   const quads = $derived.by(() => {
     void ctx.rev;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
       const rows: { list: ListInfo; task: TaskNode }[] = [];
       for (const l of ctx.store.lists) {

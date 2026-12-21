@@ -3,6 +3,7 @@ import { tr, translatedTable } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
 import { taskCoversDate, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
+import { matchesDeep, type QueryList } from "../query";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 
@@ -111,22 +112,20 @@ export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: st
 }
 
 /**
- * Whether a task passes the tag and list filters and the search query. `queryMatchesList`: a query matching
- * the list's name matches all of its tasks
+ * Whether a task passes the tag and list filters and the search query: the task or one of its subtasks must match the
+ * query. `queryMatchesList`: a word of the query may match the list's name, and so all of its tasks
  */
-// @tg: implements:: [[openspec:main-view#Search]]
+// @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
+// @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
 export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;
-  return !ctx.query || matchesText(t, ctx.query.toLowerCase(), queryMatchesList ? listName : undefined);
+  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName), { listText: queryMatchesList });
 }
 
-/** Whether the title, note, `#tags` or list name of a task or one of its subtasks contains `q` (lowercase) */
-export function matchesText(t: TaskNode, q: string, listName?: string): boolean {
-  if (listName && listName.toLowerCase().includes(q)) return true;
-  if (t.title.toLowerCase().includes(q)) return true;
-  if ((t.tags || []).some((tag) => ("#" + tag).toLowerCase().includes(q))) return true;
-  if (t.note.some((n) => n.toLowerCase().includes(q))) return true;
-  return t.children.some((c) => matchesText(c, q, listName));
+/** The name and path of a list, as a query reads them */
+export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
+  if (!listName) return { name: "", path: "" };
+  return { name: listName, path: ctx.store.list(listName)?.path ?? "" };
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]

@@ -259,6 +259,51 @@
     "timeOptional": "时间（可选）",
     "usedBy": "（已用于「{{takenNames}}」）"
   },
+  "query": {
+    "memoNote": "运算符对备忘录无效",
+    "operatorList": "搜索运算符",
+    "problem": {
+      "badDate": "无法识别的日期：{{term}}",
+      "badNumber": "不是数字：{{term}}",
+      "badRegex": "无效的正则表达式：{{term}}",
+      "badValue": "无法识别的值：{{term}}",
+      "emptyGroup": "没有要搜索的内容：{{term}}",
+      "missingValue": "缺少值：{{term}}",
+      "unknownField": "未知字段：{{term}}",
+      "unsupported": "时序不支持：{{term}}"
+    },
+    "op": {
+      "completed": "在某日完成或失败",
+      "content": "在标题或备注中",
+      "context": "在该情境中，或子任务在；-context: 只看任务本身",
+      "context-any": "任务或其子任务在该情境中，加 - 时也是",
+      "context-self": "任务本身在该情境中，加 - 时也是",
+      "created": "在某日创建",
+      "date": "计划在某日：today、this-week、next-7d",
+      "file": "清单文件名包含该文本",
+      "has": "有备注、子任务、标签、日期、开始日期或时间；has:(…) 任务或其子任务匹配",
+      "ignore-case": "不区分大小写",
+      "is": "important、urgent、overdue、repeating、shelved、subtask；is:(…) 只检查顶层任务本身",
+      "line": "在标题或同一行备注中",
+      "list": "在该名称的清单中",
+      "match-case": "区分大小写",
+      "note": "在备注中",
+      "path": "清单文件路径包含该文本",
+      "postponed": "顺延次数：0、3、2..5",
+      "repeat": "重复规则包含该文本",
+      "start": "在某日开始",
+      "status": "open、done、failed 或 closed",
+      "subtasks": "子任务数量：0、2..5",
+      "tag": "有该标签，或子任务有；-tag: 只看任务本身；#标签/ 表示其下级标签",
+      "tag-any": "任务或其子任务有该标签，加 - 时也是",
+      "tag-self": "任务本身有该标签，加 - 时也是",
+      "task": "任务匹配",
+      "task-done": "已完成或失败的任务匹配",
+      "task-todo": "未完成的任务匹配",
+      "title": "在标题中"
+    },
+    "syntaxHelp": "语法帮助"
+  },
   "repeat": {
     "every": {
       "day": "每天",

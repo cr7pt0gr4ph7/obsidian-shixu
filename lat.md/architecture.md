@@ -1,5 +1,6 @@
 ---
 type: Concept
+openspec: [search-query]
 ---
 # Architecture
 
@@ -16,6 +17,8 @@ It also runs the flows of the list figures: the confirmations to write them to o
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
+
+Its `api` field offers the query functions to other plugins as `app.plugins.plugins.shixu.api` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
@@ -59,13 +62,29 @@ Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes fol
 
 Text-to-value functions without Obsidian dependencies. The quick-add parser turns a new task's text into title and attributes; the date module formats dates and computes repeat occurrences.
 
-The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day. `next friday` and `next weekend` count in Monday-to-Sunday weeks, like the weekly statistics.
+The quick-add keywords are tables per parsing language; the date words among them (relative days, weekdays, weekends, end of month) live in a shared module that also resolves one such word, so the search's date values read the same words. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day. `next friday` and `next weekend` count in Monday-to-Sunday weeks, like the weekly statistics.
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
-Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
+Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dateWords.ts#resolveDayWord]], [[src/parser/dateWords.ts#resolveWeekday]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
+
+### Query language
+
+The search query module (`src/query/`) reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
+
+It has no view or Obsidian imports, so the search box, other plugins and later features share it.
+
+A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. `tag` and `context` nodes carry a reach; compiling tracks whether a node stands under an odd number of `not` nodes, where `auto` looks at the task alone. `scope` nodes (`is:(…)`, `has:(…)`) test their term on the top-level task, which `matches` receives as the root, or on the task and each task below it. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
+
+Code: [[src/query/parse.ts#parseQuery]], [[src/query/serialize.ts#serializeQuery]], [[src/query/match.ts#compileQuery]], [[src/query/match.ts#matchesDeep]], [[src/query/dateValue.ts#resolveDateValue]], [[src/query/api.ts#queryTasks]].
+
+- defines:: [[openspec:search-query#Query tree]]
+- defines:: [[openspec:search-query#Canonical query text]]
+- defines:: [[openspec:search-query#Query round trip]]
+- defines:: [[openspec:search-query#Query problems]]
+- defines:: [[openspec:search-query#Query functions for other plugins]]
 
 ## View
 
@@ -76,6 +95,8 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
 It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]]; [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+
+It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 

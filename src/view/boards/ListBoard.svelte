@@ -19,13 +19,13 @@
   import { openListMenu } from "../rail/menus";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:b67fbcf174b7"}
+  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:cb9857b6d5b0"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {
     void ctx.rev;
     const filtering =
-      !!ctx.activeChoice() || !!ctx.query || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
+      !!ctx.activeChoice() || ctx.searching || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);

@@ -267,6 +267,51 @@
     "timeOptional": "Time (optional)",
     "usedBy": " (used by {{takenNames}})"
   },
+  "query": {
+    "memoNote": "Operators do not apply to memos",
+    "operatorList": "Search operators",
+    "problem": {
+      "badDate": "Unknown date: {{term}}",
+      "badNumber": "Not a number: {{term}}",
+      "badRegex": "Invalid regular expression: {{term}}",
+      "badValue": "Unknown value: {{term}}",
+      "emptyGroup": "Nothing to search for: {{term}}",
+      "missingValue": "Missing value: {{term}}",
+      "unknownField": "Unknown field: {{term}}",
+      "unsupported": "Not supported in Shixu: {{term}}"
+    },
+    "op": {
+      "completed": "Completed or failed on a date",
+      "content": "In the title or note",
+      "context": "In the context, or a subtask is; -context: looks at the task itself",
+      "context-any": "The task or a subtask is in the context, also with -",
+      "context-self": "The task itself is in the context, also with -",
+      "created": "Created on a date",
+      "date": "Planned for a date: today, this-week, next-7d",
+      "file": "In a list file whose name contains it",
+      "has": "Has a note, subtasks, tag, date, start or time; has:(…) the task or a subtask matches",
+      "ignore-case": "Ignoring upper and lower case",
+      "is": "important, urgent, overdue, repeating, shelved, subtask; is:(…) tests the top-level task alone",
+      "line": "Within the title or a single note line",
+      "list": "In the list with that name",
+      "match-case": "With upper and lower case as written",
+      "note": "In the note",
+      "path": "In a list file whose path contains it",
+      "postponed": "How often it was postponed: 0, 3, 2..5",
+      "repeat": "Repeat rule contains it",
+      "start": "Starts on a date",
+      "status": "open, done, failed or closed",
+      "subtasks": "Number of subtasks: 0, 2..5",
+      "tag": "Has the tag, or a subtask has it; -tag: looks at the task itself; #tag/ for nested tags",
+      "tag-any": "The task or a subtask has the tag, also with -",
+      "tag-self": "The task itself has the tag, also with -",
+      "task": "The task matches it",
+      "task-done": "A completed or failed task matches it",
+      "task-todo": "An open task matches it",
+      "title": "In the title"
+    },
+    "syntaxHelp": "Syntax help"
+  },
   "repeat": {
     "every": {
       "day": "Daily",

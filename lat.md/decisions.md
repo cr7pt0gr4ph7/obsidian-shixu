@@ -1388,6 +1388,118 @@ Every board marks drops the same way, so a change to the look or to the rules ap
 
 </consequence>
 
+## Search query modeled after Obsidian
+
+The search box reads Obsidian's grammar (words, phrases, `OR`, `-`, groups, regular expressions, `name:value`, square brackets) and gives it task-sized meaning: `file:` is the list's file, `content:` title and note, `line:` one line.
+
+`section:` and `block:` are reported as not supported instead of being searched as text, so a pasted Obsidian query fails visibly.
+
+- motivated_by:: [[constraints#Obsidian search syntax]] {weight: primary}
+
+<option id="own-syntax" outcome="rejected">
+
+A syntax of our own (`@list`, `!important`): shorter, but nobody can guess it and it needs its own escaping.
+
+</option>
+
+<option id="tasks-plugin-filters" outcome="rejected">
+
+The Tasks plugin's line-based filters (`due before tomorrow`): readable, but one filter per line does not fit a search box and there are no free text terms.
+
+</option>
+
+## Query and filter controls stay separate
+
+The typed query (`ctx.query`) and the tag, list, quick and matrix filters stay separate states that must all pass; a click never writes into the box, and the query is one pill. Decided by the user.
+
+Writing filters into the query would mean editing free text that may hold `OR` and parentheses on every click, and a tag tap would open the collapsed search box on phones.
+
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
+
+## Queries test one task at a time
+
+A query is tested against each task and subtask on its own; a top-level task is shown when it or a task below it matches. This is what search and the tag filter did before, so `-#x` still hides only tasks tagged directly.
+
+`call status:open` thus needs both on the same task, instead of a done task whose subtask happens to be open. The tag and context operators are the exception, see [[decisions#Tag and context operators reach subtasks like the tag filter]].
+
+## Query tree with a canonical text
+
+Every query text reads into a tree that keeps word versus phrase, nesting and order and drops only spelling; every tree writes one canonical text that reads back as the same tree. Requested by the user.
+
+The parser must therefore not flatten (`(a b) c` stays nested), and a word escapes every character that would change it, every colon included (`10\:30`), so adding an operator later cannot change a stored query.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
+
+## Unreadable terms are error nodes
+
+A term that cannot be read becomes an `error` node in its place, holding its complete text as typed and a problem code; the terms around it are read as usual. Chosen by the user.
+
+The node holds no position and no message, which would differ between a text and its canonical form. One error for the whole text was rejected: it would hide every readable term.
+
+A dangling `OR` and a stray `)` cannot be such nodes, since they mean something else between other terms; they are left out silently, like an open quote is closed.
+
+- motivated_by:: [[decisions#Query tree with a canonical text]] {weight: primary}
+
+## Queries with problems match leniently in the view
+
+The search box filters by the tree without its `error` nodes (and what they leave empty), so rows follow the query while a term is wrong or unfinished.
+
+`queryTasks` for other plugins returns nothing for a query with a problem, so a plugin never acts on more tasks than its query meant.
+
+- motivated_by:: [[decisions#Unreadable terms are error nodes]] {weight: primary}
+
+## Exact tags in queries
+
+`tag:#work` matches only `#work`, like a click on the tag; `tag:#work/` matches the tags nested below it. Decided by the user, so that click and query agree.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary}
+- -contradicts:: [[constraints#Obsidian search syntax]] {reason: "Obsidian's tag: includes nested tags; listed under the differences in docs/search-syntax.md"}
+
+## No due operator
+
+`date:` matches the planned span from start date to date (so `date:today` equals the "Today" quick filter); comparisons use the date itself. There is no `due:`, so that a later deadline field can take the name. Decided by the user.
+
+- motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
+
+## English operator names
+
+Operator names and their fixed values are English only; Chinese date words work as values. Decided by the user.
+
+Inside square brackets a field name is looked up like in a task line, and the tree and canonical text hold the English operator, so stored queries do not depend on the settings.
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: secondary}
+- motivated_by:: [[decisions#Configured field names shadow built-in names]] {weight: secondary}
+
+## Context operator looks up contexts by name
+
+`context:Work` holds the context's name, not its tags; the contexts are looked up when the query is compiled, case ignored, and a name that is no context matches nothing. Asked for by the user, case-insensitive.
+
+A stored query thus keeps its meaning when a context's tags change, in line with [[decisions#English operator names]]. Whether subtasks count follows [[decisions#Tag and context operators reach subtasks like the tag filter]].
+
+- motivated_by:: [[decisions#Contexts stored in the settings]] {weight: primary}
+
+## Tag and context operators reach subtasks like the tag filter
+
+`tag:` and `context:` match a task when it or a task below it has the tag (or is in the context), and under an odd number of `-` only the task itself, as the positive and negative tag filters do. Decided by the user.
+
+`tag-any:` / `context-any:` always include the tasks below, `tag-self:` / `context-self:` never; the tree holds this as the node's `reach`. The display rule (a parent is shown for a matching subtask) stays separate.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary, note: "typed tag: and a tag click agree"}
+- supersedes:: [[decisions#Context operator looks up contexts by name]] {reason: "the context operator first always included subtasks, also under -"}
+
+<option id="always-deep" outcome="rejected">
+
+Subtasks always count (as `context:` first did): `-context:Work` then hides a project for one tagged step, unlike the negative tag filter.
+
+</option>
+
+<option id="always-self" outcome="rejected">
+
+Only the task itself (as `tag:` first did): `title:call tag:#x` then misses a task whose subtask carries the tag, unlike the positive tag filter.
+
+</option>
+
+
 ## Nest a task on the right half of a row's line
 
 A top-level task dropped on the right half of another top-level task's line becomes that task's last subtask; the left half keeps reordering and moving. The selector "Drop on the right half of a task to make it a subtask" can turn it off per device.
@@ -1413,6 +1525,20 @@ A modifier key while dropping: it cannot be seen before the drop, and Obsidian's
 Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
 
 </consequence>
+
+## Top-level and whole-tree groups in queries
+
+`is:(…)` tests its query on the top-level task alone, also when a subtask is tested, so that no subtask brings its parent in; `has:(…)` tests it on the task and each task below it, on its own. Asked for by the user, who chose "top-level only".
+
+Inside both, `tag:` and `context:` look at the one task tested, so `has:(is:subtask context:Work)` finds tasks with a subtask in "Work" and not those only in it themselves. A word after `is:` or `has:` keeps its old meaning, so the groups are always written in parentheses.
+
+- motivated_by:: [[decisions#Tag and context operators reach subtasks like the tag filter]] {weight: primary, note: "a way to say which task a part of the query is about"}
+
+<option id="tested-task" outcome="rejected">
+
+`is:(…)` on whichever task is tested: `is:(context:Work)` would still show a parent through its subtask, which is what the group is meant to rule out.
+
+</option>
 
 ## Readable section names
 

@@ -57,6 +57,17 @@ export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "ord
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
+/**
+ * The names recognized for a field with the field names `names`: its configured name and its built-in names, except
+ * built-in names that are configured for another field
+ */
+// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
+export function recognizedNames(names: FieldNames, key: (typeof NAMED_FIELDS)[number]): string[] {
+  const taken = new Set(NAMED_FIELDS.filter((k) => k !== key).map((k) => names[k].toLowerCase()));
+  const builtins = BUILTIN_FIELD_NAMES.map((f) => f[key]).filter((n) => !taken.has(n.toLowerCase()));
+  return [...new Set([names[key], ...builtins].filter(Boolean))];
+}
+
 /** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
 // @tg: implements:: [[openspec:settings#Validating field names]]
 export function isValidFieldName(name: string): boolean {
