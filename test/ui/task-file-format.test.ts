@@ -590,12 +590,12 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Notes before subtasks]]
     it("writes notes before subtasks, indented by two spaces per level", async () => {
-      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d")).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
+      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Tab indentation is normalized]]
     it("writes a tab-indented subtask with two spaces", async () => {
-      expect(await roundTrip("- [ ] p\n\t- [ ] c")).toEqual(["- [ ] p", "  - [ ] c"]);
+      expect(await roundTrip("- [ ] p\n\t- [ ] c", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  - [ ] c"]);
     });
   });
 

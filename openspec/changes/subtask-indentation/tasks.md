@@ -6,7 +6,7 @@
 ## 2. Tests
 
 - [x] 2.1 UI tests for the new scenarios
-- [ ] 2.2 Pin the tests that depend on the indentation to "2 spaces"
+- [x] 2.2 Pin the tests that depend on the indentation to "2 spaces"
 
 ## 3. Default
 

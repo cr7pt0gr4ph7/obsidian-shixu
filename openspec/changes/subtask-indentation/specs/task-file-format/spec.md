@@ -7,7 +7,8 @@ indentation": two spaces ("2 spaces", the default), four spaces ("4 spaces") or 
 A task's note lines SHALL be written at its content column: the indentation of its line followed by
 two spaces and `> `. Any indentation SHALL be recognized when reading (see "Subtasks and note
 lines"). Changing the setting SHALL NOT rewrite files: a list is written with the new indentation
-the next time it is saved.
+the next time it is saved. Where the scenarios of other requirements show written subtasks, they
+assume "2 spaces".
 
 #### Scenario: Default indentation
 - **GIVEN** a new installation
@@ -58,10 +59,12 @@ SHALL be indented per level as chosen in "Subtask indentation", notes before sub
 - **THEN** the written line is `- [-] f ❌ 2026-12-05`
 
 #### Scenario: Notes before subtasks
-- **GIVEN** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
+- **GIVEN** "Subtask indentation" is "2 spaces"
+- **AND** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
 - **WHEN** the list is written
 - **THEN** the lines are `- [ ] p`, `  > n`, `  - [ ] c` and `    - [ ] d`
 
 #### Scenario: Tab indentation is normalized
+- **GIVEN** "Subtask indentation" is "2 spaces"
 - **WHEN** the plugin reads and writes `- [ ] p` with the tab-indented subtask `- [ ] c`
 - **THEN** the subtask is written as `  - [ ] c`
