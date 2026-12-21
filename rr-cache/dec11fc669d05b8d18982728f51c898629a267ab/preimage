@@ -1,0 +1,171 @@
+<script lang="ts">
+  // Body of the main view: the filter bar over the top of the board, the board of the current section and the
+  // floating detail drawer of the selected task
+  import { untrack } from "svelte";
+  import type { ShixuViewContext } from "./context.svelte";
+  import MemoBoard from "./boards/MemoBoard.svelte";
+  import DayBoard from "./boards/DayBoard.svelte";
+  import KanbanBoard from "./boards/KanbanBoard.svelte";
+  import ListBoard from "./boards/ListBoard.svelte";
+  import MonthBoard from "./boards/MonthBoard.svelte";
+  import QuadrantBoard from "./boards/QuadrantBoard.svelte";
+  import RepeatBoard from "./boards/RepeatBoard.svelte";
+  import ScheduleBoard from "./boards/ScheduleBoard.svelte";
+  import SingleListBoard from "./boards/SingleListBoard.svelte";
+  import StatsBoard from "./boards/StatsBoard.svelte";
+  import UndatedBoard from "./boards/UndatedBoard.svelte";
+  import WeekBoard from "./boards/WeekBoard.svelte";
+  import { noPinnedLists } from "./boards/lists";
+  import TaskDetail from "./task/TaskDetail.svelte";
+  import OtherMatches from "./OtherMatches.svelte";
+  import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
+  import FilterBar from "./header/FilterBar.svelte";
+  import { filterBarOverlay } from "./header/overlay";
+
+  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  let board: HTMLElement;
+
+  const kanban = $derived.by(() => {
+    void ctx.rev;
+    return ctx.boardLayout() === "kanban" && !noPinnedLists(ctx);
+  });
+
+  const boardClass = $derived.by(() => {
+    switch (ctx.section) {
+      case "all":
+        return kanban ? "" : "sx-single-col-board";
+      case "single-list":
+      case "unscheduled":
+      case "schedule":
+      case "day":
+      case "week":
+        return "sx-single-col-board";
+      case "month":
+        return "sx-month-board";
+      case "stats":
+        return "sx-stats-board";
+      default:
+        return "";
+    }
+  });
+
+  // A search lists the matches the board doesn't show below the board's cards: boards with a
+  // `.sx-stream-wrap` show them at its end themselves, the others below the board
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
+
+  // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view)
+<<<<<<<
+  // (in "Statistics" a task opens from the completed log)
+  // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
+  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memo" && !ctx.batchMode);
+=======
+  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "stats" && !ctx.batchMode);
+>>>>>>>
+  const hit = $derived.by(() => {
+    void ctx.rev;
+    return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
+  });
+  $effect(() => {
+    if (drawerShown && !hit) ctx.selectedId = null;
+  });
+
+  /**
+   * Scroll today's card of "My day" or "My week" into view: centered when it fits in the board,
+   * otherwise with its top at the top of the board (inside the board's padding)
+   */
+  // @tg: implements:: [[openspec:planning-boards#Scrolling to today]] {reviewed: "fp:4d8127031cea"}
+  function scrollTodayIntoView() {
+    const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
+    if (!card) return;
+    // Rows off screen skip their layout (`content-visibility: auto`) and measure as a placeholder height, then
+    // change height once shown, e.g. while the smooth scroll passes over them. Lay out the rows of today's card
+    // and of the cards above it for real while measuring and until two frames later, so that the browser
+    // remembers their real height and the card stays where it was scrolled to
+    const lines = [...board.querySelectorAll<HTMLElement>(".sx-task-line")].filter(
+      (l) => card.contains(l) || l.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    for (const l of lines) l.style.contentVisibility = "visible";
+    const release = () => {
+      for (const l of lines) l.style.contentVisibility = "";
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(release));
+    else setTimeout(release);
+    const style = getComputedStyle(board);
+    const padTop = parseFloat(style.paddingTop) || 0;
+    const padBottom = parseFloat(style.paddingBottom) || 0;
+    const visible = board.clientHeight - padTop - padBottom;
+    const cardTop = card.getBoundingClientRect().top - board.getBoundingClientRect().top + board.scrollTop;
+    const height = card.getBoundingClientRect().height;
+    const top = height <= visible ? cardTop - padTop - (visible - height) / 2 : cardTop - padTop;
+    board.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  /** Scroll requested by date navigation: the month's selected day, today's day card or the current hour */
+  $effect(() => {
+    void ctx.rev;
+    const section = ctx.section;
+    const month = ctx.needScrollMonthToSelected;
+    const todayCard = ctx.needScrollToToday;
+    const schedule = ctx.needScrollScheduleToNow;
+    untrack(() => {
+      // The calendar's selected day only scrolls within the feed, never pushing the heatmap calendar off screen
+      if (section === "month" && month) {
+        ctx.needScrollMonthToSelected = false;
+        const stream = board.querySelector<HTMLElement>(".sx-month-stream");
+        const targetDay = stream?.querySelector<HTMLElement>(`.sx-month-day-card[data-date="${ctx.monthSelectedDate}"]`);
+        if (stream && targetDay) {
+          const top = targetDay.offsetTop - Math.max(0, (stream.clientHeight - targetDay.offsetHeight) / 2);
+          stream.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        }
+      }
+      if ((section === "day" || section === "week") && todayCard) {
+        ctx.needScrollToToday = false;
+        scrollTodayIntoView();
+      }
+      if (section === "schedule" && schedule) {
+        ctx.needScrollScheduleToNow = false;
+        board.querySelector(".sx-tl-row.is-now-hour")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  });
+</script>
+
+<div class="sx-body" class:has-other-matches={belowBoard}>
+  <div class="sx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
+  <div class="sx-board {boardClass}" bind:this={board}>
+    {#if ctx.section === "all"}
+      {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
+    {:else if ctx.section === "single-list"}
+      <SingleListBoard {ctx} />
+    {:else if ctx.section === "unscheduled"}
+      <UndatedBoard {ctx} />
+    {:else if ctx.section === "recurring"}
+      <RepeatBoard {ctx} />
+    {:else if ctx.section === "matrix"}
+      <QuadrantBoard {ctx} />
+    {:else if ctx.section === "schedule"}
+      <ScheduleBoard {ctx} />
+    {:else if ctx.section === "month"}
+      <MonthBoard {ctx} />
+    {:else if ctx.section === "day"}
+      <DayBoard {ctx} />
+    {:else if ctx.section === "week"}
+      <WeekBoard {ctx} />
+    {:else if ctx.section === "memos"}
+      <MemoBoard {ctx} />
+    {:else if ctx.section === "stats"}
+      <StatsBoard {ctx} />
+    {/if}
+  </div>
+  {#if belowBoard}<OtherMatches {ctx} />{/if}
+  {#if hit}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="sx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>
+    {#key hit.task.id}
+      <TaskDetail {ctx} list={hit.list} task={hit.task} />
+    {/key}
+  {/if}
+</div>
