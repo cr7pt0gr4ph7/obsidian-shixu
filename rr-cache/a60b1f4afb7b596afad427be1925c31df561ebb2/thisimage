@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, task-dependencies, waiting-for]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for]
 ---
 # Data model
 
@@ -45,6 +45,21 @@ While the list appearance is not stored in the frontmatter, the hex value is kep
 The swatch shows "+" until the custom color is selected, then a check mark, and opens the system color picker. Picked values are saved as lowercase `#rrggbb` ([[src/store.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker]].
 
 - defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+
+### List figures
+
+Five computed properties in a list file's frontmatter (`shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done`), counted over its top-level tasks for Bases and Dataview.
+
+They are written only while "Write list figures to frontmatter" is on.
+
+Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
+
+The list dashboard is a `.base` file the plugin writes once, on request ([[src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `shixu_next_due` and `today()`.
+
+- defines:: [[openspec:list-figures#List figures]]
+- defines:: [[openspec:list-figures#Writing the list figures]]
+- defines:: [[openspec:list-figures#Figures in all lists]]
+- defines:: [[openspec:list-figures#List dashboard]]
 
 ### List file
 
