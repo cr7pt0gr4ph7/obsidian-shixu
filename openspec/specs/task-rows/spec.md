@@ -624,7 +624,9 @@ anchor is selected, all deselected if not) and leave the other rows as they are.
 Ctrl+Shift+click SHALL move the anchor. Without an anchor on the board (none clicked yet in this batch
 session, or the anchor row is no longer shown), a Shift+click or Ctrl+Shift+click SHALL toggle the
 clicked row only and make it the anchor. On macOS, Cmd SHALL stand in for Ctrl. Shift+clicking SHALL NOT
-select the rows' text.
+select the rows' text. A click in the square area around a row's checkbox (centred on the checkbox and reaching
+to the row's left edge, but no further than halfway to the title) SHALL count as a click on the checkbox, so
+it toggles the row even where a plain click selects only one row.
 
 #### Scenario: Select a range
 - **GIVEN** batch mode is on with rows a, b, c, d and e
@@ -675,6 +677,11 @@ select the rows' text.
 - **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
+
+#### Scenario: Click beside the checkbox
+- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a selected
+- **WHEN** the user clicks just beside the checkbox of c, in the square area around it
+- **THEN** a and c are checked
 
 ### Requirement: Select all tasks of a card
 
