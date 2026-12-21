@@ -15,6 +15,7 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:task-lists#Stable task identity across reloads]] {strength: must}
 - constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
 - constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
+- constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
 
 ## Obsidian tag syntax
 

@@ -16,7 +16,8 @@ last path segment of the list name), an empty line, the preamble followed by an 
 any), and then the task section: all tasks of the list, with the text outside tasks in its place
 between them (see "Text outside tasks is kept"). The frontmatter SHALL be written unchanged, except
 for the list's icon and color properties when the user applies a list appearance (see task-lists
-"List color and icon").
+"List color and icon") and the list figures while "Write list figures to frontmatter" is on (see
+list-figures "Writing the list figures").
 
 #### Scenario: Writing a list with frontmatter and preamble
 - **GIVEN** a list file `Work.md` containing
@@ -52,6 +53,11 @@ for the list's icon and color properties when the user applies a list appearance
 - **GIVEN** the list `Home` has the tasks `a` and `b` and, between them, an empty line and the line `Later:`
 - **WHEN** the plugin saves the list
 - **THEN** the file reads `# Home`, an empty line, `- [ ] a`, an empty line, `Later:` and `- [ ] b`
+
+#### Scenario: Frontmatter with list figures
+- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `shixu_open: 1` / `---`
+- **WHEN** the plugin saves the list after a change
+- **THEN** the line `icon: briefcase` is unchanged, `shixu_open:` has the current value in its place and the four missing figures follow it
 
 ### Requirement: Reading the task section
 

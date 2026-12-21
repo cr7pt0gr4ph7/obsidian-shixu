@@ -199,7 +199,9 @@ The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting t
 
 Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.
 
-List management (create, rename, delete), settings and auto-postpone are not undoable. See [[decisions#Undo by file snapshots]].
+List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]].
+
+The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
 
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]

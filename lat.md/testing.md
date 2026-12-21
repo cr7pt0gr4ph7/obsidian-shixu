@@ -29,6 +29,8 @@ A fixture names the scenarios it proves with `# @tg: verifies::` comments at its
 
 Each fixture also lists the tasks the plugin recognizes in its files before and after the changes. The `after` list is read by a new store from the written files, so a fixture checks that what the plugin writes reads back as intended. The `fuzz-*` fixtures mix Obsidian's and CommonMark's Markdown features into one file to find cases the parser or the writer gets wrong.
 
+A fixture's `settings:` can turn on options that change what a save writes, such as `listFiguresInFrontmatter: true`; the `list-figures-*` fixtures check the frontmatter lines a save sets.
+
 <option id="yaml-fixtures" outcome="chosen">
 
 YAML fixtures with whole files before and after. Every save shows up as an exact diff, including empty lines and text outside tasks, and a new case needs no code.

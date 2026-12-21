@@ -682,7 +682,8 @@ Each step SHALL restore the affected list files to their content before the chan
 Undo SHALL be
 available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
 the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
-deletion, settings and automatic postponing SHALL NOT be undoable.
+deletion, settings, automatic postponing and updating or removing the list figures in all lists (see
+list-figures "Figures in all lists") SHALL NOT be undoable.
 
 #### Scenario: Undo a completion
 - **WHEN** the user completes a task and presses Ctrl+Z
@@ -705,6 +706,11 @@ deletion, settings and automatic postponing SHALL NOT be undoable.
 #### Scenario: Settings are not undoable
 - **WHEN** the user changes a setting and then presses Ctrl+Z in the view
 - **THEN** the setting keeps its new value
+
+#### Scenario: Updating all lists is not a step
+- **GIVEN** the user completed `a` and then ran "Update list figures"
+- **WHEN** the user presses Ctrl+Z
+- **THEN** `a` is open again and its list file has the content from before the completion
 
 ### Requirement: Locating a task in its file
 

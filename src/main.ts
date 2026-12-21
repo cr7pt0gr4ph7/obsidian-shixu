@@ -6,12 +6,16 @@ import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
 import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
+import { ConfirmModal } from "./view/modals/confirm";
+import { TextPromptModal } from "./view/modals/prompt";
+import { createListDashboard, dashboardPath } from "./dashboard";
 import { buildDailyMarkdownReport } from "./stats";
 import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
 import {
   DAY_EMOJIS,
   TaskStore,
   isInFolder,
+  isRootFolder,
   setDayEmoji,
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
@@ -54,7 +58,7 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]]
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:b551aacf960c"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
@@ -118,6 +122,25 @@ export default class ShixuPlugin extends Plugin {
         })();
       },
     });
+    // Offered only while "Write list figures to frontmatter" is on
+    add({
+      id: "update-list-figures",
+      name: tr("command.updateListFigures"),
+      checkCallback: (checking) => {
+        if (!this.settings.listFiguresInFrontmatter) return false;
+        if (!checking) void this.confirmUpdateListFigures();
+        return true;
+      },
+    });
+    add({
+      id: "create-list-dashboard",
+      name: tr("command.createListDashboard"),
+      checkCallback: (checking) => {
+        if (!this.settings.listFiguresInFrontmatter) return false;
+        if (!checking) void this.promptListDashboard();
+        return true;
+      },
+    });
     add({
       id: "copy-daily-report",
       name: tr("common.copyDailyReport"),
@@ -133,6 +156,66 @@ export default class ShixuPlugin extends Plugin {
         })();
       },
     });
+  }
+
+  /**
+   * Ask whether to write the list figures to all list files, then write them and say how many files changed. `later`
+   * names the button that declines ("Later" when the setting was just turned on, else "Cancel").
+   */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async confirmUpdateListFigures(later = false) {
+    await this.ensureTasksLoaded();
+    const count = this.store.listsWithFiles().length;
+    new ConfirmModal(this.app, {
+      title: tr("command.updateListFigures"),
+      message: tr("figures.writeConfirm", { count }),
+      confirmText: tr(later ? "figures.writeNow" : "figures.update"),
+      cancelText: later ? tr("figures.later") : undefined,
+      onConfirm: async () => {
+        const written = await this.store.updateAllListFigures();
+        new Notice(written ? tr("figures.written", { count: written }) : tr("figures.upToDate"));
+      },
+    }).open();
+  }
+
+  /**
+   * Ask whether to remove the list figures from all list files, then remove them and say how many files changed.
+   * `keep` names the button that declines ("Keep" when the setting was just turned off, else "Cancel"); then a vault
+   * without figures is not asked about.
+   */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async confirmRemoveListFigures(keep = false) {
+    await this.ensureTasksLoaded();
+    if (keep && this.store.countListsWithFigures() === 0) return;
+    const count = this.store.listsWithFiles().length;
+    new ConfirmModal(this.app, {
+      title: tr("settings.listFiguresRemove"),
+      message: tr("figures.removeConfirm", { count }),
+      confirmText: tr("figures.remove"),
+      cancelText: keep ? tr("figures.keep") : undefined,
+      danger: true,
+      onConfirm: async () => {
+        const removed = await this.store.removeAllListFigures();
+        new Notice(removed ? tr("figures.removed", { count: removed }) : tr("figures.noneToRemove"));
+      },
+    }).open();
+  }
+
+  /** Ask for the path of the list dashboard (prefilled with `Lists.base` in the task folder), then create and open it */
+  // @tg: implements:: [[openspec:list-figures#List dashboard]]
+  promptListDashboard() {
+    const folder = this.settings.folder;
+    new TextPromptModal(this.app, {
+      title: tr("dashboard.pathTitle"),
+      placeholder: tr("dashboard.pathPlaceholder"),
+      initial: isRootFolder(folder) ? "Lists.base" : `${folder}/Lists.base`,
+      confirmText: tr("dashboard.create"),
+      onSubmit: async (value) => {
+        const path = dashboardPath(value);
+        const { created } = await createListDashboard(this.app, path, folder);
+        if (!created) new Notice(tr("dashboard.exists", { name: path.slice(path.lastIndexOf("/") + 1) }));
+      },
+    }).open();
   }
 
   /**

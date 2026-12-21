@@ -14,7 +14,7 @@ export const TASKS = "Shixu/Tasks";
 export const MEMOS = "Shixu/Memos";
 
 export interface SetupOptions {
-  /** Files in the vault: path → content. Paths without a folder are put into the task folder as lists: `{ Home: "- [ ] a" }` */
+  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Shixu/Tasks/Lists.base`) are kept */
   files?: Record<string, string>;
   /** Folders that exist without files */
   folders?: string[];
@@ -113,8 +113,19 @@ export class Harness {
   }
 
   async runCommand(name: string) {
-    await this.command(name).callback?.();
+    const cmd = this.command(name);
+    if (cmd.checkCallback) {
+      if (!cmd.checkCallback(true)) throw new Error(`The command "${name}" is not offered now`);
+      cmd.checkCallback(false);
+    } else await cmd.callback?.();
     await settle();
+  }
+
+  /** Whether the command palette offers the command now (a command with `checkCallback` can hide itself) */
+  commandOffered(name: string): boolean {
+    const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
+    if (!cmd) return false;
+    return cmd.checkCallback ? cmd.checkCallback(true) !== false : true;
   }
 
   async openView() {
@@ -486,8 +497,10 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   }
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
-    const path = name.endsWith(".md") ? name : `${TASKS}/${name}.md`;
-    const text = name.endsWith(".md") || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
+    // A full path with another extension (e.g. a `.base` file) is seeded as it is
+    const other = /\.[A-Za-z]+$/.test(name) && !name.endsWith(".md");
+    const path = name.endsWith(".md") || other ? name : `${TASKS}/${name}.md`;
+    const text = name.endsWith(".md") || other || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
     h.vault.seed(path, text);
   }
 

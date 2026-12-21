@@ -11,6 +11,8 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
 
+It also runs the flows of the list figures: the confirmations to write them to or remove them from all lists, and the prompt that creates the list dashboard ([[src/dashboard.ts#createListDashboard]]); see [[decisions#Computed list figures in the frontmatter]].
+
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
@@ -37,13 +39,17 @@ Its list of all tags can count only inside the top-level tasks a predicate accep
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
-Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]].
+While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[src/store.ts#TaskStore#updateAllListFigures]], [[src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
+
+Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
 ### List file codec
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.
 
 The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
+
+Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[src/store.ts#setFrontmatterProps]], [[src/store.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[src/store.ts#listFigures]].
 
 Code: [[src/store.ts#splitListFile]], [[src/store.ts#parseTaskSection]], [[src/store.ts#parseTaskLine]], [[src/store.ts#serializeTask]], [[src/store.ts#noteLines]], [[src/store.ts#serializeTaskSection]], [[src/store.ts#collapseBlankLines]]; tags in [[src/tags.ts#extractTags]].
 

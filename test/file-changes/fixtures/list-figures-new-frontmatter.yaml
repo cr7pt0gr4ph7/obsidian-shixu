@@ -1,0 +1,28 @@
+# @tg: verifies:: [[openspec:list-figures#Writing the list figures#File without frontmatter]]
+description: Adding a task to a file without frontmatter creates one with the five list figures
+settings:
+  listFiguresInFrontmatter: true
+changes:
+  - type: add
+    data: { title: a }
+files:
+  Home.md:
+    before: |
+      # Home
+    after: |
+      ---
+      shixu_open: 1
+      shixu_done: 0
+      shixu_progress: 0
+      shixu_next_due:
+      shixu_last_done:
+      ---
+      # Home
+
+      - [ ] a
+tasks:
+  before:
+    Home.md: []
+  after:
+    Home.md:
+      - title: a

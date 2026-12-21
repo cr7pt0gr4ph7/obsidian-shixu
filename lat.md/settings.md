@@ -24,7 +24,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
 
-"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter" and, last, "Set creation date on new tasks".
+"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
 
 "Subtask indentation" ("2 spaces", "4 spaces" or "1 tab") defaults to "1 tab", unlike the two spaces the plugin wrote before it existed. Installs without a saved value get the tab as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 
@@ -51,6 +51,14 @@ The toggle "Store list appearance in frontmatter" near the end of "Markdown sett
 Switching it rewrites no file and moves no value. See [[decisions#List appearance in the frontmatter]].
 
 - defines:: [[openspec:settings#Storing the list appearance]]
+
+### List figures setting
+
+The toggle "Write list figures to frontmatter" right after "Store list appearance in frontmatter", off by default, and the row "List figures in all lists" under it with "Update all lists", "Create list dashboard" and "Remove from all lists".
+
+The first two buttons, and the commands "Update list figures" and "Create list dashboard", are offered only while the toggle is on. Turning it on asks whether to write the figures to all lists now ("Write now" / "Later"); turning it off asks whether to remove them ("Remove" / "Keep"), unless no list has any. Only a confirmed answer changes files, which is the one exception to [[decisions#Settings never rewrite list files]]. See [[data-model#List#List figures]].
+
+- defines:: [[openspec:settings#List figures setting]]
 
 ### Grouping rules
 
