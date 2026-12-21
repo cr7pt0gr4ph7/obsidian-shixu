@@ -163,7 +163,7 @@
     clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
   }
 
-  // @tg: implements:: [[openspec:main-view#Goal filter]]
+  // @tg: implements:: [[openspec:main-view#Goal filter]] {reviewed: "fp:5103400a62b9"}
   function filterByGoal(ev: MouseEvent, name: string | undefined) {
     ev.stopPropagation();
     if (name) clickFilter(ctx, { kind: "goal", value: name, negated: negateKey(ev) }, ev.shiftKey);

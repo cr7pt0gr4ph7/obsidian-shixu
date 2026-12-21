@@ -96,7 +96,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
-      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]]
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:3d96c3e95dca"}
       const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
       if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
       this.scheduleReload(inTaskFolder || inGoalFolder);
