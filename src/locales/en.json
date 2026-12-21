@@ -191,10 +191,23 @@
       "postponed": "postponed",
       "shelved": "shelved",
       "urgent": "urgent",
-      "yes": "yes"
+      "yes": "yes",
+      "goal": "goal"
     },
     "memoFolder": "Shixu/Memos",
-    "taskFolder": "Shixu/Tasks"
+    "taskFolder": "Shixu/Tasks",
+    "goalFolder": "Shixu/Goals",
+    "goal": {
+      "period": "period",
+      "start": "start",
+      "end": "end",
+      "state": "state",
+      "target": "target",
+      "unit": "unit",
+      "active": "active",
+      "reached": "reached",
+      "dropped": "dropped"
+    }
   },
   "figures": {
     "keep": "Keep",
@@ -592,7 +605,11 @@
     "unshelveTasks_other": "move {{count}} tasks out of the shelf",
     "paste": "paste \"{{title}}\"",
     "pasteTasks_one": "paste {{count}} task",
-    "pasteTasks_other": "paste {{count}} tasks"
+    "pasteTasks_other": "paste {{count}} tasks",
+    "linkListGoals": "Link list \"{{list}}\" to goals",
+    "editGoal": "Edit goal \"{{name}}\"",
+    "linkGoalTasks_one": "Link {{count}} task to \"{{name}}\"",
+    "linkGoalTasks_other": "Link {{count}} tasks to \"{{name}}\""
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -863,5 +880,37 @@
     "cannotReorderHere": "Tasks can't be reordered on this board",
     "selectTasksOfOneCard": "Select tasks of one card to move them",
     "sortModeManual": "Sort mode: Manual"
+  },
+  "goals": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "month": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "quarterLabel": "Q{{q}} {{year}}",
+    "monthLabel": "{{month}} {{year}}",
+    "until": "Until {{date}}",
+    "from": "From {{date}}",
+    "startsIn": "Starts in {{duration}}",
+    "endsToday": "Ends today",
+    "left": "{{duration}} left",
+    "endedAgo": "Ended {{duration}} ago",
+    "invalidName": "Goal names must not be empty and must not contain \\ / : * ? \" | # ^ [ ] or angle brackets",
+    "nameExists": "A goal named \"{{name}}\" already exists"
   }
 }

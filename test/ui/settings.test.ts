@@ -6,8 +6,8 @@ import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 
-const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
-const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", yes: "yes" };
+const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", yes: "是" };
 
 /** Open the plugin's settings tab, attached to the document; with `page`, on that page of it (e.g. "Field names") */
 function settingsTab(h: Harness, page?: string) {
@@ -1305,7 +1305,14 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Initial values of unsaved settings#Saved values are kept]]
     it("changes none of the saved folders, field names and quick-add languages", async () => {
-      const saved = { folder: "Work/Tasks", memoFolder: "Work/Notes", fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "y" }, quickAddLanguages: ["en"] };
+      const saved = {
+        folder: "Work/Tasks",
+        memoFolder: "Work/Notes",
+        goalFolder: "Work/Goals",
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", goal: "aim", yes: "y" },
+        goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
+        quickAddLanguages: ["en"],
+      };
       const h = await setup({ files: {}, folders: ["时序/事项"], rawData: saved, open: false });
       expect(h.data.saves).toBe(0);
       expect(h.settings).toMatchObject(saved);
@@ -1429,21 +1436,21 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
     it("adds order in an English interface when the word for yes is custom", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", goal: "goal", yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
     it("adds 排序 when order is already the important field name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", goal: "goal", yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
     it("uses the interface language for a custom yes word and the other set for a clashing name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "wichtig", yes: "ja" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "ja" });
+      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", yes: "ja" });
       const c = await setup({ files: {}, rawData: { fieldNames: { important: "order", yes: "yes" } } });
-      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", yes: "yes" });
+      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", goal: "goal", yes: "yes" });
     });
   });
 

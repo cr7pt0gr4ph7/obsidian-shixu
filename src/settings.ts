@@ -45,15 +45,17 @@ export interface FieldNames {
   shelved: string;
   postponed: string;
   order: string;
+  /** The inline field that links a task to a goal, `[goal::[[Ship v2]]]` */
+  goal: string;
   yes: string;
 }
 
 /** Chinese field names hard-coded by older versions */
-export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", yes: "是" };
 /** Built-in English field names */
-export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
+export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", yes: "yes" };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -74,8 +76,8 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
-/** Settings that name the frontmatter properties of a list's icon and color */
-export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField"] as const;
+/** Settings that name the frontmatter properties of a list's icon, color and goals */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField"] as const;
 export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
 
 /** List property names must not break a top-level `name: value` frontmatter line */
@@ -84,11 +86,79 @@ export function isValidPropertyName(name: string): boolean {
   return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
 }
 
+/**
+ * Names in a goal note: the frontmatter properties of its period, start and end dates, state, target and unit, and the
+ * three words of the state property
+ */
+export interface GoalNames {
+  period: string;
+  start: string;
+  end: string;
+  state: string;
+  target: string;
+  unit: string;
+  active: string;
+  reached: string;
+  dropped: string;
+}
+
+/** The goal properties (without the state words); their names must differ from each other */
+export const GOAL_PROPERTY_KEYS = ["period", "start", "end", "state", "target", "unit"] as const;
+export type GoalPropertyKey = (typeof GOAL_PROPERTY_KEYS)[number];
+/** The words of the state property; they must differ from each other */
+export const GOAL_STATE_KEYS = ["active", "reached", "dropped"] as const;
+export type GoalStateKey = (typeof GOAL_STATE_KEYS)[number];
+
+/** Built-in English names in a goal note */
+export const ENGLISH_GOAL_NAMES: GoalNames = {
+  period: "period",
+  start: "start",
+  end: "end",
+  state: "state",
+  target: "target",
+  unit: "unit",
+  active: "active",
+  reached: "reached",
+  dropped: "dropped",
+};
+/** Built-in Chinese names in a goal note */
+export const CHINESE_GOAL_NAMES: GoalNames = {
+  period: "周期",
+  start: "开始",
+  end: "结束",
+  state: "状态",
+  target: "目标值",
+  unit: "单位",
+  active: "进行中",
+  reached: "已达成",
+  dropped: "已放弃",
+};
+/** Built-in names in a goal note, always read whatever the settings say */
+export const BUILTIN_GOAL_NAMES: GoalNames[] = [ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES];
+
+/** A saved "Mark goals as neglected after" value: a whole number of days from 0 to 365, else the default */
+// @tg: implements:: [[openspec:settings#Neglected goals setting]]
+export function validNeglectDays(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;
+}
+
+/** A goal state word must not be empty or span lines */
+// @tg: implements:: [[openspec:settings#Goal field and property name settings]]
+export function isValidStateWord(word: string): boolean {
+  return !!word.trim() && !/[\n\r]/.test(word);
+}
+
 export interface ShixuSettings {
   /** The interface language: Obsidian's language or a chosen one */
   language: LanguageChoice;
   folder: string;
   memoFolder: string;
+  /** Every Markdown file in this folder is a goal */
+  goalFolder: string;
+  /** Names of the properties and state words in goal notes */
+  goalNames: GoalNames;
+  /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
+  goalNeglectDays: number;
   defaultSection: string;
   hideDone: boolean;
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
@@ -109,6 +179,8 @@ export interface ShixuSettings {
   listIconField: string;
   /** Frontmatter property that holds a list's color */
   listColorField: string;
+  /** Frontmatter property that holds the goals a list is linked to */
+  listGoalField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
@@ -172,6 +244,23 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   get memoFolder() {
     return tr("defaults.memoFolder");
   },
+  get goalFolder() {
+    return tr("defaults.goalFolder");
+  },
+  get goalNames() {
+    return {
+      period: tr("defaults.goal.period"),
+      start: tr("defaults.goal.start"),
+      end: tr("defaults.goal.end"),
+      state: tr("defaults.goal.state"),
+      target: tr("defaults.goal.target"),
+      unit: tr("defaults.goal.unit"),
+      active: tr("defaults.goal.active"),
+      reached: tr("defaults.goal.reached"),
+      dropped: tr("defaults.goal.dropped"),
+    };
+  },
+  goalNeglectDays: 14,
   get fieldNames() {
     return {
       important: tr("defaults.fields.important"),
@@ -179,11 +268,13 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       shelved: tr("defaults.fields.shelved"),
       postponed: tr("defaults.fields.postponed"),
       order: tr("defaults.fields.order"),
+      goal: tr("defaults.fields.goal"),
       yes: tr("defaults.fields.yes"),
     };
   },
   listIconField: "icon",
   listColorField: "color",
+  listGoalField: "goal",
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
   emojiShorthands: false,
@@ -230,8 +321,10 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
 export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
+/** The Chinese default goal folder: chosen at first when it or the legacy Chinese task folder exists in the vault */
+export const CHINESE_GOAL_FOLDER = "时序/目标";
 
-type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames" | "quickAddLanguages">;
+type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages">;
 
 /**
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
@@ -245,6 +338,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames
 // @tg: implements:: [[openspec:settings#Initial field names]]
 // @tg: implements:: [[openspec:settings#Completing partly saved field names]]
 // @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
+// @tg: implements:: [[openspec:settings#Initial goal settings]]
 export async function resolveInitialSettings(
   saved: Partial<ShixuSettings>,
   exists: (path: string) => Promise<boolean>
@@ -283,6 +377,22 @@ export async function resolveInitialSettings(
       }
     }
     out.fieldNames = merged;
+  }
+  if (!saved.goalFolder) {
+    const chinese = (await exists(CHINESE_GOAL_FOLDER)) || (await exists(LEGACY_DEFAULT_FOLDERS.folder));
+    out.goalFolder = chinese ? CHINESE_GOAL_FOLDER : DEFAULT_SETTINGS.goalFolder;
+  }
+  // Goal property names and state words: the Chinese ones with the Chinese goal field, otherwise the English ones
+  const savedGoal: Partial<GoalNames> = saved.goalNames && typeof saved.goalNames === "object" ? saved.goalNames : {};
+  const goalComplete =
+    GOAL_PROPERTY_KEYS.every((k) => savedGoal[k] && isValidPropertyName(savedGoal[k])) && GOAL_STATE_KEYS.every((k) => savedGoal[k] && isValidStateWord(savedGoal[k]));
+  if (!goalComplete) {
+    const goalField = (out.fieldNames ?? savedNames).goal;
+    const base = goalField === LEGACY_FIELD_NAMES.goal ? CHINESE_GOAL_NAMES : ENGLISH_GOAL_NAMES;
+    const merged = { ...base };
+    for (const k of GOAL_PROPERTY_KEYS) if (savedGoal[k] && isValidPropertyName(savedGoal[k])) merged[k] = savedGoal[k];
+    for (const k of GOAL_STATE_KEYS) if (savedGoal[k] && isValidStateWord(savedGoal[k])) merged[k] = savedGoal[k];
+    out.goalNames = merged;
   }
   // Quick-add parsing languages: keep if saved (including an empty list with all disabled), only filtering out unsupported values
   if (Array.isArray(saved.quickAddLanguages)) {

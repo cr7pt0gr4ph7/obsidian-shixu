@@ -1,11 +1,12 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { hintEvents } from "./hints/index";
-import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
+import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
-import { DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent } from "./settings";
+import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
+import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { extractTags, firstTagIndex } from "./tags";
 import { WriteActivity } from "./writeActivity";
 
@@ -31,6 +32,8 @@ export interface TaskNode {
   note: string[];
   /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
   blockId?: string;
+  /** Goal links of the line, as the text inside each wikilink (`Ship v2`, `Goals/2027/Read 12 books|Books`), in their order */
+  goals: string[];
   children: TaskNode[];
   id: string;
 }
@@ -70,6 +73,8 @@ export interface AddTaskDefaults {
   completedAt?: string | null;
   /** Subtasks created together with the task, each parsed with quick add like a subtask typed in the drawer */
   subtasks?: { title: string; done?: boolean }[];
+  /** Goals the task is linked to */
+  goals?: Goal[];
 }
 
 /** Where and how `TaskStore.pasteTasks` pastes (see there) */
@@ -98,6 +103,7 @@ export interface PasteSpec {
 
 interface UndoEntry {
   label: string;
+  /** Files as they were before the step: list files, and goal notes (`name` empty) */
   snapshots: { path: string; name: string; content: string }[];
   /** Set for a step that the next change of the same group extends instead of adding a step (see `groupUndo`) */
   group?: string;
@@ -117,7 +123,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/ };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -137,6 +143,8 @@ function buildFieldRegexes() {
     shelved: new RegExp(`\\[(?:${names("shelved")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
     order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
+    // The value: text without brackets and wikilinks, e.g. `[[Ship v2]]`, `[[A]], [[B]]` or `Ship v2`
+    goal: new RegExp(`\\[(?:${names("goal")})::((?:[^\\[\\]]|\\[\\[[^\\[\\]]*\\]\\])*)\\]`, "gi"),
   };
 }
 buildFieldRegexes();
@@ -145,6 +153,9 @@ buildFieldRegexes();
 export const EMOJI_IMPORTANT = "⏫";
 export const EMOJI_URGENT = "🔺";
 export const EMOJI_SHELVED = "📑";
+/** Emoji shorthand of a goal link: `🎯[[Ship v2]]` */
+export const EMOJI_GOAL = "🎯";
+const EMOJI_GOAL_RE = /\u{1F3AF}\uFE0F?\s*\[\[([^[\]]+)\]\]/gu;
 const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
 let emojiShorthands = false;
 
@@ -165,9 +176,11 @@ export function getEmojiShorthands(): boolean {
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
 // @tg: implements:: [[openspec:task-file-format#Configurable field names]] {reviewed: "fp:1709932338f0"}
 export function setFieldNames(names: FieldNames) {
-  fieldNames = { ...names };
+  // Names saved before a field existed: the built-in name of the set with the same word for "yes"
+  const base = BUILTIN_FIELD_NAMES.find((f) => f.yes === names.yes) ?? BUILTIN_FIELD_NAMES[1];
+  fieldNames = { ...base, ...Object.fromEntries(Object.entries(names).filter(([, v]) => typeof v === "string" && v)) };
   buildFieldRegexes();
-  setQueryFieldNames(names);
+  setQueryFieldNames(fieldNames);
 }
 
 export function getFieldNames(): FieldNames {
@@ -240,6 +253,7 @@ export function blankNode(): TaskNode {
     order: null,
     tags: [],
     note: [],
+    goals: [],
     children: [],
     id: nextUid(),
   };
@@ -342,6 +356,36 @@ export function listFigures(tasks: TaskNode[]): [name: string, value: string][] 
   return LIST_FIGURE_NAMES.map((name, i) => [name, values[i]]);
 }
 
+/** Whether a frontmatter line is the top-level `<name>:` line of one of `names` */
+function isPropLine(line: string, names: string[]): boolean {
+  return names.some((n) => new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`).test(line));
+}
+
+/**
+ * Replace a top-level property of a raw frontmatter block, found under any of `names`, by `lines` (null: remove it).
+ * The property's indented or `- ` lines go with it; the new lines take the place of the first line found, or are
+ * appended before the closing `---`. Other lines stay byte for byte; a block left empty is removed, a missing one created.
+ */
+export function replaceFrontmatterProp(frontmatter: string, names: string[], lines: string[] | null): string {
+  if (!frontmatter) return lines ? `---\n${lines.join("\n")}\n---\n` : "";
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const all = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const inner = all.slice(1, -1);
+  const out: string[] = [];
+  let at = -1;
+  for (let i = 0; i < inner.length; i++) {
+    if (!isPropLine(inner[i], names)) {
+      out.push(inner[i]);
+      continue;
+    }
+    if (at < 0) at = out.length;
+    while (i + 1 < inner.length && /^(?:[ \t]|-[ \t]|-$)/.test(inner[i + 1])) i++;
+  }
+  if (lines) out.splice(at < 0 ? out.length : at, 0, ...lines);
+  if (!out.length) return "";
+  return ["---", ...out, "---"].join(eol) + eol;
+}
+
 /** A YAML scalar for a list color or icon: hex colors in double quotes (an unquoted `#` starts a comment), other values as they are */
 export function yamlScalar(value: string): string {
   return value.startsWith("#") ? `"${value}"` : value;
@@ -396,6 +440,11 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.blockId = trailingBlock[1];
     rest = rest.slice(0, trailingBlock.index);
   }
+
+  // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
+  const goals = readGoalLinks(rest);
+  node.goals = goals.links;
+  rest = goals.rest;
 
   const stripped = (re: RegExp) => {
     const before = rest;
@@ -499,6 +548,47 @@ export function parseTaskLine(line: string): TaskNode | null {
 }
 
 /**
+ * Take the goal links out of the rest of a task line: goal fields (`[goal::[[Ship v2]]]`, several links separated by
+ * commas, or a plain name) and emoji shorthands (`🎯[[Ship v2]]`), in the order they appear. A second link to the same
+ * note is dropped; a field without a value stays in the line.
+ */
+// @tg: implements:: [[openspec:task-file-format#Goal field]]
+// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
+function readGoalLinks(text: string): { links: string[]; rest: string } {
+  const found: { index: number; length: number; links: string[] }[] = [];
+  for (const m of text.matchAll(fieldRe.goal)) {
+    const value = m[1];
+    let links: string[];
+    if (value.includes("[[")) {
+      if (value.replace(/\[\[[^[\]]*\]\]/g, "").replace(/[\s,，]/g, "")) continue;
+      links = [...value.matchAll(/\[\[([^[\]]*)\]\]/g)].map((x) => x[1].trim()).filter(Boolean);
+    } else {
+      links = value.trim() ? [value.trim()] : [];
+    }
+    if (links.length) found.push({ index: m.index!, length: m[0].length, links });
+  }
+  for (const m of text.matchAll(EMOJI_GOAL_RE)) {
+    if (found.some((f) => m.index! >= f.index && m.index! < f.index + f.length)) continue;
+    if (m[1].trim()) found.push({ index: m.index!, length: m[0].length, links: [m[1].trim()] });
+  }
+  if (!found.length) return { links: [], rest: text };
+  found.sort((a, b) => a.index - b.index);
+  const links: string[] = [];
+  const seen = new Set<string>();
+  for (const f of found) {
+    for (const l of f.links) {
+      const key = goalLinkPath(l).toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      links.push(l);
+    }
+  }
+  let rest = text;
+  for (const f of [...found].reverse()) rest = rest.slice(0, f.index) + " " + rest.slice(f.index + f.length);
+  return { links, rest };
+}
+
+/**
  * Write a task's note lines as `> ` lines with the given indentation. An empty note line is written as an empty line,
  * so the blocks around it stay apart, except inside code, where it is written as `>`. A callout that follows other
  * note text starts a new quote, so it stays a callout.
@@ -528,6 +618,8 @@ function noteLines(note: string[], indent: string): string[] {
 }
 
 // @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
+// @tg: implements:: [[openspec:task-file-format#Goal field]]
+// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 // @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 export function serializeTask(t: TaskNode, indent = 0): string {
@@ -547,6 +639,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
+  for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
@@ -1170,6 +1263,10 @@ function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
 
 export class TaskStore extends Events {
   lists: ListInfo[] = [];
+  /** The goals: the notes in the goal folder, by name */
+  goals: Goal[] = [];
+  /** Goals that goal links resolved to, by source path and link text (cleared whenever lists or goals are read) */
+  private goalLinkCache = new Map<string, Goal | null>();
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
   private selfWriteTimestamps = new Map<string, number>();
@@ -1530,9 +1627,11 @@ export class TaskStore extends Events {
   private listFiles(): ListFile[] {
     const folder = this.folder;
     const memo = this.memoFolder;
+    const goal = this.goalFolder;
     const skipMemo = memo !== folder && isInFolder(memo, folder);
+    const skipGoal = goal !== folder && isInFolder(goal, folder);
     const files = this.app.vault.getMarkdownFiles().filter((f) => {
-      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo));
+      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo)) && !(skipGoal && isInFolder(f.path, goal));
     });
     const prefix = isRootFolder(folder) ? "" : folder + "/";
     return files.map((file) => ({ file, name: file.path.slice(prefix.length).replace(/\.md$/i, "") }));
@@ -1552,11 +1651,30 @@ export class TaskStore extends Events {
 
   /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
   // @tg: implements:: [[openspec:memos#Memo files and categories]]
+  // @tg: implements:: [[openspec:memos#Goal notes are not memos]]
   memoFiles(): TFile[] {
     const memo = this.memoFolder;
     const tasks = this.folder;
+    const goal = this.goalFolder;
     const skipTasks = tasks !== memo && isInFolder(tasks, memo);
-    return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)));
+    const skipGoal = goal !== memo && isInFolder(goal, memo);
+    return this.app.vault
+      .getMarkdownFiles()
+      .filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipGoal && isInFolder(f.path, goal)));
+  }
+
+  /** Goal notes: Markdown files under the goal folder (at any depth), skipping task and memo folders nested inside */
+  // @tg: implements:: [[openspec:goals#Goal notes]]
+  // @tg: implements:: [[openspec:task-lists#Goal notes are not lists]]
+  goalFiles(): TFile[] {
+    const goal = this.goalFolder;
+    const tasks = this.folder;
+    const memo = this.memoFolder;
+    const skipTasks = tasks !== goal && isInFolder(tasks, goal);
+    const skipMemo = memo !== goal && isInFolder(memo, goal);
+    return this.app.vault
+      .getMarkdownFiles()
+      .filter((f) => isInFolder(f.path, goal) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipMemo && isInFolder(f.path, memo)));
   }
 
   // @tg: implements:: [[openspec:task-lists#List order]]
@@ -1599,6 +1717,20 @@ export class TaskStore extends Events {
   get memoFolder(): string {
     const path = normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
     return isRootFolder(path) ? ROOT_FOLDER : path;
+  }
+
+  // @tg: implements:: [[openspec:settings#Goal folder setting]]
+  get goalFolder(): string {
+    const path = normalizePath(this.getSettings().goalFolder || DEFAULT_SETTINGS.goalFolder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
+  }
+
+  /** The names of the goal properties and state words, as configured (defaults for any missing) */
+  goalNames(): GoalNames {
+    const saved: Partial<GoalNames> = this.getSettings().goalNames || {};
+    const out = { ...DEFAULT_SETTINGS.goalNames };
+    for (const k of Object.keys(out) as (keyof GoalNames)[]) if (saved[k]) out[k] = saved[k];
+    return out;
   }
 
   /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
@@ -1669,6 +1801,7 @@ export class TaskStore extends Events {
       return this.readLists();
     }
     this.lists = lists;
+    await this.readGoals();
 
     const realNames = new Set(lists.map((l) => l.name));
     const s = this.getSettings();
@@ -2096,6 +2229,7 @@ export class TaskStore extends Events {
       completedAt: stVal !== " " ? (defaults?.completedAt || finalDue || today()) : null,
       tags: mergedTags,
       note: defaults?.note ? [...defaults.note] : [],
+      goals: (defaults?.goals || []).map((g) => this.goalLinkText(g, list.path)),
     };
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
@@ -2337,6 +2471,7 @@ export class TaskStore extends Events {
       order: parent.order,
       tags: [...parent.tags],
       note: [...parent.note],
+      goals: [...(parent.goals || [])],
       children: [detached],
     };
     hit.list.tasks.splice(hit.list.tasks.indexOf(top) + 1, 0, node);
@@ -2695,6 +2830,7 @@ export class TaskStore extends Events {
 
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+  // @tg: implements:: [[openspec:task-operations#Next occurrence keeps goals]]
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -2712,6 +2848,7 @@ export class TaskStore extends Events {
       title: c.title,
       tags: [...(c.tags || [])],
       note: [...c.note],
+      goals: [...(c.goals || [])],
       children: c.children.map(cloneSub),
     });
     const copy: TaskNode = {
@@ -2727,11 +2864,308 @@ export class TaskStore extends Events {
       order: t.order,
       tags: [...(t.tags || [])],
       note: [...t.note],
+      goals: [...(t.goals || [])],
       children: t.children.map(cloneSub),
     };
     const idx = siblings.indexOf(t);
     if (idx >= 0) siblings.splice(idx + 1, 0, copy);
     else siblings.push(copy);
+  }
+
+  // ---------- Goals ----------
+
+  /** Read the goal notes into `goals` */
+  // @tg: implements:: [[openspec:goals#Goal notes]]
+  // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]]
+  private async readGoals() {
+    const names = this.goalNames();
+    const goals: Goal[] = [];
+    for (const f of this.goalFiles()) {
+      let text = "";
+      try {
+        text = await this.app.vault.read(f);
+      } catch {
+        continue;
+      }
+      const fm = parseFrontmatter(splitFrontmatter(text).frontmatter);
+      goals.push({ name: f.basename, path: f.path, ...readGoalProperties(fm, names), created: f.stat?.ctime ?? 0, source: text });
+    }
+    this.goals = goals.sort((a, b) => a.name.localeCompare(b.name, "zh") || a.path.localeCompare(b.path));
+    this.goalLinkCache.clear();
+  }
+
+  /** Re-read the goal notes, e.g. after the goal folder or the goal property names changed */
+  async reloadGoals() {
+    await this.readGoals();
+    this.trigger("update");
+  }
+
+  /** The goal with this name (ignoring case) */
+  goalByName(name: string): Goal | undefined {
+    const n = name.toLowerCase();
+    return this.goals.find((g) => g.name.toLowerCase() === n);
+  }
+
+  /** The active goals, by name */
+  activeGoals(): Goal[] {
+    return this.goals.filter((g) => g.state === "active");
+  }
+
+  /**
+   * The goal whose note a goal link's text points to, resolved the way Obsidian resolves links from `sourcePath`;
+   * null for an unknown goal (no note, or a note outside the goal folder)
+   */
+  // @tg: implements:: [[openspec:goals#Goal links of a task]]
+  resolveGoal(link: string, sourcePath = ""): Goal | null {
+    const key = `${sourcePath}\u0000${link}`;
+    const cached = this.goalLinkCache.get(key);
+    if (cached !== undefined) return cached;
+    const path = goalLinkPath(link);
+    let goal: Goal | null = null;
+    const cache = (this.app as unknown as { metadataCache?: { getFirstLinkpathDest?(p: string, s: string): TFile | null } }).metadataCache;
+    if (cache?.getFirstLinkpathDest) {
+      const file = cache.getFirstLinkpathDest(path, sourcePath);
+      goal = file ? (this.goals.find((g) => g.path === file.path) ?? null) : null;
+    } else {
+      // Without Obsidian's link resolution: a path from the vault root, else a note of that name
+      const p = path.replace(/\.md$/i, "").toLowerCase();
+      goal =
+        this.goals.find((g) => g.path.replace(/\.md$/i, "").toLowerCase() === p) ??
+        (p.includes("/") ? this.goals.find((g) => g.path.replace(/\.md$/i, "").toLowerCase().endsWith("/" + p)) : this.goals.find((g) => g.name.toLowerCase() === p)) ??
+        null;
+    }
+    this.goalLinkCache.set(key, goal);
+    return goal;
+  }
+
+  /** The goal links of a task line, each with the goal it belongs to (null for an unknown goal) and the name it shows */
+  goalLinks(t: TaskNode, list: ListInfo): { link: string; name: string; goal: Goal | null }[] {
+    return (t.goals || []).map((link) => {
+      const goal = this.resolveGoal(link, list.path);
+      const path = goalLinkPath(link);
+      return { link, goal, name: goal?.name ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") };
+    });
+  }
+
+  /** The goals a task names in its own line (unknown goals left out) */
+  goalsOf(t: TaskNode, list: ListInfo): Goal[] {
+    const out: Goal[] = [];
+    for (const link of t.goals || []) {
+      const g = this.resolveGoal(link, list.path);
+      if (g && !out.includes(g)) out.push(g);
+    }
+    return out;
+  }
+
+  /** The link text for a new link to a goal from `sourcePath`: the text Obsidian generates for the note */
+  goalLinkText(goal: Goal, sourcePath = ""): string {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    const cache = (this.app as unknown as { metadataCache?: { fileToLinktext?(f: TFile, s: string, omitMd?: boolean): string } }).metadataCache;
+    if (file instanceof TFile && cache?.fileToLinktext) return cache.fileToLinktext(file, sourcePath, true);
+    return goal.name;
+  }
+
+  /** The goals a list is linked to in its frontmatter (unknown goals left out) */
+  // @tg: implements:: [[openspec:task-lists#Goals of a list]]
+  listGoals(name: string): Goal[] {
+    const list = this.list(name);
+    if (!list || !list.frontmatter) return [];
+    const out: Goal[] = [];
+    for (const link of frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[this.listGoalField()])) {
+      const g = this.resolveGoal(link, list.path);
+      if (g && !out.includes(g)) out.push(g);
+    }
+    return out;
+  }
+
+  /** Name of the list frontmatter property that holds a list's goals */
+  listGoalField(): string {
+    return this.getSettings().listGoalField || DEFAULT_SETTINGS.listGoalField;
+  }
+
+  /**
+   * Link a list to these goals in its frontmatter (one link, a YAML list, or no property for none), keeping links to
+   * unknown goals; one undo step
+   */
+  // @tg: implements:: [[openspec:task-lists#Goals in the list dialog]]
+  async setListGoals(name: string, goals: Goal[]) {
+    this.releaseHolds();
+    const list = this.list(name);
+    if (!list) return;
+    const key = this.listGoalField();
+    const unknown = frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[key]).filter((l) => !this.resolveGoal(l, list.path));
+    const links = [...goals.map((g) => this.goalLinkText(g, list.path)), ...unknown].map((l) => JSON.stringify(`[[${l}]]`));
+    const lines = !links.length ? null : links.length === 1 ? [`${key}: ${links[0]}`] : [`${key}:`, ...links.map((l) => `  - ${l}`)];
+    const next = replaceFrontmatterProp(list.frontmatter, [key], lines);
+    if (next === list.frontmatter) return;
+    this.pushUndo(tr("undo.linkListGoals", { list: name }), [list]);
+    list.frontmatter = next;
+    await this.persist(list);
+  }
+
+  /** Show a notice for a goal name that cannot be used; returns whether it can */
+  private checkGoalName(name: string, except?: Goal): boolean {
+    const err = goalNameError(
+      name,
+      this.goals.filter((g) => g !== except).map((g) => g.name)
+    );
+    if (err === "chars") new Notice(tr("goals.invalidName"));
+    else if (err === "exists") new Notice(tr("goals.nameExists", { name: name.trim() }));
+    return !err;
+  }
+
+  /** Create a goal note named `name` directly in the goal folder, with these properties; null if the name is rejected */
+  // @tg: implements:: [[openspec:goals#Goal names]]
+  async createGoal(name: string, props: GoalProps = {}): Promise<Goal | null> {
+    if (!this.checkGoalName(name)) return null;
+    const clean = name.trim();
+    const path = normalizePath(`${this.goalFolder}/${clean}.md`);
+    if (this.app.vault.getAbstractFileByPath(path)) {
+      new Notice(tr("goals.nameExists", { name: clean }));
+      return null;
+    }
+    const lines = goalPropertyLines(props, this.goalNames());
+    this.markSelfWrite(path);
+    await this.createFile(path, lines.length ? `---\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n` : "");
+    await this.readGoals();
+    this.trigger("update");
+    return this.goals.find((g) => g.path === path) ?? null;
+  }
+
+  /**
+   * Write changed goal properties into the goal note's frontmatter: only the lines of those properties change (a
+   * property under a built-in name gets the configured one; null removes it). One undo step.
+   */
+  // @tg: implements:: [[openspec:goals#Writing goal properties]]
+  // @tg: implements:: [[openspec:task-operations#Undo of goal changes]]
+  async setGoalProps(goal: Goal, props: GoalProps) {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!(file instanceof TFile)) return;
+    const names = this.goalNames();
+    await this.writes.track(async () => {
+      const text = await this.app.vault.read(file);
+      const { frontmatter, body } = splitFrontmatter(text);
+      let fm = frontmatter;
+      for (const key of GOAL_PROPERTY_KEYS) {
+        if (!(key in props)) continue;
+        const v = props[key];
+        const line = v === undefined || v === null || v === "" ? null : [`${names[key]}: ${key === "state" ? yamlText(names[v as keyof GoalNames]) : yamlText(String(v))}`];
+        fm = replaceFrontmatterProp(fm, goalPropertyNames(names, key), line);
+      }
+      const next = fm + body;
+      if (next === text) return;
+      this.undoStack.push({ label: tr("undo.editGoal", { name: goal.name }), snapshots: [{ path: goal.path, name: "", content: text }] });
+      if (this.undoStack.length > 30) this.undoStack.shift();
+      this.markSelfWrite(goal.path);
+      await this.app.vault.modify(file, next);
+      await this.readGoals();
+    });
+    this.trigger("update");
+  }
+
+  /**
+   * Rename a goal note in its folder; afterwards every goal link to it names the new note, also where Obsidian did not
+   * update the links. Not an undo step.
+   */
+  // @tg: implements:: [[openspec:goals#Renaming a goal]]
+  async renameGoal(goal: Goal, newName: string): Promise<boolean> {
+    if (!this.checkGoalName(newName, goal)) return false;
+    const clean = newName.trim();
+    if (clean === goal.name) return false;
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!(file instanceof TFile)) return false;
+    const folder = goal.path.slice(0, Math.max(0, goal.path.lastIndexOf("/")));
+    const target = normalizePath(folder ? `${folder}/${clean}.md` : `${clean}.md`);
+    const oldKeys = new Set([goal.name.toLowerCase(), goal.path.replace(/\.md$/i, "").toLowerCase()]);
+    this.releaseHolds();
+    await this.whenSaved();
+    await this.writes.track(async () => {
+      this.markSelfWrite(goal.path);
+      this.markSelfWrite(target);
+      await this.app.fileManager.renameFile(file, target);
+      await this.readLists();
+      const renamed = this.goals.find((g) => g.path === target);
+      if (!renamed) return;
+      // Links Obsidian left pointing at the old name
+      const fix = (link: string, list: ListInfo) => {
+        if (this.resolveGoal(link, list.path) || !oldKeys.has(goalLinkPath(link).replace(/\.md$/i, "").toLowerCase())) return link;
+        const rest = link.slice(goalLinkPath(link).length);
+        return this.goalLinkText(renamed, list.path) + rest;
+      };
+      for (const list of this.lists) {
+        let changed = false;
+        walkTasks(list.tasks, (t) => {
+          if (!t.goals?.length) return;
+          const next = t.goals.map((l) => fix(l, list));
+          if (next.some((l, i) => l !== t.goals[i])) {
+            t.goals = next;
+            changed = true;
+          }
+        });
+        const key = this.listGoalField();
+        const fmLinks = frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[key]);
+        const fixed = fmLinks.map((l) => fix(l, list));
+        if (fixed.some((l, i) => l !== fmLinks[i])) {
+          const links = fixed.map((l) => JSON.stringify(`[[${l}]]`));
+          list.frontmatter = replaceFrontmatterProp(list.frontmatter, [key], links.length === 1 ? [`${key}: ${links[0]}`] : [`${key}:`, ...links.map((l) => `  - ${l}`)]);
+          changed = true;
+        }
+        if (changed) await this.persist(list, false);
+      }
+      this.goalLinkCache.clear();
+    });
+    await this.whenSaved();
+    this.trigger("update");
+    return true;
+  }
+
+  /** Delete a goal note the way Obsidian deletes files; links to it stay and become unknown goals */
+  // @tg: implements:: [[openspec:goals#Deleting a goal]]
+  async deleteGoal(goal: Goal) {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!file) return;
+    await this.writes.track(async () => {
+      this.markSelfWrite(goal.path);
+      await this.app.fileManager.trashFile(file);
+      await this.readGoals();
+    });
+    this.trigger("update");
+  }
+
+  /** Link the tasks among `ids` to a goal, skipping those that name it already; one undo step. Returns how many changed */
+  // @tg: implements:: [[openspec:task-operations#Batch goal action]]
+  async batchAddGoal(ids: string[], goal: Goal): Promise<number> {
+    this.releaseHolds();
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && !this.goalsOf(x.task, x.list).includes(goal));
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.linkGoalTasks", { count: hits.length, name: goal.name }), affected);
+    for (const h of hits) h.task.goals = [...(h.task.goals || []), this.goalLinkText(goal, h.list.path)];
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /** Link a task to a goal, or remove its links to it (`on` false); saved at once as one undo step */
+  // @tg: implements:: [[openspec:goals#Goals in the drawer]]
+  // @tg: implements:: [[openspec:task-rows#Goals in the task menu]]
+  async setTaskGoal(id: string, goal: Goal, on: boolean) {
+    const hit = this.find(id);
+    if (!hit) return;
+    const links = hit.task.goals || [];
+    const has = this.goalsOf(hit.task, hit.list).includes(goal);
+    if (on === has) return;
+    const next = on ? [...links, this.goalLinkText(goal, hit.list.path)] : links.filter((l) => this.resolveGoal(l, hit.list.path) !== goal);
+    await this.update(id, { goals: next });
+  }
+
+  /** Remove one goal link of a task by its text (e.g. a link to an unknown goal) */
+  async removeGoalLink(id: string, link: string) {
+    const hit = this.find(id);
+    if (!hit || !(hit.task.goals || []).includes(link)) return;
+    await this.update(id, { goals: hit.task.goals.filter((l) => l !== link) });
   }
 
   // ---------- Batch operations (all undoable in one step) ----------

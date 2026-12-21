@@ -11,7 +11,7 @@ import { TextPromptModal } from "./view/modals/prompt";
 import { createListDashboard, dashboardPath } from "./dashboard";
 import { copyDailyReport } from "./view/header/actions";
 import { obsidianCommands, type CommandHost } from "./commands";
-import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
+import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice, validNeglectDays } from "./settings";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -95,8 +95,11 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
-      if (!inTaskFolder && !inMemoFolder) return;
-      this.scheduleReload(inTaskFolder);
+      // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]]
+      const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
+      if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
+      this.scheduleReload(inTaskFolder || inGoalFolder);
     };
 
     this.registerEvent(this.app.vault.on("modify", (f) => onVaultChange(f)));
@@ -300,6 +303,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
+    settings.goalNames = Object.assign({}, loaded.goalNames || DEFAULT_SETTINGS.goalNames);
+    settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
     settings.emojiShorthands = loaded.emojiShorthands === true;
     settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = loaded.groupTasks === true;
@@ -345,7 +350,14 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     const next = this.settings;
     const changed = (key: keyof ShixuSettings) => JSON.stringify(prev[key]) !== JSON.stringify(next[key]);
     const folderChanged = changed("folder");
-    const reread = folderChanged || changed("memoFolder") || changed("fieldNames") || changed("emojiShorthands") || changed("dayEmoji");
+    const reread =
+      folderChanged ||
+      changed("memoFolder") ||
+      changed("goalFolder") ||
+      changed("goalNames") ||
+      changed("fieldNames") ||
+      changed("emojiShorthands") ||
+      changed("dayEmoji");
     // Before the first load of the lists nothing has been read with the old settings yet
     if (reread && this.firstLoad !== null) {
       await this.ensureTasksLoaded();

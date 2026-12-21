@@ -189,10 +189,23 @@
       "postponed": "顺延",
       "shelved": "搁置",
       "urgent": "紧急",
-      "yes": "是"
+      "yes": "是",
+      "goal": "目标"
     },
     "memoFolder": "时序/备忘录",
-    "taskFolder": "时序/事项"
+    "taskFolder": "时序/事项",
+    "goalFolder": "时序/目标",
+    "goal": {
+      "period": "周期",
+      "start": "开始",
+      "end": "结束",
+      "state": "状态",
+      "target": "目标值",
+      "unit": "单位",
+      "active": "进行中",
+      "reached": "已达成",
+      "dropped": "已放弃"
+    }
   },
   "figures": {
     "keep": "保留",
@@ -570,7 +583,11 @@
     "unshelve": "将「{{title}}」移出搁置",
     "unshelveTasks_other": "将 {{count}} 条事项移出搁置",
     "paste": "粘贴「{{title}}」",
-    "pasteTasks_other": "批量粘贴 {{count}} 条事项"
+    "pasteTasks_other": "批量粘贴 {{count}} 条事项",
+    "linkListGoals": "关联清单「{{list}}」与目标",
+    "editGoal": "编辑目标「{{name}}」",
+    "linkGoalTasks_one": "将 {{count}} 个任务关联到「{{name}}」",
+    "linkGoalTasks_other": "将 {{count}} 个任务关联到「{{name}}」"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -816,5 +833,37 @@
     "cannotReorderHere": "此视图中的事项不能调整顺序",
     "selectTasksOfOneCard": "请只选择同一卡片中的事项再移动",
     "sortModeManual": "排序方式：手动"
+  },
+  "goals": {
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "weeks_one": "{{count}} 周",
+    "weeks_other": "{{count}} 周",
+    "months_one": "{{count}} 个月",
+    "months_other": "{{count}} 个月",
+    "month": {
+      "jan": "1月",
+      "feb": "2月",
+      "mar": "3月",
+      "apr": "4月",
+      "may": "5月",
+      "jun": "6月",
+      "jul": "7月",
+      "aug": "8月",
+      "sep": "9月",
+      "oct": "10月",
+      "nov": "11月",
+      "dec": "12月"
+    },
+    "quarterLabel": "{{year}} 年第 {{q}} 季度",
+    "monthLabel": "{{year}} 年{{month}}",
+    "until": "截至 {{date}}",
+    "from": "自 {{date}} 起",
+    "startsIn": "{{duration}}后开始",
+    "endsToday": "今天结束",
+    "left": "还剩 {{duration}}",
+    "endedAgo": "已结束 {{duration}}",
+    "invalidName": "目标名称不能为空，且不能包含 \\ / : * ? \" | # ^ [ ] 或尖括号",
+    "nameExists": "已存在名为「{{name}}」的目标"
   }
 }
