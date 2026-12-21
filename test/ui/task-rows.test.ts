@@ -1086,6 +1086,63 @@ describe("task rows", () => {
     });
   });
 
+  describe("global batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, batchSelectionScope: "global" as const } });
+    const checked = (h: Harness, title: string) => (h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement).checked;
+    const count = (h: Harness) => text(h.$(".sx-batch-count"));
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#One selection for all views]]
+    it("shares one selection between views", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, false]);
+      expect(count(h)).toBe("1 selected");
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("All"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#Actions change tasks of other views]]
+    it("applies batch actions to selected tasks of other views too", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("My day"));
+      await h.click(line(h.row("a")));
+      expect(h.queryRow("b")).toBeNull();
+      expect(count(h)).toBe("2 selected");
+      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05", "- [x] b ✅ 2026-12-05"]);
+      expect(h.notices).toContain("Completed 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#Count in the header]]
+    it("shows the number of selected tasks next to the batch button", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await h.click(h.button("Batch"));
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      const chip = h.$(".sx-header-batch-chip")!;
+      expect(text(chip)).toBe("2 tasks selected");
+      expect(chip.closest(".sx-header")).not.toBeNull();
+      await h.click(h.button("Exit batch"));
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#No header count per view]]
+    it("shows no header count with a selection per view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      expect(count(h)).toBe("2 selected");
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+    });
+  });
+
   describe("selection count chips", () => {
     const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
     const rowChip = (row: HTMLElement) => line(row).querySelector(".sx-batch-chip");
