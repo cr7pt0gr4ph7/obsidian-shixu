@@ -163,6 +163,12 @@
   }
 }
 
+// A memo dragged over a category, like a task over a list
+.sx-memo-side .sx-rail-item.is-drag-over {
+  background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
+  color: var(--sx-primary);
+}
+
 @include phone {
   .sx-memo-side .sx-rail-item {
     white-space: nowrap;

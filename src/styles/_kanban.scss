@@ -96,8 +96,7 @@
     opacity: 0.55;
   }
   &.is-drag-over {
-    border-color: var(--sx-primary) !important;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 22%, transparent) !important;
+    @include drop-highlight;
     background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
   }
 }

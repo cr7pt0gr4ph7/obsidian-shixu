@@ -91,7 +91,7 @@ The sidebar is in `src/view/rail/`, the header and filter bars in `src/view/head
 
 Entry points: `src/view/rail/Rail.svelte`, `src/view/header/Header.svelte`, `src/view/Body.svelte` (picks the board), `src/view/task/TaskRow.svelte` and `src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[src/view/rail/rail.ts#sectionCount]], [[src/view/header/actions.ts#cycleSortMode]], [[src/view/task/row.ts#taskMeta]], [[src/view/task/dragDrop.ts#taskDrag]], [[src/view/modals/addTask.ts#AddTaskModal]].
 
-Sidebar badges count with the same predicates as the boards they open, e.g. [[src/store.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens.
+Sidebar badges count with the same predicates as the boards they open, e.g. [[src/store.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
 
 Realizes: [[view#Section]].
 

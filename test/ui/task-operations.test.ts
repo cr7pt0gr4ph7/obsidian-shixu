@@ -724,6 +724,60 @@ describe("task operations", () => {
     });
   });
 
+  describe("dropping a task onto a task of another day", () => {
+    const card = (h: Harness, label: string) =>
+      h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+    const FILES = { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-06" };
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Drop on a task of another day]]
+    it("reschedules the task to that day and places it before the task it was dropped on", async () => {
+      const h = await setup({ files: FILES, settings: { daySpan: 3, sortMode: "smart" } });
+      const finish = await h.dragOver(h.row("c", card(h, "Tomorrow")), h.row("b", card(h, "Today")));
+      expect(h.row("b", card(h, "Today")).classList).toContain("is-drop-before");
+      await finish();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::1]", "- [ ] b 📅 2026-12-05 [order::3]"]);
+      expect(h.lines("Work")).toEqual(["- [ ] c 📅 2026-12-05 [order::2]"]);
+      expect(h.titles(h.$(".sx-day-card-body", card(h, "Today"))!)).toEqual(["a", "c", "b"]);
+      expect(h.titles(h.$(".sx-day-card-body", card(h, "Tomorrow"))!)).toEqual([]);
+      expect(h.notices.at(-1)).toBe("Rescheduled to Today");
+      expect(h.saved.sortMode).toBe("manual");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Undo a drop on a task of another day]]
+    it("undoes the reschedule and the new order in one step", async () => {
+      const h = await setup({ files: FILES, settings: { daySpan: 3 } });
+      await h.drag(h.row("c", card(h, "Tomorrow")), h.row("b", card(h, "Today")));
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+      expect(h.lines("Work")).toEqual(["- [ ] c 📅 2026-12-06"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day]]
+    it("works from a later day upwards, in My week and for a shelved task", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-03\n- [ ] b 📅 2026-12-04", Work: "- [ ] s 📅 2026-12-04 [shelved::yes]" },
+        settings: { defaultSection: "week", autoPostpone: false },
+      });
+      const thu = () => card(h, "Thu · Dec 3");
+      await h.drag(h.row("b"), h.row("a", thu()));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [order::2]", "- [ ] b 📅 2026-12-03 [order::1]"]);
+      expect(h.titles(thu())).toEqual(["b", "a"]);
+
+      await h.drag(h.row("s", h.$(".sx-shelf-card")!), h.row("a", thu()));
+      expect(h.lines("Work")).toEqual(["- [ ] s 📅 2026-12-03 [order::2]"]);
+      expect(h.titles(thu())).toEqual(["b", "s", "a"]);
+      expect(h.$(".sx-shelf-card")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Manual order within a day]]
+    it("leaves a dropped subtask to the subtask order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] p 📅 2026-12-06\n  - [ ] s" }, settings: { daySpan: 3 } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.drag(h.row("s"), h.row("a"));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  - [ ] s", "- [ ] p 📅 2026-12-06"]);
+    });
+  });
+
   describe("manual order of subtasks", () => {
     const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
 

@@ -14,7 +14,7 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { groupRowIds } from "../task/group";
-  import { listDropTarget } from "../task/dragDrop";
+  import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
@@ -96,7 +96,7 @@
         ></span>
       </div>
       {#if !collapsed}
-        <div class="sx-list-sec-body">
+        <div class="sx-list-sec-body" {@attach !ctx.batchMode && orderedBody(ctx, listBodyDrop(ctx, l.name))}>
           {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
           <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} addRow={ctx.batchMode ? undefined : addRow} />
         </div>

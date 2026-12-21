@@ -308,9 +308,12 @@ itself or one of its own subtasks.
 ### Requirement: Manual order within a day
 
 In "My day" and "My week", dropping a task onto another open task of the same day SHALL place it
-before that task, and dropping it onto the day card SHALL place it at the end of that day. The
-day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks whose
-number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
+before that task, and dropping it onto the day card SHALL place it at the end of that day. An open
+task of another day, or a shelved task, dropped onto an open task of a day card SHALL be rescheduled
+to that day as a drop on the card does (with its notice) and placed before that task, undoable in one
+step. A task dropped elsewhere in a day card's body is placed between two of its open tasks in the same
+way (see task-rows "Drop indicators"). The day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks
+whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 #### Scenario: Reorder a day
 - **GIVEN** today's open tasks are shown as a, b, c
@@ -332,10 +335,22 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **WHEN** the user drags b onto a
 - **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
 
+#### Scenario: Drop on a task of another day
+- **GIVEN** today's open tasks are shown as a, b and tomorrow's as c
+- **WHEN** the user drags c onto b
+- **THEN** c is due today, a gets `[order::1]`, c `[order::2]`, b `[order::3]`, the day is shown as a, c, b and the notice says it was rescheduled to today
+
+#### Scenario: Undo a drop on a task of another day
+- **GIVEN** tomorrow's task c was dropped onto today's task b
+- **WHEN** the user undoes once
+- **THEN** c is due tomorrow again and no task of today has a changed `[order::n]`
+
 ### Requirement: Manual order of subtasks
 
-On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under that
-subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that task.
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it (on the upper
+half of its line) or after it (on the lower half), under that subtask's parent, and a subtask dropped onto
+a task row's line SHALL become the last subtask of that task. Dropped elsewhere among a task's shown
+subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
 The parent can be the same task, another task or a task in another list; the subtask keeps its own
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
