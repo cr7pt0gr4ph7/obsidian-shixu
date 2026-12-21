@@ -111,7 +111,11 @@ export class Scope {
   unregister(handler: unknown) {
     this.keys = this.keys.filter((k) => k !== handler);
   }
-  /** Test helper: run the handler matching a key press, like Obsidian's keymap does before element listeners. Returns true if one handled it. */
+  /**
+   * Test helper: run the handler matching a key press, like Obsidian's keymap does before element listeners. Returns
+   * true if one handled it: a handler that returns `false` handles the key (and prevents its default); with any other
+   * value the key goes on to the element listeners, e.g. to a focused text field.
+   */
   handle(ev: KeyboardEvent): boolean {
     const mods: string[] = [];
     if (ev.ctrlKey || ev.metaKey) mods.push("Mod");
@@ -122,7 +126,8 @@ export class Scope {
     );
     if (!hit) return false;
     const r = hit.func(ev);
-    if (r === false) ev.preventDefault();
+    if (r !== false) return false;
+    ev.preventDefault();
     return true;
   }
 }
