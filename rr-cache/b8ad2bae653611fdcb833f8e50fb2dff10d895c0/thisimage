@@ -68,8 +68,7 @@
     void ctx.rev;
     return platformChoiceApplies(ctx.store.getSettings().batchCheckboxListColor, Platform.isMobile);
   });
-  // In batch mode only the batch selection is highlighted, not the task open in the detail drawer
-  const selected = $derived(ctx.batchMode ? ctx.batchIds.has(t.id) : t.id === ctx.selectedId);
+  const selected = $derived(t.id === ctx.selectedId || (ctx.batchMode && ctx.batchIds.has(t.id)));
   const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
