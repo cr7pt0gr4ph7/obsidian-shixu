@@ -5,7 +5,7 @@
 # `claude` environment is set. A merge whose conflicts were resolved is built with `npm run build`; if the build
 # fails, Claude Code is asked again to fix it, this time allowed to run the build, and the pull request is left
 # out if it still fails (unless the build already failed before the merge). Repairs beyond the lines that conflicted
-# are kept per pull request on v2-staging-rerere and applied after its merge until they no longer apply.
+# are kept per pull request on v2-staging-rerere and amended into its merge commit until they no longer apply.
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 

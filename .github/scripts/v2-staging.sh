@@ -7,7 +7,7 @@
 # build, and the PR is left out if the build still fails (unless it already failed before the merge). When that
 # fix succeeds, Claude's notes on it are kept per PR (prs/<number>/instructions.md on the rerere branch) and
 # given to Claude Code the next time it resolves that PR's conflicts, and its changes beyond the lines that
-# conflicted are kept as prs/<number>/additional-fixups.patch, applied after that PR's merge until it stops applying.
+# conflicted are kept as prs/<number>/additional-fixups.patch, amended into that PR's merge until it stops applying.
 # Used by .github/workflows/v2-staging.yml; can also be run by hand with DRY_RUN=1.
 #
 # Environment:
@@ -41,7 +41,7 @@ summary() { printf '%s\n' "$*" >>"$SUMMARY"; }
 git_dir=$(git rev-parse --absolute-git-dir)
 rr_cache="$git_dir/rr-cache"
 # Per-PR files, saved on the rerere branch: prs/<number>/instructions.md for the conflict resolver and
-# prs/<number>/additional-fixups.patch, applied after the PR's merge.
+# prs/<number>/additional-fixups.patch, amended into the PR's merge commit.
 pr_notes="$git_dir/v2-staging-prs"
 
 git config rerere.enabled true
@@ -342,7 +342,7 @@ while IFS=$'\t' read -r num sha ref title; do
   merge_sha=$(git rev-parse HEAD)
 
   # rerere replays only the lines that conflicted. Fixes elsewhere (a change git merged cleanly into the wrong
-  # place, a test another PR made outdated) are kept as a patch on top of this PR's merge, until it stops applying.
+  # place, a test another PR made outdated) are kept as a patch, amended into this PR's merge until it stops applying.
   fixups="$pr_notes/$num/additional-fixups.patch"
   fixup_state=none
   if [[ -s "$fixups" ]]; then
@@ -370,23 +370,24 @@ while IFS=$'\t' read -r num sha ref title; do
     build_note=
   fi
 
-  if [[ -n "$build_note" && $how != clean ]]; then
-    git commit --quiet --amend --no-edit -m "$msg"$'\n'"$build_note" --only   # the note only; fix-ups stay staged
-  fi
+  # Fix-ups (recorded ones and Claude Code's new ones) go into the merge commit itself. The merge was committed
+  # before them, so rerere recorded only the conflict resolution, and merge_sha keeps the tree without them.
   if [[ -n "$(git diff --cached --name-only)" ]]; then
-    fixmsg="Additional fix-ups for #$num: $title"$'\n\n'
+    msg+=$'\n\n'
     if [[ $build_fixed_now == 1 ]]; then
-      fixmsg+="Made by Claude Code to fix the build after the merge"
-      [[ $fixup_state == applied ]] && fixmsg+=", on top of the recorded fix-ups"
-      fixmsg+="; recorded in prs/$num/additional-fixups.patch on $RERERE_BRANCH."
+      msg+="Additional fix-ups by Claude Code"
+      [[ $fixup_state == applied ]] && msg+=", on top of the recorded ones"
+      msg+=", saved in prs/$num/additional-fixups.patch on $RERERE_BRANCH."
     else
-      fixmsg+="Recorded in prs/$num/additional-fixups.patch on $RERERE_BRANCH."
+      msg+="Additional fix-ups applied from prs/$num/additional-fixups.patch on $RERERE_BRANCH."
     fi
-    [[ -n "$build_note" ]] && fixmsg+=$'\n'"$build_note"
-    git commit --quiet --no-edit -m "$fixmsg"
     [[ $fixup_state == applied ]] && fixups_applied+=("$num")
   fi
-  if [[ ${build_fixed_now:-0} == 1 ]]; then
+  [[ -n "$build_note" ]] && msg+=$'\n'"$build_note"
+  if [[ "$(git log -1 --format=%B HEAD)" != "$msg"$'\n' || -n "$(git diff --cached --name-only)" ]]; then
+    git commit --quiet --amend --no-edit -m "$msg"
+  fi
+  if [[ $build_fixed_now == 1 ]]; then
     mkdir -p "$pr_notes/$num"
     git diff --binary "$merge_sha" HEAD >"$fixups"
     if [[ -s "$fixups" ]]; then log "Saved fix-ups for #$num."; else rm -f "$fixups"; fi
@@ -410,7 +411,7 @@ summary "- Merged: ${merged[*]/#/#}"
 [[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
 [[ ${#claude_used[@]} -gt 0 ]] && summary "- Conflicts resolved by Claude Code: ${claude_used[*]/#/#}"
 [[ ${#build_fixed[@]} -gt 0 ]] && summary "- Build fixed by Claude Code after merging: ${build_fixed[*]/#/#}"
-[[ ${#fixups_applied[@]} -gt 0 ]] && summary "- Recorded fix-ups applied after merging: ${fixups_applied[*]/#/#}"
+[[ ${#fixups_applied[@]} -gt 0 ]] && summary "- Recorded fix-ups amended into the merge: ${fixups_applied[*]/#/#}"
 [[ ${#fixups_dropped[@]} -gt 0 ]] && summary "- Recorded fix-ups dropped (they no longer apply): ${fixups_dropped[*]/#/#}"
 [[ ${#build_failing_before[@]} -gt 0 ]] && summary "- Build fails, as it did before merging: ${build_failing_before[*]/#/#}"
 [[ ${#skipped[@]} -gt 0 ]] && summary "- **Left out:** ${skipped[*]}"
