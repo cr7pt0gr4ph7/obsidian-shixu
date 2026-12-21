@@ -8,6 +8,8 @@ import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
+import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
+import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
@@ -19,6 +21,7 @@ export class ShixuView extends ItemView {
   private app_: ReturnType<typeof mount> | null = null;
 
   private keyHandler = (ev: KeyboardEvent) => onGlobalKey(this.ctx, ev);
+  private clipboardHandler = (ev: ClipboardEvent) => onClipboardEvent(this.ctx, ev);
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -50,6 +53,18 @@ export class ShixuView extends ItemView {
     };
     this.scope.register(["Mod"], "Enter", onModEnter);
     this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
+    // Alt+↑/↓ move the selected task. Obsidian has no default hotkey on them, but they are often bound to "Move line
+    // up/down", and Obsidian's keymap would run that command before the view sees the key; a focused text field keeps them
+    const onAltArrow = (ev: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (isImeEvent(ev) || !(active instanceof HTMLElement) || !this.contentEl.contains(active)) return;
+      if (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;
+      void moveSelection(this.ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+      return false;
+    };
+    this.scope.register(["Alt"], "ArrowUp", onAltArrow);
+    this.scope.register(["Alt"], "ArrowDown", onAltArrow);
     // Alt+Enter is Obsidian's "Follow link": in an "Add task" field it opens the "New task" dialog instead
     this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
       const active = document.activeElement;
@@ -74,13 +89,26 @@ export class ShixuView extends ItemView {
     this.ctx.setSection(sec);
   }
 
-  // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:3144ee1ec2f0"}
-  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:3144ee1ec2f0"}
+  // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:83711110a73c"}
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:83711110a73c"}
   async onOpen() {
-    this.registerEvent(this.ctx.store.on("update", () => this.render()));
+    this.registerEvent(
+      this.ctx.store.on("update", () => {
+        checkCut(this.ctx);
+        this.render();
+      })
+    );
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
+    // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
+    // Hotkeys change only in Obsidian's settings: look them up again when the view becomes active
+    this.ctx.refreshHotkeys();
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", (leaf) => {
+        if (leaf === this.leaf) this.ctx.refreshHotkeys();
+      })
+    );
     this.registerDomEvent(document, "keydown", (ev) => {
       if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
       const plainEscape = ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
@@ -92,7 +120,14 @@ export class ShixuView extends ItemView {
       // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
       if (plainEscape) ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:e514bf331f59"}
+    // Cut, copy and paste with nothing focused: the event goes to the body, not through contentEl
+    for (const type of ["copy", "cut", "paste"] as const) {
+      this.registerDomEvent(document, type, (ev: ClipboardEvent) => {
+        if (this.app.workspace.getActiveViewOfType(ShixuView) !== this || ev.target !== document.body) return;
+        onClipboardEvent(this.ctx, ev);
+      });
+    }
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:ff26096aebb5"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));
@@ -116,6 +151,7 @@ export class ShixuView extends ItemView {
     // Svelte handles component events with listeners on this same element (event delegation): add the view's
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
     this.contentEl.addEventListener("keydown", this.keyHandler);
+    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
     // Every minute, move the schedule's current-time line
     this.minuteTimer = window.setInterval(() => {
       if (this.ctx.section === "schedule" && this.ctx.scheduleOffset === 0) {
@@ -128,7 +164,10 @@ export class ShixuView extends ItemView {
   }
 
   async onClose() {
+    // A pending cut lives in the view: closing it ends the cut
+    endCut(this.ctx);
     this.contentEl.removeEventListener("keydown", this.keyHandler);
+    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
     if (this.minuteTimer !== null) {
       window.clearInterval(this.minuteTimer);
       this.minuteTimer = null;
@@ -144,12 +183,14 @@ export class ShixuView extends ItemView {
   async remount() {
     if (!this.app_) return;
     this.contentEl.removeEventListener("keydown", this.keyHandler);
+    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
     await this.unmountApp();
     this.contentEl.empty();
     this.ctx.deferRowsUntilPainted();
     this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
     // After mounting, as in onOpen: component handlers run first
     this.contentEl.addEventListener("keydown", this.keyHandler);
+    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
     // The tab's title (getDisplayText); `updateHeader` is not in Obsidian's public API, so only if it exists
     (this.leaf as { updateHeader?: () => void }).updateHeader?.();
   }
@@ -171,9 +212,11 @@ export class ShixuView extends ItemView {
   }
 
   /** Show the new day: "My month"'s selection follows it if it was on the previous day */
-  // @tg: implements:: [[openspec:main-view#Day rollover]]
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:753d742af673"}
   private onDayChange(prevDay: string, cur: string) {
     if (this.ctx.monthSelectedDate === prevDay) this.ctx.monthSelectedDate = cur;
+    // Relative dates of the search ("date:today") follow the new day
+    this.ctx.queryDay = cur;
     this.render();
   }
 

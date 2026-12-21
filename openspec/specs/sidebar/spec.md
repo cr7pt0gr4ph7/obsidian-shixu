@@ -37,7 +37,11 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week", "My month" and "Goals" under Planning, and "Statistics" under Insights
+
+#### Scenario: Open Goals
+- **WHEN** the user clicks "Goals"
+- **THEN** the goals are shown and the entry "Goals" is marked active
 
 ### Requirement: Section counts
 
@@ -45,8 +49,8 @@ Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
 — open tasks with neither date nor start date; "My day" — open tasks on today or overdue;
-"Recurring" — open repeating tasks; "Memos" — the number of memos. "My week", "My month" and
-"Statistics" SHALL show no count.
+"Recurring" — open repeating tasks; "Memos" — the number of memos; "Goals" — the number of active
+goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 #### Scenario: Count of My day
 - **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
@@ -70,6 +74,14 @@ SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — a
 
 #### Scenario: Sections without a count
 - **THEN** "My week", "My month" and "Statistics" never show a badge
+
+#### Scenario: Goal count
+- **GIVEN** the goal folder holds 3 active goals, 1 reached goal and 1 dropped goal
+- **THEN** "Goals" shows 3
+
+#### Scenario: No active goal
+- **GIVEN** every goal is reached or dropped
+- **THEN** "Goals" shows no badge
 
 ### Requirement: My lists
 
@@ -348,3 +360,40 @@ plugin's tab.
 #### Scenario: Always visible
 - **GIVEN** the sidebar is scrolled to the end of a long list of tags
 - **THEN** the gear button is still visible at the bottom of the sidebar
+
+### Requirement: Hiding the sidebar
+
+In the desktop layout the command "Toggle sidebar" SHALL hide the sidebar, giving its width to the
+board, and show it again. While the sidebar is hidden, a narrow handle at the left edge of the view
+with the tooltip "Show sidebar" SHALL show it again when clicked. The plugin SHALL remember whether
+the sidebar is hidden across restarts. In the phone layout the command SHALL instead open or close
+the sidebar drawer, and the remembered state SHALL have no effect.
+
+#### Scenario: Hide and show on desktop
+- **GIVEN** the Shixu view is the active tab in the desktop layout
+- **WHEN** the user runs "Toggle sidebar"
+- **THEN** the sidebar is hidden and the board uses the full width
+- **WHEN** the user runs "Toggle sidebar" again
+- **THEN** the sidebar is shown with its previous width
+
+#### Scenario: Show from the edge handle
+- **GIVEN** the sidebar is hidden
+- **WHEN** the user clicks the handle at the left edge of the view
+- **THEN** the sidebar is shown
+
+#### Scenario: Remembered
+- **GIVEN** the user hid the sidebar
+- **WHEN** Obsidian restarts and the user opens the view
+- **THEN** the sidebar is hidden
+
+#### Scenario: Phone layout
+- **GIVEN** the view is 400 pixels wide and the sidebar drawer is closed
+- **WHEN** the user runs "Toggle sidebar"
+- **THEN** the drawer opens
+- **WHEN** the user runs "Toggle sidebar" again
+- **THEN** the drawer closes
+
+#### Scenario: Hidden state does not affect the phone layout
+- **GIVEN** the user hid the sidebar in the desktop layout
+- **WHEN** the view becomes 400 pixels wide
+- **THEN** the phone header's menu button opens the drawer as usual and no edge handle is shown

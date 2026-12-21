@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, setup, text } from "./harness";
 
-const MATRIX = { defaultSection: "quadrant" as const };
+const MATRIX = { defaultSection: "matrix" as const };
 const quad = (h: Harness, q: string) => h.$(`.sx-quad-card.${q}`)!;
 const quadTitles = (h: Harness) => Object.fromEntries(["q1", "q2", "q3", "q4"].map((q) => [q, h.$(`.sx-quad-card.${q}`) ? h.titles(quad(h, q)) : null]));
 const pill = (h: Harness, label: string) => h.byText(".sx-filter-pill", label);
@@ -83,7 +83,7 @@ describe("matrix board", () => {
       expect(css(title)).toMatchObject({ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0px" });
       // Only the title gives way: the checkbox, number, count and buttons keep their width
       const others = [...head.children].filter((el) => el !== title);
-      expect(others.map((el) => el.className.split(" ")[0])).toEqual(["sx-batch-all", "sx-col-count", "sx-sec-add-btn", "sx-icon-btn"]);
+      expect(others.map((el) => el.className.split(" ")[0])).toEqual(["sx-batch-all", "sx-col-count", "sx-sec-add-btn", "sx-sec-more-btn", "sx-icon-btn"]);
       for (const el of others) expect(css(el).flexShrink, el.className).toBe("0");
     });
 

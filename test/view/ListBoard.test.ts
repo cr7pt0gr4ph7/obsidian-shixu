@@ -15,7 +15,7 @@ describe("ListBoard", () => {
   it("mounts the first rows of the board before the first paint after a switch, and the rest right after it", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "requestAnimationFrame"] });
     const { ctx } = makeContext({ A: tasks("a", 30), B: tasks("b", 30) });
-    ctx.setSection("list");
+    ctx.setSection("all");
     const { container } = render(ListBoard, { props: { ctx } });
     flushSync();
     expect(rowsIn(container, "A")).toBe(30);
@@ -33,7 +33,7 @@ describe("ListBoard", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "requestAnimationFrame"] });
     const { ctx } = makeContext({ A: tasks("a", 50), B: tasks("b", 30) });
     ctx.collapsedGroups.add("all:A");
-    ctx.setSection("list");
+    ctx.setSection("all");
     const { container } = render(ListBoard, { props: { ctx } });
     flushSync();
     expect(rowsIn(container, "A")).toBe(0);

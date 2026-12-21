@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { Menu } from "obsidian";
-import { css, Harness, setup, text } from "./harness";
+import { Menu, Platform } from "obsidian";
+import { css, Harness, settle, setup, text } from "./harness";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
@@ -12,7 +12,7 @@ describe("task rows", () => {
   describe("row content", () => {
     // @tg: verifies:: [[openspec:task-rows#Row content#Wikilink with alias]]
     it("renders [[target|alias]] as a link showing the alias", async () => {
-      const h = await setup({ files: { Home: "- [ ] Read [[Book notes|notes]]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Read [[Book notes|notes]]" }, settings: { defaultSection: "all" } });
       const title = h.$(".sx-title-text")!;
       expect(title.textContent).toBe("Read notes");
       const link = title.querySelector(".sx-wikilink")!;
@@ -26,7 +26,7 @@ describe("task rows", () => {
     it("shows a circle in the list's color, ✓/✕ for completed/failed tasks and the subtask progress", async () => {
       const h = await setup({
         files: { Home: "- [ ] open\n  - [x] s1 ✅ 2026-12-01\n  - [ ] s2\n  - [ ] s3\n- [x] done ✅ 2026-12-04\n- [-] failed ❌ 2026-12-04" },
-        settings: { defaultSection: "list", listColors: { Home: "rose" }, hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", listColors: { Home: "rose" }, hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.$(".sx-done-head")!);
       expect(h.$(".sx-circle", h.row("open"))!.classList).toContain("c-rose");
@@ -40,7 +40,7 @@ describe("task rows", () => {
   describe("meta information", () => {
     // @tg: verifies:: [[openspec:task-rows#Row meta information#Overdue task]]
     it("highlights an overdue date and shows the days postponed", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false, defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false, defaultSection: "all" } });
       const row = h.row("a");
       expect(h.$(".sx-meta-due", row)!.classList).toContain("is-overdue");
       expect(text(h.$(".sx-meta-od", row))).toBe("Postponed 2 days");
@@ -61,7 +61,7 @@ describe("task rows", () => {
             "- [ ] today 📅 2026-12-05",
           ].join("\n"),
         },
-        settings: { defaultSection: "list", sortMode: "manual" },
+        settings: { defaultSection: "all", sortMode: "manual" },
       });
       const noted = h.row("noted");
       expect(h.$(".sx-meta-note-ic", noted)!.getAttribute("aria-label")).toBe("first line\nsecond line");
@@ -149,7 +149,7 @@ describe("task rows", () => {
     it("shows the completion date with its weekday", async () => {
       const h = await setup({
         files: { Home: "- [x] done 📅 2026-12-01 ✅ 2026-12-05" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.$(".sx-done-head")!);
       expect(meta(h.row("done"))).toBe("Completed 2026-12-05 Sat");
@@ -161,7 +161,7 @@ describe("task rows", () => {
         files: {
           Home: "- [-] failed ❌ 2026-12-04\n- [ ] q1 [important::yes] [urgent::yes]\n- [ ] q2 [important::yes]\n- [ ] q3 [urgent::yes]\n- [x] closed [important::yes] ✅ 2026-12-04",
         },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.$(".sx-done-head")!);
       expect(meta(h.row("failed"))).toBe("Failed 2026-12-04 Fri");
@@ -179,7 +179,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
     it("saves the task at once, keeps the row until the animation has played, then hides it", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" }, motion: true });
       await h.click(circle(h, "a"));
       expect(circle(h, "a").classList).toContain("is-popping");
       expect(circle(h, "a").textContent).toBe("✓");
@@ -202,7 +202,7 @@ describe("task rows", () => {
         return { cancel: () => (c.cancelled = true) };
       };
       try {
-        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" }, motion: true });
         const row = h.row("a");
         const section = row.closest<HTMLElement>(".sx-list-section")!;
         section.style.overflow = "hidden";
@@ -230,7 +230,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Double click while popping]]
     it("ignores a second click while the circle pops", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, motion: true });
       await h.click(circle(h, "a"));
       await h.click(circle(h, "a"));
       await h.advance(ALL_MS);
@@ -239,7 +239,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation]]
     it("keeps a task completed some other way while its circle pops", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, motion: true });
       await h.click(circle(h, "a"));
       await h.store.toggle(h.row("a").dataset.id!); // e.g. from the task menu
       await h.advance(ALL_MS);
@@ -250,7 +250,7 @@ describe("task rows", () => {
     it("reopens a completed task at once", async () => {
       const h = await setup({
         files: { Home: "- [x] a ✅ 2026-12-04" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
         motion: true,
       });
       await h.click(h.$(".sx-done-head")!);
@@ -261,7 +261,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Reduced motion]]
     it("completes at once when reduced motion is asked for", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.click(circle(h, "a"));
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
     });
@@ -270,7 +270,7 @@ describe("task rows", () => {
   describe("actions", () => {
     // @tg: verifies:: [[openspec:task-rows#Row actions#Rename in place]]
     it("renames a task in place with double-click and Enter", async () => {
-      const h = await setup({ files: { Home: "- [ ] Old title" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Old title" }, settings: { defaultSection: "all" } });
       await h.dblclick(h.$(".sx-title-text", h.row("Old title"))!);
       const input = h.$(".sx-inline-edit") as HTMLInputElement;
       expect(document.activeElement).toBe(input);
@@ -282,7 +282,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row actions]]
     it("completes with the circle, opens the drawer on click, toggles the tag filter from a chip", async () => {
-      const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-task-tag", h.row("a"))!);
       expect(h.titles()).toEqual(["a"]);
       expect(h.detail).toBeNull();
@@ -298,7 +298,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row actions]]
     it("saves the inline title when leaving the field, but not when it is empty or Escape is pressed", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await h.dblclick(h.$(".sx-title-text", h.row("a"))!);
       let input = h.$(".sx-inline-edit") as HTMLInputElement;
       input.value = "A!";
@@ -325,7 +325,7 @@ describe("task rows", () => {
     it("shows the open subtasks and a Completed subtasks toggle when expanded", async () => {
       const h = await setup({
         files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1\n  - [ ] open 2" },
-        settings: { defaultSection: "list" },
+        settings: { defaultSection: "all" },
       });
       expect(h.titles()).toEqual(["parent"]);
       await h.click(h.$(".sx-chevron", h.row("parent"))!);
@@ -340,7 +340,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Count and chevron after the title]]
     it("shows the subtask count and the chevron as one button after the title", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "all" }, width: 1200 });
       const title = h.$(".sx-task-title", h.row("parent"))!;
       const cls = (els: Iterable<Element>) => [...els].map((el) => el.className.split(" ")[0]);
       expect(cls(title.children)).toEqual(["sx-title-text", "sx-chevron"]);
@@ -357,7 +357,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]
     it("toggles the subtasks when the subtask count is clicked, without opening the drawer", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-task-prog", h.row("parent"))!);
       expect(h.titles()).toEqual(["parent", "open 1"]);
       expect(h.$(".sx-chevron", h.row("parent"))!.classList).toContain("is-open");
@@ -368,7 +368,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows]]
     it("opens the completed subtasks while a search is active", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("parent"))!);
       await h.type(h.$(".sx-search") as HTMLInputElement, "parent");
       expect(h.titles()).toEqual(["parent", "open 1", "done sub"]);
@@ -378,15 +378,16 @@ describe("task rows", () => {
   describe("task menu", () => {
     // @tg: verifies:: [[openspec:task-rows#Task menu#Postpone a week]]
     it("moves the task to one week after today", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Postpone one week");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12 [postponed::7]"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Menu items of an open task]]
     it("offers the task actions on right-click of the row or the circle", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
       await h.contextmenu(h.$(".sx-circle", h.row("a"))!);
       expect(h.menu.titles()).toEqual([
         "Mark complete",
@@ -395,6 +396,12 @@ describe("task rows", () => {
         "Move to tomorrow",
         "Postpone one week",
         "Move to list",
+        "Goals",
+        "Move up (Alt+↑)",
+        "Move down (Alt+↓)",
+        "Cut (Ctrl+X)",
+        "Copy (Ctrl+C)",
+        "Paste (Ctrl+V)",
         "Edit details",
         "Open file",
         "Delete",
@@ -411,9 +418,39 @@ describe("task rows", () => {
       expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu#No move entries where tasks are not reordered]]
+    it("offers no Move up and Move down in Matrix, in Recurring and for completed tasks", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 🔁 every day\n- [x] b ✅ 2026-12-01" },
+        settings: { defaultSection: "quadrant", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+      await h.click(h.railItem("Recurring"));
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move entries on a phone]]
+    it("reorders with Move up from a long-press on a phone", async () => {
+      const was = Platform.isMobile;
+      Platform.isMobile = true;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, coarse: true, width: 400 });
+        await h.click(h.railItem("Home"));
+        await h.touch(line(h.row("b")), { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
+        await h.chooseMenu("Move up");
+        expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+      } finally {
+        Platform.isMobile = was;
+      }
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu button on hover]]
     it("shows a ⋯ button over the row's right end while it has the focus, which opens the menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" }, settings: { defaultSection: "all" }, width: 1200 });
       const more = h.$<HTMLButtonElement>(".sx-task-more", line(h.row("a")))!;
       expect(more.getAttribute("aria-label")).toBe("More options");
       // jsdom has no :hover; the button is hidden until the row is hovered or has the focus
@@ -429,7 +466,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#No menu button on phones]]
     it("hides the ⋯ button on phones", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width: 400 });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 400 });
       const more = h.$<HTMLButtonElement>(".sx-task-more", line(h.row("a")))!;
       more.focus();
       expect(getComputedStyle(more).display).toBe("none");
@@ -437,7 +474,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
     it("opens the menu on a 500 ms long-press, vibrating briefly, unless the finger moves", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, coarse: true });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, coarse: true });
       const vibrate = vi.fn();
       Object.defineProperty(navigator, "vibrate", { configurable: true, value: vibrate });
       await h.touch(line(h.row("a")), { x: 10, y: 10 }, { x: 10, y: 10 }, 499);
@@ -457,7 +494,7 @@ describe("task rows", () => {
   describe("dragging", () => {
     // @tg: verifies:: [[openspec:task-rows#Dragging tasks#Touch device]]
     it("makes rows non-draggable on touch devices, where long-press opens the menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, coarse: true });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, coarse: true });
       expect(h.row("a").draggable).toBe(false);
       const el = line(h.row("a"));
       el.dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches: [{ clientX: 1, clientY: 1 }] }));
@@ -466,8 +503,8 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging tasks]]
-    it("makes rows draggable with a fine pointer, highlights drop targets, and disables dragging in batch mode", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "list" } });
+    it("makes rows draggable with a fine pointer, highlights drop targets, and keeps them draggable in batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "all" } });
       expect(h.row("a").draggable).toBe(true);
       const finish = await h.dragOver(h.row("a"), h.$(".sx-list-section[data-list='Work']")!);
       expect(h.$(".sx-list-section[data-list='Work']")!.classList).toContain("is-drag-over");
@@ -476,7 +513,187 @@ describe("task rows", () => {
       expect(h.lines("Work")).toEqual(["- [ ] a"]);
 
       await h.click(h.button("Batch"));
-      expect(h.row("b").draggable).toBe(false);
+      expect(h.row("b").draggable).toBe(true);
+    });
+  });
+
+  describe("dragging a batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "all" as const } });
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
+    const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+    const work = (h: Harness) => h.$(".sx-list-section[data-list='Work']")!;
+    const dialogItems = (h: Harness) => [...h.modal.contentEl.querySelectorAll("li")].map((li) => text(li));
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to another list]]
+    it("moves every selected task, shows them all as dragged and keeps batch mode and the selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      const finish = await h.dragOver(h.row("a"), work(h));
+      expect(["a", "b", "c"].map((t) => h.row(t).classList.contains("is-dragging"))).toEqual([true, false, true]);
+      await finish();
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Work"');
+      expect(h.ctx.batchMode).toBe(true);
+      expect(["a", "b", "c"].map((t) => h.row(t).classList.contains("is-selected"))).toEqual([true, false, true]);
+      expect(h.$$(".sx-task.is-dragging")).toEqual([]);
+      // One undo step
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to a list in the sidebar]]
+    it("ends batch mode after a drop on a list in the sidebar", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), h.railItem("Work"));
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection on]]
+    it("keeps the selection after a drop on the board, so it can be dragged again", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "", Errands: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), work(h));
+      await h.drag(h.row("c"), h.$(".sx-list-section[data-list='Errands']")!);
+      expect(h.lines("Errands")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag an unselected row in batch mode]]
+    it("drags only an unselected row and keeps batch mode and the selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("b"), work(h));
+      expect(h.lines("Work")).toEqual(["- [ ] b"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("drags only the row when it is the only selected one", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b", Work: "" }));
+      await select(h, "a");
+      await h.drag(h.row("a"), work(h));
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Selected subtask with its selected task]]
+    it("moves a selected subtask with its selected task, without asking", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "p", "s", "b");
+      await h.drag(h.row("b"), work(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Work"');
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Confirm turning subtasks into top-level tasks]]
+    it("asks before turning selected subtasks into top-level tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      expect(h.modal.titleEl.textContent).toBe("Turn subtasks into top-level tasks?");
+      expect(text(h.modal.contentEl.querySelector(".sx-modal-msg"))).toBe("The drag contains 1 subtask that will be turned into a top-level task:");
+      expect(dialogItems(h)).toEqual(['s in "p"']);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      await h.click(h.button("Turn subtasks into top-level tasks", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b"]);
+      expect(h.lines("Home")).toEqual(["- [ ] p"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Cancel turning subtasks into top-level tasks]]
+    it("changes nothing when the question is cancelled or closed", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+      // Closing the dialog (Escape) cancels as well
+      await h.drag(h.row("b"), work(h));
+      h.modal.close();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Long list of subtasks]]
+    it("lists the first 5 of more than 7 subtasks and the rest on request", async () => {
+      const subs = Array.from({ length: 9 }, (_, i) => `s${i + 1}`);
+      const h = await setup(opts({ Home: "- [ ] p\n" + subs.map((t) => `  - [ ] ${t}`).join("\n"), Work: "" }));
+      await expand(h, "p");
+      await select(h, ...subs);
+      await h.drag(h.row("s1"), work(h));
+      expect(dialogItems(h)).toEqual([...subs.slice(0, 5).map((t) => `${t} in "p"`), "and 4 more"]);
+      await h.click(h.button("and 4 more", h.modal.contentEl));
+      expect(dialogItems(h)).toEqual(subs.map((t) => `${t} in "p"`));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("lists up to 7 subtasks in full", async () => {
+      const subs = Array.from({ length: 7 }, (_, i) => `s${i + 1}`);
+      const h = await setup(opts({ Home: "- [ ] p\n" + subs.map((t) => `  - [ ] ${t}`).join("\n"), Work: "" }));
+      await expand(h, "p");
+      await select(h, ...subs);
+      await h.drag(h.row("s1"), work(h));
+      expect(dialogItems(h)).toEqual(subs.map((t) => `${t} in "p"`));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Do not ask in the future]]
+    it("stops asking after \"Do not ask in the future\"", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n  - [ ] t\n- [ ] b\n- [ ] c", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      await h.toggle(h.modal.contentEl.querySelector<HTMLInputElement>("input[type=checkbox]")!);
+      await h.click(h.button("Turn subtasks into top-level tasks", h.modal.contentEl));
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b"]);
+      expect(h.saved.confirmSubtasksToTopLevel).toBe(false);
+      await select(h, "t", "c");
+      await h.drag(h.row("c"), work(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b", "- [ ] t", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Selection of subtasks dropped on a task]]
+    it("drops a selection of subtasks on a task as its last subtasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s1\n  - [ ] s2\n  - [ ] s3\n- [ ] q\n  - [ ] r" }));
+      await expand(h, "p");
+      await select(h, "s1", "s3");
+      await h.drag(h.row("s3"), line(h.row("q")));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s2", "- [ ] q", "  - [ ] r", "  - [ ] s1", "  - [ ] s3"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("does not drop a selection with a top-level task on a task's subtasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] q\n  - [ ] r" }));
+      await expand(h, "p");
+      await expand(h, "q");
+      await select(h, "s", "b");
+      const drag = await h.dragAcross(h.row("s"), line(h.row("r")));
+      expect(h.$$(".is-drop-before, .is-drop-after, .is-drop-into")).toEqual([]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b", "- [ ] q", "  - [ ] r"]);
     });
   });
 
@@ -557,7 +774,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#One mark at a time]]
     it("marks only the end zone, not the list section around it", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const section = h.$(".sx-list-section[data-list='Home']")!;
       const end = h.$(".sx-task-drop-end", section)!;
       let drag = await h.dragAcross(h.row("a"), section);
@@ -572,7 +789,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Back from a row to a quadrant]]
     it("highlights a quadrant again after a subtask was over one of its rows", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] q" }, settings: { defaultSection: "quadrant" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] q" }, settings: { defaultSection: "matrix" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       const q4 = h.$(".sx-quad-card.q4")!;
       const drag = await h.dragAcross(h.row("s"), q4, line(h.row("q")));
@@ -580,6 +797,19 @@ describe("task rows", () => {
       await h.dragAcross(h.row("s"), line(h.row("q")), q4);
       expect(marks(h)).toEqual(["sx-quad-card:is-drag-over"]);
       await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Right half of a task's line]]
+    it("shows a line on the left half of a task's line and an outline on its right half", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all" } });
+      const p = line(h.row("p"));
+      // jsdom has no layout: the line is a box at 0 with no width, so x = 100 is its right half
+      const drag = await h.dragAcross(h.row("q"), [p, 0, 0], [p, 0, 100]);
+      expect(marks(h)).toEqual(["p:is-drop-into"]);
+      await drag.cancel();
+      const left = await h.dragAcross(h.row("q"), [p, 0, 100], [p, 0, 0]);
+      expect(marks(h)).toEqual(["p:is-drop-before"]);
+      await left.cancel();
     });
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
@@ -635,7 +865,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between rows in a card body]]
     it("drops a task between two rows of a list section and marks the top of an empty card body", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
       layOut([h.row("a", body), h.row("b", body)]);
       const drag = await h.dragAcross(h.row("w"), [body, 130]);
@@ -656,7 +886,7 @@ describe("task rows", () => {
     it("marks a place between two subtasks wherever a subtask is in an expanded task outside its line", async () => {
       const h = await setup({
         files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" },
-        settings: { defaultSection: "list" },
+        settings: { defaultSection: "all" },
       });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       await h.click(h.$(".sx-chevron", h.row("q"))!);
@@ -676,7 +906,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
     it("drops a subtask after the last subtask from the lower half of its line", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       await h.click(h.$(".sx-chevron", h.row("q"))!);
       for (const [title, top] of [["x", 100], ["y", 140]] as const) {
@@ -693,7 +923,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
     it("refuses a top-level task among the subtasks of an expanded task", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       const before = h.file("Home");
       const drag = await h.dragAcross(h.row("q"), [h.row("p"), 150]);
@@ -704,7 +934,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]
     it("does not highlight a sidebar list, list section or end zone for a dragged subtask", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       const work = h.$(".sx-list-section[data-list='Work']")!;
       const rail = h.$(".sx-rail-list-item[data-rail-key='lists:list:Home']")!;
@@ -717,7 +947,7 @@ describe("task rows", () => {
   describe("batch mode", () => {
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Select by clicking rows]]
     it("checks clicked rows and counts them in the bar", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("c")));
@@ -729,7 +959,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkboxes and closed drawer]]
     it("closes the drawer and shows checkboxes instead of circles", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(line(h.row("a")));
       expect(h.detail).not.toBeNull();
       await h.click(h.$(".sx-chevron", h.row("a"))!);
@@ -745,7 +975,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Deselect a row]]
     it("unchecks a selected row clicked again", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("b")));
@@ -761,7 +991,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Leave batch mode]]
     it("clears the selection when leaving batch mode", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.toggle(h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement);
@@ -776,7 +1006,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Batch mode from the mobile menu]]
     it("turns batch mode on from the ⋯ menu on a phone", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, coarse: true, width: 400 });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" }, coarse: true, width: 400 });
       await h.click(h.$(".sx-mobile-more-btn")!);
       await h.chooseMenu("Batch edit");
       expect(h.ctx.batchMode).toBe(true);
@@ -785,8 +1015,218 @@ describe("task rows", () => {
     });
   });
 
+  describe("batch selection per view", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    const checked = (h: Harness, title: string) => (h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement).checked;
+    const count = (h: Harness) => text(h.$(".sx-batch-count"));
+    const bar = (h: Harness, label: string) => h.click(h.button(label, h.$(".sx-batchbar")!));
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Selection kept when switching views]]
+    it("keeps a view's selection when switching away and back", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("My day"));
+      await h.click(h.railItem("All"));
+      expect(h.ctx.batchMode).toBe(true);
+      expect([checked(h, "a"), checked(h, "b"), checked(h, "c")]).toEqual([true, true, false]);
+      expect(count(h)).toBe("2 selected");
+      // the anchor is kept too: a Shift+click selects the range from "b"
+      await h.click(line(h.row("c")), { shiftKey: true });
+      expect([checked(h, "a"), checked(h, "b"), checked(h, "c")]).toEqual([false, true, true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Each view selects on its own]]
+    it("gives each view a selection of its own", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      expect(checked(h, "a")).toBe(false);
+      expect(count(h)).toBe("0 selected");
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("All"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, false]);
+      await h.click(h.railItem("My day"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([false, true]);
+      // a list opened on its own is a view of its own as well
+      await h.click(h.railItem("Home"));
+      expect(count(h)).toBe("0 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Leaving batch mode clears every view]]
+    it("clears the selection of every view when batch mode ends", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      await h.click(line(h.row("b")));
+      await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      expect(count(h)).toBe("0 selected");
+      await h.click(h.railItem("All"));
+      expect(count(h)).toBe("0 selected");
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([false, false]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Actions skip tasks the board no longer shows]]
+    it("leaves selected tasks the board doesn't show out of the count and the actions", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple\n- [ ] bread" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("apple")));
+      await h.click(line(h.row("bread")));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      expect(count(h)).toBe("1 selected");
+      await bar(h, "Complete");
+      expect(h.lines("Home")).toEqual(["- [x] apple ✅ 2026-12-05", "- [ ] bread"]);
+      expect(h.notices).toContain("Completed 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Dragging skips tasks the board no longer shows]]
+    it("drags only the selected tasks the board shows", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple pie\n- [ ] apple tart\n- [ ] bread", Work: "" }));
+      await h.click(h.button("Batch"));
+      for (const t of ["apple pie", "apple tart", "bread"]) await h.click(line(h.row(t)));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      await h.drag(h.row("apple pie"), h.railItem("Work"));
+      expect(h.lines("Work")).toEqual(["- [ ] apple pie", "- [ ] apple tart"]);
+      expect(h.lines("Home")).toEqual(["- [ ] bread"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Hidden tasks count again once shown]]
+    it("counts a hidden selected task again once the board shows it", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple\n- [ ] bread" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("apple")));
+      await h.click(line(h.row("bread")));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      expect(count(h)).toBe("1 selected");
+      await h.type(h.$(".sx-search") as HTMLInputElement, "");
+      expect(checked(h, "bread")).toBe(true);
+      expect(count(h)).toBe("2 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Collapsed cards and tasks still count]]
+    it("counts and changes selected tasks in collapsed cards and under collapsed tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      await h.click(line(h.row("s")));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-list-sec-head")!);
+      expect(h.queryRow("p")).toBeNull();
+      expect(count(h)).toBe("2 selected");
+      await bar(h, "Complete");
+      expect(h.lines("Home")).toEqual(["- [x] p ✅ 2026-12-05", "  - [x] s ✅ 2026-12-05"]);
+    });
+  });
+
+  describe("global batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, batchSelectionScope: "global" as const } });
+    const checked = (h: Harness, title: string) => (h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement).checked;
+    const count = (h: Harness) => text(h.$(".sx-batch-count"));
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#One selection for all views]]
+    it("shares one selection between views", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My day"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, false]);
+      expect(count(h)).toBe("1 selected");
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("All"));
+      expect([checked(h, "a"), checked(h, "b")]).toEqual([true, true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#Actions change tasks of other views]]
+    it("applies batch actions to selected tasks of other views too", async () => {
+      const h = await setup(opts({ Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }));
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("b")));
+      await h.click(h.railItem("My day"));
+      await h.click(line(h.row("a")));
+      expect(h.queryRow("b")).toBeNull();
+      expect(count(h)).toBe("2 selected");
+      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05", "- [x] b ✅ 2026-12-05"]);
+      expect(h.notices).toContain("Completed 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#Count in the header]]
+    it("shows the number of selected tasks next to the batch button", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await h.click(h.button("Batch"));
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      const chip = h.$(".sx-header-batch-chip")!;
+      expect(text(chip)).toBe("2 tasks selected");
+      expect(chip.closest(".sx-header")).not.toBeNull();
+      await h.click(h.button("Exit batch"));
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#No header count per view]]
+    it("shows no header count with a selection per view", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      expect(count(h)).toBe("2 selected");
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+    });
+  });
+
+  describe("selection count chips", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    const rowChip = (row: HTMLElement) => line(row).querySelector(".sx-batch-chip");
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#Chip in a card header]]
+    it("shows the number of selected tasks, subtasks included, in the card header", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] q", Work: "- [ ] w" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      expect(text(h.$(".sx-list-section[data-list='Home'] .sx-batch-chip"))).toBe("1 task selected");
+      await h.click(line(h.row("s")));
+      expect(text(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head .sx-batch-chip"))).toBe("2 tasks selected");
+      expect(h.$(".sx-list-section[data-list='Work'] .sx-batch-chip")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#Chip in a task row]]
+    it("shows the number of selected subtasks in their parent's row", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s1\n  - [ ] s2\n    - [ ] deep" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("s2")));
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+      expect(rowChip(h.row("s1"))).toBeNull();
+      // the parent's own selection doesn't count
+      await h.click(line(h.row("p")));
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      expect(text(rowChip(h.row("p")))).toBe("2 tasks selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Selection count chips#No chip without a selection]]
+    it("shows no chip while nothing is selected or outside batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s" }));
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.button("Batch"));
+      expect(h.$(".sx-batch-chip")).toBeNull();
+      await h.click(line(h.row("s")));
+      expect(h.$$(".sx-batch-chip")).toHaveLength(2);
+      await h.click(h.button("Exit batch"));
+      expect(h.$(".sx-batch-chip")).toBeNull();
+    });
+  });
+
   describe("task menu of a batch selection", () => {
-    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "all" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
     const select = async (h: Harness, ...titles: string[]) => {
       await h.click(h.button("Batch"));
       for (const t of titles) await h.click(line(h.row(t)));
@@ -803,13 +1243,24 @@ describe("task rows", () => {
       expect(h.ctx.batchMode).toBe(false);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Copy the selection from a row's menu]]
+    it("copies every selected task from a selected row's menu and ends batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Copy (Ctrl+C)");
+      expect(h.clipboard.text).toBe("- [ ] a\n- [ ] c");
+      expect(h.notices).toContain("Copied 2 tasks");
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu items of a batch selection]]
     it("offers the actions that apply to several tasks", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "- [ ] c" }));
       await h.click(h.$(".sx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
       // Home holds every selected task, so it is left out
       expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
       await h.chooseMenu("Move to list", "Work");
@@ -862,6 +1313,50 @@ describe("task rows", () => {
     });
   });
 
+  describe("edit details in batch mode", () => {
+    const opts = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" as const } };
+    const select = async (h: Harness, ...titles: string[]) => {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+    const selected = (h: Harness) => h.$$(".sx-task.is-selected").map((el) => text(el.querySelector(".sx-task-title")));
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Edit details of an unselected row]]
+    it("opens the drawer for an unselected row and keeps the selection", async () => {
+      const h = await setup(opts);
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Edit details");
+      expect((h.$(".sx-detail textarea[data-focus-key=title]") as HTMLTextAreaElement).value).toBe("b");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      // only the batch selection is highlighted, not the task open in the drawer
+      expect(selected(h)).toEqual(["a", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Edit details of the only selected row]]
+    it("opens the drawer for the only selected row", async () => {
+      const h = await setup(opts);
+      await select(h, "a");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Edit details");
+      expect((h.$(".sx-detail textarea[data-focus-key=title]") as HTMLTextAreaElement).value).toBe("a");
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Close the drawer in batch mode]]
+    it("returns to batch mode when the drawer closes", async () => {
+      const h = await setup(opts);
+      await select(h, "a");
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Edit details");
+      await h.click(h.$(".sx-detail button[data-focus-key=close]")!);
+      expect(h.$(".sx-detail")).toBeNull();
+      expect(h.ctx.batchMode).toBe(true);
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+  });
+
   describe("row frame", () => {
     // The row's own element: its border, the glow's hit ring (a pseudo-element, which events target it with) and the
     // space around its subtasks. jsdom has no layout, so tests click the element itself.
@@ -869,7 +1364,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row frame#Open the drawer from the frame]]
     it("opens the drawer when the row's border is clicked", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(frame(h.row("b")));
       expect(h.detail).not.toBeNull();
       expect(h.row("b").classList).toContain("is-selected");
@@ -877,7 +1372,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row frame#Select in batch mode from the frame]]
     it("toggles and range-selects rows from their frames in batch mode", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "all" } });
       const box = (x: string) => h.$(".sx-batch-chk", h.row(x)) as HTMLInputElement;
       const checked = () => ["a", "b", "c", "d", "e"].filter((x) => box(x).checked);
       await h.click(h.button("Batch"));
@@ -896,7 +1391,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row frame#Space around subtasks]]
     it("acts on the parent when the space beside its subtasks is clicked, and on a subtask when it is clicked", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("parent"))!);
       await h.click(frame(h.row("parent")));
       expect(h.row("parent").classList).toContain("is-selected");
@@ -908,7 +1403,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Row frame#Glow is clickable]]
     it("gives a selected row a hit ring over its border and glow", async () => {
-      await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width: 1200 });
+      await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 1200 });
       const rules = [...document.styleSheets].flatMap((sh) => [...sh.cssRules]) as CSSStyleRule[];
       const ring = rules.find((r) => r.selectorText === ".sx-task.is-selected::after");
       const sel = rules.find((r) => r.selectorText === ".sx-task.is-selected");
@@ -923,7 +1418,7 @@ describe("task rows", () => {
   });
 
   describe("batch range selection", () => {
-    const FIVE = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "list" as const } };
+    const FIVE = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d\n- [ ] e" }, settings: { defaultSection: "all" as const } };
     const SHIFT = { shiftKey: true };
     const CTRL = { ctrlKey: true };
     const CTRL_SHIFT = { ctrlKey: true, shiftKey: true };
@@ -1062,6 +1557,32 @@ describe("task rows", () => {
       expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click beside the checkbox]]
+    it("treats a click between the checkbox and the start of the title as a click on the checkbox", async () => {
+      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: "on" } });
+      await h.click(h.button("Batch"));
+      // jsdom has no layout: give each line a 44px high row, its checkbox 17px at 14px from the left, the title text at 42px
+      const rect = (left: number, top: number, width: number, height: number) =>
+        ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
+      for (const x of ["a", "b", "c", "d", "e"]) {
+        const l = line(h.row(x));
+        l.getBoundingClientRect = () => rect(0, 0, 400, 44);
+        box(h, x).getBoundingClientRect = () => rect(14, 13.5, 17, 17);
+        l.querySelector<HTMLElement>(".sx-task-text")!.getBoundingClientRect = () => rect(42, 9, 300, 26);
+        l.querySelector<HTMLElement>(".sx-title-text")!.getBoundingClientRect = () => rect(42, 12, 60, 20);
+      }
+      await h.click(line(h.row("a")));
+      expect(checked(h)).toEqual(["a"]);
+      // left of c's checkbox, and right up to 20px into its title text: toggles c like the checkbox would
+      await h.click(line(h.row("c")), { clientX: 4, clientY: 40 });
+      expect(checked(h)).toEqual(["a", "c"]);
+      await h.click(line(h.row("c")), { clientX: 61, clientY: 4 });
+      expect(checked(h)).toEqual(["a"]);
+      // further into the title text: a plain click, which selects only that row
+      await h.click(line(h.row("d")), { clientX: 62, clientY: 22 });
+      expect(checked(h)).toEqual(["d"]);
+    });
+
     describe("entering batch mode with Shift+click", () => {
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click starts batch mode]]
       it("turns batch mode on, closes the drawer and selects only the clicked row", async () => {
@@ -1088,7 +1609,7 @@ describe("task rows", () => {
 
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click on a subtask]]
       it("turns batch mode on with a Shift+click on a subtask and makes it the anchor", async () => {
-        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child\n  - [ ] other\n  - [ ] last" }, settings: { defaultSection: "list" } });
+        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child\n  - [ ] other\n  - [ ] last" }, settings: { defaultSection: "all" } });
         await h.click(h.$(".sx-chevron", h.row("parent"))!);
         const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
         line(h.row("child")).dispatchEvent(down);
@@ -1114,7 +1635,7 @@ describe("task rows", () => {
   });
 
   describe("batch selection of subtasks", () => {
-    const TREE = { files: { Home: "- [ ] a\n- [ ] p\n  - [ ] s1\n  - [ ] s2\n- [ ] b\n  - [ ] t" }, settings: { defaultSection: "list" as const } };
+    const TREE = { files: { Home: "- [ ] a\n- [ ] p\n  - [ ] s1\n  - [ ] s2\n- [ ] b\n  - [ ] t" }, settings: { defaultSection: "all" as const } };
     const ALL = ["a", "p", "s1", "s2", "b", "t"];
     const box = (h: Harness, title: string) => h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement;
     const shown = (h: Harness) => h.$$(".sx-task").map((r) => text(h.$(".sx-title-text", r)));
@@ -1249,7 +1770,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Deselect a whole card]]
     it("deselects all rows of a card whose rows are all selected", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("w")));
       await h.toggle(all(listHead(h, "Home"))!);
@@ -1262,7 +1783,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Partly selected card]]
     it("shows a partly selected card as indeterminate and completes the selection on click", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       const box = () => all(listHead(h, "Home"))!;
       expect(box().indeterminate).toBe(false);
@@ -1298,7 +1819,7 @@ describe("task rows", () => {
     it("skips completed tasks in a collapsed group and doesn't collapse the section", async () => {
       const h = await setup({
         files: { Home: "- [ ] a\n- [ ] b\n- [x] done ✅ 2026-12-04" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.button("Batch"));
       await h.toggle(all(listHead(h, "Home"))!);
@@ -1339,7 +1860,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Collapsed card]]
     it("keeps the checkbox of a collapsed list section", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(h.$(".sx-col-name", listHead(h, "Home"))!);
       expect(h.$(".sx-list-section[data-list='Home'] > .sx-list-sec-body")).toBeNull();
@@ -1350,10 +1871,10 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card]]
     it.each([
-      ["kanban columns", { defaultSection: "list", boardLayout: "kanban" }, null, ".sx-col-head", 2],
-      ["unscheduled list sections", { defaultSection: "undated" }, null, ".sx-list-sec-head", 1],
-      ["recurring columns", { defaultSection: "repeat" }, null, ".sx-col-head", 1],
-      ["matrix quadrants", { defaultSection: "quadrant" }, null, ".sx-quad-head", 1],
+      ["kanban columns", { defaultSection: "all", boardLayout: "kanban" }, null, ".sx-col-head", 2],
+      ["unscheduled list sections", { defaultSection: "unscheduled" }, null, ".sx-list-sec-head", 1],
+      ["recurring columns", { defaultSection: "recurring" }, null, ".sx-col-head", 1],
+      ["matrix quadrants", { defaultSection: "matrix" }, null, ".sx-quad-head", 1],
       // the schedule has no Batch button: batch mode stays on when switching from another board
       ["the schedule's all-day section", { defaultSection: "day" }, "Schedule", ".sx-timeline-allday-head", 1],
     ] as const)("shows the checkbox in %s", async (_, settings, switchTo, headSel, n) => {
@@ -1407,7 +1928,7 @@ describe("task rows", () => {
       ["desktop", 1200],
       ["phone", 700],
     ])("gives the row checkbox the circle's size and margins (%s)", async (_, width) => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, width });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width });
       obsidianCheckboxRule();
       const circle = box(h.$(".sx-circle", h.row("a"))!);
       await h.click(h.button("Batch"));
@@ -1419,7 +1940,7 @@ describe("task rows", () => {
       ["desktop", 1200],
       ["phone", 700],
     ])("gives a subtask's checkbox the size and margins of its smaller circle (%s)", async (_, width) => {
-      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] s" }, settings: { defaultSection: "list" }, width });
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] s" }, settings: { defaultSection: "all" }, width });
       obsidianCheckboxRule();
       await h.click(h.$(".sx-chevron", h.row("a"))!);
       const circle = box(h.$(".sx-circle", h.row("s"))!);
@@ -1436,9 +1957,9 @@ describe("task rows", () => {
     ])("lines the header checkbox up with the row checkboxes (%s)", async (_, width) => {
       const boards = [
         [{ defaultSection: "week" }, null, "sx-day-card-head"],
-        [{ defaultSection: "list" }, null, "sx-list-sec-head"],
-        [{ defaultSection: "list", boardLayout: "kanban" }, null, "sx-col-head"],
-        [{ defaultSection: "quadrant" }, null, "sx-quad-head"],
+        [{ defaultSection: "all" }, null, "sx-list-sec-head"],
+        [{ defaultSection: "all", boardLayout: "kanban" }, null, "sx-col-head"],
+        [{ defaultSection: "matrix" }, null, "sx-quad-head"],
         [{ defaultSection: "day" }, "Schedule", "sx-timeline-allday-head"],
       ] as const;
       for (const [settings, switchTo, headClass] of boards) {
@@ -1462,6 +1983,49 @@ describe("task rows", () => {
         expect(px(css(head).columnGap) + px(css(all).marginRight), headClass).toBe(firstColumn + px(row.columnGap));
         expect(px(css(all).marginRight), headClass).toBeGreaterThan(0);
       }
+    });
+  });
+
+  describe("goals in the task menu", () => {
+    const GOALS = { "Shixu/Goals/Learn Rust.md": "", "Shixu/Goals/Ship v2.md": "" };
+    const ALL = { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } };
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link from the menu]]
+    it("links the task to a goal chosen in Goals", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", ...GOALS }, settings: ALL });
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      expect(h.menuItem("Goals").submenu!.titles()).toEqual(["Learn Rust", "Ship v2", "New goal"]);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Remove from the menu]]
+    it("checks the goals of the task and removes one when chosen", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]", ...GOALS }, settings: ALL });
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      const sub = h.menuItem("Goals").submenu!;
+      expect(sub.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Ship v2"]);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link a subtask]]
+    it("links a subtask from its own menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] Release\n  - [ ] Write changelog", ...GOALS }, settings: ALL });
+      await h.click(h.$(".sx-chevron", h.row("Release"))!);
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("Write changelog"))!);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] Release", "  - [ ] Write changelog [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Past goal of the task]]
+    it("offers a past goal the task names, checked", async () => {
+      const h = await setup({ files: { Home: "- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01", "Shixu/Goals/Ship v1.md": "---\nstate: reached\n---\n", "Shixu/Goals/Ship v2.md": "" }, settings: ALL });
+      await h.click(h.$(".sx-done-head")!);
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      const sub = h.menuItem("Goals").submenu!;
+      expect(sub.titles()).toEqual(["Ship v1", "Ship v2", "New goal"]);
+      expect(sub.items.find((i) => i.title === "Ship v1")!.checked).toBe(true);
     });
   });
 });

@@ -132,8 +132,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:b6b6eb5f4fb8"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:b6b6eb5f4fb8"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:74020b0f0f6c"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:74020b0f0f6c"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -201,7 +201,7 @@ $task-two-rows-max: 480px;
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
 // row's backgrounds are translucent tints. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:b6b6eb5f4fb8"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:74020b0f0f6c"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -546,7 +546,7 @@ $task-two-rows-max: 480px;
 
 // A small folder icon before the list name: Lucide's "folder" drawn as a mask in the text color, so rows need no
 // setIcon() call
-// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:b6b6eb5f4fb8"}
+// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:74020b0f0f6c"}
 .sx-root .sx-task-meta > .sx-task-list::before {
   content: "";
   flex-shrink: 0;
@@ -823,7 +823,7 @@ $task-two-rows-max: 480px;
   text-align: right;
   font-size: 12px;
   color: var(--sx-meta-ink);
-  @include phone {
+  @include view-phone {
     width: auto !important;
     flex: 0 0 auto !important;
     font-size: 11px !important;
@@ -839,7 +839,7 @@ $task-two-rows-max: 480px;
   // Clean white panels without colored borders + crisp, distinct layered floating shadows (Apple / Google
   // Material 3 strong hierarchy)
   gap: 18px;
-  @include phone {
+  @include view-phone {
     max-width: 100% !important;
     width: 100% !important;
     gap: 14px !important;
@@ -857,7 +857,7 @@ $task-two-rows-max: 480px;
   .theme-dark & {
     @include card-surface-dark;
   }
-  @include phone {
+  @include view-phone {
     border-radius: 14px !important;
   }
 }
@@ -872,7 +872,7 @@ $task-two-rows-max: 480px;
   cursor: pointer;
   // Align card padding with the header's left/right baselines
   padding: 13px 16px 10px;
-  @include phone {
+  @include view-phone {
     padding: 11px 12px 8px !important;
     -webkit-tap-highlight-color: transparent;
     @include no-select;
@@ -1159,7 +1159,7 @@ $task-two-rows-max: 480px;
 
 .sx-list-sec-body {
   padding: 4px 12px 12px;
-  @include phone {
+  @include view-phone {
     padding: 4px 8px 10px !important;
   }
 }
@@ -1203,4 +1203,13 @@ $task-two-rows-max: 480px;
     user-select: none;
     pointer-events: none;
   }
+}
+
+// A cut task until it is pasted (see task/clipboard.ts): dimmed, with a dashed frame
+.sx-task.is-cut > .sx-task-line {
+  opacity: 0.45;
+}
+
+.sx-task.is-cut {
+  border-style: dashed;
 }

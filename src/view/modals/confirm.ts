@@ -15,6 +15,8 @@ export class ConfirmModal extends Modal {
       title: string;
       message: string;
       confirmText?: string;
+      /** Text of the button that closes the dialog without confirming (default "Cancel") */
+      cancelText?: string;
       danger?: boolean;
       onConfirm: () => void | Promise<void>;
     }
@@ -29,7 +31,8 @@ export class ConfirmModal extends Modal {
     this.contentEl.createDiv("sx-modal-msg").setText(this.opts.message);
 
     const btns = this.contentEl.createDiv("sx-modal-btns");
-    btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => this.close());
+    const cancelText = this.opts.cancelText || tr("common.cancel");
+    btns.createEl("button", { cls: "sx-btn", text: cancelText, attr: { "aria-label": withShortcut(cancelText, "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => this.close());
     const okBtn = btns.createEl("button", {
       cls: this.opts.danger ? "sx-btn sx-btn-danger-solid" : "sx-btn-primary",
       text: this.opts.confirmText || tr("common.ok"),

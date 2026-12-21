@@ -26,8 +26,8 @@ SHALL switch between them and the choice SHALL be saved.
 The list layout SHALL show one collapsible section per list in list order, with the list's icon (opens
 "List appearance"), name, number of open tasks, a `+` button (new task in this list), a `⋯` menu and
 the list menu on right-click. Clicking the section header SHALL collapse or expand it for the session.
-While a search, tag or quick filter (other than "All" and "Favorites") is active, lists without
-matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which move to that list.
+While a context (or "Unassigned") is chosen, or a search, tag or quick filter (other than "All" and
+"Favorites") is active, lists without matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which move to that list.
 
 #### Scenario: Filter hides empty lists
 - **GIVEN** only the list `Work` has important tasks
@@ -72,9 +72,14 @@ matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which m
 - **WHEN** the user picks the tag `#errand`
 - **THEN** only the `Home` section is shown
 
+#### Scenario: Chosen context hides empty lists
+- **GIVEN** the context `Work` with the tag `work`, and only the list `Work` has tasks tagged `#work`
+- **WHEN** the user chooses `Work`
+- **THEN** only the `Work` section is shown
+
 #### Scenario: All keeps empty lists
 - **GIVEN** the list `Home` has no tasks to show
-- **WHEN** the quick filter is "All" and no search or tag filter is active
+- **WHEN** the quick filter is "All", no context is chosen and no search or tag filter is active
 - **THEN** the `Home` section is shown, with the line "Add task" and no task rows
 
 #### Scenario: Drop on a section

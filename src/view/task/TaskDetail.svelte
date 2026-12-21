@@ -1,5 +1,6 @@
 <script lang="ts">
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
+  import { reportChange, reportMove, reportReschedule, reportToggle } from "../hints/report";
   import { Menu, Notice } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
@@ -13,16 +14,19 @@
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { TaskHost } from "../host.svelte";
   import { icon, swipeClose, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import GoalPicker from "../controls/GoalPicker.svelte";
+  import { goalChips } from "../goalChips";
+  import type { GoalSuggest } from "../suggest/goal";
 
-  // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:fd429814e830"}
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
-  let { ctx, list, task }: { ctx: ShixuViewContext; list: ListInfo; task: TaskNode } = $props();
+  let { ctx, list, task }: { ctx: TaskHost; list: ListInfo; task: TaskNode } = $props();
 
   let root: HTMLElement;
 
@@ -32,6 +36,7 @@
     return {
       ...task,
       tags: [...(task.tags || [])],
+      goals: goalChips(ctx.store, task, list),
       subs: task.children.map((c) => ({ id: c.id, title: c.title, done: c.status !== " " })),
     };
   });
@@ -46,8 +51,8 @@
   const doneKey = $derived("detail:" + t.id);
   const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
   // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks
-  // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]]
-  // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]] {reviewed: "fp:0fe0ff040c4d"}
+  // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:0fe0ff040c4d"}
   let subsCollapsed = $state(untrack(() => task.children.length === 0));
 
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
@@ -60,7 +65,7 @@
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
 
-  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:0fe0ff040c4d"}
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
@@ -90,13 +95,16 @@
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input, textarea")) active.blur();
     void ctx.flushPendingEdits().then(async () => {
-      if (markDone && task.status === " ") await ctx.store.toggle(task.id);
+      if (markDone && task.status === " ") {
+        reportToggle(ctx.store, task.id, "drawer");
+        await ctx.store.toggle(task.id);
+      }
       if (ctx.selectedId === task.id) ctx.selectedId = null;
     });
   }
 
   // Tooltips of the buttons name their shortcuts: Escape closes the drawer (see keyboard.ts), Ctrl/Cmd+Shift+Enter completes the task
-  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:0fe0ff040c4d"}
   const tips = {
     close: withShortcut(tr("view.close"), "Esc"),
     complete: withShortcut(tr("common.complete"), "Mod+Shift+Enter"),
@@ -106,7 +114,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
-  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:0fe0ff040c4d"}
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -115,7 +123,7 @@
       if (!target.matches(".sx-detail-title")) {
         if (!(target instanceof HTMLInputElement)) return;
         if (!["text", "date", "time"].includes(target.type)) return;
-        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-detail-list-input")) return;
+        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-goal-input, .sx-detail-list-input")) return;
       }
       ev.preventDefault();
       saveAndClose(false);
@@ -164,7 +172,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:0fe0ff040c4d"}
   function onTitleChange(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
@@ -278,7 +286,10 @@
   // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
   function quickDate(date: string | null) {
     if (date === null) void ctx.store.update(task.id, { due: null, startDate: null });
-    else void ctx.store.postpone(task.id, date);
+    else {
+      reportReschedule(ctx.store, task.id, date, "drawer");
+      void ctx.store.postpone(task.id, date);
+    }
   }
 
   /** Toolbar of the quick date buttons: arrow keys / Home / End only move focus, the whole group takes a single Tab stop */
@@ -327,7 +338,7 @@
   }
 
   // Open and completed subtasks are sorted separately; a move places the subtask next to another one in the file
-  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]] {reviewed: "fp:0fe0ff040c4d"}
   const reorderSubs = sortable((id, targetId, after) => ctx.store.reorderSibling(id, targetId, after));
 
   // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
@@ -344,10 +355,11 @@
 
   // ---------- List, tags and actions ----------
 
-  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:4ef466c4a095"}
+  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:0fe0ff040c4d"}
   async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();
+    reportMove(ctx.store, task.id, targetName, "drawer");
     const movedId = await ctx.store.moveTask(task.id, targetName);
     if (movedId) {
       ctx.selectedId = movedId;
@@ -371,7 +383,7 @@
   }
 
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
-  function registerModEnter(s: ListSuggest | TagSuggest) {
+  function registerModEnter(s: ListSuggest | TagSuggest | GoalSuggest) {
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close();
@@ -412,8 +424,15 @@
     }
   }
 
+  // Goals: pills of the task's goal links, an input that adds one; saved at once
+  // @tg: implements:: [[openspec:goals#Goals in the drawer]] {reviewed: "fp:0fe0ff040c4d"}
+  function openGoal(link: string) {
+    void ctx.app.workspace.openLinkText(link, list.path);
+  }
+
   // @tg: implements:: [[openspec:task-detail#Drawer footer]] {reviewed: "fp:fd429814e830"}
   async function remove() {
+    reportChange(task.id, "delete", "drawer");
     await ctx.store.remove(task.id);
     ctx.selectedId = null;
     new Notice(tr("common.deleted"));
@@ -425,7 +444,7 @@
   let completedOnAnchor = $state<HTMLElement | null>(null);
 
   /** Right-click menu of "Complete" (open tasks only): complete yesterday, or on a date picked in a popover */
-  // @tg: implements:: [[openspec:task-detail#Completing on another day]]
+  // @tg: implements:: [[openspec:task-detail#Completing on another day]] {reviewed: "fp:0fe0ff040c4d"}
   function openCompleteMenu(ev: MouseEvent) {
     if (task.status !== " ") return;
     ev.preventDefault();
@@ -449,7 +468,10 @@
 
   function completeOn(date: string) {
     completedOnAnchor = null;
-    if (task.status === " ") void ctx.store.toggle(task.id, false, date);
+    if (task.status === " ") {
+      reportToggle(ctx.store, task.id, "drawer");
+      void ctx.store.toggle(task.id, false, date);
+    }
   }
 
   function cancelCompletedOn() {
@@ -647,6 +669,20 @@
       {/each}
       <input class="sx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
     </div>
+
+    <div class="sx-detail-label">{tr("goals.goals")}</div>
+    <div class="sx-detail-goals">
+      <GoalPicker
+        app={ctx.app}
+        store={ctx.store}
+        pills={t.goals}
+        chosen={() => ctx.store.goalsOf(task, list)}
+        onAdd={(g) => void ctx.store.setTaskGoal(task.id, g, true)}
+        onRemove={(link) => void ctx.store.removeGoalLink(task.id, link)}
+        onOpen={openGoal}
+        onSuggest={registerModEnter}
+      />
+    </div>
   </div>
 
   <div class="sx-detail-btns">
@@ -655,13 +691,19 @@
       {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
-      onclick={() => void ctx.store.toggle(task.id)}
+      onclick={() => {
+        reportToggle(ctx.store, task.id, "drawer");
+        void ctx.store.toggle(task.id);
+      }}
       oncontextmenu={openCompleteMenu}
     >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
     {#if t.status === " "}
-      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => void ctx.store.toggle(task.id, true)}>{tr("view.failed")}</button>
+      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => {
+        reportToggle(ctx.store, task.id, "drawer", true);
+        void ctx.store.toggle(task.id, true);
+      }}>{tr("view.failed")}</button>
     {/if}
     <button class="sx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
     <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>

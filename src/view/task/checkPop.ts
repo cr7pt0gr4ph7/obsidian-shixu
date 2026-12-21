@@ -2,11 +2,12 @@
 // (starting while the circle still pops) and the rows below move up into its place. The task is completed and saved
 // at the click, but the store shows it as open until the animation has played, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
+import { reportToggle } from "../hints/report";
 import { Platform } from "obsidian";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import { platformChoiceApplies } from "../../settings";
-import type { ShixuViewContext } from "../context.svelte";
+import type { TaskHost } from "../host.svelte";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
 export const CHECK_POP_MS = 280;
@@ -73,7 +74,7 @@ function closeGap(row: HTMLElement): Animation | null {
   );
 }
 
-const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.status === " ";
+const isOpen = (ctx: TaskHost, id: string) => ctx.store.find(id)?.task.status === " ";
 
 /**
  * Toggle a task from its circle. Checking an open task completes and saves it at once, then plays the pop, slides
@@ -81,9 +82,10 @@ const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.s
  * the view shows it completed afterwards. Reopening a task, or any toggle with reduced motion or with the
  * "checkingAnimation" setting off on this device, happens at once. Further clicks while the animation plays are ignored.
  */
-// @tg: implements:: [[openspec:task-rows#Checking animation]]
-export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: HTMLElement) {
+// @tg: implements:: [[openspec:task-rows#Checking animation]] {reviewed: "fp:902d7e25021d"}
+export async function toggleFromCircle(ctx: TaskHost, id: string, row?: HTMLElement) {
   if (popping.has(id)) return;
+  reportToggle(ctx.store, id, "circle");
   if (!isOpen(ctx, id) || reducedMotion() || !platformChoiceApplies(ctx.store.getSettings().checkingAnimation, Platform.isMobile)) {
     void ctx.store.toggle(id);
     return;

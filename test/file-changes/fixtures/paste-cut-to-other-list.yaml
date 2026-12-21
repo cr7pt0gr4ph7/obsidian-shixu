@@ -1,0 +1,64 @@
+# @tg: verifies:: [[openspec:task-clipboard#Pasting cut tasks#Cut and paste to another list]]
+description: A cut task pasted after a task of another list moves there with its block id, note and subtask
+changes:
+  - type: paste
+    cut:
+      - text: Plan
+    after: { text: "- [ ] a" }
+    to: { file: Home.md }
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Plan ➕ 2026-12-01 [postponed::2] ^plan
+        > the outline
+        - [ ] Outline
+      - [ ] Other
+    after: |
+      # Work
+
+      - [ ] Other
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+    after: |
+      # Home
+
+      - [ ] a
+      - [ ] Plan ➕ 2026-12-01 [postponed::2] ^plan
+        > the outline
+        - [ ] Outline
+      - [ ] b
+tasks:
+  before:
+    Work.md:
+      - title: Plan
+        createdAt: 2026-12-01
+        postponed: 2
+        blockId: plan
+        note:
+          - the outline
+        subtasks:
+          - title: Outline
+      - title: Other
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Work.md:
+      - title: Other
+    Home.md:
+      - title: a
+      - title: Plan
+        createdAt: 2026-12-01
+        postponed: 2
+        blockId: plan
+        note:
+          - the outline
+        subtasks:
+          - title: Outline
+      - title: b

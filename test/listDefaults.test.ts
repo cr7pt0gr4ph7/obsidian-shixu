@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "../src/listDefaults";
-import { setFrontmatterProps, splitFrontmatter } from "../src/store";
+import { replaceFrontmatterProp } from "../src/store";
 
 describe("list defaults", () => {
   // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter]]
@@ -62,36 +62,24 @@ describe("list defaults", () => {
 });
 
 describe("frontmatter line editing for list defaults", () => {
+  const set = (fm: string, key: string, value: string | null) => replaceFrontmatterProp(fm, [key], value === null ? null : [`${key}: ${value}`]);
+
   // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Block list is replaced]]
-  it("replaces a block list together with its item lines", () => {
-    expect(setFrontmatterProps("---\ndefault-tags:\n  - out\nicon: star\n---\n", [["default-tags", "[out, errand]"]])).toBe(
-      "---\ndefault-tags: [out, errand]\nicon: star\n---\n"
-    );
-    expect(setFrontmatterProps("---\ndefault-tags: # mine\n- out\n- home\nicon: star\n---\n", [["default-tags", "[x]"]])).toBe(
-      "---\ndefault-tags: [x]\nicon: star\n---\n"
-    );
+  it("replaces a block list together with its item lines, in its place", () => {
+    expect(set("---\ndefault-tags:\n  - out\nicon: star\n---\n", "default-tags", "[out, errand]")).toBe("---\ndefault-tags: [out, errand]\nicon: star\n---\n");
+    expect(set("---\na: 1\ndefault-tags: # mine\n- out\n- home\nicon: star\n---\n", "default-tags", "[x]")).toBe("---\na: 1\ndefault-tags: [x]\nicon: star\n---\n");
   });
 
   // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Removing a default]]
   it("removes a property with its continuation lines and keeps all other lines byte for byte, also with CRLF", () => {
-    expect(setFrontmatterProps("---\r\nicon: star\r\ndefault-date: today\r\nnote: |\r\n  keep\r\n---\r\n", [["default-date", null]])).toBe(
-      "---\r\nicon: star\r\nnote: |\r\n  keep\r\n---\r\n"
-    );
-    expect(setFrontmatterProps("---\na: 1\ndefault-tags:\n  - out\n  - home\nb:   2  # c\n---\n", [["default-tags", null]])).toBe("---\na: 1\nb:   2  # c\n---\n");
+    expect(set("---\r\nicon: star\r\ndefault-date: today\r\nnote: |\r\n  keep\r\n---\r\n", "default-date", null)).toBe("---\r\nicon: star\r\nnote: |\r\n  keep\r\n---\r\n");
+    expect(set("---\na: 1\ndefault-tags:\n  - out\n  - home\nb:   2  # c\n---\n", "default-tags", null)).toBe("---\na: 1\nb:   2  # c\n---\n");
   });
 
-  it("keeps an indented line after a one-line value", () => {
-    expect(setFrontmatterProps("---\ncolor: green\n  icon: nested\n---\n", [["color", "teal"]])).toBe("---\ncolor: teal\n  icon: nested\n---\n");
-  });
-
-  it("keeps an emptied frontmatter as an empty block, reads it back and adds to it", () => {
-    const empty = setFrontmatterProps("---\ndefault-date: today\n---\n", [["default-date", null]]);
-    expect(empty).toBe("---\n---\n");
-    expect(splitFrontmatter(`${empty}# Errands\n`)).toEqual({ frontmatter: "---\n---\n", body: "# Errands\n" });
-    expect(setFrontmatterProps(empty, [["default-date", "tomorrow"]])).toBe("---\ndefault-date: tomorrow\n---\n");
-  });
-
-  it("creates no frontmatter for a removal only", () => {
-    expect(setFrontmatterProps("", [["default-date", null]])).toBe("");
+  it("appends a missing default, creates a missing block and removes a block left empty", () => {
+    expect(set("---\n# shopping\ncolor: teal\n---\n", "default-date", "tomorrow")).toBe("---\n# shopping\ncolor: teal\ndefault-date: tomorrow\n---\n");
+    expect(set("", "default-date", "today")).toBe("---\ndefault-date: today\n---\n");
+    expect(set("---\ndefault-date: today\n---\n", "default-date", null)).toBe("");
+    expect(set("", "default-date", null)).toBe("");
   });
 });

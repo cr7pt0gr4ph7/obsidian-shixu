@@ -609,7 +609,8 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn:not(.clickable-icon) {
+.sx-root button.sx-sec-add-btn:not(.clickable-icon),
+.sx-root button.sx-sec-more-btn:not(.clickable-icon) {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -635,13 +636,15 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn svg {
+.sx-root button.sx-sec-add-btn svg,
+.sx-root button.sx-sec-more-btn svg {
   width: 14px;
   height: 14px;
 }
 
-.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon) {
-  // Day card "Reset manual sort" button sits to the left of "+"
+.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon),
+.sx-root button.sx-sec-add-btn + button.sx-sec-more-btn:not(.clickable-icon) {
+  // Day card "Reset manual sort" button sits to the left of "+", the `⋯` button to its right
   margin-left: 2px;
 }
 
@@ -838,5 +841,31 @@
   }
   &.is-drop-after::after {
     bottom: -1px;
+  }
+}
+
+// The handle at the view's left edge that shows the sidebar again while "Toggle sidebar" hides it (desktop layout only;
+// the phone layout always has the drawer)
+.sx-rail-handle {
+  flex: 0 0 12px;
+  width: 12px;
+  // Obsidian gives buttons a fixed height: stretch over the view's full height instead
+  height: auto;
+  align-self: stretch;
+  padding: 0;
+  margin: 0;
+  // Obsidian's button styles are more specific than one class
+  border: none !important;
+  border-right: 1px solid var(--sx-border) !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+  cursor: e-resize;
+  transition: background 0.14s ease;
+  &:hover {
+    background: var(--sx-primary-soft) !important;
+  }
+  @include rail-drawer-desc {
+    display: none !important;
   }
 }

@@ -6,7 +6,7 @@ import { css, settle, setup, text } from "./harness";
 import { dragRow } from "../view/sortable";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 
 async function open(h: Harness, title: string) {
@@ -108,6 +108,40 @@ describe("task detail", () => {
       await h.click(line(h.row("a")));
       expect(h.detail).toBeNull();
       expect(h.$(".sx-drawer-backdrop")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Opening and closing#Batch mode closes the drawer]]
+    it("saves pending edits and stays closed after batch mode, entered with the drawer open, ends", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+      await open(h, "a");
+      await h.type(field<HTMLTextAreaElement>(h, "note"), "remember");
+      await h.click(h.button("Batch"));
+      expect(h.detail).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  > remember", "- [ ] b"]);
+      await h.press("Escape", {}, document.body);
+      expect(h.ctx.batchMode).toBe(false);
+      expect(h.detail).toBeNull();
+      expect(h.ctx.selectedId).toBeNull();
+
+      // Leaving batch mode with its button doesn't bring the drawer back either
+      await open(h, "a");
+      await h.click(h.button("Batch"));
+      await h.click(h.button("Exit batch"));
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Opening and closing#Memos and Statistics close the drawer]]
+    it("stays closed after switching to Statistics or Memos and back", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      for (const sec of ["stats", "memos"] as const) {
+        await open(h, "a");
+        h.ctx.setSection(sec);
+        await settle();
+        expect(h.detail).toBeNull();
+        h.ctx.setSection("all");
+        await settle();
+        expect(h.detail).toBeNull();
+      }
     });
 
     // @tg: verifies:: [[openspec:task-detail#Opening and closing#Close button]]

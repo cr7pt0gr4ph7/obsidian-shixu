@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures]
 ---
 # Data model
 
@@ -46,13 +46,27 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 - defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
 
+### List figures
+
+Five computed properties in a list file's frontmatter (`shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done`), counted over its top-level tasks for Bases and Dataview.
+
+They are written only while "Write list figures to frontmatter" is on.
+
+Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
+
+The list dashboard is a `.base` file the plugin writes once, on request ([[src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `shixu_next_due` and `today()`.
+
+- defines:: [[openspec:list-figures#List figures]]
+- defines:: [[openspec:list-figures#Writing the list figures]]
+- defines:: [[openspec:list-figures#Figures in all lists]]
+- defines:: [[openspec:list-figures#List dashboard]]
 ### List defaults
 
 What a new top-level task in a list starts with, kept in two properties of the list file's frontmatter: `default-date` (`today`, `tomorrow`, `in N days` or a weekday) and `default-tags` (e.g. `[out, errand]`).
 
 They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is relative and resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead. Other values are ignored and left in the file ([[src/listDefaults.ts#parseDefaultDate]], [[src/listDefaults.ts#parseDefaultTags]]).
 
-The section "New tasks" of the list dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[src/store.ts#setFrontmatterProps]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
+The section "New tasks" of the list dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[src/store.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
 
 - defines:: [[openspec:task-lists#List defaults in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list defaults]]
@@ -115,9 +129,12 @@ Batch actions are the exception: subtasks can be selected one by one, see [[task
 
 ### Subtask
 
-A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written two spaces deeper per level, and move, copy and delete together with their parent.
+A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written one level deeper, and move, copy and delete together with their parent.
+
+The setting "Subtask indentation" chooses what one level is: a tab by default, two or four spaces. Any indentation is read.
 
 - defines:: [[openspec:task-file-format#Subtasks and note lines]]
+- defines:: [[openspec:task-file-format#Subtask indentation]]
 
 ### Note
 
@@ -251,9 +268,13 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields for important, urgent, shelved, postponed and order, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+The keys of the inline fields for important, urgent, shelved, postponed, order and goal, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+
+The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
 - defines:: [[openspec:task-file-format#Configurable field names]]
+- defines:: [[openspec:settings#Goal field and property name settings]]
+- defines:: [[openspec:settings#Initial goal settings]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]
 - defines:: [[openspec:settings#Markdown field settings]]
 

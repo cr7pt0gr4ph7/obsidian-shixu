@@ -59,6 +59,12 @@ Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. S
 
 * **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick.
 
+### 🔎 Search with a Query Language
+
+The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `context:Home`, `is:important`, `status:open` or `date:this-week`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
+
+> **Changed:** several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
+
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
 * Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly.
@@ -110,6 +116,26 @@ Two more properties say what a new task in the list starts with: `default-date` 
 
 Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown fields → Use emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
+### 📊 List figures for Bases and Dataview
+
+With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Shixu saves a list it also keeps five figures in the list file's frontmatter:
+
+```yaml
+shixu_open: 5             # open top-level tasks
+shixu_done: 12            # completed top-level tasks
+shixu_progress: 71        # done / (open + done), in percent
+shixu_next_due: 2026-12-22  # earliest date of an open task that is not shelved
+shixu_last_done: 2026-12-18 # latest completion date
+```
+
+Subtasks and failed tasks are not counted, and a missing date leaves the value empty. The progress counts all completed tasks of the list, so it differs from the list rows on the Statistics page, which count completions of the last 30 days. The figures depend only on the tasks, never on today's date: a Bases formula such as `shixu_next_due < today()` shows whether a list is overdue without any file being written.
+
+- The figures are updated only when you change a list in Shixu (including undo and automatic postponing), in the same write. After you edit a list file by hand, its figures stay as they were until the list's next change in Shixu, or until you run the command **Update list figures**. Values you change by hand are overwritten; Shixu never reads them.
+- Turning the setting on asks whether to write the figures to all lists now; turning it off asks whether to remove them from all lists. Both are also buttons under the setting (**Update all lists**, **Remove from all lists**), and both change only the figure lines of each file. While the setting is off, existing figure lines are left alone.
+- If two devices change the same list while offline, the sync tool may merge the figure lines into values that fit neither, or leave Git conflict markers in the frontmatter; the next change to the list in Shixu writes correct figures again.
+- **Create list dashboard** (a command and a button under the setting) writes a ready-made Bases file, `Lists.base` in the task folder by default, with a table of all lists and cards of the lists with open tasks. It needs Obsidian 1.9 or later with the Bases core plugin. An existing file is never overwritten.
+- With Dataview: `TABLE shixu_open, shixu_progress, shixu_next_due FROM "Shixu/Tasks"` (use your task folder).
+
 ## 💻 Desktop & Mobile Experience
 
 |  | Desktop | Mobile |
@@ -129,6 +155,12 @@ Important and urgent are written as the `⏫` / `🔺` emojis shown above when *
 | `Ctrl/Cmd + Z` | Undo last task action |
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
 | `Esc` | Close detail drawer, exit batch/zoom mode, or clear search & tag filter |
+
+These keys work while the Shixu view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Shixu`); none has a hotkey by default, and their ids stay the same across versions:
+
+* **Anywhere in Obsidian:** open the task panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), Quick add task, Search tasks, Copy daily / weekly / monthly report.
+* **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout, Undo last change.
+* **On the task shown in the detail drawer** (or, in batch mode, on all ticked tasks where it makes sense): Complete or reopen, Mark failed, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Toggle important / urgent, Move to list… (with a searchable list picker), Delete, Open in its file.
 
 ## 📦 Installation
 
@@ -254,6 +286,14 @@ Notes:
 * **PC 与移动端双端深度打磨**：桌面端支持快捷键与拖拽；移动端配备 48px 单行顶栏、侧滑 `☰` 抽屉、40×40px 大触控圆圈、500ms 长按快捷菜单、手势滑闭与底部安全区避让。
 
 * **界面语言**：跟随 Obsidian 的语言设置——选择中文（简体 / 繁體）时显示中文界面，选择其他任何语言时显示英文界面（切换语言后需重启 Obsidian）。
+
+### ⌨️ 快捷键与命令
+
+在视图获得焦点时：`N` 新建事项、`/` 搜索、`↑` / `↓` 选择事项、空格完成、`Ctrl/Cmd + Z` 撤销、`Esc` 关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+
+* **任何位置可用**：打开任务面板或各视图（含待排期、重复、备忘录）、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报。
+* **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局、撤销上一步操作。
+* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、标记失败、改期到今天 / 明天、顺延一周、搁置或取消搁置、切换重要 / 紧急、移动到清单…（带搜索的清单选择器）、删除、在文件中打开。
 
 ### 📦 安装方式
 

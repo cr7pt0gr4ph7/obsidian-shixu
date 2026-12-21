@@ -214,12 +214,51 @@ export class FakeVault extends Events {
   }
 }
 
+/**
+ * Obsidian's link resolution, as far as the plugin uses it: a link text is a path from the vault root (with or without
+ * `.md`), else the name of a note (the one with the shortest path wins)
+ */
+export class FakeMetadataCache {
+  constructor(private vault: FakeVault) {}
+  getFirstLinkpathDest(linkpath: string, _sourcePath: string): TFile | null {
+    const p = linkpath.trim();
+    if (!p) return null;
+    const files = this.vault.getMarkdownFiles();
+    const withMd = /\.md$/i.test(p) ? p : `${p}.md`;
+    const exact = files.find((f) => f.path.toLowerCase() === withMd.toLowerCase());
+    if (exact) return exact;
+    const name = withMd.slice(withMd.lastIndexOf("/") + 1).toLowerCase();
+    const byName = files.filter((f) => f.name.toLowerCase() === name && (!p.includes("/") || f.path.toLowerCase().endsWith("/" + withMd.toLowerCase())));
+    return byName.sort((a, b) => a.path.length - b.path.length)[0] ?? null;
+  }
+  /** The shortest link text that resolves to the file: its name if no other note has it, else its path */
+  fileToLinktext(file: TFile, _sourcePath: string, omitMdExtension = true): string {
+    const same = this.vault.getMarkdownFiles().filter((f) => f.name.toLowerCase() === file.name.toLowerCase());
+    const text = same.length > 1 ? file.path : file.name;
+    return omitMdExtension ? text.replace(/\.md$/i, "") : text;
+  }
+}
+
 export class FakeFileManager {
   /** Paths moved to the trash */
   trashed: string[] = [];
+  /** Obsidian's "Automatically update internal links": wikilinks to a renamed note are rewritten in every note */
+  updateLinks = false;
   constructor(private vault: FakeVault) {}
   async renameFile(file: TAbstractFile, newPath: string) {
+    const oldPath = file.path;
     await this.vault.rename(file, newPath);
+    if (!this.updateLinks || !(file instanceof TFile)) return;
+    const oldNoExt = oldPath.replace(/\.md$/i, "");
+    const oldName = oldNoExt.slice(oldNoExt.lastIndexOf("/") + 1);
+    const newNoExt = file.path.replace(/\.md$/i, "");
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`\\[\\[(${esc(oldNoExt)}|${esc(oldName)})(?=[|#^\\]])`, "gi");
+    for (const f of this.vault.getMarkdownFiles()) {
+      const text = this.vault.text(f.path) ?? "";
+      const next = text.replace(re, (_m, target: string) => `[[${target.includes("/") ? newNoExt : file.basename}`);
+      if (next !== text) await this.vault.modify(f, next);
+    }
   }
   async trashFile(file: TAbstractFile) {
     this.trashed.push(file.path);
@@ -230,6 +269,8 @@ export class FakeFileManager {
 /** A workspace leaf holding one view; `openFile` puts a fake Markdown view in it */
 export class FakeLeaf {
   view: View | null = null;
+  /** Where the leaf is: a tab in the main area, or the left or right sidebar */
+  side: "main" | "left" | "right" = "main";
   /** Files opened in this leaf with their open state */
   opened: { path: string; state?: unknown }[] = [];
   constructor(public app: FakeApp) {}
@@ -294,13 +335,28 @@ export class FakeWorkspace extends Events {
     }
     return this.activeLeaf;
   }
+  /** Whether the right and left sidebars are collapsed */
+  rightCollapsed = true;
+  leftCollapsed = true;
+  /** A new leaf in the right sidebar (`getRightLeaf(false)`) */
+  getRightLeaf(_split: boolean) {
+    const leaf = new FakeLeaf(this.app);
+    leaf.side = "right";
+    this.leaves.push(leaf);
+    return leaf;
+  }
+  /** Brings the leaf to the front and expands the sidebar it is in */
   async revealLeaf(leaf: FakeLeaf) {
     this.revealed.push(leaf);
+    if (leaf.side === "right") this.rightCollapsed = false;
+    if (leaf.side === "left") this.leftCollapsed = false;
   }
   setActiveLeaf(leaf: FakeLeaf, _opts?: { focus?: boolean }) {
+    const changed = this.activeLeaf !== leaf;
     this.activeLeaf = leaf;
     const el = (leaf.view as unknown as { contentEl?: HTMLElement })?.contentEl;
     if (_opts?.focus && el) el.focus();
+    if (changed) this.trigger("active-leaf-change", leaf);
   }
   getActiveViewOfType<T>(type: abstract new (...args: never[]) => T): T | null {
     const v = this.activeLeaf?.view;
@@ -314,9 +370,39 @@ export class FakeWorkspace extends Events {
   }
 }
 
+/** A hotkey as Obsidian stores it */
+export interface FakeHotkey {
+  modifiers: string[];
+  key: string;
+}
+
+/**
+ * Obsidian's hotkey manager (`app.hotkeyManager`, not public API): `customKeys` holds the hotkeys the user bound in the
+ * Hotkeys settings by full command id (`shixu:view-new-task`); `getHotkeys` returns them, or undefined when the user
+ * never changed the command's hotkeys
+ */
+export class FakeHotkeyManager {
+  customKeys: Record<string, FakeHotkey[]> = {};
+  defaultKeys: Record<string, FakeHotkey[]> = {};
+  getHotkeys(id: string): FakeHotkey[] | undefined {
+    return this.customKeys[id];
+  }
+  getDefaultHotkeys(id: string): FakeHotkey[] | undefined {
+    return this.defaultKeys[id];
+  }
+  /** What the Hotkeys settings do: bind `hotkeys` (e.g. "Alt+B", "Mod+Shift+F") to the command, or remove its hotkeys with none */
+  bind(id: string, ...hotkeys: string[]) {
+    this.customKeys[id] = hotkeys.map((h) => {
+      const parts = h.split("+");
+      return { modifiers: parts.slice(0, -1), key: parts[parts.length - 1] };
+    });
+  }
+}
+
 export class FakeApp {
   vault = new FakeVault();
   fileManager = new FakeFileManager(this.vault);
+  metadataCache = new FakeMetadataCache(this.vault);
   workspace: FakeWorkspace;
   scope = new Scope();
   /** Obsidian's settings window (not public API): records which tab was opened */
@@ -331,10 +417,15 @@ export class FakeApp {
     },
   };
 
+  /** Obsidian's hotkey manager (not public API); tests set it to null for an Obsidian that has none */
+  hotkeyManager: FakeHotkeyManager | null = new FakeHotkeyManager();
+
   // Plugin registrations (see the Plugin stand-in in test/obsidian-stub.ts)
   __viewFactories = new Map<string, (leaf: unknown) => View>();
-  __commands: { id: string; name: string; callback?: () => unknown }[] = [];
-  __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown }[] = [];
+  __commands: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void; hotkeys?: unknown[] }[] = [];
+  __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown; el: HTMLElement | null }[] = [];
+  /** Obsidian's status bar, with the items plugins added */
+  __statusBar: HTMLElement | null = typeof document !== "undefined" ? document.createElement("div") : null;
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
   __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };
 

@@ -40,7 +40,7 @@ list's other properties already live.
   pasting of many tasks) get the list's defaults by the same order.
 - Subtasks, tasks moved into the list, the next occurrence of a repeating task, imported tasks and
   lines written in the file by hand are not changed by the defaults.
-- The names of the two properties are configurable under Settings → "Markdown fields" → "Field
+- The names of the two properties are configurable under Settings → "Markdown settings" → "Field
   names" → "List properties", next to the icon and color property names.
 - Tasks added from the "Add task" line of a card or column get the list's defaults like any task
   added without the dialog; a day card's date wins over the default date.
@@ -71,7 +71,7 @@ None.
   a default in the dialog (or writes them by hand). No file changes on update.
 - Code: frontmatter reading and line editing, `setListAppearance` and `addTask` in `src/store.ts`;
   `src/view/modals/ListAppearance.svelte` and `AddTask.svelte`; the settings defaults and the
-  "Markdown fields" section (`src/settings.ts`, `src/settings-view.ts`); both locale files.
+  "Markdown settings" section (`src/settings.ts`, `src/settings-view.ts`); both locale files.
 - Other planned changes: "Project header for a list" renames the dialog to "Details" and adds its
   own section and properties; this change does not rename the dialog and can land before or after
   it. "Automation rules" covers "a task with `#work` goes to the list Work"; rules that pick the

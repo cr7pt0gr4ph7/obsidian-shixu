@@ -190,6 +190,8 @@ The shadowed built-in name no longer works for its built-in field. Lines written
 
 Changing folders, field names, the date emoji or the format options re-reads the lists but rewrites no file. A list takes the new form only the next time the plugin saves it for another reason.
 
+The subtask indentation does not even re-read them, since it only changes how lists are written.
+
 A settings change can never damage or mass-edit the vault, and is easy to revert.
 
 <option outcome="rejected">
@@ -197,6 +199,8 @@ A settings change can never damage or mass-edit the vault, and is easy to revert
 Migrating every list file at once: consistent files immediately, but a large, surprising edit across the vault and its sync history.
 
 </option>
+
+One exception: turning "Write list figures to frontmatter" on or off asks whether to write the figures to all lists or remove them from all lists. The toggle itself rewrites nothing; only a confirmed answer does, and it changes only the figure lines (see [[decisions#Computed list figures in the frontmatter]]).
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[decisions#Read leniently, write canonically]]
@@ -417,7 +421,7 @@ A color and icon the user applies in "List appearance" are written into the list
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
-The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#saveListProperties]].
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#saveListProperties]].
 
 <option outcome="rejected">
 
@@ -502,7 +506,7 @@ A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently
 
 An automatic color or a name-based icon is therefore never written into a file just because the user set a default, and "Apply" without changes writes nothing. With the appearance toggle off, a changed color or icon goes to the settings and a changed default to the file; the settings entry of a property is removed only when that property is written to the file.
 
-A property is replaced or removed together with its continuation lines when its own line holds no value (a block list as Obsidian's Properties editor writes it) or starts a block scalar; every other line stays byte for byte.
+A default is replaced or removed together with the indented and `- ` lines below it, so a block list as Obsidian's Properties editor writes it goes as a whole ([[src/store.ts#replaceFrontmatterProp]], shared with the goals of a list); every other line stays byte for byte, and a block left empty is removed.
 
 <option outcome="rejected">
 
@@ -582,6 +586,8 @@ The sidebar, filters, sort mode, undo and the detail drawer are shared by all bo
 One Obsidian view per board: users could place boards side by side, but filters, undo and the sidebar would be duplicated.
 
 </option>
+
+The Today panel is the one other view type: it has no sidebar, search, filters, undo or drawer of its own, so none of them is duplicated (see [[decisions#Today panel as a second view type]]).
 
 - motivated_by:: [[view#Section]]
 
@@ -711,7 +717,9 @@ Where it applies:
 - Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
-Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).
+- Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
+
+The column headers of "Recurring" have no `⋯`: their menu holds only "New task", which is the `+` button in the header itself.
 
 <option outcome="rejected">
 
@@ -1033,6 +1041,8 @@ Deciding by the widest task board's header in every section: all sections would 
 
 </option>
 
+The boards, task groups and the detail drawer follow the view's width as well, through a class of their own (see [[decisions#Phone rules follow a class on the view]]).
+
 - motivated_by:: [[view#Phone layout]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
 
@@ -1126,7 +1136,29 @@ The notice tells the user that files were changed while they were not looking at
 
 The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
 
-The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`.
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code when a run allows it, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`. Claude Code is used only when a manual run turns it on, because its calls cost money and time that an automatic rebuild after every push should not spend: without `claude_resolve`, a pull request that does not merge automatically (with the recorded resolutions) is left out; without `claude_fix`, so is one whose merge does not build. Turning off `build_conflicts` skips the build of merges whose conflicts were resolved, so `claude_fix` then never applies. With `build_all`, every merge is built, also those without conflicts, and a pull request whose merge breaks the build is left out. The options are part of the manifest, so changing them rebuilds an unchanged branch. The line after each pull request's log group names the turns, tokens, time and cost its Claude Code calls used, and with `agent_transcripts` (on by default, not part of the manifest) each call's transcript is a log group of its own. The run's summary lists the merged pull requests and those left out, with the reason, as `#<number> (<title>)` links to the pull requests on GitHub. The run's log starts with the workflow parameters: the event, the inputs as given and the values the rebuild uses. It then lists every open pull request the API returned with why it was taken or skipped, then the pull requests it will try to merge, in order; each merge's output is a collapsible group, followed by a line saying whether the pull request was merged or left out. The recorded resolutions and per-PR files are pushed to `v2-staging-rerere` after each pull request, so a cancelled or timed-out run keeps the work Claude Code has done; the manifest is updated only when the whole build finishes, so the next run does not mistake a cancelled build for an up-to-date one.
+
+A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `npm run build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
+
+Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment. Each Claude Code call is limited in time, turns and cost (by default 1 minute, 30 turns and 1 USD to resolve conflicts; 2 minutes, 60 turns and 3 USD to fix a build); a manual run can set all six limits with its inputs, which the script checks before it starts, and the limits are part of the manifest. A call that hits a limit has not finished, so the pull request is left out, with the limit named in the summary, instead of spending more on it. Claude Code runs its commands in its sandbox, which the workflow sets up with bubblewrap and socat; without the sandbox its Bash tool does not start, and it could not even stage a resolved file.
+
+<option id="build-resolved-merges" outcome="chosen">
+
+Build each merge whose conflicts were resolved and let Claude Code fix a failing build once, leaving the pull request out if that fails.
+
+</option>
+
+<option id="fixups-patch" outcome="chosen">
+
+Keep the repairs beyond the conflicted lines as a per-PR patch, amended into the merge commit until it stops applying.
+
+</option>
+
+<option id="keep-failing-builds" outcome="rejected">
+
+Keep a merge whose build still fails and only flag it: `v2-staging` would stop building, which makes it useless for trying the open work together.
+
+</option>
 
 <option id="rebuild-from-scratch" outcome="chosen">
 
@@ -1446,3 +1478,1035 @@ Svelte state per board for the marked target, as the matrix and the schedule had
 Every board marks drops the same way, so a change to the look or to the rules applies everywhere.
 
 </consequence>
+
+## Search query modeled after Obsidian
+
+The search box reads Obsidian's grammar (words, phrases, `OR`, `-`, groups, regular expressions, `name:value`, square brackets) and gives it task-sized meaning: `file:` is the list's file, `content:` title and note, `line:` one line.
+
+`section:` and `block:` are reported as not supported instead of being searched as text, so a pasted Obsidian query fails visibly.
+
+- motivated_by:: [[constraints#Obsidian search syntax]] {weight: primary}
+
+<option id="own-syntax" outcome="rejected">
+
+A syntax of our own (`@list`, `!important`): shorter, but nobody can guess it and it needs its own escaping.
+
+</option>
+
+<option id="tasks-plugin-filters" outcome="rejected">
+
+The Tasks plugin's line-based filters (`due before tomorrow`): readable, but one filter per line does not fit a search box and there are no free text terms.
+
+</option>
+
+## Query and filter controls stay separate
+
+The typed query (`ctx.query`) and the tag, list, quick and matrix filters stay separate states that must all pass; a click never writes into the box, and the query is one pill. Decided by the user.
+
+Writing filters into the query would mean editing free text that may hold `OR` and parentheses on every click, and a tag tap would open the collapsed search box on phones.
+
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
+
+## Queries test one task at a time
+
+A query is tested against each task and subtask on its own; a top-level task is shown when it or a task below it matches. This is what search and the tag filter did before, so `-#x` still hides only tasks tagged directly.
+
+`call status:open` thus needs both on the same task, instead of a done task whose subtask happens to be open. The tag and context operators are the exception, see [[decisions#Tag and context operators reach subtasks like the tag filter]].
+
+## Query tree with a canonical text
+
+Every query text reads into a tree that keeps word versus phrase, nesting and order and drops only spelling; every tree writes one canonical text that reads back as the same tree. Requested by the user.
+
+The parser must therefore not flatten (`(a b) c` stays nested), and a word escapes every character that would change it, every colon included (`10\:30`), so adding an operator later cannot change a stored query.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
+
+## Unreadable terms are error nodes
+
+A term that cannot be read becomes an `error` node in its place, holding its complete text as typed and a problem code; the terms around it are read as usual. Chosen by the user.
+
+The node holds no position and no message, which would differ between a text and its canonical form. One error for the whole text was rejected: it would hide every readable term.
+
+A dangling `OR` and a stray `)` cannot be such nodes, since they mean something else between other terms; they are left out silently, like an open quote is closed.
+
+- motivated_by:: [[decisions#Query tree with a canonical text]] {weight: primary}
+
+## Queries with problems match leniently in the view
+
+The search box filters by the tree without its `error` nodes (and what they leave empty), so rows follow the query while a term is wrong or unfinished.
+
+`queryTasks` for other plugins returns nothing for a query with a problem, so a plugin never acts on more tasks than its query meant.
+
+- motivated_by:: [[decisions#Unreadable terms are error nodes]] {weight: primary}
+
+## Exact tags in queries
+
+`tag:#work` matches only `#work`, like a click on the tag; `tag:#work/` matches the tags nested below it. Decided by the user, so that click and query agree.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary}
+- -contradicts:: [[constraints#Obsidian search syntax]] {reason: "Obsidian's tag: includes nested tags; listed under the differences in docs/search-syntax.md"}
+
+## No due operator
+
+`date:` matches the planned span from start date to date (so `date:today` equals the "Today" quick filter); comparisons use the date itself. There is no `due:`, so that a later deadline field can take the name. Decided by the user.
+
+- motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
+
+## English operator names
+
+Operator names and their fixed values are English only; Chinese date words work as values. Decided by the user.
+
+Inside square brackets a field name is looked up like in a task line, and the tree and canonical text hold the English operator, so stored queries do not depend on the settings.
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: secondary}
+- motivated_by:: [[decisions#Configured field names shadow built-in names]] {weight: secondary}
+
+## Context operator looks up contexts by name
+
+`context:Work` holds the context's name, not its tags; the contexts are looked up when the query is compiled, case ignored, and a name that is no context matches nothing. Asked for by the user, case-insensitive.
+
+A stored query thus keeps its meaning when a context's tags change, in line with [[decisions#English operator names]]. Whether subtasks count follows [[decisions#Tag and context operators reach subtasks like the tag filter]].
+
+- motivated_by:: [[decisions#Contexts stored in the settings]] {weight: primary}
+
+## Tag and context operators reach subtasks like the tag filter
+
+`tag:` and `context:` match a task when it or a task below it has the tag (or is in the context), and under an odd number of `-` only the task itself, as the positive and negative tag filters do. Decided by the user.
+
+`tag-any:` / `context-any:` always include the tasks below, `tag-self:` / `context-self:` never; the tree holds this as the node's `reach`. The display rule (a parent is shown for a matching subtask) stays separate.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary, note: "typed tag: and a tag click agree"}
+- supersedes:: [[decisions#Context operator looks up contexts by name]] {reason: "the context operator first always included subtasks, also under -"}
+
+<option id="always-deep" outcome="rejected">
+
+Subtasks always count (as `context:` first did): `-context:Work` then hides a project for one tagged step, unlike the negative tag filter.
+
+</option>
+
+<option id="always-self" outcome="rejected">
+
+Only the task itself (as `tag:` first did): `title:call tag:#x` then misses a task whose subtask carries the tag, unlike the positive tag filter.
+
+</option>
+
+
+## Nest a task on the right half of a row's line
+
+A top-level task dropped on the right half of another top-level task's line becomes that task's last subtask; the left half keeps reordering and moving. The selector "Drop on the right half of a task to make it a subtask" can turn it off per device.
+
+[[src/view/task/dragDrop.ts#nestsHere]] decides from the pointer's x against the middle of the row's line; [[src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the same outline a dragged subtask gets and drops through [[src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The list and day order targets of the row return early on the right half, so only one place is marked. Drops in the subtask area of an expanded task, outside its line, are unchanged: that is the deferred change `drop-task-among-subtasks`.
+
+- motivated_by:: [[decisions#One drop mark, on the innermost target]]
+
+<option outcome="chosen">
+
+Split the line in halves left and right: reordering is about the vertical position, so the horizontal one is free, and the right half matches the indent a subtask gets.
+
+## Commands are available only where they act
+
+Commands that act on the view or its selected task check, through `checkCallback`, that the Shixu view is the active tab (and that there is a task to act on); elsewhere Obsidian hides them from the palette and ignores their hotkeys.
+
+A hotkey such as Alt+T can then mean something else in a note, and a key pressed in a note never changes a task the user is not looking at. Commands that open the view, search and copy reports work everywhere, since they make sense from a note. "Undo last change" is a view command: undoing from a note would change a file the user cannot see.
+
+<option outcome="rejected">
+
+Commands that are always available and show a notice ("Open the Shixu view first"): they clutter the palette in every note.
+
+</option>
+
+<option outcome="rejected">
+
+A modifier key while dropping: it cannot be seen before the drop, and Obsidian's drag events give no hint of it on every platform.
+
+</option>
+
+<consequence kind="risk">
+
+Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
+
+</consequence>
+
+## Top-level and whole-tree groups in queries
+
+`is:(…)` tests its query on the top-level task alone, also when a subtask is tested, so that no subtask brings its parent in; `has:(…)` tests it on the task and each task below it, on its own. Asked for by the user, who chose "top-level only".
+
+Inside both, `tag:` and `context:` look at the one task tested, so `has:(is:subtask context:Work)` finds tasks with a subtask in "Work" and not those only in it themselves. A word after `is:` or `has:` keeps its old meaning, so the groups are always written in parentheses.
+
+- motivated_by:: [[decisions#Tag and context operators reach subtasks like the tag filter]] {weight: primary, note: "a way to say which task a part of the query is about"}
+
+<option id="tested-task" outcome="rejected">
+
+`is:(…)` on whichever task is tested: `is:(context:Work)` would still show a parent through its subtask, which is what the group is meant to rule out.
+
+</option>
+
+## Readable section names
+
+The view's sections are named after what they show (`all`, `matrix`, `unscheduled`, `recurring`, `memos`) in the code and in the saved "Default view", instead of the earlier keys `list`, `quadrant`, `undated`, `repeat` and `memo`.
+
+The plugin API, `obsidian://` links and new commands will show section names to script authors and in links, where `list` meaning "All" would be a lasting source of mistakes. Renaming once, before anything outside the plugin depends on the names, leaves one vocabulary. Old saved values are read forever and replaced on the next save, without a settings version; see [[settings#Settings and language#Settings#Section names]].
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: secondary}
+
+<option outcome="rejected">
+
+Keep the internal keys and map them to public names in the API and in links: no migration, but two vocabularies forever, and every new entry point needs the table.
+
+</option>
+
+<option outcome="chosen">
+
+A single list's section keeps its key `single-list`. Renaming it to `list` would give the old value `list` ("All") a second meaning in saved settings and in readers' memory of the code.
+
+</option>
+
+<option outcome="chosen">
+
+The command ids (`open-list`, `open-quadrant`, ...) stay: Obsidian stores hotkeys per command id, so renaming them would silently drop the user's hotkeys.
+
+</option>
+
+<option outcome="rejected">
+
+A settings version number with one-time migrations: more machinery than one string needs. New versions never save an old name, so an old name always means the old section.
+
+</option>
+
+<consequence kind="risk">
+
+A device with an older plugin version that reads a synced `data.json` with a new name does not know it and shows "My day" until it is updated.
+
+</consequence>
+
+## Computed list figures in the frontmatter
+
+While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `shixu_…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
+
+The figures are a pure function of the list's top-level tasks ([[src/store.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[src/store.ts#setFrontmatterProps]] inside [[src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `shixu_next_due:` so the set of lines and the property types stay the same. The prefix `shixu_` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[src/store.ts#TaskStore#updateAllListFigures]], [[src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
+
+<option outcome="rejected">
+
+Store clock-dependent figures (overdue count, days left, completions in the last 30 days): they change at midnight without a task change, so every device would rewrite many files each day. Overdue is a formula in the dashboard instead (`shixu_next_due` before `today()`).
+
+</option>
+
+<option outcome="rejected">
+
+Recompute and write the figures after every re-read: a change arriving by sync would make the receiving device write, and a file open in the editor would be rewritten while the user types. Deferred to the open change `refresh-list-figures-after-edits`.
+
+</option>
+
+<option outcome="rejected">
+
+Remove the date lines when there is no date: the lines would come and go, move to the end when re-added, and Bases would lose the column type for files without them.
+
+</option>
+
+<option outcome="rejected">
+
+Configurable property names as for `icon` and `color`: the dashboard and users' own bases depend on the names, and a rename would leave the old lines in every file. Underscores, because Bases reads `shixu-open` as a subtraction.
+
+</option>
+
+<option outcome="rejected">
+
+Remove the figures on the next save of each list after the toggle is turned off: files would change as a side effect of a setting, at unpredictable times. With the toggle off the lines are ordinary frontmatter, written back unchanged.
+
+</option>
+
+<option outcome="rejected">
+
+No bulk actions, figures appear as lists are changed: the dashboard would stay half empty for lists that are rarely touched, and turning the feature off would leave lines only a search-and-replace removes.
+
+</option>
+
+<consequence kind="bad">
+
+Figures are outdated after hand edits in the Markdown editor until the list's next save in the plugin or "Update list figures"; the setting's description says so.
+
+</consequence>
+
+<consequence kind="risk">
+
+Two devices that change the same list offline both change the same frontmatter lines; a sync merge may leave a value that fits neither, or Git conflict markers, until the next save. Undoing a step from before a removal brings that file's figures back, correct for the restored tasks.
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "line-level edits; no file change without a user action"}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary, note: "bulk actions leave hand-written task lines alone"}
+
+## Features report events, hints interpret them
+
+Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `src/hints/`, so hints can be tuned without touching features.
+
+One event can feed several hints, and patterns can cross components (a drag in one card, a menu in another). The event map is typed, so a wrong name or data fails the build. Changes are reported right before they happen, while the task still has its old state, and name the task by its list and title as well, since ids change when a list is read again.
+
+<option outcome="rejected">
+
+Calling `plugin.hints.show("batch-actions")` from feature code after counting there: spreads counters and thresholds over many components and can't see patterns across them.
+
+</option>
+
+<option outcome="rejected">
+
+Deriving everything from the store's `update` events: they don't say how a change was made (menu, drag, circle) and say nothing about navigation or dialogs.
+
+</option>
+
+<option outcome="rejected">
+
+Obsidian's workspace events: global to the app, untyped, open to other plugins.
+
+</option>
+
+<consequence kind="risk">
+
+A call site that reports nothing makes a hint blind to that path; the UI tests drive each path the hints count.
+
+</consequence>
+
+## Hint statuses from two saved facts and one session fact
+
+The settings keep per hint why it was turned off (`user`, `known`, `exhausted`) and how often and when it was shown; "shown in this session" is kept in memory only. Every status a hint has is derived from these.
+
+What the user did is never saved: the patterns span minutes, and a log of actions in `data.json`, which syncs, would be out of proportion. Telling "Don't show again" from "already known" keeps the user's choice apart from the system's.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "data.json is the only other state"}
+
+<option outcome="rejected">
+
+Saving the event history so patterns can span sessions.
+
+</option>
+
+<option outcome="rejected">
+
+One flag "dismissed": can't tell the user's choice from a known feature.
+
+</option>
+
+## The manager decides when a match becomes a card
+
+A detector match only makes a hint due; the manager shows it when no other card is open, three minutes have passed since the last card closed, the hint wasn't shown this session and a host of its placement is open and free.
+
+The keep-open hint waits for the next "New task" dialog instead of explaining a toggle the user can't see. A due hint is forgotten when the session ends. Known features are noticed while hints are off, so turning hints back on shows nothing about features already used. After three showings closed without "Don't show again" a hint retires.
+
+<option outcome="rejected">
+
+Showing a due hint at once anywhere, e.g. as an Obsidian notice: a hint about the dialog would appear after the dialog closed.
+
+</option>
+
+<option outcome="rejected">
+
+Ignoring everything while hints are off: hints for features used in the meantime would appear when they are turned back on.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian notices are short-lived]]
+
+## The batch hint doesn't retire when batch mode is used
+
+The batch actions hint has no "known" detector: it shows also to users who used batch mode before, and a `known` saved for it by an earlier version is ignored.
+
+Having used batch mode once doesn't mean the user thinks of it when deleting or rescheduling tasks one by one, which is exactly when the hint helps. "Don't show again", once per session, the pause between hints and the limit of three showings still keep it from nagging.
+
+- motivated_by:: [[decisions#The manager decides when a match becomes a card]]
+
+<option outcome="rejected">
+
+Retiring it after one batch action on two or more tasks, like the other hints: users who tried batch mode once never heard of it again.
+
+</option>
+
+## Setting row with a toggle and a reset button
+
+"Show usage hints" is the last row of "General", with the toggle and a "Reset hints" button in the same row; resetting asks first in the shared confirmation dialog.
+
+Two controls don't justify a heading of their own, and a button right next to a toggle is easy to hit by mistake. The row is a setting definition with a `render` function, so Obsidian 1.13 renders and searches it and older versions get it from the compatibility rendering.
+
+- motivated_by:: [[decisions#Settings tab from setting definitions]]
+
+Acting on the open but inactive view: a hotkey pressed in a note would change a task in a background tab.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {note: "the palette asks checkCallback"}
+
+## Fixed keys stay next to commands
+
+The view keeps its own keys (`N`, `/`, arrows, Space, Ctrl/Cmd+Z, Escape) in its key handler; the commands repeat their actions for users who want other keys, and add no default hotkeys.
+
+Obsidian runs a bound hotkey on the window and stops the key before the view sees it, so an action never runs twice. Obsidian's guidelines ask plugins not to set default hotkeys, and the good keys are taken.
+
+<option outcome="rejected">
+
+Removing the fixed keys and shipping them as default hotkeys: bare keys as global hotkeys would need the "no text field focused" and input method checks that Obsidian's keymap does not make.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Input method editors]]
+
+## Task commands act on the batch selection
+
+In batch mode with tasks ticked, the task commands with a batch form act on all ticked tasks like the batch bar; those without one ("Mark failed", the flags, "Open in file") are unavailable then.
+
+The batch forms are "Complete or reopen", the date moves, "Shelve or unshelve", "Move to list…" and "Delete": one undo step, a notice with the count, and batch mode ends.
+
+The user chose this over disabling task commands in batch mode: a hotkey for "move to tomorrow" is most useful on many tasks at once. "Postpone one week" uses the batch form the batch menu already has. While batch mode is on, the task in the detail drawer is not a target, so a command never acts on a task the user did not tick.
+
+<option outcome="rejected">
+
+Disabling every task command in batch mode.
+
+</option>
+
+- motivated_by:: [[view#Commands]]
+
+## User hotkeys named after the fixed key
+
+A header control whose action is also a command names the first hotkey the user bound to that command after its fixed key, "New task (N, Alt+N)", or alone where it has none, "Batch (Alt+B)".
+
+Both keys work, so both are named; a user's own hotkey is as easy to forget as a fixed one. Only the first of several hotkeys is named, to keep tooltips readable. The "Report" button of "My month" names none: it copies the shown month, its command the current one.
+
+Hotkeys are looked up when the header draws, and again when the view's tab becomes active or the pointer or focus enters the header. Closing Obsidian's settings window fires no leaf change (checked in Obsidian 1.15.1), so the tab alone would miss a hotkey changed there.
+
+<option outcome="rejected">
+
+The user's hotkey replaces the fixed key: shorter, but hides a key that still works.
+
+</option>
+
+<option outcome="rejected">
+
+Patching the hotkey manager's save function to learn about changes: more private API for no visible gain.
+
+</option>
+
+- motivated_by:: [[decisions#Shortcuts named in tooltips]] {weight: primary}
+- motivated_by:: [[constraints#User hotkeys are not in Obsidian's public API]]
+
+## Stable command ids with prefixes
+
+Command ids never change once released. New ids take a prefix: `open-*` opens a section or panel, `view-*` acts on the view, `task-*` on the selected task, `report-*` copies a report.
+
+The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names.
+
+Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-list` (`task-move-to-list`). Later features add their commands under the same prefixes. A test compares the registered ids with a fixture, so renaming one fails it.
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: primary}
+
+## Sidebar hidden only by command
+
+The desktop sidebar can be hidden only by the command "Toggle sidebar"; no button is added. While it is hidden, a narrow handle at the view's left edge shows it again, and the choice is saved.
+
+The command needs a hidden state to be worth binding, but the header has no room for another button. The handle keeps a user who hid the sidebar by accident from losing it. In the phone layout the sidebar is already a drawer, so the command opens and closes the drawer and the saved state is ignored.
+
+<option outcome="rejected">
+
+A header button to hide the sidebar: the header already collapses its controls to fit.
+
+</option>
+
+- motivated_by:: [[view#Sidebar]]
+
+
+
+## Keyboard moves do what a drop does
+
+Alt+↑ and Alt+↓ give the result of dropping the task on the neighbouring row: the file order or the
+day's `[order::n]` numbers change and the sort mode switches to "Manual".
+
+The switch shows a notice. Boards without a manual order answer with a notice, except "Matrix" (see
+"Alt+↑/↓ change the quadrant in the matrix").
+
+One rule for the mouse and the keyboard means one set of store operations, one set of specs
+([[openspec:task-operations#Manual order within lists]],
+[[openspec:task-operations#Manual order within a day]]) and no second meaning of "order" to learn.
+
+The keys are handled in [[src/view/task/keyMove.ts#moveSelection]], which calls the same store operations as the drop targets in `dragDrop.ts`, plus [[src/store.ts#TaskStore#moveBlock]] and [[src/store.ts#TaskStore#reorderDayBlock]] for blocks.
+
+<option outcome="rejected">
+
+Refuse the move outside the sort mode "Manual" with a notice: safer, but the user then has to find
+the sort button first, and a drop does not ask for that either.
+
+</option>
+
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+- motivated_by:: [[decisions#Group headers follow the row order]]
+
+## Alt+↑/↓ change the quadrant in the matrix
+
+In "Matrix" Alt+↓ moves the selected task to the next quadrant in the order Ⅰ, Ⅱ, Ⅲ, Ⅳ and Alt+↑ to
+the previous one, one quadrant per key press, as a drop on that quadrant would. The user decided
+this on 2026-12-21.
+
+The quadrants are the cards of this board, and moving a task to the neighbouring card is what the
+keys do at a card's edge elsewhere. It gives the matrix a keyboard way to set the priority, which so
+far needs the drawer or the mouse.
+
+<option outcome="rejected">
+
+A notice that tasks cannot be reordered here: the key would mean the same on every board, but do
+nothing on this one.
+
+</option>
+
+<consequence kind="bad">
+
+The same keys reorder on most boards and change an attribute on this one; the task menu therefore
+offers no "Move up" and "Move down" in "Matrix".
+
+</consequence>
+
+- motivated_by:: [[view#Section#Matrix]] {weight: primary}
+
+## Card edges are crossed on a fresh key press
+
+At the edge of a day card or list section a new press of Alt+↑/↓ moves the task into the next card,
+as a drop on that card would. A held key stops at the edge.
+
+Moving to tomorrow or to the next list is the most common move after reordering, and the cards are
+already laid out in that order. A held key must not carry a task through a week of days, each step
+changing its date and its postponed counter.
+
+<option outcome="rejected">
+
+Stop at the edge always: nothing surprising, but moving a task to the next day would need cut and
+paste or the menu.
+
+</option>
+
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+## A run of keyboard moves is one undo step
+
+Moves of the same task or selection that follow each other extend one undo step, whose snapshot is
+the one taken before the first move.
+
+The history holds 30 steps; moving a task ten places would use a third of it and need ten undos to
+take back. With snapshots this needs no new mechanism: the step keeps its first snapshot and gains
+the files later moves touch.
+
+[[src/store.ts#TaskStore#groupUndo]] marks the step with a group key (the sorted ids of the moved tasks); `pushUndo` extends the top step when the key matches, and `undo` clears the key of the step below, so a move after an undo starts a new step.
+
+<option outcome="rejected">
+
+One step per key press: simplest, and what a drag does, but a drag covers any distance in one step.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
+
+## A cut changes nothing until it is pasted
+
+Cut marks the rows and puts their text on the clipboard; the files change when the tasks are pasted,
+as one move. Escape, another cut or copy, a changed clipboard or a vanished task ends the cut.
+
+A cut that is forgotten loses nothing. The paste is a real move, so the block id, the postponed
+counter, the note and the subtasks need no special care, and it is one undo step over both files.
+It is the model of a file manager, which the batch selection already follows
+([[task-lifecycle#Batch actions#Range selection]]).
+
+The pending cut lives in the view context (`ctx.cut`, `ctx.cutIds`); [[src/view/task/clipboard.ts#checkCut]] ends it on every store update that lost one of its tasks.
+
+<option outcome="rejected">
+
+Remove the task at once, as an editor does: a cut pasted into a note then leaves no copy behind,
+but a cut followed by any other copy loses the task except for undo, and the task would be created
+anew on paste, without its block id.
+
+</option>
+
+<consequence kind="bad">
+
+A task cut in the view and pasted into a note stays in its list; the user deletes it there.
+
+</consequence>
+
+<consequence kind="risk">
+
+The cut holds in-memory ids. After an outside change a task may come back under a new id; the cut
+then ends instead of guessing which task was meant.
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Task identity from content]]
+
+## The clipboard holds Markdown task lines
+
+The only thing the plugin puts on the clipboard is text: the tasks as lines of a list file. The
+plugin knows a paste is its own cut or copy by comparing the clipboard's text with what it wrote.
+
+Plain text is what a note, another app and a phone can take, and it is the format the user already
+reads in the list files. Comparing the text makes "the clipboard changed elsewhere" need no
+listener: a different text is simply somebody else's.
+
+<option outcome="rejected">
+
+A private clipboard format next to the text: exact, but it does not survive every platform's
+clipboard and gives two things that can disagree.
+
+</option>
+
+<option outcome="rejected">
+
+A clipboard inside the plugin only: no bridge to notes, and Ctrl+V would paste something else than
+the system clipboard holds.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+
+## A copy is a new task
+
+A pasted copy keeps what describes the task and drops what belongs to the original's history or
+identity: the block id, the postponed counter, the manual order and the created date.
+
+What it keeps: the title, tags, dates, time, repeat rule, priority, note, subtasks and completion.
+
+Links such as `[[List#^id]]` must keep pointing at one task, as for the next occurrence of a
+repeating task. Completion is kept because the clipboard text is what gets pasted, also into a note,
+and one text with two readings would be hard to explain.
+
+<option id="copy-reset-to-open" outcome="deferred">
+
+Paste copies as open tasks with open subtasks, as a next occurrence is: better for "do this again",
+worse for moving finished work into a note. A later "Duplicate" entry can do this.
+
+</option>
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]]
+
+## Clipboard events instead of key handlers
+
+Cut, copy and paste are handled in the view's `cut`, `copy` and `paste` events, not as key presses
+and not as commands with default hotkeys. Text fields and a text selection keep the browser's
+behavior.
+
+The events fire for Ctrl/Cmd+X, C and V and for the system's Edit menu, give the clipboard without a
+permission, and leave fields alone by themselves. A command with the default hotkey Ctrl+C would
+compete with copying in every editor.
+
+[[src/view/task/clipboard.ts#onClipboardEvent]] listens on the view's root and, for events aimed at the body, on the document while the view is the active tab. Menus and buttons use the asynchronous clipboard API through [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]].
+
+<option outcome="rejected">
+
+Key handlers that call the asynchronous clipboard API: works, but can be refused and needs its own
+rule for text fields and selections.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+
+## Paste lands after the selected task
+
+Pasted tasks go right after the selected task, in its card; with nothing selected, where "New task"
+would add. The card sets what a drop on it sets. A paste never changes the sort mode.
+
+"After the cursor" is what paste means everywhere, and it makes copy and paste in place a duplicate
+right below the original. Taking the target from the selection needs no pointer, so it works from
+the keyboard and from a phone's menu.
+
+[[src/view/task/clipboard.ts#pasteTarget]] reads the card from the selected row (`data-list`, `data-date`, `data-quad`) and [[src/store.ts#TaskStore#pasteTasks]] places the tasks.
+
+<consequence kind="bad">
+
+A drop lands before the row it is dropped on and a paste after the selected row.
+
+</consequence>
+
+<option outcome="rejected">
+
+Paste into the card under the pointer: no selection needed, but useless from a menu and on phones.
+
+</option>
+
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+## Paste entries get menu buttons on day cards and quadrants
+
+Day cards, the days of "My month" and matrix quadrants get "Paste" in their header menu and, with
+it, a `⋯` button. "Schedule" takes a paste too: the shown day, and the hour of the slot the selected
+task is in. The user decided both on 2026-12-21.
+
+Without the entry an empty day or quadrant could only be pasted into from the keyboard, and not at
+all on a phone. With "Paste" the menu holds an entry that is no visible button, so the rule of
+[[decisions#Menu button for every context menu]] asks for the `⋯` button; the column headers of
+"Recurring" keep going without one.
+
+<option outcome="rejected">
+
+"Paste" in the right-click menu only: no new button, but against the rule that a menu must be
+visible.
+
+</option>
+
+<option outcome="rejected">
+
+No "Paste" on these headers: nothing new in the headers, but no way to paste into an empty card
+without the keyboard.
+
+</option>
+
+<consequence kind="bad">
+
+Every day card and quadrant header gets one more button.
+
+</consequence>
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+## Checkbox lines are pasted without a preview
+
+Clipboard text in which every top-level line is a task line with a checkbox is added as it is. Any
+other text creates nothing in this change and is left to the preview of the change for pasting many
+tasks.
+
+Lines with a checkbox are already tasks: the user wrote or copied them as such, and a paste is one
+undo step. A list file also reads `- text` as a task, but in a note that is an ordinary bullet, so a
+paste asks for the checkbox.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Cut and copy end batch mode, keyboard moves keep it
+
+Cutting or copying a batch selection ends batch mode, as the batch actions do; moving it with
+Alt+↑/↓ keeps batch mode and the selection.
+
+After a cut or copy the next thing the user does is choose where to paste, and in batch mode a click
+on a row selects it for the batch instead. A move is repeated until the block is in place.
+
+- motivated_by:: [[task-lifecycle#Batch actions]]
+
+## A goal is a note in a goal folder
+
+Every Markdown file in the goal folder is a goal; the file name is its name, and the period, state, target and unit are frontmatter properties. The rest of the note is the user's.
+
+<option outcome="chosen">
+
+A note per goal: it has room to write, Obsidian lists the tasks linked to it under "Backlinks", and renaming it can update the links.
+
+</option>
+
+<option outcome="rejected">
+
+A tag convention (`#goal/ship-v2`): nowhere to keep the period and target, it mixes with the "Tags" group, and a rename means editing every task.
+
+</option>
+
+<option outcome="rejected">
+
+One "Goals" file with a line per goal: no backlinks, no room to write, and renaming a goal breaks its links.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#Memo]] {weight: secondary}
+
+## Goal links are wikilinks in an inline field
+
+A task names a goal as `[goal::[[Ship v2]]]`. Obsidian sees a normal link, so backlinks, the graph and link updates on rename work without the plugin.
+
+A plain-text value (`[goal::Ship v2]`) is still read and written back as a wikilink. One field may hold several comma-separated links, a Dataview list value; the plugin writes one field per goal. A line may name several goals, and subtasks can name goals of their own.
+
+<option outcome="rejected">
+
+A plain-text value only: shorter, but it is no link, so a rename would need the plugin to rewrite list files.
+
+</option>
+
+<option outcome="rejected">
+
+One goal per task: simpler counting, but a task often serves two goals.
+
+</option>
+
+<consequence kind="bad">
+
+Lines get longer, and a task counts once for every goal it names.
+
+</consequence>
+
+- motivated_by:: [[constraints#Inline field syntax]]
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Goal emoji shorthand 🎯
+
+With "Use emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
+
+<option outcome="rejected">
+
+`🏁`, the first choice: the Tasks plugin uses it for its "on completion" action (`🏁 delete`), so the same emoji would mean two things in one line.
+
+</option>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[constraints#Tasks plugin task format]]
+
+## Goal link text is kept as read
+
+The plugin writes a goal link as it read it, with a path or alias, and only generates link text, the text Obsidian generates for the note, for links it adds. Saving a list never rewrites links the user or Obsidian wrote.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Every name in a goal note is a setting
+
+The goal field, the six goal property names and the three state words (`active`, `reached`, `dropped`) are settings, with English and Chinese built-ins that are always read.
+
+They work like the task field names and the word for "yes": their initial values follow the saved field names and are saved at once.
+
+<option outcome="rejected">
+
+Date properties (`reached: 2027-03-28`) instead of state words, and fixed English words.
+
+</option>
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: primary}
+- motivated_by:: [[decisions#Freeze defaults on first launch]]
+
+## New goal creates the note right away
+
+"New goal" in a goal input creates the goal note at once, also in the "New task" dialog, which may be cancelled afterwards, like "New list" in the list input.
+
+- motivated_by:: [[decisions#New lists from the list input right away]]
+
+## Goals and projects are different things in the interface
+
+A project is one list the user finishes by emptying it; a goal is an outcome across lists with a period, shown only in "Goals" and as chips. A goal has no tasks of its own, and a project has no period.
+
+- motivated_by:: [[goals#Goal]]
+
+## Linked subtasks count toward goals
+
+A subtask that names a goal itself is a work item of that goal; a subtask without a goal link stays a step of its parent and is not counted. If a task and its subtask name the same goal, both count.
+
+<option outcome="rejected">
+
+Ignoring the goal field on subtasks, or counting the parent once for a subtask's goal.
+
+</option>
+
+<consequence kind="bad">
+
+"N of M tasks" counts a subtask and its parent as two items when both name the goal.
+
+</consequence>
+
+- -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "an exception for goal progress only; sidebar counts, statistics and list progress still count top-level tasks"}
+
+## Open repeating tasks stay out of the bar
+
+Each completed occurrence of a repeating task counts as done, but the open next copy is not counted as open, which would keep the bar below 100% forever. The card lists it as a `↻` line.
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]]
+
+## The target counts completed tasks
+
+A goal with a target shows the number of completed work items against it; no number is stored in the note. A number updated by hand is proposed separately in the deferred change `2026-12-19-goal-measure-by-hand`.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Nothing is written when a period ends
+
+The plugin never changes a goal note on its own: an ended goal stays active until the user marks it reached or dropped, or extends it.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+- motivated_by:: [[decisions#Settings never rewrite list files]] {note: "the same caution: no file changes without a user action"}
+
+## Goal properties are edited in place and undone by snapshots
+
+A changed goal property replaces its line in the note's frontmatter and a missing one is appended; other lines stay byte for byte. The undo step holds the note as it was.
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]]
+- motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Rename goal makes sure the links follow
+
+"Rename goal" renames the note through Obsidian, which updates links when the user allows it. Links in list files that still point at the old name afterwards get their goal fields rewritten by the plugin. Rename and delete are not undo steps.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Neglect is measured from the last completion
+
+A goal is neglected without an open work item, or when its last completed work item is older than the configured number of days. Without any completion, the days count from the start of its period, else from the note's creation time.
+
+<consequence kind="risk">
+
+A note's creation time can change when a vault is synced or copied; it is only the last fallback.
+
+</consequence>
+
+## The goal filter follows the tag filter
+
+A task is shown if it names the filtered goal or has a subtask that names it; several goal filters must all match, like several tags, because a task can name several goals. A negative goal filter hides tasks that name the goal themselves.
+
+<option outcome="rejected">
+
+"Any of the goals", like list filters: a task is in one list but can have several goals, so goals behave like tags.
+
+</option>
+
+<consequence kind="risk">
+
+A chip click that filters instead of opening the note may surprise users who expect a link; the tooltip says what it does, and the drawer pill opens the note.
+
+</consequence>
+
+- motivated_by:: [[view#Task row]]
+
+## The sidebar badge counts active goals
+
+The entry "Goals" shows the number of active goals, like "Memos" counts memos.
+
+<option outcome="rejected">
+
+Counting neglected goals: it would read as an alarm, and it is empty when the neglected mark is turned off.
+
+</option>
+
+## Batch mode only adds a goal
+
+"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal from many tasks is left to the task menu.
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}
+
+## A list names its goals in its frontmatter
+
+A list links to goals with `goal: "[[Ship v2]]"`, or a YAML list of such links, in its file's frontmatter. Obsidian treats a quoted wikilink in a property as a link, so backlinks and renames work as for task lines.
+
+The property is read and written whether or not "Store list appearance in frontmatter" is on; it is written only when the user links a list in its dialog. Its name is configurable and defaults to `goal` in every language, like `icon` and `color`.
+
+<option outcome="rejected">
+
+Storing the link in the settings like the list appearance: a rename of the goal would not reach it, and the list would lose its goal when the file moves to another vault.
+
+</option>
+
+- motivated_by:: [[decisions#One file per list]]
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## A task counts for its list's goals and its own
+
+A top-level task of a linked list is a work item of the list's goals and of the goals it names itself; a task naming a goal its list also names counts once. Subtasks of a linked list count only for goals they name themselves.
+
+Rows show chips only for the goals in their own line: in the list's own board every row would carry the same chip, and elsewhere the list name is already shown.
+
+<option outcome="rejected">
+
+The task's own goals replace its list's goals.
+
+</option>
+
+- motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "only top-level tasks inherit the list's goals"}
+
+## Today panel as a second view type
+
+The Today panel is its own Obsidian view type with its own small root component, registered beside the Shixu view; it is neither a second Shixu view nor a section of it.
+
+It has no sidebar, search or filters, the sort mode is a shared setting, undo belongs to the store and details open in a dialog, so nothing that "One view with sections" keeps in one place is duplicated.
+
+<option outcome="rejected">
+
+The Shixu view dragged into a sidebar: the whole application in 300 pixels, and since only one exists it would leave the main tab.
+
+</option>
+
+<option outcome="rejected">
+
+A second Shixu view locked to "My day": two contexts with their own filters, selection and Escape handling.
+
+</option>
+
+- motivated_by:: [[decisions#One view with sections]] {weight: primary}
+- motivated_by:: [[view#Shixu view]]
+
+## Row host instead of the view context
+
+Task rows, the day rows, the task menu, the "Add task" line and the detail component take a narrow row host instead of the whole view context.
+
+The host holds the store, the revision counter and the expanded-subtask sets, and answers a few questions (batch mode, may tags filter, may rows be dragged, is the shelf offered, where do details open). The view context extends it with today's behavior; the Today panel and the details dialog use it with batch mode, dragging and tag filters off. Rows cannot reach the section or the filters of a view that is not there, and lists embedded in notes can be a third host.
+
+<option outcome="rejected">
+
+A full view context for the panel with most fields unused: rows would keep reading the section and filters of a view that is not there.
+
+</option>
+
+<option outcome="rejected">
+
+A separate, simpler row component for the panel: two rows to keep alike in content, menus and touch behavior.
+
+</option>
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+- motivated_by:: [[decisions#Cheap setup per task row]] {note: "the host is passed by reference; no per-row setup is added"}
+
+## The panel shows the day cards of My day
+
+A card of the Today panel is computed by the same functions as the card of that day in "My day": tasks on a day, overdue tasks on today, shelved tasks left out, the day order, group headers and the progress bar.
+
+The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and done list are its own.
+
+<option outcome="rejected">
+
+A flat list of today's tasks with its own sorting: simpler to draw, but a second definition of "today".
+
+</option>
+
+- motivated_by:: [[decisions#Counts follow the chosen context]]
+- motivated_by:: [[decisions#Chosen context as a saved filter]]
+
+## Details open in a dialog from the panel
+
+A click on a row of the Today panel opens the detail component in an Obsidian modal, not in the main view and not inside the panel.
+
+The panel exists to stay in the note, and a drawer inside a 300 pixel panel has no room for dates, subtasks and tags. The modal's scope claims Escape and Ctrl/Cmd+Enter as the view's scope does for the drawer, and closing the modal saves the pending edits first.
+
+<option outcome="rejected">
+
+Opening the task in the main view: it changes the main view's section and selection and leaves the note.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]]
+- motivated_by:: [[view#Detail drawer]]
+
+## Status bar item with a chosen click action
+
+The plugin class owns one status bar item with today's count, the next timed task and the overdue count; a setting chooses whether a click opens the Today panel (the default) or "My day".
+
+It redraws on the store's `update` and `day-change` events, on saved settings and on the plugin's minute timer. The focus timer will add an item of its own, so each has its own click.
+
+<option outcome="rejected">
+
+One shared item for the count and the focus timer: one click target for two things.
+
+</option>
+
+- motivated_by:: [[decisions#Day rollover in the plugin]] {note: "the lists are loaded and the day is tracked without a view"}
+
+## Phone rules follow a class on the view
+
+The phone rules of boards, task groups and the detail drawer apply on phone windows or when the view's container has the class set for a view at most 760 pixels wide.
+
+The size observer of the header sets the class by the view's width alone, on the parent of `.sx-root`, and the `view-phone` mixin in `src/styles/_breakpoints.scss` writes each rule for both cases. Dialogs are outside the view and keep the window's width; task rows follow their own width.
+
+<option outcome="rejected">
+
+A CSS size container on the view's root with container queries: size containment changes how fixed and absolutely positioned children (drawers, backdrops, popups) are placed.
+
+</option>
+
+- motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]

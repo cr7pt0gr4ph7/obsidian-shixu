@@ -15,6 +15,9 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:task-lists#Stable task identity across reloads]] {strength: must}
 - constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
 - constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
+- constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
+- constrains:: [[openspec:task-clipboard#Cutting tasks]] {strength: must, note: "a pending cut ends when one of its tasks can no longer be found"}
+- constrains:: [[decisions#A cut changes nothing until it is pasted]] {strength: must}
 
 ## Obsidian tag syntax
 
@@ -22,6 +25,7 @@ Obsidian decides what counts as a tag: `#` at the start or after whitespace, no 
 
 - constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
 - constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+- constrains:: [[openspec:search-query#List and tag operators]] {strength: must, note: "the value of tag: is a tag by the same rule"}
 - constrains:: [[openspec:task-lists#List defaults in the frontmatter]] {strength: must, note: "default tags that are not valid tags are skipped"}
 
 ## Tasks plugin task format
@@ -41,6 +45,7 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 
 - constrains:: [[openspec:task-file-format#Status and field attributes]] {strength: must, source: "Dataview inline fields"}
 - constrains:: [[openspec:settings#Validating field names]] {strength: must}
+- constrains:: [[openspec:search-query#Fields in square brackets]] {strength: must, note: "[name::value] in a query splits at the first colon"}
 
 ## Obsidian keymap runs first
 
@@ -53,6 +58,10 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 - constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
+- constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "Enter and the arrow keys stay with the input method"}
+- constrains:: [[src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
+- constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must, note: "Alt+↑/↓ are often bound to Move line up/down; the view's Scope claims them"}
+- constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
 
 ## Input method editors
 
@@ -64,6 +73,8 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 - constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
+- constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must}
+- constrains:: [[openspec:task-clipboard#Browser clipboard keys kept]] {strength: must}
 
 ## Obsidian language is read at load
 
@@ -79,6 +90,21 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
 - constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
+- constrains:: [[openspec:main-view#Search problems]] {strength: must, note: "the problem line hangs below the single-row header"}
+- constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "chosen by tap, without hover"}
+- constrains:: [[openspec:task-clipboard#Clipboard controls]] {strength: must, note: "no keys on phones: every clipboard action is a menu entry"}
+- constrains:: [[openspec:task-rows#Task menu]] {strength: must, note: "Move up and Move down are the way to reorder on phones"}
+- constrains:: [[decisions#Paste lands after the selected task]] {strength: must}
+
+## System clipboard access
+
+A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.
+
+Writing is limited the same way outside a `copy` or `cut` event. So the keys go through the clipboard events, and the menu entries and buttons through the asynchronous API, whose refusal is reported instead of hidden.
+
+- constrains:: [[openspec:task-clipboard#Clipboard failures]] {strength: must, source: "Clipboard API"}
+- constrains:: [[openspec:task-clipboard#Clipboard controls]] {strength: must}
+- constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
 
 ## Writes to the vault can be slow
 
@@ -118,6 +144,12 @@ The import tool reads whatever JSON the Shiguangxu app exports; its file names a
 - constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
 - constrains:: [[openspec:import#Task conversion]] {strength: must}
 
+## Wikilink target syntax
+
+In a wikilink, `#` starts a heading, `^` a block reference and `|` an alias, and `[` or `]` end the link, so a note whose name contains them cannot be linked by name. Source: Obsidian internal links.
+
+- constrains:: [[openspec:goals#Goal names]] {strength: must, source: "Obsidian help: Internal links"}
+
 ## Settings tab rendering by Obsidian version
 
 Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
@@ -133,3 +165,52 @@ Obsidian ships its own copy of Lucide and renames or drops icons between version
 Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
 
 - constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}
+
+## User hotkeys are not in Obsidian's public API
+
+Obsidian's public API has no way to read the hotkeys a user bound to a command. Source: Obsidian API.
+
+Only the private `app.hotkeyManager` has them (`getHotkeys(id)` for the user's, `getDefaultHotkeys(id)` for defaults), and it may change in any update.
+
+- constrains:: [[openspec:main-view#Shortcuts in tooltips]] {strength: should, note: "only the fixed keys when the hotkey manager is missing"}
+- constrains:: [[decisions#User hotkeys named after the fixed key]] {strength: must}
+
+## Obsidian search syntax
+
+Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Shixu's search from it. Source: Obsidian help, Search.
+
+The help page is https://obsidian.md/help/plugins/search.
+
+Where Obsidian matches a note, Shixu matches a task; `tag:#work` there includes nested tags.
+
+- constrains:: [[openspec:search-query#Combining terms]] {strength: should, source: "Obsidian help: Search"}
+- constrains:: [[openspec:search-query#Operators]] {strength: should}
+
+## Hotkeys are stored per command id
+
+Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
+
+Commander, Advanced URI and scripts run commands by the same id. Obsidian lists a command in the palette, and runs it on its hotkey, only while its `checkCallback(true)` returns true.
+
+The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
+
+- constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}
+- constrains:: [[openspec:commands#Commands and their ids]] {strength: must, source: "Obsidian hotkey settings"}
+- constrains:: [[openspec:commands#Command availability]] {strength: must, note: "checkCallback decides what the palette offers"}
+- constrains:: [[decisions#Stable command ids with prefixes]] {strength: must}
+
+## Obsidian notices are short-lived
+
+An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the window and has no buttons of its own. Source: Obsidian API (`Notice`).
+
+A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
+
+- constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
+
+## Obsidian's workspace owns view placement
+
+Obsidian's workspace decides where a view sits and restores it with the layout when Obsidian starts; the plugin only chooses the first place of a new view. Source: Obsidian API (`Workspace`).
+
+A plugin that detached its views on unload would lose the place the user gave them.
+
+- constrains:: [[openspec:today-panel#Opening the Today panel]] {strength: must, source: "Obsidian API"}

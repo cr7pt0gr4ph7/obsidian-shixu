@@ -1,0 +1,353 @@
+// Row host: what task rows, the day rows, the task menu, the "Add task" line and the detail component need from the
+// place that shows them. The Shixu view's context (`context.svelte.ts`) extends it with the whole main view's state;
+// the Today panel (`panel/context.svelte.ts`) and the details dialog (`modals/taskDetail.ts`) use it nearly as it is.
+// The defaults here are those of a host without batch mode, dragging or filters: the panel's behavior.
+import { App, MarkdownView, Menu, TFile } from "obsidian";
+import { flushSync } from "svelte";
+import { SvelteMap, SvelteSet } from "svelte/reactivity";
+import type { Attachment } from "svelte/attachments";
+import type { SortMode } from "../settings";
+import { TaskNode, TaskStore, smartSort } from "../store";
+import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
+import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../contexts";
+import { AddTaskModal } from "./modals/addTask";
+import type { ViewFilter } from "./filters";
+
+/** Options of the "New task" dialog opened from a host (the "Add task" line's hand-over) */
+export interface AddModalOptions {
+  dateStr?: string;
+  defaultList?: string | null;
+  title?: string;
+}
+
+/** Drag and drop of task rows, offered by hosts whose rows may be dragged */
+export interface RowDrag {
+  task(id: string, inlineDropList?: string): Attachment<HTMLElement> | undefined;
+  subtaskArea(id: string): Attachment<HTMLElement> | undefined;
+  dayReorder(id: string, dayIds: string[], date: string): Attachment<HTMLElement> | undefined;
+  subtaskDrop(id: string, isSubtask: boolean): Attachment<HTMLElement> | undefined;
+}
+
+// @tg: implements:: [[decisions#Row host instead of the view context]] {reviewed: "fp:016368db719d"}
+export class TaskHost {
+  readonly app: App;
+  /** Root element of the host; rows, fields and the drawer are rendered into it */
+  readonly contentEl: HTMLElement;
+  readonly store: TaskStore;
+
+  /** Bumped on every store update and by refresh(): components showing store data or settings recompute */
+  rev = $state(0);
+  /** Tasks whose subtasks are shown */
+  readonly expanded = new SvelteSet<string>();
+  /** Tasks (and detail drawers, `detail:<id>`) whose completed subtasks are shown */
+  readonly expandedDoneSubs = new SvelteSet<string>();
+  /** The task whose details are shown (the drawer, or the task of a details dialog) */
+  selectedId: string | null = $state(null);
+  detailQuickIndex = $state(0);
+  pendingDetailFlush: (() => Promise<void>) | null = null;
+  /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
+  detailSaveAndClose: ((markDone: boolean) => void) | null = null;
+  /**
+   * The task "Move to new task" just created, while its row shows the title field in its placeholder state (see
+   * `moveToNewTask`): `placeholder` is the parent's title, which the task keeps unless another one is typed
+   */
+  newTaskDraft: { id: string; placeholder: string } | null = $state(null);
+
+  /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
+  addRowKey: string | null = $state(null);
+  /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
+  readonly addRowDrafts = new SvelteMap<string, string>();
+  /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
+  addRowSubmit: ((done: boolean) => void) | null = null;
+  /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
+  addRowHandOver: (() => void) | null = null;
+
+  constructor(app: App, contentEl: HTMLElement, store: TaskStore) {
+    this.app = app;
+    this.contentEl = contentEl;
+    this.store = store;
+  }
+
+  /** The list of the previous new task, shared by every host (the store keeps it) */
+  get lastAddList(): string | null {
+    void this.rev;
+    return this.store.lastAddList;
+  }
+  set lastAddList(name: string | null) {
+    this.store.lastAddList = name;
+    this.refresh();
+  }
+
+  /** Show changes to the store or the settings (state fields update the components by themselves) */
+  refresh() {
+    this.rev++;
+  }
+
+  /** refresh() and update the DOM right away */
+  render() {
+    this.refresh();
+    flushSync();
+  }
+
+  // ---------- Answers and actions that differ between hosts ----------
+
+  /** Whether batch mode is on */
+  isBatchMode(): boolean {
+    return false;
+  }
+
+  /** Whether a task is part of the batch selection */
+  inBatch(_id: string): boolean {
+    return false;
+  }
+
+  /** The search text: rows show completed subtasks while one is set */
+  rowQuery(): string {
+    return "";
+  }
+
+  /** Whether a click on a tag or list name of a row adds a filter */
+  tagsClickable(): boolean {
+    return false;
+  }
+
+  /** Whether Ctrl/Cmd is held, which turns tag and list clicks into negative filters */
+  negating(): boolean {
+    return false;
+  }
+
+  /** A click on a tag or list name of a row (only while `tagsClickable()`) */
+  filterBy(_ev: MouseEvent, _kind: ViewFilter["kind"], _value: string) {}
+
+  /** Track Ctrl/Cmd from a pointer event over a tag or list name */
+  trackNegate(_ev: MouseEvent) {}
+
+  /** Whether top-level rows name their list after the tags */
+  showListName(): boolean {
+    return this.showRowLists();
+  }
+
+  /** Whether the task menu offers "Move to shelf" / "Move out of shelf" */
+  shelfOffered(): boolean {
+    return true;
+  }
+
+  /** Drag and drop of rows, or null where rows can't be dragged */
+  rowDrag(): RowDrag | null {
+    return null;
+  }
+
+  /** The menu for a row that is part of a batch selection, or null to show the task's own menu */
+  batchMenu(_id: string): Menu | null {
+    return null;
+  }
+
+  /** A click on a row: show the task's details */
+  rowClick(id: string, _rowEl: HTMLElement, _ev: MouseEvent) {
+    this.selectTask(id);
+  }
+
+  /** A click on the batch checkbox of a row (only while `isBatchMode()`) */
+  batchCheckboxClick(_id: string, _rowEl: HTMLElement, _ev: MouseEvent) {}
+
+  /** Show the details of a task ("Edit details" in the task menu, a click on a row) */
+  selectTask(id: string) {
+    this.selectedId = id;
+  }
+
+  /** Whether a task is cut to the clipboard and waits to be pasted (shown dimmed) */
+  isCut(_id: string): boolean {
+    return false;
+  }
+
+  /** Add the task menu's entries that only this host offers (the Shixu view: moving with Alt+↑/↓, the clipboard) */
+  addTaskMenuItems(_menu: Menu, _t: TaskNode) {}
+
+  /** Tasks that were deleted: drop them from any selection the host keeps */
+  forgetTasks(_ids: string[]) {}
+
+  /** The tag a task added here gets besides those it names */
+  defaultTag(): string | null {
+    return null;
+  }
+
+  /** The default list of a new task without a list from its card */
+  defaultList(): string | null {
+    return this.lastAddList;
+  }
+
+  /** Open the "New task" dialog (the "Add task" line hands its text over to it) */
+  openAddModal(opts: AddModalOptions) {
+    new AddTaskModal(this.app, this.store, {
+      dateStr: opts.dateStr,
+      defaultList: opts.defaultList ?? this.defaultList(),
+      title: opts.title,
+      onDone: (l) => (this.lastAddList = l),
+    }).open();
+  }
+
+  // ---------- Details ----------
+
+  /**
+   * Close the detail drawer after saving its pending edits: the backdrop, the phone's "‹ Back" button, the swipe gesture,
+   * and actions that hide the drawer (turning batch mode on, switching to memos or statistics)
+   */
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
+  closeDetail() {
+    void this.flushPendingEdits().then(() => {
+      this.selectedId = null;
+    });
+  }
+
+  // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]
+  async flushPendingEdits() {
+    if (this.pendingDetailFlush) {
+      const fn = this.pendingDetailFlush;
+      this.pendingDetailFlush = null;
+      await fn();
+    }
+  }
+
+  // ---------- Moving a subtask to a new task ----------
+
+  /**
+   * "Move to new task" in a subtask's menu: move it into a new top-level task right below its task, then turn the
+   * new task's title into an empty field with the parent's title as placeholder. Enter or leaving the field keeps the
+   * task (with the typed title, if any); Escape cancels the whole move (`finishNewTaskDraft`).
+   */
+  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]]
+  async moveToNewTask(subId: string): Promise<void> {
+    if (this.newTaskDraft) await this.finishNewTaskDraft(true, "");
+    const parent = this.store.parentOf(subId);
+    if (!parent) return;
+    const placeholder = parent.title;
+    const id = await this.store.moveToNewTask(subId);
+    if (!id) return;
+    this.expanded.add(id);
+    this.newTaskDraft = { id, placeholder };
+    flushSync();
+    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-task[data-id="${CSS.escape(id)}"] .sx-newtask-input`);
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ block: "nearest" });
+    } else {
+      // The board doesn't show the new task: keep it as it is
+      this.newTaskDraft = null;
+      this.store.endMoveToNewTask(id);
+    }
+  }
+
+  /** Leave the placeholder state of "Move to new task": keep the task (titled `title`, if not empty) or cancel the move */
+  async finishNewTaskDraft(keep: boolean, title: string): Promise<void> {
+    const draft = this.newTaskDraft;
+    if (!draft) return;
+    this.newTaskDraft = null;
+    if (!keep) {
+      await this.store.cancelMoveToNewTask(draft.id);
+      return;
+    }
+    this.store.endMoveToNewTask(draft.id);
+    const v = title.trim();
+    if (v && v !== draft.placeholder) await this.store.update(draft.id, { title: v });
+  }
+
+  // ---------- "Add task" line ----------
+
+  /**
+   * Open the "Add task" field of the card `key` (closing any other one), put the focus in it and scroll it into view.
+   * Returns false when the card shows no "Add task" line.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Opening the field]]
+  openAddRow(key: string): boolean {
+    this.addRowKey = key;
+    flushSync();
+    const row = [...this.contentEl.querySelectorAll<HTMLElement>(".sx-addrow")].find((el) => el.dataset.card === key);
+    const input = row?.querySelector<HTMLInputElement>(".sx-addrow-input");
+    if (!input) {
+      this.addRowKey = null;
+      return false;
+    }
+    input.focus();
+    input.scrollIntoView({ block: "nearest" });
+    return true;
+  }
+
+  // ---------- Reading view preferences ----------
+
+  sortMode(): SortMode {
+    const m = this.store.getSettings().sortMode;
+    return m === "time" || m === "manual" ? m : "smart";
+  }
+
+  /** Whether the "Groups" toggle in the header is on */
+  groupTasks(): boolean {
+    return this.store.getSettings().groupTasks === true;
+  }
+
+  showRowTags(): boolean {
+    return this.store.getSettings().showRowTags !== false;
+  }
+
+  showRowLists(): boolean {
+    return this.store.getSettings().showRowLists !== false;
+  }
+
+  /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
+  groupingRules(): ActiveGroupingRule[] {
+    return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
+  }
+
+  /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */
+  activeChoice(): ContextChoice | null {
+    const st = this.store.getSettings();
+    return validChoice(st.activeContext, st.contexts || []);
+  }
+
+  /** The chosen context, or null (also while "Unassigned" is chosen) */
+  activeContext(): TaskContext | null {
+    const choice = this.activeChoice();
+    return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
+  }
+
+  /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */
+  inActiveContext(t: TaskNode): boolean {
+    return matchesChoice(t, this.activeChoice(), this.store.getSettings().contexts || []);
+  }
+
+  sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {
+    return smartSort(rows, this.sortMode());
+  }
+
+  // ---------- Opening files and links ----------
+
+  openWikiLink(link: string) {
+    void this.app.workspace.openLinkText(link, "");
+  }
+
+  openFile(path: string) {
+    if (!path) return;
+    const f = this.app.vault.getAbstractFileByPath(path);
+    if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
+  }
+
+  /** Open the task's list file, placing the cursor on and scrolling to the task's line */
+  // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
+  async openTaskInFile(id: string) {
+    const loc = await this.store.locateTask(id);
+    if (!loc) return;
+    const f = this.app.vault.getAbstractFileByPath(loc.path);
+    if (!(f instanceof TFile)) return;
+    const line = loc.line;
+    const leaf = this.app.workspace.getLeaf(false);
+    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
+    if (line === null) return;
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.getMode() === "source") {
+      const pos = { line, ch: 0 };
+      view.editor.setCursor(pos);
+      view.editor.scrollIntoView({ from: pos, to: pos }, true);
+      view.editor.focus();
+    }
+  }
+}

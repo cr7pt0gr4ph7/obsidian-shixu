@@ -5,7 +5,7 @@ import type { Harness, SetupOptions } from "./harness";
 import { css, MEMOS, setup, text } from "./harness";
 
 const M = (p: string) => `${MEMOS}/${p}`;
-const MEMO = { defaultSection: "memo" as const };
+const MEMO = { defaultSection: "memos" as const };
 
 async function memos(files: Record<string, string>, opts: Partial<SetupOptions> = {}) {
   const all: Record<string, string> = { Home: "" };
@@ -43,14 +43,14 @@ describe("memos", () => {
       expect(items(h)).toEqual(["a"]);
       expect(cats(h)).not.toContain("Tasks 0");
 
-      const d = await setup({ files: { [M("default.md")]: "" }, settings: MEMO, rawData: { defaultSection: "memo" } });
+      const d = await setup({ files: { [M("default.md")]: "" }, settings: MEMO, rawData: { defaultSection: "memos" } });
       expect(d.store.memoFolder).toBe("Shixu/Memos");
       expect(items(d)).toEqual(["default"]);
     });
 
     // @tg: verifies:: [[openspec:memos#Memo files and categories#Default memo folder]]
     it("reads the memos from Shixu/Memos when the memo folder was never changed in English", async () => {
-      const h = await setup({ files: { "Shixu/Memos/idea.md": "", "Memos/other.md": "" }, rawData: { defaultSection: "memo" } });
+      const h = await setup({ files: { "Shixu/Memos/idea.md": "", "Memos/other.md": "" }, rawData: { defaultSection: "memos" } });
       expect(h.saved.memoFolder).toBe("Shixu/Memos");
       expect(items(h)).toEqual(["idea"]);
     });
@@ -62,7 +62,7 @@ describe("memos", () => {
       vi.resetModules();
       try {
         const fresh: typeof import("./harness") = await import("./harness");
-        const h = await fresh.setup({ files: { "时序/备忘录/想法.md": "", "Shixu/Memos/other.md": "" }, rawData: { defaultSection: "memo" }, lang: "zh" });
+        const h = await fresh.setup({ files: { "时序/备忘录/想法.md": "", "Shixu/Memos/other.md": "" }, rawData: { defaultSection: "memos" }, lang: "zh" });
         try {
           expect(h.saved.memoFolder).toBe("时序/备忘录");
           expect(items(h)).toEqual(["想法"]);
@@ -537,6 +537,18 @@ describe("memos", () => {
       await h.click(h.button("Delete", h.modal.contentEl));
       expect(h.app.fileManager.trashed).toEqual([M("Ideas/a.md")]);
       expect(items(h)).toEqual(["b"]);
+    });
+  });
+
+  describe("goal notes are not memos", () => {
+    // @tg: verifies:: [[openspec:memos#Goal notes are not memos#Goal folder inside the memo folder]]
+    it("leaves out the goal notes when the goal folder lies inside the memo folder", async () => {
+      const h = await setup({
+        files: { Home: "", "Notes/idea.md": "", "Notes/Goals/Ship v2.md": "" },
+        settings: { ...MEMO, memoFolder: "Notes", goalFolder: "Notes/Goals" },
+      });
+      expect(h.$$(".sx-memo-item .sx-memo-title").map(text)).toEqual(["idea"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
     });
   });
 });

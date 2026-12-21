@@ -111,7 +111,11 @@ export class Scope {
   unregister(handler: unknown) {
     this.keys = this.keys.filter((k) => k !== handler);
   }
-  /** Test helper: run the handler matching a key press, like Obsidian's keymap does before element listeners. Returns true if one handled it. */
+  /**
+   * Test helper: run the handler matching a key press, like Obsidian's keymap does before element listeners. Returns
+   * true if one handled it: a handler that returns `false` handles the key (and prevents its default); with any other
+   * value the key goes on to the element listeners, e.g. to a focused text field.
+   */
   handle(ev: KeyboardEvent): boolean {
     const mods: string[] = [];
     if (ev.ctrlKey || ev.metaKey) mods.push("Mod");
@@ -122,7 +126,8 @@ export class Scope {
     );
     if (!hit) return false;
     const r = hit.func(ev);
-    if (r === false) ev.preventDefault();
+    if (r !== false) return false;
+    ev.preventDefault();
     return true;
   }
 }
@@ -319,6 +324,85 @@ export class Modal {
   }
   onOpen() {}
   onClose() {}
+}
+
+/**
+ * Obsidian's fuzzy picker: a search field over a list of items. Typing narrows the items to those whose text contains
+ * the typed characters in order (case-insensitive); Enter chooses the first shown item, a click the clicked one, and
+ * Escape closes the picker. Choosing closes the picker first, then calls `onChooseItem`, as in Obsidian.
+ */
+export abstract class FuzzySuggestModal<T> extends Modal {
+  limit = 100;
+  emptyStateText = "No results found.";
+  inputEl!: HTMLInputElement;
+  resultContainerEl!: HTMLElement;
+  constructor(app: unknown) {
+    super(app);
+    this.modalEl.classList.add("prompt");
+    this.inputEl = document.createElement("input");
+    this.inputEl.className = "prompt-input";
+    this.resultContainerEl = document.createElement("div");
+    this.resultContainerEl.className = "prompt-results";
+    this.modalEl.prepend(this.inputEl, this.resultContainerEl);
+    this.inputEl.addEventListener("input", () => this.renderResults());
+    this.inputEl.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.close();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        const first = this.matches()[0];
+        if (first !== undefined) this.choose(first, ev);
+      }
+    });
+  }
+  setPlaceholder(placeholder: string) {
+    this.inputEl.placeholder = placeholder;
+  }
+  abstract getItems(): T[];
+  abstract getItemText(item: T): string;
+  abstract onChooseItem(item: T, evt: MouseEvent | KeyboardEvent): void;
+  /** Test helper: the texts of the shown items */
+  get shownTexts(): string[] {
+    return [...this.resultContainerEl.querySelectorAll(".suggestion-item")].map((el) => el.textContent ?? "");
+  }
+  open() {
+    super.open();
+    this.renderResults();
+    this.inputEl.focus();
+  }
+  private matches(): T[] {
+    const q = this.inputEl.value.toLowerCase();
+    return this.getItems()
+      .filter((item) => {
+        const text = this.getItemText(item).toLowerCase();
+        let i = 0;
+        for (const ch of text) if (ch === q[i]) i++;
+        return i >= q.length;
+      })
+      .slice(0, this.limit);
+  }
+  private renderResults() {
+    this.resultContainerEl.replaceChildren();
+    const items = this.matches();
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "suggestion-empty";
+      empty.textContent = this.emptyStateText;
+      this.resultContainerEl.append(empty);
+    }
+    for (const item of items) {
+      const el = document.createElement("div");
+      el.className = "suggestion-item";
+      el.textContent = this.getItemText(item);
+      el.addEventListener("click", (ev) => this.choose(item, ev));
+      this.resultContainerEl.append(el);
+    }
+  }
+  private choose(item: T, ev: MouseEvent | KeyboardEvent) {
+    this.close();
+    this.onChooseItem(item, ev);
+  }
 }
 
 // ---------- Suggestions ----------
@@ -529,10 +613,20 @@ export class Plugin extends Component {
     await this.app.__pluginData?.save(data);
   }
   addRibbonIcon(icon: string, title: string, cb: (ev: MouseEvent) => unknown) {
-    this.app.__ribbon?.push({ icon, title, cb });
-    return typeof document !== "undefined" ? document.createElement("div") : null;
+    const el = typeof document !== "undefined" ? document.createElement("div") : null;
+    if (el) el.setAttribute("aria-label", title);
+    this.app.__ribbon?.push({ icon, title, cb, el });
+    return el;
   }
-  addCommand(cmd: { id: string; name: string; callback?: () => unknown }) {
+  /** An item in the status bar: a div in `app.__statusBar`, removed again when the plugin unloads */
+  addStatusBarItem() {
+    const el = document.createElement("div");
+    el.className = "status-bar-item";
+    this.app.__statusBar?.appendChild(el);
+    this.register(() => el.remove());
+    return el;
+  }
+  addCommand(cmd: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void }) {
     this.app.__commands?.push(cmd);
     return cmd;
   }
@@ -621,6 +715,11 @@ export class DropdownComponent extends ValueComponent<string> {
     containerEl.appendChild(this.selectEl);
     this.selectEl.addEventListener("change", () => void this.changeCb?.(this.selectEl.value));
   }
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    this.selectEl.disabled = d;
+    return this;
+  }
   addOption(value: string, display: string) {
     const o = this.selectEl.ownerDocument.createElement("option");
     o.value = value;
@@ -646,6 +745,11 @@ export class ToggleComponent extends ValueComponent<boolean> {
     this.toggleEl.className = "checkbox-container";
     containerEl.appendChild(this.toggleEl);
     this.toggleEl.addEventListener("change", () => void this.changeCb?.(this.toggleEl.checked));
+  }
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    this.toggleEl.disabled = d;
+    return this;
   }
   getValue() {
     return this.toggleEl.checked;

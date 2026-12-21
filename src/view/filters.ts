@@ -3,6 +3,7 @@ import { tr, translatedTable } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
 import { taskCoversDate, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
+import { matchesDeep, type QueryList } from "../query";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 
@@ -18,9 +19,12 @@ export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }
   { key: "favorites", label: tr("common.favorites") },
 ]);
 
-/** A tag or list filter of the view: `negated` keeps only the tasks without the tag, or outside the list */
+/**
+ * A tag, list or goal filter of the view (a goal by its name): `negated` keeps only the tasks without the tag, outside
+ * the list, or not naming the goal themselves
+ */
 export interface ViewFilter {
-  kind: "tag" | "list";
+  kind: "tag" | "list" | "goal";
   value: string;
   negated: boolean;
 }
@@ -29,9 +33,9 @@ export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
   return a.kind === b.kind && a.value === b.value && a.negated === b.negated;
 }
 
-/** Label of a filter as shown in the filter bar: `#tag`, `List`, `-#tag` or `-List` */
+/** Label of a filter as shown in the filter bar: `#tag`, `List`, `◎ Goal`, `-#tag`, `-List` or `-◎ Goal` */
 export function filterLabel(f: ViewFilter): string {
-  return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : "") + f.value;
+  return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : f.kind === "goal" ? "◎ " : "") + f.value;
 }
 
 /** Whether a click or key event has the modifier that negates a filter: Ctrl, or Cmd on macOS (where Ctrl+click opens the context menu) */
@@ -67,8 +71,8 @@ export function removeFilter(ctx: ShixuViewContext, f: ViewFilter) {
 /** Whether the filter bar of the current board has anything to remove: search, tag and list filters, and the board's own filters */
 export function anyFilterActive(ctx: ShixuViewContext): boolean {
   if (ctx.query || ctx.filters.length) return true;
-  if (ctx.section === "list" || ctx.section === "single-list") return ctx.quickFilter !== "all";
-  if (ctx.section === "quadrant") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
+  if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
+  if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
   return false;
 }
 
@@ -77,8 +81,8 @@ export function anyFilterActive(ctx: ShixuViewContext): boolean {
 export function clearAllFilters(ctx: ShixuViewContext) {
   ctx.query = "";
   ctx.filters = [];
-  if (ctx.section === "list" || ctx.section === "single-list") ctx.quickFilter = "all";
-  if (ctx.section === "quadrant") {
+  if (ctx.section === "all" || ctx.section === "single-list") ctx.quickFilter = "all";
+  if (ctx.section === "matrix") {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";
@@ -92,13 +96,16 @@ export function clearAllFilters(ctx: ShixuViewContext) {
  */
 // @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
+// @tg: implements:: [[openspec:main-view#Goal filter]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
   if (!ctx.inActiveContext(t)) return false;
   let lists = 0;
   let inList = false;
   for (const f of ctx.filters) {
-    if (f.kind === "tag") {
+    if (f.kind === "goal") {
+      if (f.negated ? namesGoal(ctx, t, listName, f.value) : !hasGoalDeep(ctx, t, listName, f.value)) return false;
+    } else if (f.kind === "tag") {
       if (f.negated ? (t.tags || []).includes(f.value) : !hasTagDeep(t, f.value)) return false;
     } else if (f.negated) {
       if (listName === f.value) return false;
@@ -111,27 +118,25 @@ export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: st
 }
 
 /**
- * Whether a task passes the tag and list filters and the search query. `queryMatchesList`: a query matching
- * the list's name matches all of its tasks
+ * Whether a task passes the tag and list filters and the search query: the task or one of its subtasks must match the
+ * query. `queryMatchesList`: a word of the query may match the list's name, and so all of its tasks
  */
-// @tg: implements:: [[openspec:main-view#Search]]
+// @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
+// @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
 export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;
-  return !ctx.query || matchesText(t, ctx.query.toLowerCase(), queryMatchesList ? listName : undefined);
+  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName), { listText: queryMatchesList });
 }
 
-/** Whether the title, note, `#tags` or list name of a task or one of its subtasks contains `q` (lowercase) */
-export function matchesText(t: TaskNode, q: string, listName?: string): boolean {
-  if (listName && listName.toLowerCase().includes(q)) return true;
-  if (t.title.toLowerCase().includes(q)) return true;
-  if ((t.tags || []).some((tag) => ("#" + tag).toLowerCase().includes(q))) return true;
-  if (t.note.some((n) => n.toLowerCase().includes(q))) return true;
-  return t.children.some((c) => matchesText(c, q, listName));
+/** The name and path of a list, as a query reads them */
+export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
+  if (!listName) return { name: "", path: "" };
+  return { name: listName, path: ctx.store.list(listName)?.path ?? "" };
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]
 export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
-  if ((ctx.section !== "list" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
+  if ((ctx.section !== "all" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
   switch (ctx.quickFilter) {
     case "important":
@@ -147,6 +152,25 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
     default:
       return true;
   }
+}
+
+/** Whether the task's own line names the goal called `name` */
+function namesGoal(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+  if (!t.goals?.length) return false;
+  const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
+  if (!list) return false;
+  const n = name.toLowerCase();
+  return ctx.store.goalsOf(t, list).some((g) => g.name.toLowerCase() === n);
+}
+
+/** Whether a task counts for the goal called `name`: it or a subtask names it, or its list is linked to it */
+// @tg: implements:: [[openspec:goals#Tasks of linked lists]]
+function hasGoalDeep(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+  const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
+  const n = name.toLowerCase();
+  if (list && list.tasks.includes(t) && ctx.store.listGoals(list.name).some((g) => g.name.toLowerCase() === n)) return true;
+  const walk = (x: TaskNode): boolean => namesGoal(ctx, x, list?.name, name) || x.children.some(walk);
+  return walk(t);
 }
 
 function hasTagDeep(t: TaskNode, tag: string): boolean {

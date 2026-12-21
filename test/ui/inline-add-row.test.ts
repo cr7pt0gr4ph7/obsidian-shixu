@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const KANBAN = { ...ALL, boardLayout: "kanban" as const };
 const section = (h: Harness, list: string) => h.$(`.sx-list-section[data-list='${list}']`)!;
 const column = (h: Harness, list: string) => h.$(`.sx-col[data-list='${list}']`)!;

@@ -2,7 +2,7 @@
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
-  import { draggingSubtask } from "../task/dragDrop";
+  import { dropGroupInList, refusesTopLevelDrop } from "../task/dragDrop";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
@@ -10,6 +10,7 @@
   import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
+  import { reportMove, reportNav } from "../hints/report";
 
   let {
     ctx,
@@ -54,7 +55,7 @@
       if (ctx.draggingListName === list.name) return;
       ev.preventDefault();
       dropBefore = true;
-    } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !draggingSubtask(ctx)) {
+    } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
       dragOver = true;
     }
@@ -69,8 +70,10 @@
       return;
     }
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
-    if (taskId && !draggingSubtask(ctx)) {
+    if (taskId && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
+      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
+      reportMove(ctx.store, taskId, list.name, "drag");
       await ctx.store.moveTask(taskId, list.name);
       new Notice(tr("view.movedToList", { name: list.name }));
     }
@@ -82,6 +85,7 @@
       ctx.pendingMemoFlush = null;
     }
     ctx.mobileNavOpen = false;
+    reportNav(ctx, "list", list.name, group === "favorites" ? "favorites" : ctx.railSearch.lists.query ? "search" : "sidebar");
     ctx.activeListName = list.name;
     ctx.section = "single-list";
     ctx.render();
@@ -92,6 +96,7 @@
     new ListAppearanceModal(ctx.app, ctx.store, list.name).open();
   }
 
+  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();

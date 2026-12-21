@@ -1,0 +1,45 @@
+# @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Written as shorthands]]
+# @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Mixed forms]]
+description: With emoji shorthands on, goal fields and shorthands are written as shorthands, in their order
+settings:
+  emojiShorthands: true
+changes:
+  - type: complete
+    text: "- [ ] filler"
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a [goal::[[Ship v2]], [[Learn Rust]]] [important::yes]
+      - [ ] b 🎯[[Ship v2]] [goal::[[Learn Rust]]] ✅ 2026-12-04 ^done
+      - [ ] filler
+    after: |
+      # Home
+
+      - [ ] a ⏫ 🎯[[Ship v2]] 🎯[[Learn Rust]]
+      - [ ] b 🎯[[Ship v2]] 🎯[[Learn Rust]] ✅ 2026-12-04 ^done
+      - [x] filler ✅ 2026-12-05
+tasks:
+  before:
+    Home.md:
+      - title: a
+        important: true
+        goals: [Ship v2, Learn Rust]
+      - title: b
+        completedAt: 2026-12-04
+        blockId: done
+        goals: [Ship v2, Learn Rust]
+      - title: filler
+  after:
+    Home.md:
+      - title: a
+        important: true
+        goals: [Ship v2, Learn Rust]
+      - title: b
+        completedAt: 2026-12-04
+        blockId: done
+        goals: [Ship v2, Learn Rust]
+      - title: filler
+        status: x
+        completedAt: 2026-12-05

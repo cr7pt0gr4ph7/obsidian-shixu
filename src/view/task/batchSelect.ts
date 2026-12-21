@@ -1,8 +1,11 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
+import { hintEvents } from "../../hints/index";
+import type { TaskChange } from "../../hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
+import type { TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
@@ -43,10 +46,34 @@ function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
   );
 }
 
+/**
+ * Whether the point (`x`, `y`) of a click on the row line `lineEl` lies in the area around the row's batch checkbox
+ * `box`, so a click that just misses the small checkbox still counts as a click on it. The area reaches from the
+ * line's left edge to `CHECKBOX_AREA_OVERLAP` px past the left edge of the title text (while the title is edited,
+ * past halfway to the text field), and as far above and below the checkbox's centre as the line's left edge is from it.
+ */
+export const CHECKBOX_AREA_OVERLAP = 20;
+
+export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number, y: number): boolean {
+  const line = lineEl.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  if (!b.width || !b.height) return false;
+  const cx = b.left + b.width / 2;
+  const cy = b.top + b.height / 2;
+  const half = Math.max(cx - line.left, b.width / 2);
+  const title = lineEl.querySelector(".sx-title-text")?.getBoundingClientRect();
+  const next = box.nextElementSibling?.getBoundingClientRect();
+  const right =
+    CHECKBOX_AREA_OVERLAP +
+    (title && title.left > b.right ? title.left : next && next.left > b.right ? (b.right + next.left) / 2 : b.right);
+  return x >= line.left && x < right && y >= cy - half && y <= cy + half;
+}
+
 /** Make the selection exactly `ids`, touching only rows whose state changes */
 function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
-  for (const id of [...ctx.batchIds]) if (!ids.has(id)) ctx.batchIds.delete(id);
-  for (const id of ids) if (!ctx.batchIds.has(id)) ctx.batchIds.add(id);
+  const sel = ctx.batchSelectionForEdit();
+  for (const id of [...sel]) if (!ids.has(id)) sel.delete(id);
+  for (const id of ids) if (!sel.has(id)) sel.add(id);
 }
 
 /**
@@ -93,15 +120,59 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
     setSelection(ctx, new Set([id]));
     return;
   }
-  if (ctx.batchIds.has(id)) ctx.batchIds.delete(id);
-  else ctx.batchIds.add(id);
+  const sel = ctx.batchSelectionForEdit();
+  if (sel.has(id)) sel.delete(id);
+  else sel.add(id);
 }
 
-/** Turn batch mode on or off; either way nothing is selected afterwards */
+/**
+ * Turn batch mode on or off; either way nothing is selected afterwards, in any view. Turning it on closes the detail
+ * drawer as its close button would, so that it stays closed when batch mode ends
+ */
+// @tg: implements:: [[openspec:task-detail#Opening and closing]]
+// @tg: implements:: [[openspec:task-rows#Batch selection per view]]
 export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
+  if (on && !ctx.batchMode) hintEvents.trigger("batch.entered", {});
+  if (on && ctx.selectedId) ctx.closeDetail();
   ctx.batchMode = on;
-  ctx.batchIds.clear();
-  ctx.batchRange = null;
+  for (const set of ctx.batchSelections.values()) set.clear();
+  ctx.batchSelections.clear();
+  ctx.batchRanges.clear();
+}
+
+/** How many of `tasks` and their subtasks, at any depth, are in the current view's batch selection */
+export function selectedInTrees(ctx: ShixuViewContext, tasks: readonly TaskNode[]): number {
+  const sel = ctx.batchIds;
+  let n = 0;
+  const walk = (t: TaskNode) => {
+    if (sel.has(t.id)) n++;
+    t.children.forEach(walk);
+  };
+  tasks.forEach(walk);
+  return n;
+}
+
+/**
+ * The selected tasks batch actions apply to. Per view: those of the current view's selection that are rows of the
+ * board's cards (collapsed cards and collapsed completed groups included), or subtasks of such rows at any depth.
+ * Tasks the board no longer shows, e.g. moved to another day with the usual task menu or hidden by a filter, stay
+ * selected but are left out until the board shows them again. Global scope: every selected task that still exists,
+ * whatever the board shows.
+ */
+// @tg: implements:: [[openspec:task-operations#Batch actions]]
+// @tg: implements:: [[openspec:task-rows#Global batch selection]]
+export function batchSelection(ctx: ShixuViewContext): string[] {
+  const sel = ctx.batchIds;
+  const board = ctx.globalBatchSelection ? null : ctx.boardTaskIds;
+  if ((!board && !ctx.globalBatchSelection) || !sel.size) return [];
+  const out: string[] = [];
+  const walk = (t: TaskNode, shown: boolean) => {
+    shown ||= !board || board.has(t.id);
+    if (shown && sel.has(t.id)) out.push(t.id);
+    for (const c of t.children) walk(c, shown);
+  };
+  for (const l of ctx.store.lists) for (const t of l.tasks) walk(t, false);
+  return out;
 }
 
 /**
@@ -115,18 +186,36 @@ export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLEle
   ctx.render();
 }
 
+/** What a batch action does, as reported to the usage hints */
+export type BatchAction = { action: TaskChange; value?: string };
+
 /**
  * Apply a batch action to every selected task, then end batch mode and report how many tasks `fn` changed. Used by
  * the batch bar and by the task menu of a selected row.
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
-export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
-  const ids = [...ctx.batchIds];
+export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) {
+  await runBatchOn(ctx, batchSelection(ctx), fn, msg, { action });
+}
+
+/**
+ * `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is
+ * optional. With `keepBatch`, batch mode and the selection stay as they are (a selection dropped on the board).
+ * `action`, if given, is reported to the usage hints
+ */
+export async function runBatchOn(
+  ctx: ShixuViewContext,
+  ids: string[],
+  fn: (ids: string[]) => Promise<number>,
+  msg?: (n: number) => string,
+  { keepBatch = false, action }: { keepBatch?: boolean; action?: BatchAction } = {}
+) {
   if (!ids.length) return;
+  if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
   const n = await fn(ids);
-  setBatchMode(ctx, false);
+  if (!keepBatch) setBatchMode(ctx, false);
   ctx.render();
-  if (n > 0) new Notice(msg(n));
+  if (n > 0 && msg) new Notice(msg(n));
 }
 
 /**
@@ -135,5 +224,7 @@ export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Pro
  */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
 export function menuActsOnBatch(ctx: ShixuViewContext, id: string): boolean {
-  return ctx.batchMode && ctx.batchIds.size > 1 && ctx.batchIds.has(id);
+  if (!ctx.batchMode || !ctx.batchIds.has(id)) return false;
+  const ids = batchSelection(ctx);
+  return ids.length > 1 && ids.includes(id);
 }

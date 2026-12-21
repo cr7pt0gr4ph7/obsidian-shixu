@@ -6,7 +6,7 @@ import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
 
 /** The All view, showing completed tasks; overdue dates are kept as they are written */
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
+const ALL = { defaultSection: "all" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 /** A filler task: completing it makes the plugin save its list */
 const FILLER = "zz";
@@ -599,12 +599,12 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Notes before subtasks]]
     it("writes notes before subtasks, indented by two spaces per level", async () => {
-      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d")).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
+      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Tab indentation is normalized]]
     it("writes a tab-indented subtask with two spaces", async () => {
-      expect(await roundTrip("- [ ] p\n\t- [ ] c")).toEqual(["- [ ] p", "  - [ ] c"]);
+      expect(await roundTrip("- [ ] p\n\t- [ ] c", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  - [ ] c"]);
     });
   });
 
@@ -786,6 +786,43 @@ describe("task file format", () => {
     });
   });
 
+  describe("subtask indentation", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Default indentation]]
+    it.each(LANGUAGES)("indents subtasks with a tab in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] p\n  - [ ] c", async (h, save) => {
+        expect(h.settings.subtaskIndent).toBe("tab");
+        expect(await save()).toEqual(["- [ ] p", "\t- [ ] c"]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Four spaces]]
+    it("indents subtasks with four spaces and writes their notes at their content column", async () => {
+      expect(await roundTrip("- [ ] p\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "4-spaces" } })).toEqual([
+        "- [ ] p",
+        "    - [ ] c",
+        "      > n",
+        "        - [ ] d",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#One tab]]
+    it("indents subtasks with one tab per level and writes their notes after the tabs", async () => {
+      const lines = await roundTrip("- [ ] p\n  > m\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "tab" } });
+      expect(lines).toEqual(["- [ ] p", "  > m", "\t- [ ] c", "\t  > n", "\t\t- [ ] d"]);
+      const h = await boot(`${lines.join("\n")}\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      const p = task(h, "p");
+      expect(p.note).toEqual(["m"]);
+      expect(p.children.map((x) => [x.title, x.note, x.children.map((y) => y.title)])).toEqual([["c", ["n"], ["d"]]]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Other indentation read]]
+    it("reads subtasks indented with spaces while tabs are chosen", async () => {
+      const h = await boot(`- [ ] p\n  - [ ] c\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      expect(task(h, "p").children.map((x) => x.title)).toEqual(["c"]);
+      expect(await save(h)).toEqual(["- [ ] p", "\t- [ ] c"]);
+    });
+  });
+
   describe("space after date emojis", () => {
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Default writing]]
     it.each(LANGUAGES)("writes a space after each date emoji in a new installation of $obsidian Obsidian", async ({ language }) => {
@@ -832,6 +869,164 @@ describe("task file format", () => {
       const h = await boot("- [ ] old", { settings: { setCreatedDate: true } });
       await create(h, "new");
       expect(h.lines("Home")).toEqual(["- [ ] old", "- [ ] new ➕ 2026-12-05"]);
+    });
+  });
+
+  describe("goal field", () => {
+    const EMOJI = { settings: { emojiShorthands: true } };
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Goal field is read]]
+    it("reads the goal field out of the title", async () => {
+      const h = await boot("- [ ] Write release notes [goal::[[Ship v2]]] 📅 2026-12-20");
+      expect(task(h, "Write release notes")).toMatchObject({ due: "2026-12-20", goals: ["Ship v2"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Place in the written line]]
+    it("writes the goal fields after the order field", async () => {
+      expect(await roundTrip("- [ ] Write notes [goal::[[Ship v2]]] #work 📅 2026-12-20 [important::yes]")).toEqual([
+        "- [ ] Write notes #work 📅 2026-12-20 [important::yes] [goal::[[Ship v2]]]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Before the completion date and the block id]]
+    it("writes the goal fields before the completion date and the block id", async () => {
+      expect(await roundTrip("- [x] a [goal::[[Ship v2]]] ✅ 2026-12-19 ^abc")).toEqual(["- [x] a [goal::[[Ship v2]]] ✅ 2026-12-19 ^abc"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Several goal fields]]
+    it("keeps several goal fields in their order", async () => {
+      const h = await boot(`- [ ] a [goal::[[Learn Rust]]] [goal::[[Ship v2]]]\n- [ ] ${FILLER}`);
+      expect(task(h, "a").goals).toEqual(["Learn Rust", "Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] a [goal::[[Learn Rust]]] [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Path and alias are kept]]
+    it("keeps a path and an alias", async () => {
+      expect(await roundTrip("- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]")).toEqual(["- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Chinese field name]]
+    it("reads the built-in Chinese field name and writes the configured one", async () => {
+      const h = await boot(`- [ ] a [目标::[[Ship v2]]]\n- [ ] ${FILLER}`);
+      expect(task(h, "a").goals).toEqual(["Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Configured field name]]
+    it("reads and writes a configured field name", async () => {
+      const opts = { settings: { fieldNames: { ...EN_FIELDS, goal: "aim" } } };
+      const h = await boot(`- [ ] a [aim::[[Ship v2]]]\n- [ ] ${FILLER}`, opts);
+      expect(task(h, "a").goals).toEqual(["Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] a [aim::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Plain-text value]]
+    it("reads a plain-text value and writes it as a wikilink", async () => {
+      const h = await boot(`- [ ] a [goal::Ship v2]\n- [ ] ${FILLER}`);
+      expect(task(h, "a").goals).toEqual(["Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Several links in one field]]
+    it("reads several links in one field and writes one field per goal", async () => {
+      expect(await roundTrip("- [ ] a [goal::[[Ship v2]], [[Learn Rust]]]")).toEqual(["- [ ] a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Empty value]]
+    it("leaves a field without a value in the title", async () => {
+      const h = await boot("- [ ] a [goal::]");
+      expect(task(h, "a [goal::]").goals).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Repeated link]]
+    it("drops a second link to the same note", async () => {
+      expect(await roundTrip("- [ ] a [goal::[[Ship v2]]] [goal::[[Ship v2]]]")).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Text in the link is not a tag]]
+    it("does not read text inside the link as a tag", async () => {
+      const h = await boot("- [ ] a [goal::[[Plans/Q1 #urgent fixes]]]");
+      expect(task(h, "a")).toMatchObject({ tags: [], goals: ["Plans/Q1 #urgent fixes"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Goal field on a subtask]]
+    it("reads and writes the goal field of a subtask", async () => {
+      const h = await boot(`- [ ] Release\n  - [ ] Write changelog [goal::[[Ship v2]]]\n- [ ] ${FILLER}`);
+      expect(allTasks(h).find((t) => t.title === "Write changelog")!.goals).toEqual(["Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] Release", "  - [ ] Write changelog [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal field#Other wikilinks stay in the title]]
+    it("leaves other wikilinks in the title", async () => {
+      const h = await boot("- [ ] Review [[Ship v2]] with Ana");
+      expect(allTasks(h)[0]).toMatchObject({ title: "Review [[Ship v2]] with Ana", goals: [] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Shorthand is read]]
+    it("reads goal shorthands out of the title", async () => {
+      const h = await boot("- [ ] Port the parser 🎯[[Ship v2]] 🎯[[Learn Rust]] 📅 2026-12-20");
+      expect(task(h, "Port the parser")).toMatchObject({ due: "2026-12-20", goals: ["Ship v2", "Learn Rust"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Written as shorthands]]
+    it("writes shorthands with emoji shorthands on", async () => {
+      expect(await roundTrip("- [ ] a [goal::[[Ship v2]], [[Learn Rust]]] [important::yes]", EMOJI)).toEqual(["- [ ] a ⏫ 🎯[[Ship v2]] 🎯[[Learn Rust]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Written as fields]]
+    it("writes fields with emoji shorthands off", async () => {
+      expect(await roundTrip("- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]")).toEqual(["- [ ] a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Space and variation selector]]
+    it("reads a shorthand with a space or a variation selector", async () => {
+      const h = await boot("- [ ] a 🎯 [[Ship v2]] 🎯\uFE0F[[Learn Rust]]");
+      expect(task(h, "a").goals).toEqual(["Ship v2", "Learn Rust"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Mixed forms]]
+    it("reads both forms in one line in their order", async () => {
+      expect(await roundTrip("- [ ] a 🎯[[Ship v2]] [goal::[[Learn Rust]]]", EMOJI)).toEqual(["- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Path and alias are kept]]
+    it("keeps a path and an alias in a shorthand", async () => {
+      expect(await roundTrip("- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]", EMOJI)).toEqual(["- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Before the completion date and the block id]]
+    it("writes shorthands before the completion date and the block id", async () => {
+      expect(await roundTrip("- [x] a 🎯[[Ship v2]] ✅ 2026-12-19 ^abc", EMOJI)).toEqual(["- [x] a 🎯[[Ship v2]] ✅ 2026-12-19 ^abc"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Emoji without a link]]
+    it("leaves the emoji without a link in the title", async () => {
+      const h = await boot("- [ ] Hit the 🎯 in May");
+      expect(task(h, "Hit the 🎯 in May").goals).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#After a custom repeat rule]]
+    it("reads a shorthand after a custom repeat rule", async () => {
+      const h = await boot("- [ ] Long run 🔁 every Sunday 🎯[[Half marathon]]");
+      expect(task(h, "Long run")).toMatchObject({ repeat: "every Sunday", goals: ["Half marathon"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Shorthand on a subtask]]
+    it("reads and writes the shorthand of a subtask", async () => {
+      const h = await boot(`- [ ] Release\n  - [ ] Write changelog 🎯[[Ship v2]]\n- [ ] ${FILLER}`, EMOJI);
+      expect(allTasks(h).find((t) => t.title === "Write changelog")!.goals).toEqual(["Ship v2"]);
+      expect(await save(h)).toEqual(["- [ ] Release", "  - [ ] Write changelog 🎯[[Ship v2]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Setting does not rewrite files]]
+    it("does not rewrite files when the setting is turned on", async () => {
+      const h = await boot(`- [ ] a [goal::[[Ship v2]]]\n- [ ] ${FILLER}`);
+      const before = h.file("Home");
+      await h.store.applyFieldFormat({ emoji: true });
+      h.settings.emojiShorthands = true;
+      await h.advance(300);
+      expect(h.file("Home")).toBe(before);
+      expect(await save(h)).toEqual(["- [ ] a 🎯[[Ship v2]]"]);
     });
   });
 });

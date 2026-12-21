@@ -306,7 +306,7 @@ settings only; changed defaults are written into the list file (see "Writing the
 ### Requirement: List menu
 
 A list's menu (right-click or `⋯` on a sidebar entry or a list section/column header) SHALL offer:
-"New task" in that list, "Icon & color", "Rename list", "Move up / left", "Move down / right",
+"New task" in that list, "Paste" into that list (see task-clipboard "Clipboard controls"), "Icon & color", "Rename list", "Move up / left", "Move down / right",
 "Pin to favorites" or "Unpin from favorites", "Open file" (opens the list file in the editor) and
 "Delete list".
 
@@ -316,7 +316,7 @@ A list's menu (right-click or `⋯` on a sidebar entry or a list section/column 
 
 #### Scenario: Menu items
 - **WHEN** the user right-clicks the list `Work` in the sidebar
-- **THEN** the menu offers "New task", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
+- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
 
 #### Scenario: Pinned list menu
 - **GIVEN** the list `Work` is pinned
@@ -567,6 +567,71 @@ when there is a custom color, by that color as `#rrggbb` and the other lists wit
 - **WHEN** the user opens "List appearance" for `Work`
 - **THEN** the custom swatch's tooltip reads "Choose a custom color" and, on a second line,
   "#2563eb (used by Side)"
+
+### Requirement: Goal notes are not lists
+
+Files in the goal folder SHALL NOT be lists when the goal folder lies inside the task folder (see
+goals "Goal notes"), and files in the task folder SHALL NOT be goals when the task folder lies inside
+the goal folder.
+
+#### Scenario: Goal folder inside the task folder
+- **GIVEN** the task folder is `Shixu` and the goal folder is `Shixu/Goals`
+- **THEN** `Shixu/Goals/Ship v2.md` is a goal and not a list, while `Shixu/Work.md` is a list
+
+#### Scenario: Task folder inside the goal folder
+- **GIVEN** the goal folder is `Planning` and the task folder is `Planning/Tasks`
+- **THEN** `Planning/Tasks/Work.md` is a list and not a goal, while `Planning/Ship v2.md` is a goal
+
+### Requirement: Goals of a list
+
+A list file MAY name goals in its frontmatter under the list goal property (`goal` by default, see
+settings "List goal property name"): one wikilink in quotes, `goal: "[[Ship v2]]"`, or a list of
+them. A plain name without brackets SHALL be read as a link to the note of that name. Each link SHALL
+belong to the goal whose note Obsidian resolves it to; links that resolve to no goal note SHALL be
+ignored and kept. The property SHALL be read whether or not "Store list appearance in frontmatter" is
+on.
+
+#### Scenario: One goal
+- **GIVEN** the goal `Ship v2` and the list file `Website.md` with the frontmatter `goal: "[[Ship v2]]"`
+- **THEN** the list `Website` is linked to the goal `Ship v2`
+
+#### Scenario: Several goals
+- **GIVEN** `Website.md` has the frontmatter property `goal` with the list items `"[[Ship v2]]"` and `"[[Learn Rust]]"`
+- **THEN** the list `Website` is linked to both goals
+
+#### Scenario: Plain name
+- **GIVEN** `Website.md` has the frontmatter `goal: Ship v2`
+- **THEN** the list `Website` is linked to the goal `Ship v2`
+
+#### Scenario: Unknown goal
+- **GIVEN** `Website.md` has `goal: "[[Old goal]]"` and no such goal note exists
+- **THEN** the list is linked to no goal and the file is not changed
+
+#### Scenario: Appearance toggle is off
+- **GIVEN** "Store list appearance in frontmatter" is off and `Website.md` has `goal: "[[Ship v2]]"`
+- **THEN** the list `Website` is linked to the goal `Ship v2`
+
+### Requirement: Goals in the list dialog
+
+The list's dialog (opened with "Icon & color" in the list menu) SHALL offer a "Goals" input with
+pills and suggestions like the drawer's (see goals "Goals in the drawer" and "Goal suggestions"),
+showing the list's goals. "Apply" SHALL write the chosen goals into the list file's frontmatter under
+the list goal property: one link as `goal: "[[Ship v2]]"`, several as a YAML list, none by removing
+the property. Only that property's lines SHALL change. Applying SHALL be one undo step.
+
+#### Scenario: Link a list
+- **GIVEN** the goal `Ship v2` and the list file `Website.md` without frontmatter
+- **WHEN** the user opens the dialog of `Website`, picks `Ship v2` under "Goals" and clicks "Apply"
+- **THEN** `Website.md` starts with a frontmatter block holding `goal: "[[Ship v2]]"`, and its tasks are unchanged
+
+#### Scenario: Unlink a list
+- **GIVEN** `Website.md` has the frontmatter `color: teal` and `goal: "[[Ship v2]]"`
+- **WHEN** the user removes the pill `Ship v2` in the dialog and clicks "Apply"
+- **THEN** the frontmatter holds only `color: teal`
+
+#### Scenario: Undo
+- **WHEN** the user undoes after linking `Website` to `Ship v2`
+- **THEN** `Website.md` is as it was before and the list is linked to no goal
 
 ### Requirement: List defaults in the frontmatter
 

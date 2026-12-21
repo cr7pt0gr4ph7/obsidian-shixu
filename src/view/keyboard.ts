@@ -1,7 +1,10 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
+import { reportToggle } from "./hints/report";
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
+import { endCut } from "./task/clipboard";
+import { moveSelection } from "./task/keyMove";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
@@ -15,7 +18,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
   // Memos: Ctrl/Cmd + E toggles between edit and preview
-  if (ctx.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
+  if (ctx.section === "memos" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
     ev.preventDefault();
     void (async () => {
       if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
@@ -33,14 +36,17 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     } else if (ctx.expandedQuad) {
       ctx.expandedQuad = null;
       ctx.render();
-    } else if (ctx.batchMode) {
-      setBatchMode(ctx, false);
-      ctx.render();
+    } else if (ctx.cut) {
+      endCut(ctx);
     } else if (ctx.selectedId) {
+      // The detail drawer, also when "Edit details" opened it in batch mode, closes before batch mode ends
       void ctx.flushPendingEdits().then(() => {
         ctx.selectedId = null;
         ctx.render();
       });
+    } else if (ctx.batchMode) {
+      setBatchMode(ctx, false);
+      ctx.render();
     } else if (ctx.query || ctx.filters.length) {
       ctx.query = "";
       ctx.filters = [];
@@ -81,7 +87,16 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
-  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+    // Handled by the view's Scope already (see view.ts)
+    if (ev.defaultPrevented) return;
+    ev.preventDefault();
+    void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+    return;
+  }
+
+  // Arrow keys open the next task's details, which batch mode leaves closed unless "Edit details" opens them
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ev.altKey && !ctx.batchMode) {
     const taskEls = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
     if (!taskEls.length) return;
     ev.preventDefault();
@@ -96,6 +111,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
 
   if (ev.key === " " && ctx.selectedId && target?.tagName !== "BUTTON") {
     ev.preventDefault();
+    reportToggle(ctx.store, ctx.selectedId, "key");
     void ctx.store.toggle(ctx.selectedId);
   }
 }

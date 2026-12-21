@@ -10,8 +10,10 @@
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
+  import { pasteFromClipboard } from "../task/clipboard";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
@@ -79,19 +81,21 @@
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-    <div class="sx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
+    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+    <div class="sx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
         class="sx-day-card-head"
         class:is-clickable={day.i > 0}
         onclick={day.i > 0 ? () => toggleCollapsed(day.d) : undefined}
-        oncontextmenu={(ev) => openSectionMenu(ev, onAdd, day.resetOrder)}
+        oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         {#if day.i > 0}<span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
-        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
+        <BatchChip {ctx} tasks={[...day.rows, ...day.doneRows].map((r) => r.task)} />
+        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
 
       {#if day.i === 0 && day.total > 0}
@@ -132,7 +136,7 @@
       {/if}
 
       {#if !collapsed}
-        <div class="sx-day-card-body" {@attach !ctx.batchMode && orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+        <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
           {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
           <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
         </div>

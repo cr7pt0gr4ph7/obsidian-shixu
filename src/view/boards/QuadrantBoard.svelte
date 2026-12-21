@@ -12,14 +12,17 @@
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
+  import { pasteFromClipboard } from "../task/clipboard";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
   import { taskDropZone } from "../task/dragDrop";
+  import { runBatchOn } from "../task/batchSelect";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:e4445e1a64de"}
-  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:e4445e1a64de"}
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
@@ -31,7 +34,7 @@
 
   const quads = $derived.by(() => {
     void ctx.rev;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
       const rows: { list: ListInfo; task: TaskNode }[] = [];
       for (const l of ctx.store.lists) {
@@ -46,7 +49,11 @@
   });
 
   // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
-  async function ondrop(taskId: string, q: (typeof QUADS)[number]) {
+  async function ondrop(taskId: string, group: string[] | null, q: (typeof QUADS)[number]) {
+    if (group) {
+      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }), { keepBatch: true });
+      return;
+    }
     await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
     new Notice(tr("view.movedToQuadrant", { title: q.title }));
   }
@@ -62,9 +69,11 @@
 
 <div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
-    <div class="sx-quad-card {q.cls}" {@attach taskDropZone(ctx, (taskId) => void ondrop(taskId, q))}>
+    {@const quadIdx = QUADS.indexOf(q)}
+    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, () => add(q), undefined, () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }))}
+    <div class="sx-quad-card {q.cls}" data-quad={quadIdx} {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-quad-head" oncontextmenu={(ev) => openSectionMenu(ev, () => add(q))}>
+      <div class="sx-quad-head" oncontextmenu={onMenu}>
         {#if ctx.batchMode}
           <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />
         {:else}
@@ -72,7 +81,8 @@
         {/if}
         <span class="sx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
         <ColCount n={open} />
-        <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
+        <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
+        <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} onMore={onMenu} />
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="sx-icon-btn sx-quad-zoom"

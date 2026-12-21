@@ -1,9 +1,12 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
-import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
+import { hintEvents } from "./hints/index";
+import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
+import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
+import { setQueryFieldNames } from "./query/parse";
+import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { WriteActivity } from "./writeActivity";
@@ -30,6 +33,8 @@ export interface TaskNode {
   note: string[];
   /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
   blockId?: string;
+  /** Goal links of the line, as the text inside each wikilink (`Ship v2`, `Goals/2027/Read 12 books|Books`), in their order */
+  goals: string[];
   children: TaskNode[];
   id: string;
 }
@@ -79,15 +84,44 @@ export interface AddTaskDefaults {
   completedAt?: string | null;
   /** Subtasks created together with the task, each parsed with quick add like a subtask typed in the drawer */
   subtasks?: { title: string; done?: boolean }[];
+  /** Goals the task is linked to */
+  goals?: Goal[];
   /** The caller already filled in the list's defaults for new tasks (the "New task" dialog): don't apply them again */
   listDefaultsApplied?: boolean;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
   noDate?: boolean;
 }
 
+/** Where and how `TaskStore.pasteTasks` pastes (see there) */
+export interface PasteSpec {
+  /** Ids of the cut tasks to move, in the order of the clipboard */
+  cutIds?: string[];
+  /** New tasks to add (read from the clipboard), in the order of the clipboard */
+  newTasks?: TaskNode[];
+  /** The list of new tasks the target gives no list */
+  fallbackList?: string | null;
+  /** Per new task, the list it was copied from, which it goes to before `fallbackList` when the target gives no list */
+  sourceLists?: (string | null | undefined)[];
+  /** A list target: the pasted tasks go into this list */
+  list?: string | null;
+  /** The selected task: the pasted tasks go right after it */
+  afterId?: string | null;
+  /** A day target: the date to give the pasted tasks */
+  date?: string | null;
+  /** An hour slot of "Schedule": the time to give the pasted tasks */
+  time?: string | null;
+  /** A matrix quadrant: the flags to give the pasted tasks */
+  quad?: { important: boolean; urgent: boolean } | null;
+  /** A day card in manual order: its open tasks in display order */
+  dayIds?: string[] | null;
+}
+
 interface UndoEntry {
   label: string;
+  /** Files as they were before the step: list files, and goal notes (`name` empty) */
   snapshots: { path: string; name: string; content: string }[];
+  /** Set for a step that the next change of the same group extends instead of adding a step (see `groupUndo`) */
+  group?: string;
 }
 
 /** A task completed in the file that the view still shows as open until its checking animation ends */
@@ -104,17 +138,15 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/ };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
  * for another field. A configured name is thus only ever read as its own field, so every line read back means what was written.
  */
-// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
+// @tg: implements:: [[decisions#Configured field names shadow built-in names]] {reviewed: "fp:46de5c5dac29"}
 export function recognizedFieldNames(key: (typeof NAMED_FIELDS)[number]): string[] {
-  const taken = new Set(NAMED_FIELDS.filter((k) => k !== key).map((k) => fieldNames[k].toLowerCase()));
-  const builtins = BUILTIN_FIELD_NAMES.map((f) => f[key]).filter((n) => !taken.has(n.toLowerCase()));
-  return uniq([fieldNames[key], ...builtins]);
+  return recognizedNames(fieldNames, key);
 }
 
 function buildFieldRegexes() {
@@ -126,6 +158,8 @@ function buildFieldRegexes() {
     shelved: new RegExp(`\\[(?:${names("shelved")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
     order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
+    // The value: text without brackets and wikilinks, e.g. `[[Ship v2]]`, `[[A]], [[B]]` or `Ship v2`
+    goal: new RegExp(`\\[(?:${names("goal")})::((?:[^\\[\\]]|\\[\\[[^\\[\\]]*\\]\\])*)\\]`, "gi"),
   };
 }
 buildFieldRegexes();
@@ -134,6 +168,9 @@ buildFieldRegexes();
 export const EMOJI_IMPORTANT = "⏫";
 export const EMOJI_URGENT = "🔺";
 export const EMOJI_SHELVED = "📑";
+/** Emoji shorthand of a goal link: `🎯[[Ship v2]]` */
+export const EMOJI_GOAL = "🎯";
+const EMOJI_GOAL_RE = /\u{1F3AF}\uFE0F?\s*\[\[([^[\]]+)\]\]/gu;
 const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
 let emojiShorthands = false;
 
@@ -152,10 +189,13 @@ export function getEmojiShorthands(): boolean {
 }
 
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
-// @tg: implements:: [[openspec:task-file-format#Configurable field names]]
+// @tg: implements:: [[openspec:task-file-format#Configurable field names]] {reviewed: "fp:1709932338f0"}
 export function setFieldNames(names: FieldNames) {
-  fieldNames = { ...names };
+  // Names saved before a field existed: the built-in name of the set with the same word for "yes"
+  const base = BUILTIN_FIELD_NAMES.find((f) => f.yes === names.yes) ?? BUILTIN_FIELD_NAMES[1];
+  fieldNames = { ...base, ...Object.fromEntries(Object.entries(names).filter(([, v]) => typeof v === "string" && v)) };
   buildFieldRegexes();
+  setQueryFieldNames(fieldNames);
 }
 
 export function getFieldNames(): FieldNames {
@@ -189,6 +229,23 @@ export function getInsertSpaceAfterDateEmoji(): boolean {
   return insertSpaceAfterDateEmoji;
 }
 
+/** Subtask indentations that can be selected for writing (see `SubtaskIndent`) */
+export const SUBTASK_INDENTS: SubtaskIndent[] = ["2-spaces", "4-spaces", "tab"];
+
+const INDENT_TEXT: Record<SubtaskIndent, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
+
+let subtaskIndent: SubtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
+
+/** Set the indentation written before each subtask level; any indentation is recognized when parsing */
+// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
+export function setSubtaskIndent(indent: SubtaskIndent) {
+  subtaskIndent = SUBTASK_INDENTS.includes(indent) ? indent : DEFAULT_SETTINGS.subtaskIndent;
+}
+
+export function getSubtaskIndent(): SubtaskIndent {
+  return subtaskIndent;
+}
+
 let _uidSeq = 1;
 export function nextUid(): string {
   return `sx_${_uidSeq++}`;
@@ -211,6 +268,7 @@ export function blankNode(): TaskNode {
     order: null,
     tags: [],
     note: [],
+    goals: [],
     children: [],
     id: nextUid(),
   };
@@ -218,7 +276,7 @@ export function blankNode(): TaskNode {
 
 /** Split YAML frontmatter and body from the top of the text */
 export function splitFrontmatter(text: string): { frontmatter: string; body: string } {
-  const m = /^(---\r?\n(?:[\s\S]*?\r?\n)?---\r?\n?)/.exec(text);
+  const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
   if (!m) return { frontmatter: "", body: text };
   return { frontmatter: m[1], body: text.slice(m[1].length) };
 }
@@ -245,39 +303,102 @@ export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
 }
 
 /**
- * Set or remove top-level properties in a raw frontmatter block by editing lines: an existing `<name>:` line gets the
- * new value, a missing property is appended before the closing `---`, and a missing block is created. A value of
- * `null` removes the property. A property whose line holds no value (a block list or mapping below it) or a block
- * scalar (`|`, `>`) is replaced or removed together with its continuation lines: the lines below it that are indented
- * or start with `- `. Other lines stay byte for byte; a block left without lines stays as an empty block.
- * Values are written as given (quote them with `yamlScalar` where needed).
+ * Set top-level properties in a raw frontmatter block by editing lines: an existing `<name>:` line gets the new value,
+ * a missing property is appended before the closing `---`, and a missing block is created. Other lines stay byte for byte.
+ * Values are written as given (quote them with `yamlScalar` where needed); an empty value leaves nothing after the colon.
  */
-// @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
-// @tg: implements:: [[openspec:task-lists#Writing the list defaults]]
-export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string | null][]): string {
-  const set = props.filter((p): p is [string, string] => p[1] !== null);
-  if (!frontmatter) return set.length ? `---\n${set.map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n` : "";
+// @tg: implements:: [[openspec:task-lists#Writing the list appearance]] {reviewed: "fp:ea8d4f4da0c2"}
+export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string][]): string {
+  const line = (name: string, value: string) => (value ? `${name}: ${value}` : `${name}:`);
+  if (!frontmatter) return `---\n${props.map(([k, v]) => line(k, v)).join("\n")}\n---\n`;
   const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
   const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const close = lines.length - 1; // the closing `---`
   const added: string[] = [];
   for (const [name, value] of props) {
-    const close = lines.length - 1; // the closing `---`
     const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`);
     const i = lines.findIndex((l, idx) => idx > 0 && idx < close && re.test(l));
-    if (i < 0) {
-      if (value !== null) added.push(`${name}: ${value}`);
+    if (i >= 0) lines[i] = line(name, value);
+    else added.push(line(name, value));
+  }
+  lines.splice(close, 0, ...added);
+  return lines.join(eol) + eol;
+}
+
+/**
+ * Remove top-level properties from a raw frontmatter block by dropping their `<name>:` lines; other lines stay byte for
+ * byte. Returns "" when no line is left between the `---` lines.
+ */
+// @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+export function removeFrontmatterProps(frontmatter: string, names: readonly string[]): string {
+  if (!frontmatter) return frontmatter;
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const close = lines.length - 1;
+  const res = names.map((name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`));
+  const kept = lines.filter((l, idx) => idx === 0 || idx === close || !res.some((re) => re.test(l)));
+  if (kept.length === lines.length) return frontmatter;
+  if (kept.length <= 2) return "";
+  return kept.join(eol) + eol;
+}
+
+/** Names of the list figures, in the order they are added to a frontmatter block */
+export const LIST_FIGURE_NAMES = ["shixu_open", "shixu_done", "shixu_progress", "shixu_next_due", "shixu_last_done"] as const;
+
+/**
+ * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
+ * open and completed tasks (failed tasks and subtasks are not counted), progress in percent, the earliest date of an
+ * open task that is not shelved and the latest completion date ("" for no date). They do not depend on today's date.
+ */
+// @tg: implements:: [[openspec:list-figures#List figures]]
+export function listFigures(tasks: TaskNode[]): [name: string, value: string][] {
+  let open = 0;
+  let done = 0;
+  let nextDue = "";
+  let lastDone = "";
+  for (const t of tasks) {
+    if (t.status === " ") {
+      open++;
+      if (t.due && !t.shelved && (!nextDue || t.due < nextDue)) nextDue = t.due;
+    } else if (t.status === "x") {
+      done++;
+      const d = t.completedAt?.slice(0, 10) ?? "";
+      if (d > lastDone) lastDone = d;
+    }
+  }
+  const progress = open + done ? Math.round((done * 100) / (open + done)) : 0;
+  const values = [String(open), String(done), String(progress), nextDue, lastDone];
+  return LIST_FIGURE_NAMES.map((name, i) => [name, values[i]]);
+}
+
+/** Whether a frontmatter line is the top-level `<name>:` line of one of `names` */
+function isPropLine(line: string, names: string[]): boolean {
+  return names.some((n) => new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`).test(line));
+}
+
+/**
+ * Replace a top-level property of a raw frontmatter block, found under any of `names`, by `lines` (null: remove it).
+ * The property's indented or `- ` lines go with it; the new lines take the place of the first line found, or are
+ * appended before the closing `---`. Other lines stay byte for byte; a block left empty is removed, a missing one created.
+ */
+export function replaceFrontmatterProp(frontmatter: string, names: string[], lines: string[] | null): string {
+  if (!frontmatter) return lines ? `---\n${lines.join("\n")}\n---\n` : "";
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const all = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const inner = all.slice(1, -1);
+  const out: string[] = [];
+  let at = -1;
+  for (let i = 0; i < inner.length; i++) {
+    if (!isPropLine(inner[i], names)) {
+      out.push(inner[i]);
       continue;
     }
-    // A value below the property's line: a block list or mapping (nothing but a comment after the colon) or a block scalar
-    const rest = lines[i].slice(lines[i].indexOf(":") + 1).trim();
-    let end = i + 1;
-    if (rest === "" || rest.startsWith("#") || /^[|>]/.test(rest)) {
-      while (end < close && (/^[ \t]/.test(lines[end]) || /^-(?:[ \t]|$)/.test(lines[end]))) end++;
-    }
-    lines.splice(i, end - i, ...(value === null ? [] : [`${name}: ${value}`]));
+    if (at < 0) at = out.length;
+    while (i + 1 < inner.length && /^(?:[ \t]|-[ \t]|-$)/.test(inner[i + 1])) i++;
   }
-  lines.splice(lines.length - 1, 0, ...added);
-  return lines.join(eol) + eol;
+  if (lines) out.splice(at < 0 ? out.length : at, 0, ...lines);
+  if (!out.length) return "";
+  return ["---", ...out, "---"].join(eol) + eol;
 }
 
 /** A YAML scalar for a list color or icon: hex colors in double quotes (an unquoted `#` starts a comment), other values as they are */
@@ -334,6 +455,11 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.blockId = trailingBlock[1];
     rest = rest.slice(0, trailingBlock.index);
   }
+
+  // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
+  const goals = readGoalLinks(rest);
+  node.goals = goals.links;
+  rest = goals.rest;
 
   const stripped = (re: RegExp) => {
     const before = rest;
@@ -437,6 +563,47 @@ export function parseTaskLine(line: string): TaskNode | null {
 }
 
 /**
+ * Take the goal links out of the rest of a task line: goal fields (`[goal::[[Ship v2]]]`, several links separated by
+ * commas, or a plain name) and emoji shorthands (`🎯[[Ship v2]]`), in the order they appear. A second link to the same
+ * note is dropped; a field without a value stays in the line.
+ */
+// @tg: implements:: [[openspec:task-file-format#Goal field]]
+// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
+function readGoalLinks(text: string): { links: string[]; rest: string } {
+  const found: { index: number; length: number; links: string[] }[] = [];
+  for (const m of text.matchAll(fieldRe.goal)) {
+    const value = m[1];
+    let links: string[];
+    if (value.includes("[[")) {
+      if (value.replace(/\[\[[^[\]]*\]\]/g, "").replace(/[\s,，]/g, "")) continue;
+      links = [...value.matchAll(/\[\[([^[\]]*)\]\]/g)].map((x) => x[1].trim()).filter(Boolean);
+    } else {
+      links = value.trim() ? [value.trim()] : [];
+    }
+    if (links.length) found.push({ index: m.index!, length: m[0].length, links });
+  }
+  for (const m of text.matchAll(EMOJI_GOAL_RE)) {
+    if (found.some((f) => m.index! >= f.index && m.index! < f.index + f.length)) continue;
+    if (m[1].trim()) found.push({ index: m.index!, length: m[0].length, links: [m[1].trim()] });
+  }
+  if (!found.length) return { links: [], rest: text };
+  found.sort((a, b) => a.index - b.index);
+  const links: string[] = [];
+  const seen = new Set<string>();
+  for (const f of found) {
+    for (const l of f.links) {
+      const key = goalLinkPath(l).toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      links.push(l);
+    }
+  }
+  let rest = text;
+  for (const f of [...found].reverse()) rest = rest.slice(0, f.index) + " " + rest.slice(f.index + f.length);
+  return { links, rest };
+}
+
+/**
  * Write a task's note lines as `> ` lines with the given indentation. An empty note line is written as an empty line,
  * so the blocks around it stay apart, except inside code, where it is written as `>`. A callout that follows other
  * note text starts a new quote, so it stays a callout.
@@ -466,9 +633,12 @@ function noteLines(note: string[], indent: string): string[] {
 }
 
 // @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
+// @tg: implements:: [[openspec:task-file-format#Goal field]]
+// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
+// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 export function serializeTask(t: TaskNode, indent = 0): string {
-  const pad = "  ".repeat(indent);
+  const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
   if (t.tags && t.tags.length) {
     for (const tag of t.tags) s += ` #${tag}`;
@@ -484,12 +654,62 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
+  for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));
   return lines.join("\n");
+}
+
+/**
+ * A copy of a task and its subtasks without what belongs to the original's identity and history: the block id, the
+ * postponed counter, the manual order and the created date. New ids are given to the copies.
+ */
+// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
+export function copyForClipboard(t: TaskNode): TaskNode {
+  return {
+    ...t,
+    id: nextUid(),
+    blockId: undefined,
+    postponed: 0,
+    order: null,
+    createdAt: null,
+    tags: [...t.tags],
+    note: [...t.note],
+    children: t.children.map(copyForClipboard),
+  };
+}
+
+/**
+ * The text the plugin puts on the clipboard for these tasks: each as the lines of a list file, with its note lines and
+ * subtasks, the tasks themselves not indented, without block ids, postponed counters, manual orders and created dates
+ */
+// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
+export function clipboardText(tasks: TaskNode[]): string {
+  return tasks.map((t) => serializeTask(copyForClipboard(t))).join("\n");
+}
+
+/** A line of the clipboard that starts a task: a list item with a checkbox */
+const CHECKBOX_LINE_RE = /^[-*+] \[[ xX-]\](?:\s|$)/;
+
+/**
+ * The tasks in clipboard text, or null when it holds no task lines: every line that is not indented and not empty must
+ * be a task line with a checkbox. Indented lines are the subtasks and note lines of the task above them, as in a list
+ * file. Block ids are dropped, so a pasted task never takes the id of another one.
+ */
+// @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
+export function parseClipboardTasks(text: string): TaskNode[] | null {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const top = lines.filter((l) => l.trim() && !/^[\t ]/.test(l));
+  if (!top.length || !top.every((l) => CHECKBOX_LINE_RE.test(l))) return null;
+  const { tasks } = parseTaskSection(lines.join("\n"));
+  if (!tasks.length) return null;
+  walkTasks(tasks, (t) => {
+    t.blockId = undefined;
+  });
+  return tasks;
 }
 
 // ---------- Markdown block structure (CommonMark list items, code blocks, blank lines) ----------
@@ -1038,8 +1258,32 @@ function rescheduleTask(t: TaskNode, dateStr: string) {
   t.shelved = false;
 }
 
+/** Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is ignored */
+function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
+  if (patch.due !== undefined && patch.due !== t.due) {
+    const now = today();
+    if (!patch.due) {
+      t.postponed = 0;
+    } else if (t.due && patch.due > t.due) {
+      t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, patch.due));
+    } else if (patch.due <= now) {
+      t.postponed = 0;
+    }
+  }
+  if (patch.title !== undefined && !patch.title.trim()) {
+    delete patch.title;
+  }
+  Object.assign(t, patch);
+}
+
 export class TaskStore extends Events {
+  /** The list of the previous new task, the default list of the next one in every view (not saved) */
+  lastAddList: string | null = null;
   lists: ListInfo[] = [];
+  /** The goals: the notes in the goal folder, by name */
+  goals: Goal[] = [];
+  /** Goals that goal links resolved to, by source path and link text (cleared whenever lists or goals are read) */
+  private goalLinkCache = new Map<string, Goal | null>();
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
   private selfWriteTimestamps = new Map<string, number>();
@@ -1056,6 +1300,24 @@ export class TaskStore extends Events {
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
+  }
+
+  /** Group of the change being started, see `groupUndo` */
+  private undoGroup: string | null = null;
+
+  /**
+   * Run a change (`fn`) as part of the run of changes `group`: when the last undo step belongs to the same group,
+   * the change extends that step instead of adding one, so one undo takes back the whole run (e.g. a task moved with
+   * the keyboard several times). Every operation records its undo step before its first `await`, so the group is
+   * only set while `fn` runs synchronously.
+   */
+  groupUndo<T>(group: string, fn: () => Promise<T>): Promise<T> {
+    this.undoGroup = group;
+    try {
+      return fn();
+    } finally {
+      this.undoGroup = null;
+    }
   }
 
   get canUndo(): boolean {
@@ -1109,8 +1371,19 @@ export class TaskStore extends Events {
   }
 
   // @tg: implements:: [[openspec:task-operations#Undo]]
+  // @tg: implements:: [[openspec:task-operations#Undo of keyboard moves]]
   private pushUndo(label: string, lists: ListInfo[]) {
     const unique = [...new Set(lists)];
+    const group = this.undoGroup;
+    const top = this.undoStack[this.undoStack.length - 1];
+    if (group && top?.group === group) {
+      // The same run of changes: the step keeps the snapshots taken before its first change and gains the files
+      // the later changes touch
+      const fresh = unique.filter((l) => !top.snapshots.some((s) => s.path === l.path));
+      top.snapshots.push(...fresh.map((l) => ({ path: l.path, name: l.name, content: l.pending ?? l.source ?? this.formatListFile(l) })));
+      for (const l of fresh) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), top]);
+      return;
+    }
     const snapshots = unique.map((l) => ({
       path: l.path,
       name: l.name,
@@ -1118,7 +1391,7 @@ export class TaskStore extends Events {
       // with a save still queued, the text that save writes
       content: l.pending ?? l.source ?? this.formatListFile(l),
     }));
-    const entry = { label, snapshots };
+    const entry: UndoEntry = group ? { label, snapshots, group } : { label, snapshots };
     this.undoStack.push(entry);
     if (this.undoStack.length > 30) this.undoStack.shift();
     for (const l of unique) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), entry]);
@@ -1131,6 +1404,9 @@ export class TaskStore extends Events {
     await this.whenSaved();
     const entry = this.undoStack.pop();
     if (!entry) return null;
+    // A change after the undo starts a step of its own, even when it continues the run of the step before
+    const below = this.undoStack[this.undoStack.length - 1];
+    if (below) delete below.group;
     await this.writes.track(async () => {
       for (const snap of entry.snapshots) {
         this.markSelfWrite(snap.path);
@@ -1140,6 +1416,7 @@ export class TaskStore extends Events {
       }
       await this.readLists();
     });
+    hintEvents.trigger("undo.done", {});
     this.trigger("update");
     return entry.label;
   }
@@ -1171,6 +1448,70 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:settings#Storing the list appearance]]
   appearanceInFrontmatter(): boolean {
     return this.getSettings().storeListAppearanceInFrontmatter === true;
+  }
+
+  /** Whether saves of a list file set its list figures (setting "Write list figures to frontmatter") */
+  listFiguresOn(): boolean {
+    return this.getSettings().listFiguresInFrontmatter === true;
+  }
+
+  /** The lists that have a file (not the placeholder inbox) */
+  listsWithFiles(): ListInfo[] {
+    return this.lists.filter((l) => l.source !== undefined);
+  }
+
+  /** How many list files have at least one list figure in their frontmatter */
+  countListsWithFigures(): number {
+    return this.listsWithFiles().filter((l) => LIST_FIGURE_NAMES.some((name) => name in parseFrontmatter(l.frontmatter))).length;
+  }
+
+  /** Set the current list figures in every list file; returns the number of files written (see `rewriteFrontmatters`) */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async updateAllListFigures(): Promise<number> {
+    return this.rewriteFrontmatters((l, fm) => setFrontmatterProps(fm, listFigures(l.tasks)));
+  }
+
+  /** Remove the list figures from every list file, and a frontmatter block left empty; returns the number of files written */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async removeAllListFigures(): Promise<number> {
+    return this.rewriteFrontmatters((_l, fm) => removeFrontmatterProps(fm, LIST_FIGURE_NAMES));
+  }
+
+  /**
+   * Change the frontmatter of every list file as `edit` returns it, in the file's text as last read or written: the rest
+   * of the file stays byte for byte, also task lines a save would write differently. Unchanged files are not written.
+   * Outside the undo history. Returns the number of files written.
+   */
+  private async rewriteFrontmatters(edit: (list: ListInfo, frontmatter: string) => string): Promise<number> {
+    this.releaseHolds();
+    await this.whenSaved();
+    let count = 0;
+    await this.writes.track(async () => {
+      for (const list of this.listsWithFiles()) {
+        const source = list.source!;
+        const { frontmatter, body } = splitFrontmatter(source);
+        const next = edit(list, frontmatter);
+        if (next === frontmatter) continue;
+        const text = next + body;
+        const file = this.app.vault.getAbstractFileByPath(list.path);
+        if (!(file instanceof TFile)) continue;
+        let changed = false;
+        this.markSelfWrite(list.path);
+        await this.app.vault.process(file, (data) => {
+          if (data !== source) {
+            changed = true;
+            return data;
+          }
+          return text;
+        });
+        // Changed outside the plugin and not read yet: left alone, the re-read that follows picks it up
+        if (changed) continue;
+        list.frontmatter = next;
+        list.source = text;
+        count++;
+      }
+    });
+    return count;
   }
 
   /** A top-level frontmatter property of a list file; undefined while the appearance is kept in the settings only */
@@ -1227,7 +1568,7 @@ export class TaskStore extends Events {
    * Save what was changed in the list dialog; a value left out is not written. A color or icon goes into the list
    * file's frontmatter, dropping the list's entry for it from the settings, or, with "Store list appearance in
    * frontmatter" off, into the settings only. Defaults for new tasks always go into the file; null or no tags remove
-   * the property.
+   * the property, with the lines of a block-style list.
    */
   // @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
   // @tg: implements:: [[openspec:task-lists#Writing the list defaults]]
@@ -1238,7 +1579,7 @@ export class TaskStore extends Events {
     if (!list) return;
     const keys = this.listPropertyNames();
     const s = this.getSettings();
-    const props: [string, string | null][] = [];
+    const props: [string, string][] = [];
     let settingsChanged = false;
     if (this.appearanceInFrontmatter()) {
       if (changes.icon !== undefined) {
@@ -1265,13 +1606,15 @@ export class TaskStore extends Events {
         settingsChanged = true;
       }
     }
-    if (changes.defaultDate !== undefined) props.push([keys.defaultDate, parseDefaultDate(changes.defaultDate)]);
+    if (settingsChanged) await this.saveSettings();
+    let frontmatter = props.length ? setFrontmatterProps(list.frontmatter, props) : list.frontmatter;
+    // A default is replaced or removed together with the lines of a block-style list
+    const setDefault = (key: string, value: string | null) => (frontmatter = replaceFrontmatterProp(frontmatter, [key], value === null ? null : [`${key}: ${value}`]));
+    if (changes.defaultDate !== undefined) setDefault(keys.defaultDate, parseDefaultDate(changes.defaultDate));
     if (changes.defaultTags !== undefined) {
       const tags = mergeTags([], changes.defaultTags);
-      props.push([keys.defaultTags, tags.length ? formatDefaultTags(tags) : null]);
+      setDefault(keys.defaultTags, tags.length ? formatDefaultTags(tags) : null);
     }
-    if (settingsChanged) await this.saveSettings();
-    const frontmatter = props.length ? setFrontmatterProps(list.frontmatter, props) : list.frontmatter;
     if (frontmatter !== list.frontmatter) {
       list.frontmatter = frontmatter;
       await this.persist(list);
@@ -1312,6 +1655,7 @@ export class TaskStore extends Events {
     if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedLists || []).filter((n) => n !== name);
     s.pinnedLists = pinned ? [...rest, name] : rest;
+    hintEvents.trigger("favorites.pinned", { kind: "list", name, pinned });
     await this.saveSettings();
     this.trigger("update");
   }
@@ -1323,6 +1667,7 @@ export class TaskStore extends Events {
     if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedTags || []).filter((t) => t !== tag);
     s.pinnedTags = pinned ? [...rest, tag] : rest;
+    hintEvents.trigger("favorites.pinned", { kind: "tag", name: tag, pinned });
     await this.saveSettings();
     this.trigger("update");
   }
@@ -1345,9 +1690,11 @@ export class TaskStore extends Events {
   private listFiles(): ListFile[] {
     const folder = this.folder;
     const memo = this.memoFolder;
+    const goal = this.goalFolder;
     const skipMemo = memo !== folder && isInFolder(memo, folder);
+    const skipGoal = goal !== folder && isInFolder(goal, folder);
     const files = this.app.vault.getMarkdownFiles().filter((f) => {
-      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo));
+      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo)) && !(skipGoal && isInFolder(f.path, goal));
     });
     const prefix = isRootFolder(folder) ? "" : folder + "/";
     return files.map((file) => ({ file, name: file.path.slice(prefix.length).replace(/\.md$/i, "") }));
@@ -1367,11 +1714,30 @@ export class TaskStore extends Events {
 
   /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
   // @tg: implements:: [[openspec:memos#Memo files and categories]]
+  // @tg: implements:: [[openspec:memos#Goal notes are not memos]]
   memoFiles(): TFile[] {
     const memo = this.memoFolder;
     const tasks = this.folder;
+    const goal = this.goalFolder;
     const skipTasks = tasks !== memo && isInFolder(tasks, memo);
-    return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)));
+    const skipGoal = goal !== memo && isInFolder(goal, memo);
+    return this.app.vault
+      .getMarkdownFiles()
+      .filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipGoal && isInFolder(f.path, goal)));
+  }
+
+  /** Goal notes: Markdown files under the goal folder (at any depth), skipping task and memo folders nested inside */
+  // @tg: implements:: [[openspec:goals#Goal notes]]
+  // @tg: implements:: [[openspec:task-lists#Goal notes are not lists]]
+  goalFiles(): TFile[] {
+    const goal = this.goalFolder;
+    const tasks = this.folder;
+    const memo = this.memoFolder;
+    const skipTasks = tasks !== goal && isInFolder(tasks, goal);
+    const skipMemo = memo !== goal && isInFolder(memo, goal);
+    return this.app.vault
+      .getMarkdownFiles()
+      .filter((f) => isInFolder(f.path, goal) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipMemo && isInFolder(f.path, memo)));
   }
 
   // @tg: implements:: [[openspec:task-lists#List order]]
@@ -1414,6 +1780,20 @@ export class TaskStore extends Events {
   get memoFolder(): string {
     const path = normalizePath(this.getSettings().memoFolder || DEFAULT_SETTINGS.memoFolder);
     return isRootFolder(path) ? ROOT_FOLDER : path;
+  }
+
+  // @tg: implements:: [[openspec:settings#Goal folder setting]]
+  get goalFolder(): string {
+    const path = normalizePath(this.getSettings().goalFolder || DEFAULT_SETTINGS.goalFolder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
+  }
+
+  /** The names of the goal properties and state words, as configured (defaults for any missing) */
+  goalNames(): GoalNames {
+    const saved: Partial<GoalNames> = this.getSettings().goalNames || {};
+    const out = { ...DEFAULT_SETTINGS.goalNames };
+    for (const k of Object.keys(out) as (keyof GoalNames)[]) if (saved[k]) out[k] = saved[k];
+    return out;
   }
 
   /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
@@ -1484,6 +1864,7 @@ export class TaskStore extends Events {
       return this.readLists();
     }
     this.lists = lists;
+    await this.readGoals();
 
     const realNames = new Set(lists.map((l) => l.name));
     const s = this.getSettings();
@@ -1625,10 +2006,12 @@ export class TaskStore extends Events {
    * file changed since the store last read or wrote it, rolls the list back to the file (see `rollBack`).
    * Resolves as soon as the save is queued; `whenSaved()` waits for the writes.
    */
-  // @tg: implements:: [[openspec:task-lists#Saving in the background]]
+  // @tg: implements:: [[openspec:task-lists#Saving in the background]] {reviewed: "fp:119947c24387"}
+  // @tg: implements:: [[openspec:list-figures#Writing the list figures]]
   private async persist(list: ListInfo, emit = true) {
     // A held task is completed in the file: never write it back as open
     for (const [id, h] of this.held) if (findTask(list.tasks, id)) this.releaseHold(h.task.id);
+    if (this.listFiguresOn()) list.frontmatter = setFrontmatterProps(list.frontmatter, listFigures(list.tasks));
     list.pending = this.formatListFile(list);
     this.queued.set(list.path, list);
     if (!this.writers.has(list.path)) {
@@ -1798,7 +2181,7 @@ export class TaskStore extends Events {
   }
 
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:9727972a1153"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
@@ -1806,7 +2189,8 @@ export class TaskStore extends Events {
     const { name: safe, path } = target;
     if (this.app.vault.getAbstractFileByPath(path)) return null;
     this.markSelfWrite(path);
-    await this.createFile(path, `# ${listTitle(safe)}\n\n`);
+    const frontmatter = this.listFiguresOn() ? setFrontmatterProps("", listFigures([])) : "";
+    await this.createFile(path, `${frontmatter}# ${listTitle(safe)}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
@@ -1919,6 +2303,7 @@ export class TaskStore extends Events {
       completedAt: stVal !== " " ? (defaults?.completedAt || finalDue || today()) : null,
       tags: mergedTags,
       note: defaults?.note ? [...defaults.note] : [],
+      goals: (defaults?.goals || []).map((g) => this.goalLinkText(g, list.path)),
     };
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
@@ -1957,20 +2342,7 @@ export class TaskStore extends Events {
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
-    if (patch.due !== undefined && patch.due !== t.due) {
-      const now = today();
-      if (!patch.due) {
-        t.postponed = 0;
-      } else if (t.due && patch.due > t.due) {
-        t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, patch.due));
-      } else if (patch.due <= now) {
-        t.postponed = 0;
-      }
-    }
-    if (patch.title !== undefined && !patch.title.trim()) {
-      delete patch.title;
-    }
-    Object.assign(t, patch);
+    applyPatch(t, patch);
     await this.persist(hit.list, emit);
   }
 
@@ -2173,6 +2545,7 @@ export class TaskStore extends Events {
       order: parent.order,
       tags: [...parent.tags],
       note: [...parent.note],
+      goals: [...(parent.goals || [])],
       children: [detached],
     };
     hit.list.tasks.splice(hit.list.tasks.indexOf(top) + 1, 0, node);
@@ -2308,6 +2681,221 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /**
+   * Move the top-level tasks `ids` (in this order, from one or more lists) as a block into the list `targetName`: right
+   * before its top-level task `ref.before`, right after `ref.after`, or at the end of the list. Returns false when
+   * nothing changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves across cards]]
+  async moveBlock(ids: string[], targetName: string, ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+    this.releaseHolds();
+    const target = this.list(targetName);
+    if (!target) return false;
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h && h.list.tasks.includes(h.task));
+    if (!hits.length) return false;
+    const block = hits.map((h) => h.task);
+    const rest = target.tasks.filter((t) => !block.includes(t));
+    const refId = ref.before ?? ref.after ?? null;
+    let at = rest.length;
+    if (refId) {
+      const i = rest.findIndex((t) => t.id === refId);
+      if (i < 0) return false;
+      at = ref.before ? i : i + 1;
+    }
+    const next = [...rest.slice(0, at), ...block, ...rest.slice(at)];
+    if (hits.every((h) => h.list === target) && next.every((t, i) => t === target.tasks[i])) return false;
+    const sources = [...new Set(hits.map((h) => h.list))];
+    const label =
+      hits.length > 1
+        ? sources.length === 1 && sources[0] === target
+          ? tr("undo.reorderTasks", { count: hits.length })
+          : tr("undo.moveTasks", { count: hits.length, targetName })
+        : hits[0].list === target
+          ? tr("undo.reorder", { title: hits[0].task.title })
+          : tr("undo.move", { title: hits[0].task.title, targetName });
+    this.pushUndo(label, [...sources, target]);
+    for (const h of hits) if (h.list !== target) h.list.tasks.splice(h.list.tasks.indexOf(h.task), 1);
+    target.tasks.splice(0, target.tasks.length, ...next);
+    for (const l of sources) if (l !== target) await this.persist(l, false);
+    await this.persist(target, true);
+    return true;
+  }
+
+  /**
+   * Day view manual sort for a block: place the tasks `ids` of the day (`dayIds`: its open tasks in display order)
+   * together, in display order, right before `ref.before`, right after `ref.after` or at the end, then number the
+   * day's tasks 1..n. Returns false when no number changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+  async reorderDayBlock(dayIds: string[], ids: string[], ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+    this.releaseHolds();
+    const block = dayIds.filter((id) => ids.includes(id));
+    if (!block.length) return false;
+    const rest = dayIds.filter((id) => !block.includes(id));
+    const refId = ref.before ?? ref.after ?? null;
+    let at = rest.length;
+    if (refId) {
+      const i = rest.indexOf(refId);
+      if (i < 0) return false;
+      at = ref.before ? i : i + 1;
+    }
+    const order = [...rest.slice(0, at), ...block, ...rest.slice(at)];
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    order.forEach((tid, i) => {
+      const hit = this.find(tid);
+      if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
+    });
+    if (!changes.length) return false;
+    const first = this.find(block[0]);
+    const affected = [...new Set(changes.map((c) => c.list))];
+    this.pushUndo(block.length > 1 ? tr("undo.reorderTasks", { count: block.length }) : tr("undo.reorder", { title: first ? first.task.title : "" }), affected);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return true;
+  }
+
+  /**
+   * Set the important and urgent flags of each task among `ids` to what `flags` returns for it (null: leave it as it
+   * is). Returns the number of tasks changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:matrix-board#Changing priority with the keyboard]]
+  async batchSetPriority(ids: string[], flags: (t: TaskNode) => { important: boolean; urgent: boolean } | null): Promise<number> {
+    this.releaseHolds();
+    const changes = ids
+      .map((id) => this.find(id))
+      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h)
+      .map((h) => ({ ...h, flags: flags(h.task) }))
+      .filter((c) => c.flags && (c.flags.important !== c.task.important || c.flags.urgent !== c.task.urgent));
+    if (!changes.length) return 0;
+    const affected = [...new Set(changes.map((c) => c.list))];
+    this.pushUndo(changes.length > 1 ? tr("undo.editTasks", { count: changes.length }) : tr("undo.edit", { title: changes[0].task.title }), affected);
+    for (const c of changes) Object.assign(c.task, c.flags);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return changes.length;
+  }
+
+  /**
+   * Paste tasks: move the cut tasks `spec.cutIds`, or add the new tasks `spec.newTasks`, at a paste target, in one undo
+   * step. Returns the ids of the pasted tasks (empty when nothing changed).
+   *
+   * - Position: right after the task `spec.afterId`; as subtasks of its parent when it is a subtask. Otherwise in the
+   *   list `spec.list` (after `afterId` when that is one of its top-level tasks, else at the end); without a list, cut
+   *   top-level tasks stay where they are in their files and new tasks go to `spec.fallbackList`.
+   * - What the target sets on the pasted top-level tasks: the date `spec.date` (as a drop on that day does), the time
+   *   `spec.time`, the flags `spec.quad`. With `spec.dayIds` (a day card in manual order: its open tasks in display
+   *   order) the day is numbered again with the pasted tasks right after `afterId`, or at the end.
+   * - A cut task is not pasted after itself or into its own subtasks. New tasks without a created date get today's
+   *   when "Set created date" is on.
+   */
+  // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
+  // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
+  // @tg: implements:: [[openspec:task-clipboard#Paste target]]
+  // @tg: implements:: [[openspec:task-clipboard#Paste position]]
+  async pasteTasks(spec: PasteSpec): Promise<string[]> {
+    this.releaseHolds();
+    const anchor = spec.afterId ? this.find(spec.afterId) : null;
+    const parent = anchor ? this.parentOf(anchor.task.id) : null;
+    const listTarget = spec.list ? (this.list(spec.list) ?? null) : null;
+    let moving = spec.cutIds ? this.outermostHits(spec.cutIds) : [];
+    if (anchor) moving = moving.filter((h) => h.task !== anchor.task && !findTask(h.task.children, anchor.task.id));
+    const fresh = spec.newTasks ?? [];
+    const named = (name: string | null | undefined) => (name ? this.list(name) : undefined);
+    const newListOf = (i: number): ListInfo | undefined =>
+      parent ? anchor!.list : (listTarget ?? named(spec.sourceLists?.[i]) ?? named(spec.fallbackList) ?? anchor?.list ?? this.lists[0]);
+    const newLists = fresh.map((_, i) => newListOf(i));
+    if (!moving.length && (!fresh.length || newLists.some((l) => !l))) return [];
+
+    /** Where a placed task goes: under the anchor's parent, into a list (after the anchor if it is there), or nowhere (stays) */
+    const destOf = (h: { list: ListInfo; task: TaskNode }): ListInfo | null => {
+      if (parent) return anchor!.list;
+      if (listTarget) return listTarget;
+      // A cut subtask becomes a top-level task of its own list; a cut top-level task stays in its place
+      return h.list.tasks.includes(h.task) ? null : h.list;
+    };
+    const placedIds = moving.length ? moving.map((h) => h.task.id) : fresh.map((t) => t.id);
+    const topLevel = !parent;
+
+    // The day's new numbering, known before anything changes, so that its lists are part of the undo step
+    const orderChanges: { id: string; order: number }[] = [];
+    if (topLevel && spec.dayIds) {
+      const ids = spec.dayIds.filter((id) => !placedIds.includes(id));
+      const i = spec.afterId ? ids.indexOf(spec.afterId) : -1;
+      ids.splice(i >= 0 ? i + 1 : ids.length, 0, ...placedIds);
+      ids.forEach((id, n) => orderChanges.push({ id, order: n + 1 }));
+    }
+    const affected = new Set<ListInfo>();
+    for (const h of moving) {
+      affected.add(h.list);
+      const d = destOf(h);
+      if (d) affected.add(d);
+    }
+    for (const l of newLists) affected.add(l!);
+    for (const c of orderChanges) {
+      const hit = this.find(c.id);
+      if (hit && hit.task.order !== c.order) affected.add(hit.list);
+    }
+    const count = moving.length || fresh.length;
+    this.pushUndo(
+      count === 1 ? tr("undo.paste", { title: (moving[0]?.task ?? fresh[0]).title }) : tr("undo.pasteTasks", { count }),
+      [...affected]
+    );
+
+    const placed: TaskNode[] = [];
+    /** Tasks inserted right after the anchor so far: the next ones go after them, keeping the clipboard's order */
+    let insertedAfterAnchor = 0;
+    const insert = (dest: ListInfo, nodes: TaskNode[]) => {
+      if (!nodes.length) return;
+      const siblings = parent ? parent.children : dest.tasks;
+      const i = anchor ? siblings.indexOf(anchor.task) : -1;
+      siblings.splice(i >= 0 ? i + 1 + insertedAfterAnchor : siblings.length, 0, ...nodes);
+      if (i >= 0) insertedAfterAnchor += nodes.length;
+    };
+    if (moving.length) {
+      for (const h of moving) {
+        const dest = destOf(h);
+        if (dest) {
+          const d = detachTask(h.list.tasks, h.task.id);
+          if (d) insert(dest, [d]);
+        }
+        placed.push(h.task);
+      }
+    } else {
+      const created = this.createdDate();
+      if (created) {
+        walkTasks(fresh, (t) => {
+          if (!t.createdAt) t.createdAt = created;
+        });
+      }
+      fresh.forEach((t, i) => insert(newLists[i]!, [t]));
+      placed.push(...fresh);
+    }
+
+    if (topLevel) {
+      for (const t of placed) {
+        if (spec.date) rescheduleTask(t, spec.date);
+        if (spec.time) t.time = spec.time;
+        if (spec.quad) {
+          t.important = spec.quad.important;
+          t.urgent = spec.quad.urgent;
+        }
+      }
+      for (const c of orderChanges) {
+        const t = placed.find((p) => p.id === c.id) ?? this.find(c.id)?.task;
+        if (t) t.order = c.order;
+      }
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return placed.map((t) => t.id);
+  }
+
   /** Returns today when "Set created date" is enabled, otherwise null */
   // @tg: implements:: [[openspec:task-file-format#Created date]]
   private createdDate(): string | null {
@@ -2316,6 +2904,7 @@ export class TaskStore extends Events {
 
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+  // @tg: implements:: [[openspec:task-operations#Next occurrence keeps goals]]
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -2333,6 +2922,7 @@ export class TaskStore extends Events {
       title: c.title,
       tags: [...(c.tags || [])],
       note: [...c.note],
+      goals: [...(c.goals || [])],
       children: c.children.map(cloneSub),
     });
     const copy: TaskNode = {
@@ -2348,11 +2938,309 @@ export class TaskStore extends Events {
       order: t.order,
       tags: [...(t.tags || [])],
       note: [...t.note],
+      goals: [...(t.goals || [])],
       children: t.children.map(cloneSub),
     };
     const idx = siblings.indexOf(t);
     if (idx >= 0) siblings.splice(idx + 1, 0, copy);
     else siblings.push(copy);
+  }
+
+  // ---------- Goals ----------
+
+  /** Read the goal notes into `goals` */
+  // @tg: implements:: [[openspec:goals#Goal notes]]
+  // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]]
+  private async readGoals() {
+    const names = this.goalNames();
+    const goals: Goal[] = [];
+    for (const f of this.goalFiles()) {
+      let text = "";
+      try {
+        text = await this.app.vault.read(f);
+      } catch {
+        continue;
+      }
+      const fm = parseFrontmatter(splitFrontmatter(text).frontmatter);
+      goals.push({ name: f.basename, path: f.path, ...readGoalProperties(fm, names), created: f.stat?.ctime ?? 0, source: text });
+    }
+    this.goals = goals.sort((a, b) => a.name.localeCompare(b.name, "zh") || a.path.localeCompare(b.path));
+    this.goalLinkCache.clear();
+  }
+
+  /** Re-read the goal notes, e.g. after the goal folder or the goal property names changed */
+  async reloadGoals() {
+    await this.readGoals();
+    this.trigger("update");
+  }
+
+  /** The goal with this name (ignoring case) */
+  goalByName(name: string): Goal | undefined {
+    const n = name.toLowerCase();
+    return this.goals.find((g) => g.name.toLowerCase() === n);
+  }
+
+  /** The active goals, by name */
+  activeGoals(): Goal[] {
+    return this.goals.filter((g) => g.state === "active");
+  }
+
+  /**
+   * The goal whose note a goal link's text points to, resolved the way Obsidian resolves links from `sourcePath`;
+   * null for an unknown goal (no note, or a note outside the goal folder)
+   */
+  // @tg: implements:: [[openspec:goals#Goal links of a task]]
+  resolveGoal(link: string, sourcePath = ""): Goal | null {
+    const key = `${sourcePath}\u0000${link}`;
+    const cached = this.goalLinkCache.get(key);
+    if (cached !== undefined) return cached;
+    const path = goalLinkPath(link);
+    let goal: Goal | null = null;
+    const cache = (this.app as unknown as { metadataCache?: { getFirstLinkpathDest?(p: string, s: string): TFile | null } }).metadataCache;
+    if (cache?.getFirstLinkpathDest) {
+      const file = cache.getFirstLinkpathDest(path, sourcePath);
+      goal = file ? (this.goals.find((g) => g.path === file.path) ?? null) : null;
+    } else {
+      // Without Obsidian's link resolution: a path from the vault root, else a note of that name
+      const p = path.replace(/\.md$/i, "").toLowerCase();
+      goal =
+        this.goals.find((g) => g.path.replace(/\.md$/i, "").toLowerCase() === p) ??
+        (p.includes("/") ? this.goals.find((g) => g.path.replace(/\.md$/i, "").toLowerCase().endsWith("/" + p)) : this.goals.find((g) => g.name.toLowerCase() === p)) ??
+        null;
+    }
+    this.goalLinkCache.set(key, goal);
+    return goal;
+  }
+
+  /** The goal links of a task line, each with the goal it belongs to (null for an unknown goal) and the name it shows */
+  goalLinks(t: TaskNode, list: ListInfo): { link: string; name: string; goal: Goal | null }[] {
+    return (t.goals || []).map((link) => {
+      const goal = this.resolveGoal(link, list.path);
+      const path = goalLinkPath(link);
+      return { link, goal, name: goal?.name ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") };
+    });
+  }
+
+  /** The goals a task names in its own line (unknown goals left out) */
+  goalsOf(t: TaskNode, list: ListInfo): Goal[] {
+    const out: Goal[] = [];
+    for (const link of t.goals || []) {
+      const g = this.resolveGoal(link, list.path);
+      if (g && !out.includes(g)) out.push(g);
+    }
+    return out;
+  }
+
+  /** The link text for a new link to a goal from `sourcePath`: the text Obsidian generates for the note */
+  goalLinkText(goal: Goal, sourcePath = ""): string {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    const cache = (this.app as unknown as { metadataCache?: { fileToLinktext?(f: TFile, s: string, omitMd?: boolean): string } }).metadataCache;
+    if (file instanceof TFile && cache?.fileToLinktext) return cache.fileToLinktext(file, sourcePath, true);
+    return goal.name;
+  }
+
+  /** The goals a list is linked to in its frontmatter (unknown goals left out) */
+  // @tg: implements:: [[openspec:task-lists#Goals of a list]]
+  listGoals(name: string): Goal[] {
+    const list = this.list(name);
+    if (!list || !list.frontmatter) return [];
+    const out: Goal[] = [];
+    for (const link of frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[this.listGoalField()])) {
+      const g = this.resolveGoal(link, list.path);
+      if (g && !out.includes(g)) out.push(g);
+    }
+    return out;
+  }
+
+  /** Name of the list frontmatter property that holds a list's goals */
+  // @tg: implements:: [[openspec:settings#List goal property name]]
+  listGoalField(): string {
+    return this.getSettings().listGoalField || DEFAULT_SETTINGS.listGoalField;
+  }
+
+  /**
+   * Link a list to these goals in its frontmatter (one link, a YAML list, or no property for none), keeping links to
+   * unknown goals; one undo step
+   */
+  // @tg: implements:: [[openspec:task-lists#Goals in the list dialog]]
+  async setListGoals(name: string, goals: Goal[]) {
+    this.releaseHolds();
+    const list = this.list(name);
+    if (!list) return;
+    const key = this.listGoalField();
+    const unknown = frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[key]).filter((l) => !this.resolveGoal(l, list.path));
+    const links = [...goals.map((g) => this.goalLinkText(g, list.path)), ...unknown].map((l) => JSON.stringify(`[[${l}]]`));
+    const lines = !links.length ? null : links.length === 1 ? [`${key}: ${links[0]}`] : [`${key}:`, ...links.map((l) => `  - ${l}`)];
+    const next = replaceFrontmatterProp(list.frontmatter, [key], lines);
+    if (next === list.frontmatter) return;
+    this.pushUndo(tr("undo.linkListGoals", { list: name }), [list]);
+    list.frontmatter = next;
+    await this.persist(list);
+  }
+
+  /** Show a notice for a goal name that cannot be used; returns whether it can */
+  private checkGoalName(name: string, except?: Goal): boolean {
+    const err = goalNameError(
+      name,
+      this.goals.filter((g) => g !== except).map((g) => g.name)
+    );
+    if (err === "chars") new Notice(tr("goals.invalidName"));
+    else if (err === "exists") new Notice(tr("goals.nameExists", { name: name.trim() }));
+    return !err;
+  }
+
+  /** Create a goal note named `name` directly in the goal folder, with these properties; null if the name is rejected */
+  // @tg: implements:: [[openspec:goals#Goal names]]
+  async createGoal(name: string, props: GoalProps = {}): Promise<Goal | null> {
+    if (!this.checkGoalName(name)) return null;
+    const clean = name.trim();
+    const path = normalizePath(`${this.goalFolder}/${clean}.md`);
+    if (this.app.vault.getAbstractFileByPath(path)) {
+      new Notice(tr("goals.nameExists", { name: clean }));
+      return null;
+    }
+    const lines = goalPropertyLines(props, this.goalNames());
+    this.markSelfWrite(path);
+    await this.createFile(path, lines.length ? `---\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n` : "");
+    await this.readGoals();
+    this.trigger("update");
+    return this.goals.find((g) => g.path === path) ?? null;
+  }
+
+  /**
+   * Write changed goal properties into the goal note's frontmatter: only the lines of those properties change (a
+   * property under a built-in name gets the configured one; null removes it). One undo step.
+   */
+  // @tg: implements:: [[openspec:goals#Writing goal properties]]
+  // @tg: implements:: [[openspec:task-operations#Undo of goal changes]]
+  async setGoalProps(goal: Goal, props: GoalProps) {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!(file instanceof TFile)) return;
+    const names = this.goalNames();
+    await this.writes.track(async () => {
+      const text = await this.app.vault.read(file);
+      const { frontmatter, body } = splitFrontmatter(text);
+      let fm = frontmatter;
+      for (const key of GOAL_PROPERTY_KEYS) {
+        if (!(key in props)) continue;
+        const v = props[key];
+        const line = v === undefined || v === null || v === "" ? null : [`${names[key]}: ${key === "state" ? yamlText(names[v as keyof GoalNames]) : yamlText(String(v))}`];
+        fm = replaceFrontmatterProp(fm, goalPropertyNames(names, key), line);
+      }
+      const next = fm + body;
+      if (next === text) return;
+      this.undoStack.push({ label: tr("undo.editGoal", { name: goal.name }), snapshots: [{ path: goal.path, name: "", content: text }] });
+      if (this.undoStack.length > 30) this.undoStack.shift();
+      this.markSelfWrite(goal.path);
+      await this.app.vault.modify(file, next);
+      await this.readGoals();
+    });
+    this.trigger("update");
+  }
+
+  /**
+   * Rename a goal note in its folder; afterwards every goal link to it names the new note, also where Obsidian did not
+   * update the links. Not an undo step.
+   */
+  // @tg: implements:: [[openspec:goals#Renaming a goal]]
+  async renameGoal(goal: Goal, newName: string): Promise<boolean> {
+    if (!this.checkGoalName(newName, goal)) return false;
+    const clean = newName.trim();
+    if (clean === goal.name) return false;
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!(file instanceof TFile)) return false;
+    const folder = goal.path.slice(0, Math.max(0, goal.path.lastIndexOf("/")));
+    const target = normalizePath(folder ? `${folder}/${clean}.md` : `${clean}.md`);
+    const oldKeys = new Set([goal.name.toLowerCase(), goal.path.replace(/\.md$/i, "").toLowerCase()]);
+    this.releaseHolds();
+    await this.whenSaved();
+    await this.writes.track(async () => {
+      this.markSelfWrite(goal.path);
+      this.markSelfWrite(target);
+      await this.app.fileManager.renameFile(file, target);
+      await this.readLists();
+      const renamed = this.goals.find((g) => g.path === target);
+      if (!renamed) return;
+      // Links Obsidian left pointing at the old name
+      const fix = (link: string, list: ListInfo) => {
+        if (this.resolveGoal(link, list.path) || !oldKeys.has(goalLinkPath(link).replace(/\.md$/i, "").toLowerCase())) return link;
+        const rest = link.slice(goalLinkPath(link).length);
+        return this.goalLinkText(renamed, list.path) + rest;
+      };
+      for (const list of this.lists) {
+        let changed = false;
+        walkTasks(list.tasks, (t) => {
+          if (!t.goals?.length) return;
+          const next = t.goals.map((l) => fix(l, list));
+          if (next.some((l, i) => l !== t.goals[i])) {
+            t.goals = next;
+            changed = true;
+          }
+        });
+        const key = this.listGoalField();
+        const fmLinks = frontmatterGoalLinks(parseFrontmatter(list.frontmatter)[key]);
+        const fixed = fmLinks.map((l) => fix(l, list));
+        if (fixed.some((l, i) => l !== fmLinks[i])) {
+          const links = fixed.map((l) => JSON.stringify(`[[${l}]]`));
+          list.frontmatter = replaceFrontmatterProp(list.frontmatter, [key], links.length === 1 ? [`${key}: ${links[0]}`] : [`${key}:`, ...links.map((l) => `  - ${l}`)]);
+          changed = true;
+        }
+        if (changed) await this.persist(list, false);
+      }
+      this.goalLinkCache.clear();
+    });
+    await this.whenSaved();
+    this.trigger("update");
+    return true;
+  }
+
+  /** Delete a goal note the way Obsidian deletes files; links to it stay and become unknown goals */
+  // @tg: implements:: [[openspec:goals#Deleting a goal]]
+  async deleteGoal(goal: Goal) {
+    const file = this.app.vault.getAbstractFileByPath(goal.path);
+    if (!file) return;
+    await this.writes.track(async () => {
+      this.markSelfWrite(goal.path);
+      await this.app.fileManager.trashFile(file);
+      await this.readGoals();
+    });
+    this.trigger("update");
+  }
+
+  /** Link the tasks among `ids` to a goal, skipping those that name it already; one undo step. Returns how many changed */
+  // @tg: implements:: [[openspec:task-operations#Batch goal action]]
+  async batchAddGoal(ids: string[], goal: Goal): Promise<number> {
+    this.releaseHolds();
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && !this.goalsOf(x.task, x.list).includes(goal));
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.linkGoalTasks", { count: hits.length, name: goal.name }), affected);
+    for (const h of hits) h.task.goals = [...(h.task.goals || []), this.goalLinkText(goal, h.list.path)];
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /** Link a task to a goal, or remove its links to it (`on` false); saved at once as one undo step */
+  // @tg: implements:: [[openspec:goals#Goals in the drawer]]
+  // @tg: implements:: [[openspec:task-rows#Goals in the task menu]]
+  async setTaskGoal(id: string, goal: Goal, on: boolean) {
+    const hit = this.find(id);
+    if (!hit) return;
+    const links = hit.task.goals || [];
+    const has = this.goalsOf(hit.task, hit.list).includes(goal);
+    if (on === has) return;
+    const next = on ? [...links, this.goalLinkText(goal, hit.list.path)] : links.filter((l) => this.resolveGoal(l, hit.list.path) !== goal);
+    await this.update(id, { goals: next });
+  }
+
+  /** Remove one goal link of a task by its text (e.g. a link to an unknown goal) */
+  async removeGoalLink(id: string, link: string) {
+    const hit = this.find(id);
+    if (!hit || !(hit.task.goals || []).includes(link)) return;
+    await this.update(id, { goals: hit.task.goals.filter((l) => l !== link) });
   }
 
   // ---------- Batch operations (all undoable in one step) ----------
@@ -2470,6 +3358,167 @@ export class TaskStore extends Events {
     };
     for (const h of hits) walk(h.task);
     return hits.filter((h, i) => !inner.has(h.task.id) && hits.findIndex((o) => o.task === h.task) === i);
+  }
+
+  /** The tasks among `ids` that are not inside another task among `ids`, in the order of `ids` */
+  // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
+  outermostIds(ids: string[]): string[] {
+    return this.outermostHits(ids).map((h) => h.task.id);
+  }
+
+  /**
+   * Place `moving` among `siblings` before `beforeId`, or at the end when it is empty. When `beforeId` is one of the
+   * moving tasks, they go before the first sibling after it that does not move. Returns false if nothing would change.
+   * Does not detach the moving tasks from where they are now: `apply()` does that, then inserts them
+   */
+  private groupPlacement(siblings: TaskNode[], moving: TaskNode[], beforeId: string | null) {
+    const set = new Set(moving);
+    const i = beforeId ? siblings.findIndex((t) => t.id === beforeId) : -1;
+    const anchor = i >= 0 ? (siblings.slice(i).find((t) => !set.has(t)) ?? null) : null;
+    const rest = siblings.filter((t) => !set.has(t));
+    const at = anchor ? rest.indexOf(anchor) : rest.length;
+    const next = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
+    const same = next.length === siblings.length && next.every((t, k) => t === siblings[k]);
+    return { same, anchor };
+  }
+
+  /**
+   * Drag and drop of a batch selection into the list `targetName`: the tasks among `ids` that are not inside another
+   * of them (in the order of `ids`) move before its top-level task `beforeId`, or to its end when that is empty, keeping
+   * their subtasks and notes. Selected subtasks become top-level tasks. With `keepInList`, top-level tasks that already
+   * are in that list stay where they are (a drop on the list as a whole). One undo step; returns how many tasks moved
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchMoveTo(ids: string[], targetName: string, beforeId: string | null, keepInList = false): Promise<number> {
+    this.releaseHolds();
+    const target = this.list(targetName);
+    if (!target) return 0;
+    let hits = this.outermostHits(ids);
+    if (keepInList) hits = hits.filter((h) => !target.tasks.includes(h.task));
+    if (!hits.length) return 0;
+    const moving = hits.map((h) => h.task);
+    const { same, anchor } = this.groupPlacement(target.tasks, moving, beforeId);
+    const reorder = hits.every((h) => target.tasks.includes(h.task));
+    if (reorder && same) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target])];
+    this.pushUndo(reorder ? tr("undo.reorderTasks", { count: hits.length }) : tr("undo.moveTasks", { count: hits.length, targetName }), affected);
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    const at = anchor ? target.tasks.indexOf(anchor) : -1;
+    target.tasks.splice(at >= 0 ? at : target.tasks.length, 0, ...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop of a batch selection of subtasks: the subtasks among `ids` that are not inside another of them
+   * (in the order of `ids`) move under the task `parentId`, before its subtask `beforeId` (at the end when empty).
+   * Refused (0) when one of them is a top-level task, or when the parent is one of them or inside one. One undo step
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchMoveSubtasks(ids: string[], parentId: string, beforeId: string | null): Promise<number> {
+    this.releaseHolds();
+    const target = this.find(parentId);
+    const hits = this.outermostHits(ids);
+    if (!target || !hits.length) return 0;
+    if (hits.some((h) => !this.parentOf(h.task.id) || h.task === target.task || findTask(h.task.children, parentId))) return 0;
+    const siblings = target.task.children;
+    if (beforeId && !siblings.some((c) => c.id === beforeId)) return 0;
+    const moving = hits.map((h) => h.task);
+    const { same, anchor } = this.groupPlacement(siblings, moving, beforeId);
+    if (same && moving.every((t) => siblings.includes(t))) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    this.pushUndo(tr("undo.moveSubtasks", { count: hits.length, parent: target.task.title }), affected);
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    const at = anchor ? siblings.indexOf(anchor) : -1;
+    siblings.splice(at >= 0 ? at : siblings.length, 0, ...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop onto the right half of a top-level task's line: the tasks among `ids` that are not inside another of
+   * them (top-level tasks and subtasks, in the order of `ids`) become the last subtasks of the top-level task
+   * `parentId`, also from another list, with their own subtasks, notes and attributes. Refused (0) when `parentId` is
+   * not a top-level task or is one of them. One undo step; returns how many tasks moved
+   */
+  // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+  async nestTasks(ids: string[], parentId: string): Promise<number> {
+    this.releaseHolds();
+    const target = this.find(parentId);
+    const hits = this.outermostHits(ids);
+    if (!target || !hits.length || this.parentOf(parentId)) return 0;
+    if (hits.some((h) => h.task === target.task)) return 0;
+    const siblings = target.task.children;
+    const moving = hits.map((h) => h.task);
+    // Already the last subtasks, in this order
+    if (siblings.length >= moving.length && siblings.slice(siblings.length - moving.length).every((t, i) => t === moving[i])) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    const title = target.task.title;
+    this.pushUndo(
+      hits.length === 1 ? tr("undo.moveSubtask", { title: moving[0].title, parent: title }) : tr("undo.moveSubtasks", { count: hits.length, parent: title }),
+      affected
+    );
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    siblings.push(...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop of a batch selection onto a day card: the tasks among `ids` that are not inside another of them get
+   * the date `dateStr` as `postpone` gives it, except those already in `dayIds` (the day's open tasks in display order).
+   * Those and the other open top-level tasks among them are then placed in the day's manual order before `beforeId`
+   * (null: at the end), in the order of `ids`. One undo step; returns how many tasks were rescheduled, or -1 when only
+   * the order changed (0: nothing changed)
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchRescheduleIntoDay(ids: string[], dateStr: string, dayIds: string[], beforeId: string | null): Promise<number> {
+    this.releaseHolds();
+    const hits = this.outermostHits(ids);
+    if (!hits.length) return 0;
+    const resched = hits.filter((h) => !dayIds.includes(h.task.id));
+    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && h.list.tasks.includes(h.task))).map((h) => h.task.id);
+    const set = new Set(ordered);
+    const i = beforeId ? dayIds.indexOf(beforeId) : -1;
+    const anchor = i >= 0 ? (dayIds.slice(i).find((x) => !set.has(x)) ?? null) : null;
+    const rest = dayIds.filter((x) => !set.has(x));
+    const at = anchor ? rest.indexOf(anchor) : rest.length;
+    const next = [...rest.slice(0, at), ...ordered, ...rest.slice(at)];
+
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    next.forEach((tid, k) => {
+      const h = this.find(tid);
+      if (h && h.task.order !== k + 1) changes.push({ ...h, order: k + 1 });
+    });
+    if (!resched.length && !changes.length) return 0;
+    const affected = [...new Set([...resched.map((h) => h.list), ...changes.map((c) => c.list)])];
+    this.pushUndo(resched.length ? tr("undo.rescheduleTasks", { count: resched.length }) : tr("undo.reorderTasks", { count: ordered.length }), affected);
+    for (const h of resched) rescheduleTask(h.task, dateStr);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return resched.length || -1;
+  }
+
+  /**
+   * Set the same fields on the tasks among `ids` that are not inside another of them (a drop of a batch selection on a
+   * matrix quadrant or an hour slot), as `update` does for one task. One undo step; returns how many tasks changed
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchUpdate(ids: string[], patch: Partial<TaskNode>): Promise<number> {
+    this.releaseHolds();
+    const keys = Object.keys(patch) as (keyof TaskNode)[];
+    const hits = this.outermostHits(ids).filter((h) => keys.some((k) => h.task[k] !== patch[k]));
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.editTasks", { count: hits.length }), affected);
+    for (const h of hits) applyPatch(h.task, { ...patch });
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
   }
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]

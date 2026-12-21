@@ -1,0 +1,47 @@
+# @tg: verifies:: [[openspec:task-operations#Undo of keyboard moves#Several presses, one step]]
+description: Three keyboard moves of the same task, the last one into another list, are taken back by one undo
+changes:
+  - type: move-block
+    keyboard: true
+    tasks:
+      - text: "- [ ] a"
+    after: { text: "- [ ] b" }
+  - type: move-block
+    keyboard: true
+    tasks:
+      - text: "- [ ] a"
+    after: { text: "- [ ] c" }
+  - type: move-block
+    keyboard: true
+    tasks:
+      - text: "- [ ] a"
+    before: { text: "- [ ] w" }
+  - type: undo
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+      - [ ] c
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] w
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c
+    Work.md:
+      - title: w
+  after:
+    Home.md:
+      - title: a
+      - title: b
+      - title: c
+    Work.md:
+      - title: w

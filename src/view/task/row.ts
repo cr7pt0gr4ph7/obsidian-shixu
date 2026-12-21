@@ -1,10 +1,37 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
-import { Menu, MenuItem, Notice } from "obsidian";
-import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
+import { Menu, MenuItem } from "obsidian";
+import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
-import { menuActsOnBatch, runBatch } from "./batchSelect";
+import type { TaskHost } from "../host.svelte";
+import {
+  batchCanShelve,
+  batchComplete,
+  batchDelete,
+  batchFail,
+  batchMoveToList,
+  batchPostponeOneWeek,
+  batchReopen,
+  batchTasks,
+  batchToggleShelved,
+  batchTopLevel,
+  batchToToday,
+  batchToTomorrow,
+  canShelve,
+  daysFromToday,
+  deleteTask,
+  markFailed,
+  moveToDate,
+  moveToList,
+  openInFile,
+  setShelved,
+  toggleComplete,
+} from "./actions";
+import { copyToClipboard, pasteFromClipboard } from "./clipboard";
+import { menuMoves, moveSelection } from "./keyMove";
+import { menuShortcut } from "../widgets";
+import { TextPromptModal } from "../modals/prompt";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -61,43 +88,44 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   };
 }
 
-// @tg: implements:: [[openspec:task-rows#Task menu]]
-// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
+// @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:86ce35113c23"}
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
  * "Matches in other views", which My day and My week don't show
  */
 export function openTaskMenu(
-  ctx: ShixuViewContext,
+  ctx: TaskHost,
   ev: MouseEvent | { x: number; y: number },
   t: TaskNode,
   list: ListInfo,
   { shelf = true }: { shelf?: boolean } = {}
 ) {
-  const menu = menuActsOnBatch(ctx, t.id) ? batchTaskMenu(ctx) : singleTaskMenu(ctx, t, list, shelf);
+  const menu = ctx.batchMenu(t.id) ?? singleTaskMenu(ctx, t, list, shelf);
   if ("pageX" in ev) menu.showAtMouseEvent(ev);
   else menu.showAtPosition(ev);
 }
 
-function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
+function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => ctx.store.toggle(t.id)));
+  menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => toggleComplete(ctx, t.id, "menu")));
   if (t.status === " ") {
-    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => ctx.store.toggle(t.id, true)));
+    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => markFailed(ctx, t.id, "menu")));
   }
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => ctx.store.postpone(t.id, today())));
-  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 1)))));
+  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => moveToDate(ctx, t.id, today(), "menu")));
+  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => moveToDate(ctx, t.id, daysFromToday(1), "menu")));
   // In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again
-  if (shelf && (ctx.section === "day" || ctx.section === "week") && list.tasks.includes(t)) {
+  if (shelf && canShelve(ctx, t, list)) {
     menu.addItem((m) =>
       m
         .setTitle(t.shelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
         .setIcon(t.shelved ? "archive-restore" : "archive")
-        .onClick(() => void ctx.store.setShelved([t.id], !t.shelved))
+        .onClick(() => void setShelved(ctx, t, !t.shelved, "menu"))
     );
   }
-  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => ctx.store.postpone(t.id, fmtDate(addDays(parseDateOrToday(today()), 7)))));
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => moveToDate(ctx, t.id, daysFromToday(7), "menu")));
   // Subtasks can be split off into a new top-level task right below their task
   if (!list.tasks.includes(t) && ctx.store.parentOf(t.id)) {
     menu.addItem((m) => m.setTitle(tr("view.moveToNewTask")).setIcon("list-plus").onClick(() => void ctx.moveToNewTask(t.id)));
@@ -111,25 +139,19 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
       if (sub) {
         for (const l of others) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void ctx.store.moveTask(t.id, l.name)));
+          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void moveToList(ctx, t.id, l.name, "menu")));
         }
       }
     });
   }
+  addGoalsSubmenu(ctx, menu, t, list);
+  // Moving with Alt+↑/↓ and the clipboard belong to the Shixu view (see `addViewMenuItems`)
+  ctx.addTaskMenuItems(menu, t);
 
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => (ctx.selectedId = t.id)));
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void ctx.openTaskInFile(t.id)));
-  menu.addItem((m) =>
-    m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
-      const gone = subtreeIds(t);
-      await ctx.store.remove(t.id);
-      if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
-      // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of the selection
-      for (const id of gone) ctx.batchIds.delete(id);
-      new Notice(tr("common.deleted"));
-    })
-  );
+  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => ctx.selectTask(t.id)));
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
+  menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
   return menu;
 }
 
@@ -137,35 +159,33 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
  * Task menu of a row that is part of the batch selection: every action applies to all selected tasks, like the batch
  * bar's buttons, and ends batch mode. Actions for a single task ("Edit details", "Open file") are left out.
  */
-// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
-function batchTaskMenu(ctx: ShixuViewContext): Menu {
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:bb1412c7dc0c"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:bb1412c7dc0c"}
+export function batchTaskMenu(ctx: ShixuViewContext): Menu {
   const menu = new Menu();
-  const tasks = [...ctx.batchIds].map((id) => ctx.store.find(id)).filter((h) => !!h);
-  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => void runBatch(ctx, fn, msg);
-  const reschedule = (date: string, msg: (n: number) => string) => run((ids) => ctx.store.batchPostpone(ids, date), msg);
+  const tasks = batchTasks(ctx);
 
   if (tasks.some((h) => h.task.status === " ")) {
-    menu.addItem((m) => m.setTitle(tr("view.markComplete")).setIcon("check").onClick(() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }))));
-    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => run((ids) => ctx.store.batchFail(ids), (n) => tr("view.failedTasks", { count: n }))));
+    menu.addItem((m) => m.setTitle(tr("view.markComplete")).setIcon("check").onClick(() => void batchComplete(ctx)));
+    menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => void batchFail(ctx)));
   }
   if (tasks.some((h) => h.task.status !== " ")) {
-    menu.addItem((m) => m.setTitle(tr("common.reopen")).setIcon("rotate-ccw").onClick(() => run((ids) => ctx.store.batchReopen(ids), (n) => tr("view.reopenedTasks", { count: n }))));
+    menu.addItem((m) => m.setTitle(tr("common.reopen")).setIcon("rotate-ccw").onClick(() => void batchReopen(ctx)));
   }
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => reschedule(today(), (n) => tr("view.movedTasksToToday", { count: n }))));
-  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => reschedule(fmtDate(addDays(parseDateOrToday(today()), 1)), (n) => tr("view.movedTasksToTomorrow", { count: n }))));
+  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => void batchToToday(ctx)));
+  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => void batchToTomorrow(ctx)));
   // Only top-level tasks can be shelved: selected subtasks neither get the item nor count for it
-  const topLevel = tasks.filter((h) => h.list.tasks.includes(h.task));
-  if ((ctx.section === "day" || ctx.section === "week") && topLevel.length) {
-    const allShelved = topLevel.every((h) => h.task.shelved);
+  if (batchCanShelve(ctx)) {
+    const allShelved = batchTopLevel(ctx).every((h) => h.task.shelved);
     menu.addItem((m) =>
       m
         .setTitle(allShelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
         .setIcon(allShelved ? "archive-restore" : "archive")
-        .onClick(() => run((ids) => ctx.store.setShelved(ids, !allShelved), (n) => tr(allShelved ? "view.unshelvedTasksNotice" : "view.shelvedTasksNotice", { count: n })))
+        .onClick(() => void batchToggleShelved(ctx))
     );
   }
-  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => reschedule(fmtDate(addDays(parseDateOrToday(today()), 7)), (n) => tr("view.postponedTasksOneWeek", { count: n }))));
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => void batchPostponeOneWeek(ctx)));
 
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
@@ -176,18 +196,64 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
       if (sub) {
         for (const l of targets) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => run((ids) => ctx.store.batchMove(ids, l.name), (n) => tr("view.movedTasksTo", { count: n, target: l.name }))));
+          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void batchMoveToList(ctx, l.name)));
         }
       }
     });
   }
 
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }))));
+  // Cut and copy end batch mode in finishCopy, as the other actions do
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false)));
+  menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => void batchDelete(ctx)));
   return menu;
 }
 
-/** Ids of `t` and of all its subtasks, at any depth */
-function subtreeIds(t: TaskNode): string[] {
-  return [t.id, ...t.children.flatMap(subtreeIds)];
+/**
+ * "Goals" in the task menu: the active goals and the task's other goals, checked where the task names them, and "New
+ * goal". Choosing one adds or removes the link at once.
+ */
+// @tg: implements:: [[openspec:task-rows#Goals in the task menu]] {reviewed: "fp:1335d9716900"}
+function addGoalsSubmenu(ctx: TaskHost, menu: Menu, t: TaskNode, list: ListInfo) {
+  const own = ctx.store.goalsOf(t, list);
+  const goals = [...new Set([...ctx.store.activeGoals(), ...own])].sort((a, b) => a.name.localeCompare(b.name, "zh"));
+  if (!ctx.store.lists.some((l) => l.name !== list.name)) menu.addSeparator();
+  menu.addItem((m) => {
+    m.setTitle(tr("goals.goals")).setIcon("target");
+    const sub = (m as SubmenuCapableItem).setSubmenu?.();
+    if (!sub) return;
+    for (const g of goals) {
+      const on = own.includes(g);
+      sub.addItem((s: MenuItem) => s.setTitle(g.name).setChecked(on).onClick(() => void ctx.store.setTaskGoal(t.id, g, !on)));
+    }
+    if (goals.length) sub.addSeparator();
+    sub.addItem((s: MenuItem) =>
+      s
+        .setTitle(tr("goals.newGoal"))
+        .setIcon("plus")
+        .onClick(() => {
+          new TextPromptModal(ctx.app, {
+            title: tr("goals.newGoal"),
+            onSubmit: async (name) => {
+              const goal = await ctx.store.createGoal(name);
+              if (goal) await ctx.store.setTaskGoal(t.id, goal, true);
+            },
+          }).open();
+        })
+    );
+  });
+}
+
+/** The entries of a task's menu that need the Shixu view: moving it up or down, and cut, copy and paste */
+export function addViewMenuItems(ctx: ShixuViewContext, menu: Menu, t: TaskNode) {
+  if (menuMoves(ctx, t)) {
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
+  }
+
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
 }

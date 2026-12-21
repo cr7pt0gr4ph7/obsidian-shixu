@@ -3,8 +3,10 @@
 // returns the files as the store wrote them. The format is described in test/file-changes/README.md.
 import { parse as parseYaml } from "yaml";
 import {
+  parseClipboardTasks,
   parseTaskSection,
   setDayEmoji,
+  setSubtaskIndent,
   setEmojiShorthands,
   setFieldNames,
   setInsertSpaceAfterDateEmoji,
@@ -39,6 +41,8 @@ export type Change =
   | ({ type: "complete" | "fail" | "reopen" | "delete" } & Locator)
   | ({ type: "move"; before?: Locator; after?: Locator; to?: { file: string } } & Locator)
   | ({ type: "reorder"; before?: Locator; after?: Locator } & Locator)
+  | { type: "move-block"; tasks: Locator[]; to?: { file: string }; before?: Locator; after?: Locator; keyboard?: boolean }
+  | { type: "paste"; cut?: Locator[]; lines?: string; after?: Locator; to?: { file: string }; data?: TaskData }
   | { type: "undo" };
 
 export interface Fixture {
@@ -81,12 +85,13 @@ export function summarizeTasks(tasks: TaskNode[]): TaskSummary[] {
     if (t.tags.length) s.tags = [...t.tags];
     if (t.note.length) s.note = [...t.note];
     if (t.blockId) s.blockId = t.blockId;
+    if (t.goals?.length) s.goals = [...t.goals];
     if (t.children.length) s.subtasks = summarizeTasks(t.children);
     return s as unknown as TaskSummary;
   });
 }
 
-const TASK_FIELDS = ["title", "status", "createdAt", "startDate", "due", "time", "repeat", "important", "urgent", "completedAt", "postponed", "order", "tags", "note", "blockId"];
+const TASK_FIELDS = ["title", "status", "createdAt", "startDate", "due", "time", "repeat", "important", "urgent", "completedAt", "postponed", "order", "tags", "note", "blockId", "goals"];
 /** Fields `addTask` takes as defaults; the others are set with a following `update` */
 const ADD_DEFAULTS = ["startDate", "due", "time", "repeat", "important", "urgent", "tags", "note", "status", "completedAt"];
 const LOCATOR_KEYS = ["text", "line", "file"];
@@ -99,6 +104,8 @@ const CHANGE_KEYS: Record<string, string[]> = {
   delete: ["type", ...LOCATOR_KEYS],
   move: ["type", ...LOCATOR_KEYS, "before", "after", "to"],
   reorder: ["type", ...LOCATOR_KEYS, "before", "after"],
+  "move-block": ["type", "tasks", "to", "before", "after", "keyboard"],
+  paste: ["type", "cut", "lines", "after", "to", "data"],
   undo: ["type"],
 };
 
@@ -155,6 +162,15 @@ export function parseFixture(name: string, source: string): Fixture {
     const o = checkKeys(`${where} (${type})`, c, CHANGE_KEYS[type]);
     if (type === "undo") {
       // nothing else to check
+    } else if (type === "move-block" || type === "paste") {
+      const list = type === "move-block" ? o.tasks : o.cut;
+      if (type === "move-block" && (!Array.isArray(list) || !list.length)) fail(where, "tasks: must list at least one task");
+      if (type === "paste" && (o.cut === undefined) === (o.lines === undefined)) fail(where, "give exactly one of cut: or lines:");
+      if (list !== undefined) (list as unknown[]).forEach((t, n) => checkLocator(`${where}: ${type === "paste" ? "cut" : "tasks"}[${n}]`, t));
+      if (type === "move-block" && o.before !== undefined && o.after !== undefined) fail(where, "give at most one of before: or after:");
+      for (const k of ["before", "after"]) if (o[k] !== undefined) checkLocator(`${where}: ${k}`, o[k]);
+      if (o.to !== undefined && typeof checkKeys(`${where}: to`, o.to, ["file"]).file !== "string") fail(`${where}: to`, "file: is required");
+      if (o.data !== undefined) checkKeys(`${where}: data`, o.data, TASK_FIELDS);
     } else if (type === "add") {
       const data = checkKeys(`${where}: data`, o.data, TASK_FIELDS);
       if (typeof data.title !== "string" || !data.title.trim()) fail(`${where}: data`, "title: is required");
@@ -216,6 +232,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     ...DEFAULT_SETTINGS,
     fieldNames: { ...ENGLISH_FIELD_NAMES },
     setCreatedDate: false,
+    subtaskIndent: "2-spaces",
     ...fx.settings,
   };
   // The Markdown format is module state, set from the settings as the plugin does when it loads
@@ -223,6 +240,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   setEmojiShorthands(settings.emojiShorthands);
   setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
   setDayEmoji(settings.dayEmoji);
+  setSubtaskIndent(settings.subtaskIndent);
   setQuickAddLanguages(settings.quickAddLanguages);
 
   const app = new FakeApp({ value: settings, saves: 0 });
@@ -323,6 +341,38 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
           if (next) await store.moveTask(hit.task.id, list.name, next.id);
           else await store.moveTask(hit.task.id, list.name, null, true);
         }
+        break;
+      }
+      case "move-block": {
+        const hits = change.tasks.map((t, n) => locate(`${where}: tasks[${n}]`, t));
+        const ref = change.before ?? change.after;
+        const target = ref ? locate(`${where}: ${change.before ? "before" : "after"}`, ref) : null;
+        const file = target?.file ?? change.to?.file ?? hits[0].file;
+        const ids = hits.map((h) => h.task.id);
+        const pos = target ? (change.before ? { before: target.task.id } : { after: target.task.id }) : {};
+        const run = () => store.moveBlock(ids, listName(where, file), pos);
+        // Keyboard moves of the same tasks that follow each other are one undo step
+        const moved = change.keyboard ? await store.groupUndo(`keyboard-move:${[...ids].sort().join(",")}`, run) : await run();
+        if (!moved) fail(where, "the store moved nothing");
+        break;
+      }
+      case "paste": {
+        const anchor = change.after ? locate(`${where}: after`, change.after) : null;
+        const cutIds = change.cut?.map((t, n) => locate(`${where}: cut[${n}]`, t).task.id);
+        const newTasks = change.lines !== undefined ? parseClipboardTasks(change.lines) : undefined;
+        if (newTasks === null) fail(where, "lines: holds no task lines");
+        const d = change.data ?? {};
+        const ids = await store.pasteTasks({
+          cutIds,
+          newTasks,
+          afterId: anchor?.task.id,
+          list: change.to ? listName(where, change.to.file) : undefined,
+          fallbackList: listName(where, anchor?.file ?? change.to?.file ?? Object.keys(fx.files)[0]),
+          date: d.due,
+          time: d.time,
+          quad: d.important !== undefined || d.urgent !== undefined ? { important: !!d.important, urgent: !!d.urgent } : undefined,
+        });
+        if (!ids.length) fail(where, "the store pasted nothing");
         break;
       }
       case "reorder": {

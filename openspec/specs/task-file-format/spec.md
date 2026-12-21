@@ -16,8 +16,9 @@ last path segment of the list name), an empty line, the preamble followed by an 
 any), and then the task section: all tasks of the list, with the text outside tasks in its place
 between them (see "Text outside tasks is kept"). The frontmatter SHALL be written unchanged, except
 for the list's icon and color properties when the user applies a list appearance (see task-lists
-"List color and icon") and its default date and default tags properties when the user applies list
-defaults (see task-lists "Writing the list defaults").
+"List color and icon"), the list figures while "Write list figures to frontmatter" is on (see
+list-figures "Writing the list figures") and its default date and default tags properties when the
+user applies list defaults (see task-lists "Writing the list defaults").
 
 #### Scenario: Writing a list with frontmatter and preamble
 - **GIVEN** a list file `Work.md` containing
@@ -53,6 +54,11 @@ defaults (see task-lists "Writing the list defaults").
 - **GIVEN** the list `Home` has the tasks `a` and `b` and, between them, an empty line and the line `Later:`
 - **WHEN** the plugin saves the list
 - **THEN** the file reads `# Home`, an empty line, `- [ ] a`, an empty line, `Later:` and `- [ ] b`
+
+#### Scenario: Frontmatter with list figures
+- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `shixu_open: 1` / `---`
+- **WHEN** the plugin saves the list after a change
+- **THEN** the line `icon: briefcase` is unchanged, `shixu_open:` has the current value in its place and the four missing figures follow it
 
 #### Scenario: Default properties are kept on save
 - **GIVEN** the list file `Errands.md` has `default-date: today` and a block-style `default-tags` list in its frontmatter
@@ -465,8 +471,8 @@ When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
 date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
 shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
-failed tasks). Note lines SHALL be written as `  > text` and subtasks SHALL be indented by two
-spaces per level, notes before subtasks.
+failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
+SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
 
 #### Scenario: Round trip
 - **WHEN** the plugin reads and writes `- [ ] a #t ➕ 2026-12-01 📅 2026-12-03 ⏰ 09:30 🔁 every month [important::yes]`
@@ -486,11 +492,13 @@ spaces per level, notes before subtasks.
 - **THEN** the written line is `- [-] f ❌ 2026-12-05`
 
 #### Scenario: Notes before subtasks
-- **GIVEN** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
+- **GIVEN** "Subtask indentation" is "2 spaces"
+- **AND** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
 - **WHEN** the list is written
 - **THEN** the lines are `- [ ] p`, `  > n`, `  - [ ] c` and `    - [ ] d`
 
 #### Scenario: Tab indentation is normalized
+- **GIVEN** "Subtask indentation" is "2 spaces"
 - **WHEN** the plugin reads and writes `- [ ] p` with the tab-indented subtask `- [ ] c`
 - **THEN** the subtask is written as `  - [ ] c`
 
@@ -677,6 +685,36 @@ none (`📅2026-12-05`). Both forms SHALL always be recognized.
 - **WHEN** the plugin reads `- [ ] a 📅2026-12-05`
 - **THEN** the date is 2026-12-05
 
+### Requirement: Subtask indentation
+
+The plugin SHALL write each level of subtasks indented as chosen in the setting "Subtask
+indentation": two spaces ("2 spaces"), four spaces ("4 spaces") or one tab ("1 tab", the default).
+A task's note lines SHALL be written at its content column: the indentation of its line followed by
+two spaces and `> `. Any indentation SHALL be recognized when reading (see "Subtasks and note
+lines"). Changing the setting SHALL NOT rewrite files: a list is written with the new indentation
+the next time it is saved. Where the scenarios of other requirements show written subtasks, they
+assume "2 spaces".
+
+#### Scenario: Default indentation
+- **GIVEN** a new installation
+- **WHEN** a task `p` with the subtask `c` is written
+- **THEN** the lines are `- [ ] p` and a tab followed by `- [ ] c`
+
+#### Scenario: Four spaces
+- **GIVEN** "Subtask indentation" is "4 spaces"
+- **WHEN** a task `p` with the subtask `c`, which has the note line `n` and the subtask `d`, is written
+- **THEN** the lines are `- [ ] p`, `    - [ ] c`, `      > n` and `        - [ ] d`
+
+#### Scenario: One tab
+- **GIVEN** "Subtask indentation" is "1 tab"
+- **WHEN** a task `p` with the note line `m` and the subtask `c`, which has the note line `n` and the subtask `d`, is written
+- **THEN** the lines are `- [ ] p`, `  > m`, a tab and `- [ ] c`, a tab and `  > n`, and two tabs and `- [ ] d`
+
+#### Scenario: Other indentation read
+- **GIVEN** "Subtask indentation" is "1 tab"
+- **WHEN** the plugin reads `- [ ] p` with the subtask `  - [ ] c`, indented by two spaces
+- **THEN** `c` is a subtask of `p`, and the next save indents it with a tab
+
 ### Requirement: Created date
 
 With the setting "Set creation date on new tasks" on, the plugin SHALL give every newly created task (including
@@ -702,3 +740,149 @@ Existing tasks SHALL NOT be changed.
 - **GIVEN** the setting is on and the list contains `- [ ] old`
 - **WHEN** the user adds a task to the list
 - **THEN** `- [ ] old` is written without a created date
+
+### Requirement: Goal field
+
+A task or subtask line MAY contain goal fields, `[goal::[[Ship v2]]]`: an inline field whose value is
+a wikilink. The plugin SHALL read each as one goal link and remove it from the title. It SHALL
+recognize the configured goal field name and, unless another field is configured under that name, the
+built-in names `goal` and `目标`. The wikilink MAY hold a path, an alias and a heading or block part;
+the goal is the linked note. A plain-text value, `[goal::Ship v2]`, SHALL be read as a link to the
+note of that name. A field MAY hold several wikilinks separated by commas, `[goal::[[Ship v2]], [[Learn Rust]]]`, each read as
+one goal link. A field with an empty value SHALL stay part of the title. A second link to the
+same note in one line SHALL be dropped. Goal fields SHALL be read before tags, so text inside the
+link is never read as a tag.
+
+When writing, the plugin SHALL write the goal fields after the order field and before the completion
+date, in the order read, one field per goal under the configured field name, or as emoji shorthands (see
+"Goal emoji shorthand"). A link that was read SHALL be written with
+the wikilink as it was read; a plain-text value SHALL be written as a wikilink; a link the plugin
+adds SHALL use the link text Obsidian generates for the goal note.
+
+#### Scenario: Goal field is read
+- **WHEN** the plugin reads `- [ ] Write release notes [goal::[[Ship v2]]] 📅 2026-12-20`
+- **THEN** the task has the title `Write release notes`, the date 2026-12-20 and a goal link to `Ship v2`
+
+#### Scenario: Place in the written line
+- **GIVEN** the field names are the English defaults and emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] Write notes [goal::[[Ship v2]]] #work 📅 2026-12-20 [important::yes]`
+- **THEN** the written line is `- [ ] Write notes #work 📅 2026-12-20 [important::yes] [goal::[[Ship v2]]]`
+
+#### Scenario: Before the completion date and the block id
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [x] a [goal::[[Ship v2]]] ✅ 2026-12-19 ^abc`
+- **THEN** the written line is `- [x] a [goal::[[Ship v2]]] ✅ 2026-12-19 ^abc`
+
+#### Scenario: Several goal fields
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [goal::[[Learn Rust]]] [goal::[[Ship v2]]]`
+- **THEN** the task has goal links to `Learn Rust` and `Ship v2`, and the line is written unchanged
+
+#### Scenario: Path and alias are kept
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]`
+- **THEN** the line is written unchanged
+
+#### Scenario: Chinese field name
+- **GIVEN** the goal field name is `goal` and emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [目标::[[Ship v2]]]`
+- **THEN** the task has a goal link to `Ship v2` and the written line is `- [ ] a [goal::[[Ship v2]]]`
+
+#### Scenario: Configured field name
+- **GIVEN** the goal field name is `aim` and emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [aim::[[Ship v2]]]`
+- **THEN** the task has a goal link to `Ship v2` and the line is written unchanged
+
+#### Scenario: Plain-text value
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [goal::Ship v2]`
+- **THEN** the task has a goal link to `Ship v2` and the written line is `- [ ] a [goal::[[Ship v2]]]`
+
+#### Scenario: Several links in one field
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [goal::[[Ship v2]], [[Learn Rust]]]`
+- **THEN** the task has goal links to `Ship v2` and `Learn Rust`, and the written line is `- [ ] a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]`
+
+#### Scenario: Empty value
+- **WHEN** the plugin reads `- [ ] a [goal::]`
+- **THEN** the task has no goal link and the title `a [goal::]`
+
+#### Scenario: Repeated link
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes `- [ ] a [goal::[[Ship v2]]] [goal::[[Ship v2]]]`
+- **THEN** the written line is `- [ ] a [goal::[[Ship v2]]]`
+
+#### Scenario: Text in the link is not a tag
+- **WHEN** the plugin reads `- [ ] a [goal::[[Plans/Q1 #urgent fixes]]]`
+- **THEN** the task has no tags and a goal link to `Plans/Q1 #urgent fixes`
+
+#### Scenario: Goal field on a subtask
+- **GIVEN** emoji shorthands are off
+- **WHEN** the plugin reads and writes the task `- [ ] Release` with the subtask `  - [ ] Write changelog [goal::[[Ship v2]]]`
+- **THEN** the subtask has a goal link to `Ship v2` and both lines are written unchanged
+
+#### Scenario: Other wikilinks stay in the title
+- **WHEN** the plugin reads `- [ ] Review [[Ship v2]] with Ana`
+- **THEN** the task has no goal link and the title `Review [[Ship v2]] with Ana`
+
+### Requirement: Goal emoji shorthand
+
+A goal link MAY also be written as the emoji `🎯` followed by a wikilink, `🎯[[Ship v2]]`, once per
+goal. The plugin SHALL always read this form, with or without a space after the emoji and with or
+without the variation selector U+FE0F, and remove it from the title; it SHALL read it before tags
+and before a custom repeat rule takes in the rest of the line. A `🎯` that is not followed by a
+wikilink SHALL stay part of the title. With the setting "Use emoji shorthands" on, the plugin SHALL
+write every goal link as `🎯[[link]]` without a space, in the place and order of the goal fields; with
+it off (the default) it SHALL write the goal fields. The two forms MAY be mixed in one line when
+reading.
+
+#### Scenario: Shorthand is read
+- **WHEN** the plugin reads `- [ ] Port the parser 🎯[[Ship v2]] 🎯[[Learn Rust]] 📅 2026-12-20`
+- **THEN** the task has the title `Port the parser`, the date 2026-12-20 and goal links to `Ship v2` and `Learn Rust`
+
+#### Scenario: Written as shorthands
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] a [goal::[[Ship v2]], [[Learn Rust]]] [important::yes]`
+- **THEN** the written line is `- [ ] a ⏫ 🎯[[Ship v2]] 🎯[[Learn Rust]]`
+
+#### Scenario: Written as fields
+- **GIVEN** emoji shorthands are off and the goal field name is `goal`
+- **WHEN** the plugin reads and writes `- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]`
+- **THEN** the written line is `- [ ] a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]`
+
+#### Scenario: Space and variation selector
+- **WHEN** the plugin reads `- [ ] a 🎯 [[Ship v2]] 🎯️[[Learn Rust]]` (with U+FE0F after the second emoji)
+- **THEN** the task has goal links to `Ship v2` and `Learn Rust` and the title `a`
+
+#### Scenario: Mixed forms
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] a 🎯[[Ship v2]] [goal::[[Learn Rust]]]`
+- **THEN** the written line is `- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]`
+
+#### Scenario: Path and alias are kept
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]`
+- **THEN** the line is written unchanged
+
+#### Scenario: Before the completion date and the block id
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [x] a 🎯[[Ship v2]] ✅ 2026-12-19 ^abc`
+- **THEN** the line is written unchanged
+
+#### Scenario: Emoji without a link
+- **WHEN** the plugin reads `- [ ] Hit the 🎯 in May`
+- **THEN** the task has no goal link and the title `Hit the 🎯 in May`
+
+#### Scenario: After a custom repeat rule
+- **WHEN** the plugin reads `- [ ] Long run 🔁 every Sunday 🎯[[Half marathon]]`
+- **THEN** the task has the repeat rule `every Sunday` and a goal link to `Half marathon`
+
+#### Scenario: Shorthand on a subtask
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes the task `- [ ] Release` with the subtask `  - [ ] Write changelog 🎯[[Ship v2]]`
+- **THEN** the subtask has a goal link to `Ship v2` and both lines are written unchanged
+
+#### Scenario: Setting does not rewrite files
+- **GIVEN** a list file contains `- [ ] a [goal::[[Ship v2]]]`
+- **WHEN** the user turns "Use emoji shorthands" on
+- **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🎯[[Ship v2]]`

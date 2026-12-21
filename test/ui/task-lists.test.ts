@@ -5,7 +5,7 @@ import type { Harness } from "./harness";
 import { settle, setup, text, TASKS } from "./harness";
 import { expectFailure } from "../expect-failure";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 /** "Store list appearance in frontmatter" turned on */
 const FM = { ...ALL, storeListAppearanceInFrontmatter: true };
 const listLabels = (h: Harness) => h.railLabels(".sx-rail-lists .sx-rail-item");
@@ -183,7 +183,7 @@ describe("task lists", () => {
   });
 
   describe("deleting", () => {
-    // Fails on the current implementation: the delete handler switches ctx.section to "list" only after
+    // Fails on the current implementation: the delete handler switches ctx.section to "all" only after
     // the store's update has re-rendered, so the view keeps showing a single list (the first one).
     // @tg: verifies:: [[openspec:task-lists#Deleting lists#Delete the open list]]
     it("trashes the shown list after confirmation, notifies and shows All", expectFailure("the view switches to All only after the store has redrawn it"), async () => {
@@ -538,7 +538,7 @@ describe("task lists", () => {
       expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
       await h.click(customSwatch(h));
       expect(text(customSwatch(h))).toBe("✓");
-      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, .sx-appear-colors input[type=text]")).toBeNull();
+      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]:not(.sx-goal-input):not(.sx-appear-default-tags)")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
@@ -608,7 +608,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List menu]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const expected = ["New task", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
+      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
       await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-col-more")!);
@@ -980,6 +980,97 @@ describe("task lists", () => {
       await h.click(h.button("Apply", dm(h)));
       expect(h.file("Home")).toBe("---\nicon: star\n---\n# Home\n\n- [ ] a\n");
       expect(railEntry(h, "Home").querySelector(".sx-list-ic")!.classList).toContain(`c-${auto}`);
+    });
+  });
+
+  describe("goal notes are not lists", () => {
+    // @tg: verifies:: [[openspec:task-lists#Goal notes are not lists#Goal folder inside the task folder]]
+    it("leaves out the goal notes when the goal folder lies inside the task folder", async () => {
+      const h = await setup({ files: { "Shixu/Work.md": "# Work\n", "Shixu/Goals/Ship v2.md": "" }, settings: { ...ALL, folder: "Shixu", goalFolder: "Shixu/Goals" } });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goal notes are not lists#Task folder inside the goal folder]]
+    it("leaves out the lists when the task folder lies inside the goal folder", async () => {
+      const h = await setup({ files: { "Planning/Tasks/Work.md": "# Work\n", "Planning/Ship v2.md": "" }, settings: { ...ALL, folder: "Planning/Tasks", goalFolder: "Planning" } });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
+    });
+  });
+
+  describe("goals of a list", () => {
+    const GOALS = { "Shixu/Goals/Ship v2.md": "", "Shixu/Goals/Learn Rust.md": "" };
+    const website = (fm: string, tasks = "- [ ] Build") => ({ [`${TASKS}/Website.md`]: `${fm ? `---\n${fm}\n---\n` : ""}# Website\n\n${tasks}\n` });
+    const linked = (h: Harness) => h.store.listGoals("Website").map((g) => g.name);
+
+    // @tg: verifies:: [[openspec:task-lists#Goals of a list#One goal]]
+    it("links a list to the goal in its frontmatter", async () => {
+      const h = await setup({ files: { ...website('goal: "[[Ship v2]]"'), ...GOALS }, settings: ALL });
+      expect(linked(h)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals of a list#Several goals]]
+    it("links a list to every goal of a YAML list", async () => {
+      const h = await setup({ files: { ...website('goal:\n  - "[[Ship v2]]"\n  - "[[Learn Rust]]"'), ...GOALS }, settings: ALL });
+      expect(linked(h)).toEqual(["Ship v2", "Learn Rust"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals of a list#Plain name]]
+    it("reads a plain name as a link", async () => {
+      const h = await setup({ files: { ...website("goal: Ship v2"), ...GOALS }, settings: ALL });
+      expect(linked(h)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals of a list#Unknown goal]]
+    it("ignores a link to an unknown goal and keeps the file", async () => {
+      const files = website('goal: "[[Old goal]]"');
+      const h = await setup({ files, settings: ALL });
+      expect(linked(h)).toEqual([]);
+      expect(h.file("Website")).toBe(files[`${TASKS}/Website.md`]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals of a list#Appearance toggle is off]]
+    it("reads the goals whether or not the list appearance is kept in the frontmatter", async () => {
+      const h = await setup({ files: { ...website('goal: "[[Ship v2]]"'), ...GOALS }, settings: { ...ALL, storeListAppearanceInFrontmatter: false } });
+      expect(linked(h)).toEqual(["Ship v2"]);
+    });
+
+    async function openDialog(h: Harness) {
+      await listMenu(h, "Website", "Icon & color");
+      return h.modal.contentEl;
+    }
+
+    // @tg: verifies:: [[openspec:task-lists#Goals in the list dialog#Link a list]]
+    it("writes the goal picked in the dialog into the frontmatter on Apply", async () => {
+      const h = await setup({ files: { ...website(""), ...GOALS }, settings: ALL });
+      const m = await openDialog(h);
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-input")!, "Ship");
+      await h.click([...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === "Ship v2")!);
+      await h.click(h.button("Apply", m));
+      expect(h.file("Website")).toBe('---\ngoal: "[[Ship v2]]"\n---\n# Website\n\n- [ ] Build\n');
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals in the list dialog#Unlink a list]]
+    it("removes the property when the last goal is removed", async () => {
+      const h = await setup({ files: { ...website('color: teal\ngoal: "[[Ship v2]]"'), ...GOALS }, settings: ALL });
+      const m = await openDialog(h);
+      await h.click(m.querySelector(".sx-goal-rm")!);
+      await h.click(h.button("Apply", m));
+      expect(h.file("Website")).toBe("---\ncolor: teal\n---\n# Website\n\n- [ ] Build\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goals in the list dialog#Undo]]
+    it("undoes linking a list in one step", async () => {
+      const files = website("");
+      const h = await setup({ files: { ...files, ...GOALS }, settings: ALL });
+      await h.store.setListGoals("Website", [h.store.goalByName("Ship v2")!]);
+      await h.store.whenSaved();
+      expect(linked(h)).toEqual(["Ship v2"]);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.file("Website")).toBe(files[`${TASKS}/Website.md`]);
+      expect(linked(h)).toEqual([]);
     });
   });
 });

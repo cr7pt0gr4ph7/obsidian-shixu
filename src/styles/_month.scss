@@ -30,7 +30,7 @@
   @include below(820px) {
     flex-direction: column;
   }
-  @include phone {
+  @include view-phone {
     display: flex !important;
     flex-direction: column !important;
     flex: 1 !important;
@@ -66,7 +66,7 @@
   @include card-surface-dark;
 }
 
-@include phone {
+@include view-phone {
   .sx-hm-panel,
   .sx-month-day-card {
     border-radius: 14px !important;
@@ -74,7 +74,7 @@
 }
 
 .sx-hm-panel {
-  @include phone {
+  @include view-phone {
     width: 100% !important;
     flex: 0 0 auto !important;
     padding: 10px 12px 8px !important;
@@ -86,7 +86,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  @include phone {
+  @include view-phone {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -98,7 +98,7 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--sx-title-ink);
-  @include phone {
+  @include view-phone {
     font-size: 13.5px !important;
   }
 }
@@ -106,7 +106,7 @@
 .sx-hm-stat-sub {
   font-size: 11.5px;
   color: var(--sx-meta-ink);
-  @include phone {
+  @include view-phone {
     font-size: 11px !important;
   }
 }
@@ -115,7 +115,7 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
-  @include phone {
+  @include view-phone {
     gap: 4px !important;
   }
 }
@@ -159,7 +159,7 @@
     @include drop-highlight(2px);
     z-index: 3;
   }
-  @include phone {
+  @include view-phone {
     height: 28px !important;
     min-height: 28px !important;
     aspect-ratio: auto !important;
@@ -236,7 +236,7 @@
   font-size: 11px;
   color: var(--sx-meta-ink);
   padding-top: 2px;
-  @include phone {
+  @include view-phone {
     margin-top: 6px !important;
     font-size: 10px !important;
   }
@@ -258,7 +258,7 @@
   gap: 12px;
   padding-right: 4px;
   padding-bottom: 120px;
-  @include phone {
+  @include view-phone {
     overflow: visible !important;
     flex: 1 !important;
     min-height: 0 !important;
@@ -272,14 +272,14 @@
 
 .sx-hm-mobile-nav {
   display: none !important;
-  @include phone {
+  @include view-phone {
     display: inline-flex !important;
     align-items: center;
     gap: 4px;
   }
 }
 
-@include phone {
+@include view-phone {
   .sx-hm-sum-left {
     display: flex;
     align-items: baseline;

@@ -1,0 +1,62 @@
+<script lang="ts">
+  // "Goals" section: a card per active goal, ordered by the end of its period, and the collapsed "Past goals" group
+  import { today } from "../../parser/dates";
+  import { tr } from "../../i18n";
+  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "../../goalStats";
+  import { DEFAULT_SETTINGS } from "../../settings";
+  import type { ShixuViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import GoalCard from "./GoalCard.svelte";
+  import { GoalDialogModal } from "./goalDialog";
+
+  // @tg: implements:: [[openspec:goals#Goals section]]
+  // @tg: implements:: [[openspec:goals#Past goals]]
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  let pastOpen = $state(false);
+
+  const data = $derived.by(() => {
+    void ctx.rev;
+    const store = ctx.store;
+    const items = goalWorkItems(store);
+    const now = today();
+    const days = store.getSettings().goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays;
+    const q = ctx.query.trim().toLowerCase();
+    const shown = store.goals.filter((g) => !q || g.name.toLowerCase().includes(q));
+    const card = (goal: (typeof shown)[number]) => ({ goal, figures: goalFigures(goal, items.get(goal) ?? [], now, days) });
+    return {
+      any: store.goals.length > 0,
+      active: sortActiveGoals(shown.filter((g) => g.state === "active")).map(card),
+      past: sortPastGoals(shown.filter((g) => g.state !== "active")).map(card),
+    };
+  });
+
+  function newGoal() {
+    new GoalDialogModal(ctx.app, ctx.store).open();
+  }
+</script>
+
+<div class="sx-goals" data-scroll-key="goals">
+  {#if !data.any}
+    <div class="sx-goals-empty">
+      <div class="sx-goals-empty-text">{tr("goals.noGoalsYet")}</div>
+      <button class="sx-btn-primary sx-goals-new" onclick={newGoal}>{tr("goals.newGoal")}</button>
+    </div>
+  {:else}
+    {#each data.active as c (c.goal.path)}
+      <GoalCard {ctx} goal={c.goal} figures={c.figures} />
+    {/each}
+    {#if data.past.length}
+      <div class="sx-goals-past">
+        <button class="sx-goals-past-toggle" aria-expanded={pastOpen} onclick={() => (pastOpen = !pastOpen)}
+          ><span class="sx-done-chev" {@attach icon(pastOpen ? "chevron-down" : "chevron-right")}></span><span>{tr("goals.pastGoals", { count: data.past.length })}</span></button
+        >
+        {#if pastOpen}
+          {#each data.past as c (c.goal.path)}
+            <GoalCard {ctx} goal={c.goal} figures={c.figures} past />
+          {/each}
+        {/if}
+      </div>
+    {/if}
+  {/if}
+</div>

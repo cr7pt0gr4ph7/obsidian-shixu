@@ -1,6 +1,5 @@
 <script lang="ts">
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
-  import type { App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
@@ -11,9 +10,12 @@
   import { TagSuggest } from "../suggest/tag";
   import { icon, tooltip } from "../attach";
   import { colorName } from "./modals";
+  import type { Goal } from "../../goals";
+  import GoalPicker from "../controls/GoalPicker.svelte";
+  import { chosenGoalChips } from "../goalChips";
 
   // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:18cab98000f1"}
-  let { app, store, listName, close }: { app: App; store: TaskStore; listName: string; close: () => void } = $props();
+  let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();
 
   // What the dialog opened with: "Apply" saves only the values that differ from these
   // svelte-ignore state_referenced_locally
@@ -27,6 +29,11 @@
     const taken = store.lists.filter((l) => l.name !== listName && matches(store.colorOf(l.name))).map((l) => l.name);
     return taken.length ? tr("modal.usedBy", { takenNames: taken.join(tr("common.listSeparator")) }) : "";
   }
+
+  // The goals the list is linked to; written into the list file's frontmatter on "Apply", as one undo step
+  // @tg: implements:: [[openspec:task-lists#Goals in the list dialog]]
+  // svelte-ignore state_referenced_locally
+  let goals: Goal[] = $state(store.listGoals(listName));
 
   // ---------- Defaults for new tasks ----------
 
@@ -51,7 +58,7 @@
   let tagEl: HTMLInputElement | undefined = $state();
   let tagSuggest: TagSuggest | null = null;
   const tagInput: Attachment<HTMLInputElement> = (el) => {
-    tagSuggest = new TagSuggest(app, el, store, { multi: true });
+    tagSuggest = new TagSuggest(store.app, el, store, { multi: true });
     return () => {
       tagSuggest?.close();
       tagSuggest = null;
@@ -59,6 +66,7 @@
   };
 
   async function apply() {
+    await store.setListGoals(listName, goals);
     const changes: ListPropertyChanges = {};
     if (color !== initial.color) changes.color = color;
     if (iconId !== initial.icon) changes.icon = iconId;
@@ -79,6 +87,20 @@
 </div>
 
 <AppearancePicker bind:color bind:iconId {usedBy} />
+
+<div class="sx-add-sec sx-appear-goals">
+  <div class="sx-add-sec-lbl">{tr("goals.goals")}</div>
+  <GoalPicker
+    app={store.app}
+    {store}
+    pills={chosenGoalChips(goals)}
+    chosen={() => goals}
+    onAdd={(g) => {
+      if (!goals.includes(g)) goals = [...goals, g];
+    }}
+    onRemove={(key) => (goals = goals.filter((g) => g.path !== key))}
+  />
+</div>
 
 <div class="sx-appear-defaults">
   <div class="sx-appear-sec-title sx-appear-defaults-title">{tr("modal.newTasks")}</div>

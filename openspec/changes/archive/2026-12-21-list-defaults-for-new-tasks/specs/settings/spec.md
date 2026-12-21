@@ -2,7 +2,7 @@
 
 ### Requirement: Markdown field settings
 
-"Markdown fields" SHALL start with the entry "Field names", which opens a page of its own in place of
+"Markdown settings" SHALL start with the entry "Field names", which opens a page of its own in place of
 the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
@@ -13,7 +13,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
 - **WHEN** the user opens the plugin's settings tab on a new installation
-- **THEN** "Markdown fields" starts with "Field names", which shows "Default", and has no inputs for field names
+- **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
@@ -79,8 +79,8 @@ rejected with a notice and the previous value restored.
 
 ### Requirement: Storing the list appearance
 
-"Markdown fields" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
-before "Set creation date on new tasks".
+"Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and

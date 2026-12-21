@@ -1,0 +1,88 @@
+// The Today panel: a second, compact view type that docks in a sidebar and shows today's tasks (see TodayPanel.svelte)
+import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
+import { mount, unmount } from "svelte";
+import { tr } from "../../i18n";
+import type { TaskStore } from "../../store";
+import { isImeEvent } from "../ime";
+import { TodayPanelContext } from "./context.svelte";
+import TodayPanel from "./TodayPanel.svelte";
+
+export const VIEW_TYPE_TODAY = "shixu-today";
+
+// @tg: implements:: [[openspec:today-panel#Today panel stays up to date]]
+// @tg: implements:: [[decisions#Today panel as a second view type]]
+export class TodayPanelView extends ItemView {
+  readonly ctx: TodayPanelContext;
+  private app_: ReturnType<typeof mount> | null = null;
+
+  constructor(
+    leaf: WorkspaceLeaf,
+    store: TaskStore,
+    private loadTasks: () => Promise<void>,
+    saveSettings: () => Promise<void>,
+    openMyDay: () => void
+  ) {
+    super(leaf);
+    this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay);
+    // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Shixu view): Ctrl/Cmd+Enter adds
+    // the task (with Shift as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
+    // Shixu view acts here.
+    this.scope = new Scope(this.app.scope);
+    const inAddRow = () => {
+      const active = document.activeElement;
+      return active instanceof HTMLElement && active.classList.contains("sx-addrow-input") && this.contentEl.contains(active);
+    };
+    const onModEnter = (ev: KeyboardEvent) => {
+      if (isImeEvent(ev) || !this.ctx.addRowSubmit || !inAddRow()) return;
+      this.ctx.addRowSubmit(ev.shiftKey);
+      return false;
+    };
+    this.scope.register(["Mod"], "Enter", onModEnter);
+    this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
+      if (isImeEvent(ev) || !this.ctx.addRowHandOver || !inAddRow()) return;
+      this.ctx.addRowHandOver();
+      return false;
+    });
+  }
+
+  getViewType() {
+    return VIEW_TYPE_TODAY;
+  }
+  getDisplayText() {
+    return tr("today.title");
+  }
+  getIcon() {
+    return "sun";
+  }
+
+  async onOpen() {
+    this.registerEvent(this.ctx.store.on("update", () => this.ctx.refresh()));
+    this.registerEvent(this.ctx.store.on("day-change", () => this.ctx.refresh()));
+    await this.loadTasks();
+    this.contentEl.empty();
+    this.contentEl.classList.add("sx-root", "sx-today-root");
+    this.app_ = mount(TodayPanel, { target: this.contentEl, props: { ctx: this.ctx } });
+  }
+
+  async onClose() {
+    await this.unmountApp();
+  }
+
+  /** Build the content again after a change of the interface language */
+  async remount() {
+    if (!this.app_) return;
+    await this.unmountApp();
+    this.contentEl.empty();
+    this.app_ = mount(TodayPanel, { target: this.contentEl, props: { ctx: this.ctx } });
+    (this.leaf as { updateHeader?: () => void }).updateHeader?.();
+  }
+
+  private async unmountApp() {
+    await this.ctx.flushPendingEdits();
+    if (this.app_) {
+      void unmount(this.app_);
+      this.app_ = null;
+    }
+  }
+}

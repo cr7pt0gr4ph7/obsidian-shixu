@@ -8,6 +8,8 @@
     urgent?: boolean;
     defaultList?: string | null;
     defaultTag?: string | null;
+    /** Goals chosen at first */
+    goals?: Goal[];
     /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
     title?: string;
     /** Opened where tasks have no date ("Unscheduled"): the list's default date is not filled in */
@@ -35,6 +37,11 @@
   import { withShortcut } from "../shortcuts";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
+  import { hintEvents } from "../../hints/index";
+  import HintHost from "../hints/HintHost.svelte";
+  import type { Goal } from "../../goals";
+  import GoalPicker from "../controls/GoalPicker.svelte";
+  import { chosenGoalChips } from "../goalChips";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
@@ -45,7 +52,16 @@
     opts,
     modalEl,
     close,
-  }: { app: App; store: TaskStore; opts: AddTaskOptions; modalEl: HTMLElement; close: () => void } = $props();
+    onCreated,
+  }: {
+    app: App;
+    store: TaskStore;
+    opts: AddTaskOptions;
+    modalEl: HTMLElement;
+    close: () => void;
+    /** Called after each task created in this opening of the dialog */
+    onCreated?: () => void;
+  } = $props();
 
   // The options only give the initial values
   // svelte-ignore state_referenced_locally
@@ -213,12 +229,23 @@
     };
   };
 
+  // ---------- Goals ----------
+
+  // Linked to the task when it is created; "New goal" creates the goal note at once
+  // @tg: implements:: [[openspec:goals#Goals in the new task dialog]]
+  let goals: Goal[] = $state([...(initial.goals ?? [])]);
+
   // ---------- Submitting ----------
 
   let submitting = false;
   // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:48e78e02856a"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
+
+  function toggleKeepOpen() {
+    keepOpen = !keepOpen;
+    hintEvents.trigger("newTask.keepOpenToggled", { on: keepOpen });
+  }
 
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:8be926af6add"}
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:8be926af6add"}
@@ -260,11 +287,14 @@
       status: markDone ? "x" : " ",
       completedAt: markDone ? finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
+      goals: goals.length ? [...goals] : undefined,
       // The fields already show the list's defaults, as the user left them
       listDefaultsApplied: true,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     initial.onDone?.(list);
+    hintEvents.trigger("newTask.created", { keepOpen, asDone: markDone });
+    onCreated?.();
     if (keepOpen) {
       // Ready for the next task: clear the text and subtasks, keep the other fields
       title = "";
@@ -286,8 +316,9 @@
       const withMod = ev.ctrlKey || ev.metaKey;
       if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
       if (!withMod && ev.target === listEl && listSuggest?.consumes(ev)) return;
-      // Enter in the subtask input adds a subtask instead
+      // Enter in the subtask input adds a subtask instead, in the goal input it picks a goal
       if (!withMod && ev.target === subAddEl) return;
+      if (!withMod && (ev.target as HTMLElement).matches?.(".sx-goal-input")) return;
       const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
       if (!withMod && !inSingleLine) return;
       ev.preventDefault();
@@ -320,6 +351,9 @@
     return () => window.clearTimeout(timer);
   });
 </script>
+
+<!-- 0. Usage hint about "Keep open", above everything else so it is seen before typing -->
+<HintHost placement="newTaskDialog" root={() => modalEl} />
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="sx-add-editor-card">
@@ -415,6 +449,21 @@
   </div>
 </div>
 
+<!-- 6. Goals the task is linked to -->
+<div class="sx-add-sec sx-add-goals">
+  <div class="sx-add-sec-lbl">{tr("goals.goals")}</div>
+  <GoalPicker
+    {app}
+    {store}
+    pills={chosenGoalChips(goals)}
+    chosen={() => goals}
+    onAdd={(g) => {
+      if (!goals.includes(g)) goals.push(g);
+    }}
+    onRemove={(key) => (goals = goals.filter((g) => g.path !== key))}
+  />
+</div>
+
 <div class="sx-modal-btns sx-add-btns">
   <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
@@ -422,7 +471,8 @@
     class:is-active={keepOpen}
     {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
     aria-pressed={keepOpen}
-    onclick={() => (keepOpen = !keepOpen)}
+    data-hint-target="keep-open"
+    onclick={toggleKeepOpen}
     {@attach icon("infinity")}
   ></button>
   <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>

@@ -4,7 +4,7 @@
       `default-date` and `default-tags`) to `src/settings.ts`, `LIST_PROPERTY_KEYS` and the initial
       values for settings that lack them. Verify: a test loads settings without them and gets the
       defaults.
-- [x] 1.2 Add the two inputs to "Markdown fields" in `src/settings-view.ts`, reject a name equal to
+- [x] 1.2 Add the two inputs to "Markdown settings" in `src/settings-view.ts`, reject a name equal to
       any other list property name, include them in "Reset to defaults", and extend the description
       of "Store list appearance in frontmatter" in both locale files. Verify: tests for the
       scenarios of "List property names" and "Markdown field settings".
@@ -16,8 +16,8 @@
       invalid tags skipped), a function that resolves a default date to a calendar date for a given
       "today", and `TaskStore` methods that return both for a list whatever the appearance toggle
       says. Verify: tests for every scenario of "List defaults in the frontmatter".
-- [x] 2.2 Extend `setFrontmatterProps` to replace a property together with its continuation lines
-      and to remove a property. Verify: tests for "Block list is replaced" and "Removing a default",
+- [x] 2.2 Write and remove a default together with its continuation lines (with
+      `replaceFrontmatterProp`, which the goals of a list brought along). Verify: tests for "Block list is replaced" and "Removing a default",
       and that all other lines stay byte for byte (also with CRLF).
 - [x] 2.3 Replace `setListAppearance` by one save operation that takes only the changed values
       (color, icon, default date, default tags): appearance goes to the file or the settings by the

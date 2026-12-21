@@ -50,7 +50,7 @@ files:
 | `description` | no | One line, shown as the test's name after the file name. |
 | `known_failure` | no | Why the fixture fails: it exposes a known bug, listed in `bugs-to-fix.md`. The test then passes as long as the fixture fails, like tests marked with `expectFailure`. Remove the key and the bug's entry once it passes. |
 | `now` | no | Local date and time of "today": `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`. Default `2026-12-05T10:00`, a Saturday. Only `Date` is faked; timers run normally. |
-| `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on. |
+| `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on, and `subtaskIndent` to `"2-spaces"`, so subtasks are written two spaces deeper per level. |
 | `changes` | yes | The changes, performed in order. |
 | `files` | yes | The list files, by path relative to the task folder (`Home.md`, `Work/Projects.md`). The list's name is the path without `.md`. |
 | `tasks` | no, but every fixture has one | The tasks the plugin recognizes in each file before and after the changes. Put it last. |
@@ -88,7 +88,7 @@ tasks:
 
 A task is listed with its `title` and only the fields that differ from a new open task: `status` (`x` or `"-"`),
 `createdAt`, `startDate`, `due`, `time`, `repeat`, `important`, `urgent`, `completedAt`, `postponed`, `order`, `tags`
-`note` and `blockId`, then its `subtasks`. The `before` side is what the store read from the `before` texts. The `after` side
+`note`, `blockId` and `goals` (the text of each goal link), then its `subtasks`. The `before` side is what the store read from the `before` texts. The `after` side
 is read by a new store from the files as the changes left them, so it also checks that the written files read back
 as intended.
 
@@ -125,11 +125,13 @@ A `text` that matches no task line or several task lines stops the test, and the
 | `delete` | a task | `remove(id)` |
 | `move` | a task, and one of `before`, `after` or `to` | `moveTask(id, list, beforeId, toEnd)` |
 | `reorder` | a task, and one of `before` or `after` | `reorderSibling(id, targetId, after)` |
+| `move-block` | `tasks` (a list of tasks), optional `before`, `after` or `to`, optional `keyboard` | `moveBlock(ids, list, ref)`; with `keyboard: true` inside `groupUndo`, as keyboard moves are |
+| `paste` | `cut` (a list of tasks) or `lines` (clipboard text), optional `after`, `to` and `data` | `pasteTasks(spec)` |
 | `undo` | none | `undo()`. It takes back the newest change that is not undone yet; there must be one. |
 
 `data` holds task fields, as in `TaskNode`: `title`, `status`, `createdAt`, `startDate`, `due`, `time`, `repeat`,
-`important`, `urgent`, `completedAt`, `postponed`, `order`, `tags` (without `#`), `note` (a list of lines) and `blockId`
-(without `^`). Dates
+`important`, `urgent`, `completedAt`, `postponed`, `order`, `tags` (without `#`), `note` (a list of lines), `blockId`
+(without `^`) and `goals` (link texts, e.g. `Ship v2`). Dates
 are `YYYY-MM-DD` and times `HH:MM`.
 
 ### `add`
@@ -189,6 +191,40 @@ subtask: it leaves its parent and becomes a top-level task at the new place, wit
 Moves a task among its siblings, e.g. a subtask among the other subtasks of its parent, with its note and subtasks, as
 reordering in the detail drawer does. Naming a task that isn't a sibling, or a place that doesn't change the order,
 stops the test with an error.
+
+### `move-block`
+
+```yaml
+- type: move-block
+  keyboard: true             # optional: one undo step with the next keyboard move of the same tasks
+  tasks:                     # top-level tasks, moved together in this order
+    - text: "- [ ] b"
+    - text: "- [ ] d"
+  before: { text: "- [ ] a" } # right above this top-level task, in its list
+# or
+  after: { text: "- [ ] c" }  # right below this top-level task
+# or
+  to: { file: Work.md }       # to the end of this list
+```
+
+Without `before`, `after` or `to`, the tasks go to the end of the first task's list. A move that changes nothing stops
+the test with an error.
+
+### `paste`
+
+```yaml
+- type: paste
+  cut:                       # the tasks of a pending cut, moved to the paste target
+    - text: Plan
+# or
+  lines: |                   # clipboard text: task lines pasted as new tasks
+    - [ ] x
+  after: { text: "- [ ] a" } # optional: right after this task (as a sibling of a subtask)
+  to: { file: Home.md }      # optional: a list target
+  data: { due: 2026-12-06 }  # optional: what the target sets: due (a day), time (an hour slot), important and urgent (a quadrant)
+```
+
+New tasks without a list target go to the list of `after`, else to the first file of the fixture.
 
 ### `undo`
 

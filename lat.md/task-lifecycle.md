@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard]
 ---
 # Task lifecycle
 
@@ -105,14 +105,45 @@ A task moves to another list with its subtasks and note, from the menu, the draw
 
 A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's line becomes its last subtask in the same way ([[src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
 - defines:: [[openspec:task-operations#Manual order of subtasks]]
+- defines:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
 - defines:: [[openspec:task-operations#Moving a subtask to a new task]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
+
+### Keyboard moves
+
+Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does, and "Move up" and "Move down" in the task menu do the same; see [[decisions#Keyboard moves do what a drop does]].
+
+At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month" and "Schedule" answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[src/store.ts#TaskStore#moveBlock]], [[src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[src/store.ts#TaskStore#batchSetPriority]].
+
+- defines:: [[openspec:task-operations#Moving tasks with the keyboard]]
+- defines:: [[openspec:task-operations#Keyboard moves across cards]]
+- defines:: [[openspec:task-operations#Keyboard moves of subtasks]]
+- defines:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+- defines:: [[openspec:matrix-board#Changing priority with the keyboard]]
+
+## Clipboard
+
+Ctrl/Cmd+X, C and V cut, copy and paste the selected task or the batch selection; the clipboard holds them as task lines of a list file, so they can go into a note and come back.
+
+A copy leaves out the block id, the postponed counter, the manual order and the created date ([[decisions#A copy is a new task]]); [[src/store.ts#clipboardText]] writes it. A cut only marks the rows until the paste moves the tasks ([[decisions#A cut changes nothing until it is pasted]]); Escape, another cut or copy, a changed clipboard or a vanished task ends it. A paste goes right after the selected task, in its card, and the card sets the date, list, flags or hour as a drop there does ([[decisions#Paste lands after the selected task]]); [[src/store.ts#TaskStore#pasteTasks]] does it in one undo step. Text from outside is pasted only when every top-level line has a checkbox ([[src/store.ts#parseClipboardTasks]], [[decisions#Checkbox lines are pasted without a preview]]). The keys go through the view's clipboard events ([[decisions#Clipboard events instead of key handlers]]); the menus and the batch bar use the asynchronous clipboard API, see [[constraints#System clipboard access]].
+
+- defines:: [[openspec:task-clipboard#Copying tasks]]
+- defines:: [[openspec:task-clipboard#Clipboard text of tasks]]
+- defines:: [[openspec:task-clipboard#Cutting tasks]]
+- defines:: [[openspec:task-clipboard#Pasting cut tasks]]
+- defines:: [[openspec:task-clipboard#Pasting copied tasks]]
+- defines:: [[openspec:task-clipboard#Paste target]]
+- defines:: [[openspec:task-clipboard#Paste position]]
+- defines:: [[openspec:task-clipboard#Pasting task lines from outside]]
+- defines:: [[openspec:task-clipboard#Browser clipboard keys kept]]
+- defines:: [[openspec:task-clipboard#Clipboard controls]]
+- defines:: [[openspec:task-clipboard#Clipboard failures]]
 
 ## Deleting a task
 
@@ -122,7 +153,9 @@ Deleting removes the task's lines, subtasks and note included, without asking; u
 
 ## Batch actions
 
-In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves or deletes them at once, as a single undo step.
+In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
+
+Cut and copy end batch mode as the other actions do; Alt+↑/↓ keep it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
@@ -136,7 +169,24 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
 
-[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from `ctx.batchIds`.
+[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
+
+"Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
+
+- defines:: [[openspec:task-rows#Edit details in batch mode]]
+
+Turning batch mode on closes the drawer ([[src/view/task/batchSelect.ts#setBatchMode]]); the drawer itself no longer checks batch mode, only whether a task is open. In batch mode rows are highlighted by `ctx.batchIds` alone, `↑`/`↓` don't open tasks, and Escape closes the drawer before it leaves batch mode.
+
+### Dragging a selection
+
+In batch mode rows stay draggable. A selected row drags the whole selection, with the same rule as the task menu; an unselected row, or the only selected one, drags alone and batch mode stays on.
+
+- defines:: [[openspec:task-rows#Dragging a batch selection]]
+- defines:: [[openspec:task-operations#Dragging a batch selection]]
+
+The drops are those of [[task-lifecycle#Task lifecycle#Moving and reordering]], applied to every task the menu would act on ([[task-lifecycle#Task lifecycle#Batch actions#Task menu of a selection]]). At `dragstart` the drag attachments ask [[src/view/task/batchSelect.ts#menuActsOnBatch]] and keep the selection in `ctx.draggingGroup`: outermost tasks only ([[src/store.ts#TaskStore#outermostIds]]), in display order, since a selected subtask of a selected task travels with it. Each drop target that takes a task hands the group to one store operation, run through [[src/view/task/batchSelect.ts#runBatchOn]], so a drop is one undo step. A drop on the board keeps batch mode and the selection (`keepBatch`), so the same tasks can be dragged on. Only a drop on a sidebar list ends batch mode, as a batch action does: [[src/store.ts#TaskStore#batchMoveTo]] for lists and list order, [[src/store.ts#TaskStore#batchRescheduleIntoDay]] for day cards, [[src/store.ts#TaskStore#batchMoveSubtasks]] for subtask targets, and [[src/store.ts#TaskStore#batchUpdate]] for quadrants and hour slots. A group dropped next to one of its own tasks lands before the first task after it that is not in the group.
+
+A single dragged subtask is still refused wherever it would become a top-level task. A group is taken there ([[src/view/task/dragDrop.ts#refusesTopLevelDrop]]); [[src/view/task/dragDrop.ts#dropGroupInList]] first asks in a dialog (`SubtasksToTopLevel.svelte`, via `SubtasksToTopLevelModal`) that lists the subtasks it would turn into top-level tasks, unless the setting `confirmSubtasksToTopLevel` is off. On a task row a group of nothing but subtasks keeps the subtask meaning (made a subtask of that task, or placed among its subtasks). A group with a top-level task is refused there, because dropping a task among subtasks is the deferred change `drop-task-among-subtasks`.
 
 ### Range selection
 
@@ -148,7 +198,7 @@ Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch
 
 - defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
 
-Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. By default a plain Click toggles like Ctrl+Click, so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 
 ### Subtasks in a selection
 
@@ -159,11 +209,40 @@ Subtask rows get batch checkboxes too and are selected one by one; a selected su
 
 A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
 
+### Selection per view
+
+Each view keeps its own batch selection while batch mode is on; leaving batch mode clears all of them. Counts and actions cover only the selected tasks the board shows.
+
+- defines:: [[openspec:task-rows#Batch selection per view]]
+- defines:: [[openspec:task-rows#Selection count chips]]
+
+A view is a section, or a list opened on its own; [[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[src/view/task/batchSelect.ts#setBatchMode]] clears both.
+
+The bar's count, the batch bar's actions, the batch task menu and a dragged selection use [[src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
+
+The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out.
+
+### Global selection
+
+With "Batch selection" set to "All views", all views share one batch selection, and batch actions change every selected task, shown or not. The header counts them next to the batch button.
+
+- defines:: [[openspec:task-rows#Global batch selection]]
+
+[[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.sx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
+
+The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting triggers a store update; `ctx.refresh()` then sees the new scope, clears every selection and anchor and switches over, so a change made in the settings tab, or in `data.json` outside the plugin, reaches an open view without mixing selections of both scopes. A control for the scope in the view itself is the deferred change `batch-selection-scope-control`.
+
 ## Undo
 
 Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.
 
-List management (create, rename, delete), settings and auto-postpone are not undoable. See [[decisions#Undo by file snapshots]].
+List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]].
+
+The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
+
+A run of keyboard moves of the same tasks is one step: the step keeps the snapshots taken before the first move and gains the files later moves touch ([[decisions#A run of keyboard moves is one undo step]]).
+
+- defines:: [[openspec:task-operations#Undo of keyboard moves]]
 
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]

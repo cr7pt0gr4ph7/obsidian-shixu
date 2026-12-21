@@ -278,7 +278,11 @@ Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pre
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete". In batch mode the menu
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Move up" and "Move down" (open tasks, on boards
+where Alt+↑/↓ reorder the task; see task-operations "Moving tasks with the keyboard"); "Cut", "Copy"
+and "Paste" (see task-clipboard "Clipboard controls"); "Edit details"; "Open file"; "Delete". In the
+desktop app "Move up", "Move down", "Cut", "Copy" and "Paste" SHALL name their keys, e.g.
+"Move up (Alt+↑)". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -288,8 +292,9 @@ selection").
 - **THEN** the task's date becomes 2026-12-12
 
 #### Scenario: Menu items of an open task
+- **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Open file" and "Delete"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Move up (Alt+↑)", "Move down (Alt+↓)", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Paste (Ctrl+V)", "Edit details", "Open file" and "Delete"
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -329,6 +334,15 @@ selection").
 - **WHEN** the user touches a task row and moves the finger 20 pixels within 500 ms
 - **THEN** no menu opens
 
+#### Scenario: No move entries where tasks are not reordered
+- **WHEN** the user right-clicks a top-level task's row in "Matrix" or "Recurring", or a completed task's row
+- **THEN** the menu offers no "Move up" and no "Move down"
+
+#### Scenario: Move entries on a phone
+- **GIVEN** a phone showing the list `Home` with the open tasks a, b
+- **WHEN** the user long-presses b and chooses "Move up"
+- **THEN** `Home.md` lists b, a
+
 ### Requirement: Moving a subtask to a new task
 
 "Move to new task" in a subtask's menu SHALL move it to a new task right below its task (see
@@ -362,8 +376,9 @@ On devices with a fine pointer, task rows SHALL be draggable; drop targets are l
 list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
 hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
 where it would become a top-level task. While a task is dragged over a
-target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled in batch mode and on
-touch devices.
+target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled on touch devices.
+In batch mode rows SHALL stay draggable; a selected row drags the whole selection (see "Dragging a batch
+selection").
 
 #### Scenario: Touch device
 - **GIVEN** a device with a coarse pointer
@@ -374,9 +389,9 @@ touch devices.
 - **WHEN** the user drags a task over the list `Home` in the sidebar
 - **THEN** the entry of `Home` is highlighted until the task leaves it or is dropped
 
-#### Scenario: No dragging in batch mode
+#### Scenario: Dragging in batch mode
 - **GIVEN** batch mode is on
-- **THEN** task rows are not draggable
+- **THEN** task rows are draggable
 
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
@@ -387,7 +402,8 @@ touch devices.
 While a task, a list or a memo is dragged, the place where it would land if released SHALL be
 marked, on every board and in the light and dark themes: a line where it would be inserted between
 rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
-subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
+subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
+"Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
 hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
@@ -450,6 +466,11 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 - **WHEN** the user drops it there
 - **THEN** `s` is the last subtask of `p`
 
+#### Scenario: Right half of a task's line
+- **GIVEN** the list `Home` shows the tasks `p` and `q`
+- **WHEN** the user drags `q` over the left half of the line of `p`, then over its right half
+- **THEN** a line is shown above `p`, then `p` is outlined, each time with no other mark
+
 #### Scenario: Top-level task among subtasks
 - **GIVEN** the expanded task `p` with the subtask `x`
 - **WHEN** the user drags the top-level task `q` over the subtasks of `p`
@@ -467,8 +488,8 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
-drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection. Shown subtasks SHALL get checkboxes too
+drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
+task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
 have a border in its task's list color, as the circle it replaces has.
 
@@ -512,6 +533,28 @@ have a border in its task's list color, as the circle it replaces has.
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** the subtask's checkbox has the size and position of the subtask's smaller circle
 
+### Requirement: Edit details in batch mode
+
+In batch mode, "Edit details" in the usual task menu of a row (a row that is not selected, or the only selected row)
+SHALL open that task in the detail drawer. Batch mode SHALL stay on and the selection SHALL stay as it is; closing
+the drawer SHALL return to batch mode. While the drawer is open, rows SHALL be highlighted only by the batch
+selection, not because their task is open in the drawer.
+
+#### Scenario: Edit details of an unselected row
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user right-clicks `b` and chooses "Edit details"
+- **THEN** the detail drawer shows `b`, batch mode is still on and `a` and `c` are still selected
+
+#### Scenario: Edit details of the only selected row
+- **GIVEN** batch mode with only the task `a` selected
+- **WHEN** the user right-clicks `a` and chooses "Edit details"
+- **THEN** the detail drawer shows `a` and `a` is still selected
+
+#### Scenario: Close the drawer in batch mode
+- **GIVEN** batch mode with `a` selected and the task `b` open in the detail drawer by "Edit details"
+- **WHEN** the user closes the drawer
+- **THEN** batch mode is still on with `a` selected
+
 ### Requirement: Batch selection of subtasks
 
 In batch mode a subtask's row SHALL be selected like a top-level row: clicking it, Ctrl+clicking it or
@@ -553,14 +596,121 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 - **WHEN** the user clicks the section header's checkbox
 - **THEN** the task is checked and its subtask is not
 
+### Requirement: Batch selection per view
+
+With the setting "Batch selection" on "Per view" (the default; see settings, "Customizations"), in batch mode each
+view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
+"Schedule", "Matrix", "Unscheduled", "Recurring") and each list opened on its own. Selecting a task in one view SHALL
+NOT select it in another view that shows it too. Switching to another view and back while batch mode stays on SHALL
+keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
+every view, so turning it on again starts with nothing selected anywhere.
+
+The bar's "n selected" and the batch actions, from the bar, from the task menu of a selected row or by dragging the
+selection (see "Dragging a batch selection"), SHALL cover
+only the selected tasks that are rows of the current board's cards, collapsed cards and collapsed groups of completed
+tasks included, and the selected subtasks of such rows at any depth, also under a collapsed task. A selected task
+that the board no longer shows (because it was rescheduled with the usual task menu, or a filter or search hides it)
+SHALL stay selected, but SHALL NOT be counted or changed until the board shows it again. A task deleted with the
+usual task menu SHALL leave the selection of every view.
+
+#### Scenario: Selection kept when switching views
+- **GIVEN** batch mode is on in "All" with the tasks `a` and `b` selected
+- **WHEN** the user switches to "My day" and back to "All"
+- **THEN** `a` and `b` are still checked and the bar shows "2 selected"
+
+#### Scenario: Each view selects on its own
+- **GIVEN** batch mode is on, and the task `a`, due today, is selected in "All"
+- **WHEN** the user switches to "My day"
+- **THEN** `a` is not checked there and the bar shows "0 selected"
+
+#### Scenario: Leaving batch mode clears every view
+- **GIVEN** batch mode is on with a task selected in "All" and another in "My day"
+- **WHEN** the user leaves batch mode, turns it on again and visits both views
+- **THEN** no task is selected in either view
+
+#### Scenario: Actions skip tasks the board no longer shows
+- **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected
+- **WHEN** the user searches for "apple"
+- **THEN** the bar shows "1 selected", and "Complete" completes only `apple`
+
+#### Scenario: Dragging skips tasks the board no longer shows
+- **GIVEN** batch mode is on in "All" with the tasks `apple pie`, `apple tart` and `bread` of `Home` selected, and a search for "apple"
+- **WHEN** the user drags `apple pie` onto the list `Work` in the sidebar
+- **THEN** `apple pie` and `apple tart` move to `Work` and `bread` stays in `Home`
+
+#### Scenario: Hidden tasks count again once shown
+- **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected, and a search for "apple"
+- **WHEN** the user clears the search
+- **THEN** `bread` is checked again and the bar shows "2 selected"
+
+#### Scenario: Collapsed cards and tasks still count
+- **GIVEN** batch mode is on in "All" with a task `p` and its subtask `s` selected
+- **WHEN** the user collapses `p` and then the section of its list
+- **THEN** the bar still shows "2 selected" and a batch action changes both
+
+### Requirement: Global batch selection
+
+With the setting "Batch selection" on "All views", batch mode SHALL keep one selection for all views: a task checked
+in one view SHALL be checked in every other view that shows it, and switching views SHALL keep the selection and the
+Shift+click anchor. The bar's "n selected" and the batch actions, from the bar, from the task menu of a selected row
+or by dragging the selection, SHALL cover every selected task, also those the current board doesn't show. While
+batch mode is on and a task is selected, the header SHALL show a chip "N tasks selected" ("1 task selected" for
+one) next to the batch button, also where the button is folded into the menu. Leaving batch mode SHALL clear the
+selection. Changing the setting SHALL clear the selection in both scopes; batch mode stays as it is.
+
+#### Scenario: One selection for all views
+- **GIVEN** the setting "Batch selection" is "All views", batch mode is on, and the task `a`, due today, is selected in "All"
+- **WHEN** the user switches to "My day"
+- **THEN** `a` is checked there and the bar shows "1 selected"
+
+#### Scenario: Actions change tasks of other views
+- **GIVEN** the setting "Batch selection" is "All views", and batch mode is on with the task `a`, due today, selected in "My day" and the undated task `b` selected in "All"
+- **WHEN** the user clicks "Complete" in "My day"
+- **THEN** both `a` and `b` are completed and the notice reads "Completed 2 tasks"
+
+#### Scenario: Count in the header
+- **GIVEN** the setting "Batch selection" is "All views" and batch mode is on
+- **WHEN** the user selects two tasks
+- **THEN** the header shows "2 tasks selected" next to the batch button, and no chip while nothing is selected
+
+#### Scenario: No header count per view
+- **GIVEN** the setting "Batch selection" is "Per view" and batch mode is on with two tasks selected
+- **THEN** the header shows no "tasks selected" chip
+
+#### Scenario: Changing the setting clears the selection
+- **GIVEN** batch mode is on with a task selected
+- **WHEN** the user changes "Batch selection" from "Per view" to "All views", or back
+- **THEN** batch mode stays on and no task is selected
+
+### Requirement: Selection count chips
+
+In batch mode the header of a card whose rows, or their subtasks at any depth, include selected tasks SHALL show a
+chip "N tasks selected" ("1 task selected" for one) counting them, selected subtasks included. A task row with
+selected subtasks, at any depth, SHALL show the same chip after its subtask progress, counting those subtasks; its
+own selection does not count. Outside batch mode, and while nothing is counted, no chip SHALL be shown.
+
+#### Scenario: Chip in a card header
+- **GIVEN** batch mode is on in "All" with the task `p` and its subtask `s` of the list `Home` selected
+- **THEN** the header of the `Home` section shows "2 tasks selected"
+
+#### Scenario: Chip in a task row
+- **GIVEN** batch mode is on in "All" and the task `p` has the subtasks `s1` and `s2`
+- **WHEN** the user selects `s1` and `s2`, but not `p`
+- **THEN** the row of `p` shows "2 tasks selected", even while `p` is collapsed
+
+#### Scenario: No chip without a selection
+- **GIVEN** batch mode is on in "All" and nothing is selected
+- **THEN** no card header and no task row shows a chip
+
 ### Requirement: Task menu of a batch selection
 
-In batch mode, when more than one task is selected, the task menu (see "Task menu") of a selected row SHALL apply
+In batch mode, when more than one of the tasks the batch actions apply to (see "Batch selection per view") is selected, the task menu (see "Task menu") of a selected row SHALL apply
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
 "Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
-"Delete". "Edit details" and "Open file" SHALL be left out. As with the batch bar's actions, each action SHALL be one
+"Delete", and "Cut" and "Copy" (see task-clipboard "Clipboard controls"). "Edit details", "Open file", "Move up",
+"Move down" and "Paste" SHALL be left out. As with the batch bar's actions, each action SHALL be one
 undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
 mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
@@ -573,7 +723,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list" and "Delete", and no "Edit details" or "Open file"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut", "Copy" and "Delete", and no "Edit details", "Open file", "Move up", "Move down" or "Paste"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected
@@ -589,6 +739,11 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 - **GIVEN** batch mode with only the task `a` selected
 - **WHEN** the user right-clicks `a`
 - **THEN** the usual task menu opens, with "Edit details" and "Open file"; choosing "Move to tomorrow" gives `a` tomorrow's date, and `a` stays selected and batch mode stays on
+
+#### Scenario: Copy the selection from a row's menu
+- **GIVEN** batch mode with the tasks `a` and `c` selected
+- **WHEN** the user right-clicks `a` and chooses "Copy"
+- **THEN** the clipboard holds the lines of `a` and `c`, a notice reports 2 tasks and batch mode ends
 
 ### Requirement: Enter batch mode with Shift+click
 
@@ -612,6 +767,79 @@ is turned on from the header. The click SHALL NOT select the row's text.
 - **WHEN** the user Shift+clicks the subtask
 - **THEN** batch mode is on, only the subtask is selected and it is the anchor of later ranges
 
+### Requirement: Dragging a batch selection
+
+In batch mode, a row SHALL be dragged as described in "Dragging tasks". When the row's task menu acts on the
+whole selection (see "Task menu of a batch selection": the row is selected, and so is at least one other row),
+the drag SHALL carry every selected task, and every selected row SHALL be shown as dragged. A selected subtask
+whose task (or a task above it) is selected too SHALL count as not selected: it moves with that task, under it.
+Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
+selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
+undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
+selection can be dragged on; after a drop on a list in the sidebar, batch mode SHALL end, as after a batch action.
+
+Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
+row, gap or end zone of a list board), selected subtasks become top-level tasks. Before that, a dialog SHALL ask
+"Turn subtasks into top-level tasks?", saying that the drag contains N subtasks that will be turned into
+top-level tasks, and list them, each with the title of its task. Up to 7 subtasks SHALL be listed in full; with
+more, the first 5 SHALL be listed and then "and N more", which shows the full list when clicked. The dialog SHALL
+offer "Turn subtasks into top-level tasks" (focused, so Enter chooses it) and "Cancel", and a checkbox "Do not ask
+in the future". "Cancel", Escape or closing the dialog SHALL change nothing and leave batch mode and the selection
+as they are. Going ahead with the checkbox checked SHALL turn off the setting "Ask before dragged subtasks become
+top-level tasks" (see settings, "Customizations"); while it is off the dialog SHALL NOT be shown. On a task row
+that takes subtasks (see "Dragging tasks"), a selection of nothing but subtasks SHALL be dropped as subtasks, as
+a single subtask is; a selection with a top-level task SHALL NOT be dropped there.
+
+#### Scenario: Drag the selection to another list
+- **GIVEN** batch mode in the list board with the tasks `a` and `c` of `Home` selected and `b` not
+- **WHEN** the user drags `a` onto the section of `Work`
+- **THEN** `a` and `c` are at the end of `Work` in this order, `b` stays in `Home`, a notice reports 2 tasks moved, and batch mode stays on with `a` and `c` selected
+
+#### Scenario: Drag the selection on
+- **GIVEN** the selection of the previous scenario, dropped on `Work`
+- **WHEN** the user drags `c` onto the section of `Errands`
+- **THEN** `a` and `c` move on to `Errands`
+
+#### Scenario: Drag the selection to a list in the sidebar
+- **GIVEN** batch mode with the tasks `a` and `c` of `Home` selected
+- **WHEN** the user drags `a` onto `Work` in the sidebar
+- **THEN** `a` and `c` are at the end of `Work`, and batch mode ends
+
+#### Scenario: Drag an unselected row in batch mode
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** only `b` moves, and batch mode stays on with `a` and `c` selected
+
+#### Scenario: Selected subtask with its selected task
+- **GIVEN** batch mode with the task `p`, its subtask `s` and the task `b` selected
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** no dialog is shown, and `p` (with `s` under it) and `b` are moved to `Work`
+
+#### Scenario: Confirm turning subtasks into top-level tasks
+- **GIVEN** batch mode with the task `b` and the subtask `s` of the unselected task `p` selected
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** a dialog lists `s` with `p`; after "Turn subtasks into top-level tasks", `b` and `s` are top-level tasks at the end of `Work`
+
+#### Scenario: Cancel turning subtasks into top-level tasks
+- **GIVEN** the dialog of the previous scenario
+- **WHEN** the user clicks "Cancel"
+- **THEN** nothing moves, and batch mode stays on with `b` and `s` selected
+
+#### Scenario: Long list of subtasks
+- **GIVEN** a dragged selection with 9 subtasks whose tasks are not selected
+- **WHEN** the dialog opens
+- **THEN** it lists the first 5 and "and 4 more"; clicking that lists all 9
+
+#### Scenario: Do not ask in the future
+- **GIVEN** the dialog is open
+- **WHEN** the user checks "Do not ask in the future" and clicks "Turn subtasks into top-level tasks"
+- **THEN** the subtasks are moved, the setting "Ask before dragged subtasks become top-level tasks" is off, and the next such drag moves them without asking
+
+#### Scenario: Selection of subtasks dropped on a task
+- **GIVEN** batch mode with the subtasks `s1` and `s2` of `p` selected
+- **WHEN** the user drags `s1` onto the line of the task `q`
+- **THEN** `s1` and `s2` are the last subtasks of `q`, without a dialog
+
 ### Requirement: Batch range selection
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
@@ -624,7 +852,9 @@ anchor is selected, all deselected if not) and leave the other rows as they are.
 Ctrl+Shift+click SHALL move the anchor. Without an anchor on the board (none clicked yet in this batch
 session, or the anchor row is no longer shown), a Shift+click or Ctrl+Shift+click SHALL toggle the
 clicked row only and make it the anchor. On macOS, Cmd SHALL stand in for Ctrl. Shift+clicking SHALL NOT
-select the rows' text.
+select the rows' text. A click in the area around a row's checkbox (from the row's left edge to 20 px past the left edge
+of the title text, and as far above and below the checkbox's centre as the row's left edge is from it) SHALL count
+as a click on the checkbox, so it toggles the row even where a plain click selects only one row.
 
 #### Scenario: Select a range
 - **GIVEN** batch mode is on with rows a, b, c, d and e
@@ -675,6 +905,11 @@ select the rows' text.
 - **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
+
+#### Scenario: Click beside the checkbox
+- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a selected
+- **WHEN** the user clicks between the checkbox of c and its title, or on the first 20 px of the title
+- **THEN** a and c are checked
 
 ### Requirement: Select all tasks of a card
 
@@ -735,3 +970,32 @@ matrix-board). "My month" and the schedule offer no
 - **GIVEN** batch mode is on, on a desktop or a phone
 - **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
 - **AND** the space between the header checkbox and what follows it equals the space between a row's checkbox and its title
+
+### Requirement: Goals in the task menu
+
+The task menu of a task or subtask SHALL offer "Goals" after "Move to list", with a submenu of the
+active goals (by name) and the task's other goals, each with a check mark if the task names it, and
+"New goal" at the end. Choosing a goal SHALL add or remove the link and save at once; "New goal"
+SHALL ask for a name, create the goal and link it.
+
+#### Scenario: Link from the menu
+- **GIVEN** the active goals `Learn Rust` and `Ship v2` and the task `- [ ] a`
+- **WHEN** the user opens "Goals" in the task menu and chooses `Ship v2`
+- **THEN** the line is `- [ ] a [goal::[[Ship v2]]]`
+
+#### Scenario: Remove from the menu
+- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]`
+- **WHEN** the user opens "Goals" in the task menu
+- **THEN** `Ship v2` has a check mark
+- **WHEN** the user chooses `Ship v2`
+- **THEN** the line is `- [ ] a`
+
+#### Scenario: Link a subtask
+- **GIVEN** the task `- [ ] Release` with the subtask `  - [ ] Write changelog`
+- **WHEN** the user opens the menu of the subtask's row and chooses `Ship v2` under "Goals"
+- **THEN** the subtask line is `  - [ ] Write changelog [goal::[[Ship v2]]]` and the task line is unchanged
+
+#### Scenario: Past goal of the task
+- **GIVEN** the reached goal `Ship v1`, the active goal `Ship v2` and the task `- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01`
+- **WHEN** the user opens "Goals" in the task menu
+- **THEN** the submenu offers `Ship v1` with a check mark, `Ship v2` and "New goal"

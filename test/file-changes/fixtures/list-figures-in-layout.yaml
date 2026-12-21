@@ -1,0 +1,44 @@
+# @tg: verifies:: [[openspec:task-file-format#List file layout#Frontmatter with list figures]]
+description: Saving a list keeps other frontmatter lines, updates a figure in its place and adds the missing ones after it
+settings:
+  listFiguresInFrontmatter: true
+changes:
+  - type: complete
+    text: "- [ ] a"
+files:
+  Work.md:
+    before: |
+      ---
+      icon: briefcase
+      shixu_open: 1
+      ---
+      # Work
+
+      - [ ] a
+      - [ ] b 📅 2026-12-08
+    after: |
+      ---
+      icon: briefcase
+      shixu_open: 1
+      shixu_done: 1
+      shixu_progress: 50
+      shixu_next_due: 2026-12-08
+      shixu_last_done: 2026-12-05
+      ---
+      # Work
+
+      - [x] a ✅ 2026-12-05
+      - [ ] b 📅 2026-12-08
+tasks:
+  before:
+    Work.md:
+      - title: a
+      - title: b
+        due: 2026-12-08
+  after:
+    Work.md:
+      - title: a
+        status: x
+        completedAt: 2026-12-05
+      - title: b
+        due: 2026-12-08

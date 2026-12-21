@@ -7,26 +7,45 @@
   import Header from "./header/Header.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
+  import HintHost from "./hints/HintHost.svelte";
+  import RailHandle from "./rail/RailHandle.svelte";
 
-  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const sidebarShown = $derived.by(() => {
+    void ctx.rev;
+    return ctx.sidebarShown();
+  });
 
   $effect(() => {
     void ctx.rev;
+    void sidebarShown;
     setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
   });
+
+  // Usage hints about the view: not while a dialog covers the view
+  const hintCanShow = () => !document.querySelector(".modal-container");
+  // The "Batch" button is in the `⋯` menu from the third collapse step of the header on (see header/fit.ts)
+  const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".sx-header.sx-cmp-more") });
 </script>
 
 {#if ctx.mobileNavOpen}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
 {/if}
-<Rail {ctx} />
-<RailResizer {ctx} />
+{#if sidebarShown}
+  <Rail {ctx} />
+  <RailResizer {ctx} />
+{:else}
+  <RailHandle {ctx} />
+{/if}
 <div class="sx-main">
   <Header {ctx} />
   <Body {ctx} />
-  {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
+  <!-- Above the batch bar, so a card never covers it -->
+  <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
+  {#if ctx.batchMode && ctx.section !== "memos" && ctx.section !== "stats"}
     <BatchBar {ctx} />
   {/if}
 </div>

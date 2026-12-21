@@ -2,7 +2,7 @@
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
 import type { ListInfo, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
-import { matchesText } from "./filters";
+import { matchesDeep } from "../query";
 
 /** Up to this many other matches are all listed */
 export const OTHER_MATCHES_ALL_UP_TO = 10;
@@ -38,18 +38,18 @@ export function reportBoardTasks(getCtx: () => ShixuViewContext, rows: () => { t
   });
 }
 
-/** Whether the other matches of the search can be shown: there is a search and the board shows tasks */
+/** Whether the other matches of the search can be shown: the search filters anything and the board shows tasks */
 export function otherMatchesShown(ctx: ShixuViewContext): boolean {
-  return !!ctx.query.trim() && ctx.boardTaskIds !== null;
+  return ctx.searching && ctx.boardTaskIds !== null;
 }
 
 /** Whether the board of the current section lists its cards in a `.sx-stream-wrap`, which then holds the other matches */
 export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean {
   switch (ctx.section) {
-    case "list":
+    case "all":
       return !kanban;
     case "single-list":
-    case "undated":
+    case "unscheduled":
     case "day":
     case "week":
       return true;
@@ -59,19 +59,19 @@ export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean 
 }
 
 /**
- * Top-level tasks of all lists whose text matches the search and that the board doesn't show, whatever the board,
+ * Top-level tasks of all lists that match the search query (or have a subtask matching it) and that the board doesn't show, whatever the board,
  * the tag filter, the quick filters and "Hide completed" (but only in the chosen context): open tasks first, each
  * part in the view's sort order
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function otherMatches(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
-  const q = ctx.query.trim().toLowerCase();
-  if (!q) return [];
+  if (!ctx.searching) return [];
+  const q = ctx.compiledQuery;
   const shown = ctx.boardTaskIds;
   const rows: { list: ListInfo; task: TaskNode }[] = [];
   for (const list of ctx.store.lists) {
-    for (const task of list.tasks) if (!shown?.has(task.id) && ctx.inActiveContext(task) && matchesText(task, q, list.name)) rows.push({ list, task });
+    for (const task of list.tasks) if (!shown?.has(task.id) && ctx.inActiveContext(task) && matchesDeep(q, task, list)) rows.push({ list, task });
   }
   const sorted = ctx.sortRows(rows);
   return [...sorted.filter((r) => r.task.status === " "), ...sorted.filter((r) => r.task.status !== " ")];

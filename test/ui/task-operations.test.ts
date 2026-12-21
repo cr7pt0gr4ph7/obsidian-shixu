@@ -48,21 +48,21 @@ describe("task operations", () => {
   describe("adding a task", () => {
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Parsed values win]]
     it("prefers the date parsed from the text over the dialog's date", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       await addViaDialog(h, "Call Anna tomorrow", { due: "2026-12-10" });
       expect(h.lines("Home")).toEqual(["- [ ] Call Anna 📅 2026-12-06"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Start after date]]
     it("swaps a start date that is later than the date", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       await addViaDialog(h, "Trip", { start: "2026-12-10", due: "2026-12-08" });
       expect(h.lines("Home")).toEqual(["- [ ] Trip 🛫 2026-12-08 📅 2026-12-10"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task]]
     it("appends the task to the end of the chosen list or the parent's subtasks, combining tags", async () => {
-      const h = await setup({ files: { Home: "- [ ] first #a", Work: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] first #a", Work: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
       await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, "Home");
@@ -82,14 +82,14 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Appended to the end of the list]]
     it("appends a new open task after the list's last task", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "all" } });
       await addViaDialog(h, "c", { list: "Home" });
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Added as a subtask]]
     it("writes a new subtask after the parent's last subtask", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "p");
       const sub = drawer.querySelector(".sx-sub-add") as HTMLInputElement;
       sub.value = "y";
@@ -99,7 +99,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Tags combined]]
     it("combines the tags of the dialog's tags input with the tags parsed from the text", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
       await h.change(m.querySelector(".sx-add-tag-inp") as HTMLInputElement, "#family");
@@ -110,7 +110,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Context values without parsed values]]
     it("saves the dialog's date and priority when the text contains none", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-header-add")!);
       const m = h.modal.contentEl;
       await h.change(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1], "2026-12-10");
@@ -124,7 +124,7 @@ describe("task operations", () => {
   describe("editing a task", () => {
     // @tg: verifies:: [[openspec:task-operations#Editing a task#Empty title]]
     it("keeps the previous title when the title is cleared", async () => {
-      const h = await setup({ files: { Home: "- [ ] keep me" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] keep me" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "keep me");
       const title = drawer.querySelector(".sx-detail-title") as HTMLTextAreaElement;
       title.focus();
@@ -136,7 +136,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Editing a task]]
     it("saves title, note, dates, time, repeat, priority and tags to the list file", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await openDrawer(h, "a");
       const d = () => h.detail!;
       await h.change(d().querySelector(".sx-detail-title") as HTMLTextAreaElement, "renamed");
@@ -156,7 +156,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Editing a task#Edits are saved to the file]]
     it("writes a time and a tag set in the drawer to the task's line", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=time]") as HTMLInputElement, "14:00");
       const tag = h.detail!.querySelector(".sx-tag-input") as HTMLInputElement;
@@ -169,7 +169,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Editing a task#Note saved to the file]]
     it("writes the note as a quoted line below the task", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       const note = drawer.querySelector(".sx-detail-note") as HTMLTextAreaElement;
       note.focus();
@@ -182,14 +182,14 @@ describe("task operations", () => {
   describe("completing, failing and reopening", () => {
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Complete a task]]
     it("marks the task done with today's completion date", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Reopen a failed task]]
     it("reopens a failed task and removes its date", async () => {
-      const h = await setup({ files: { Home: "- [-] a ❌ 2026-12-05" }, settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      const h = await setup({ files: { Home: "- [-] a ❌ 2026-12-05" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
       await h.click(h.$(".sx-done-head")!);
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Reopen");
@@ -198,7 +198,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening]]
     it("marks an open task as failed with today's date", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
@@ -206,7 +206,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Mark as failed]]
     it("marks a task as failed with today's date from the task menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
@@ -214,7 +214,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Reopen a completed task]]
     it("reopens a completed task and removes its completion date when its circle is clicked", async () => {
-      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05" }, settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
       await h.click(h.$(".sx-done-head")!);
       await h.click(h.$(".sx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
@@ -224,7 +224,7 @@ describe("task operations", () => {
   describe("next occurrence of repeating tasks", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Complete a weekly task]]
     it("inserts the next open occurrence right after the completed task", async () => {
-      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week\n- [ ] other" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week\n- [ ] other" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Review 📅 2026-12-05 🔁 every week ✅ 2026-12-05",
@@ -237,7 +237,7 @@ describe("task operations", () => {
     it("does not create a second copy when the task is reopened and completed again", async () => {
       const h = await setup({
         files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.$(".sx-circle", h.row("Review"))!);
       await h.click(h.$(".sx-done-head")!);
@@ -261,7 +261,7 @@ describe("task operations", () => {
             "- [ ] Fail me 📅 2026-12-05 🔁 every day",
           ].join("\n"),
         },
-        settings: { defaultSection: "list", sortMode: "manual" },
+        settings: { defaultSection: "all", sortMode: "manual" },
       });
       await h.click(h.$(".sx-circle", h.row("Standup"))!);
       await h.click(h.$(".sx-circle", h.row("Water plants"))!);
@@ -284,7 +284,7 @@ describe("task operations", () => {
     it("copies tags, time, rule, priority, order and note, and reopens the subtasks in the copy", async () => {
       const h = await setup({
         files: { Home: "- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]\n  > agenda\n  - [x] Notes ✅ 2026-12-05" },
-        settings: { defaultSection: "list" },
+        settings: { defaultSection: "all" },
       });
       await h.click(h.$(".sx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual([
@@ -299,14 +299,14 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Undated repeating task]]
     it("dates the next occurrence of an undated daily task from today", async () => {
-      const h = await setup({ files: { Home: "- [ ] Water plants 🔁 every day" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Water plants 🔁 every day" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("Water plants"))!);
       expect(h.lines("Home")).toEqual(["- [x] Water plants 🔁 every day ✅ 2026-12-05", "- [ ] Water plants 📅 2026-12-06 🔁 every day"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Failing does not repeat]]
     it("creates no copy when a repeating task is marked as failed", async () => {
-      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("Review")));
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual(["- [-] Review 📅 2026-12-05 🔁 every week ❌ 2026-12-05"]);
@@ -314,7 +314,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Postponed count not copied]]
     it("writes the copy without the postponed field", async () => {
-      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week [postponed::2]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week [postponed::2]" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual(["- [x] Review 📅 2026-12-05 🔁 every week [postponed::2] ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"]);
     });
@@ -323,7 +323,7 @@ describe("task operations", () => {
   describe("postponed counter", () => {
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#Move to a later date]]
     it("adds the days between the old and the new date", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::1]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::1]" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08 [postponed::4]"]);
@@ -331,7 +331,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#Move back to today]]
     it("removes the postponed field when the task moves back to today", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-08 [postponed::4]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-08 [postponed::4]" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-05");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
@@ -339,7 +339,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter]]
     it("resets the count when the date is removed, but keeps it for an earlier date after today", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::4]\n- [ ] b 📅 2026-12-10 [postponed::4]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::4]\n- [ ] b 📅 2026-12-10 [postponed::4]" }, settings: { defaultSection: "all" } });
       let drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "");
       drawer = await openDrawer(h, "b");
@@ -349,7 +349,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#Remove the date]]
     it("removes the postponed field when the date is cleared", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::4]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::4]" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "");
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
@@ -357,7 +357,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#Earlier future date keeps the count]]
     it("keeps the count when the date moves earlier but stays after today", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08 [postponed::3]"]);
@@ -366,7 +366,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#Later date in the past]]
     it("adds the days to the count when an overdue task moves to a later date that is still past", async () => {
       // Auto-postpone is off, so the overdue date is kept when the view opens
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01 [postponed::1]" }, settings: { defaultSection: "list", autoPostpone: false } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01 [postponed::1]" }, settings: { defaultSection: "all", autoPostpone: false } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-03");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [postponed::3]"]);
@@ -374,7 +374,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter#First date is not a postponement]]
     it("adds no postponed field when an undated task gets its first date", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-08");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08"]);
@@ -394,7 +394,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling]]
     it("resets the count of undated tasks in batch reschedules and quick-date buttons", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [postponed::2]\n- [ ] b 📅 2026-12-07 [postponed::2]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a [postponed::2]\n- [ ] b 📅 2026-12-07 [postponed::2]" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
@@ -405,7 +405,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Reschedule later]]
     it("adds the days to the count when the task menu moves the task to tomorrow", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::1]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::1]" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::2]"]);
@@ -413,7 +413,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Reschedule an undated task]]
     it("removes the count of an undated task dropped on a day card", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [postponed::2]" }, settings: { defaultSection: "undated", daySpan: 7 } });
+      const h = await setup({ files: { Home: "- [ ] a [postponed::2]" }, settings: { defaultSection: "unscheduled", daySpan: 7 } });
       // No board shows undated tasks next to day cards: start the drag in Undated, then drop it in My day
       const dt = dragData();
       fire(h.row("a"), "dragstart", dt);
@@ -427,7 +427,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Batch reschedule earlier]]
     it("removes the count when a batch action moves a later task to today", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(h.button("Today", h.$(".sx-batchbar")!));
@@ -534,7 +534,7 @@ describe("task operations", () => {
   describe("moving tasks between lists", () => {
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a sidebar list]]
     it("moves a task dropped on a sidebar list to the end of that list's file", async () => {
-      const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("report"), h.railItem("Home"));
       expect(h.lines("Work")).toEqual(["- [ ] other"]);
       expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] report", "  > note", "  - [ ] draft"]);
@@ -543,7 +543,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists]]
     it("moves tasks from the task menu, the drawer's list selector, list sections and kanban columns", async () => {
-      const h = await setup({ files: { A: "- [ ] t1\n- [ ] t2\n- [ ] t3\n- [ ] t4", B: "- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { A: "- [ ] t1\n- [ ] t2\n- [ ] t3\n- [ ] t4", B: "- [ ] b" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("t1")));
       await h.chooseMenu("Move to list", "B");
       const drawer = await openDrawer(h, "t2");
@@ -557,7 +557,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Move with the task menu]]
     it("moves a task with its note and subtasks to the end of the list chosen in the task menu", async () => {
-      const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes\n  - [ ] rinse" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes\n  - [ ] rinse" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("report")));
       await h.chooseMenu("Move to list", "Home");
       expect(h.lines("Work")).toEqual(["- [ ] other"]);
@@ -566,7 +566,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Move with the drawer's list selector]]
     it("moves a task to the end of the list picked in the drawer's list pill", async () => {
-      const h = await setup({ files: { Work: "- [ ] report", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] report", Home: "- [ ] dishes" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "report");
       await h.change(drawer.querySelector(".sx-detail-list-input") as HTMLInputElement, "Home");
       expect(h.lines("Work")).toEqual([]);
@@ -575,7 +575,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a list section or column]]
     it("moves a task dropped on a list's section in All or its column in the kanban board", async () => {
-      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2", Home: "- [ ] h" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2", Home: "- [ ] h" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("w1"), h.$(".sx-list-section[data-list='Home']")!);
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1"]);
       await h.click(h.button("Board"));
@@ -586,7 +586,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a task row of another list]]
     it("places a task dropped on a row of another list before that row", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("w"), h.row("b"));
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] w", "- [ ] b"]);
       expect(h.lines("Work")).toEqual([]);
@@ -594,7 +594,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Batch move]]
     it("appends two tasks picked in the batch bar's Move to selector", async () => {
-      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2\n- [ ] w3", Home: "- [ ] h" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2\n- [ ] w3", Home: "- [ ] h" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["w1", "w3"]) await h.click(line(h.row(t)));
       await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
@@ -606,7 +606,7 @@ describe("task operations", () => {
   describe("manual order within lists", () => {
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Reorder within a list]]
     it("places the dropped task before the target row and switches to Manual", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list", sortMode: "smart" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all", sortMode: "smart" } });
       await h.drag(h.row("c"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
       expect(h.saved.sortMode).toBe("manual");
@@ -615,7 +615,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists]]
     it("moves a task to the end zone, onto rows of other lists, and never onto itself or its subtasks", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] a1\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] a1\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "  - [ ] a1"]);
       await h.drag(h.row("w"), h.row("b"));
@@ -629,7 +629,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Move to the end]]
     it("moves a task dropped on the end zone to the end of the list and switches to Manual", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list", sortMode: "smart" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all", sortMode: "smart" } });
       await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] c", "- [ ] a"]);
       expect(h.saved.sortMode).toBe("manual");
@@ -638,7 +638,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Drop onto itself]]
     it("changes nothing when a task is dropped onto its own row", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const before = h.file("Home");
       const writes = h.vault.writes.length;
       await h.drag(h.row("a"), h.row("a"));
@@ -648,7 +648,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Drop onto own subtask]]
     it("changes nothing when a task is dropped onto the row of its own subtask", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "all" } });
       const before = h.file("Home");
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       await h.drag(h.row("p"), h.row("c"));
@@ -838,7 +838,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#In a list board]]
     it("reorders and moves subtasks in a list board", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       await h.drag(h.row("b"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a", "- [ ] q"]);
@@ -849,7 +849,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Not to the top level]]
     it("does not let a subtask become a top-level task by drag and drop", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       const before = { home: h.file("Home"), work: h.file("Work") };
       const writes = h.vault.writes.length;
@@ -870,7 +870,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks]]
     it("reorders subtasks in the matrix", async () => {
-      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a\n  - [ ] b" }, settings: { defaultSection: "quadrant" } });
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a\n  - [ ] b" }, settings: { defaultSection: "matrix" } });
       await expand(h, "p");
       await h.drag(h.row("b"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]", "  - [ ] b", "  - [ ] a"]);
@@ -897,6 +897,91 @@ describe("task operations", () => {
       await h.click(h.$(".sx-chevron", h.row("p", card))!);
       await h.drag(h.row("b", card), h.row("a", card));
       expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] b", "  - [ ] a"]);
+    });
+  });
+
+  describe("making a task a subtask by drag and drop", () => {
+    const list = { defaultSection: "all" as const };
+    // jsdom has no layout: a row's line is a box at 0 with no width, so any x above 0 is its right half
+    const RIGHT = { x: 100 };
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Drop on the right half]]
+    it("makes a task dropped on the right half of another task's line its last subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n- [ ] q\n  > note" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] a", "  - [ ] q", "    > note"]);
+      expect(h.titles(h.row("p"))).toEqual(["a", "q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Drop on the left half]]
+    it("keeps reordering on the left half of the line", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")));
+      expect(h.lines("Home")).toEqual(["- [ ] q", "- [ ] p"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Into a task of another list]]
+    it("moves a task under a task of another list in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05", Work: "- [ ] q 📅 2026-12-05\n- [ ] w" }, settings: { daySpan: 1 } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] q 📅 2026-12-05"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w"]);
+      expect(h.titles(h.row("p"))).toEqual(["q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("nests a completed task and shows the completed subtasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [x] q" }, settings: { ...list, hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [x] q"]);
+      expect(h.titles(h.row("p"))).toEqual(["q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("nests in the matrix, where the left half is left to the quadrant", async () => {
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n- [ ] q [important::yes]" }, settings: { defaultSection: "matrix" } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]", "  - [ ] q [important::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Batch selection on the right half]]
+    it("moves a dragged batch selection under the task and keeps batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q\n- [ ] r\n- [ ] s" }, settings: list });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("q")));
+      await h.click(line(h.row("r")));
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] q", "  - [ ] r", "- [ ] s"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("does not nest a selection under one of its own tasks", async () => {
+      const md = "- [ ] p\n- [ ] q";
+      const h = await setup({ files: { Home: md }, settings: list });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      await h.click(line(h.row("q")));
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(md.split("\n"));
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Setting off]]
+    it("reorders on the whole line where the setting does not apply", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { ...list, dropRightHalfNests: "off" } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] q", "- [ ] p"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Undo nesting a task]]
+    it("undoes nesting in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] p", Work: "- [ ] q" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Work")).toEqual([]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q"]);
     });
   });
 
@@ -1027,7 +1112,7 @@ describe("task operations", () => {
   describe("deleting tasks", () => {
     // @tg: verifies:: [[openspec:task-operations#Deleting tasks#Delete from the menu]]
     it("removes the task's lines without confirmation", async () => {
-      const h = await setup({ files: { Home: "- [ ] keep\n- [ ] gone\n  > note\n  - [ ] sub\n- [ ] keep too" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] keep\n- [ ] gone\n  > note\n  - [ ] sub\n- [ ] keep too" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("gone")));
       await h.chooseMenu("Delete");
       expect(h.modals).toHaveLength(0);
@@ -1036,7 +1121,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Deleting tasks]]
     it("shows a Deleted notice and can be undone", async () => {
-      const h = await setup({ files: { Home: "- [ ] gone" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] gone" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("gone")));
       await h.chooseMenu("Delete");
       expect(h.notices.at(-1)).toBe("Deleted");
@@ -1046,7 +1131,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Deleting tasks#Delete with subtasks and note]]
     it("removes the task, its note and subtasks without confirmation and shows Deleted", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("p")));
       await h.chooseMenu("Delete");
       expect(h.modals).toHaveLength(0);
@@ -1056,7 +1141,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Deleting tasks#Undo a deletion]]
     it("puts the deleted task's lines back with Undo", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] p\n  > n\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "all" } });
       const before = h.file("Home");
       await h.contextmenu(line(h.row("p")));
       await h.chooseMenu("Delete");
@@ -1071,7 +1156,7 @@ describe("task operations", () => {
     // already triggered the re-render, so the batch bar and "Exit batch" stay visible.
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch reschedule]]
     it("reschedules all selected tasks to tomorrow, reports it and ends batch mode", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
       await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
@@ -1085,7 +1170,7 @@ describe("task operations", () => {
     it("completes open tasks only (spawning repeats), moves skipping tasks already there, and deletes", async () => {
       const h = await setup({
         files: { A: "- [ ] a1 📅 2026-12-05 🔁 every day\n- [ ] a2\n- [ ] a3", B: "- [ ] b1" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       const batch = async (titles: string[], action: () => Promise<void>) => {
         // The header may still (wrongly) show "Exit batch" after an action, see the test above;
@@ -1114,7 +1199,7 @@ describe("task operations", () => {
     it("completes the selected open tasks, creates the repeating task's next occurrence and skips completed ones", async () => {
       const h = await setup({
         files: { Home: "- [ ] open\n- [x] done ✅ 2026-12-04\n- [ ] daily 📅 2026-12-05 🔁 every day" },
-        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h.$(".sx-done-head")!);
       await h.click(h.button("Batch"));
@@ -1131,7 +1216,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch move skips tasks already in the list]]
     it("moves only the selected tasks that are not yet in the target list", async () => {
-      const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w1\n- [ ] w2" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w1\n- [ ] w2" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["h", "w1", "w2"]) await h.click(line(h.row(t)));
       await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
@@ -1144,7 +1229,7 @@ describe("task operations", () => {
     // the batch bar stays visible after the action (see bugs-to-fix.md, "Batch mode stays on after a batch action").
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch delete]]
     it("deletes the three selected tasks, reports it and ends batch mode", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
       await h.click(h.button("Delete", h.$(".sx-batchbar")!));
@@ -1155,7 +1240,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions#One undo step]]
     it("restores the dates of all tasks moved to today with a single undo", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b 📅 2026-12-08\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b 📅 2026-12-08\n- [ ] c" }, settings: { defaultSection: "all" } });
       const before = h.file("Home");
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
@@ -1173,7 +1258,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Complete a selected subtask]]
     it("completes a selected subtask without its parent", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       await h.click(h.button("Batch"));
       for (const t of ["s", "b"]) await h.click(line(h.row(t)));
@@ -1184,7 +1269,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Move a subtask to another list]]
     it("moves a selected subtask out of its parent to the end of another list", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n  - [ ] t", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n  - [ ] t", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       await h.click(h.button("Batch"));
       await h.click(line(h.row("s")));
@@ -1195,7 +1280,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Selected subtask travels with its parent]]
     it("keeps a selected subtask under its selected parent when moving", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] h", Work: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] h", Work: "" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       await h.click(h.button("Batch"));
       // the subtask first, so the order of the selection doesn't decide it
@@ -1208,7 +1293,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Delete a task with its selected subtask]]
     it("deletes a selected subtask with its selected parent and counts it once", async () => {
-      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await expand(h, "p");
       await h.click(h.button("Batch"));
       for (const t of ["s", "p", "b"]) await h.click(line(h.row(t)));
@@ -1234,10 +1319,84 @@ describe("task operations", () => {
     });
   });
 
+  describe("dragging a batch selection", () => {
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
+    const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reorder the selection within a list]]
+    it("places the selected tasks together before the row they are dropped on, in display order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "all" } });
+      await select(h, "c", "a");
+      await h.drag(h.row("c"), line(h.row("d")));
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "- [ ] c", "- [ ] d"]);
+      expect(h.saved.sortMode).toBe("manual");
+      expect(h.ctx.batchMode).toBe(true);
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("places the selection before the first unselected task when dropped on a selected row, and at the end on the end zone", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("b")));
+      // Already in place: nothing changes
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Work'] .sx-task-drop-end")!);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reschedule the selection onto a day]]
+    it("reschedules the selection and places it in the day's order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06\n- [ ] y 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("y", tomorrow())));
+      expect(h.titles(tomorrow())).toEqual(["x", "a", "b", "y"]);
+      expect(h.lines("Home")).toEqual([
+        "- [ ] a 📅 2026-12-06 [postponed::1] [order::2]",
+        "- [ ] b 📅 2026-12-06 [postponed::1] [order::3]",
+        "- [ ] x 📅 2026-12-06 [order::1]",
+        "- [ ] y 📅 2026-12-06 [order::4]",
+      ]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("only reschedules a selection dropped on another day's card as a whole", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), tomorrow().querySelector(".sx-day-card-head")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-06 [postponed::1]", "- [ ] x 📅 2026-12-06"]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Selection onto a quadrant]]
+    it("gives every selected task the quadrant's priority in one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "matrix" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), h.$(".sx-quad-card.q1")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes] [urgent::yes]", "- [ ] b [important::yes] [urgent::yes]", "- [ ] c"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Important & urgent"');
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+  });
+
   describe("undo", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo#Batch undo]]
     it("restores both list files of a batch delete in one step", async () => {
-      const h = await setup({ files: { A: "- [ ] a1\n- [ ] a2", B: "- [ ] b1" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { A: "- [ ] a1\n- [ ] a2", B: "- [ ] b1" }, settings: { defaultSection: "all" } });
       const before = { A: h.file("A"), B: h.file("B") };
       await h.click(h.button("Batch"));
       for (const t of ["a1", "a2", "b1"]) await h.click(line(h.row(t)));
@@ -1251,7 +1410,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo]]
     it("restores the exact text of a hand-written list file with Ctrl+Z", async () => {
       const original = "# Home\nAbout this list\n\n\n- [ ] a\n    plain note under a\n- [ ] b\n\n\nFooter\n";
-      const h = await setup({ files: { [`${TASKS}/Home.md`]: original }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: original }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("b"))!);
       expect(h.file("Home")).not.toBe(original);
       h.root.focus();
@@ -1263,7 +1422,7 @@ describe("task operations", () => {
     it("restores both hand-written list files after a move with the Undo button", async () => {
       const work = "# Work\n- [ ] report\n    figures from Q3\n\n\n- [ ] standup\n";
       const home = "# Home\n\n- [ ] dishes\n\n\n";
-      const h = await setup({ files: { [`${TASKS}/Work.md`]: work, [`${TASKS}/Home.md`]: home }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: work, [`${TASKS}/Home.md`]: home }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("report")));
       await h.chooseMenu("Move to list", "Home");
       expect(h.lines("Home")).toContain("- [ ] report");
@@ -1273,7 +1432,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo]]
     it("keeps at most 30 steps", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       const dates = Array.from({ length: 32 }, (_, i) => `2026-12-${String(7 + (i % 20)).padStart(2, "0")}`);
       for (const d of dates) await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, d);
@@ -1291,7 +1450,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo#Thirty steps]]
     it("undoes the last 30 of 31 changes and keeps the first", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       const dates = Array.from({ length: 31 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
       for (const d of dates) await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, d);
@@ -1304,7 +1463,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo#Undo a move]]
     it("restores both list files after undoing a move", async () => {
-      const h = await setup({ files: { Work: "- [ ] report\n  > note\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Work: "- [ ] report\n  > note\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "all" } });
       const before = { Work: h.file("Work"), Home: h.file("Home") };
       await h.contextmenu(line(h.row("report")));
       await h.chooseMenu("Move to list", "Home");
@@ -1315,7 +1474,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo#Undo a reorder]]
     it("restores the list's order after undoing a reorder", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("c"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
       await h.click(h.$(".sx-undo-btn")!);
@@ -1326,7 +1485,7 @@ describe("task operations", () => {
   describe("undo access and scope", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo a completion]]
     it("reopens a completed task with Ctrl+Z and names the undone step", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("a"))!);
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
@@ -1336,7 +1495,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope]]
     it("does not record list creation, renaming, deletion or settings changes", async () => {
-      const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Fresh");
       await h.click(h.button("OK", h.modal.contentEl));
@@ -1355,7 +1514,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo button]]
     it("reopens a completed task with the header's Undo button and names the undone step", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-circle", h.row("a"))!);
       await h.click(h.$(".sx-undo-btn", h.header)!);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
@@ -1374,7 +1533,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#List changes are not undoable]]
     it("keeps a renamed list's new name after Ctrl+Z", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(h.railItem("Home"));
       await h.chooseMenu("Rename list");
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Family");
@@ -1388,7 +1547,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Settings are not undoable]]
     it("keeps a changed setting after Ctrl+Z in the view", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", sortMode: "smart" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all", sortMode: "smart" } });
       const tab = h.app.__settingTabs[0];
       document.body.appendChild(tab.containerEl);
       tab.display();
@@ -1400,12 +1559,30 @@ describe("task operations", () => {
       expect(h.settings.sortMode).toBe("time");
       expect(h.saved.sortMode).toBe("time");
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Updating all lists is not a step]]
+    it("undoes the completion before Update list figures, restoring the file from before the completion", async () => {
+      const original = "# Home\n\n- [ ] a\n- [ ] b\n";
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: original, Work: "- [ ] w" }, settings: { defaultSection: "list", listFiguresInFrontmatter: true } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.advance(2000);
+      await h.runCommand("Update list figures");
+      await h.click(h.button("Update", h.modal.contentEl));
+      await settle();
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      await h.advance(2000);
+      expect(h.store.list("Home")!.tasks[0].status).toBe(" ");
+      expect(h.vault.text(`${TASKS}/Home.md`)).toBe(original);
+      // The figures written to Work by the update stay
+      expect(h.file("Work")).toMatch(/^---\nshixu_open: 1\n/);
+    });
   });
 
   describe("locating a task in its file", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Open a subtask in its file]]
     it("opens the list file with the cursor on the subtask's line", async () => {
-      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] first child\n  - [ ] second child" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] first child\n  - [ ] second child" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("parent"))!);
       await h.contextmenu(line(h.row("second child")));
       await h.chooseMenu("Open file");
@@ -1418,7 +1595,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file]]
     it("falls back to the first line with the same title", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const path = "Shixu/Tasks/Home.md";
       const cursor = () => (h.app.workspace.activeLeaf!.view as unknown as { editor: { cursor: { line: number } | null } }).editor.cursor;
       // The file changed outside the plugin and has not been re-read yet: "b" is no longer the second task
@@ -1431,7 +1608,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file]]
     it("opens the file without moving the cursor when the task is not found", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const path = "Shixu/Tasks/Home.md";
       const cursor = () => (h.app.workspace.activeLeaf!.view as unknown as { editor: { cursor: { line: number } | null } }).editor.cursor;
       h.vault.setSilently(path, "# Home\n\n- [ ] x\n- [ ] y\n");
@@ -1444,7 +1621,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Task line moved outside the plugin]]
     it("places the cursor on the first line with the title after a line was inserted above it", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "all" } });
       const path = "Shixu/Tasks/Home.md";
       h.vault.setSilently(path, "# Home\n\n- [ ] a\n- [ ] inserted\n- [ ] Pay rent\n");
       await h.contextmenu(line(h.row("Pay rent")));
@@ -1456,7 +1633,7 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#No matching line]]
     it("opens the list file without moving the cursor when the task's line was removed", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "all" } });
       const path = "Shixu/Tasks/Home.md";
       h.vault.setSilently(path, "# Home\n\n- [ ] a\n");
       await h.contextmenu(line(h.row("Pay rent")));
@@ -1565,6 +1742,88 @@ describe("task operations", () => {
         await h.click(h.button("Apply", h.modal.contentEl));
         expect(h.file("Errands")).toBe("---\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] Buy stamps\n");
       });
+    });
+  });
+
+  describe("next occurrence keeps goals", () => {
+    const NOW19 = "2026-12-19T10:00";
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps the goal]]
+    it("keeps the task's goal links on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Long run"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19",
+        "- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps a subtask's goal]]
+    it("keeps the goal links of the subtasks on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Weekly review 📅 2026-12-19 🔁 every week\n  - [ ] Update roadmap [goal::[[Ship v2]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Weekly review"))!);
+      const lines = h.lines("Home");
+      const copy = lines.indexOf("- [ ] Weekly review 📅 2026-12-26 🔁 every week");
+      expect(copy).toBeGreaterThan(0);
+      expect(lines[copy + 1]).toBe("  - [ ] Update roadmap [goal::[[Ship v2]]]");
+    });
+  });
+
+  describe("undo of goal changes", () => {
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Reached"]]
+    it("restores the goal note after Reached", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Reached", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.store.goals[0].state).toBe("reached");
+      await h.click(h.$(".sx-header .sx-undo-btn")!);
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+      expect(h.store.goals[0].state).toBe("active");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Extend"]]
+    it("restores the period after Extend", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Extend", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q2\n---\n");
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+    });
+  });
+
+  describe("batch goal action", () => {
+    const GOAL = { "Shixu/Goals/Ship v2.md": "" };
+    async function linkInBatch(h: import("./harness").Harness, titles: string[]) {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar .sx-batch-goal") as HTMLSelectElement, "Ship v2");
+    }
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Link three tasks]]
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Undo]]
+    it("links the selected tasks to the goal, skipping those that name it, as one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b [goal::[[Ship v2]]]\n- [ ] c #x 📅 2026-12-20", ...GOAL }, settings: { defaultSection: "list" } });
+      await linkInBatch(h, ["a", "b", "c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]"]);
+      expect(h.notices.at(-1)).toBe('Linked 2 tasks to "Ship v2"');
+      expect(h.ctx.batchMode).toBe(false);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Tasks from several lists]]
+    it("changes the files of several lists and undoes both in one step", async () => {
+      const h = await setup({ files: { Work: "- [ ] w 📅 2026-12-05", Home: "- [ ] x 📅 2026-12-05", ...GOAL } });
+      await linkInBatch(h, ["w", "x"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05"]);
     });
   });
 });

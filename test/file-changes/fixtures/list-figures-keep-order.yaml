@@ -1,0 +1,89 @@
+# @tg: verifies:: [[openspec:list-figures#Writing the list figures#Other properties and the user's order are kept]]
+description: Figures keep their lines, other properties and comments stay, missing figures are added at the end
+settings:
+  listFiguresInFrontmatter: true
+changes:
+  - type: add
+    data: { title: h }
+files:
+  Work.md:
+    before: |
+      ---
+      shixu_done: 4
+      # my comment
+      aliases: [Job]
+      shixu_open: 7
+      ---
+      # Work
+
+      - [x] w
+      - [x] x
+      - [x] y
+      - [x] z
+      - [ ] a
+      - [ ] b
+      - [ ] c
+      - [ ] d
+      - [ ] e
+      - [ ] f
+      - [ ] g
+    after: |
+      ---
+      shixu_done: 4
+      # my comment
+      aliases: [Job]
+      shixu_open: 8
+      shixu_progress: 33
+      shixu_next_due:
+      shixu_last_done:
+      ---
+      # Work
+
+      - [x] w
+      - [x] x
+      - [x] y
+      - [x] z
+      - [ ] a
+      - [ ] b
+      - [ ] c
+      - [ ] d
+      - [ ] e
+      - [ ] f
+      - [ ] g
+      - [ ] h
+tasks:
+  before:
+    Work.md:
+      - title: w
+        status: x
+      - title: x
+        status: x
+      - title: y
+        status: x
+      - title: z
+        status: x
+      - title: a
+      - title: b
+      - title: c
+      - title: d
+      - title: e
+      - title: f
+      - title: g
+  after:
+    Work.md:
+      - title: w
+        status: x
+      - title: x
+        status: x
+      - title: y
+        status: x
+      - title: z
+        status: x
+      - title: a
+      - title: b
+      - title: c
+      - title: d
+      - title: e
+      - title: f
+      - title: g
+      - title: h

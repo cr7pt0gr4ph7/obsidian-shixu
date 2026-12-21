@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const m = (h: Harness) => h.modal.contentEl;
 const title = (h: Harness) => m(h).querySelector(".sx-add-title-inp") as HTMLInputElement;
 const dates = (h: Harness) => m(h).querySelectorAll<HTMLInputElement>("input[type=date]");

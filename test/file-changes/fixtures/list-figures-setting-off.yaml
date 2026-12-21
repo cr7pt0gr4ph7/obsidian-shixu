@@ -1,0 +1,30 @@
+# @tg: verifies:: [[openspec:list-figures#Writing the list figures#Setting off]]
+description: With the setting off, a figure line is written back unchanged and no figure is added
+changes:
+  - type: add
+    data: { title: b }
+files:
+  Home.md:
+    before: |
+      ---
+      shixu_open: 1
+      ---
+      # Home
+
+      - [ ] a
+    after: |
+      ---
+      shixu_open: 1
+      ---
+      # Home
+
+      - [ ] a
+      - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+  after:
+    Home.md:
+      - title: a
+      - title: b

@@ -1,5 +1,6 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
+  import { reportNav } from "../hints/report";
   import { tr } from "../../i18n";
   import {
     anyFilterActive,
@@ -19,8 +20,8 @@
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   // The "Favorites" list filter only makes sense in the "All" view
-  const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "list"));
-  const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "list" ? "all" : ctx.quickFilter);
+  const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "all"));
+  const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "all" ? "all" : ctx.quickFilter);
   const tags = $derived.by(() => {
     void ctx.rev;
     return ctx.allTags().slice(0, 8);
@@ -28,7 +29,7 @@
   // "All" ends with the contexts, in the order of "My contexts", and "Unassigned"; one of them can be chosen
   const contexts = $derived.by(() => {
     void ctx.rev;
-    if (ctx.section !== "list") return [];
+    if (ctx.section !== "all") return [];
     const choice = ctx.activeChoice();
     const items = ctx.orderedContexts().map(({ context: c }) => ({
       key: `context:${c.name}`,
@@ -56,7 +57,10 @@
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
     if (hasFilter(ctx, f)) removeFilter(ctx, f);
-    else ctx.activeTag = tag;
+    else {
+      reportNav(ctx, "tag", tag, "filterbar");
+      ctx.activeTag = tag;
+    }
     ctx.render();
   }
 
@@ -84,7 +88,7 @@
   }
 </script>
 
-{#if ctx.section === "list" || ctx.section === "single-list"}
+{#if ctx.section === "all" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="sx-filterbar">
     {@render clearAllButton()}
@@ -122,9 +126,9 @@
       {@render filterPills(extraFilters)}
     {/if}
   </div>
-{:else if ctx.section === "quadrant"}
+{:else if ctx.section === "matrix"}
   <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
-{:else if ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
+{:else if ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
   <div class="sx-filterbar">
     {@render clearAllButton()}
@@ -136,11 +140,13 @@
 {/if}
 
 {#snippet filterPills(list: ViewFilter[])}
-  {#each list as f (`${f.kind}:${f.negated}:${f.value}`)}
+  <!-- Goal pills after the tag and list pills -->
+  {#each [...list].sort((a, b) => (a.kind === "goal" ? 1 : 0) - (b.kind === "goal" ? 1 : 0)) as f (`${f.kind}:${f.negated}:${f.value}`)}
     <button
       class="sx-filter-pill is-active"
       class:sx-filter-tag={f.kind === "tag"}
       class:sx-filter-list={f.kind === "list"}
+      class:sx-filter-goal={f.kind === "goal"}
       class:is-negated={f.negated}
       {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button

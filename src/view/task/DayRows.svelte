@@ -3,11 +3,11 @@
   import type { Snippet } from "svelte";
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { TaskHost } from "../host.svelte";
   import { groupRows } from "../../grouping";
   import TaskRow from "./TaskRow.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:bd23236ecefa"}
+  // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:6f7634521f74"}
   let {
     ctx,
     rows,
@@ -16,7 +16,7 @@
     emptyText,
     addRow,
   }: {
-    ctx: ShixuViewContext;
+    ctx: TaskHost;
     rows: { list: ListInfo; task: TaskNode }[];
     /** The day the rows are shown for; none for the "Shelved tasks" card */
     contextDate?: string;

@@ -6,7 +6,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { quadDateMatches } from "./quadrant";
 
-  // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:6adacd7f12d4"}
+  // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:a6e5ec8c3191"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const dateOpts: { key: QuadDateFilter; label: string }[] = [
@@ -32,7 +32,7 @@
   const matched = $derived.by(() => {
     void ctx.rev;
     if (!filtered) return 0;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     let n = 0;
     for (const l of ctx.store.lists) {
       if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
@@ -64,7 +64,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:matrix-board#Resetting matrix filters]] {reviewed: "fp:6adacd7f12d4"}
+  // @tg: implements:: [[openspec:matrix-board#Resetting matrix filters]] {reviewed: "fp:a6e5ec8c3191"}
   function reset() {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";

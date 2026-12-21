@@ -3,11 +3,15 @@ import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
+import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 
 export type SortMode = "smart" | "time" | "manual";
 
 /** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
 export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
+
+/** Batch mode: whether each view keeps a selection of its own or all views share one */
+export type BatchSelectionScope = "view" | "global";
 
 export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
 
@@ -31,6 +35,9 @@ export type BoardLayout = "list" | "kanban";
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
 
+/** Indentation of each subtask level in written list files: two spaces, four spaces or one tab */
+export type SubtaskIndent = "2-spaces" | "4-spaces" | "tab";
+
 /** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
 export interface FieldNames {
   important: string;
@@ -38,17 +45,30 @@ export interface FieldNames {
   shelved: string;
   postponed: string;
   order: string;
+  /** The inline field that links a task to a goal, `[goal::[[Ship v2]]]` */
+  goal: string;
   yes: string;
 }
 
 /** Chinese field names hard-coded by older versions */
-export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", yes: "是" };
 /** Built-in English field names */
-export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
+export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", yes: "yes" };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
+
+/**
+ * The names recognized for a field with the field names `names`: its configured name and its built-in names, except
+ * built-in names that are configured for another field
+ */
+// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
+export function recognizedNames(names: FieldNames, key: (typeof NAMED_FIELDS)[number]): string[] {
+  const taken = new Set(NAMED_FIELDS.filter((k) => k !== key).map((k) => names[k].toLowerCase()));
+  const builtins = BUILTIN_FIELD_NAMES.map((f) => f[key]).filter((n) => !taken.has(n.toLowerCase()));
+  return [...new Set([names[key], ...builtins].filter(Boolean))];
+}
 
 /** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
 // @tg: implements:: [[openspec:settings#Validating field names]]
@@ -56,8 +76,8 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
-/** Settings that name the frontmatter properties of a list's icon, color and defaults for new tasks */
-export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listDefaultDateField", "listDefaultTagsField"] as const;
+/** Settings that name the frontmatter properties of a list's icon, color, goals and defaults for new tasks */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField", "listDefaultDateField", "listDefaultTagsField"] as const;
 export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
 
 /** List property names must not break a top-level `name: value` frontmatter line */
@@ -66,11 +86,79 @@ export function isValidPropertyName(name: string): boolean {
   return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
 }
 
+/**
+ * Names in a goal note: the frontmatter properties of its period, start and end dates, state, target and unit, and the
+ * three words of the state property
+ */
+export interface GoalNames {
+  period: string;
+  start: string;
+  end: string;
+  state: string;
+  target: string;
+  unit: string;
+  active: string;
+  reached: string;
+  dropped: string;
+}
+
+/** The goal properties (without the state words); their names must differ from each other */
+export const GOAL_PROPERTY_KEYS = ["period", "start", "end", "state", "target", "unit"] as const;
+export type GoalPropertyKey = (typeof GOAL_PROPERTY_KEYS)[number];
+/** The words of the state property; they must differ from each other */
+export const GOAL_STATE_KEYS = ["active", "reached", "dropped"] as const;
+export type GoalStateKey = (typeof GOAL_STATE_KEYS)[number];
+
+/** Built-in English names in a goal note */
+export const ENGLISH_GOAL_NAMES: GoalNames = {
+  period: "period",
+  start: "start",
+  end: "end",
+  state: "state",
+  target: "target",
+  unit: "unit",
+  active: "active",
+  reached: "reached",
+  dropped: "dropped",
+};
+/** Built-in Chinese names in a goal note */
+export const CHINESE_GOAL_NAMES: GoalNames = {
+  period: "周期",
+  start: "开始",
+  end: "结束",
+  state: "状态",
+  target: "目标值",
+  unit: "单位",
+  active: "进行中",
+  reached: "已达成",
+  dropped: "已放弃",
+};
+/** Built-in names in a goal note, always read whatever the settings say */
+export const BUILTIN_GOAL_NAMES: GoalNames[] = [ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES];
+
+/** A saved "Mark goals as neglected after" value: a whole number of days from 0 to 365, else the default */
+// @tg: implements:: [[openspec:settings#Neglected goals setting]]
+export function validNeglectDays(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;
+}
+
+/** A goal state word must not be empty or span lines */
+// @tg: implements:: [[openspec:settings#Goal field and property name settings]]
+export function isValidStateWord(word: string): boolean {
+  return !!word.trim() && !/[\n\r]/.test(word);
+}
+
 export interface ShixuSettings {
   /** The interface language: Obsidian's language or a chosen one */
   language: LanguageChoice;
   folder: string;
   memoFolder: string;
+  /** Every Markdown file in this folder is a goal */
+  goalFolder: string;
+  /** Names of the properties and state words in goal notes */
+  goalNames: GoalNames;
+  /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
+  goalNeglectDays: number;
   defaultSection: string;
   hideDone: boolean;
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
@@ -84,17 +172,23 @@ export interface ShixuSettings {
   tagTreeView: boolean;
   daySpan: 1 | 3 | 7;
   railWidth: number;
+  /** Whether the "Toggle sidebar" command hid the sidebar in the desktop layout (no effect in the phone layout) */
+  sidebarHidden: boolean;
   fieldNames: FieldNames;
   /** Frontmatter property that holds a list's icon */
   listIconField: string;
   /** Frontmatter property that holds a list's color */
   listColorField: string;
+  /** Frontmatter property that holds the goals a list is linked to */
+  listGoalField: string;
   /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday) */
   listDefaultDateField: string;
   /** Frontmatter property that holds a list's default tags for new tasks */
   listDefaultTagsField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
+  /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
+  listFiguresInFrontmatter: boolean;
   emojiShorthands: boolean;
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
@@ -102,15 +196,23 @@ export interface ShixuSettings {
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
   stableSuggestPopups: PlatformChoice;
   dayEmoji: DayEmoji;
+  /** Indentation written before each subtask level (read: any indentation) */
+  subtaskIndent: SubtaskIndent;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
   /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: PlatformChoice;
+  /** Batch mode: each view keeps a selection of its own ("view"), or all views share one ("global") */
+  batchSelectionScope: BatchSelectionScope;
   /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
   checkingAnimation: PlatformChoice;
   /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
   batchCheckboxListColor: PlatformChoice;
+  /** Ask before a dragged batch selection turns subtasks (whose task is not selected) into top-level tasks */
+  confirmSubtasksToTopLevel: boolean;
+  /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
+  dropRightHalfNests: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -125,7 +227,18 @@ export interface ShixuSettings {
   contextSort: ContextSort;
   /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
   activeContext: ContextChoice | null;
+  /** Show today's progress in Obsidian's status bar (desktop) */
+  statusBarProgress: boolean;
+  /** What a click on the status bar item opens: the Today panel or "My day" */
+  statusBarClick: StatusBarClick;
+  /** Number of day cards the Today panel shows, apart from the day span of "My day" */
+  todayPanelDaySpan: 1 | 3 | 7;
+  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
+  hints: HintSettings;
 }
+
+export type StatusBarClick = "panel" | "day";
+export const STATUS_BAR_CLICKS: readonly StatusBarClick[] = ["panel", "day"];
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
@@ -135,7 +248,7 @@ export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进"
  * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
  * they follow the "Language" setting, which is applied after this module loads.
  */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:1cd8270f1997"}
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2b3bafb25bba"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   language: "obsidian",
   get folder() {
@@ -144,6 +257,23 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   get memoFolder() {
     return tr("defaults.memoFolder");
   },
+  get goalFolder() {
+    return tr("defaults.goalFolder");
+  },
+  get goalNames() {
+    return {
+      period: tr("defaults.goal.period"),
+      start: tr("defaults.goal.start"),
+      end: tr("defaults.goal.end"),
+      state: tr("defaults.goal.state"),
+      target: tr("defaults.goal.target"),
+      unit: tr("defaults.goal.unit"),
+      active: tr("defaults.goal.active"),
+      reached: tr("defaults.goal.reached"),
+      dropped: tr("defaults.goal.dropped"),
+    };
+  },
+  goalNeglectDays: 14,
   get fieldNames() {
     return {
       important: tr("defaults.fields.important"),
@@ -151,20 +281,24 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       shelved: tr("defaults.fields.shelved"),
       postponed: tr("defaults.fields.postponed"),
       order: tr("defaults.fields.order"),
+      goal: tr("defaults.fields.goal"),
       yes: tr("defaults.fields.yes"),
     };
   },
   listIconField: "icon",
   listColorField: "color",
+  listGoalField: "goal",
   listDefaultDateField: "default-date",
   listDefaultTagsField: "default-tags",
   storeListAppearanceInFrontmatter: false,
+  listFiguresInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",
+  subtaskIndent: "tab",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },
@@ -178,10 +312,14 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
+  sidebarHidden: false,
   collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
+  batchSelectionScope: "view",
   checkingAnimation: "on",
   batchCheckboxListColor: "on",
+  confirmSubtasksToTopLevel: true,
+  dropRightHalfNests: "on",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,
@@ -191,12 +329,20 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   contexts: [],
   contextSort: "manual",
   activeContext: null,
+  statusBarProgress: true,
+  statusBarClick: "panel",
+  todayPanelDaySpan: 1,
+  get hints() {
+    return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
+  },
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
 export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
+/** The Chinese default goal folder: chosen at first when it or the legacy Chinese task folder exists in the vault */
+export const CHINESE_GOAL_FOLDER = "时序/目标";
 
-type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames" | "quickAddLanguages">;
+type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages">;
 
 /**
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
@@ -210,6 +356,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames
 // @tg: implements:: [[openspec:settings#Initial field names]]
 // @tg: implements:: [[openspec:settings#Completing partly saved field names]]
 // @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
+// @tg: implements:: [[openspec:settings#Initial goal settings]]
 export async function resolveInitialSettings(
   saved: Partial<ShixuSettings>,
   exists: (path: string) => Promise<boolean>
@@ -248,6 +395,22 @@ export async function resolveInitialSettings(
       }
     }
     out.fieldNames = merged;
+  }
+  if (!saved.goalFolder) {
+    const chinese = (await exists(CHINESE_GOAL_FOLDER)) || (await exists(LEGACY_DEFAULT_FOLDERS.folder));
+    out.goalFolder = chinese ? CHINESE_GOAL_FOLDER : DEFAULT_SETTINGS.goalFolder;
+  }
+  // Goal property names and state words: the Chinese ones with the Chinese goal field, otherwise the English ones
+  const savedGoal: Partial<GoalNames> = saved.goalNames && typeof saved.goalNames === "object" ? saved.goalNames : {};
+  const goalComplete =
+    GOAL_PROPERTY_KEYS.every((k) => savedGoal[k] && isValidPropertyName(savedGoal[k])) && GOAL_STATE_KEYS.every((k) => savedGoal[k] && isValidStateWord(savedGoal[k]));
+  if (!goalComplete) {
+    const goalField = (out.fieldNames ?? savedNames).goal;
+    const base = goalField === LEGACY_FIELD_NAMES.goal ? CHINESE_GOAL_NAMES : ENGLISH_GOAL_NAMES;
+    const merged = { ...base };
+    for (const k of GOAL_PROPERTY_KEYS) if (savedGoal[k] && isValidPropertyName(savedGoal[k])) merged[k] = savedGoal[k];
+    for (const k of GOAL_STATE_KEYS) if (savedGoal[k] && isValidStateWord(savedGoal[k])) merged[k] = savedGoal[k];
+    out.goalNames = merged;
   }
   // Quick-add parsing languages: keep if saved (including an empty list with all disabled), only filtering out unsupported values
   if (Array.isArray(saved.quickAddLanguages)) {

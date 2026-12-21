@@ -4,17 +4,19 @@ import { vi } from "vitest";
 import { Menu, MenuItem, Modal, Notice } from "obsidian";
 import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
-import { ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
+import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
 import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
+import { TodayPanelView, VIEW_TYPE_TODAY } from "../../src/view/panel/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
 
 export const NOW = "2026-12-05"; // a Saturday
 export const TASKS = "Shixu/Tasks";
 export const MEMOS = "Shixu/Memos";
+export const GOALS = "Shixu/Goals";
 
 export interface SetupOptions {
-  /** Files in the vault: path → content. Paths without a folder are put into the task folder as lists: `{ Home: "- [ ] a" }` */
+  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Shixu/Tasks/Lists.base`) are kept */
   files?: Record<string, string>;
   /** Folders that exist without files */
   folders?: string[];
@@ -36,16 +38,25 @@ export interface SetupOptions {
   motion?: boolean;
   /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
   width?: number;
+  /**
+   * Hotkeys the user bound in Obsidian's Hotkeys settings, by command id without the plugin id, e.g.
+   * `{ "view-toggle-batch-mode": ["Alt+B"] }`; null: Obsidian has no hotkey manager the plugin can read
+   */
+  hotkeys?: Record<string, string[]> | null;
 }
 
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
   folder: TASKS,
   memoFolder: MEMOS,
+  goalFolder: GOALS,
   fieldNames: { ...ENGLISH_FIELD_NAMES },
+  goalNames: { ...ENGLISH_GOAL_NAMES },
   quickAddLanguages: ["zh", "en"],
   listOrder: [],
   // The tests of batch mode expect a click to toggle a task, as before this setting existed
   batchClickSelectsOnly: "off",
+  // The expected list files indent subtasks by two spaces, the default before this setting existed
+  subtaskIndent: "2-spaces",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */
@@ -55,7 +66,7 @@ export async function settle() {
   }
 }
 
-export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean };
+export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean; repeat?: boolean };
 
 export class Harness {
   app: FakeApp;
@@ -101,6 +112,37 @@ export class Harness {
   get root(): HTMLElement {
     return this.view.contentEl;
   }
+  /** The leaf of the Today panel, if one is open */
+  get panelLeaf(): FakeLeaf | null {
+    return this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)[0] ?? null;
+  }
+  get panel(): TodayPanelView {
+    const v = this.panelLeaf?.view;
+    if (!(v instanceof TodayPanelView)) throw new Error("The Today panel is not open");
+    return v;
+  }
+  /** Root element of the Today panel */
+  get panelRoot(): HTMLElement {
+    return this.panel.contentEl;
+  }
+  async openPanel() {
+    await this.runCommand("Open Today panel");
+  }
+  /** The plugin's status bar item, or null when there is none or it is hidden */
+  get statusBar(): HTMLElement | null {
+    const el = this.app.__statusBar?.querySelector<HTMLElement>(".sx-status-bar") ?? null;
+    return el && el.style.display !== "none" ? el : null;
+  }
+  /** The text of the status bar item ("" when there is no item) */
+  get statusText(): string {
+    return this.statusBar?.textContent ?? "";
+  }
+  /** The plugin's ribbon icon */
+  get ribbon(): HTMLElement {
+    const el = this.app.__ribbon[0]?.el;
+    if (!el) throw new Error("No ribbon icon");
+    return el;
+  }
 
   // ---------- Commands and view lifecycle ----------
 
@@ -110,9 +152,46 @@ export class Harness {
     return cmd;
   }
 
+  /**
+   * Run a command as the command palette or a hotkey does: a command with a check runs only if it is available, and
+   * `runCommand` throws if it is not (use `pressHotkey` for a hotkey that does nothing then)
+   */
   async runCommand(name: string) {
-    await this.command(name).callback?.();
+    const cmd = this.command(name);
+    if (cmd.checkCallback) {
+      if (!cmd.checkCallback(true)) throw new Error(`The command "${name}" is not offered now`);
+      cmd.checkCallback(false);
+    } else await cmd.callback?.();
     await settle();
+  }
+
+  /** Whether the command palette offers the command now (a command with `checkCallback` can hide itself) */
+  commandOffered(name: string): boolean {
+    const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
+    if (!cmd) return false;
+    return cmd.checkCallback ? cmd.checkCallback(true) !== false : true;
+  }
+
+  /** A hotkey bound to a command: runs it if it is available, like Obsidian's keymap, and returns whether it ran */
+  async pressHotkey(name: string): Promise<boolean> {
+    const cmd = this.command(name);
+    let ran = true;
+    if (!cmd.checkCallback) await cmd.callback?.();
+    else if (cmd.checkCallback(true)) cmd.checkCallback(false);
+    else ran = false;
+    await settle();
+    return ran;
+  }
+
+  /** Whether a command is offered in the command palette now */
+  available(name: string): boolean {
+    const cmd = this.command(name);
+    return cmd.checkCallback ? !!cmd.checkCallback(true) : true;
+  }
+
+  /** The names of the plugin's commands the command palette offers now */
+  get palette(): string[] {
+    return this.app.__commands.filter((c) => (c.checkCallback ? !!c.checkCallback(true) : true)).map((c) => c.name);
   }
 
   async openView() {
@@ -137,6 +216,9 @@ export class Harness {
     // keep the vault
     (app as { vault: unknown }).vault = this.app.vault;
     (app as { fileManager: unknown }).fileManager = this.app.fileManager;
+    // and the hotkeys the user bound
+    app.hotkeyManager = this.app.hotkeyManager;
+    (app as { metadataCache: unknown }).metadataCache = this.app.metadataCache;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();
@@ -320,35 +402,77 @@ export class Harness {
       altKey: !!mods.alt,
       metaKey: !!mods.meta,
     };
-    target.dispatchEvent(new KeyboardEvent("keydown", init));
+    target.dispatchEvent(new KeyboardEvent("keydown", { ...init, repeat: !!mods.repeat }));
     target.dispatchEvent(new KeyboardEvent("keyup", init));
+    await settle();
+  }
+
+  /**
+   * Cut, copy or paste as Ctrl/Cmd+X, C or V does: a clipboard event on the focused element (or `el`), whose
+   * clipboardData reads and writes `clipboard.text`. Without a handler that prevents the default, the browser's own
+   * action happens: copying or cutting the selected text, pasting into a focused text field.
+   */
+  async clipboardEvent(type: "copy" | "cut" | "paste", el: Element | null = null) {
+    const target = el ?? (document.activeElement as Element) ?? document.body;
+    let written: string | null = null;
+    const ev = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "clipboardData", {
+      value: {
+        setData: (_format: string, value: string) => {
+          if (clipboard.failing) throw new Error("clipboard unavailable");
+          written = value;
+        },
+        getData: () => clipboard.text ?? "",
+      },
+    });
+    target.dispatchEvent(ev);
+    if (ev.defaultPrevented) {
+      if (written !== null) clipboard.text = written;
+    } else if (type === "paste") {
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        target.value += clipboard.text ?? "";
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } else {
+      const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ? target : null;
+      const selected = field ? field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0) : (document.getSelection()?.toString() ?? "");
+      if (selected) clipboard.text = selected;
+      if (field && type === "cut") {
+        field.value = field.value.slice(0, field.selectionStart ?? 0) + field.value.slice(field.selectionEnd ?? 0);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
     await settle();
   }
 
   // ---------- Drag and drop ----------
 
   /** Drag `source` onto `target`: dragstart, dragover, drop and dragend with a shared DataTransfer */
-  async drag(source: Element, target: Element) {
+  /**
+   * Drag `source` onto `target` and drop it there. `x` is the pointer's clientX over the target: jsdom has no layout,
+   * so every box is at 0 with no width, and any `x` above 0 is on the right half of a row's line
+   */
+  async drag(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
-    fireDrag(target, "dragenter", dt);
-    fireDrag(target, "dragover", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
     await settle();
-    fireDrag(target, "drop", dt);
+    fireDrag(target, "drop", dt, null, 0, x);
     await settle();
     fireDrag(source, "dragend", dt);
     await settle();
   }
 
   /** Start dragging and hover over a target, returning a function that finishes the drag */
-  async dragOver(source: Element, target: Element) {
+  async dragOver(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
-    fireDrag(target, "dragenter", dt);
-    fireDrag(target, "dragover", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
     await settle();
     return async () => {
-      fireDrag(target, "drop", dt);
+      fireDrag(target, "drop", dt, null, 0, x);
       await settle();
       fireDrag(source, "dragend", dt);
       await settle();
@@ -360,25 +484,28 @@ export class Harness {
    * (with the next one as its relatedTarget), then dragenter and dragover on the next. `drop()` drops on the last
    * target, `cancel()` ends the drag there without a drop (as Escape does); both end with dragend. As in a browser,
    * there is no drop where the last dragover was not accepted (not cancelled). A target given as `[element, y]` gets the
-   * pointer's height `y` as clientY (jsdom has no layout: stub the boxes the code measures)
+   * pointer's height `y` as clientY, and `[element, y, x]` also `x` as clientX (jsdom has no layout: stub the boxes the
+   * code measures)
    */
-  async dragAcross(source: Element, ...targets: (Element | [Element, number])[]) {
+  async dragAcross(source: Element, ...targets: (Element | [Element, number] | [Element, number, number])[]) {
     const dt = new FakeDataTransfer();
     fireDrag(source, "dragstart", dt);
     let prev: Element | null = null;
     let y = 0;
+    let x = 0;
     let accepted = false;
     for (const t of targets) {
-      const [target, ty] = Array.isArray(t) ? t : [t, 0];
+      const [target, ty, tx = 0] = Array.isArray(t) ? t : [t, 0];
       if (prev) fireDrag(prev, "dragleave", dt, target);
-      fireDrag(target, "dragenter", dt, prev, ty);
-      accepted = fireDrag(target, "dragover", dt, null, ty).defaultPrevented;
+      fireDrag(target, "dragenter", dt, prev, ty, tx);
+      accepted = fireDrag(target, "dragover", dt, null, ty, tx).defaultPrevented;
       prev = target;
       y = ty;
+      x = tx;
     }
     await settle();
     const end = async (drop: boolean) => {
-      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y);
+      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y, x);
       await settle();
       fireDrag(source, "dragend", dt);
       await settle();
@@ -416,11 +543,12 @@ class FakeDataTransfer {
   setDragImage() {}
 }
 
-function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0) {
+function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0, clientX = 0) {
   const ev = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "dataTransfer", { value: dt });
   Object.defineProperty(ev, "relatedTarget", { value: relatedTarget });
   Object.defineProperty(ev, "clientY", { value: clientY });
+  Object.defineProperty(ev, "clientX", { value: clientX });
   el.dispatchEvent(ev);
   return ev;
 }
@@ -458,6 +586,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   setViewWidth(opts.width ?? null);
   clipboard.text = null;
   clipboard.failing = false;
+  clipboard.unreadable = false;
   Notice.shown.length = 0;
   Menu.last = null;
   for (const m of [...Modal.openModals]) m.close();
@@ -474,10 +603,14 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       throw new SyntaxError("Unexpected token in JSON");
     };
   }
+  if (opts.hotkeys === null) h.app.hotkeyManager = null;
+  for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`shixu:${id}`, ...keys);
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
-    const path = name.endsWith(".md") ? name : `${TASKS}/${name}.md`;
-    const text = name.endsWith(".md") || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
+    // A full path with another extension (e.g. a `.base` file) is seeded as it is
+    const other = /\.[A-Za-z]+$/.test(name) && !name.endsWith(".md");
+    const path = name.endsWith(".md") || other ? name : `${TASKS}/${name}.md`;
+    const text = name.endsWith(".md") || other || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
     h.vault.seed(path, text);
   }
 
@@ -488,10 +621,15 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       "keydown",
       (ev) => {
         const hh = currentHarness;
+        // An open modal's scope sees the keys pressed inside it, and the views' scopes none
+        const top = Modal.openModals[Modal.openModals.length - 1];
+        if (top) {
+          if (top.containerEl.contains(ev.target as Node) && top.scope.handle(ev)) ev.stopImmediatePropagation();
+          return;
+        }
         const leaf = hh?.app.workspace.activeLeaf;
         const view = leaf?.view as unknown as { scope?: { handle(ev: KeyboardEvent): boolean }; containerEl?: HTMLElement } | null;
         if (!view?.scope || !view.containerEl?.contains(ev.target as Node)) return;
-        if (Modal.openModals.length) return;
         if (view.scope.handle(ev)) ev.stopImmediatePropagation();
       },
       true

@@ -12,9 +12,14 @@ rollover and how the view keeps scroll and focus when it updates.
 
 The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Shixu view, and
 commands that open it on a given section: "Open My day", "Open All tasks", "Open Eisenhower
-matrix", "Open My week", "Open My month", "Open schedule timeline" and "Open statistics & review".
+matrix", "Open My week", "Open My month", "Open schedule timeline", "Open statistics & review",
+"Open Unscheduled", "Open Recurring" and "Open Memos".
 Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
 active, focused tab, so that keys such as Escape act on it.
+
+The Today panel (see today-panel) is not a Shixu view: it MAY be open at the same time, and opening
+the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL open a menu with
+"Open task panel" and "Open Today panel".
 
 #### Scenario: Open a section by command
 - **GIVEN** the Shixu view is open on "My day" in a background tab
@@ -30,6 +35,10 @@ active, focused tab, so that keys such as Escape act on it.
 - **WHEN** the user runs "Open My day", "Open All tasks", "Open Eisenhower matrix", "Open My week", "Open My month", "Open schedule timeline" or "Open statistics & review"
 - **THEN** the Shixu view shows "My day", "All", "Matrix", "My week", "My month", "Schedule" or "Statistics", respectively
 
+#### Scenario: Commands for Unscheduled, Recurring and Memos
+- **WHEN** the user runs "Open Unscheduled", "Open Recurring" or "Open Memos"
+- **THEN** the Shixu view shows "Unscheduled", "Recurring" or "Memos", respectively
+
 #### Scenario: Only one view
 - **GIVEN** the Shixu view is open in a tab
 - **WHEN** the user clicks the ribbon icon
@@ -40,12 +49,21 @@ active, focused tab, so that keys such as Escape act on it.
 - **WHEN** the user presses Escape
 - **THEN** the search is cleared and Obsidian does not switch to another tab
 
+#### Scenario: Ribbon menu
+- **WHEN** the user right-clicks the plugin's ribbon icon
+- **THEN** a menu offers "Open task panel" and "Open Today panel"
+
+#### Scenario: View and Today panel together
+- **GIVEN** the Today panel is open in the right sidebar
+- **WHEN** the user clicks the ribbon icon
+- **THEN** the Shixu view opens in a tab and the Today panel stays open
+
 ### Requirement: Sections
 
 The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
-"Unscheduled", "Recurring"; Notes — "Memos"; Planning — "My day", "My week", "My month"; Insights —
-"Statistics"; plus one section per list (opened from the sidebar). On opening, the view SHALL show
-the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
+"Unscheduled", "Recurring"; Notes — "Memos"; Planning — "My day", "My week", "My month", "Goals";
+Insights — "Statistics"; plus one section per list (opened from the sidebar). On opening, the view
+SHALL show the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
 
 #### Scenario: Default view
 - **GIVEN** the default view is "Matrix"
@@ -54,7 +72,7 @@ the section chosen in Settings → "Default view" ("My day" by default) and load
 
 #### Scenario: Sidebar groups
 - **WHEN** the view is shown
-- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled" and "Recurring", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics"
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled" and "Recurring", the group Notes with "Memos", the group Planning with "My day", "My week", "My month" and "Goals", and the group Insights with "Statistics"
 
 #### Scenario: Default view by default
 - **GIVEN** the setting "Default view" was never changed
@@ -70,6 +88,11 @@ the section chosen in Settings → "Default view" ("My day" by default) and load
 - **GIVEN** list files exist in the task folder
 - **WHEN** the user opens the view
 - **THEN** their lists and tasks are shown
+
+#### Scenario: Goals as the default view
+- **GIVEN** the default view is "Goals"
+- **WHEN** the user opens the view
+- **THEN** the goals are shown
 
 ### Requirement: Header
 
@@ -586,9 +609,10 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
-inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
-visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
-selected task; Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
+previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode; Alt+`↑`/`↓` move the
+selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
+selected task; Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
 SHALL be ignored.
@@ -647,11 +671,17 @@ SHALL be ignored.
 - **WHEN** the user presses Shift+`N`
 - **THEN** nothing happens
 
+#### Scenario: Alt with an arrow key does not select
+- **GIVEN** the sort mode is "Manual", the list `Home` shows a, b, c and a is selected
+- **WHEN** the user presses Alt+`↓`
+- **THEN** a is still the selected task and is shown below b
+
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: leave a focused text
-field, leave the zoomed matrix quadrant, leave batch mode, close the detail drawer (saving pending
-edits), or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
+field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
+close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
+While the view is the active tab, Escape SHALL NOT make
 Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
@@ -674,10 +704,22 @@ Obsidian switch to another tab.
 - **WHEN** the user presses Escape
 - **THEN** batch mode ends, the selection is cleared and the search is unchanged
 
+#### Scenario: Escape closes the drawer before leaving batch mode
+- **GIVEN** batch mode is on with two tasks selected and "Edit details" opened one of them in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the drawer closes and batch mode and the selection stay; a second Escape leaves batch mode
+
 #### Scenario: Escape clears the filters
 - **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active
 - **WHEN** the user presses Escape
 - **THEN** the search and the tag filter are cleared
+
+#### Scenario: Escape cancels a cut first
+- **GIVEN** no field has focus, the user cut the task a, and another task is open in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
+- **WHEN** the user presses Escape again
+- **THEN** the drawer closes
 
 ### Requirement: Context defaults for new tasks
 
@@ -852,15 +894,26 @@ Everything in the view that opens a menu on right-click (or long-press) SHALL al
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows). A header MAY go without one when every entry of its menu is also a visible
-button next to it, as on section headers whose menu holds only "New task" (`+`) and "Reset manual
-order". On phones, where long-press is the gesture, row buttons MAY be hidden.
+button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
+The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
+since their menu also holds "Paste" (see task-clipboard "Clipboard controls"). On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", and Kanban column headers each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
+- **GIVEN** the "Daily" column of "Recurring"
+- **THEN** its header shows a `+` button and no `⋯` button, and right-clicking it offers "New task"
+
+#### Scenario: Menu button of a day card
 - **GIVEN** a day card in "My week" with manually ordered tasks
-- **THEN** its header shows `+` and "Reset manual order" buttons and no `⋯` button, and right-clicking it offers the same two actions
+- **THEN** its header shows the `+`, "Reset manual order" and `⋯` buttons
+- **WHEN** the user clicks `⋯`, or right-clicks the header
+- **THEN** the menu offers "New task", "Reset manual order" and "Paste"
+
+#### Scenario: Menu button of a quadrant
+- **WHEN** the user clicks the `⋯` button of quadrant Ⅱ
+- **THEN** the menu offers "New task" and "Paste"
 
 ### Requirement: Shortcuts in tooltips
 
@@ -868,6 +921,17 @@ Every button or other control in the plugin's interface that has a keyboard shor
 shortcut in its tooltip, in parentheses after the tooltip's text, e.g. "Create task (Ctrl+Enter)".
 Ctrl SHALL read Cmd on macOS. A control whose shortcut only works while focus is in its group (such
 as the number keys of pill groups) SHALL name it too. Menu items, which have no tooltips, are exempt.
+
+A header control whose action is also a command SHALL in addition name the first hotkey the user
+bound to that command in Obsidian's Hotkeys settings, after the fixed key and separated by a comma,
+or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
+box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
+the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
+layout switch ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
+daily report"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
+before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
+user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
+make the user's hotkeys available, only the fixed keys SHALL be named.
 
 #### Scenario: Header plus names N
 - **THEN** the tooltip of the header's `+` button is "New task (N)"
@@ -886,3 +950,123 @@ as the number keys of pill groups) SHALL name it too. Menu items, which have no 
 #### Scenario: Cmd on macOS
 - **GIVEN** Obsidian runs on macOS
 - **THEN** the "Create task" button of "New task" has the tooltip "Create task (Cmd+Enter)"
+
+#### Scenario: User hotkey after the fixed key
+- **GIVEN** the user bound Alt+N to "Shixu: New task in current section" and Ctrl+Shift+F to "Shixu: Search tasks"
+- **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+Shift+F)"
+
+#### Scenario: User hotkey on a control without a fixed key
+- **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode"
+- **THEN** the "Batch" button's tooltip is "Batch (Alt+B)"
+- **AND** the "Hide completed" toggle, whose command has no hotkey, names no hotkey
+
+#### Scenario: Layout switch, Hide completed and the daily report
+- **GIVEN** the user bound Alt+L to "Shixu: Switch between list and board layout", Alt+H to "Shixu: Toggle hide completed" and Alt+R to "Shixu: Copy daily report"
+- **THEN** in "All" the layout switch has the tooltip "Switch between list and board (Alt+L)" and the "Hide completed" toggle "Show completed (Alt+H)" or "Hide completed (Alt+H)"
+- **AND** in "My day" the "Report" button has the tooltip "Copy daily report (Alt+R)"
+
+#### Scenario: Exit batch names both
+- **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode" and batch mode is on
+- **THEN** the "Exit batch" button has the tooltip "Exit batch (Esc, Alt+B)"
+
+#### Scenario: Undo with a user hotkey
+- **GIVEN** the user bound Alt+U to "Shixu: Undo last change" and just completed the task `a`
+- **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z, Alt+U)"
+
+#### Scenario: Several hotkeys
+- **GIVEN** the user bound Alt+B and then F6 to "Shixu: Toggle batch mode"
+- **THEN** the "Batch" button's tooltip is "Batch (Alt+B)"
+
+#### Scenario: User hotkey on macOS
+- **GIVEN** Obsidian runs on macOS and the user bound Cmd+Shift+B to "Shixu: Toggle batch mode"
+- **THEN** the "Batch" button's tooltip is "Batch (Cmd+Shift+B)"
+
+#### Scenario: Changed hotkey
+- **GIVEN** the "Batch" button's tooltip is "Batch (Alt+B)"
+- **WHEN** the user removes the hotkey in Obsidian's Hotkeys settings, closes the settings and moves the pointer over the header
+- **THEN** the "Batch" button names no hotkey
+- **AND** a hotkey changed while another tab was active is named once the view is the active tab again
+
+#### Scenario: Month report names no hotkey
+- **GIVEN** the user bound Alt+M to "Shixu: Copy monthly report"
+- **THEN** the "Report" button of "My month" names no hotkey
+
+#### Scenario: Hotkeys not available
+- **GIVEN** Obsidian does not make the user's hotkeys available to the plugin
+- **THEN** the tooltip of the header's `+` button is "New task (N)", the "Batch" button names no hotkey and "Exit batch" has the tooltip "Exit batch (Esc)"
+
+### Requirement: Goal filter
+
+Clicking a goal chip on a task or subtask row SHALL filter the task boards to the tasks that name
+that goal or have a subtask naming it, with the same clicks as tag chips (see "Filtering from a task
+row"): a click replaces the active tag, list and goal filters or clears the filter if it is the only
+one, Shift adds or removes it, and Ctrl (Cmd on macOS) sets a negative filter, which hides the tasks
+that name the goal themselves. With several goal filters a task SHALL be shown if it matches all of
+them. Active goal filters SHALL be shown as removable pills, `◎ Goal ×` and `-◎ Goal ×`, after the tag
+and list pills, and "Remove all filters" SHALL remove them. A goal chip SHALL have the tooltip "Show
+only tasks for Goal", or "Show only tasks not for Goal" while Ctrl or Cmd is held. Chips of unknown
+goals SHALL NOT filter.
+
+#### Scenario: Filter by goal across lists
+- **GIVEN** "My week" shows `a [goal::[[Ship v2]]]` of the list `Work`, `b [goal::[[Ship v2]]]` of the list `Plugin` and `c` without a goal
+- **WHEN** the user clicks the chip `◎ Ship v2` on the row of `a`
+- **THEN** all boards show `a` and `b` but not `c`, and the filter bar shows `◎ Ship v2 ×`
+
+#### Scenario: Task shown through a subtask
+- **GIVEN** the task `Release` without a goal has the subtask `Write changelog [goal::[[Ship v2]]]`
+- **WHEN** the goal filter `Ship v2` is active
+- **THEN** `Release` is shown
+
+#### Scenario: Click again clears
+- **GIVEN** the goal filter `Ship v2` is the only filter
+- **WHEN** the user clicks the chip `◎ Ship v2` on a row
+- **THEN** the filter is cleared
+
+#### Scenario: Add with Shift
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user Shift+clicks the chip `◎ Ship v2`
+- **THEN** the filters `#x` and `◎ Ship v2` are active, and only tasks tagged `#x` that name `Ship v2` are shown
+
+#### Scenario: Two goals
+- **GIVEN** the tasks `a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]` and `b [goal::[[Ship v2]]]`
+- **WHEN** the goal filters `Ship v2` and `Learn Rust` are active
+- **THEN** only `a` is shown
+
+#### Scenario: Exclude a goal
+- **GIVEN** "My day" shows `a [goal::[[Ship v2]]]` and `b`
+- **WHEN** the user Ctrl+clicks the chip `◎ Ship v2`
+- **THEN** only `b` is shown and the filter bar shows `-◎ Ship v2 ×`
+
+#### Scenario: Remove with the pill
+- **GIVEN** "My day" is filtered to `◎ Ship v2` and `Work`
+- **WHEN** the user clicks the pill `◎ Ship v2 ×`
+- **THEN** only the filter `Work` stays active
+
+#### Scenario: Tooltips
+- **GIVEN** the interface is English
+- **THEN** the chip `◎ Ship v2` has the tooltip "Show only tasks for Ship v2", and "Show only tasks not for Ship v2" while Ctrl is held
+
+#### Scenario: Remove all filters
+- **GIVEN** "My day" is filtered to `◎ Ship v2` and `#x`
+- **WHEN** the user clicks the filter icon at the start of the filter bar
+- **THEN** no filter is active
+
+#### Scenario: Unknown goal
+- **GIVEN** the task `a [goal::[[Old goal]]]` with no such note
+- **WHEN** the user clicks its dimmed chip
+- **THEN** no filter is set
+
+### Requirement: Goal filter presets new tasks
+
+While goal filters are active, "New task" opened with the `+` button of the header or `N` SHALL have
+the goals of the positive goal filters chosen, in addition to the other context defaults.
+
+#### Scenario: New task for the filtered goal
+- **GIVEN** "My week" is filtered to `◎ Ship v2`
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with the goal `Ship v2` chosen
+
+#### Scenario: Negative filter presets nothing
+- **GIVEN** "My week" is filtered to `-◎ Ship v2`
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens with no goal chosen

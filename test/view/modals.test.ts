@@ -10,11 +10,11 @@ import { dragRow } from "./sortable";
 
 describe("ListAppearance", () => {
   it("previews the picked color and icon, and applies them", async () => {
-    const { ctx, store } = makeContext({ Inbox: "", Work: "" });
+    const { store } = makeContext({ Inbox: "", Work: "" });
     const applied: unknown[] = [];
     store.saveListProperties = (async (...args: unknown[]) => void applied.push(args)) as never;
     let closed = 0;
-    const { container } = render(ListAppearance, { props: { app: ctx.app, store, listName: "Work", close: () => closed++ } });
+    const { container } = render(ListAppearance, { props: { store, listName: "Work", close: () => closed++ } });
     const swatches = [...container.querySelectorAll<HTMLElement>(".sx-appear-swatch")];
     const icons = [...container.querySelectorAll<HTMLElement>(".sx-appear-icon-btn")];
     expect(swatches.filter((s) => s.textContent === "✓")).toHaveLength(1);

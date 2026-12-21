@@ -3,30 +3,36 @@
 // The fields are Svelte state: components that read them update when they change. The task store is
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
-import { App, MarkdownView, Notice, TFile } from "obsidian";
-import { flushSync } from "svelte";
+import { App, Menu, Notice } from "obsidian";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
-import type { BoardLayout, SortMode } from "../settings";
-import { TaskNode, TaskStore, smartSort } from "../store";
-import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
-import { findContext, inContext, matchesChoice, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
+import type { BatchSelectionScope, BoardLayout } from "../settings";
+import { TaskNode, TaskStore } from "../store";
+import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
-import type { BatchRange } from "./task/batchSelect";
+import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "./task/batchSelect";
+import { clickFilter, negateKey } from "./filters";
+import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
+import { addViewMenuItems, batchTaskMenu } from "./task/row";
+import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
+import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
+import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
+import type { Goal } from "../goals";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
 
-export class ShixuViewContext {
-  readonly app: App;
-  /** Root element of the view; everything is rendered into it */
-  readonly contentEl: HTMLElement;
-  readonly store: TaskStore;
+/** Batch selection of a view where nothing was selected yet */
+const NO_BATCH_IDS: ReadonlySet<string> = new Set();
+
+export class ShixuViewContext extends TaskHost {
   section: Section = $state("day");
   draggingTaskId: string | null = null;
+  /** While a batch selection is dragged (see dragDrop.ts): the tasks it moves, outermost only, in display order */
+  draggingGroup: string[] | null = null;
   /** The list being dragged by its sidebar entry or kanban column header (to reorder the lists) */
   draggingListName: string | null = null;
   activeListName: string | null = $state(null);
@@ -38,6 +44,18 @@ export class ShixuViewContext {
     tags: { open: false, query: "" },
   });
   query = $state("");
+  /** The day relative dates of the search are resolved against; follows the plugin's day rollover */
+  queryDay = $state(today());
+  /** The search read as a query tree, with an `error` node for every term that cannot be read */
+  readonly queryTree: QueryNode = $derived(parseQuery(this.query));
+  /** The search without the terms that cannot be read: what the boards filter by */
+  readonly searchTree: QueryNode = $derived(withoutErrors(this.queryTree));
+  /** The search compiled for matching, again when the text, the day or the contexts change */
+  readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay, { contexts: this.queryContexts() }));
+  /** Whether the search filters anything (an empty box, or a query of problems only, does not) */
+  readonly searching: boolean = $derived(this.searchTree.type !== "all");
+  /** Whether the search shows closed tasks under "Hide completed": it looks for text or asks for closed tasks */
+  readonly searchShowsClosed: boolean = $derived(queryShowsClosed(this.searchTree));
   /** Ids of the tasks the current board shows, reported by the board (`reportBoardTasks`); null for boards without tasks */
   boardTaskIds: ReadonlySet<string> | null = $state.raw(null);
   quickFilter: QuickFilter = $state("all");
@@ -45,17 +63,14 @@ export class ShixuViewContext {
   filters: ViewFilter[] = $state([]);
   /** Whether Ctrl/Cmd is held: a click on a tag or list in a task row then adds a negative filter */
   negateHeld = $state(false);
-  selectedId: string | null = $state(null);
-  detailQuickIndex = $state(0);
-  readonly expanded = new SvelteSet<string>();
-  readonly expandedDoneSubs = new SvelteSet<string>();
   readonly collapsedGroups = new SvelteSet<string>();
   dayProgressExpanded = $state(false);
   readonly expandedDoneCols = new SvelteSet<string>();
   readonly donePageLimits = new SvelteMap<string, number>();
   statsTrendDays: 14 | 30 = $state(14);
-  pendingDetailFlush: (() => Promise<void>) | null = null;
   mobileNavOpen = $state(false);
+  /** Whether the sidebar is a drawer (the phone layout), as the header's layout fit last found */
+  railDrawer = $state(false);
   mobileSearchOpen = $state(false);
   expandedQuad: string | null = $state(null);
   quadListFilter: string = $state(""); // "" = 全部清单
@@ -69,28 +84,70 @@ export class ShixuViewContext {
   needScrollScheduleToNow = $state(false);
   planOffset = $state(0);
   scheduleOffset = $state(0);
-  lastAddList: string | null = $state(null);
-  /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
-  addRowKey: string | null = $state(null);
-  /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
-  readonly addRowDrafts = new SvelteMap<string, string>();
-  /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
-  addRowSubmit: ((done: boolean) => void) | null = null;
-  /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
-  addRowHandOver: (() => void) | null = null;
-  /**
-   * The task "Move to new task" just created, while its row shows the title field in its placeholder state (see
-   * `moveToNewTask`): `placeholder` is the parent's title, which the task keeps unless another one is typed
-   */
-  newTaskDraft: { id: string; placeholder: string } | null = $state(null);
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
   // Batch management state
   batchMode = $state(false);
-  readonly batchIds = new SvelteSet<string>();
-  /** Anchor of Shift+click ranges and the selection before the current one (see `task/batchSelect.ts`) */
-  batchRange: BatchRange | null = null;
+  /** Batch selection of each view, by `batchViewKey()`: kept while switching views, cleared when batch mode ends */
+  readonly batchSelections = new SvelteMap<string, SvelteSet<string>>();
+  /** Anchor of Shift+click ranges of each view (see `task/batchSelect.ts`) */
+  readonly batchRanges = new Map<string, BatchRange>();
+
+  /** Batch selection scope the view last saw in the settings; a change clears the selection (see `refresh`) */
+  batchScope: BatchSelectionScope = $state("view");
+
+  /** Whether all views share one batch selection (setting "Batch selection": "All views") */
+  get globalBatchSelection(): boolean {
+    return this.batchScope === "global";
+  }
+
+  /** The view a batch selection belongs to: the section, and for a single list the list; one key for all views in global scope */
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
+  batchViewKey(): string {
+    if (this.batchScope === "global") return "global";
+    return this.section === "single-list" ? `single-list:${this.activeListName ?? ""}` : this.section;
+  }
+
+  /**
+   * Batch selection of the current view: the tasks the user checked in it, including ones the board no longer shows
+   * (see `batchSelection` in `task/batchSelect.ts` for the ones batch actions apply to). Change it with
+   * `batchSelectionForEdit()`.
+   */
+  // @tg: implements:: [[openspec:task-rows#Batch selection per view]]
+  get batchIds(): ReadonlySet<string> {
+    return this.batchSelections.get(this.batchViewKey()) ?? NO_BATCH_IDS;
+  }
+
+  /**
+   * The current view's batch selection, to change it; created on first use. Call it from event handlers, not while
+   * rendering: a set created inside a component's derived value would not be tracked by it.
+   */
+  batchSelectionForEdit(): SvelteSet<string> {
+    const key = this.batchViewKey();
+    let set = this.batchSelections.get(key);
+    if (!set) {
+      set = new SvelteSet<string>();
+      this.batchSelections.set(key, set);
+    }
+    return set;
+  }
+
+  /** Anchor of Shift+click ranges in the current view */
+  get batchRange(): BatchRange | null {
+    return this.batchRanges.get(this.batchViewKey()) ?? null;
+  }
+  set batchRange(range: BatchRange | null) {
+    if (range) this.batchRanges.set(this.batchViewKey(), range);
+    else this.batchRanges.delete(this.batchViewKey());
+  }
+
+  /** A pending cut: the cut tasks and the text the cut put on the clipboard (see `task/clipboard.ts`) */
+  cut: { ids: string[]; text: string } | null = null;
+  /** Ids of the cut tasks, whose rows are shown dimmed */
+  readonly cutIds = new SvelteSet<string>();
+  /** The text of the last cut or copy and, per copied task, its list: a pasted copy goes there when the target sets no list */
+  lastCopy: { text: string; lists: string[] } | null = null;
 
   // Memo state
   memoFolder: string | null = $state(null);
@@ -99,11 +156,14 @@ export class ShixuViewContext {
   memoPreview = $state(false);
   pendingMemoFlush: (() => Promise<void>) | null = null;
 
-  /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
-  detailSaveAndClose: ((markDone: boolean) => void) | null = null;
 
-  /** Bumped on every store update and by refresh(): components showing store data or settings recompute */
-  rev = $state(0);
+
+  /**
+   * Bumped by refreshHotkeys() when a hotkey bound to one of the commands the header's tooltips name has changed:
+   * the tooltips read it to look the hotkeys up again
+   */
+  hotkeysRev = $state(0);
+  private hotkeysKey: string | null = null;
 
   /**
    * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
@@ -119,11 +179,10 @@ export class ShixuViewContext {
     saveSettings: () => Promise<void>,
     openSettings: () => void
   ) {
-    this.app = app;
-    this.contentEl = contentEl;
-    this.store = store;
+    super(app, contentEl, store);
     this.saveSettings = saveSettings;
     this.openSettings = openSettings;
+    this.batchScope = store.getSettings().batchSelectionScope === "global" ? "global" : "view";
   }
 
   /** The first tag filtered for, if any; setting it replaces all tag and list filters with that tag (or none) */
@@ -136,6 +195,8 @@ export class ShixuViewContext {
 
   setSection(sec: Section) {
     this.deferRowsUntilPainted();
+    // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
+    if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
     this.section = sec;
     this.addRowKey = null;
     this.addRowDrafts.clear();
@@ -145,22 +206,15 @@ export class ShixuViewContext {
     this.refresh();
   }
 
-  /** Close the detail drawer after saving its pending edits: the backdrop, the phone's "‹ Back" button and the swipe gesture */
-  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
-  // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
-  closeDetail() {
-    void this.flushPendingEdits().then(() => {
-      this.selectedId = null;
-    });
+  /** Save the pending edits of the detail drawer and the memo editor, which stay open and keep saving later edits */
+  async savePendingEdits() {
+    await this.pendingDetailFlush?.();
+    await this.pendingMemoFlush?.();
   }
 
-  // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]
+  /** Save the pending edits of the detail drawer and of the memo editor */
   async flushPendingEdits() {
-    if (this.pendingDetailFlush) {
-      const fn = this.pendingDetailFlush;
-      this.pendingDetailFlush = null;
-      await fn();
-    }
+    await super.flushPendingEdits();
     if (this.pendingMemoFlush) {
       const fn = this.pendingMemoFlush;
       this.pendingMemoFlush = null;
@@ -184,12 +238,14 @@ export class ShixuViewContext {
     urgent?: boolean;
     defaultList?: string | null;
     title?: string;
+    /** Goals chosen at first (the goal card's `+`) */
+    goals?: Goal[];
   }) {
     let defaultDate = overrides?.dateStr;
     if (defaultDate === undefined) {
       if (this.section === "day" || this.section === "schedule") defaultDate = today();
       else if (this.section === "month") defaultDate = this.monthSelectedDate;
-      else if (this.section === "quadrant") {
+      else if (this.section === "matrix") {
         if (this.quadDateFilter === "today") defaultDate = today();
         else if (this.quadDateFilter === "custom" && this.quadCustomDate) defaultDate = this.quadCustomDate;
       }
@@ -197,7 +253,7 @@ export class ShixuViewContext {
     const defaultList =
       overrides?.defaultList ??
       (this.section === "single-list" ? this.activeListName : null) ??
-      (this.section === "quadrant" && this.quadListFilter ? this.quadListFilter : null) ??
+      (this.section === "matrix" && this.quadListFilter ? this.quadListFilter : null) ??
       this.filterOrLastList();
 
     new AddTaskModal(this.app, this.store, {
@@ -209,10 +265,20 @@ export class ShixuViewContext {
       defaultList,
       defaultTag: this.activeTag,
       title: overrides?.title,
+      goals: overrides?.goals ?? this.filteredGoals(),
       // A task created in "Unscheduled" stays there: the list's default date is not filled in
-      noDate: defaultDate === undefined && this.section === "undated",
+      noDate: defaultDate === undefined && this.section === "unscheduled",
       onDone: (l) => (this.lastAddList = l),
     }).open();
+  }
+
+  /** The goals of the positive goal filters, chosen at first in "New task" */
+  // @tg: implements:: [[openspec:main-view#Goal filter presets new tasks]]
+  filteredGoals(): Goal[] {
+    return this.filters
+      .filter((f) => f.kind === "goal" && !f.negated)
+      .map((f) => this.store.goalByName(f.value))
+      .filter((g): g is Goal => !!g);
   }
 
   /** The list of an active list filter, otherwise the list of the previous new task: the default list of a new task without a list from its card */
@@ -220,65 +286,6 @@ export class ShixuViewContext {
     return this.filters.find((f) => f.kind === "list" && !f.negated && this.store.list(f.value))?.value ?? this.lastAddList;
   }
 
-  /**
-   * Open the "Add task" field of the card `key` (closing any other one), put the focus in it and scroll it into view.
-   * Returns false when the card shows no "Add task" line.
-   */
-  // @tg: implements:: [[openspec:inline-add-row#Opening the field]]
-  /**
-   * "Move to new task" in a subtask's menu: move it into a new top-level task right below its task, then turn the
-   * new task's title into an empty field with the parent's title as placeholder. Enter or leaving the field keeps the
-   * task (with the typed title, if any); Escape cancels the whole move (`finishNewTaskDraft`).
-   */
-  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]]
-  async moveToNewTask(subId: string): Promise<void> {
-    if (this.newTaskDraft) await this.finishNewTaskDraft(true, "");
-    const parent = this.store.parentOf(subId);
-    if (!parent) return;
-    const placeholder = parent.title;
-    const id = await this.store.moveToNewTask(subId);
-    if (!id) return;
-    this.expanded.add(id);
-    this.newTaskDraft = { id, placeholder };
-    flushSync();
-    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-task[data-id="${CSS.escape(id)}"] .sx-newtask-input`);
-    if (input) {
-      input.focus();
-      input.scrollIntoView({ block: "nearest" });
-    } else {
-      // The board doesn't show the new task: keep it as it is
-      this.newTaskDraft = null;
-      this.store.endMoveToNewTask(id);
-    }
-  }
-
-  /** Leave the placeholder state of "Move to new task": keep the task (titled `title`, if not empty) or cancel the move */
-  async finishNewTaskDraft(keep: boolean, title: string): Promise<void> {
-    const draft = this.newTaskDraft;
-    if (!draft) return;
-    this.newTaskDraft = null;
-    if (!keep) {
-      await this.store.cancelMoveToNewTask(draft.id);
-      return;
-    }
-    this.store.endMoveToNewTask(draft.id);
-    const v = title.trim();
-    if (v && v !== draft.placeholder) await this.store.update(draft.id, { title: v });
-  }
-
-  openAddRow(key: string): boolean {
-    this.addRowKey = key;
-    flushSync();
-    const row = [...this.contentEl.querySelectorAll<HTMLElement>(".sx-addrow")].find((el) => el.dataset.card === key);
-    const input = row?.querySelector<HTMLInputElement>(".sx-addrow-input");
-    if (!input) {
-      this.addRowKey = null;
-      return false;
-    }
-    input.focus();
-    input.scrollIntoView({ block: "nearest" });
-    return true;
-  }
 
   /** Mount only the rows of the first screen until the next frame is painted (see `firstPaint`) */
   deferRowsUntilPainted() {
@@ -294,13 +301,31 @@ export class ShixuViewContext {
 
   /** Show changes to the store or the settings (state fields update the view by themselves) */
   refresh() {
-    this.rev++;
+    this.syncBatchScope();
+    super.refresh();
   }
 
-  /** refresh() and update the DOM right away, for the parts not yet converted to Svelte */
-  render() {
-    this.refresh();
-    flushSync();
+  /** Take over a changed "Batch selection" setting: the selections made under the old scope are cleared */
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
+  private syncBatchScope() {
+    const scope = this.store.getSettings().batchSelectionScope === "global" ? "global" : "view";
+    if (scope === this.batchScope) return;
+    for (const set of this.batchSelections.values()) set.clear();
+    this.batchSelections.clear();
+    this.batchRanges.clear();
+    this.batchScope = scope;
+  }
+
+  /**
+   * Look up the hotkeys of the commands that header tooltips name (HEADER_COMMANDS) again, and redraw those tooltips
+   * if one changed. Hotkeys change only in Obsidian's settings window, so the view calls this when it becomes active
+   * again and when the pointer or the focus enters the header.
+   */
+  // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
+  refreshHotkeys() {
+    const key = JSON.stringify(HEADER_COMMANDS.map((c) => commandHotkey(this.app, c)));
+    if (this.hotkeysKey !== null && key !== this.hotkeysKey) this.hotkeysRev++;
+    this.hotkeysKey = key;
   }
 
   // ---------- Reading view preferences ----------
@@ -316,10 +341,6 @@ export class ShixuViewContext {
     return !v || v[this.hideKey()] !== false;
   }
 
-  sortMode(): SortMode {
-    const m = this.store.getSettings().sortMode;
-    return m === "time" || m === "manual" ? m : "smart";
-  }
 
   boardLayout(): BoardLayout {
     return this.store.getSettings().boardLayout === "kanban" ? "kanban" : "list";
@@ -330,39 +351,30 @@ export class ShixuViewContext {
     return s === 1 || s === 7 ? s : 3;
   }
 
-  /** Whether the "Groups" toggle in the header is on */
-  groupTasks(): boolean {
-    return this.store.getSettings().groupTasks === true;
+  /** Whether the sidebar is hidden in the desktop layout (see `sidebarShown`) */
+  sidebarHidden(): boolean {
+    return this.store.getSettings().sidebarHidden === true;
   }
 
-  showRowTags(): boolean {
-    return this.store.getSettings().showRowTags !== false;
+  /** Whether the sidebar is shown: always in the phone layout, where it is a drawer, otherwise unless it is hidden */
+  // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]
+  sidebarShown(): boolean {
+    return this.railDrawer || !this.sidebarHidden();
   }
 
-  showRowLists(): boolean {
-    return this.store.getSettings().showRowLists !== false;
+  /** Hide the sidebar in the desktop layout, or show it again; the choice is saved */
+  // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]
+  async setSidebarHidden(hidden: boolean) {
+    this.store.getSettings().sidebarHidden = hidden;
+    await this.saveSettings();
+    this.refresh();
   }
 
-  /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
-  groupingRules(): ActiveGroupingRule[] {
-    return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
-  }
 
-  /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */
-  activeChoice(): ContextChoice | null {
-    const st = this.store.getSettings();
-    return validChoice(st.activeContext, st.contexts || []);
-  }
-
-  /** The chosen context, or null (also while "Unassigned" is chosen) */
-  activeContext(): TaskContext | null {
-    const choice = this.activeChoice();
-    return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
-  }
-
-  /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */
-  inActiveContext(t: TaskNode): boolean {
-    return matchesChoice(t, this.activeChoice(), this.store.getSettings().contexts || []);
+  /** The contexts the search's `context:` looks up; follows changes to them through `rev` */
+  queryContexts(): readonly TaskContext[] {
+    void this.rev;
+    return this.store.getSettings().contexts || [];
   }
 
   /** Every tag with its open count inside the chosen context or "Unassigned" (see `TaskStore.allTags`) */
@@ -396,37 +408,109 @@ export class ShixuViewContext {
     this.refresh();
   }
 
-  sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {
-    return smartSort(rows, this.sortMode());
+  // ---------- Row host ----------
+
+  isBatchMode(): boolean {
+    return this.batchMode;
   }
 
-  openWikiLink(link: string) {
-    void this.app.workspace.openLinkText(link, "");
+  inBatch(id: string): boolean {
+    return this.batchIds.has(id);
   }
 
-  openFile(path: string) {
-    if (!path) return;
-    const f = this.app.vault.getAbstractFileByPath(path);
-    if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
+  rowQuery(): string {
+    return this.query;
   }
 
-  /** Open the task's list file, placing the cursor on and scrolling to the task's line */
-  // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
-  async openTaskInFile(id: string) {
-    const loc = await this.store.locateTask(id);
-    if (!loc) return;
-    const f = this.app.vault.getAbstractFileByPath(loc.path);
-    if (!(f instanceof TFile)) return;
-    const line = loc.line;
-    const leaf = this.app.workspace.getLeaf(false);
-    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
-    if (line === null) return;
-    const view = leaf.view;
-    if (view instanceof MarkdownView && view.getMode() === "source") {
-      const pos = { line, ch: 0 };
-      view.editor.setCursor(pos);
-      view.editor.scrollIntoView({ from: pos, to: pos }, true);
-      view.editor.focus();
+  tagsClickable(): boolean {
+    return true;
+  }
+
+  negating(): boolean {
+    return this.negateHeld;
+  }
+
+  // @tg: implements:: [[openspec:main-view#List filter]]
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
+  filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
+    clickFilter(this, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
+  // Ctrl may have been pressed while another window had the focus: take it from the pointer
+  trackNegate(ev: MouseEvent) {
+    this.negateHeld = negateKey(ev);
+  }
+
+  /** The planning boards mix tasks of all lists: their rows name the list after the tags */
+  showListName(): boolean {
+    return (this.section === "day" || this.section === "week" || this.section === "month") && this.showRowLists();
+  }
+
+  /** In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again */
+  shelfOffered(): boolean {
+    return this.section === "day" || this.section === "week";
+  }
+
+  private drag: RowDrag | null = null;
+  rowDrag(): RowDrag {
+    this.drag ??= {
+      task: (id, inlineDropList) => taskDrag(this, id, inlineDropList),
+      subtaskArea: (id) => subtaskArea(this, id),
+      dayReorder: (id, dayIds, date) => dayReorderTarget(this, id, dayIds, date),
+      subtaskDrop: (id, isSubtask) => subtaskDropTarget(this, id, isSubtask),
+    };
+    return this.drag;
+  }
+
+  batchMenu(id: string) {
+    return menuActsOnBatch(this, id) ? batchTaskMenu(this) : null;
+  }
+
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:3fd30a8ba6b0"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:3fd30a8ba6b0"}
+  rowClick(id: string, rowEl: HTMLElement, ev: MouseEvent) {
+    // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
+    // toggles, even with the "Click selects only one task in batch mode" setting
+    if (this.batchMode) {
+      const lineEl = rowEl.querySelector<HTMLElement>(":scope > .sx-task-line");
+      const box = lineEl?.querySelector<HTMLElement>(":scope > .sx-batch-chk");
+      batchClick(this, id, rowEl, batchMods(ev, !!lineEl && !!box && inCheckboxArea(lineEl, box, ev.clientX, ev.clientY)));
+      return;
     }
+    if (ev.shiftKey) {
+      enterBatchWith(this, id, rowEl, batchMods(ev));
+      return;
+    }
+    this.selectedId = id;
+  }
+
+  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
+  batchCheckboxClick(id: string, rowEl: HTMLElement, ev: MouseEvent) {
+    batchClick(this, id, rowEl, batchMods(ev, true));
+  }
+
+  /** A deleted task, and its subtasks, drop out of every view's batch selection */
+  isCut(id: string): boolean {
+    return this.cutIds.has(id);
+  }
+
+  addTaskMenuItems(menu: Menu, t: TaskNode) {
+    addViewMenuItems(this, menu, t);
+  }
+
+  forgetTasks(ids: string[]) {
+    for (const set of this.batchSelections.values()) for (const id of ids) set.delete(id);
+  }
+
+  defaultTag(): string | null {
+    return this.activeTag;
+  }
+
+  defaultList(): string | null {
+    return this.filterOrLastList();
+  }
+
+  openAddModal(opts: AddModalOptions) {
+    this.openContextAddModal(opts);
   }
 }

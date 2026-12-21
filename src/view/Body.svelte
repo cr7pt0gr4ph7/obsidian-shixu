@@ -13,6 +13,7 @@
   import ScheduleBoard from "./boards/ScheduleBoard.svelte";
   import SingleListBoard from "./boards/SingleListBoard.svelte";
   import StatsBoard from "./boards/StatsBoard.svelte";
+  import GoalBoard from "./goals/GoalBoard.svelte";
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
@@ -34,10 +35,10 @@
 
   const boardClass = $derived.by(() => {
     switch (ctx.section) {
-      case "list":
+      case "all":
         return kanban ? "" : "sx-single-col-board";
       case "single-list":
-      case "undated":
+      case "unscheduled":
       case "schedule":
       case "day":
       case "week":
@@ -46,6 +47,8 @@
         return "sx-month-board";
       case "stats":
         return "sx-stats-board";
+      case "goals":
+        return "sx-single-col-board sx-goals-board";
       default:
         return "";
     }
@@ -56,8 +59,10 @@
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
 
-  // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view)
-  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memo" && ctx.section !== "stats" && !ctx.batchMode);
+  // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view). Turning batch mode on
+  // closes it, but "Edit details" in a row's menu opens it in batch mode too, over the kept selection
+  // @tg: implements:: [[openspec:task-rows#Edit details in batch mode]]
+  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "stats");
   const hit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
@@ -130,15 +135,15 @@
 <div class="sx-body" class:has-other-matches={belowBoard}>
   <div class="sx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
   <div class="sx-board {boardClass}" bind:this={board}>
-    {#if ctx.section === "list"}
+    {#if ctx.section === "all"}
       {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
     {:else if ctx.section === "single-list"}
       <SingleListBoard {ctx} />
-    {:else if ctx.section === "undated"}
+    {:else if ctx.section === "unscheduled"}
       <UndatedBoard {ctx} />
-    {:else if ctx.section === "repeat"}
+    {:else if ctx.section === "recurring"}
       <RepeatBoard {ctx} />
-    {:else if ctx.section === "quadrant"}
+    {:else if ctx.section === "matrix"}
       <QuadrantBoard {ctx} />
     {:else if ctx.section === "schedule"}
       <ScheduleBoard {ctx} />
@@ -148,10 +153,12 @@
       <DayBoard {ctx} />
     {:else if ctx.section === "week"}
       <WeekBoard {ctx} />
-    {:else if ctx.section === "memo"}
+    {:else if ctx.section === "memos"}
       <MemoBoard {ctx} />
     {:else if ctx.section === "stats"}
       <StatsBoard {ctx} />
+    {:else if ctx.section === "goals"}
+      <GoalBoard {ctx} />
     {/if}
   </div>
   {#if belowBoard}<OtherMatches {ctx} />{/if}

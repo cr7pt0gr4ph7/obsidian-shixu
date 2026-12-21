@@ -73,3 +73,10 @@ jsdom has no layout and no hit testing. The tests click the row's own element, w
 
 - Spec: `openspec/specs/task-rows/spec.md`, requirement "Row frame", scenario "Glow is clickable".
 - Test in `test/ui/task-rows.test.ts`, under "row frame": "gives a selected row a hit ring over its border and glow".
+
+## The list dashboard is checked without Bases
+
+jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and check its filters, columns, views and the "overdue" formula (`note.shixu_next_due` before `today()`), and that no list file is written when the day changes. They do not check that Bases shows the table and the cards, that the properties show as numbers and dates, that "Overdue" is ticked for a list with a past date, or that the cards are sorted by next due date. Check this in real Obsidian 1.9 or later with Bases enabled.
+
+- Spec: `openspec/specs/list-figures/spec.md`, requirement "List dashboard", scenarios "Create the dashboard" and "Overdue without a file change".
+- Tests in `test/ui/list-figures.test.ts`, under "list dashboard".

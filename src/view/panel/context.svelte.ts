@@ -1,0 +1,49 @@
+// Row host of the Today panel: no batch mode, no dragging, tags and lists not clickable, and a click on a row (or
+// "Edit details") opens the task's details in a dialog instead of a drawer. The panel's own state: its expanded
+// done list and its collapsed cards; its day span is a setting of its own.
+import { App } from "obsidian";
+import { SvelteSet } from "svelte/reactivity";
+import type { TaskStore } from "../../store";
+import { TaskHost } from "../host.svelte";
+import { TaskDetailModal } from "../modals/taskDetail";
+
+// The row host's defaults are the panel's behavior: no batch mode, dragging or tag filters, the shelf offered, and
+// new tasks without the Shixu view's tag and list filters
+// @tg: implements:: [[openspec:today-panel#Task rows in the Today panel]]
+// @tg: implements:: [[openspec:today-panel#Adding tasks in the Today panel]]
+export class TodayPanelContext extends TaskHost {
+  /** Whether today's done list is shown, apart from the one of "My day" */
+  progressExpanded = $state(false);
+  /** Later cards whose tasks are hidden, by date */
+  readonly collapsedCards = new SvelteSet<string>();
+
+  constructor(
+    app: App,
+    contentEl: HTMLElement,
+    store: TaskStore,
+    readonly saveSettings: () => Promise<void>,
+    /** Open the Shixu view on "My day" */
+    readonly openMyDay: () => void
+  ) {
+    super(app, contentEl, store);
+  }
+
+  /** The number of day cards: "Today only" (1), "3 days" or "7 days" */
+  daySpan(): 1 | 3 | 7 {
+    const s = this.store.getSettings().todayPanelDaySpan;
+    return s === 3 || s === 7 ? s : 1;
+  }
+
+  // @tg: implements:: [[openspec:today-panel#Today panel content]]
+  async setDaySpan(span: 1 | 3 | 7) {
+    this.store.getSettings().todayPanelDaySpan = span;
+    this.refresh();
+    await this.saveSettings();
+  }
+
+  /** Details open in a dialog over the workspace; the Shixu view and its selection are left as they are */
+  // @tg: implements:: [[openspec:today-panel#Task details from the panel]]
+  selectTask(id: string) {
+    new TaskDetailModal(this.app, this.store, id).open();
+  }
+}

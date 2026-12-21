@@ -67,15 +67,12 @@ The user set the scope: only a default date and default tags, both in the list f
    ([[constraints#Obsidian tag syntax]]) are skipped. Written: a flow list without `#`,
    `default-tags: [out, errand]`; a tag YAML would not read back as the same string (`true`, `1e3`)
    is written in double quotes. Follows [[decisions#Read leniently, write canonically]].
-5. **The line editor learns to replace a multi-line property and to remove one.** Obsidian's
-   Properties editor writes lists in block style (`default-tags:` followed by `  - out` lines). When
-   the plugin writes a property it replaces the property's line together with its continuation
-   lines (the following lines that are indented or start with `- `), but only when the property's
-   own line holds no value (nothing or a comment after the colon) or starts a block scalar (`|`,
-   `>`), so an indented line after a one-line value stays; when a default is cleared it removes
-   them. A frontmatter left without any line is kept as an empty block (`---` directly followed by
-   `---`), which the reader now also recognizes as frontmatter. Every other line
-   stays byte for byte, as [[decisions#List appearance in the frontmatter]] requires.
+5. **A default is replaced or removed with its block-list lines.** Obsidian's Properties editor
+   writes lists in block style (`default-tags:` followed by `  - out` lines). The plugin writes and
+   removes a default with the line editor the goals of a list use (`replaceFrontmatterProp`): the
+   property's line goes together with the indented and `- ` lines below it, and a frontmatter left
+   without any line is removed. Every other line stays byte for byte, as
+   [[decisions#List appearance in the frontmatter]] requires.
 6. **"Apply" writes only what the user changed.** The dialog compares each of its four values with
    the value it opened with and passes only the changed ones on. An unchanged automatic color or
    name-based icon is therefore not written, which the old "always write both" would do as soon as

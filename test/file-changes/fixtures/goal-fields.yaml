@@ -1,0 +1,50 @@
+# @tg: verifies:: [[openspec:task-file-format#Goal field#Several goal fields]]
+# @tg: verifies:: [[openspec:task-file-format#Goal field#Goal field on a subtask]]
+description: Goal fields of a task and a subtask are kept in their order when the list is saved, and a removed link goes
+changes:
+  - type: complete
+    text: "- [ ] filler"
+  - type: update
+    text: Port the parser
+    data: { goals: [Learn Rust] }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] Port the parser [goal::[[Ship v2]]] #dev [goal::[[Learn Rust]]] 📅 2026-12-20
+      - [ ] Release
+        - [ ] Write changelog [goal::[[Ship v2]]]
+      - [ ] filler
+    after: |
+      # Home
+
+      - [ ] Port the parser #dev 📅 2026-12-20 [goal::[[Learn Rust]]]
+      - [ ] Release
+        - [ ] Write changelog [goal::[[Ship v2]]]
+      - [x] filler ✅ 2026-12-05
+tasks:
+  before:
+    Home.md:
+      - title: Port the parser
+        due: 2026-12-20
+        tags: [dev]
+        goals: [Ship v2, Learn Rust]
+      - title: Release
+        subtasks:
+          - title: Write changelog
+            goals: [Ship v2]
+      - title: filler
+  after:
+    Home.md:
+      - title: Port the parser
+        due: 2026-12-20
+        tags: [dev]
+        goals: [Learn Rust]
+      - title: Release
+        subtasks:
+          - title: Write changelog
+            goals: [Ship v2]
+      - title: filler
+        status: x
+        completedAt: 2026-12-05

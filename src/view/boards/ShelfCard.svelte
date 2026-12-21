@@ -6,6 +6,7 @@
   import ColCount from "../ColCount.svelte";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { matchesQuery } from "../filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
 
@@ -39,6 +40,7 @@
       <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
       <span class="sx-day-card-title">{tr("view.shelvedTasks")}</span>
       <ColCount n={shelf.open} />
+      <BatchChip {ctx} tasks={shelf.rows.map((r) => r.task)} />
     </div>
     {#if !collapsed}
       <div class="sx-day-card-body">

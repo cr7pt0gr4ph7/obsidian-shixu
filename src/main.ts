@@ -1,4 +1,4 @@
-import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
+import { Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { setQuickAddLanguages } from "./parser/quickAdd";
@@ -6,26 +6,47 @@ import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
 import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
-import { buildDailyMarkdownReport } from "./stats";
-import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
+import { ConfirmModal } from "./view/modals/confirm";
+import { TextPromptModal } from "./view/modals/prompt";
+import { createListDashboard, dashboardPath } from "./dashboard";
+import { copyDailyReport } from "./view/header/actions";
+import { obsidianCommands, type CommandHost } from "./commands";
+import { DEFAULT_SETTINGS, STATUS_BAR_CLICKS, ShixuSettings, resolveInitialSettings, toPlatformChoice, validNeglectDays, type StatusBarClick } from "./settings";
 import {
   DAY_EMOJIS,
   TaskStore,
   isInFolder,
+  isRootFolder,
   setDayEmoji,
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
+  setSubtaskIndent,
+  SUBTASK_INDENTS,
+  type TaskNode,
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
+import { statusBarText, todaySummary } from "./today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
-import type { Section } from "./view/sections";
+import { toSectionName, type Section } from "./view/sections";
+import { createQueryApi, type ShixuQueryApi } from "./query";
+import { HintManager } from "./hints/manager";
+import { HINTS } from "./hints/definitions";
+import { activeHints, setActiveHints } from "./hints/index";
+import { normalizeHintSettings } from "./hints/state";
 
-export default class ShixuPlugin extends Plugin {
+export default class ShixuPlugin extends Plugin implements CommandHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
+  /** Query functions for other plugins: `app.plugins.plugins.shixu.api` (see docs/internals/search.md) */
+  readonly api: ShixuQueryApi<TaskNode> = createQueryApi(
+    () => this.store?.lists ?? [],
+    () => today(),
+    () => this.settings.contexts || []
+  );
   private reloadTimer: number | null = null;
   /** The first load of the task lists, with its automatic postponing; null until it starts */
   private firstLoad: Promise<void> | null = null;
@@ -38,12 +59,19 @@ export default class ShixuPlugin extends Plugin {
   /** The ids of the commands `addCommands` added */
   private commandIds: string[] = [];
   private settingTab: ShixuSettingTab | null = null;
+  /** The status bar item with today's progress (desktop only), while the setting shows it */
+  private statusBarEl: HTMLElement | null = null;
+  /** Usage hints: feature code reports events with `hints.events.trigger(name, data)` */
+  hints!: HintManager;
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
+    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
+    setActiveHints(this.hints);
+    this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
@@ -52,7 +80,7 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]]
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:aac0fb08aa52"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
@@ -62,17 +90,38 @@ export default class ShixuPlugin extends Plugin {
       (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings())
     );
 
+    this.registerView(
+      VIEW_TYPE_TODAY,
+      (leaf) => new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"))
+    );
+
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
+    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:aac0fb08aa52"}
+    this.registerDomEvent(this.ribbonEl, "contextmenu", (ev: MouseEvent) => {
+      ev.preventDefault();
+      const menu = new Menu();
+      menu.addItem((m) => m.setTitle(tr("command.openTaskPanel")).setIcon("calendar-check").onClick(() => void this.activate()));
+      menu.addItem((m) => m.setTitle(tr("command.openTodayPanel")).setIcon("sun").onClick(() => void this.openTodayPanel()));
+      menu.showAtMouseEvent(ev);
+    });
     this.addCommands();
+
+    // Today's progress in the status bar: follows every change of the tasks and a new day
+    this.registerEvent(this.store.on("update", () => this.updateStatusBar()));
+    this.registerEvent(this.store.on("day-change", () => this.updateStatusBar()));
+    this.register(() => this.removeStatusBar());
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
-      if (!inTaskFolder && !inMemoFolder) return;
-      this.scheduleReload(inTaskFolder);
+      // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:bc3b17deb040"}
+      const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
+      if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
+      this.scheduleReload(inTaskFolder || inGoalFolder);
     };
 
     this.registerEvent(this.app.vault.on("modify", (f) => onVaultChange(f)));
@@ -86,10 +135,16 @@ export default class ShixuPlugin extends Plugin {
     // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
     // and check for a new day every minute
     this.app.workspace.onLayoutReady(() => {
-      void this.ensureTasksLoaded();
+      void this.ensureTasksLoaded().then(() => this.updateStatusBar());
     });
     this.currentDay = today();
-    this.registerInterval(window.setInterval(() => void this.checkDayRollover(), 60000));
+    // Every minute: a new day, and the next timed task of the status bar item whose time may have passed
+    this.registerInterval(
+      window.setInterval(() => {
+        void this.checkDayRollover();
+        this.updateStatusBar();
+      }, 60000)
+    );
   }
 
   /** The plugin's commands, with names in the interface language */
@@ -99,9 +154,10 @@ export default class ShixuPlugin extends Plugin {
       this.addCommand(command);
     };
     add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
+    add({ id: "open-today-panel", name: tr("command.openTodayPanel"), callback: () => void this.openTodayPanel() });
     add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
-    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
-    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
+    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("all") });
+    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("matrix") });
     add({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
     add({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
     add({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
@@ -116,21 +172,97 @@ export default class ShixuPlugin extends Plugin {
         })();
       },
     });
+    // Offered only while "Write list figures to frontmatter" is on
+    add({
+      id: "update-list-figures",
+      name: tr("command.updateListFigures"),
+      checkCallback: (checking) => {
+        if (!this.settings.listFiguresInFrontmatter) return false;
+        if (!checking) void this.confirmUpdateListFigures();
+        return true;
+      },
+    });
+    add({
+      id: "create-list-dashboard",
+      name: tr("command.createListDashboard"),
+      checkCallback: (checking) => {
+        if (!this.settings.listFiguresInFrontmatter) return false;
+        if (!checking) void this.promptListDashboard();
+        return true;
+      },
+    });
     add({
       id: "copy-daily-report",
       name: tr("common.copyDailyReport"),
       callback: () => {
         void (async () => {
           await this.ensureTasksLoaded();
-          try {
-            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
-            new Notice(tr("common.dailyReportCopiedToClipboard"));
-          } catch {
-            new Notice(tr("common.dailyReportGenerated"));
-          }
+          await copyDailyReport(this.store);
         })();
       },
     });
+    // The commands added later: section, search and report commands, and those for the view and its selected task
+    for (const command of obsidianCommands(this)) add(command);
+  }
+
+  /**
+   * Ask whether to write the list figures to all list files, then write them and say how many files changed. `later`
+   * names the button that declines ("Later" when the setting was just turned on, else "Cancel").
+   */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async confirmUpdateListFigures(later = false) {
+    await this.ensureTasksLoaded();
+    const count = this.store.listsWithFiles().length;
+    new ConfirmModal(this.app, {
+      title: tr("command.updateListFigures"),
+      message: tr("figures.writeConfirm", { count }),
+      confirmText: tr(later ? "figures.writeNow" : "figures.update"),
+      cancelText: later ? tr("figures.later") : undefined,
+      onConfirm: async () => {
+        const written = await this.store.updateAllListFigures();
+        new Notice(written ? tr("figures.written", { count: written }) : tr("figures.upToDate"));
+      },
+    }).open();
+  }
+
+  /**
+   * Ask whether to remove the list figures from all list files, then remove them and say how many files changed.
+   * `keep` names the button that declines ("Keep" when the setting was just turned off, else "Cancel"); then a vault
+   * without figures is not asked about.
+   */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async confirmRemoveListFigures(keep = false) {
+    await this.ensureTasksLoaded();
+    if (keep && this.store.countListsWithFigures() === 0) return;
+    const count = this.store.listsWithFiles().length;
+    new ConfirmModal(this.app, {
+      title: tr("settings.listFiguresRemove"),
+      message: tr("figures.removeConfirm", { count }),
+      confirmText: tr("figures.remove"),
+      cancelText: keep ? tr("figures.keep") : undefined,
+      danger: true,
+      onConfirm: async () => {
+        const removed = await this.store.removeAllListFigures();
+        new Notice(removed ? tr("figures.removed", { count: removed }) : tr("figures.noneToRemove"));
+      },
+    }).open();
+  }
+
+  /** Ask for the path of the list dashboard (prefilled with `Lists.base` in the task folder), then create and open it */
+  // @tg: implements:: [[openspec:list-figures#List dashboard]]
+  promptListDashboard() {
+    const folder = this.settings.folder;
+    new TextPromptModal(this.app, {
+      title: tr("dashboard.pathTitle"),
+      placeholder: tr("dashboard.pathPlaceholder"),
+      initial: isRootFolder(folder) ? "Lists.base" : `${folder}/Lists.base`,
+      confirmText: tr("dashboard.create"),
+      onSubmit: async (value) => {
+        const path = dashboardPath(value);
+        const { created } = await createListDashboard(this.app, path, folder);
+        if (!created) new Notice(tr("dashboard.exists", { name: path.slice(path.lastIndexOf("/") + 1) }));
+      },
+    }).open();
   }
 
   /**
@@ -155,6 +287,10 @@ export default class ShixuPlugin extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
       if (leaf.view instanceof ShixuView) await leaf.view.remount();
     }
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
+      if (leaf.view instanceof TodayPanelView) await leaf.view.remount();
+    }
+    this.updateStatusBar();
   }
 
   /**
@@ -193,12 +329,17 @@ export default class ShixuPlugin extends Plugin {
     settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
     // Was a toggle before it could be limited to desktop or mobile devices
     settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
+    settings.batchSelectionScope = loaded.batchSelectionScope === "global" ? "global" : "view";
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.batchCheckboxListColor = toPlatformChoice(loaded.batchCheckboxListColor, DEFAULT_SETTINGS.batchCheckboxListColor);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
+    settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
+    settings.goalNames = Object.assign({}, loaded.goalNames || DEFAULT_SETTINGS.goalNames);
+    settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
     settings.emojiShorthands = loaded.emojiShorthands === true;
+    settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = loaded.groupTasks === true;
     settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
@@ -206,18 +347,26 @@ export default class ShixuPlugin extends Plugin {
     settings.contexts = normalizeContexts(loaded.contexts);
     settings.activeContext = validChoice(loaded.activeContext, settings.contexts);
     settings.contextSort = validContextSort(loaded.contextSort);
+    // Names saved by earlier versions are read as their new names; written with the next save of the settings
+    settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
+    settings.statusBarProgress = loaded.statusBarProgress !== false;
+    settings.statusBarClick = STATUS_BAR_CLICKS.includes(loaded.statusBarClick as StatusBarClick) ? loaded.statusBarClick! : DEFAULT_SETTINGS.statusBarClick;
+    settings.todayPanelDaySpan = [1, 3, 7].includes(loaded.todayPanelDaySpan as number) ? loaded.todayPanelDaySpan! : DEFAULT_SETTINGS.todayPanelDaySpan;
+    settings.hints = normalizeHintSettings(loaded.hints);
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
     Object.assign(settings, initial);
     if (!DAY_EMOJIS.includes(settings.dayEmoji)) settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
+    if (!SUBTASK_INDENTS.includes(settings.subtaskIndent)) settings.subtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
 
     this.settings = settings;
     setFieldNames(settings.fieldNames);
     setEmojiShorthands(settings.emojiShorthands);
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
+    setSubtaskIndent(settings.subtaskIndent);
     setQuickAddLanguages(settings.quickAddLanguages);
     setStableSuggestPopups(settings.stableSuggestPopups);
     return Object.keys(initial).length > 0;
@@ -237,7 +386,14 @@ export default class ShixuPlugin extends Plugin {
     const next = this.settings;
     const changed = (key: keyof ShixuSettings) => JSON.stringify(prev[key]) !== JSON.stringify(next[key]);
     const folderChanged = changed("folder");
-    const reread = folderChanged || changed("memoFolder") || changed("fieldNames") || changed("emojiShorthands") || changed("dayEmoji");
+    const reread =
+      folderChanged ||
+      changed("memoFolder") ||
+      changed("goalFolder") ||
+      changed("goalNames") ||
+      changed("fieldNames") ||
+      changed("emojiShorthands") ||
+      changed("dayEmoji");
     // Before the first load of the lists nothing has been read with the old settings yet
     if (reread && this.firstLoad !== null) {
       await this.ensureTasksLoaded();
@@ -290,6 +446,8 @@ export default class ShixuPlugin extends Plugin {
   }
 
   onunload() {
+    this.hints?.dispose();
+    if (activeHints() === this.hints) setActiveHints(null);
     unregisterIcons(this.addedIcons);
     this.addedIcons = [];
     this.store?.writes.dispose();
@@ -318,8 +476,9 @@ export default class ShixuPlugin extends Plugin {
     setting.openTabById(this.manifest.id);
   }
 
+  /** Open the Shixu view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */
   // @tg: implements:: [[openspec:main-view#Opening the view]]
-  private async activate(section?: Section) {
+  async activate(section?: Section): Promise<ShixuView | null> {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = null;
     const leaves = workspace.getLeavesOfType(VIEW_TYPE_SHIXU);
@@ -333,12 +492,81 @@ export default class ShixuPlugin extends Plugin {
     // revealLeaf only brings the tab to the front; the active tab is still the previous one (e.g. a note):
     // pressing Escape then makes Obsidian switch back to that tab. Make this view active and focus it
     workspace.setActiveLeaf(leaf, { focus: true });
-    if (section && leaf.view instanceof ShixuView) {
-      leaf.view.setSection(section);
+    if (!(leaf.view instanceof ShixuView)) return null;
+    if (section) leaf.view.setSection(section);
+    return leaf.view;
+  }
+
+  /**
+   * Open the Today panel in the right sidebar, or reveal it where it is (only one exists); the Shixu view is left as
+   * it is. On phones the right sidebar is Obsidian's right drawer.
+   */
+  // @tg: implements:: [[openspec:today-panel#Opening the Today panel]]
+  // @tg: implements:: [[openspec:today-panel#Today panel on phones]]
+  async openTodayPanel() {
+    const { workspace } = this.app;
+    let leaf: WorkspaceLeaf | null = workspace.getLeavesOfType(VIEW_TYPE_TODAY)[0] ?? null;
+    if (!leaf) {
+      leaf = workspace.getRightLeaf(false);
+      if (!leaf) return;
+      await leaf.setViewState({ type: VIEW_TYPE_TODAY, active: true });
     }
+    await workspace.revealLeaf(leaf);
+  }
+
+  /** What a click on the status bar item opens, as the setting chooses */
+  // @tg: implements:: [[openspec:status-bar#Clicking the status bar item]] {reviewed: "fp:41fccc3cacd9"}
+  private onStatusBarClick() {
+    if (this.settings.statusBarClick === "day") void this.activate("day");
+    else void this.openTodayPanel();
+  }
+
+  /**
+   * Show today's progress in the status bar item, add it when the setting is turned on, or hide it on a day without
+   * tasks. Phones have no status bar.
+   */
+  // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
+  // @tg: implements:: [[openspec:status-bar#Status bar item stays up to date]]
+  // @tg: implements:: [[decisions#Status bar item with a chosen click action]]
+  updateStatusBar() {
+    if (Platform.isMobile || this.settings.statusBarProgress === false || this.firstLoad === null) {
+      this.removeStatusBar();
+      return;
+    }
+    if (!this.statusBarEl) {
+      const el = this.addStatusBarItem();
+      el.addClass("sx-status-bar", "mod-clickable");
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.addEventListener("click", () => this.onStatusBarClick());
+      el.addEventListener("keydown", (ev: KeyboardEvent) => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        this.onStatusBarClick();
+      });
+      this.statusBarEl = el;
+    }
+    const d = new Date();
+    const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const summary = todaySummary(this.store.lists, this.settings, today(), now);
+    const text = statusBarText(summary);
+    this.statusBarEl.toggleClass("is-hidden", text === null);
+    this.statusBarEl.style.display = text === null ? "none" : "";
+    this.statusBarEl.setText(text ?? "");
+    setTooltip(this.statusBarEl, summary.tooltip, { placement: "top" });
+  }
+
+  private removeStatusBar() {
+    this.statusBarEl?.remove();
+    this.statusBarEl = null;
   }
 
   async saveSettings() {
     await this.saveData(this.settings);
+    // The status bar item and the Today panel follow the settings saved from the view or the settings tab at once
+    this.updateStatusBar();
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
+      if (leaf.view instanceof TodayPanelView) leaf.view.ctx.refresh();
+    }
   }
 }

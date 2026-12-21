@@ -8,6 +8,8 @@ import type { ShixuViewContext } from "../context.svelte";
 const RAIL_MIN_WIDTH = 150;
 const RAIL_MAX_WIDTH = 480;
 export const RAIL_DEFAULT_WIDTH = 196;
+/** Width of the handle at the left edge of the view that shows a hidden sidebar again */
+export const RAIL_HANDLE_WIDTH = 12;
 
 // @tg: implements:: [[openspec:sidebar#Resizable sidebar]]
 export function clampRailWidth(w: unknown): number {
@@ -83,20 +85,22 @@ export function sectionCount(ctx: ShixuViewContext, key: Section): number | null
     return n;
   };
   switch (key) {
-    case "list":
+    case "all":
       return each(() => true);
-    case "quadrant":
+    case "matrix":
       return each((t) => t.important || t.urgent);
     case "schedule":
       return each((t) => taskCoversDate(t, now) && !!t.time);
-    case "undated":
+    case "unscheduled":
       return each(isUnscheduled);
     case "day":
       return each((t) => taskCoversDate(t, now) || !!(t.due && t.due < now));
-    case "repeat":
+    case "recurring":
       return each((t) => !!t.repeat);
-    case "memo":
+    case "memos":
       return ctx.store.memoFiles().length;
+    case "goals":
+      return ctx.store.activeGoals().length;
     default:
       return null;
   }
