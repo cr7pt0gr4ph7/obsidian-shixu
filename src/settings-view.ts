@@ -125,6 +125,12 @@ export class ShixuSettingTab extends PluginSettingTab {
     else this.display();
   }
 
+  /** Show settings that were changed outside the tab (e.g. a synced data.json), if the tab is open */
+  // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
+  refreshIfShown() {
+    if (this.containerEl.isConnected) this.refresh();
+  }
+
   // @tg: implements:: [[decisions#Settings tab from setting definitions]]
   /**
    * Compatibility rendering for Obsidian before 1.13, which calls `display()` instead of rendering
