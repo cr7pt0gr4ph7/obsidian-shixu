@@ -60,6 +60,9 @@
       settings' help text. Verify: `test/i18n.test.ts` passes.
 - [x] 3.4 Export move up, move down, cut, copy and paste so that the change for hotkey commands can
       register them, without default hotkeys.
+- [x] 3.5 Register them as the commands `task-move-up`, `task-move-down`, `task-cut`, `task-copy` and
+      `view-paste` (the change for hotkey commands was merged first). Verify: the scenarios of
+      commands "Clipboard and keyboard move commands" and the command id fixture.
 
 ## 4. Traceability and docs
 

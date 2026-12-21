@@ -36,9 +36,9 @@ Constraints the design must respect:
 
 **Non-Goals:**
 
-- Commands and default hotkeys: the change for hotkey commands owns the command list. This change
-  makes move up, move down, cut, copy and paste callable so that it can register them, and asks it
-  not to give them default hotkeys (see "Clipboard events instead of key handlers").
+- Default hotkeys: the commands for move up, move down, cut, copy and paste have none (see
+  "Clipboard events instead of key handlers"). The commands themselves were first left to the change
+  for hotkey commands; since that change was merged first, they are added here.
 - Turning plain text into tasks: the change for pasting many tasks adds the preview. Until then
   such text creates nothing.
 - Tab and Shift+Tab for subtask depth, and a "Duplicate" menu entry.

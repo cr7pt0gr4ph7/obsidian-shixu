@@ -49,7 +49,12 @@
     "toggleSidebar": "切换侧边栏",
     "toggleUrgent": "切换所选事项的紧急标记",
     "undo": "撤销上一步操作",
-    "updateListFigures": "更新清单统计"
+    "updateListFigures": "更新清单统计",
+    "moveUp": "上移所选事项",
+    "moveDown": "下移所选事项",
+    "cut": "剪切所选事项",
+    "copy": "复制所选事项",
+    "paste": "粘贴事项"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -543,7 +548,7 @@
     "delete": "删除「{{title}}」",
     "deleteTasks_other": "批量删除 {{count}} 条事项",
     "edit": "修改「{{title}}」",
-    "editTasks_other": "修改 {{count}} 条任务",
+    "editTasks_other": "批量修改 {{count}} 条事项",
     "failTasks_other": "批量标记失败 {{count}} 条事项",
     "markFailed": "标记失败「{{title}}」",
     "move": "移动「{{title}}」到「{{targetName}}」",
@@ -554,7 +559,7 @@
     "postponeOverdue": "全部过期事项顺延到今天",
     "reopen": "重新打开「{{title}}」",
     "reorder": "调整「{{title}}」顺序",
-    "reorderTasks_other": "调整 {{count}} 条任务顺序",
+    "reorderTasks_other": "批量调整 {{count}} 条事项顺序",
     "reopenTasks_other": "批量重新打开 {{count}} 条事项",
     "reschedule": "改期「{{title}}」",
     "rescheduleTasks_other": "批量改期 {{count}} 条事项",
@@ -564,10 +569,8 @@
     "shelveTasks_other": "将 {{count}} 条事项移入搁置",
     "unshelve": "将「{{title}}」移出搁置",
     "unshelveTasks_other": "将 {{count}} 条事项移出搁置",
-    "editTasks_other": "批量修改 {{count}} 条事项",
     "paste": "粘贴「{{title}}」",
-    "pasteTasks_other": "批量粘贴 {{count}} 条事项",
-    "reorderTasks_other": "批量调整 {{count}} 条事项顺序"
+    "pasteTasks_other": "批量粘贴 {{count}} 条事项"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",

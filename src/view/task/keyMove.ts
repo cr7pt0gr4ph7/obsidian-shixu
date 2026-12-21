@@ -70,6 +70,21 @@ function reveal(ctx: ShixuViewContext, id: string) {
 }
 
 /**
+ * Whether Alt+↑/↓ can move the open task `t` on the current board: a subtask on every board, a top-level task where
+ * tasks have a manual order and in "Matrix". The commands "Move selected task up/down" are available then
+ */
+// @tg: implements:: [[openspec:commands#Clipboard and keyboard move commands]]
+export function keyMoveApplies(ctx: ShixuViewContext, t: TaskNode): boolean {
+  if (t.status !== " ") return false;
+  return !!ctx.store.parentOf(t.id) || boardMoves(ctx);
+}
+
+/** Whether the board moves top-level tasks with Alt+↑/↓ (reordering them, or changing the quadrant in "Matrix") */
+export function boardMoves(ctx: ShixuViewContext): boolean {
+  return !UNORDERED.has(ctx.section) && ctx.section !== "stats" && ctx.section !== "memos";
+}
+
+/**
  * Whether the task menu of `t` offers "Move up" and "Move down": open tasks shown in a card whose tasks Alt+↑/↓
  * reorder (subtasks move among their siblings on every board)
  */

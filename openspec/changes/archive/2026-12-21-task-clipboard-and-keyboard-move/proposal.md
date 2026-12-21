@@ -39,8 +39,11 @@ take task lines from a note onto a board.
 - **Escape** gets one more layer: it cancels a pending cut before it leaves batch mode.
 - Alt+↑ and Alt+↓ no longer change the selection (today they select like `↑` and `↓`).
 
-Not part of this change: commands for these actions (the change for hotkey commands owns the command
-list; this change only makes the actions callable), turning pasted plain text into tasks through a
+- **Commands** "Move selected task up", "Move selected task down", "Cut selected tasks", "Copy
+  selected tasks" and "Paste tasks", without default hotkeys. They were left to the change for hotkey
+  commands at first; that change was merged first, so the user had them added here.
+
+Not part of this change: default hotkeys for these commands, turning pasted plain text into tasks through a
 preview (the change for pasting many tasks), Tab and Shift+Tab for subtask depth, and a "Duplicate"
 entry (copy, then paste with the task still selected, already gives a duplicate right after it).
 
@@ -63,6 +66,8 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
   "My month" and quadrants a `⋯` button.
 - `matrix-board`: a new requirement for changing the priority with Alt+↑/↓.
 - `task-lists`: "List menu" gains "Paste".
+- `commands`: new requirement "Clipboard and keyboard move commands"; "Commands and their ids" gains
+  five ids and "Task commands in batch mode" the batch forms of the new task commands.
 
 ## Impact
 

@@ -49,7 +49,12 @@
     "toggleSidebar": "Toggle sidebar",
     "toggleUrgent": "Toggle urgent on selected task",
     "undo": "Undo last change",
-    "updateListFigures": "Update list figures"
+    "updateListFigures": "Update list figures",
+    "moveUp": "Move selected task up",
+    "moveDown": "Move selected task down",
+    "cut": "Cut selected tasks",
+    "copy": "Copy selected tasks",
+    "paste": "Paste tasks"
   },
   "common": {
     "aListNamedAlreadyExists": "A list named \"{{name}}\" already exists",
@@ -585,13 +590,9 @@
     "unshelve": "move \"{{title}}\" out of the shelf",
     "unshelveTasks_one": "move {{count}} task out of the shelf",
     "unshelveTasks_other": "move {{count}} tasks out of the shelf",
-    "editTasks_one": "edit {{count}} task",
-    "editTasks_other": "edit {{count}} tasks",
     "paste": "paste \"{{title}}\"",
     "pasteTasks_one": "paste {{count}} task",
-    "pasteTasks_other": "paste {{count}} tasks",
-    "reorderTasks_one": "reorder {{count}} task",
-    "reorderTasks_other": "reorder {{count}} tasks"
+    "pasteTasks_other": "paste {{count}} tasks"
   },
   "view": {
     "activeDays_one": "{{count}} active day",

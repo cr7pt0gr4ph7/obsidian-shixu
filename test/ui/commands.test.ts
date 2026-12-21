@@ -594,6 +594,77 @@ describe("commands", () => {
     });
   });
 
+  describe("clipboard and keyboard move commands", () => {
+    // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Move down by command]]
+    it("moves the selected task down and keeps it selected", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { ...ALL, sortMode: "manual" } });
+      await select(h, "a");
+      const id = h.ctx.selectedId;
+      await h.runCommand("Move selected task down");
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "- [ ] c"]);
+      expect(h.ctx.selectedId).toBe(id);
+      await h.runCommand("Move selected task up");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Cut and paste by command]]
+    it("cuts a task and pastes it after the selected task of another list", async () => {
+      const h = await setup({ files: { Work: "- [ ] a", Home: "- [ ] b" }, settings: ALL });
+      await select(h, "a");
+      await h.runCommand("Cut selected tasks");
+      expect(h.row("a").classList).toContain("is-cut");
+      await select(h, "b");
+      await h.runCommand("Paste tasks");
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Copy the ticked tasks]]
+    it("copies the ticked tasks and ends batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+      await tick(h, "a", "b");
+      await h.runCommand("Copy selected tasks");
+      expect(h.clipboard.text).toBe("- [ ] a\n- [ ] b");
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Task commands in batch mode]]
+    it("moves the ticked tasks as a block and keeps batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { ...ALL, sortMode: "manual" } });
+      await tick(h, "a", "b");
+      await h.runCommand("Move selected task down");
+      expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Paste with nothing selected]]
+    it("pastes into the shown list with nothing selected", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.railItem("Home"));
+      h.clipboard.text = "- [ ] x";
+      expect(h.ctx.selectedId).toBeNull();
+      await h.runCommand("Paste tasks");
+      expect(h.lines("Home")).toEqual(["- [ ] x"]);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Not offered in Recurring]]
+    it("offers no move and no paste command in Recurring", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "recurring" } });
+      await select(h, "a");
+      expect(h.palette).not.toContain("Move selected task up");
+      expect(h.palette).not.toContain("Paste tasks");
+      expect(h.palette).toContain("Copy selected tasks");
+    });
+
+    it("offers no move command for a completed task", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      await select(h, "a");
+      expect(h.palette).not.toContain("Move selected task down");
+      expect(h.palette).toContain("Cut selected tasks");
+    });
+  });
+
   describe("list picker", () => {
     const files = { Inbox: "- [ ] Call Anna", Work: "- [ ] report", Home: "- [ ] dishes" };
     const settings = { ...ALL, listOrder: ["Inbox", "Work", "Home"] };

@@ -33,6 +33,8 @@ import {
   toggleFlag,
 } from "./view/task/actions";
 import { batchSelection } from "./view/task/batchSelect";
+import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
+import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
 import { ShixuView } from "./view/view";
 
 /** What the commands need from the plugin */
@@ -266,6 +268,38 @@ export const COMMANDS: readonly CommandDef[] = [
     name: () => tr("command.openInFile"),
     single: { run: (ctx, t) => openInFile(ctx, t.id) },
   },
+
+  // ---------- Keyboard moves and the clipboard ----------
+  // @tg: implements:: [[openspec:commands#Clipboard and keyboard move commands]]
+  {
+    scope: "task",
+    id: "task-move-up",
+    name: () => tr("command.moveUp"),
+    single: { available: keyMoveApplies, run: (ctx, t) => moveSelection(ctx, -1, { id: t.id }) },
+    batch: { available: boardMoves, run: (ctx) => moveSelection(ctx, -1) },
+  },
+  {
+    scope: "task",
+    id: "task-move-down",
+    name: () => tr("command.moveDown"),
+    single: { available: keyMoveApplies, run: (ctx, t) => moveSelection(ctx, 1, { id: t.id }) },
+    batch: { available: boardMoves, run: (ctx) => moveSelection(ctx, 1) },
+  },
+  {
+    scope: "task",
+    id: "task-cut",
+    name: () => tr("command.cut"),
+    single: { run: (ctx, t) => copyToClipboard(ctx, true, t.id) },
+    batch: { run: (ctx) => copyToClipboard(ctx, true) },
+  },
+  {
+    scope: "task",
+    id: "task-copy",
+    name: () => tr("command.copy"),
+    single: { run: (ctx, t) => copyToClipboard(ctx, false, t.id) },
+    batch: { run: (ctx) => copyToClipboard(ctx, false) },
+  },
+  { scope: "view", id: "view-paste", name: () => tr("command.paste"), available: canPasteHere, run: (ctx) => pasteFromClipboard(ctx) },
 ];
 
 /** Whether a view or task command is available in the view `ctx` (commands available everywhere always are) */

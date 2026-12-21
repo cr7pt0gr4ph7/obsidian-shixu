@@ -52,6 +52,11 @@ working.
 | `task-move-to-list` | Move selected task to list… |
 | `task-delete` | Delete selected task |
 | `task-open-in-file` | Open selected task in its file |
+| `task-move-up` | Move selected task up |
+| `task-move-down` | Move selected task down |
+| `task-cut` | Cut selected tasks |
+| `task-copy` | Copy selected tasks |
+| `view-paste` | Paste tasks |
 
 #### Scenario: Commands in the palette
 - **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
@@ -299,7 +304,8 @@ selected task" SHALL be available and SHALL act on all ticked tasks like the bat
 (see task-operations "Batch actions"): as one undo step, with a notice of how many tasks were
 changed, and ending batch mode. "Complete or reopen" SHALL complete the open ticked tasks and leave
 the others; "Shelve or unshelve" SHALL shelve the ticked tasks unless all of them are shelved, and
-then unshelve them. The other task commands SHALL NOT be available in batch mode, and none while
+then unshelve them. "Move selected task up" and "down", "Cut selected tasks" and "Copy selected
+tasks" SHALL also act on the ticked tasks (see "Clipboard and keyboard move commands"). The other task commands SHALL NOT be available in batch mode, and none while
 no task is ticked.
 
 #### Scenario: Complete the ticked tasks
@@ -353,3 +359,41 @@ moving anything.
 #### Scenario: Cancel
 - **WHEN** the user opens the picker and presses Escape
 - **THEN** the task stays in its list
+
+### Requirement: Clipboard and keyboard move commands
+
+The plugin SHALL offer the commands "Move selected task up", "Move selected task down", "Cut
+selected tasks", "Copy selected tasks" and "Paste tasks". The move commands SHALL do what a fresh
+press of Alt+↑ and Alt+↓ does (see task-operations "Moving tasks with the keyboard" and matrix-board
+"Changing priority with the keyboard"), for the selected task or, in batch mode, for the ticked
+tasks, with batch mode kept. They SHALL be available for an open selected task on boards where the
+keys move it (a subtask on every board), and in batch mode on boards where the keys move tasks; not
+in "Recurring", "My month" and "Schedule" except for a selected subtask. "Cut selected tasks" and
+"Copy selected tasks" SHALL do what "Cut" and "Copy" in the task menu do (see task-clipboard
+"Clipboard controls"), for the selected task or the ticked tasks. "Paste tasks" SHALL paste as the
+paste key does (see task-clipboard "Paste target"), reading the clipboard as a menu entry does, and
+SHALL be available on boards where tasks can be pasted, also with no task selected.
+
+#### Scenario: Move down by command
+- **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c and a is selected
+- **WHEN** the user runs "Move selected task down"
+- **THEN** `Home.md` lists b, a, c and a is still selected
+
+#### Scenario: Cut and paste by command
+- **GIVEN** the task a of `Work` is selected
+- **WHEN** the user runs "Cut selected tasks", selects the task b of `Home` and runs "Paste tasks"
+- **THEN** a is no longer in `Work.md` and `Home.md` lists b, a
+
+#### Scenario: Copy the ticked tasks
+- **GIVEN** batch mode is on with a and b ticked
+- **WHEN** the user runs "Copy selected tasks"
+- **THEN** the clipboard holds the lines of a and b and batch mode ends
+
+#### Scenario: Paste with nothing selected
+- **GIVEN** the list `Home` is shown, no task is selected and the clipboard holds `- [ ] x`
+- **WHEN** the user runs "Paste tasks"
+- **THEN** `Home.md` gets the task x
+
+#### Scenario: Not offered in Recurring
+- **GIVEN** "Recurring" is shown and a top-level task is selected
+- **THEN** the command palette offers neither "Move selected task up" nor "Paste tasks", and offers "Copy selected tasks"
