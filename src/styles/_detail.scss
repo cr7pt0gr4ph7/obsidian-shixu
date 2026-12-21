@@ -78,7 +78,8 @@
   box-shadow: -1px 0 0 rgba(15, 23, 42, 0.04), -12px 0 36px -6px rgba(15, 23, 42, 0.12), -24px 0 60px -12px rgba(15, 23, 42, 0.14) !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: hidden !important;
+  // Only its body scrolls; `clip` keeps the on-screen keyboard from scrolling the drawer itself (see `.sx-main`)
+  overflow: clip !important;
   padding: 0 !important;
   gap: 0 !important;
   // New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns ·

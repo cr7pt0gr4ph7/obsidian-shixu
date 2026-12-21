@@ -330,7 +330,7 @@ In wider windows the header and the sidebar switch separately: the header become
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off.
 
-The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus.
+The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
 
 - defines:: [[openspec:mobile#Phone layout]]
 - defines:: [[openspec:mobile#Mobile overflow menu]]

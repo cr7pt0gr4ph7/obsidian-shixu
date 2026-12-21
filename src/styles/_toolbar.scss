@@ -19,7 +19,10 @@
   @include phone {
     height: 100% !important;
     min-height: 0 !important;
-    overflow: hidden !important;
+    // `clip`, not `hidden`: an element with `overflow: hidden` can still be scrolled from code, and Android scrolls
+    // every such ancestor of a focused input when the on-screen keyboard opens. That moved the board and the
+    // detail drawer out of sight, leaving an empty view until the keyboard closed. `clip` can't be scrolled.
+    overflow: clip !important;
   }
 }
 
@@ -278,7 +281,8 @@
   position: relative;
   @include phone {
     min-height: 0 !important;
-    overflow: hidden !important;
+    // Never scrollable, like `.sx-main`
+    overflow: clip !important;
   }
 }
 

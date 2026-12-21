@@ -92,6 +92,15 @@ Deleted files go to the trash chosen in Obsidian's "Files and links" settings (s
 - constrains:: [[openspec:task-lists#Deleting lists]] {strength: must, source: "Obsidian fileManager.trashFile"}
 - constrains:: [[openspec:memos#Moving, opening and deleting memos]] {strength: must}
 
+## On-screen keyboard scrolls clipped containers
+
+When the on-screen keyboard opens on Android, the WebView scrolls every ancestor of the focused input to reveal it, including boxes with `overflow: hidden`. Source: Chromium on Android.
+
+A box with `overflow: hidden` is still a scroll container that code and the browser can scroll; only `overflow: clip` cannot be scrolled at all. So on phones the view's root, `.sx-main`, `.sx-body` and the detail drawer clip instead of hiding: otherwise focusing the drawer's title (and its other fields) emptied the view on a Galaxy A50 until the keyboard closed, the board and drawer having been scrolled out of sight. A clipped flex item also needs `min-height: 0`, which a scroll container gets implicitly.
+
+- constrains:: [[openspec:mobile#Detail drawer on phones]] {strength: must, source: "Chromium on Android"}
+- constrains:: [[openspec:mobile#Phone layout]] {strength: must}
+
 ## Portable file names
 
 The characters `\ / : * ? " < > |` are not allowed in file names on every system a vault may sync to. Names typed by the user or imported must be cleaned. Source: Windows, macOS and mobile file systems.
