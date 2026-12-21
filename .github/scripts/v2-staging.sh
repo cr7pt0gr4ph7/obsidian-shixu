@@ -20,6 +20,11 @@
 #   DRY_RUN=1       build locally, push nothing
 #   FORCE=1         rebuild even if nothing changed since the last build
 #   BUILD_CHECK=0   skip the build of merges with resolved conflicts (default 1; needs node and npm)
+#   BUILD_ALL=1     build every merge, also those that merged without conflicts, and leave a PR out when its
+#                   merge does not build (default 0; needs BUILD_CHECK=1)
+#   CLAUDE_RESOLVE=0  do not ask Claude Code to resolve conflicts: a PR that does not merge automatically (with
+#                   the recorded resolutions) is left out (default 1)
+#   CLAUDE_FIX=0    do not ask Claude Code to fix a merge whose build fails: the PR is left out (default 1)
 #   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN   enables conflict resolution with Claude Code
 #   CLAUDE_RESOLVE_TIMEOUT, CLAUDE_RESOLVE_MAX_TURNS, CLAUDE_RESOLVE_BUDGET_USD
 #                   limits of one conflict resolution by Claude Code (default 15m, 60 turns, 3 USD)
@@ -35,6 +40,9 @@ REPO=${REPO:-${GITHUB_REPOSITORY:?set REPO or GITHUB_REPOSITORY}}
 DRY_RUN=${DRY_RUN:-0}
 FORCE=${FORCE:-0}
 BUILD_CHECK=${BUILD_CHECK:-1}
+BUILD_ALL=${BUILD_ALL:-0}
+CLAUDE_RESOLVE=${CLAUDE_RESOLVE:-1}
+CLAUDE_FIX=${CLAUDE_FIX:-1}
 CLAUDE_RESOLVE_TIMEOUT=${CLAUDE_RESOLVE_TIMEOUT:-15m}
 CLAUDE_RESOLVE_MAX_TURNS=${CLAUDE_RESOLVE_MAX_TURNS:-60}
 CLAUDE_RESOLVE_BUDGET_USD=${CLAUDE_RESOLVE_BUDGET_USD:-3}
@@ -87,7 +95,8 @@ prs=$(jq -r --arg repo "$REPO" \
   '[.[] | select(.draft | not) | select(.head.repo.full_name == $repo)] | sort_by(.number) | .[]
    | [.number, .head.sha, .head.ref, .title] | @tsv' <<<"$pulls_json")
 
-manifest="base $base_sha"$'\n'
+manifest="base $base_sha"$'\n'"options build_check=$BUILD_CHECK build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"$'\n'
+log "Options: build_check=$BUILD_CHECK build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"
 pr_count=0
 log "Pull requests that will be attempted to be merged into $STAGING_BRANCH, in this order:"
 while IFS=$'\t' read -r num sha ref title; do
@@ -184,6 +193,10 @@ resolve_with_claude() {
   local num=$1 ref=$2 title=$3
   shift 3
   local files=("$@")
+  if [[ "$CLAUDE_RESOLVE" != 1 ]]; then
+    log "Conflict resolution by Claude Code is turned off; #$num does not merge automatically."
+    return 1
+  fi
   if ! have_claude; then
     log "No Claude credentials or CLI; cannot resolve the conflicts of #$num."
     return 1
@@ -265,6 +278,7 @@ build_passes_at() {
 # Asks Claude Code to make the build pass on top of the merge of PR $1 (committed as HEAD), running the build itself.
 fix_build_with_claude() {
   local num=$1 ref=$2 title=$3 errors
+  [[ "$CLAUDE_FIX" == 1 ]] || { log "Build fixes by Claude Code are turned off."; return 1; }
   have_claude || { log "No Claude credentials or CLI; cannot fix the build after merging #$num."; return 1; }
   errors=$(tail -n 150 "$build_log")
   local notes_dir notes prompt staged_note=
@@ -340,11 +354,12 @@ EOP
 # returns 1 if the PR has to be left out.
 check_merge_build() {
   local num=$1 ref=$2 title=$3 before=$4
-  build_note= build_fixed_now=0
+  build_note= build_fixed_now=0 build_passed_now=0
   [[ "$BUILD_CHECK" == 1 ]] || return 0
   log "Building the merge of #$num"
   if run_build .; then
     build_note="Build passed (npm run build)."
+    build_passed_now=1
     return 0
   fi
   log "The build fails after merging #$num:"; tail -n 40 "$build_log" >&2
@@ -356,12 +371,14 @@ check_merge_build() {
   fi
   if fix_build_with_claude "$num" "$ref" "$title"; then
     build_note="Build fixed by Claude Code (npm run build passes)."
-    build_fixed_now=1
+    build_fixed_now=1 build_passed_now=1
     build_fixed+=("$num")
     return 0
   fi
   if [[ -n "$claude_limit" ]]; then
     log "Leaving #$num out: $claude_limit while fixing the build."
+  elif [[ "$CLAUDE_FIX" != 1 ]]; then
+    log "Leaving #$num out: the build fails after merging and build fixes by Claude Code are turned off."
   else
     log "Leaving #$num out: the build still fails after Claude Code's fix:"; tail -n 40 "$build_log" >&2
   fi
@@ -373,7 +390,7 @@ check_merge_build() {
 git checkout --quiet --force -B "$STAGING_BRANCH" "$base_sha"
 
 merged=() skipped=() rerere_used=() claude_used=() build_fixed=() build_failing_before=()
-fixups_applied=() fixups_dropped=() build_fixed_now=0 build_note=
+fixups_applied=() fixups_dropped=() build_fixed_now=0 build_passed_now=0 build_note=
 rr_backup="$git_dir/v2-staging-rr-backup"
 # Commits the rerere cache, the per-PR files and manifest $1 onto the rerere branch as rerere_commit (with message
 # $2), unless the tree is the same as the branch's last commit.
@@ -426,7 +443,7 @@ pr_done() {
 # its prompt) would otherwise swallow the remaining pull requests and end the loop.
 while IFS=$'\t' read -r -u 3 num sha ref title; do
   [[ -n "$num" ]] || continue
-  claude_limit=
+  claude_limit= build_passed_now=0
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
   # If the PR moved since it was listed, its synchronize event queues another build; merge what is there now.
   sha=$(git rev-parse "refs/pr/$num")
@@ -446,6 +463,9 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
         if [[ -n "$claude_limit" ]]; then
           skipped+=("#$num ($claude_limit)")
           pr_done "Leaving #$num out: $claude_limit while resolving conflicts in ${files[*]}"
+        elif [[ "$CLAUDE_RESOLVE" != 1 ]]; then
+          skipped+=("#$num (does not merge automatically: $(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
+          pr_done "Leaving #$num out: it does not merge automatically (conflicts in ${files[*]})"
         else
           skipped+=("#$num ($(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
           pr_done "Leaving #$num out: unresolved conflicts in ${files[*]}"
@@ -488,7 +508,8 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
 
   # Resolutions replayed by rerere came from Claude Code too, and a merge whose fix-ups were applied or dropped
   # may need new ones, so all of these are built.
-  if [[ $how != clean || $fixup_state != none ]]; then
+  # With BUILD_ALL, every merge is built.
+  if [[ $how != clean || $fixup_state != none || ( "$BUILD_ALL" == 1 && "$BUILD_CHECK" == 1 ) ]]; then
     if ! check_merge_build "$num" "$ref" "$title" "$before"; then
       git reset --quiet --hard "$before"
       git clean -fdq   # files Claude Code created and left unstaged (ignored files such as node_modules stay)
@@ -529,6 +550,8 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
     if [[ -s "$fixups" ]]; then log "Saved fix-ups for #$num."; else rm -f "$fixups"; fi
   fi
   build_fixed_now=0
+  # The next PR's merge starts here: remember that it builds, so a failing build there is not checked again here.
+  [[ $build_passed_now == 1 ]] && build_ok_at[$(git rev-parse HEAD)]=1
 
   case $how in
     claude) claude_used+=("$num") ;;
@@ -547,6 +570,8 @@ staging_sha=$(git rev-parse HEAD)
 summary "## \`$STAGING_BRANCH\` rebuilt"
 summary ""
 summary "Base: \`$BASE_BRANCH\` @ \`${base_sha:0:8}\` → \`$STAGING_BRANCH\` @ \`${staging_sha:0:8}\`"
+summary ""
+summary "Options: build_check=$BUILD_CHECK, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX"
 summary ""
 summary "- Merged: ${merged[*]/#/#}"
 [[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
