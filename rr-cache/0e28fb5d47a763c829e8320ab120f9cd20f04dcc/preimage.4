@@ -1,0 +1,344 @@
+// Plugin settings: settings shape and defaults, inline field names, first-launch initialization
+import { tr, type LanguageChoice } from "./i18n";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import type { GroupingRule } from "./grouping";
+import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
+import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
+
+export type SortMode = "smart" | "time" | "manual";
+
+/** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
+export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
+
+export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
+
+/**
+ * A saved value as a `PlatformChoice`: a legacy boolean of a setting that used to be a toggle becomes "on" (`true`) or
+ * "off" (`false`), a valid choice stays as it is, and anything else becomes `fallback`
+ */
+// @tg: implements:: [[openspec:settings#Customizations]]
+export function toPlatformChoice(value: unknown, fallback: PlatformChoice): PlatformChoice {
+  if (value === true) return "on";
+  if (value === false) return "off";
+  return PLATFORM_CHOICES.includes(value as PlatformChoice) ? (value as PlatformChoice) : fallback;
+}
+
+/** Whether a `PlatformChoice` setting applies on this device (`mobile`: Obsidian runs as its mobile app) */
+export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): boolean {
+  return choice === "on" || choice === (mobile ? "mobile" : "desktop");
+}
+export type BoardLayout = "list" | "kanban";
+
+/** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
+export type DayEmoji = "📅" | "⏳";
+
+/** Indentation of each subtask level in written list files: two spaces, four spaces or one tab */
+export type SubtaskIndent = "2-spaces" | "4-spaces" | "tab";
+
+/** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
+export interface FieldNames {
+  important: string;
+  urgent: string;
+  shelved: string;
+  postponed: string;
+  order: string;
+  /** Planned length of a task (`[estimate::2h]`) */
+  estimate: string;
+  /** Time spent on a task (`[spent::1h30m]`) */
+  spent: string;
+  yes: string;
+}
+
+/** Chinese field names hard-coded by older versions */
+export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", estimate: "预计", spent: "耗时", yes: "是" };
+/** Built-in English field names */
+export const ENGLISH_FIELD_NAMES: FieldNames = {
+  important: "important",
+  urgent: "urgent",
+  shelved: "shelved",
+  postponed: "postponed",
+  order: "order",
+  estimate: "estimate",
+  spent: "spent",
+  yes: "yes",
+};
+/** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "estimate", "spent"] as const;
+/** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
+export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
+
+/** Field names must not be empty and must not contain characters that would break the `[name::value]` syntax */
+// @tg: implements:: [[openspec:settings#Validating field names]]
+export function isValidFieldName(name: string): boolean {
+  return !!name.trim() && !/[[\]\n\r]|::/.test(name);
+}
+
+/** Settings that name the frontmatter properties of a list's icon and color */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField"] as const;
+export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
+
+/** List property names must not break a top-level `name: value` frontmatter line */
+// @tg: implements:: [[openspec:settings#List property names]]
+export function isValidPropertyName(name: string): boolean {
+  return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
+}
+
+export interface ShixuSettings {
+  /** The interface language: Obsidian's language or a chosen one */
+  language: LanguageChoice;
+  folder: string;
+  memoFolder: string;
+  defaultSection: string;
+  hideDone: boolean;
+  hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
+  sortMode: SortMode;
+  autoPostpone: boolean;
+  listOrder: string[];
+  listColors: Record<string, string>;
+  listIcons: Record<string, string>;
+  boardLayout: BoardLayout;
+  listTreeView: boolean;
+  tagTreeView: boolean;
+  daySpan: 1 | 3 | 7;
+  railWidth: number;
+  fieldNames: FieldNames;
+  /** Frontmatter property that holds a list's icon */
+  listIconField: string;
+  /** Frontmatter property that holds a list's color */
+  listColorField: string;
+  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
+  storeListAppearanceInFrontmatter: boolean;
+  emojiShorthands: boolean;
+  setCreatedDate: boolean;
+  insertSpaceAfterDateEmoji: boolean;
+  quickAddLanguages: QuickAddLang[];
+  /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
+  stableSuggestPopups: PlatformChoice;
+  dayEmoji: DayEmoji;
+  /** Indentation written before each subtask level (read: any indentation) */
+  subtaskIndent: SubtaskIndent;
+  collapsedRailGroups: Record<RailGroupKey, boolean>;
+  pinnedLists: string[];
+  pinnedTags: string[];
+  /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
+  batchClickSelectsOnly: PlatformChoice;
+  /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
+  checkingAnimation: PlatformChoice;
+  /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
+  batchCheckboxListColor: PlatformChoice;
+  /** Ask before a dragged batch selection turns subtasks (whose task is not selected) into top-level tasks */
+  confirmSubtasksToTopLevel: boolean;
+  /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
+  dropRightHalfNests: PlatformChoice;
+  /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
+  groupTasks: boolean;
+  /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
+  showRowTags: boolean;
+  /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
+  showRowLists: boolean;
+  /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
+  groupingRules: GroupingRule[];
+  /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
+  contexts: TaskContext[];
+  /** How "My contexts" and the context pills of "All" are ordered: manually, by name or by open task count */
+  contextSort: ContextSort;
+  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
+  activeContext: ContextChoice | null;
+<<<<<<<
+  /** Mode of new focus sessions */
+  focusMode: FocusMode;
+  /** Length of a countdown, in minutes; also converts pomodoros typed in the drawer */
+  focusLength: number;
+  /** Short and long break, in minutes */
+  shortBreak: number;
+  longBreak: number;
+  /** A long break follows every this many completed countdowns of a day */
+  longBreakAfter: number;
+  /** Start the break when a countdown ends (off: "Start break" in the header chip) */
+  autoStartBreaks: boolean;
+  /** Play a short sound when a countdown or break ends */
+  focusSound: boolean;
+  /** On desktop, a system notification when a countdown ends while Obsidian's window doesn't have the focus */
+  focusNotification: boolean;
+  /** On desktop, show the running timer in the status bar */
+  focusStatusBar: boolean;
+  /** Vault path of the focus log, chosen on first launch */
+  focusLogFile: string;
+=======
+  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
+  hints: HintSettings;
+>>>>>>>
+}
+
+/** How a focus session runs: down from the focus length, or up until it is stopped */
+export type FocusMode = "countdown" | "stopwatch";
+
+/** The settings of the "Focus" group, with their ranges (minutes or sessions) */
+export const FOCUS_RANGES = {
+  focusLength: [1, 180],
+  shortBreak: [1, 60],
+  longBreak: [1, 120],
+  longBreakAfter: [2, 12],
+} as const;
+export type FocusNumberKey = keyof typeof FOCUS_RANGES;
+
+export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
+
+export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
+/**
+ * Default folders, field names and quick-add parsing languages are localized to the current UI language; written to
+ * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
+ * they follow the "Language" setting, which is applied after this module loads.
+ */
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:1cd8270f1997"}
+export const DEFAULT_SETTINGS: ShixuSettings = {
+  language: "obsidian",
+  get folder() {
+    return tr("defaults.taskFolder");
+  },
+  get memoFolder() {
+    return tr("defaults.memoFolder");
+  },
+  get fieldNames() {
+    return {
+      important: tr("defaults.fields.important"),
+      urgent: tr("defaults.fields.urgent"),
+      shelved: tr("defaults.fields.shelved"),
+      postponed: tr("defaults.fields.postponed"),
+      order: tr("defaults.fields.order"),
+      estimate: tr("defaults.fields.estimate"),
+      spent: tr("defaults.fields.spent"),
+      yes: tr("defaults.fields.yes"),
+    };
+  },
+  listIconField: "icon",
+  listColorField: "color",
+  storeListAppearanceInFrontmatter: false,
+  emojiShorthands: false,
+  setCreatedDate: false,
+  insertSpaceAfterDateEmoji: true,
+  quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
+  stableSuggestPopups: "on",
+  dayEmoji: "📅",
+  subtaskIndent: "tab",
+  defaultSection: "day",
+  hideDone: false,
+  hideDoneByView: { tasks: true, plan: true, month: false },
+  sortMode: "smart",
+  autoPostpone: true,
+  listOrder: DEFAULT_LIST_ORDER,
+  listColors: {},
+  listIcons: {},
+  boardLayout: "list",
+  listTreeView: false,
+  tagTreeView: false,
+  daySpan: 3,
+  railWidth: 196,
+  collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
+  batchClickSelectsOnly: "desktop",
+  checkingAnimation: "on",
+  batchCheckboxListColor: "on",
+  confirmSubtasksToTopLevel: true,
+  dropRightHalfNests: "on",
+  pinnedLists: [],
+  pinnedTags: [],
+  groupTasks: false,
+  showRowTags: true,
+  showRowLists: true,
+  groupingRules: [],
+  contexts: [],
+  contextSort: "manual",
+  activeContext: null,
+<<<<<<<
+  focusMode: "countdown",
+  focusLength: 25,
+  shortBreak: 5,
+  longBreak: 15,
+  longBreakAfter: 4,
+  autoStartBreaks: true,
+  focusSound: true,
+  focusNotification: true,
+  focusStatusBar: true,
+  get focusLogFile() {
+    return tr("defaults.focusLogFile");
+=======
+  get hints() {
+    return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
+>>>>>>>
+  },
+};
+
+/** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
+export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
+
+/** The focus log path that goes with the Chinese folders */
+export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
+
+type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames" | "quickAddLanguages" | "focusLogFile">;
+
+/**
+ * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
+ * - Folders: keep the legacy Chinese default folders if they exist in the vault, otherwise use the current language's default folders
+ * - Field names: keep Chinese if legacy data exists (data.json or legacy folders), otherwise use the current language
+ * - Quick-add parsing languages: Chinese and English enabled by default, German off
+ * Returns the fields that need filling in (fields already fully saved are not returned).
+ */
+// @tg: implements:: [[openspec:settings#Initial values of unsaved settings]]
+// @tg: implements:: [[openspec:settings#Initial folders]]
+// @tg: implements:: [[openspec:settings#Initial field names]]
+// @tg: implements:: [[openspec:settings#Completing partly saved field names]]
+// @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
+// @tg: implements:: [[openspec:settings#Focus log file setting]] {confidence: partial}
+export async function resolveInitialSettings(
+  saved: Partial<ShixuSettings>,
+  exists: (path: string) => Promise<boolean>
+): Promise<Partial<InitialSettings>> {
+  const out: Partial<InitialSettings> = {};
+  let legacyFolderFound = false;
+  for (const key of ["folder", "memoFolder"] as const) {
+    const legacy = await exists(LEGACY_DEFAULT_FOLDERS[key]);
+    legacyFolderFound = legacyFolderFound || legacy;
+    if (saved[key]) continue;
+    out[key] = legacy ? LEGACY_DEFAULT_FOLDERS[key] : DEFAULT_SETTINGS[key];
+  }
+  const existingInstall = Object.keys(saved).length > 0 || legacyFolderFound;
+  const savedNames: Partial<FieldNames> = saved.fieldNames || {};
+  const complete = ([...NAMED_FIELDS, "yes"] as const).every((k) => savedNames[k] && isValidFieldName(savedNames[k]));
+  if (!complete) {
+    // Field names already saved (e.g. by versions before the order field was added): pick the built-in Chinese or English name for missing fields based on the saved "yes" form
+    const savedBuiltin = BUILTIN_FIELD_NAMES.find((f) => savedNames.yes === f.yes);
+    const base = savedBuiltin
+      ? savedBuiltin
+      : Object.keys(savedNames).length || !existingInstall
+        ? DEFAULT_SETTINGS.fieldNames
+        : LEGACY_FIELD_NAMES;
+    const merged = { ...base };
+    for (const k of Object.keys(base) as (keyof FieldNames)[]) {
+      const v = savedNames[k];
+      if (v && isValidFieldName(v)) merged[k] = v;
+    }
+    // If a filled-in name duplicates a saved name, fall back to the other built-in set
+    for (const k of NAMED_FIELDS) {
+      if (savedNames[k]) continue;
+      const taken = NAMED_FIELDS.filter((o) => o !== k).map((o) => merged[o].toLowerCase());
+      if (taken.includes(merged[k].toLowerCase())) {
+        const alt = BUILTIN_FIELD_NAMES.map((f) => f[k]).find((n) => !taken.includes(n.toLowerCase()));
+        if (alt) merged[k] = alt;
+      }
+    }
+    out.fieldNames = merged;
+  }
+  // Quick-add parsing languages: keep if saved (including an empty list with all disabled), only filtering out unsupported values
+  if (Array.isArray(saved.quickAddLanguages)) {
+    const valid = QUICK_ADD_LANGS.filter((l) => saved.quickAddLanguages!.includes(l));
+    if (valid.length !== saved.quickAddLanguages.length) out.quickAddLanguages = valid;
+  } else {
+    out.quickAddLanguages = [...DEFAULT_SETTINGS.quickAddLanguages];
+  }
+  // The focus log: next to the Chinese folders where those are used, otherwise the interface language's path
+  if (typeof saved.focusLogFile !== "string" || !saved.focusLogFile.trim()) {
+    const folder = out.folder ?? saved.folder;
+    out.focusLogFile = folder === LEGACY_DEFAULT_FOLDERS.folder ? CHINESE_FOCUS_LOG_FILE : DEFAULT_SETTINGS.focusLogFile;
+  }
+  return out;
+}
