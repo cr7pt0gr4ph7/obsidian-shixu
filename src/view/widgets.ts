@@ -1,6 +1,7 @@
 // Small building blocks shared by the boards
-import { Menu, setIcon } from "obsidian";
+import { Menu, Platform, setIcon } from "obsidian";
 import { tr } from "../i18n";
+import { withShortcut } from "./shortcuts";
 
 export interface ResetOrder {
   /** Whether any task of the day has a manual order */
@@ -11,9 +12,11 @@ export interface ResetOrder {
 /**
  * Right-click menu of a section header with a "New task" item running `onAdd`.
  * With `resetOrder` (day cards), the menu also gets a "Reset manual order" item,
- * disabled when no task of the day has an order field.
+ * disabled when no task of the day has an order field. With `onPaste` (day cards, the days of "My month" and
+ * quadrants), it gets "Paste".
  */
-export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: ResetOrder) {
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
+export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: ResetOrder, onPaste?: () => void) {
   ev.preventDefault();
   ev.stopPropagation();
   const menu = new Menu();
@@ -32,6 +35,13 @@ export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: 
       }
     });
   }
+  if (onPaste) menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(onPaste));
   menu.showAtMouseEvent(ev);
+}
+
+/** A menu entry's text with its keys in the desktop app, e.g. "Copy (Ctrl+C)"; on phones and tablets the text alone */
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
+export function menuShortcut(label: string, keys: string): string {
+  return Platform.isMobile ? label : withShortcut(label, keys);
 }
 

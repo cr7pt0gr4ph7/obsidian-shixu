@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { Menu } from "obsidian";
+import { Menu, Platform } from "obsidian";
 import { css, Harness, settle, setup, text } from "./harness";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
@@ -384,7 +384,7 @@ describe("task rows", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12 [postponed::7]"]);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Task menu]]
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Menu items of an open task]]
     it("offers the task actions on right-click of the row or the circle", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
       await h.contextmenu(h.$(".sx-circle", h.row("a"))!);
@@ -395,6 +395,11 @@ describe("task rows", () => {
         "Move to tomorrow",
         "Postpone one week",
         "Move to list",
+        "Move up (Alt+↑)",
+        "Move down (Alt+↓)",
+        "Cut (Ctrl+X)",
+        "Copy (Ctrl+C)",
+        "Paste (Ctrl+V)",
         "Edit details",
         "Open file",
         "Delete",
@@ -409,6 +414,36 @@ describe("task rows", () => {
       expect(h.menu.titles()).not.toContain("Mark failed");
       await h.chooseMenu("Edit details");
       expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#No move entries where tasks are not reordered]]
+    it("offers no Move up and Move down in Matrix, in Recurring and for completed tasks", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 🔁 every day\n- [x] b ✅ 2026-12-01" },
+        settings: { defaultSection: "quadrant", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+      await h.click(h.railItem("Recurring"));
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move entries on a phone]]
+    it("reorders with Move up from a long-press on a phone", async () => {
+      const was = Platform.isMobile;
+      Platform.isMobile = true;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, coarse: true, width: 400 });
+        await h.click(h.railItem("Home"));
+        await h.touch(line(h.row("b")), { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
+        await h.chooseMenu("Move up");
+        expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+      } finally {
+        Platform.isMobile = was;
+      }
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu button on hover]]
@@ -1206,13 +1241,24 @@ describe("task rows", () => {
       expect(h.ctx.batchMode).toBe(false);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Copy the selection from a row's menu]]
+    it("copies every selected task from a selected row's menu and ends batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Copy (Ctrl+C)");
+      expect(h.clipboard.text).toBe("- [ ] a\n- [ ] c");
+      expect(h.notices).toContain("Copied 2 tasks");
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu items of a batch selection]]
     it("offers the actions that apply to several tasks", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "- [ ] c" }));
       await h.click(h.$(".sx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
       // Home holds every selected task, so it is left out
       expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
       await h.chooseMenu("Move to list", "Work");

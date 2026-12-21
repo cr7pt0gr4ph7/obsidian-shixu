@@ -3,6 +3,8 @@ import { reportToggle } from "./hints/report";
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
+import { endCut } from "./task/clipboard";
+import { moveSelection } from "./task/keyMove";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
@@ -34,6 +36,8 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     } else if (ctx.expandedQuad) {
       ctx.expandedQuad = null;
       ctx.render();
+    } else if (ctx.cut) {
+      endCut(ctx);
     } else if (ctx.selectedId) {
       // The detail drawer, also when "Edit details" opened it in batch mode, closes before batch mode ends
       void ctx.flushPendingEdits().then(() => {
@@ -83,8 +87,16 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+    // Handled by the view's Scope already (see view.ts)
+    if (ev.defaultPrevented) return;
+    ev.preventDefault();
+    void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+    return;
+  }
+
   // Arrow keys open the next task's details, which batch mode leaves closed unless "Edit details" opens them
-  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ctx.batchMode) {
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ev.altKey && !ctx.batchMode) {
     const taskEls = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
     if (!taskEls.length) return;
     ev.preventDefault();

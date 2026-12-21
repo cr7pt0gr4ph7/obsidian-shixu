@@ -162,6 +162,13 @@ export class ShixuViewContext {
     else this.batchRanges.delete(this.batchViewKey());
   }
 
+  /** A pending cut: the cut tasks and the text the cut put on the clipboard (see `task/clipboard.ts`) */
+  cut: { ids: string[]; text: string } | null = null;
+  /** Ids of the cut tasks, whose rows are shown dimmed */
+  readonly cutIds = new SvelteSet<string>();
+  /** The text of the last cut or copy and, per copied task, its list: a pasted copy goes there when the target sets no list */
+  lastCopy: { text: string; lists: string[] } | null = null;
+
   // Memo state
   memoFolder: string | null = $state(null);
   selectedMemo: string | null = $state(null);

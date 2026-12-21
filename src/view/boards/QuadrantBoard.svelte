@@ -12,6 +12,7 @@
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
+  import { pasteFromClipboard } from "../task/clipboard";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -68,9 +69,11 @@
 
 <div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
-    <div class="sx-quad-card {q.cls}" {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
+    {@const quadIdx = QUADS.indexOf(q)}
+    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, () => add(q), undefined, () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }))}
+    <div class="sx-quad-card {q.cls}" data-quad={quadIdx} {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-quad-head" oncontextmenu={(ev) => openSectionMenu(ev, () => add(q))}>
+      <div class="sx-quad-head" oncontextmenu={onMenu}>
         {#if ctx.batchMode}
           <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />
         {:else}
@@ -79,7 +82,7 @@
         <span class="sx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
         <ColCount n={open} />
         <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
-        <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} />
+        <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} onMore={onMenu} />
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="sx-icon-btn sx-quad-zoom"

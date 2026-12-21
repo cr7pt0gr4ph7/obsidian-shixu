@@ -9,12 +9,16 @@ import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
+import { pasteFromClipboard } from "../task/clipboard";
+import { menuShortcut } from "../widgets";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo) {
   const railRow = railRowOf(ev);
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { card: { list: l.name } })));
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
   menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));

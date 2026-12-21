@@ -72,9 +72,35 @@ export interface AddTaskDefaults {
   subtasks?: { title: string; done?: boolean }[];
 }
 
+/** Where and how `TaskStore.pasteTasks` pastes (see there) */
+export interface PasteSpec {
+  /** Ids of the cut tasks to move, in the order of the clipboard */
+  cutIds?: string[];
+  /** New tasks to add (read from the clipboard), in the order of the clipboard */
+  newTasks?: TaskNode[];
+  /** The list of new tasks the target gives no list */
+  fallbackList?: string | null;
+  /** Per new task, the list it was copied from, which it goes to before `fallbackList` when the target gives no list */
+  sourceLists?: (string | null | undefined)[];
+  /** A list target: the pasted tasks go into this list */
+  list?: string | null;
+  /** The selected task: the pasted tasks go right after it */
+  afterId?: string | null;
+  /** A day target: the date to give the pasted tasks */
+  date?: string | null;
+  /** An hour slot of "Schedule": the time to give the pasted tasks */
+  time?: string | null;
+  /** A matrix quadrant: the flags to give the pasted tasks */
+  quad?: { important: boolean; urgent: boolean } | null;
+  /** A day card in manual order: its open tasks in display order */
+  dayIds?: string[] | null;
+}
+
 interface UndoEntry {
   label: string;
   snapshots: { path: string; name: string; content: string }[];
+  /** Set for a step that the next change of the same group extends instead of adding a step (see `groupUndo`) */
+  group?: string;
 }
 
 /** A task completed in the file that the view still shows as open until its checking animation ends */
@@ -527,6 +553,55 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   lines.push(...noteLines(t.note, `${pad}  `));
   for (const c of t.children) lines.push(serializeTask(c, indent + 1));
   return lines.join("\n");
+}
+
+/**
+ * A copy of a task and its subtasks without what belongs to the original's identity and history: the block id, the
+ * postponed counter, the manual order and the created date. New ids are given to the copies.
+ */
+// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
+export function copyForClipboard(t: TaskNode): TaskNode {
+  return {
+    ...t,
+    id: nextUid(),
+    blockId: undefined,
+    postponed: 0,
+    order: null,
+    createdAt: null,
+    tags: [...t.tags],
+    note: [...t.note],
+    children: t.children.map(copyForClipboard),
+  };
+}
+
+/**
+ * The text the plugin puts on the clipboard for these tasks: each as the lines of a list file, with its note lines and
+ * subtasks, the tasks themselves not indented, without block ids, postponed counters, manual orders and created dates
+ */
+// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
+export function clipboardText(tasks: TaskNode[]): string {
+  return tasks.map((t) => serializeTask(copyForClipboard(t))).join("\n");
+}
+
+/** A line of the clipboard that starts a task: a list item with a checkbox */
+const CHECKBOX_LINE_RE = /^[-*+] \[[ xX-]\](?:\s|$)/;
+
+/**
+ * The tasks in clipboard text, or null when it holds no task lines: every line that is not indented and not empty must
+ * be a task line with a checkbox. Indented lines are the subtasks and note lines of the task above them, as in a list
+ * file. Block ids are dropped, so a pasted task never takes the id of another one.
+ */
+// @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
+export function parseClipboardTasks(text: string): TaskNode[] | null {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const top = lines.filter((l) => l.trim() && !/^[\t ]/.test(l));
+  if (!top.length || !top.every((l) => CHECKBOX_LINE_RE.test(l))) return null;
+  const { tasks } = parseTaskSection(lines.join("\n"));
+  if (!tasks.length) return null;
+  walkTasks(tasks, (t) => {
+    t.blockId = undefined;
+  });
+  return tasks;
 }
 
 // ---------- Markdown block structure (CommonMark list items, code blocks, blank lines) ----------
@@ -1113,6 +1188,24 @@ export class TaskStore extends Events {
     super();
   }
 
+  /** Group of the change being started, see `groupUndo` */
+  private undoGroup: string | null = null;
+
+  /**
+   * Run a change (`fn`) as part of the run of changes `group`: when the last undo step belongs to the same group,
+   * the change extends that step instead of adding one, so one undo takes back the whole run (e.g. a task moved with
+   * the keyboard several times). Every operation records its undo step before its first `await`, so the group is
+   * only set while `fn` runs synchronously.
+   */
+  groupUndo<T>(group: string, fn: () => Promise<T>): Promise<T> {
+    this.undoGroup = group;
+    try {
+      return fn();
+    } finally {
+      this.undoGroup = null;
+    }
+  }
+
   get canUndo(): boolean {
     return this.undoStack.length > 0;
   }
@@ -1164,8 +1257,19 @@ export class TaskStore extends Events {
   }
 
   // @tg: implements:: [[openspec:task-operations#Undo]]
+  // @tg: implements:: [[openspec:task-operations#Undo of keyboard moves]]
   private pushUndo(label: string, lists: ListInfo[]) {
     const unique = [...new Set(lists)];
+    const group = this.undoGroup;
+    const top = this.undoStack[this.undoStack.length - 1];
+    if (group && top?.group === group) {
+      // The same run of changes: the step keeps the snapshots taken before its first change and gains the files
+      // the later changes touch
+      const fresh = unique.filter((l) => !top.snapshots.some((s) => s.path === l.path));
+      top.snapshots.push(...fresh.map((l) => ({ path: l.path, name: l.name, content: l.pending ?? l.source ?? this.formatListFile(l) })));
+      for (const l of fresh) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), top]);
+      return;
+    }
     const snapshots = unique.map((l) => ({
       path: l.path,
       name: l.name,
@@ -1173,7 +1277,7 @@ export class TaskStore extends Events {
       // with a save still queued, the text that save writes
       content: l.pending ?? l.source ?? this.formatListFile(l),
     }));
-    const entry = { label, snapshots };
+    const entry: UndoEntry = group ? { label, snapshots, group } : { label, snapshots };
     this.undoStack.push(entry);
     if (this.undoStack.length > 30) this.undoStack.shift();
     for (const l of unique) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), entry]);
@@ -1186,6 +1290,9 @@ export class TaskStore extends Events {
     await this.whenSaved();
     const entry = this.undoStack.pop();
     if (!entry) return null;
+    // A change after the undo starts a step of its own, even when it continues the run of the step before
+    const below = this.undoStack[this.undoStack.length - 1];
+    if (below) delete below.group;
     await this.writes.track(async () => {
       for (const snap of entry.snapshots) {
         this.markSelfWrite(snap.path);
@@ -2363,6 +2470,221 @@ export class TaskStore extends Events {
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
+  }
+
+  /**
+   * Move the top-level tasks `ids` (in this order, from one or more lists) as a block into the list `targetName`: right
+   * before its top-level task `ref.before`, right after `ref.after`, or at the end of the list. Returns false when
+   * nothing changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves across cards]]
+  async moveBlock(ids: string[], targetName: string, ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+    this.releaseHolds();
+    const target = this.list(targetName);
+    if (!target) return false;
+    const hits = ids
+      .map((id) => this.find(id))
+      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h && h.list.tasks.includes(h.task));
+    if (!hits.length) return false;
+    const block = hits.map((h) => h.task);
+    const rest = target.tasks.filter((t) => !block.includes(t));
+    const refId = ref.before ?? ref.after ?? null;
+    let at = rest.length;
+    if (refId) {
+      const i = rest.findIndex((t) => t.id === refId);
+      if (i < 0) return false;
+      at = ref.before ? i : i + 1;
+    }
+    const next = [...rest.slice(0, at), ...block, ...rest.slice(at)];
+    if (hits.every((h) => h.list === target) && next.every((t, i) => t === target.tasks[i])) return false;
+    const sources = [...new Set(hits.map((h) => h.list))];
+    const label =
+      hits.length > 1
+        ? sources.length === 1 && sources[0] === target
+          ? tr("undo.reorderTasks", { count: hits.length })
+          : tr("undo.moveTasks", { count: hits.length, targetName })
+        : hits[0].list === target
+          ? tr("undo.reorder", { title: hits[0].task.title })
+          : tr("undo.move", { title: hits[0].task.title, targetName });
+    this.pushUndo(label, [...sources, target]);
+    for (const h of hits) if (h.list !== target) h.list.tasks.splice(h.list.tasks.indexOf(h.task), 1);
+    target.tasks.splice(0, target.tasks.length, ...next);
+    for (const l of sources) if (l !== target) await this.persist(l, false);
+    await this.persist(target, true);
+    return true;
+  }
+
+  /**
+   * Day view manual sort for a block: place the tasks `ids` of the day (`dayIds`: its open tasks in display order)
+   * together, in display order, right before `ref.before`, right after `ref.after` or at the end, then number the
+   * day's tasks 1..n. Returns false when no number changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+  async reorderDayBlock(dayIds: string[], ids: string[], ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+    this.releaseHolds();
+    const block = dayIds.filter((id) => ids.includes(id));
+    if (!block.length) return false;
+    const rest = dayIds.filter((id) => !block.includes(id));
+    const refId = ref.before ?? ref.after ?? null;
+    let at = rest.length;
+    if (refId) {
+      const i = rest.indexOf(refId);
+      if (i < 0) return false;
+      at = ref.before ? i : i + 1;
+    }
+    const order = [...rest.slice(0, at), ...block, ...rest.slice(at)];
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    order.forEach((tid, i) => {
+      const hit = this.find(tid);
+      if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
+    });
+    if (!changes.length) return false;
+    const first = this.find(block[0]);
+    const affected = [...new Set(changes.map((c) => c.list))];
+    this.pushUndo(block.length > 1 ? tr("undo.reorderTasks", { count: block.length }) : tr("undo.reorder", { title: first ? first.task.title : "" }), affected);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return true;
+  }
+
+  /**
+   * Set the important and urgent flags of each task among `ids` to what `flags` returns for it (null: leave it as it
+   * is). Returns the number of tasks changed. Undoable in one step.
+   */
+  // @tg: implements:: [[openspec:matrix-board#Changing priority with the keyboard]]
+  async batchSetPriority(ids: string[], flags: (t: TaskNode) => { important: boolean; urgent: boolean } | null): Promise<number> {
+    this.releaseHolds();
+    const changes = ids
+      .map((id) => this.find(id))
+      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h)
+      .map((h) => ({ ...h, flags: flags(h.task) }))
+      .filter((c) => c.flags && (c.flags.important !== c.task.important || c.flags.urgent !== c.task.urgent));
+    if (!changes.length) return 0;
+    const affected = [...new Set(changes.map((c) => c.list))];
+    this.pushUndo(changes.length > 1 ? tr("undo.editTasks", { count: changes.length }) : tr("undo.edit", { title: changes[0].task.title }), affected);
+    for (const c of changes) Object.assign(c.task, c.flags);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return changes.length;
+  }
+
+  /**
+   * Paste tasks: move the cut tasks `spec.cutIds`, or add the new tasks `spec.newTasks`, at a paste target, in one undo
+   * step. Returns the ids of the pasted tasks (empty when nothing changed).
+   *
+   * - Position: right after the task `spec.afterId`; as subtasks of its parent when it is a subtask. Otherwise in the
+   *   list `spec.list` (after `afterId` when that is one of its top-level tasks, else at the end); without a list, cut
+   *   top-level tasks stay where they are in their files and new tasks go to `spec.fallbackList`.
+   * - What the target sets on the pasted top-level tasks: the date `spec.date` (as a drop on that day does), the time
+   *   `spec.time`, the flags `spec.quad`. With `spec.dayIds` (a day card in manual order: its open tasks in display
+   *   order) the day is numbered again with the pasted tasks right after `afterId`, or at the end.
+   * - A cut task is not pasted after itself or into its own subtasks. New tasks without a created date get today's
+   *   when "Set created date" is on.
+   */
+  // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
+  // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
+  // @tg: implements:: [[openspec:task-clipboard#Paste target]]
+  // @tg: implements:: [[openspec:task-clipboard#Paste position]]
+  async pasteTasks(spec: PasteSpec): Promise<string[]> {
+    this.releaseHolds();
+    const anchor = spec.afterId ? this.find(spec.afterId) : null;
+    const parent = anchor ? this.parentOf(anchor.task.id) : null;
+    const listTarget = spec.list ? (this.list(spec.list) ?? null) : null;
+    let moving = spec.cutIds ? this.outermostHits(spec.cutIds) : [];
+    if (anchor) moving = moving.filter((h) => h.task !== anchor.task && !findTask(h.task.children, anchor.task.id));
+    const fresh = spec.newTasks ?? [];
+    const named = (name: string | null | undefined) => (name ? this.list(name) : undefined);
+    const newListOf = (i: number): ListInfo | undefined =>
+      parent ? anchor!.list : (listTarget ?? named(spec.sourceLists?.[i]) ?? named(spec.fallbackList) ?? anchor?.list ?? this.lists[0]);
+    const newLists = fresh.map((_, i) => newListOf(i));
+    if (!moving.length && (!fresh.length || newLists.some((l) => !l))) return [];
+
+    /** Where a placed task goes: under the anchor's parent, into a list (after the anchor if it is there), or nowhere (stays) */
+    const destOf = (h: { list: ListInfo; task: TaskNode }): ListInfo | null => {
+      if (parent) return anchor!.list;
+      if (listTarget) return listTarget;
+      // A cut subtask becomes a top-level task of its own list; a cut top-level task stays in its place
+      return h.list.tasks.includes(h.task) ? null : h.list;
+    };
+    const placedIds = moving.length ? moving.map((h) => h.task.id) : fresh.map((t) => t.id);
+    const topLevel = !parent;
+
+    // The day's new numbering, known before anything changes, so that its lists are part of the undo step
+    const orderChanges: { id: string; order: number }[] = [];
+    if (topLevel && spec.dayIds) {
+      const ids = spec.dayIds.filter((id) => !placedIds.includes(id));
+      const i = spec.afterId ? ids.indexOf(spec.afterId) : -1;
+      ids.splice(i >= 0 ? i + 1 : ids.length, 0, ...placedIds);
+      ids.forEach((id, n) => orderChanges.push({ id, order: n + 1 }));
+    }
+    const affected = new Set<ListInfo>();
+    for (const h of moving) {
+      affected.add(h.list);
+      const d = destOf(h);
+      if (d) affected.add(d);
+    }
+    for (const l of newLists) affected.add(l!);
+    for (const c of orderChanges) {
+      const hit = this.find(c.id);
+      if (hit && hit.task.order !== c.order) affected.add(hit.list);
+    }
+    const count = moving.length || fresh.length;
+    this.pushUndo(
+      count === 1 ? tr("undo.paste", { title: (moving[0]?.task ?? fresh[0]).title }) : tr("undo.pasteTasks", { count }),
+      [...affected]
+    );
+
+    const placed: TaskNode[] = [];
+    /** Tasks inserted right after the anchor so far: the next ones go after them, keeping the clipboard's order */
+    let insertedAfterAnchor = 0;
+    const insert = (dest: ListInfo, nodes: TaskNode[]) => {
+      if (!nodes.length) return;
+      const siblings = parent ? parent.children : dest.tasks;
+      const i = anchor ? siblings.indexOf(anchor.task) : -1;
+      siblings.splice(i >= 0 ? i + 1 + insertedAfterAnchor : siblings.length, 0, ...nodes);
+      if (i >= 0) insertedAfterAnchor += nodes.length;
+    };
+    if (moving.length) {
+      for (const h of moving) {
+        const dest = destOf(h);
+        if (dest) {
+          const d = detachTask(h.list.tasks, h.task.id);
+          if (d) insert(dest, [d]);
+        }
+        placed.push(h.task);
+      }
+    } else {
+      const created = this.createdDate();
+      if (created) {
+        walkTasks(fresh, (t) => {
+          if (!t.createdAt) t.createdAt = created;
+        });
+      }
+      fresh.forEach((t, i) => insert(newLists[i]!, [t]));
+      placed.push(...fresh);
+    }
+
+    if (topLevel) {
+      for (const t of placed) {
+        if (spec.date) rescheduleTask(t, spec.date);
+        if (spec.time) t.time = spec.time;
+        if (spec.quad) {
+          t.important = spec.quad.important;
+          t.urgent = spec.quad.urgent;
+        }
+      }
+      for (const c of orderChanges) {
+        const t = placed.find((p) => p.id === c.id) ?? this.find(c.id)?.task;
+        if (t) t.order = c.order;
+      }
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return placed.map((t) => t.id);
   }
 
   /** Returns today when "Set created date" is enabled, otherwise null */

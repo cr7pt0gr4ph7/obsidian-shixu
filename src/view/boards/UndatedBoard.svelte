@@ -48,7 +48,7 @@
 <div class="sx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
-    <div class="sx-list-section">
+    <div class="sx-list-section" data-list={l.name}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="sx-list-sec-head"

@@ -163,9 +163,9 @@ restored (see "Undo access and scope").
 - **THEN** `Home.md` lists a, b, c, d again
 
 #### Scenario: Another change starts a new step
-- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c
-- **WHEN** the user moves a down once, completes c, moves a down again and undoes once
-- **THEN** `Home.md` lists b, a, c with c completed
+- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
+- **WHEN** the user moves a down once, completes d, moves a down again and undoes once
+- **THEN** `Home.md` lists b, a, c, d with d completed
 
 #### Scenario: Across a card
 - **GIVEN** the user moved a task down within today and then to tomorrow with Alt+↓

@@ -28,6 +28,9 @@ import {
   setShelved,
   toggleComplete,
 } from "./actions";
+import { copyToClipboard, pasteFromClipboard } from "./clipboard";
+import { menuMoves, moveSelection } from "./keyMove";
+import { menuShortcut } from "../widgets";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -86,6 +89,7 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
 
 // @tg: implements:: [[openspec:task-rows#Task menu]]
 // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
  * "Matches in other views", which My day and My week don't show
@@ -139,6 +143,15 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
       }
     });
   }
+  if (menuMoves(ctx, t)) {
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
+  }
+
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
 
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => (ctx.selectedId = t.id)));
@@ -152,6 +165,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
  * bar's buttons, and ends batch mode. Actions for a single task ("Edit details", "Open file") are left out.
  */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:66661459829f"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 function batchTaskMenu(ctx: ShixuViewContext): Menu {
   const menu = new Menu();
   const tasks = batchTasks(ctx);
@@ -194,6 +208,9 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
   }
 
   menu.addSeparator();
+  // Cut and copy end batch mode in finishCopy, as the other actions do
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => void batchDelete(ctx)));
   return menu;
 }

@@ -229,7 +229,7 @@
         "items": [
           "Click the circle: complete / reopen. Right-click or long-press a task: mark failed, reschedule, move to list, delete. Double-click the title: rename in place",
           "Click a list icon or open the list menu to pick one of 16 icons and 12 colors; on desktop, drag lists in the sidebar to reorder them",
-          "N new task | / search | ↑/↓ select task | Space complete/reopen | Ctrl/Cmd + Z undo (multi-step) | Esc close drawer or clear search"
+          "N new task | / search | ↑/↓ select task | Alt + ↑/↓ move task | Space complete/reopen | Ctrl/Cmd + X/C/V cut, copy, paste tasks | Ctrl/Cmd + Z undo (multi-step) | Esc cancel a cut, close drawer or clear search"
         ]
       }
     ]
@@ -584,7 +584,14 @@
     "shelveTasks_other": "move {{count}} tasks to the shelf",
     "unshelve": "move \"{{title}}\" out of the shelf",
     "unshelveTasks_one": "move {{count}} task out of the shelf",
-    "unshelveTasks_other": "move {{count}} tasks out of the shelf"
+    "unshelveTasks_other": "move {{count}} tasks out of the shelf",
+    "editTasks_one": "edit {{count}} task",
+    "editTasks_other": "edit {{count}} tasks",
+    "paste": "paste \"{{title}}\"",
+    "pasteTasks_one": "paste {{count}} task",
+    "pasteTasks_other": "paste {{count}} tasks",
+    "reorderTasks_one": "reorder {{count}} task",
+    "reorderTasks_other": "reorder {{count}} tasks"
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -834,6 +841,26 @@
     "contextSortCount": "Order: by task count. Click for the manual order",
     "showSidebar": "Show sidebar",
     "chooseListPlaceholder": "Move to list…",
-    "noMatchingList": "No matching list"
+    "noMatchingList": "No matching list",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "copiedTasks_one": "Copied {{count}} task",
+    "copiedTasks_other": "Copied {{count}} tasks",
+    "cutTasks_one": "Cut {{count}} task",
+    "cutTasks_other": "Cut {{count}} tasks",
+    "cutTasksPasteWith_one": "Cut {{count}} task. Paste with {{key}}",
+    "cutTasksPasteWith_other": "Cut {{count}} tasks. Paste with {{key}}",
+    "pastedTasks_one": "Pasted {{count}} task",
+    "pastedTasks_other": "Pasted {{count}} tasks",
+    "cannotPasteHere": "Tasks can't be pasted here",
+    "clipboardHoldsNoTasks": "The clipboard holds no tasks",
+    "couldNotCopy": "Could not copy to the clipboard",
+    "couldNotReadClipboard": "Could not read the clipboard",
+    "cannotReorderHere": "Tasks can't be reordered on this board",
+    "selectTasksOfOneCard": "Select tasks of one card to move them",
+    "sortModeManual": "Sort mode: Manual"
   }
 }

@@ -62,7 +62,7 @@ export async function settle() {
   }
 }
 
-export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean };
+export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean; repeat?: boolean };
 
 export class Harness {
   app: FakeApp;
@@ -366,8 +366,46 @@ export class Harness {
       altKey: !!mods.alt,
       metaKey: !!mods.meta,
     };
-    target.dispatchEvent(new KeyboardEvent("keydown", init));
+    target.dispatchEvent(new KeyboardEvent("keydown", { ...init, repeat: !!mods.repeat }));
     target.dispatchEvent(new KeyboardEvent("keyup", init));
+    await settle();
+  }
+
+  /**
+   * Cut, copy or paste as Ctrl/Cmd+X, C or V does: a clipboard event on the focused element (or `el`), whose
+   * clipboardData reads and writes `clipboard.text`. Without a handler that prevents the default, the browser's own
+   * action happens: copying or cutting the selected text, pasting into a focused text field.
+   */
+  async clipboardEvent(type: "copy" | "cut" | "paste", el: Element | null = null) {
+    const target = el ?? (document.activeElement as Element) ?? document.body;
+    let written: string | null = null;
+    const ev = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "clipboardData", {
+      value: {
+        setData: (_format: string, value: string) => {
+          if (clipboard.failing) throw new Error("clipboard unavailable");
+          written = value;
+        },
+        getData: () => clipboard.text ?? "",
+      },
+    });
+    target.dispatchEvent(ev);
+    if (ev.defaultPrevented) {
+      if (written !== null) clipboard.text = written;
+    } else if (type === "paste") {
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        target.value += clipboard.text ?? "";
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } else {
+      const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ? target : null;
+      const selected = field ? field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0) : (document.getSelection()?.toString() ?? "");
+      if (selected) clipboard.text = selected;
+      if (field && type === "cut") {
+        field.value = field.value.slice(0, field.selectionStart ?? 0) + field.value.slice(field.selectionEnd ?? 0);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
     await settle();
   }
 
@@ -512,6 +550,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   setViewWidth(opts.width ?? null);
   clipboard.text = null;
   clipboard.failing = false;
+  clipboard.unreadable = false;
   Notice.shown.length = 0;
   Menu.last = null;
   for (const m of [...Modal.openModals]) m.close();

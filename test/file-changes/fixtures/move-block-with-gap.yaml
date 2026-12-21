@@ -1,0 +1,49 @@
+# @tg: verifies:: [[openspec:task-operations#Keyboard moves of a batch selection#Selection with a gap]]
+description: Two tasks with a gap between them move up as a block, in their order, above the task before the first
+changes:
+  - type: move-block
+    tasks:
+      - text: "- [ ] b"
+      - text: "- [ ] d"
+    before: { text: "- [ ] a" }
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] a
+      - [ ] b
+        > note of b
+      - [ ] c
+      - [ ] d
+        - [ ] e1
+    after: |
+      # Home
+
+      - [ ] b
+        > note of b
+      - [ ] d
+        - [ ] e1
+      - [ ] a
+      - [ ] c
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+        note:
+          - note of b
+      - title: c
+      - title: d
+        subtasks:
+          - title: e1
+  after:
+    Home.md:
+      - title: b
+        note:
+          - note of b
+      - title: d
+        subtasks:
+          - title: e1
+      - title: a
+      - title: c

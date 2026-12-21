@@ -1,0 +1,34 @@
+# @tg: verifies:: [[openspec:task-clipboard#Paste target#Paste into a day]]
+description: A cut task pasted into a day gets the date as a drop does and stays in its list; a copy pasted into a quadrant gets the flags
+changes:
+  - type: paste
+    cut:
+      - text: "- [ ] a"
+    data: { due: 2026-12-06 }
+  - type: paste
+    lines: |
+      - [ ] q
+    data: { important: false, urgent: true }
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] a 📅 2026-12-05
+    after: |
+      # Work
+
+      - [ ] a 📅 2026-12-06 [postponed::1]
+      - [ ] q [urgent::yes]
+tasks:
+  before:
+    Work.md:
+      - title: a
+        due: 2026-12-05
+  after:
+    Work.md:
+      - title: a
+        due: 2026-12-06
+        postponed: 1
+      - title: q
+        urgent: true
