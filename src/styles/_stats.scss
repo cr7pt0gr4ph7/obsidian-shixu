@@ -280,7 +280,6 @@
     padding: 0;
     border: none;
     border-radius: 6px;
-    background: transparent;
     box-shadow: none;
     color: inherit;
     font: inherit;
@@ -296,6 +295,13 @@
   }
   button.sx-yhm-cell {
     border-radius: 3px;
+  }
+  // The heatmap cells keep the background of their level (`.hm-*`)
+  button.sx-bar-col,
+  button.sx-count-row,
+  button.sx-list-stat-row,
+  button.sx-done-log-row {
+    background: transparent;
   }
 }
 
@@ -493,6 +499,9 @@
 .sx-root button.sx-list-stat-row {
   display: flex;
   width: 100%;
+  .sx-list-stat-fill {
+    display: block;
+  }
 }
 
 .sx-count-rows {
@@ -564,4 +573,24 @@
 
 .sx-root button.sx-log-more {
   align-self: flex-start;
+}
+
+// On a phone the counts of a list row go on a line of their own below its name and bar
+.sx-root button.sx-list-stat-row {
+  @include phone {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    .sx-list-stat-left {
+      flex: 0 0 96px !important;
+      width: 96px !important;
+    }
+    .sx-list-stat-track {
+      flex: 1 1 0 !important;
+      min-width: 60px;
+    }
+    .sx-list-stat-meta {
+      flex: 1 0 100% !important;
+      text-align: left !important;
+    }
+  }
 }

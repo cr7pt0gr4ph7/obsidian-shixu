@@ -168,48 +168,57 @@
   }
 }
 
-.hm-0 {
+.hm-0,
+.sx-root .sx-yhm-cell.hm-0 {
   // 5-level green completion heatmap scale
   background: var(--sx-bg);
   color: var(--sx-title-ink);
 }
 
-.hm-1 {
+.hm-1,
+.sx-root .sx-yhm-cell.hm-1 {
   background: rgba(34, 197, 94, 0.2);
   color: #14532d;
 }
 
-.hm-2 {
+.hm-2,
+.sx-root .sx-yhm-cell.hm-2 {
   background: rgba(34, 197, 94, 0.42);
   color: #14532d;
 }
 
-.hm-3 {
+.hm-3,
+.sx-root .sx-yhm-cell.hm-3 {
   background: rgba(22, 163, 74, 0.68);
   color: #ffffff;
 }
 
-.hm-4 {
+.hm-4,
+.sx-root .sx-yhm-cell.hm-4 {
   background: #15803d;
   color: #ffffff;
 }
 
-.theme-dark .hm-1 {
+.theme-dark .hm-1,
+.theme-dark .sx-root .sx-yhm-cell.hm-1 {
   color: #bbf7d0;
   background: rgba(34, 197, 94, 0.24);
 }
 
-.theme-dark .hm-2 {
+.theme-dark .hm-2,
+.theme-dark .sx-root .sx-yhm-cell.hm-2 {
   color: #dcfce7;
   background: rgba(34, 197, 94, 0.44);
 }
 
-.theme-dark .hm-3 {
+.theme-dark .hm-3,
+.theme-dark .sx-root .sx-yhm-cell.hm-3 {
   color: #ffffff;
   background: rgba(34, 197, 94, 0.68);
 }
 
-.theme-dark .hm-4 {
+.theme-dark .hm-4,
+.theme-dark .sx-root .sx-yhm-cell.hm-4 {
   color: #ffffff;
   background: #16a34a;
 }
