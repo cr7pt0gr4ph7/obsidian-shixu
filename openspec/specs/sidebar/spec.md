@@ -37,7 +37,11 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week", "My month" and "Goals" under Planning, and "Statistics" under Insights
+
+#### Scenario: Open Goals
+- **WHEN** the user clicks "Goals"
+- **THEN** the goals are shown and the entry "Goals" is marked active
 
 ### Requirement: Section counts
 
@@ -45,8 +49,8 @@ Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
 — open tasks with neither date nor start date; "My day" — open tasks on today or overdue;
-"Recurring" — open repeating tasks; "Memos" — the number of memos. "My week", "My month" and
-"Statistics" SHALL show no count.
+"Recurring" — open repeating tasks; "Memos" — the number of memos; "Goals" — the number of active
+goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 #### Scenario: Count of My day
 - **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
@@ -70,6 +74,14 @@ SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — a
 
 #### Scenario: Sections without a count
 - **THEN** "My week", "My month" and "Statistics" never show a badge
+
+#### Scenario: Goal count
+- **GIVEN** the goal folder holds 3 active goals, 1 reached goal and 1 dropped goal
+- **THEN** "Goals" shows 3
+
+#### Scenario: No active goal
+- **GIVEN** every goal is reached or dropped
+- **THEN** "Goals" shows no badge
 
 ### Requirement: My lists
 

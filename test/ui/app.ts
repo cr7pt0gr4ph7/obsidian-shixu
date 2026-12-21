@@ -214,12 +214,51 @@ export class FakeVault extends Events {
   }
 }
 
+/**
+ * Obsidian's link resolution, as far as the plugin uses it: a link text is a path from the vault root (with or without
+ * `.md`), else the name of a note (the one with the shortest path wins)
+ */
+export class FakeMetadataCache {
+  constructor(private vault: FakeVault) {}
+  getFirstLinkpathDest(linkpath: string, _sourcePath: string): TFile | null {
+    const p = linkpath.trim();
+    if (!p) return null;
+    const files = this.vault.getMarkdownFiles();
+    const withMd = /\.md$/i.test(p) ? p : `${p}.md`;
+    const exact = files.find((f) => f.path.toLowerCase() === withMd.toLowerCase());
+    if (exact) return exact;
+    const name = withMd.slice(withMd.lastIndexOf("/") + 1).toLowerCase();
+    const byName = files.filter((f) => f.name.toLowerCase() === name && (!p.includes("/") || f.path.toLowerCase().endsWith("/" + withMd.toLowerCase())));
+    return byName.sort((a, b) => a.path.length - b.path.length)[0] ?? null;
+  }
+  /** The shortest link text that resolves to the file: its name if no other note has it, else its path */
+  fileToLinktext(file: TFile, _sourcePath: string, omitMdExtension = true): string {
+    const same = this.vault.getMarkdownFiles().filter((f) => f.name.toLowerCase() === file.name.toLowerCase());
+    const text = same.length > 1 ? file.path : file.name;
+    return omitMdExtension ? text.replace(/\.md$/i, "") : text;
+  }
+}
+
 export class FakeFileManager {
   /** Paths moved to the trash */
   trashed: string[] = [];
+  /** Obsidian's "Automatically update internal links": wikilinks to a renamed note are rewritten in every note */
+  updateLinks = false;
   constructor(private vault: FakeVault) {}
   async renameFile(file: TAbstractFile, newPath: string) {
+    const oldPath = file.path;
     await this.vault.rename(file, newPath);
+    if (!this.updateLinks || !(file instanceof TFile)) return;
+    const oldNoExt = oldPath.replace(/\.md$/i, "");
+    const oldName = oldNoExt.slice(oldNoExt.lastIndexOf("/") + 1);
+    const newNoExt = file.path.replace(/\.md$/i, "");
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`\\[\\[(${esc(oldNoExt)}|${esc(oldName)})(?=[|#^\\]])`, "gi");
+    for (const f of this.vault.getMarkdownFiles()) {
+      const text = this.vault.text(f.path) ?? "";
+      const next = text.replace(re, (_m, target: string) => `[[${target.includes("/") ? newNoExt : file.basename}`);
+      if (next !== text) await this.vault.modify(f, next);
+    }
   }
   async trashFile(file: TAbstractFile) {
     this.trashed.push(file.path);
@@ -348,6 +387,7 @@ export class FakeHotkeyManager {
 export class FakeApp {
   vault = new FakeVault();
   fileManager = new FakeFileManager(this.vault);
+  metadataCache = new FakeMetadataCache(this.vault);
   workspace: FakeWorkspace;
   scope = new Scope();
   /** Obsidian's settings window (not public API): records which tab was opened */

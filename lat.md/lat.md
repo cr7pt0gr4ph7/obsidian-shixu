@@ -7,6 +7,7 @@ The detailed, testable behavior lives in the OpenSpec specifications under `open
 - [[data-model]] — lists, tasks, subtasks, notes, dates, priority, tags, repeat rules and memos, and how they appear in the vault
 - [[task-lifecycle]] — creating, editing, closing, rescheduling, moving, deleting and undoing tasks
 - [[view]] — the Shixu view: sections and boards, sidebar, header, task rows, detail drawer, filters and the phone layout
+- [[goals]] — goals: notes in the goal folder that tasks and lists link to, their progress and the "Goals" section
 - [[settings]] — settings, first-launch defaults and the interface language
 - [[import]] — the Shiguangxu import tool
 - [[decisions]] — design choices and the alternatives they rule out

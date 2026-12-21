@@ -1643,4 +1643,86 @@ describe("task operations", () => {
       expect(view.editor.cursor).toBeNull();
     });
   });
+
+  describe("next occurrence keeps goals", () => {
+    const NOW19 = "2026-12-19T10:00";
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps the goal]]
+    it("keeps the task's goal links on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Long run"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19",
+        "- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps a subtask's goal]]
+    it("keeps the goal links of the subtasks on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Weekly review 📅 2026-12-19 🔁 every week\n  - [ ] Update roadmap [goal::[[Ship v2]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Weekly review"))!);
+      const lines = h.lines("Home");
+      const copy = lines.indexOf("- [ ] Weekly review 📅 2026-12-26 🔁 every week");
+      expect(copy).toBeGreaterThan(0);
+      expect(lines[copy + 1]).toBe("  - [ ] Update roadmap [goal::[[Ship v2]]]");
+    });
+  });
+
+  describe("undo of goal changes", () => {
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Reached"]]
+    it("restores the goal note after Reached", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Reached", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.store.goals[0].state).toBe("reached");
+      await h.click(h.$(".sx-header .sx-undo-btn")!);
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+      expect(h.store.goals[0].state).toBe("active");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Extend"]]
+    it("restores the period after Extend", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Extend", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q2\n---\n");
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+    });
+  });
+
+  describe("batch goal action", () => {
+    const GOAL = { "Shixu/Goals/Ship v2.md": "" };
+    async function linkInBatch(h: import("./harness").Harness, titles: string[]) {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar .sx-batch-goal") as HTMLSelectElement, "Ship v2");
+    }
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Link three tasks]]
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Undo]]
+    it("links the selected tasks to the goal, skipping those that name it, as one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b [goal::[[Ship v2]]]\n- [ ] c #x 📅 2026-12-20", ...GOAL }, settings: { defaultSection: "list" } });
+      await linkInBatch(h, ["a", "b", "c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]"]);
+      expect(h.notices.at(-1)).toBe('Linked 2 tasks to "Ship v2"');
+      expect(h.ctx.batchMode).toBe(false);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Tasks from several lists]]
+    it("changes the files of several lists and undoes both in one step", async () => {
+      const h = await setup({ files: { Work: "- [ ] w 📅 2026-12-05", Home: "- [ ] x 📅 2026-12-05", ...GOAL } });
+      await linkInBatch(h, ["w", "x"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05"]);
+    });
+  });
 });

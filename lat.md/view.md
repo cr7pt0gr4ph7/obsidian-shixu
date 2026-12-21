@@ -12,7 +12,7 @@ The view only presents and edits what is in the list files; closing it loses not
 
 The plugin's one workspace tab, opened from the ribbon or a command ("Open task panel" or one per section, Unscheduled, Recurring and Memos included). There is never more than one: opening it again reveals the existing tab and focuses it.
 
-On opening it loads the lists and shows the default section. Sections are keyed by their readable names (`all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`, and `single-list` for one list), listed in [[src/view/sections.ts#SECTIONS]]; see [[decisions#Readable section names]]. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
+On opening it loads the lists and shows the default section. Sections are keyed by their readable names (`all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `goals`, `stats`, and `single-list` for one list), listed in [[src/view/sections.ts#SECTIONS]]; see [[decisions#Readable section names]]. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
 
 - defines:: [[openspec:main-view#Opening the view]]
 - defines:: [[openspec:main-view#Day rollover]]
@@ -21,9 +21,9 @@ On opening it loads the lists and shows the default section. Sections are keyed 
 
 ## Section
 
-One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos" and "Statistics" are not task boards and have no detail drawer.
+One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals" and "Statistics" are not task boards.
 
-The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics"), plus one section per list.
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month", "Goals") and Insights ("Statistics"), plus one section per list. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
 
 - defines:: [[openspec:main-view#Sections]]
 
@@ -316,6 +316,8 @@ A search for text also reaches completed tasks, so the full history stays findab
 
 Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[src/view/filters.ts#matchesFilters]].
 
+Goal filters (`◎ Goal`, `-◎ Goal`) come from clicks on goal chips and work like tag filters: a task needs every filtered goal, named by itself or a subtask or inherited from its list, and a negative one hides the tasks that name the goal themselves. "New task" opened while goal filters are active has their goals chosen ([[goals#Goal filter]]).
+
 The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
 
 - defines:: [[openspec:main-view#Search]]
@@ -326,6 +328,8 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
 - defines:: [[openspec:main-view#Filter pills]]
+- defines:: [[openspec:main-view#Goal filter]]
+- defines:: [[openspec:main-view#Goal filter presets new tasks]]
 - defines:: [[openspec:main-view#Removing all filters]]
 - defines:: [[openspec:main-view#Filter bar overlay]]
 - defines:: [[openspec:main-view#Hide completed tasks]]

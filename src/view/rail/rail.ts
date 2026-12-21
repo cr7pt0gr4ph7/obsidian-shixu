@@ -99,6 +99,8 @@ export function sectionCount(ctx: ShixuViewContext, key: Section): number | null
       return each((t) => !!t.repeat);
     case "memos":
       return ctx.store.memoFiles().length;
+    case "goals":
+      return ctx.store.activeGoals().length;
     default:
       return null;
   }

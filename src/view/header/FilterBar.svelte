@@ -128,7 +128,7 @@
   </div>
 {:else if ctx.section === "matrix"}
   <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
-{:else if ctx.section !== "memos" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
+{:else if ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
   <div class="sx-filterbar">
     {@render clearAllButton()}
@@ -140,11 +140,13 @@
 {/if}
 
 {#snippet filterPills(list: ViewFilter[])}
-  {#each list as f (`${f.kind}:${f.negated}:${f.value}`)}
+  <!-- Goal pills after the tag and list pills -->
+  {#each [...list].sort((a, b) => (a.kind === "goal" ? 1 : 0) - (b.kind === "goal" ? 1 : 0)) as f (`${f.kind}:${f.negated}:${f.value}`)}
     <button
       class="sx-filter-pill is-active"
       class:sx-filter-tag={f.kind === "tag"}
       class:sx-filter-list={f.kind === "list"}
+      class:sx-filter-goal={f.kind === "goal"}
       class:is-negated={f.negated}
       {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button

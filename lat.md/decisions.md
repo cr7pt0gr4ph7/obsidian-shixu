@@ -2098,3 +2098,225 @@ After a cut or copy the next thing the user does is choose where to paste, and i
 on a row selects it for the batch instead. A move is repeated until the block is in place.
 
 - motivated_by:: [[task-lifecycle#Batch actions]]
+
+## A goal is a note in a goal folder
+
+Every Markdown file in the goal folder is a goal; the file name is its name, and the period, state, target and unit are frontmatter properties. The rest of the note is the user's.
+
+<option outcome="chosen">
+
+A note per goal: it has room to write, Obsidian lists the tasks linked to it under "Backlinks", and renaming it can update the links.
+
+</option>
+
+<option outcome="rejected">
+
+A tag convention (`#goal/ship-v2`): nowhere to keep the period and target, it mixes with the "Tags" group, and a rename means editing every task.
+
+</option>
+
+<option outcome="rejected">
+
+One "Goals" file with a line per goal: no backlinks, no room to write, and renaming a goal breaks its links.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#Memo]] {weight: secondary}
+
+## Goal links are wikilinks in an inline field
+
+A task names a goal as `[goal::[[Ship v2]]]`. Obsidian sees a normal link, so backlinks, the graph and link updates on rename work without the plugin.
+
+A plain-text value (`[goal::Ship v2]`) is still read and written back as a wikilink. One field may hold several comma-separated links, a Dataview list value; the plugin writes one field per goal. A line may name several goals, and subtasks can name goals of their own.
+
+<option outcome="rejected">
+
+A plain-text value only: shorter, but it is no link, so a rename would need the plugin to rewrite list files.
+
+</option>
+
+<option outcome="rejected">
+
+One goal per task: simpler counting, but a task often serves two goals.
+
+</option>
+
+<consequence kind="bad">
+
+Lines get longer, and a task counts once for every goal it names.
+
+</consequence>
+
+- motivated_by:: [[constraints#Inline field syntax]]
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Goal emoji shorthand 🎯
+
+With "Use emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
+
+<option outcome="rejected">
+
+`🏁`, the first choice: the Tasks plugin uses it for its "on completion" action (`🏁 delete`), so the same emoji would mean two things in one line.
+
+</option>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[constraints#Tasks plugin task format]]
+
+## Goal link text is kept as read
+
+The plugin writes a goal link as it read it, with a path or alias, and only generates link text, the text Obsidian generates for the note, for links it adds. Saving a list never rewrites links the user or Obsidian wrote.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Every name in a goal note is a setting
+
+The goal field, the six goal property names and the three state words (`active`, `reached`, `dropped`) are settings, with English and Chinese built-ins that are always read.
+
+They work like the task field names and the word for "yes": their initial values follow the saved field names and are saved at once.
+
+<option outcome="rejected">
+
+Date properties (`reached: 2027-03-28`) instead of state words, and fixed English words.
+
+</option>
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: primary}
+- motivated_by:: [[decisions#Freeze defaults on first launch]]
+
+## New goal creates the note right away
+
+"New goal" in a goal input creates the goal note at once, also in the "New task" dialog, which may be cancelled afterwards, like "New list" in the list input.
+
+- motivated_by:: [[decisions#New lists from the list input right away]]
+
+## Goals and projects are different things in the interface
+
+A project is one list the user finishes by emptying it; a goal is an outcome across lists with a period, shown only in "Goals" and as chips. A goal has no tasks of its own, and a project has no period.
+
+- motivated_by:: [[goals#Goal]]
+
+## Linked subtasks count toward goals
+
+A subtask that names a goal itself is a work item of that goal; a subtask without a goal link stays a step of its parent and is not counted. If a task and its subtask name the same goal, both count.
+
+<option outcome="rejected">
+
+Ignoring the goal field on subtasks, or counting the parent once for a subtask's goal.
+
+</option>
+
+<consequence kind="bad">
+
+"N of M tasks" counts a subtask and its parent as two items when both name the goal.
+
+</consequence>
+
+- -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "an exception for goal progress only; sidebar counts, statistics and list progress still count top-level tasks"}
+
+## Open repeating tasks stay out of the bar
+
+Each completed occurrence of a repeating task counts as done, but the open next copy is not counted as open, which would keep the bar below 100% forever. The card lists it as a `↻` line.
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]]
+
+## The target counts completed tasks
+
+A goal with a target shows the number of completed work items against it; no number is stored in the note. A number updated by hand is proposed separately in the deferred change `2026-12-19-goal-measure-by-hand`.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Nothing is written when a period ends
+
+The plugin never changes a goal note on its own: an ended goal stays active until the user marks it reached or dropped, or extends it.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+- motivated_by:: [[decisions#Settings never rewrite list files]] {note: "the same caution: no file changes without a user action"}
+
+## Goal properties are edited in place and undone by snapshots
+
+A changed goal property replaces its line in the note's frontmatter and a missing one is appended; other lines stay byte for byte. The undo step holds the note as it was.
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]]
+- motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Rename goal makes sure the links follow
+
+"Rename goal" renames the note through Obsidian, which updates links when the user allows it. Links in list files that still point at the old name afterwards get their goal fields rewritten by the plugin. Rename and delete are not undo steps.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Neglect is measured from the last completion
+
+A goal is neglected without an open work item, or when its last completed work item is older than the configured number of days. Without any completion, the days count from the start of its period, else from the note's creation time.
+
+<consequence kind="risk">
+
+A note's creation time can change when a vault is synced or copied; it is only the last fallback.
+
+</consequence>
+
+## The goal filter follows the tag filter
+
+A task is shown if it names the filtered goal or has a subtask that names it; several goal filters must all match, like several tags, because a task can name several goals. A negative goal filter hides tasks that name the goal themselves.
+
+<option outcome="rejected">
+
+"Any of the goals", like list filters: a task is in one list but can have several goals, so goals behave like tags.
+
+</option>
+
+<consequence kind="risk">
+
+A chip click that filters instead of opening the note may surprise users who expect a link; the tooltip says what it does, and the drawer pill opens the note.
+
+</consequence>
+
+- motivated_by:: [[view#Task row]]
+
+## The sidebar badge counts active goals
+
+The entry "Goals" shows the number of active goals, like "Memos" counts memos.
+
+<option outcome="rejected">
+
+Counting neglected goals: it would read as an alarm, and it is empty when the neglected mark is turned off.
+
+</option>
+
+## Batch mode only adds a goal
+
+"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal from many tasks is left to the task menu.
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}
+
+## A list names its goals in its frontmatter
+
+A list links to goals with `goal: "[[Ship v2]]"`, or a YAML list of such links, in its file's frontmatter. Obsidian treats a quoted wikilink in a property as a link, so backlinks and renames work as for task lines.
+
+The property is read and written whether or not "Store list appearance in frontmatter" is on; it is written only when the user links a list in its dialog. Its name is configurable and defaults to `goal` in every language, like `icon` and `color`.
+
+<option outcome="rejected">
+
+Storing the link in the settings like the list appearance: a rename of the goal would not reach it, and the list would lose its goal when the file moves to another vault.
+
+</option>
+
+- motivated_by:: [[decisions#One file per list]]
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## A task counts for its list's goals and its own
+
+A top-level task of a linked list is a work item of the list's goals and of the goals it names itself; a task naming a goal its list also names counts once. Subtasks of a linked list count only for goals they name themselves.
+
+Rows show chips only for the goals in their own line: in the list's own board every row would carry the same chip, and elsewhere the list name is already shown.
+
+<option outcome="rejected">
+
+The task's own goals replace its list's goals.
+
+</option>
+
+- motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "only top-level tasks inherit the list's goals"}

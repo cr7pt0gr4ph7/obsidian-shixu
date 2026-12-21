@@ -143,6 +143,12 @@ The import tool reads whatever JSON the Shiguangxu app exports; its file names a
 - constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
 - constrains:: [[openspec:import#Task conversion]] {strength: must}
 
+## Wikilink target syntax
+
+In a wikilink, `#` starts a heading, `^` a block reference and `|` an alias, and `[` or `]` end the link, so a note whose name contains them cannot be linked by name. Source: Obsidian internal links.
+
+- constrains:: [[openspec:goals#Goal names]] {strength: must, source: "Obsidian help: Internal links"}
+
 ## Settings tab rendering by Obsidian version
 
 Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).

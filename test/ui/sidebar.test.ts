@@ -88,7 +88,7 @@ describe("sidebar", () => {
       expect(groups).toEqual({
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring"],
         Notes: ["Memos"],
-        Planning: ["My day", "My week", "My month"],
+        Planning: ["My day", "My week", "My month", "Goals"],
         Insights: ["Statistics"],
       });
     });
@@ -972,6 +972,31 @@ describe("sidebar", () => {
       rail.scrollTop = 10000;
       await h.click(foot.querySelector(".sx-rail-settings")!);
       expect(h.app.setting.opened).toBe(true);
+    });
+  });
+
+  describe("goals entry", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Open Goals]]
+    it("shows the goals and marks the entry Goals", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Ship v2.md": "" } });
+      await h.click(h.railItem("Goals"));
+      expect(h.$(".sx-goals")).not.toBeNull();
+      expect(h.railItem("Goals").classList.contains("is-active")).toBe(true);
+    });
+  });
+
+  describe("goal count", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Goal count]]
+    it("counts the active goals", async () => {
+      const g = (n: string, fm = "") => [`Shixu/Goals/${n}.md`, fm ? `---\n${fm}\n---\n` : ""];
+      const h = await setup({ files: Object.fromEntries([g("A"), g("B"), g("C"), g("D", "state: reached"), g("E", "state: dropped")]) });
+      expect(badge(h.railItem("Goals"))).toBe("3");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#No active goal]]
+    it("shows no badge without an active goal", async () => {
+      const h = await setup({ files: { "Shixu/Goals/D.md": "---\nstate: reached\n---\n" } });
+      expect(badge(h.railItem("Goals"))).toBeNull();
     });
   });
 });

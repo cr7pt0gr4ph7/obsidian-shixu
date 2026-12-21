@@ -28,7 +28,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
+"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
 
 "Subtask indentation" ("2 spaces", "4 spaces" or "1 tab") defaults to "1 tab", unlike the two spaces the plugin wrote before it existed. Installs without a saved value get the tab as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 
@@ -42,9 +42,9 @@ It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop on
 
 ### List property names
 
-The names of the frontmatter properties that hold a list's icon and color, on the "Field names" page. They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
+The names of the frontmatter properties that hold a list's icon, color and goals, on the "Field names" page. They default to `icon`, `color` and `goal` in every language, are committed when the input is left, and are reset with the field names.
 
-A name must not contain `:` or a line break, start with `#` or `-`, or equal the other one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
+A name must not contain `:` or a line break, start with `#` or `-`, or equal another one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
 
 - defines:: [[openspec:settings#List property names]]
 
@@ -94,7 +94,7 @@ The "Groups" toggle of the list boards is saved the same way, and so are the hea
 
 ### Section names
 
-"Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month` and `stats`, which are also the view's internal section keys.
+"Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `goals` and `stats`, which are also the view's internal section keys.
 
 [[src/view/sections.ts#toSectionName]] reads a name saved by an earlier version (`list`, `quadrant`, `undated`, `repeat`, `memo`) as its new name when the settings are loaded, and an unknown name as unset ("My day"). The new name reaches `data.json` with the next save of the settings; loading alone writes nothing. See [[decisions#Readable section names]].
 

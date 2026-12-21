@@ -8,6 +8,8 @@
     urgent?: boolean;
     defaultList?: string | null;
     defaultTag?: string | null;
+    /** Goals chosen at first */
+    goals?: Goal[];
     /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
     title?: string;
     onDone?: (listName: string) => void;
@@ -34,6 +36,9 @@
   import { TagSuggest } from "../suggest/tag";
   import { hintEvents } from "../../hints/index";
   import HintHost from "../hints/HintHost.svelte";
+  import type { Goal } from "../../goals";
+  import GoalPicker from "../controls/GoalPicker.svelte";
+  import { chosenGoalChips } from "../goalChips";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
@@ -167,6 +172,12 @@
     };
   };
 
+  // ---------- Goals ----------
+
+  // Linked to the task when it is created; "New goal" creates the goal note at once
+  // @tg: implements:: [[openspec:goals#Goals in the new task dialog]]
+  let goals: Goal[] = $state([...(initial.goals ?? [])]);
+
   // ---------- Submitting ----------
 
   let submitting = false;
@@ -219,6 +230,7 @@
       status: markDone ? "x" : " ",
       completedAt: markDone ? finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
+      goals: goals.length ? [...goals] : undefined,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     initial.onDone?.(list);
@@ -245,8 +257,9 @@
       const withMod = ev.ctrlKey || ev.metaKey;
       if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
       if (!withMod && ev.target === listEl && listSuggest?.consumes(ev)) return;
-      // Enter in the subtask input adds a subtask instead
+      // Enter in the subtask input adds a subtask instead, in the goal input it picks a goal
       if (!withMod && ev.target === subAddEl) return;
+      if (!withMod && (ev.target as HTMLElement).matches?.(".sx-goal-input")) return;
       const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
       if (!withMod && !inSingleLine) return;
       ev.preventDefault();
@@ -375,6 +388,21 @@
       {@attach tagInput}
     />
   </div>
+</div>
+
+<!-- 6. Goals the task is linked to -->
+<div class="sx-add-sec sx-add-goals">
+  <div class="sx-add-sec-lbl">{tr("goals.goals")}</div>
+  <GoalPicker
+    {app}
+    {store}
+    pills={chosenGoalChips(goals)}
+    chosen={() => goals}
+    onAdd={(g) => {
+      if (!goals.includes(g)) goals.push(g);
+    }}
+    onRemove={(key) => (goals = goals.filter((g) => g.path !== key))}
+  />
 </div>
 
 <div class="sx-modal-btns sx-add-btns">

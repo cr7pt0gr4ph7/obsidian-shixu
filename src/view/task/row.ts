@@ -31,6 +31,7 @@ import {
 import { copyToClipboard, pasteFromClipboard } from "./clipboard";
 import { menuMoves, moveSelection } from "./keyMove";
 import { menuShortcut } from "../widgets";
+import { TextPromptModal } from "../modals/prompt";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -143,6 +144,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
       }
     });
   }
+  addGoalsSubmenu(ctx, menu, t, list);
   if (menuMoves(ctx, t)) {
     menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
     menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
@@ -214,3 +216,39 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => void batchDelete(ctx)));
   return menu;
 }
+
+/**
+ * "Goals" in the task menu: the active goals and the task's other goals, checked where the task names them, and "New
+ * goal". Choosing one adds or removes the link at once.
+ */
+// @tg: implements:: [[openspec:task-rows#Goals in the task menu]]
+function addGoalsSubmenu(ctx: ShixuViewContext, menu: Menu, t: TaskNode, list: ListInfo) {
+  const own = ctx.store.goalsOf(t, list);
+  const goals = [...new Set([...ctx.store.activeGoals(), ...own])].sort((a, b) => a.name.localeCompare(b.name, "zh"));
+  if (!ctx.store.lists.some((l) => l.name !== list.name)) menu.addSeparator();
+  menu.addItem((m) => {
+    m.setTitle(tr("goals.goals")).setIcon("target");
+    const sub = (m as SubmenuCapableItem).setSubmenu?.();
+    if (!sub) return;
+    for (const g of goals) {
+      const on = own.includes(g);
+      sub.addItem((s: MenuItem) => s.setTitle(g.name).setChecked(on).onClick(() => void ctx.store.setTaskGoal(t.id, g, !on)));
+    }
+    if (goals.length) sub.addSeparator();
+    sub.addItem((s: MenuItem) =>
+      s
+        .setTitle(tr("goals.newGoal"))
+        .setIcon("plus")
+        .onClick(() => {
+          new TextPromptModal(ctx.app, {
+            title: tr("goals.newGoal"),
+            onSubmit: async (name) => {
+              const goal = await ctx.store.createGoal(name);
+              if (goal) await ctx.store.setTaskGoal(t.id, goal, true);
+            },
+          }).open();
+        })
+    );
+  });
+}
+

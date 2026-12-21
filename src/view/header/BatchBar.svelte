@@ -3,7 +3,7 @@
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { batchSelection, runBatch, type BatchAction } from "../task/batchSelect";
+  import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
   import { copyToClipboard } from "../task/clipboard";
   import { tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
@@ -31,6 +31,21 @@
   const allShelved = $derived(topLevel.length > 0 && topLevel.every((h) => h!.task.shelved));
 
   const tomorrow = () => fmtDate(addDays(parseDateOrToday(today()), 1));
+
+  const goals = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.activeGoals().map((g) => g.name);
+  });
+
+  // Link every selected task to one goal; tasks that name it already are skipped
+  // @tg: implements:: [[openspec:task-operations#Batch goal action]]
+  function onGoal(ev: Event) {
+    const name = (ev.currentTarget as HTMLSelectElement).value;
+    const goal = name ? ctx.store.goalByName(name) : undefined;
+    if (!goal) return;
+    // Not a task change the usage hints know, so nothing is reported to them
+    void runBatchOn(ctx, batchSelection(ctx), (ids) => ctx.store.batchAddGoal(ids, goal), (n) => tr("goals.linkedTasks", { count: n, name: goal.name }));
+  }
 
   function onMove(ev: Event) {
     const target = (ev.currentTarget as HTMLSelectElement).value;
@@ -73,6 +88,12 @@
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}
     </select>
+    {#if goals.length}
+      <select class="sx-btn sx-btn-xs sx-batch-goal" onchange={onGoal}>
+        <option value="">{tr("goals.batchGoal")}</option>
+        {#each goals as name (name)}<option value={name}>{name}</option>{/each}
+      </select>
+    {/if}
     <button class="sx-btn sx-btn-xs sx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>
       {tr("view.cut")}
     </button>

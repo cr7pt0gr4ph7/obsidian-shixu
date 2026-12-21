@@ -1,0 +1,98 @@
+// Actions on a goal: its menu (open, new task, edit, rename, state changes, delete) and extending its period
+import { Menu, Notice } from "obsidian";
+import { tr } from "../../i18n";
+import { parseDate, today } from "../../parser/dates";
+import { periodOf, type Goal } from "../../goals";
+import { goalWorkItems } from "../../goalStats";
+import type { ShixuViewContext } from "../context.svelte";
+import { ConfirmModal } from "../modals/confirm";
+import { TextPromptModal } from "../modals/prompt";
+import { GoalDialogModal } from "./goalDialog";
+
+/** Open the goal note in Obsidian */
+export function openGoalNote(ctx: ShixuViewContext, goal: Goal) {
+  ctx.openFile(goal.path);
+}
+
+/** "New task" with the goal chosen */
+export function newTaskForGoal(ctx: ShixuViewContext, goal: Goal) {
+  ctx.openContextAddModal({ goals: [goal] });
+}
+
+/** Set a goal's state (one undo step) */
+export function setGoalState(ctx: ShixuViewContext, goal: Goal, state: Goal["state"]) {
+  void ctx.store.setGoalProps(goal, { state });
+}
+
+/**
+ * "Extend": a goal with a period property moves to the year, quarter or month that holds today; a goal with an end
+ * date asks for a new one
+ */
+// @tg: implements:: [[openspec:goals#End of a goal's period]]
+export function extendGoal(ctx: ShixuViewContext, goal: Goal) {
+  if (goal.period) {
+    void ctx.store.setGoalProps(goal, { period: periodOf(goal.period.kind, today()).key });
+    return;
+  }
+  new TextPromptModal(ctx.app, {
+    title: tr("goals.newEndDate"),
+    inputType: "date",
+    initial: today(),
+    onSubmit: (value) => {
+      if (!parseDate(value)) {
+        new Notice(tr("goals.invalidDate"));
+        return;
+      }
+      void ctx.store.setGoalProps(goal, { end: value });
+    },
+  }).open();
+}
+
+/** "Rename goal": asks for the new name */
+// @tg: implements:: [[openspec:goals#Renaming a goal]]
+export function promptRenameGoal(ctx: ShixuViewContext, goal: Goal) {
+  new TextPromptModal(ctx.app, {
+    title: tr("goals.renameGoal"),
+    initial: goal.name,
+    onSubmit: async (name) => {
+      await ctx.store.renameGoal(goal, name);
+    },
+  }).open();
+}
+
+/** "Delete goal": asks for confirmation, naming the number of linked tasks */
+// @tg: implements:: [[openspec:goals#Deleting a goal]]
+export function confirmDeleteGoal(ctx: ShixuViewContext, goal: Goal) {
+  const count = goalWorkItems(ctx.store).get(goal)?.length ?? 0;
+  new ConfirmModal(ctx.app, {
+    title: tr("goals.deleteGoal"),
+    message: tr("goals.deleteConfirm", { name: goal.name, count }),
+    confirmText: tr("common.delete"),
+    danger: true,
+    onConfirm: async () => {
+      await ctx.store.deleteGoal(goal);
+      new Notice(tr("goals.deleted", { name: goal.name }));
+    },
+  }).open();
+}
+
+/** The goal menu: right-click, the `⋯` button or a long press on a goal card */
+// @tg: implements:: [[openspec:goals#Goal menu]]
+export function openGoalMenu(ctx: ShixuViewContext, ev: MouseEvent | { x: number; y: number }, goal: Goal) {
+  const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("goals.openNote")).setIcon("file-text").onClick(() => openGoalNote(ctx, goal)));
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => newTaskForGoal(ctx, goal)));
+  menu.addItem((m) => m.setTitle(tr("goals.editGoal")).setIcon("edit-3").onClick(() => new GoalDialogModal(ctx.app, ctx.store, goal).open()));
+  menu.addItem((m) => m.setTitle(tr("goals.renameGoal")).setIcon("pencil").onClick(() => promptRenameGoal(ctx, goal)));
+  menu.addSeparator();
+  if (goal.state === "active") {
+    menu.addItem((m) => m.setTitle(tr("goals.markReached")).setIcon("trophy").onClick(() => setGoalState(ctx, goal, "reached")));
+    menu.addItem((m) => m.setTitle(tr("goals.markDropped")).setIcon("circle-slash").onClick(() => setGoalState(ctx, goal, "dropped")));
+  } else {
+    menu.addItem((m) => m.setTitle(tr("goals.reactivate")).setIcon("rotate-ccw").onClick(() => setGoalState(ctx, goal, "active")));
+  }
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("goals.deleteGoal")).setIcon("trash-2").onClick(() => confirmDeleteGoal(ctx, goal)));
+  if ("pageX" in ev) menu.showAtMouseEvent(ev);
+  else menu.showAtPosition(ev);
+}

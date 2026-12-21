@@ -17,6 +17,8 @@ export class TextPromptModal extends Modal {
       placeholder?: string;
       initial?: string;
       confirmText?: string;
+      /** The input's type, e.g. "date" (default "text") */
+      inputType?: string;
       onSubmit: (value: string) => void | Promise<void>;
     }
   ) {
@@ -30,7 +32,7 @@ export class TextPromptModal extends Modal {
 
     const input = this.contentEl.createEl("input", {
       cls: "sx-modal-input",
-      type: "text",
+      type: this.opts.inputType || "text",
       placeholder: this.opts.placeholder || "",
       value: this.opts.initial || "",
     });
@@ -62,7 +64,7 @@ export class TextPromptModal extends Modal {
 
     window.setTimeout(() => {
       input.focus();
-      input.select();
+      if (input.type === "text") input.select();
     }, 30);
   }
 

@@ -909,3 +909,54 @@ restored (see "Undo access and scope").
 - **GIVEN** the sort mode was "Priority first" and a keyboard move switched it to "Manual"
 - **WHEN** the user undoes the move
 - **THEN** the sort mode is still "Manual"
+
+### Requirement: Next occurrence keeps goals
+
+The copy that "Next occurrence of repeating tasks" inserts SHALL keep the goal links of the task and
+of its subtasks.
+
+#### Scenario: Copy keeps the goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]`
+- **THEN** the list contains `- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19` followed by `- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]`
+
+#### Scenario: Copy keeps a subtask's goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Weekly review 📅 2026-12-19 🔁 every week` with the subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+- **THEN** the copy dated 2026-12-26 has the open subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+
+### Requirement: Undo of goal changes
+
+Changing a goal's period, state, target or unit in the plugin ("Reached", "Dropped", "Extend",
+"Reactivate", "Save" in "Edit goal") SHALL be one undo step that restores the goal note as it was.
+Creating, renaming and deleting a goal SHALL NOT be undo steps.
+
+#### Scenario: Undo "Reached"
+- **GIVEN** the active goal `Ship v2` whose note has the frontmatter `period: 2027-Q1`
+- **WHEN** the user clicks "Reached" and then undoes
+- **THEN** the note's frontmatter is `period: 2027-Q1` again and the goal is active
+
+#### Scenario: Undo "Extend"
+- **GIVEN** today is 2027-04-03 and `Ship v2` has `period: 2027-Q1`
+- **WHEN** the user clicks "Extend" and then undoes
+- **THEN** the note has `period: 2027-Q1` again
+
+### Requirement: Batch goal action
+
+In batch mode the batch bar SHALL offer "Goal", which lets the user pick an active goal and links
+every selected task to it; tasks that already name the goal SHALL be skipped. Afterwards batch mode
+SHALL end and a notice SHALL report how many tasks were changed. The action SHALL be one undo step.
+
+#### Scenario: Link three tasks
+- **GIVEN** the tasks `- [ ] a`, `- [ ] b [goal::[[Ship v2]]]` and `- [ ] c #x 📅 2026-12-20` are selected
+- **WHEN** the user clicks "Goal" and picks `Ship v2`
+- **THEN** the lines are `- [ ] a [goal::[[Ship v2]]]`, `- [ ] b [goal::[[Ship v2]]]` and `- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]`, and a notice reports 2 changed tasks
+
+#### Scenario: Undo
+- **WHEN** the user undoes after the batch action
+- **THEN** `a` and `c` name no goal again, in one step
+
+#### Scenario: Tasks from several lists
+- **GIVEN** a task of the list `Work` and a task of the list `Home` are selected in "My day"
+- **WHEN** the user clicks "Goal" and picks `Ship v2`
+- **THEN** both list files are changed and one undo restores both
