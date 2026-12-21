@@ -1258,18 +1258,30 @@ function rescheduleTask(t: TaskNode, dateStr: string) {
   t.shelved = false;
 }
 
+/** A title taken as it is, in the shape of `parseSmartInput`'s result */
+function literalInput(title: string) {
+  return { title: title.trim(), due: null, time: null, repeat: null, important: false, urgent: false, tags: [] as string[] };
+}
+
+/**
+ * Follow the postponed counter's rules when a task's date changes to `due`: later dates add the days moved, removing the
+ * date or moving it to today or earlier resets the counter
+ */
+// @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
+function countPostponed(t: TaskNode, due: string | null) {
+  if (due === t.due) return;
+  if (!due) {
+    t.postponed = 0;
+  } else if (t.due && due > t.due) {
+    t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, due));
+  } else if (due <= today()) {
+    t.postponed = 0;
+  }
+}
+
 /** Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is ignored */
 function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
-  if (patch.due !== undefined && patch.due !== t.due) {
-    const now = today();
-    if (!patch.due) {
-      t.postponed = 0;
-    } else if (t.due && patch.due > t.due) {
-      t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, patch.due));
-    } else if (patch.due <= now) {
-      t.postponed = 0;
-    }
-  }
+  if (patch.due !== undefined) countPostponed(t, patch.due);
   if (patch.title !== undefined && !patch.title.trim()) {
     delete patch.title;
   }
@@ -1297,6 +1309,11 @@ export class TaskStore extends Events {
   private unsavedUndo = new Map<string, UndoEntry[]>();
   /** Completed tasks still shown as open, by id */
   private held = new Map<string, HeldCompletion>();
+  /**
+   * Counts changes of the tasks and lists: every save of a list and every read that found the files changed. Listeners
+   * of `"update"` compare it to tell changes of the tasks from redraws (see the plugin API's change event)
+   */
+  revision = 0;
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
@@ -1863,6 +1880,8 @@ export class TaskStore extends Events {
       await this.whenSaved();
       return this.readLists();
     }
+    const signature = (ls: ListInfo[]) => JSON.stringify(ls.map((l) => [l.name, l.path, l.source ?? null]));
+    if (signature(lists) !== signature(this.lists)) this.revision++;
     this.lists = lists;
     await this.readGoals();
 
@@ -2013,6 +2032,7 @@ export class TaskStore extends Events {
     for (const [id, h] of this.held) if (findTask(list.tasks, id)) this.releaseHold(h.task.id);
     if (this.listFiguresOn()) list.frontmatter = setFrontmatterProps(list.frontmatter, listFigures(list.tasks));
     list.pending = this.formatListFile(list);
+    this.revision++;
     this.queued.set(list.path, list);
     if (!this.writers.has(list.path)) {
       const path = list.path;
@@ -2144,6 +2164,7 @@ export class TaskStore extends Events {
       }
     });
     Object.assign(list, { frontmatter, preamble, tasks, texts, source: text, pending: undefined });
+    this.revision++;
   }
 
   /** Resolves once every queued save has been written (or rolled back) */
@@ -2249,6 +2270,7 @@ export class TaskStore extends Events {
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
+    if (this.lastAddList === oldName) this.lastAddList = safe;
     await this.writes.track(async () => {
       await this.saveSettings();
       this.markSelfWrite(list.path);
@@ -2273,11 +2295,12 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Adding a task]]
   // @tg: implements:: [[openspec:task-operations#List defaults apply to new top-level tasks only]]
-  async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults): Promise<string | null> {
+  async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults, literal = false): Promise<string | null> {
     this.releaseHolds();
     const list = this.list(listName);
     if (!list || !input.trim()) return null;
-    const p = parseSmartInput(input);
+    // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`)
+    const p = literal ? { ...literalInput(input) } : parseSmartInput(input);
     let mergedTags = mergeTags(defaults?.tags || [], p.tags);
     let dueVal = p.due ?? defaults?.due ?? null;
     if (!parentId && !defaults?.listDefaultsApplied) {
@@ -2307,7 +2330,7 @@ export class TaskStore extends Events {
     };
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
-      const sp = parseSmartInput(sub.title);
+      const sp = literal ? literalInput(sub.title) : parseSmartInput(sub.title);
       node.children.push({
         ...blankNode(),
         title: sp.title,
@@ -2344,6 +2367,82 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
     applyPatch(t, patch);
     await this.persist(hit.list, emit);
+  }
+
+  /**
+   * Change the fields in `patch` and, with `targetList`, move the task to the end of that list, as one undo step:
+   * like `update` followed by `moveTask`. Fields that already have the given value are left out; returns whether
+   * anything changed (nothing is written or recorded otherwise)
+   */
+  // @tg: implements:: [[openspec:task-operations#Editing a task]]
+  // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
+  async edit(id: string, patch: Partial<TaskNode>, targetList?: string): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit) return false;
+    const t = hit.task;
+    const target = targetList !== undefined ? this.list(targetList) : hit.list;
+    if (!target) return false;
+    const changed = (Object.keys(patch) as (keyof TaskNode)[]).filter((k) => JSON.stringify(patch[k]) !== JSON.stringify(t[k]));
+    const moves = target !== hit.list;
+    if (!changed.length && !moves) return false;
+    const label = moves && !changed.length ? tr("undo.move", { title: t.title, targetName: target.name }) : tr("undo.edit", { title: t.title });
+    this.pushUndo(label, moves ? [hit.list, target] : [hit.list]);
+    if (changed.includes("due")) countPostponed(t, patch.due ?? null);
+    for (const k of changed) (t as unknown as Record<string, unknown>)[k] = patch[k];
+    if (moves) {
+      const detached = detachTask(hit.list.tasks, id);
+      if (detached) target.tasks.push(detached);
+      await this.persist(hit.list, false);
+    }
+    await this.persist(target);
+    return true;
+  }
+
+  /**
+   * Set a task's status (open, completed or failed) as one undo step, as `toggle` would: a completed repeating task
+   * spawns its next occurrence. Returns false, without writing, if the task already has that status
+   */
+  // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
+  async setStatus(id: string, status: TaskStatus, completedAt?: string): Promise<boolean> {
+    if (this.held.has(id)) this.releaseHold(id);
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || hit.task.status === status) return false;
+    const t = hit.task;
+    const label = status === " " ? "undo.reopen" : status === "-" ? "undo.markFailed" : "undo.complete";
+    this.pushUndo(tr(label, { title: t.title }), [hit.list]);
+    t.status = status;
+    t.completedAt = status === " " ? null : completedAt || today();
+    if (status === "x" && t.repeat) this.spawnNextRepeatIfNeeded(hit.list, t);
+    await this.persist(hit.list);
+    return true;
+  }
+
+  /**
+   * Give a task a block id (`sx-` and six lower-case letters or digits that no block of its file uses), written last on
+   * its line, as one undo step. Returns the task's block id; a task that has one keeps it and nothing is written
+   */
+  // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
+  async pin(id: string): Promise<string | null> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit) return null;
+    if (hit.task.blockId) return hit.task.blockId;
+    const used = new Set<string>();
+    const text = hit.list.pending ?? hit.list.source ?? "";
+    for (const m of text.matchAll(/(?:^|\s)\^([A-Za-z0-9-]+)[ \t]*$/gm)) used.add(m[1].toLowerCase());
+    walkTasks(hit.list.tasks, (t) => t.blockId && used.add(t.blockId.toLowerCase()));
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let blockId = "";
+    do {
+      blockId = "sx-";
+      for (let i = 0; i < 6; i++) blockId += chars[Math.floor(Math.random() * chars.length)];
+    } while (used.has(blockId));
+    this.pushUndo(tr("undo.pin", { title: hit.task.title }), [hit.list]);
+    hit.task.blockId = blockId;
+    await this.persist(hit.list);
+    return blockId;
   }
 
   /**

@@ -1,0 +1,39 @@
+# @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Block id added on request]]
+description: Pinning a task writes a block id last on its line and changes nothing else
+changes:
+  - type: pin
+    text: Pay rent
+files:
+  Work.md:
+    before: |
+      # Work
+
+      Some remark ^remark
+
+      - [ ] Pay rent 📅 2026-12-07
+        > a note
+      - [ ] Call Anna
+    after: |
+      # Work
+
+      Some remark ^remark
+
+      - [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2
+        > a note
+      - [ ] Call Anna
+tasks:
+  before:
+    Work.md:
+      - title: Pay rent
+        due: 2026-12-07
+        note:
+          - a note
+      - title: Call Anna
+  after:
+    Work.md:
+      - title: Pay rent
+        due: 2026-12-07
+        note:
+          - a note
+        blockId: sx-k3m9q2
+      - title: Call Anna

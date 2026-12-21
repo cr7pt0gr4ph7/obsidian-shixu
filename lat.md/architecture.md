@@ -22,11 +22,13 @@ Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalize
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[src/main.ts#ShixuPlugin#activate]] and [[src/main.ts#ShixuPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
-Its `api` field offers the query functions to other plugins as `app.plugins.plugins.shixu.api` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
+Its `queries` field offers the query functions to other plugins as `app.plugins.plugins.shixu.queries` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
 Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingPages]] and [[src/settings-compat.ts#renderSettingDefinitions]].
+
+It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Shixu views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
 
 Realizes: [[openspec:main-view#Opening the view]], [[openspec:main-view#Day rollover]], [[openspec:task-operations#Automatic postponing of overdue tasks]], [[openspec:settings#Initial values of unsaved settings]].
 

@@ -1,0 +1,536 @@
+// The API for other plugins and scripts: `app.plugins.plugins["shixu"].api`. A facade over the task store that holds
+// no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
+// so that changes made here behave like the same changes made in the view. What the README documents is promised.
+import { isValidTag } from "./tags";
+import { addDays, fmtDate, parseDate, today } from "./parser/dates";
+import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "./entry";
+import { isUnscheduled, walkTasks, type AddTaskDefaults, type ListInfo, type TaskNode, type TaskStatus, type TaskStore } from "./store";
+import { SECTION_NAMES, type Section, type SectionName } from "./view/sections";
+
+/** The status of a task as the API names it; later versions may add values */
+export type ShixuTaskStatus = "open" | "done" | "failed";
+
+/** A task as the API returns it: a plain copy that does not follow later changes */
+export interface ShixuTask {
+  /** Identifies the task until the next change event */
+  id: string;
+  /** Identifies the task across reloads: `<list>#^<block id>` or `<list>#<title>` */
+  ref: string;
+  list: string;
+  path: string;
+  title: string;
+  status: ShixuTaskStatus;
+  date: string | null;
+  startDate: string | null;
+  completedAt: string | null;
+  createdAt: string | null;
+  time: string | null;
+  repeat: string | null;
+  important: boolean;
+  urgent: boolean;
+  shelved: boolean;
+  postponed: number;
+  tags: string[];
+  note: string;
+  blockId: string | null;
+  parent: string | null;
+  subtasks: ShixuTask[];
+}
+
+/** What can refer to a task: its `id`, its `ref`, `{ list, title }` or a task object */
+export type ShixuTaskRef = string | { list: string; title: string } | ShixuTask;
+
+/** The fields of `addTask(fields)` */
+export interface ShixuNewTask {
+  title: string;
+  list?: string;
+  parent?: ShixuTaskRef;
+  date?: string | null;
+  startDate?: string | null;
+  time?: string | null;
+  repeat?: string | null;
+  important?: boolean;
+  urgent?: boolean;
+  tags?: string[];
+  note?: string;
+  subtasks?: string[];
+}
+
+/** The options of `addTask(text, options)` */
+export interface ShixuAddOptions {
+  list?: string;
+  parent?: ShixuTaskRef;
+  /** Used where the text gives none; values parsed from the text win, tags are combined */
+  defaults?: Omit<ShixuNewTask, "title" | "list" | "parent" | "subtasks">;
+}
+
+/** The fields `update` may change; `null` removes a date, time or repeat rule */
+export interface ShixuTaskChanges {
+  title?: string;
+  list?: string;
+  date?: string | null;
+  startDate?: string | null;
+  time?: string | null;
+  repeat?: string | null;
+  important?: boolean;
+  urgent?: boolean;
+  shelved?: boolean;
+  tags?: string[];
+  note?: string;
+}
+
+/** Filters of `tasks(query)`, combined with "and" */
+export interface ShixuTaskQuery {
+  list?: string;
+  tag?: string;
+  /** Default `"open"`; `"any"` for every status */
+  status?: ShixuTaskStatus | "any";
+  date?: "today" | "tomorrow" | string | { from: string; to: string };
+  unscheduled?: boolean;
+  important?: boolean;
+  urgent?: boolean;
+  shelved?: boolean;
+  text?: string;
+  /** Also match subtasks, returned as results of their own */
+  subtasks?: boolean;
+}
+
+/** What `open` shows; no argument only opens the view */
+export type ShixuOpenTarget = { section: string } | { list: string } | { task: ShixuTaskRef };
+
+export type ShixuErrorCode = "not-found" | "ambiguous" | "unknown-list" | "invalid";
+
+/** The error every failing API call rejects with; `code` is promised, the message is not */
+// @tg: implements:: [[openspec:plugin-api#Errors]]
+export class ShixuApiError extends Error {
+  constructor(
+    readonly code: ShixuErrorCode,
+    message: string
+  ) {
+    super(message);
+    this.name = "ShixuApiError";
+  }
+}
+
+export interface ShixuApi {
+  readonly version: 1;
+  ready(): Promise<void>;
+  lists(): Promise<string[]>;
+  addTask(text: string, options?: ShixuAddOptions): Promise<ShixuTask>;
+  addTask(fields: ShixuNewTask): Promise<ShixuTask>;
+  tasks(query?: ShixuTaskQuery): Promise<ShixuTask[]>;
+  get(ref: ShixuTaskRef): Promise<ShixuTask | null>;
+  complete(ref: ShixuTaskRef, done?: boolean): Promise<ShixuTask>;
+  setStatus(ref: ShixuTaskRef, status: ShixuTaskStatus): Promise<ShixuTask>;
+  update(ref: ShixuTaskRef, changes: ShixuTaskChanges): Promise<ShixuTask>;
+  remove(ref: ShixuTaskRef): Promise<void>;
+  pin(ref: ShixuTaskRef): Promise<ShixuTask>;
+  open(target?: ShixuOpenTarget): Promise<void>;
+  on(event: "change", callback: () => void): () => void;
+}
+
+/** What the API needs from the plugin */
+export interface ApiHost {
+  readonly store: TaskStore;
+  ensureTasksLoaded(): Promise<void>;
+  showInView(target: { section?: Section; list?: string; taskId?: string }): Promise<void>;
+}
+
+/** The API's handle for the plugin: the API object and `dispose`, which removes the change callbacks */
+export interface ApiHandle {
+  api: ShixuApi;
+  dispose(): void;
+}
+
+const STATUS_WORD: Record<TaskStatus, ShixuTaskStatus> = { " ": "open", x: "done", "-": "failed" };
+const STATUS_CHAR: Record<ShixuTaskStatus, TaskStatus> = { open: " ", done: "x", failed: "-" };
+
+const fail = (code: ShixuErrorCode, message: string): never => {
+  throw new ShixuApiError(code, message);
+};
+
+/** A plain copy of a task with the API's field names */
+// @tg: implements:: [[openspec:plugin-api#Task objects]]
+export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = null): ShixuTask {
+  return {
+    id: t.id,
+    ref: taskRef(list.name, t),
+    list: list.name,
+    path: list.path,
+    title: t.title,
+    status: STATUS_WORD[t.status] ?? "open",
+    date: t.due,
+    startDate: t.startDate,
+    completedAt: t.completedAt,
+    createdAt: t.createdAt,
+    time: t.time,
+    repeat: t.repeat,
+    important: t.important,
+    urgent: t.urgent,
+    shelved: t.shelved,
+    postponed: t.postponed || 0,
+    tags: [...(t.tags || [])],
+    note: t.note.join("\n"),
+    blockId: t.blockId ?? null,
+    parent,
+    subtasks: t.children.map((c) => toApiTask(list, c, t.id)),
+  };
+}
+
+// ---------- Validation ----------
+
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseDate(v) !== null;
+const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const isRepeat = (v: unknown): v is string => typeof v === "string" && v.trim() !== "" && !/[\n\r]/.test(v);
+
+function checkNullable(field: string, v: unknown, ok: (v: unknown) => boolean) {
+  if (v !== null && v !== undefined && !ok(v)) fail("invalid", `Malformed ${field}: ${JSON.stringify(v)}`);
+}
+function checkBool(field: string, v: unknown) {
+  if (v !== undefined && typeof v !== "boolean") fail("invalid", `${field} must be true or false`);
+}
+function checkTags(v: unknown) {
+  if (v === undefined) return;
+  if (!Array.isArray(v) || !v.every((t) => typeof t === "string" && isValidTag(t.replace(/^#/, "")))) fail("invalid", `Malformed tags: ${JSON.stringify(v)}`);
+}
+const cleanTags = (tags: string[]) => [...new Set(tags.map((t) => t.replace(/^#/, "")))];
+function checkNote(v: unknown) {
+  if (v !== undefined && typeof v !== "string") fail("invalid", "note must be a string");
+}
+const noteLines = (note: string) => (note === "" ? [] : note.split(/\r?\n/));
+
+/** Check fields shared by `addTask`'s fields, its defaults and `update`'s changes */
+function checkFields(f: Record<string, unknown>) {
+  checkNullable("date", f.date, isDate);
+  checkNullable("startDate", f.startDate, isDate);
+  checkNullable("time", f.time, isTime);
+  checkNullable("repeat", f.repeat, isRepeat);
+  checkBool("important", f.important);
+  checkBool("urgent", f.urgent);
+  checkBool("shelved", f.shelved);
+  checkTags(f.tags);
+  checkNote(f.note);
+}
+
+function checkKeys(obj: Record<string, unknown>, allowed: readonly string[], what: string) {
+  const unknown = Object.keys(obj).filter((k) => !allowed.includes(k));
+  if (unknown.length) fail("invalid", `Unknown ${what}: ${unknown.join(", ")}`);
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+const NEW_TASK_FIELDS = ["title", "list", "parent", "date", "startDate", "time", "repeat", "important", "urgent", "tags", "note", "subtasks"] as const;
+const DEFAULT_FIELDS = ["date", "startDate", "time", "repeat", "important", "urgent", "tags", "note"] as const;
+const CHANGE_FIELDS = ["title", "list", "date", "startDate", "time", "repeat", "important", "urgent", "shelved", "tags", "note"] as const;
+const QUERY_FIELDS = ["list", "tag", "status", "date", "unscheduled", "important", "urgent", "shelved", "text", "subtasks"] as const;
+
+/** Whether the task's own title, note, `#tags` or its list's name contain `q` (lowercase), not its subtasks' */
+function containsText(t: TaskNode, q: string, listName: string): boolean {
+  return (
+    listName.toLowerCase().includes(q) ||
+    t.title.toLowerCase().includes(q) ||
+    (t.tags || []).some((tag) => `#${tag}`.toLowerCase().includes(q)) ||
+    t.note.some((n) => n.toLowerCase().includes(q))
+  );
+}
+
+/** A day range [from, to] for the query's `date` */
+function dateRange(v: unknown): [string, string] {
+  if (v === "today") return [today(), today()];
+  if (v === "tomorrow") {
+    const d = fmtDate(addDays(parseDate(today())!, 1));
+    return [d, d];
+  }
+  if (isDate(v)) return [v, v];
+  if (isObject(v) && isDate(v.from) && isDate(v.to) && v.from <= v.to) return [v.from, v.to];
+  return fail("invalid", `Malformed date filter: ${JSON.stringify(v)}`);
+}
+
+/** Whether a task's date, or its range from start date to date, covers a day of [from, to] */
+function coversRange(t: TaskNode, [from, to]: [string, string]): boolean {
+  let start = t.startDate ?? t.due;
+  let end = t.due ?? t.startDate;
+  if (!start || !end) return false;
+  if (start > end) start = end = t.due!;
+  return start <= to && end >= from;
+}
+
+/**
+ * Create the API object for the plugin. Every function except `on` returns a promise and reads the lists first if they
+ * were not read yet.
+ */
+// @tg: implements:: [[openspec:plugin-api#API object]]
+// @tg: implements:: [[openspec:plugin-api#Stability]]
+export function createApi(host: ApiHost): ApiHandle {
+  const store = () => host.store;
+  const callbacks = new Set<() => void>();
+  let delivered = host.store.revision;
+  let scheduled = false;
+  let disposed = false;
+
+  /** Run `fn` once the lists are loaded; an error that is not the API's own is passed on as is */
+  const run = async <T>(fn: () => T | Promise<T>): Promise<T> => {
+    await host.ensureTasksLoaded();
+    return fn();
+  };
+
+  /**
+   * Resolve a reference, failing with `invalid` for something that is no reference. A reference that matches no task
+   * fails with `not-found`, or gives null with `orNull` (`get`). An ambiguous reference fails with `ambiguous` unless
+   * `firstOfSeveral` is set (`get` and `open`), which takes the first match in the file
+   */
+  const lookup = (ref: unknown, { orNull = false, firstOfSeveral = false } = {}): TaskHit | null => {
+    const r = resolveTaskRef(store(), ref);
+    if (!r) return fail("invalid", `Not a task reference: ${JSON.stringify(ref)}`);
+    if (!r.hit) return orNull ? null : fail("not-found", `No task matches ${JSON.stringify(ref)}`);
+    if (r.ambiguous && !firstOfSeveral) return fail("ambiguous", `Several tasks match ${JSON.stringify(ref)}`);
+    return r.hit;
+  };
+  /** The task a function that changes it is meant for: unknown and ambiguous references fail */
+  const target = (ref: unknown): TaskHit => lookup(ref)!;
+
+  /** The task with this id as an API object, with its parent's id */
+  const snapshot = (id: string): ShixuTask => {
+    const hit = store().find(id);
+    if (!hit) return fail("not-found", `The task ${id} is gone`);
+    return toApiTask(hit.list, hit.task, store().parentOf(id)?.id ?? null);
+  };
+
+  const listOrFail = (name: unknown): ListInfo => {
+    if (typeof name !== "string") return fail("invalid", "list must be a list name");
+    return store().list(name) ?? fail("unknown-list", `No list named ${JSON.stringify(name)}`);
+  };
+
+  // @tg: implements:: [[openspec:plugin-api#Adding tasks]]
+  const addTask = (arg: unknown, options?: unknown) =>
+    run(async () => {
+      const literal = isObject(arg);
+      let title: string;
+      let listName: unknown;
+      let parentRef: unknown;
+      let defaults: AddTaskDefaults = {};
+      if (literal) {
+        checkKeys(arg, NEW_TASK_FIELDS, "field");
+        if (typeof arg.title !== "string") return fail("invalid", "title must be a string");
+        checkFields(arg);
+        if (arg.subtasks !== undefined && (!Array.isArray(arg.subtasks) || !arg.subtasks.every((s) => typeof s === "string")))
+          return fail("invalid", "subtasks must be an array of titles");
+        title = arg.title;
+        listName = arg.list;
+        parentRef = arg.parent;
+        defaults = toDefaults(arg);
+        defaults.subtasks = ((arg.subtasks as string[] | undefined) ?? []).map((s) => ({ title: s }));
+      } else {
+        if (typeof arg !== "string") return fail("invalid", "addTask takes a text or an object of fields");
+        if (options !== undefined && !isObject(options)) return fail("invalid", "options must be an object");
+        const o = (options ?? {}) as Record<string, unknown>;
+        checkKeys(o, ["list", "parent", "defaults"], "option");
+        if (o.defaults !== undefined) {
+          if (!isObject(o.defaults)) return fail("invalid", "defaults must be an object");
+          checkKeys(o.defaults, DEFAULT_FIELDS, "default");
+          checkFields(o.defaults);
+          defaults = toDefaults(o.defaults);
+        }
+        title = arg;
+        listName = o.list;
+        parentRef = o.parent;
+      }
+      if (!title.trim()) return fail("invalid", "The title is empty");
+      let list: ListInfo;
+      let parentId: string | undefined;
+      if (parentRef !== undefined) {
+        const parent = target(parentRef);
+        if (listName !== undefined && listName !== parent.list.name) return fail("invalid", "parent is in another list than list");
+        list = parent.list;
+        parentId = parent.task.id;
+      } else if (listName !== undefined) {
+        list = listOrFail(listName);
+      } else {
+        const name = defaultListName(store());
+        list = name ? listOrFail(name) : fail("unknown-list", "There is no list");
+      }
+      const id = await store().addTask(list.name, title, parentId, defaults, literal);
+      if (!id) return fail("invalid", "The task could not be added");
+      store().lastAddList = list.name;
+      return snapshot(id);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Querying tasks]]
+  const tasks = (query?: unknown) =>
+    run(() => {
+      if (query !== undefined && !isObject(query)) return fail("invalid", "query must be an object");
+      const q = (query ?? {}) as ShixuTaskQuery & Record<string, unknown>;
+      checkKeys(q, QUERY_FIELDS, "filter");
+      const lists = q.list !== undefined ? [listOrFail(q.list)] : store().lists;
+      const status = q.status ?? "open";
+      if (status !== "any" && !(status in STATUS_CHAR)) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
+      const range = q.date !== undefined ? dateRange(q.date) : null;
+      for (const k of ["unscheduled", "important", "urgent", "shelved", "subtasks"] as const) checkBool(k, q[k]);
+      if (q.tag !== undefined && typeof q.tag !== "string") return fail("invalid", "tag must be a string");
+      if (q.text !== undefined && typeof q.text !== "string") return fail("invalid", "text must be a string");
+      const tag = q.tag?.replace(/^#/, "");
+      const text = q.text?.toLowerCase();
+      const matches = (list: ListInfo, t: TaskNode) =>
+        (status === "any" || t.status === STATUS_CHAR[status as ShixuTaskStatus]) &&
+        (!range || coversRange(t, range)) &&
+        (q.unscheduled === undefined || isUnscheduled(t) === q.unscheduled) &&
+        (q.important === undefined || t.important === q.important) &&
+        (q.urgent === undefined || t.urgent === q.urgent) &&
+        (q.shelved === undefined || t.shelved === q.shelved) &&
+        (tag === undefined || (t.tags || []).includes(tag)) &&
+        (text === undefined || containsText(t, text, list.name));
+      const out: ShixuTask[] = [];
+      for (const list of lists) {
+        if (q.subtasks) {
+          walkTasks(list.tasks, (t, parent) => {
+            if (matches(list, t)) out.push(toApiTask(list, t, parent?.id ?? null));
+          });
+        } else {
+          for (const t of list.tasks) if (matches(list, t)) out.push(toApiTask(list, t));
+        }
+      }
+      return out;
+    });
+
+  const get = (ref: unknown) =>
+    run(() => {
+      const hit = lookup(ref, { orNull: true, firstOfSeveral: true });
+      return hit ? snapshot(hit.task.id) : null;
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Changing tasks]]
+  const setStatus = (ref: unknown, status: unknown) =>
+    run(async () => {
+      if (typeof status !== "string" || !(status in STATUS_CHAR)) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
+      const hit = target(ref);
+      await store().setStatus(hit.task.id, STATUS_CHAR[status as ShixuTaskStatus]);
+      return snapshot(hit.task.id);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Changing tasks]]
+  const update = (ref: unknown, changes: unknown) =>
+    run(async () => {
+      if (!isObject(changes)) return fail("invalid", "changes must be an object");
+      checkKeys(changes, CHANGE_FIELDS, "field");
+      checkFields(changes);
+      if (changes.title !== undefined && (typeof changes.title !== "string" || !changes.title.trim())) return fail("invalid", "The title is empty");
+      const hit = target(ref);
+      const to = changes.list !== undefined ? listOrFail(changes.list) : hit.list;
+      const patch: Partial<TaskNode> = {};
+      if (changes.title !== undefined) patch.title = (changes.title as string).trim();
+      if (changes.date !== undefined) patch.due = changes.date as string | null;
+      if (changes.startDate !== undefined) patch.startDate = changes.startDate as string | null;
+      if (changes.time !== undefined) patch.time = changes.time as string | null;
+      if (changes.repeat !== undefined) patch.repeat = changes.repeat === null ? null : (changes.repeat as string).trim();
+      for (const k of ["important", "urgent", "shelved"] as const) if (changes[k] !== undefined) patch[k] = changes[k] as boolean;
+      if (changes.tags !== undefined) patch.tags = cleanTags(changes.tags as string[]);
+      if (changes.note !== undefined) patch.note = noteLines(changes.note as string);
+      await store().edit(hit.task.id, patch, to === hit.list ? undefined : to.name);
+      return snapshot(hit.task.id);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Changing tasks]]
+  const remove = (ref: unknown) =>
+    run(async () => {
+      const hit = target(ref);
+      await store().remove(hit.task.id);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Pinning a task]]
+  const pin = (ref: unknown) =>
+    run(async () => {
+      const hit = target(ref);
+      await store().pin(hit.task.id);
+      return snapshot(hit.task.id);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
+  const open = (where?: unknown) =>
+    run(async () => {
+      if (where === undefined) return host.showInView({});
+      if (!isObject(where)) return fail("invalid", "open takes { section }, { list } or { task }");
+      const keys = Object.keys(where);
+      if (keys.length !== 1) return fail("invalid", "open takes exactly one of section, list and task");
+      if ("section" in where) {
+        const section = (SECTION_NAMES as readonly unknown[]).includes(where.section) ? (where.section as SectionName) : null;
+        if (!section) return fail("invalid", `Unknown section: ${JSON.stringify(where.section)}`);
+        return host.showInView({ section });
+      }
+      if ("list" in where) return host.showInView({ list: listOrFail(where.list).name });
+      if ("task" in where) {
+        const hit = lookup(where.task, { firstOfSeveral: true })!;
+        return host.showInView({ list: hit.list.name, taskId: hit.task.id });
+      }
+      return fail("invalid", `Unknown target: ${keys[0]}`);
+    });
+
+  // @tg: implements:: [[openspec:plugin-api#Change event]]
+  const deliver = async () => {
+    // After the files are written; changes made meanwhile are delivered with this call
+    await host.store.whenSaved();
+    scheduled = false;
+    if (disposed || host.store.revision === delivered) return;
+    delivered = host.store.revision;
+    for (const cb of [...callbacks]) {
+      try {
+        cb();
+      } catch (e) {
+        console.error("[Shixu] A change callback of the API failed:", e);
+      }
+    }
+  };
+  const onUpdate = () => {
+    if (scheduled || disposed || host.store.revision === delivered) return;
+    scheduled = true;
+    setTimeout(() => void deliver(), 0);
+  };
+  const ref = host.store.on("update", onUpdate);
+
+  const api = {
+    version: 1 as const,
+    ready: () => run(() => undefined),
+    lists: () => run(() => store().lists.map((l) => l.name)),
+    addTask: addTask as ShixuApi["addTask"],
+    tasks: tasks as ShixuApi["tasks"],
+    get: get as ShixuApi["get"],
+    complete: ((ref: unknown, done: unknown = true) => {
+      if (typeof done !== "boolean") return Promise.reject(new ShixuApiError("invalid", "done must be true or false"));
+      return setStatus(ref, done ? "done" : "open");
+    }) as ShixuApi["complete"],
+    setStatus: setStatus as ShixuApi["setStatus"],
+    update: update as ShixuApi["update"],
+    remove: remove as ShixuApi["remove"],
+    pin: pin as ShixuApi["pin"],
+    open: open as ShixuApi["open"],
+    // @tg: implements:: [[openspec:plugin-api#Change event]]
+    on: (event: "change", callback: () => void) => {
+      if (event !== "change") throw new ShixuApiError("invalid", `Unknown event: ${JSON.stringify(event)}`);
+      if (typeof callback !== "function") throw new ShixuApiError("invalid", "callback must be a function");
+      callbacks.add(callback);
+      return () => void callbacks.delete(callback);
+    },
+  } satisfies ShixuApi;
+
+  return {
+    api,
+    dispose() {
+      disposed = true;
+      callbacks.clear();
+      host.store.offref(ref);
+    },
+  };
+}
+
+/** `addTask`'s fields or defaults as the store's defaults of a new task */
+function toDefaults(f: Record<string, unknown>): AddTaskDefaults {
+  const d: AddTaskDefaults = {};
+  if (f.date !== undefined) d.due = f.date as string | null;
+  if (f.startDate !== undefined) d.startDate = f.startDate as string | null;
+  if (f.time !== undefined) d.time = f.time as string | null;
+  if (f.repeat !== undefined) d.repeat = f.repeat as string | null;
+  if (f.important !== undefined) d.important = f.important as boolean;
+  if (f.urgent !== undefined) d.urgent = f.urgent as boolean;
+  if (f.tags !== undefined) d.tags = cleanTags(f.tags as string[]);
+  if (f.note !== undefined) d.note = noteLines(f.note as string);
+  return d;
+}

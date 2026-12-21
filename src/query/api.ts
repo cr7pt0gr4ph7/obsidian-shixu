@@ -1,4 +1,4 @@
-// The query functions the plugin offers to other plugins as `app.plugins.plugins.shixu.api`
+// The query functions the plugin offers to other plugins as `app.plugins.plugins.shixu.queries`
 import { compileQuery, matchesDeep, type QueryContext, type QueryList, type QueryTask } from "./match";
 import { parseQuery, problemsOf } from "./parse";
 import { serializeQuery } from "./serialize";
@@ -30,7 +30,7 @@ export function queryTasks<T extends QueryTask>(
   return out;
 }
 
-/** What `app.plugins.plugins.shixu.api` offers. Trees are plain data that can be stored as JSON */
+/** What `app.plugins.plugins.shixu.queries` offers. Trees are plain data that can be stored as JSON */
 export interface ShixuQueryApi<T extends QueryTask = QueryTask> {
   /** The tree of a query text */
   parseQuery(text: string): QueryNode;

@@ -619,6 +619,7 @@
     "moveSubtasks_other": "移动 {{count}} 条子任务到「{{parent}}」下",
     "moveToNewTask": "移动「{{title}}」到新任务",
     "moveTasks_other": "批量移动 {{count}} 条到「{{targetName}}」",
+    "pin": "为「{{title}}」添加块 ID",
     "postponeOverdue": "全部过期事项顺延到今天",
     "reopen": "重新打开「{{title}}」",
     "reorder": "调整「{{title}}」顺序",

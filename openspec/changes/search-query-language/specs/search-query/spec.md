@@ -618,7 +618,7 @@ that text again.
 
 ### Requirement: Query functions for other plugins
 
-The plugin SHALL offer these functions to other plugins as `app.plugins.plugins.shixu.api`. Trees
+The plugin SHALL offer these functions to other plugins as `app.plugins.plugins.shixu.queries`. Trees
 SHALL be plain data that can be stored as JSON.
 
 | Function | Result |

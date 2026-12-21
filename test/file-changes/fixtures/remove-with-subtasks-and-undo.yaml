@@ -1,0 +1,35 @@
+# @tg: verifies:: [[openspec:plugin-api#Changing tasks#Remove]]
+description: Deleting a task removes its note and subtasks, and undo restores the exact text
+changes:
+  - type: delete
+    text: Trip
+  - type: undo
+  - type: delete
+    text: Trip
+files:
+  Home.md:
+    before: |
+      # Home
+
+      - [ ] Trip
+        Bring the passports
+        - [ ] Book flight
+        - [ ] Book hotel
+      - [ ] Gym
+    after: |
+      # Home
+
+      - [ ] Gym
+tasks:
+  before:
+    Home.md:
+      - title: Trip
+        note:
+          - Bring the passports
+        subtasks:
+          - title: Book flight
+          - title: Book hotel
+      - title: Gym
+  after:
+    Home.md:
+      - title: Gym

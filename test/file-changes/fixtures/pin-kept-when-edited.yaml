@@ -1,0 +1,32 @@
+# @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Kept when the task is edited]]
+description: A block id written by a pin stays last on the line when the task is renamed and completed
+now: 2026-12-07T10:00
+changes:
+  - type: update
+    text: Pay rent
+    data: { title: Pay the rent }
+  - type: complete
+    text: Pay the rent
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2
+    after: |
+      # Work
+
+      - [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2
+tasks:
+  before:
+    Work.md:
+      - title: Pay rent
+        due: 2026-12-07
+        blockId: sx-k3m9q2
+  after:
+    Work.md:
+      - title: Pay the rent
+        status: x
+        due: 2026-12-07
+        completedAt: 2026-12-07
+        blockId: sx-k3m9q2

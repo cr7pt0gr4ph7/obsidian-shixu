@@ -162,6 +162,137 @@ These keys work while the Shixu view has focus. For other keys, bind hotkeys to 
 * **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout, Undo last change.
 * **On the task shown in the detail drawer** (or, in batch mode, on all ticked tasks where it makes sense): Complete or reopen, Mark failed, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Toggle important / urgent, Move to list… (with a searchable list picker), Delete, Open in its file.
 
+## 🧩 API for Scripts
+
+Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open tasks through `app.plugins.plugins["shixu"].api`. Changes made through it are saved like changes made in the view: an open view shows them at once, and **Ctrl/Cmd+Z** in the view takes them back.
+
+```js
+const api = app.plugins.plugins["shixu"]?.api; // undefined while Shixu is disabled or not loaded yet
+if (!api) throw new Error("Shixu is not enabled");
+await api.addTask("Call Anna tomorrow #phone", { list: "Work" });
+const today = await api.tasks({ date: "today" });
+```
+
+Every function except `on` returns a promise, also the ones that only read: **use `await`**. They read the lists first if that hasn't happened yet, so a script that runs right after Obsidian starts gets every task.
+
+### Functions
+
+| Function | Does |
+| --- | --- |
+| `version` | `1`. Raised only when a documented call changes its behavior. |
+| `ready()` | Resolves once the lists are loaded. |
+| `lists()` | The names of the lists, in the sidebar's order. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list`, `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles). |
+| `tasks(query?)` | The tasks matching every filter of `query` (see below). |
+| `get(ref)` | One task, or `null`. |
+| `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
+| `setStatus(ref, status)` | Sets `"open"`, `"done"` or `"failed"`. |
+| `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags` and `note`. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
+| `remove(ref)` | Deletes the task with its subtasks and note. |
+| `pin(ref)` | Gives the task a block id (`^sx-k3m9q2`), so that its `ref` survives renaming. Nothing else writes block ids. |
+| `open(target?)` | Opens the view on `{ section }`, `{ list }` or `{ task }` (the task's list, with the task in the detail drawer). Sections: `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`. |
+| `on("change", callback)` | Calls `callback` (without arguments) after tasks or lists changed: through the API, in the view, by undo or after a list file was edited elsewhere. One call per change step. Returns a function that removes the callback. |
+
+Each change is one undo step. Asking for what is already the case (completing a completed task, pinning a pinned one) writes nothing.
+
+### Tasks
+
+A task is a plain copy that does not follow later changes; ask again after a change event. Fields: `id`, `ref`, `list`, `path` (the list file), `title`, `status` (`"open"`, `"done"`, `"failed"`; later versions may add values), `date`, `startDate`, `completedAt`, `createdAt` (`YYYY-MM-DD` or `null`), `time` (`HH:mm` or `null`), `repeat` (the rule as written, or `null`), `important`, `urgent`, `shelved`, `postponed` (days), `tags` (without `#`), `note` (one string), `blockId`, `parent` (the parent's `id`, or `null`) and `subtasks`.
+
+### Referring to a task
+
+Every function that takes a task accepts:
+
+* its **`id`**: exact, but only valid until the next change event;
+* its **`ref`**, to store in a note or a script: `Work#^sx-k3m9q2` for a task with a block id, otherwise `Work#Call Anna`, which breaks when the task is renamed (use `pin` for references you keep);
+* **`{ list, title }`**, the same as the title form, for list names that contain `#`;
+* a **task object** returned by the API.
+
+A title can match several tasks of a list (subtasks included). Of several, the one open task is meant. If that does not decide it, `get` and `open` use the first in the file, and the functions that change a task refuse with `ambiguous`.
+
+### Queries
+
+`tasks()` returns the open top-level tasks of every list, each with its `subtasks`, in the sidebar's order and then file order. Filters, all combined:
+
+| Filter | Matches |
+| --- | --- |
+| `list` | Tasks of that list. |
+| `tag` | Tasks with that tag (with or without `#`). |
+| `status` | `"open"` (default), `"done"`, `"failed"` or `"any"`. |
+| `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. |
+| `unscheduled` | `true`: tasks with neither date nor start date. |
+| `important`, `urgent`, `shelved` | Tasks with that flag set (`true`) or not set (`false`). |
+| `text` | Tasks whose title, note, tags or list name contain the text, ignoring case. For the search box's query language, use `queries.queryTasks` (see `docs/internals/search.md`). |
+| `subtasks` | `true`: match subtasks too, and return them as results of their own (with `parent`). |
+
+### Errors
+
+A failing call rejects with an `Error` whose `code` is `not-found` (no task matches), `ambiguous`, `unknown-list` (lists are never created by the API) or `invalid` (a missing or malformed argument, e.g. an empty title, `date: "next week"` or an unknown field). A failed call changes no file. `get` resolves to `null` instead of failing with `not-found`. Messages are not part of the API; check `code`.
+
+### What stays the same
+
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["shixu"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`ShixuApi`, `ShixuTask`, `ShixuTaskQuery`, …) are in [`src/api.ts`](src/api.ts).
+
+A change callback that changes tasks is called again by its own change: avoid such loops in your script.
+
+### Recipes
+
+**QuickAdd** user script (a macro step "User Script") that asks for a task and a list:
+
+```js
+module.exports = async ({ app, quickAddApi, obsidian }) => {
+  const api = app.plugins.plugins["shixu"]?.api;
+  if (!api) return new obsidian.Notice("Shixu is not enabled");
+  const text = await quickAddApi.inputPrompt("New task");
+  if (!text) return;
+  const lists = await api.lists();
+  const list = await quickAddApi.suggester(lists, lists);
+  if (!list) return;
+  const task = await api.addTask(text, { list });
+  new obsidian.Notice(`Added "${task.title}" to ${task.list}`);
+};
+```
+
+**Templater**: today's open tasks in the daily note:
+
+```
+<%*
+const api = app.plugins.plugins["shixu"]?.api;
+if (api) {
+  const tasks = await api.tasks({ date: "today" });
+  tR += tasks.map((t) => `- ${t.title} (${t.list})`).join("\n");
+}
+%>
+```
+
+**Templater**: a task that links back to the current note:
+
+```
+<%*
+const api = app.plugins.plugins["shixu"]?.api;
+if (api) await api.addTask({ title: `Follow up on [[${tp.file.title}]]`, list: "Inbox", date: tp.date.now("YYYY-MM-DD", 1) });
+%>
+```
+
+**Dataview JS**: the open tasks of a list, redrawn after every change:
+
+```js
+const api = app.plugins.plugins["shixu"]?.api;
+if (!api) {
+  dv.paragraph("Shixu is not enabled");
+} else {
+  const render = async () => {
+    const tasks = await api.tasks({ list: "Work" });
+    dv.container.empty();
+    dv.list(tasks.map((t) => (t.important ? `⭐ ${t.title}` : t.title)));
+  };
+  await render();
+  // Stop redrawing once the block is closed
+  dv.component.register(api.on("change", () => void render()));
+}
+```
+
 ## 📦 Installation
 
 ### Option 1: Obsidian Community Plugins (Recommended)
@@ -300,6 +431,43 @@ Notes:
 1. **社区插件市场（推荐）**：打开 Obsidian `设置 → 第三方插件 → 浏览`，搜索 **Shixu** 并安装启用。
 
 2. **手动安装**：前往 [Releases 页面](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FHowellZhao%2Fobsidian-shixu%2Freleases%2Flatest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/shixu/` 目录后重启 Obsidian 启用即可。
+
+### 🧩 脚本 API
+
+其他插件与脚本（QuickAdd、Templater、Dataview JS、开发者控制台）可以通过 `app.plugins.plugins["shixu"].api` 新建、查询、修改和打开任务。通过它做出的修改与在视图中操作一样保存：已打开的视图立即显示，在视图中按 **Ctrl/Cmd+Z** 即可撤销。
+
+```js
+const api = app.plugins.plugins["shixu"]?.api; // 插件未启用或尚未加载时为 undefined
+await api.addTask("明天给 Anna 打电话 #电话", { list: "工作" });
+const today = await api.tasks({ date: "today" });
+```
+
+除 `on` 外，所有函数都返回 Promise（包括只读的函数），请使用 **`await`**；若清单尚未读取，会先读取清单。
+
+| 函数 | 作用 |
+| --- | --- |
+| `version` | `1`；只有已记载的调用行为改变时才会提高。 |
+| `ready()` | 清单读取完成后 resolve。 |
+| `lists()` | 清单名称，按侧边栏顺序。 |
+| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
+| `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
+| `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（默认 `"open"`，`"any"` 为全部）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`）、`unscheduled`、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
+| `get(ref)` | 单个任务，找不到时为 `null`。 |
+| `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
+| `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |
+| `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note`；`null` 删除日期、时间或重复规则。 |
+| `remove(ref)` | 删除任务及其子任务与备注。 |
+| `pin(ref)` | 为任务写入块 ID（`^sx-k3m9q2`），使其 `ref` 在改名后仍然有效；插件不会自行写入块 ID。 |
+| `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`memos`、`day`、`week`、`month`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
+| `on("change", callback)` | 任务或清单变化后（通过 API、在视图中、撤销、或清单文件在别处被编辑后）调用 `callback`，每个修改步骤调用一次；返回取消订阅的函数。 |
+
+**任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`tags`、`note`、`blockId`、`parent`、`subtasks`。
+
+**引用任务**：可使用 `id`（到下一次变化事件前有效）、`ref`（有块 ID 时为 `工作#^sx-k3m9q2`，否则为 `工作#给 Anna 打电话`，改名后失效；需要长期保存的引用请先 `pin`）、`{ list, title }` 或 API 返回的任务对象。同名任务有多个时，取其中唯一未完成的那个；仍无法确定时，`get` 与 `open` 取文件中的第一个，修改任务的函数则以 `ambiguous` 拒绝。
+
+**错误**：失败的调用以带 `code` 的 `Error` 拒绝：`not-found`、`ambiguous`、`unknown-list`（API 不会新建清单）、`invalid`（参数缺失或格式错误）；失败的调用不会修改任何文件。
+
+**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["shixu"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`src/api.ts`](src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
 
 <div align="center">
 

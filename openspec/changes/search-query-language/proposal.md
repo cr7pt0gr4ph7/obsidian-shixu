@@ -77,7 +77,7 @@ grouping rules. They should share one language instead of each growing its own f
 - `search-query`: the query language. Its syntax, the meaning of every term and operator, date
   values, how a query is tested against tasks and subtasks, the problems reported for terms that
   cannot be read, the tree form with its canonical text and the round trip between them, and the
-  functions offered to other plugins as `app.plugins.plugins.shixu.api` (`parseQuery`,
+  functions offered to other plugins as `app.plugins.plugins.shixu.queries` (`parseQuery`,
   `serializeQuery`, `queryTasks`).
 
 ### Modified Capabilities

@@ -647,6 +647,26 @@ describe("task file format", () => {
     });
   });
 
+  describe("block ids written on request", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Never without a request]]
+    it("writes no block id when the user adds, edits, completes, moves and reorders tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] c" }, settings: ALL });
+      await create(h, "new task tomorrow");
+      await h.dblclick(h.$(".sx-title-text", h.row("a"))!);
+      const input = h.$(".sx-inline-edit") as HTMLInputElement;
+      input.value = "a renamed";
+      await h.press("Enter", {}, input);
+      await h.click(h.$(".sx-circle", h.row("b"))!);
+      await h.contextmenu(h.row("a renamed").querySelector(":scope > .sx-task-line")!);
+      await h.chooseMenu("Move to list", "Work");
+      await h.store.reorderSibling(h.store.list("Work")!.tasks[1].id, h.store.list("Work")!.tasks[0].id, false);
+      await h.store.whenSaved();
+      const lines = [...h.lines("Home"), ...h.lines("Work")];
+      expect(lines).toHaveLength(4);
+      expect(lines.filter((l) => /\^[A-Za-z0-9-]+\s*$/.test(l))).toEqual([]);
+    });
+  });
+
   describe("configurable field names", () => {
     const CUSTOM = { important: "prio", urgent: "rush", postponed: "delay", order: "pos", yes: "y" };
 

@@ -403,7 +403,7 @@ describe("search query", () => {
     // @tg: verifies:: [[openspec:search-query#Query functions for other plugins#Query from another plugin]]
     it("offers parseQuery, serializeQuery, problemsOf and queryTasks as the plugin's api", async () => {
       const h = await setup({ files: { Work: "- [ ] Plan [important::yes] 📅 2026-12-21\n- [x] Old [important::yes] ✅ 2026-12-01" }, now: "2026-12-19T10:00", settings: { autoPostpone: false } });
-      const api = h.plugin.api;
+      const api = h.plugin.queries;
       expect(api.queryTasks("is:important status:open").map((r) => [r.task.title, r.list])).toEqual([["Plan", "Work"]]);
       expect(api.serializeQuery(api.parseQuery("IS:Done"))).toBe("status:done");
       expect(api.problemsOf(api.parseQuery("date:tomorow"))).toHaveLength(1);

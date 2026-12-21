@@ -1,0 +1,19 @@
+# @tg: verifies:: [[openspec:plugin-api#Pinning a task#Undo a pin]]
+description: Undoing a pin restores the line without the block id
+changes:
+  - type: pin
+    text: Call Anna
+  - type: undo
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Call Anna
+tasks:
+  before:
+    Work.md:
+      - title: Call Anna
+  after:
+    Work.md:
+      - title: Call Anna

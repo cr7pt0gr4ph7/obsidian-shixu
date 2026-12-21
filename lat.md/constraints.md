@@ -214,3 +214,10 @@ Obsidian's workspace decides where a view sits and restores it with the layout w
 A plugin that detached its views on unload would lose the place the user gave them.
 
 - constrains:: [[openspec:today-panel#Opening the Today panel]] {strength: must, source: "Obsidian API"}
+
+## Block id syntax
+
+An Obsidian block id is `^` followed by letters, digits and `-` at the end of a block, and must be unique in its file for links like `[[List#^id]]` to find it. Source: Obsidian link syntax.
+
+- constrains:: [[openspec:task-file-format#Block ids written on request]] {strength: must}
+- constrains:: [[openspec:task-file-format#Block ids at the end of task lines]] {strength: must}
