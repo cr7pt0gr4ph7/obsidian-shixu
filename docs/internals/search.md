@@ -13,9 +13,9 @@ filters, commands, links and other plugins use the same code.
 
 | Function | Does |
 | --- | --- |
-| `parseQuery(text)` | Reads a text into a tree, or returns the problems that keep it from being read |
+| `parseQuery(text)` | Reads a text into a tree. It never fails: a text that cannot be read gives an `error` node |
 | `serializeQuery(tree)` | Writes a tree as its canonical text |
-| `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions |
+| `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions. An `error` node compiles to a query that matches nothing |
 | `matches(compiled, task, list)` | Whether one task or subtask matches |
 
 Two guarantees hold and are tested with generated trees:
@@ -23,6 +23,8 @@ Two guarantees hold and are tested with generated trees:
 - **Round trip.** `parseQuery(serializeQuery(tree))` equals `tree`, for every valid tree.
 - **Stable normal form.** `serializeQuery(parseQuery(text))` is the canonical spelling of `text`,
   and normalizing a canonical text changes nothing.
+- **Every text has a tree.** `parseQuery` returns a tree for any string. A text with a problem is
+  kept whole in an `error` node, and written back unchanged.
 
 The first one is the reason for most rules on this page: the tree keeps everything a text can say,
 and the canonical text can say everything a tree can hold.
@@ -70,8 +72,27 @@ From strongest to weakest: `-`, then terms next to each other ("and"), then `OR`
 - **Chinese operator names** are not read. Chinese date words are, because the date values come
   from the quick-add parser.
 
-A problem has a message, and the start and end position in the text. `parseQuery` returns all
-problems it finds, not only the first.
+### Problems
+
+A text with at least one problem is not read in part: the whole text becomes one `error` node,
+which is then the tree's only node. It holds the text exactly as given, leading and trailing
+whitespace included, and all problems found, not only the first, in the order of their position.
+
+A problem has a code, the start and end position in the text, and for some codes a detail:
+
+| Code | Raised by | Detail |
+| --- | --- | --- |
+| `missing-value` | `tag:` without a value | The operator's name |
+| `bad-value` | A value the operator does not take: `status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12` | The operator's name |
+| `unsupported` | `section:`, `block:` | The operator's name |
+| `unknown-field` | `[colour:red]` | The field's name |
+| `bad-regex` | A regular expression that does not compile | The engine's message |
+| `nothing-to-combine` | `OR` at the start or end, or twice in a row | |
+| `unexpected-close` | `)` or `]` without an opening one | |
+| `empty-group` | `()`, `""`, `//`, `[]` | |
+
+The code, not a message, is stored, so a tree is the same in every interface language; the box
+turns a code into a sentence when it shows it.
 
 ## The tree
 
@@ -80,6 +101,7 @@ problems it finds, not only the first.
 | Node | Fields | Canonical text |
 | --- | --- | --- |
 | `all` | | The empty query |
+| `error` | `text`; `problems` (one or more) | `text`, unchanged |
 | `and` | `terms` (two or more) | `a b` |
 | `or` | `terms` (two or more) | `a OR b` |
 | `not` | `term` | `-a` |
@@ -114,6 +136,10 @@ A **date value** is one of:
 | Comparison | `<`, `<=`, `>` or `>=` with a day | `<today` |
 | Range | Two days | `today..+7d` |
 | Presence | `none` or `any` | `none` |
+
+An `error` node is valid when reading its `text` gives exactly its `problems`. It is always the
+whole tree: it has no place inside an `and`, `or`, `not` or operator. A tree that could be read
+contains no `error` node.
 
 ### What the tree keeps
 
@@ -162,6 +188,8 @@ the settings.
 - **Groups.** An `and` or `or` inside another node is written in parentheses, except an `and`
   directly inside an `or`: `a b OR c`. A `not` of a group is `-(a b)`.
 - **Spacing.** One space between terms, none at the start or end.
+- **Errors.** An `error` node is written as its `text`, character for character. Reading that text
+  finds the same problems again, which is what makes the round trip hold for it.
 
 ## Matching
 
@@ -170,6 +198,7 @@ when it or any task below it matches; this is the same rule the tag filter follo
 
 | Node | Matches when |
 | --- | --- |
+| `error` | Never |
 | `word`, `phrase` | The text is part of the title, of one note line, of `#` followed by one of the tags, or of the list's name. Case is ignored unless a `case` node says otherwise |
 | `regex` | It finds a match in one of the same places |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
@@ -230,9 +259,11 @@ changes, together with the boards' own day rollover.
 
 - **The box** keeps the text as typed. It is parsed on every change, but not while an input method
   is composing a character.
-- **Problems.** While the text has a problem, the box is marked, a line below it shows the first
-  problem's message, and the boards keep the last query that could be read. With no such query
-  yet, they are not filtered.
+- **Problems.** While the tree is an `error` node, the box is marked and a line below it shows the
+  first problem as a sentence. The boards do not use the `error` node: they keep the last tree
+  that could be read, so the rows do not vanish at every typing mistake. With no such tree yet,
+  they are not filtered. Anything that stores a query (a saved filter, a link) stores the text of
+  the `error` node and shows no tasks for it, together with the problem.
 - **Combination with the filters.** The query, the tag and list filters, the quick filters and the
   matrix filters are separate and all must pass. The filters are not part of the tree and not
   written into the box.
@@ -244,7 +275,7 @@ changes, together with the boards' own day rollover.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".
 - **Memos.** The memo list uses only the nodes that work on a name: `all`, `and`, `or`, `not`,
-  `word`, `phrase`, `regex` and `case`. Any other node counts as true, and a note below the box
+  `word`, `phrase`, `regex` and `case`. An `error` node is handled as on the boards. Any other node counts as true, and a note below the box
   says that operators do not apply to memos.
 
 ## Speed

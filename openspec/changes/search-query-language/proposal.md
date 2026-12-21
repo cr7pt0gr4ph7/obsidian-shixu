@@ -46,9 +46,10 @@ grouping rules. They should share one language instead of each growing its own f
 - "Matches in other views" lists the tasks matching the whole query that the board does not show.
 - In "Memos" the words, phrases, `OR`, `-`, parentheses and regular expressions of a query filter
   memo names; operators do not apply there and a note says so.
-- Every query that can be read has a tree form, and every tree has a canonical text that reads back
-  as the same tree. The plugin offers this to other features and plugins as functions that read,
-  write and evaluate a query.
+- Every text has a tree form, and every tree has a canonical text that reads back as the same tree.
+  A text that cannot be read becomes an error tree holding the text and its problems; it is written
+  back unchanged and matches no task. The plugin offers this to other features and plugins as
+  functions that read, write and evaluate a query.
 - New documentation: `docs/search-syntax.md` for users and `docs/internals/search.md` with the
   exact rules and edge cases.
 
