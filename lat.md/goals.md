@@ -127,3 +127,19 @@ The number of days before the neglected mark is the setting "Mark goals as negle
 - defines:: [[openspec:goals#Renaming a goal]]
 - defines:: [[openspec:goals#Deleting a goal]]
 - defines:: [[openspec:task-operations#Undo of goal changes]]
+
+## Goal filter
+
+A click on a goal chip filters every task board to the goal, with the same modifier clicks as a tag chip; the figures of a goal card open "All" filtered to that goal alone. See [[decisions#The goal filter follows the tag filter]].
+
+Filters keep the goal by name in `ctx.filters` (`kind: "goal"`); [[src/view/filters.ts#matchesFilters]] checks them and [[src/view/context.svelte.ts#ShixuViewContext#filteredGoals]] presets them in "New task".
+
+- defines:: [[openspec:goals#Open a goal's tasks]]
+
+## Linking many tasks
+
+The task menu's "Goals" submenu links or unlinks a task or subtask, and the batch bar's "Goal" links every selected task at once as one undo step ([[src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
+
+- defines:: [[openspec:task-rows#Goals in the task menu]]
+- defines:: [[openspec:task-operations#Batch goal action]]
+- defines:: [[openspec:sidebar#Section counts]]

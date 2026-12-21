@@ -984,6 +984,21 @@ describe("sidebar", () => {
       expect(h.railItem("Goals").classList.contains("is-active")).toBe(true);
     });
   });
+
+  describe("goal count", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Goal count]]
+    it("counts the active goals", async () => {
+      const g = (n: string, fm = "") => [`Shixu/Goals/${n}.md`, fm ? `---\n${fm}\n---\n` : ""];
+      const h = await setup({ files: Object.fromEntries([g("A"), g("B"), g("C"), g("D", "state: reached"), g("E", "state: dropped")]) });
+      expect(badge(h.railItem("Goals"))).toBe("3");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#No active goal]]
+    it("shows no badge without an active goal", async () => {
+      const h = await setup({ files: { "Shixu/Goals/D.md": "---\nstate: reached\n---\n" } });
+      expect(badge(h.railItem("Goals"))).toBeNull();
+    });
+  });
 });
 
 describe("sidebar: hiding", () => {

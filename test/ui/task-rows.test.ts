@@ -1985,4 +1985,47 @@ describe("task rows", () => {
       }
     });
   });
+
+  describe("goals in the task menu", () => {
+    const GOALS = { "Shixu/Goals/Learn Rust.md": "", "Shixu/Goals/Ship v2.md": "" };
+    const ALL = { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } };
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link from the menu]]
+    it("links the task to a goal chosen in Goals", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", ...GOALS }, settings: ALL });
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      expect(h.menuItem("Goals").submenu!.titles()).toEqual(["Learn Rust", "Ship v2", "New goal"]);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Remove from the menu]]
+    it("checks the goals of the task and removes one when chosen", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]", ...GOALS }, settings: ALL });
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      const sub = h.menuItem("Goals").submenu!;
+      expect(sub.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Ship v2"]);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link a subtask]]
+    it("links a subtask from its own menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] Release\n  - [ ] Write changelog", ...GOALS }, settings: ALL });
+      await h.click(h.$(".sx-chevron", h.row("Release"))!);
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("Write changelog"))!);
+      await h.chooseMenu("Goals", "Ship v2");
+      expect(h.lines("Home")).toEqual(["- [ ] Release", "  - [ ] Write changelog [goal::[[Ship v2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Past goal of the task]]
+    it("offers a past goal the task names, checked", async () => {
+      const h = await setup({ files: { Home: "- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01", "Shixu/Goals/Ship v1.md": "---\nstate: reached\n---\n", "Shixu/Goals/Ship v2.md": "" }, settings: ALL });
+      await h.click(h.$(".sx-done-head")!);
+      await h.contextmenu(h.$(":scope > .sx-task-line", h.row("a"))!);
+      const sub = h.menuItem("Goals").submenu!;
+      expect(sub.titles()).toEqual(["Ship v1", "Ship v2", "New goal"]);
+      expect(sub.items.find((i) => i.title === "Ship v1")!.checked).toBe(true);
+    });
+  });
 });

@@ -2257,3 +2257,37 @@ A goal is neglected without an open work item, or when its last completed work i
 A note's creation time can change when a vault is synced or copied; it is only the last fallback.
 
 </consequence>
+
+## The goal filter follows the tag filter
+
+A task is shown if it names the filtered goal or has a subtask that names it; several goal filters must all match, like several tags, because a task can name several goals. A negative goal filter hides tasks that name the goal themselves.
+
+<option outcome="rejected">
+
+"Any of the goals", like list filters: a task is in one list but can have several goals, so goals behave like tags.
+
+</option>
+
+<consequence kind="risk">
+
+A chip click that filters instead of opening the note may surprise users who expect a link; the tooltip says what it does, and the drawer pill opens the note.
+
+</consequence>
+
+- motivated_by:: [[view#Task row]]
+
+## The sidebar badge counts active goals
+
+The entry "Goals" shows the number of active goals, like "Memos" counts memos.
+
+<option outcome="rejected">
+
+Counting neglected goals: it would read as an alarm, and it is empty when the neglected mark is turned off.
+
+</option>
+
+## Batch mode only adds a goal
+
+"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal from many tasks is left to the task menu.
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}

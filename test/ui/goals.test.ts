@@ -1039,6 +1039,19 @@ describe("goals", () => {
     });
   });
 
+  describe("open a goal's tasks", () => {
+    // @tg: verifies:: [[openspec:goals#Open a goal's tasks#From the card to the tasks]]
+    it("shows All filtered to the goal alone from the card's figures", async () => {
+      const h = await boot({ Home: "- [ ] a #x [goal::[[Ship v2]]]\n- [ ] b #x", ...goals({ "Ship v2": "" }) });
+      h.ctx.filters = [{ kind: "tag", value: "x", negated: false }];
+      await openGoals(h);
+      await h.click(card(h, "Ship v2").querySelector(".sx-goal-figures")!);
+      expect(h.ctx.section).toBe("all");
+      expect(h.ctx.filters).toEqual([{ kind: "goal", value: "Ship v2", negated: false }]);
+      expect(h.titles()).toEqual(["a"]);
+    });
+  });
+
   describe("goals section on phones", () => {
     // @tg: verifies:: [[openspec:goals#Goals section on phones#Cards on a phone]]
     it("shows the cards one below the other with their buttons", async () => {

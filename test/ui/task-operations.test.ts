@@ -1691,4 +1691,38 @@ describe("task operations", () => {
       expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
     });
   });
+
+  describe("batch goal action", () => {
+    const GOAL = { "Shixu/Goals/Ship v2.md": "" };
+    async function linkInBatch(h: import("./harness").Harness, titles: string[]) {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+      await h.change(h.$(".sx-batchbar .sx-batch-goal") as HTMLSelectElement, "Ship v2");
+    }
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Link three tasks]]
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Undo]]
+    it("links the selected tasks to the goal, skipping those that name it, as one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b [goal::[[Ship v2]]]\n- [ ] c #x 📅 2026-12-20", ...GOAL }, settings: { defaultSection: "list" } });
+      await linkInBatch(h, ["a", "b", "c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]"]);
+      expect(h.notices.at(-1)).toBe('Linked 2 tasks to "Ship v2"');
+      expect(h.ctx.batchMode).toBe(false);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch goal action#Tasks from several lists]]
+    it("changes the files of several lists and undoes both in one step", async () => {
+      const h = await setup({ files: { Work: "- [ ] w 📅 2026-12-05", Home: "- [ ] x 📅 2026-12-05", ...GOAL } });
+      await linkInBatch(h, ["w", "x"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05 [goal::[[Ship v2]]]"]);
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+      expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05"]);
+    });
+  });
 });

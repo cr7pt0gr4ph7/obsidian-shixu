@@ -2168,4 +2168,135 @@ describe("main view", () => {
       expect(h.$$(".sx-goal-card").map((c) => c.dataset.goal)).toEqual(["Ship v2"]);
     });
   });
+
+  describe("goal filter", () => {
+    const GOALS = { "Shixu/Goals/Ship v2.md": "", "Shixu/Goals/Learn Rust.md": "" };
+    const D = "📅 2026-12-05";
+    const chip = (h: import("./harness").Harness, title: string, name = "Ship v2") =>
+      h.$$(":scope > .sx-task-line .sx-task-goal", h.row(title)).find((c) => text(c) === `◎ ${name}`)!;
+    const pills = (h: import("./harness").Harness) => h.$$(".sx-filterbar .sx-filter-pill").map((p) => text(p));
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Filter by goal across lists]]
+    it("filters every board to the tasks that name the clicked goal", async () => {
+      const h = await setup({ files: { Work: `- [ ] a ${D} [goal::[[Ship v2]]]`, Plugin: `- [ ] b ${D} [goal::[[Ship v2]]]`, Home: `- [ ] c ${D}`, ...GOALS }, settings: { defaultSection: "week" } });
+      await h.click(chip(h, "a"));
+      expect(h.titles().sort()).toEqual(["a", "b"]);
+      expect(pills(h)).toContain("◎ Ship v2 ×");
+      await h.click(h.railItem("All"));
+      expect(h.titles().sort()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Task shown through a subtask]]
+    it("shows a task whose subtask names the goal", async () => {
+      const h = await setup({ files: { Home: `- [ ] Release ${D}\n  - [ ] Write changelog [goal::[[Ship v2]]]\n- [ ] Other ${D}`, ...GOALS } });
+      h.ctx.filters = [{ kind: "goal", value: "Ship v2", negated: false }];
+      await settle();
+      expect(h.titles().filter((t) => t !== "Write changelog")).toEqual(["Release"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Click again clears]]
+    it("clears the filter when the only filter's chip is clicked again", async () => {
+      const h = await setup({ files: { Home: `- [ ] a ${D} [goal::[[Ship v2]]]\n- [ ] b ${D}`, ...GOALS } });
+      await h.click(chip(h, "a"));
+      expect(h.ctx.filters.length).toBe(1);
+      await h.click(chip(h, "a"));
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Add with Shift]]
+    it("adds the goal to the active filters with Shift", async () => {
+      const h = await setup({ files: { Home: `- [ ] a #x ${D} [goal::[[Ship v2]]]\n- [ ] b #x ${D}\n- [ ] c ${D} [goal::[[Ship v2]]]`, ...GOALS } });
+      h.ctx.filters = [{ kind: "tag", value: "x", negated: false }];
+      await settle();
+      await h.click(chip(h, "a"), { shiftKey: true });
+      expect(h.ctx.filters).toEqual([
+        { kind: "tag", value: "x", negated: false },
+        { kind: "goal", value: "Ship v2", negated: false },
+      ]);
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Two goals]]
+    it("shows only tasks that match every goal filter", async () => {
+      const h = await setup({ files: { Home: `- [ ] a ${D} [goal::[[Ship v2]]] [goal::[[Learn Rust]]]\n- [ ] b ${D} [goal::[[Ship v2]]]`, ...GOALS } });
+      h.ctx.filters = [
+        { kind: "goal", value: "Ship v2", negated: false },
+        { kind: "goal", value: "Learn Rust", negated: false },
+      ];
+      await settle();
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Exclude a goal]]
+    it("hides the tasks that name a Ctrl+clicked goal", async () => {
+      const h = await setup({ files: { Home: `- [ ] a ${D} [goal::[[Ship v2]]]\n- [ ] b ${D}`, ...GOALS } });
+      await h.click(chip(h, "a"), { ctrlKey: true });
+      expect(h.titles()).toEqual(["b"]);
+      expect(pills(h)).toContain("-◎ Ship v2 ×");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Remove with the pill]]
+    it("removes the goal filter with its pill, after the list pill", async () => {
+      const h = await setup({ files: { Work: `- [ ] a ${D} [goal::[[Ship v2]]]`, ...GOALS } });
+      h.ctx.filters = [
+        { kind: "goal", value: "Ship v2", negated: false },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      await settle();
+      expect(pills(h)).toEqual(["Work ×", "◎ Ship v2 ×"]);
+      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "◎ Ship v2 ×"));
+      expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Tooltips]]
+    it("tells what a click on a goal chip shows, with and without Ctrl", async () => {
+      const h = await setup({ files: { Home: `- [ ] a ${D} [goal::[[Ship v2]]]`, ...GOALS } });
+      expect(chip(h, "a").getAttribute("aria-label")).toBe("Show only tasks for Ship v2");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
+      await settle();
+      expect(chip(h, "a").getAttribute("aria-label")).toBe("Show only tasks not for Ship v2");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
+      await settle();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Remove all filters]]
+    it("removes the goal filters with the filter icon", async () => {
+      const h = await setup({ files: { Home: `- [ ] a #x ${D} [goal::[[Ship v2]]]`, ...GOALS } });
+      h.ctx.filters = [
+        { kind: "goal", value: "Ship v2", negated: false },
+        { kind: "tag", value: "x", negated: false },
+      ];
+      await settle();
+      await h.click(h.$(".sx-filter-clear-all")!);
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter#Unknown goal]]
+    it("does not filter by the chip of an unknown goal", async () => {
+      const h = await setup({ files: { Home: `- [ ] a ${D} [goal::[[Old goal]]]` } });
+      await h.click(chip(h, "a", "Old goal"));
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter presets new tasks#New task for the filtered goal]]
+    it("chooses the filtered goal in New task", async () => {
+      const h = await setup({ files: { Home: "", ...GOALS }, settings: { defaultSection: "week" } });
+      h.ctx.filters = [{ kind: "goal", value: "Ship v2", negated: false }];
+      await settle();
+      await h.press("n", {}, h.root);
+      await h.advance(30);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect([...h.modal.contentEl.querySelectorAll(".sx-goal-pill-name")].map((e) => text(e))).toEqual(["◎ Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Goal filter presets new tasks#Negative filter presets nothing]]
+    it("chooses no goal for a negative goal filter", async () => {
+      const h = await setup({ files: { Home: "", ...GOALS }, settings: { defaultSection: "week" } });
+      h.ctx.filters = [{ kind: "goal", value: "Ship v2", negated: true }];
+      await settle();
+      await h.press("n", {}, h.root);
+      await h.advance(30);
+      expect(h.modal.contentEl.querySelectorAll(".sx-goal-pill-name").length).toBe(0);
+    });
+  });
 });
