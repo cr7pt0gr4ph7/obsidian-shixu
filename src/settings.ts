@@ -105,6 +105,8 @@ export interface ShixuSettings {
   batchClickSelectsOnly: PlatformChoice;
   /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
   checkingAnimation: PlatformChoice;
+  /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
+  batchCheckboxListColor: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -173,6 +175,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
   checkingAnimation: "on",
+  batchCheckboxListColor: "on",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,

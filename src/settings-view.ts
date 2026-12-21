@@ -73,6 +73,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
+    batchCheckboxListColor: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -489,6 +490,16 @@ export class ShixuSettingTab extends PluginSettingTab {
             type: "dropdown",
             key: "checkingAnimation",
             defaultValue: DEFAULT_SETTINGS.checkingAnimation,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchCheckboxListColor"),
+          desc: tr("settings.batchCheckboxListColorDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchCheckboxListColor",
+            defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
             options: platformChoiceOptions(),
           },
         },

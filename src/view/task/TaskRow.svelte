@@ -1,8 +1,10 @@
 <script lang="ts">
   // Task row: checkbox, title, meta chips, subtasks and context menu
+  import { Platform } from "obsidian";
   import { flushSync } from "svelte";
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
+  import { platformChoiceApplies } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
@@ -51,6 +53,12 @@
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
   // In batch mode every row, subtasks included, shows a checkbox
   const batchRow = $derived(ctx.batchMode);
+  // Whether a checked batch checkbox is filled with the list color ("batchCheckboxListColor" on this device)
+  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial}
+  const batchFill = $derived.by(() => {
+    void ctx.rev;
+    return platformChoiceApplies(ctx.store.getSettings().batchCheckboxListColor, Platform.isMobile);
+  });
   const selected = $derived(t.id === ctx.selectedId || (ctx.batchMode && ctx.batchIds.has(t.id)));
   const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
@@ -284,6 +292,7 @@
     {#if batchRow}
       <input
         class="sx-batch-chk {listColorClass(color)}"
+        class:sx-list-fill={batchFill}
         style:--sx-c={listColorVar(color)}
         type="checkbox"
         checked={ctx.batchIds.has(t.id)}
