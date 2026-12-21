@@ -59,6 +59,12 @@ Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. S
 
 * **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick.
 
+### 🔎 Search with a Query Language
+
+The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `is:important`, `status:open` or `date:this-week`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
+
+> **Changed:** several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
+
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
 * Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly.

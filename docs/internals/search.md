@@ -18,7 +18,11 @@ filters, commands, links and other plugins use the same code.
 | `withoutErrors(tree)` | The tree with its `error` nodes left out, for matching what could be read |
 | `serializeQuery(tree)` | Writes a tree as its canonical text |
 | `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
-| `matches(compiled, task, list)` | Whether one task or subtask matches |
+| `matches(compiled, task, list, opts)` | Whether one task or subtask matches. `opts.subtask` says whether it is a subtask (for `is:subtask`), `opts.listText: false` keeps words off the list's name |
+| `matchesDeep(compiled, task, list, opts)` | Whether a top-level task or any task below it matches |
+| `locateProblems(text)` | The `error` nodes of a text with their start and end |
+| `queryShowsClosed(tree)` | Whether a query shows closed tasks under "Hide completed" (see [In the view](#in-the-view)) |
+| `matchesName(tree, name)` | Whether a memo name matches; operators that do not work on a name count as true |
 
 Two guarantees hold and are tested with generated trees:
 
@@ -37,9 +41,9 @@ and the canonical text can say everything a tree can hold.
 
 | Token | Rule |
 | --- | --- |
-| Word | Characters up to the next whitespace, `(`, `)` or `"`. A backslash makes the next character an ordinary one: `a\ b` is one word with a space, `\-1` a word starting with `-` |
-| Phrase | `"…"`, with `\"` and `\\` inside. Curly quotes `“ ” „` open and close a phrase like `"` |
-| Regular expression | `/…/` at the start of a term or of an operator's value, with `\/` for a slash inside |
+| Word | Characters up to the next whitespace, `(`, `)` or a quote (`"`, `“`, `”`, `„`). A backslash makes the next character an ordinary one: `a\ b` is one word with a space, `\-1` a word starting with `-` |
+| Phrase | `"…"`, with `\"` and `\\` inside (a backslash before a curly quote makes it ordinary too). Curly quotes `“ ” „` open and close a phrase like `"`. Any other backslash is kept |
+| Regular expression | `/…/` at the start of a term or of an operator's value, with `\/` for a slash inside. The tree holds the source with `\/` read as `/` |
 | Operator | A known name directly followed by `:` (or the full-width `：`) and a value without a space between |
 | Bracket | `[field]`, `[field:value]` or `[field::value]` |
 | `OR` | The word `OR` in capital letters, standing alone |
@@ -75,7 +79,7 @@ what they are about to become, without a problem and without a trace in the tree
 | --- | --- |
 | An open `"`, `(`, `[` or `/…` at the end | Closed at the end: `call (bank OR tax` is `call (bank OR tax)` |
 | A `)` without an opening one | Left out: `a) b` is `a b` |
-| `OR` without a term on one of its sides | Left out: `a OR` is `a`, `OR a` is `a`, `a OR OR b` is `a OR b`, `(OR)` is `()` |
+| `OR` without a term on one of its sides | Left out: `a OR` is `a`, `OR a` is `a`, `a OR OR b` is `a OR b`, `(OR)` is an empty group (an `error` with the text `(OR)`) |
 
 These cannot be `error` nodes: a lone `OR` or `)` means something else as soon as it stands between
 other terms, so a tree holding one could not be written back.
@@ -107,7 +111,11 @@ Details:
   `ignore-case:`, `task:`, `task-todo:`, `task-done:`) are read even when their value has a
   problem: `title:(bank date:tomorow)` is an `in` node holding an `and` with an `error`, and
   `title:/(/` an `in` node holding the `error` `/(/`. Every other operator with a wrong value is
-  one `error` covering name and value.
+  one `error` covering name and value; its code is that of the value where the value itself is
+  wrong (`list:/(/` is `bad-regex`, `list:""` is `empty-group`), `bad-value` otherwise.
+- **Square brackets** with a date or number field and no value (`[date]`) are `missing-value`. A
+  flag takes no value, the word for "yes" (configured or built-in), `true` or `1`, or `null`,
+  `no`, `false` or `0` for a negated flag. The order field is no query field.
 - **No positions and no messages.** Where a problem is in the text, and the engine's message for a
   regular expression, are not part of the node: both would differ between a text and its canonical
   form, or between devices. `locateProblems(text)` gives the start and end of each `error` in a
@@ -148,7 +156,7 @@ A **date value** is one of:
 | Day | A calendar date | `2026-12-31` |
 | | An offset from today in days, weeks or months | `+3d`, `-2w`, `+1m`, `+0d` |
 | | A month and day | `12/24` |
-| | A named day: `today`, `tomorrow`, `yesterday`, a weekday with `this`, `coming`, `next` or nothing before it, `weekend` with the same words, `end-of-month` | `friday`, `next-friday` |
+| | A named day: `today`, `tomorrow`, `yesterday`, a weekday with `coming`, `next` or nothing before it, `weekend` with `this`, `coming`, `next` or nothing before it, `end-of-month` | `friday`, `next-friday`, `this-weekend` |
 | Period | `this`, `next` or `last` with `week`, `month` or `year` | `this-week` |
 | | `next` or `last` with a count of days, weeks or months | `next-7d`, `last-2w` |
 | | A month or a year | `2026-12`, `2026` |
@@ -185,6 +193,8 @@ Spellings that mean the same read as the same tree:
 | `[postponed:>2]`, `[date:<today]` | `postponed:>2`, `date:<today` |
 | `date:"next friday"`, `date:下周五` | `date:next-friday` |
 | `date:月底`, `date:eom` | `date:end-of-month` |
+| `date:this-friday`, `date:本周五` | `date:friday` (the same day as quick add's `this friday`) |
+| `date:day-after-tomorrow`, `date:后天`, `date:in-3-days`, `date:大后天` | `date:+2d`, `date:+3d` |
 | `tag:work` | `tag:#work` |
 | `Status:Open`, `status：open` | `status:open` |
 
@@ -196,10 +206,11 @@ the settings.
 ### Canonical text
 
 - **Words.** A `word` is written bare. A backslash goes before each character that would otherwise
-  end or change it: whitespace, `(`, `)`, `"`, `\`, every `:` and `：`, a `-`, `/` or `[` at its
+  end or change it: whitespace, `(`, `)`, `"` and the curly quotes `“ ” „`, `\`, every `:` and `：`, a `-`, `/` or `[` at its
   start, and the `O` of a word that is exactly `OR`. Every colon is escaped, so a stored query
   keeps its meaning when an operator is added later: the word `10:30` is written `10\:30`.
-- **Phrases.** A `phrase` is written in straight double quotes with `\"` and `\\` inside.
+- **Phrases.** A `phrase` is written in straight double quotes with `\"` and `\\` inside, and a
+  backslash before a curly quote.
 - **Regular expressions** are written between slashes, with `/` inside as `\/`.
 - **Operators** are written `name:value` with the English name in lower case. A value that is a
   `word`, `phrase` or `regex` is written directly after the colon, any other node in parentheses:
@@ -236,7 +247,9 @@ Consequences worth knowing:
 - **A subtask inherits nothing from its parent** except the list. `tag:#x title:call` needs both on
   the same task.
 - **The list name matches subtasks too**, so the word `work` shows every task of the list "Work",
-  as before the query language existed.
+  as before the query language existed. As before, the planning boards, "My month", "Schedule",
+  "Recurring", "Matrix" and the shelf do not match words against the list's name
+  (`listText: false`); `list:` works everywhere.
 - **Exclusion looks at one task.** `-tag:#x` is true for a parent without the tag, even when a
   subtask has it; the parent is shown with all its subtasks. This is what the negative tag filter
   does.
@@ -303,7 +316,9 @@ A feature that stores queries decides for itself and says so in its own specific
 - **The box** keeps the text as typed. It is parsed on every change, but not while an input method
   is composing a character.
 - **Problems.** While the tree has an `error` node, the box is marked and a line below it shows the
-  first problem as a sentence that quotes the node's text. The boards filter by the tree without
+  first problem as a sentence that quotes the node's text. For `bad-value` the sentence says what
+  was expected: "Unknown date" for the date operators, "Not a number" for `postponed:` and
+  `subtasks:`, "Unknown value" otherwise. The boards filter by the tree without
   its errors, so the rows follow the rest of the query and do not vanish at a typing mistake. A
   `missing-value` error at the very end of the text, with the cursor behind it, is not shown: the
   value is about to be typed.

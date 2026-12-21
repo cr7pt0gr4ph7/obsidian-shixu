@@ -1,5 +1,6 @@
 ---
 type: Concept
+openspec: [search-query]
 ---
 # Architecture
 
@@ -53,13 +54,29 @@ Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes fol
 
 Text-to-value functions without Obsidian dependencies. The quick-add parser turns a new task's text into title and attributes; the date module formats dates and computes repeat occurrences.
 
-The quick-add keywords are tables per parsing language. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day. `next friday` and `next weekend` count in Monday-to-Sunday weeks, like the weekly statistics.
+The quick-add keywords are tables per parsing language; the date words among them (relative days, weekdays, weekends, end of month) live in a shared module that also resolves one such word, so the search's date values read the same words. Date words such as `weekend` resolve through the date module, so quick add and the detail drawer's date buttons pick the same day. `next friday` and `next weekend` count in Monday-to-Sunday weeks, like the weekly statistics.
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
-Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
+Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dateWords.ts#resolveDayWord]], [[src/parser/dateWords.ts#resolveWeekday]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
+
+### Query language
+
+The search query module (`src/query/`) reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
+
+It has no view or Obsidian imports, so the search box, other plugins and later features share it.
+
+A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
+
+Code: [[src/query/parse.ts#parseQuery]], [[src/query/serialize.ts#serializeQuery]], [[src/query/match.ts#compileQuery]], [[src/query/match.ts#matchesDeep]], [[src/query/dateValue.ts#resolveDateValue]], [[src/query/api.ts#queryTasks]].
+
+- defines:: [[openspec:search-query#Query tree]]
+- defines:: [[openspec:search-query#Canonical query text]]
+- defines:: [[openspec:search-query#Query round trip]]
+- defines:: [[openspec:search-query#Query problems]]
+- defines:: [[openspec:search-query#Query functions for other plugins]]
 
 ## View
 

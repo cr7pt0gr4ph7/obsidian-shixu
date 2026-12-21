@@ -489,8 +489,8 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 | --- | --- |
 | Operator names and fixed values | Lower case English |
 | Terms | Separated by one space, none at the ends |
-| `word` | Bare, with a backslash before whitespace, `(`, `)`, `"`, `\`, every `:` and `：`, a leading `-`, `/` or `[`, and the first letter of the word `OR` |
-| `phrase` | In straight double quotes, with `\"` and `\\` |
+| `word` | Bare, with a backslash before whitespace, `(`, `)`, `"`, `“`, `”`, `„`, `\`, every `:` and `：`, a leading `-`, `/` or `[`, and the first letter of the word `OR` |
+| `phrase` | In straight double quotes, with `\"`, `\\` and a backslash before `“`, `”` and `„` |
 | `regex` | Between slashes, with `\/` for a slash |
 | `tag` | With `#`, and a `/` at the end when nested tags are meant |
 | `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
