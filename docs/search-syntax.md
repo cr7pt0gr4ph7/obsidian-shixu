@@ -225,7 +225,8 @@ or when one of its subtasks does; it then appears with its subtasks as usual.
 - A quote or parenthesis that is still open is treated as closed at the end of the text, so the
   results follow along while you type.
 - If a term cannot be read, the box turns red and a line below it names the problem, e.g. "Unknown
-  date: `date:tomorow`". The board keeps showing the results of the last query that could be read.
+  date: `date:tomorow`". The board is filtered by the rest of the query until the term is fixed.
+- An `OR` that still waits for its second term is ignored until you type it.
 - `/` focuses the box. Escape closes the operator list, then leaves the box, then clears the search.
 - Operator names are English. Curly quotes `“ ”` and the full-width colon `：` are read like `"` and
   `:`, so a phone keyboard or a Chinese input method does not get in the way.

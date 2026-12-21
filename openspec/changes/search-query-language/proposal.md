@@ -37,8 +37,8 @@ grouping rules. They should share one language instead of each growing its own f
 - The typed query and the filter controls stay separate and are combined: a task must pass both.
   Clicks on tags and lists, the pills and the quick filters work as before, and the query is shown
   as one pill.
-- A query that cannot be read marks the box and shows the problem in a line below it; the board
-  keeps the results of the last query that could be read.
+- A term that cannot be read marks the box and shows the problem in a line below it; the board is
+  filtered by the rest of the query.
 - With the box empty and focused, a list of the operators is shown, with a link to the syntax help.
 - "Hide completed": a query with a word, phrase or regular expression still shows closed tasks, as
   a search does today. A query of operators only follows the toggle, unless it asks for closed
@@ -47,8 +47,8 @@ grouping rules. They should share one language instead of each growing its own f
 - In "Memos" the words, phrases, `OR`, `-`, parentheses and regular expressions of a query filter
   memo names; operators do not apply there and a note says so.
 - Every text has a tree form, and every tree has a canonical text that reads back as the same tree.
-  A text that cannot be read becomes an error tree holding the text and its problems; it is written
-  back unchanged and matches no task. The plugin offers this to other features and plugins as
+  A term that cannot be read becomes an error node holding its text as typed, in its place among
+  the terms that could be read, and is written back unchanged. The plugin offers this to other features and plugins as
   functions that read, write and evaluate a query.
 - New documentation: `docs/search-syntax.md` for users and `docs/internals/search.md` with the
   exact rules and edge cases.
@@ -73,7 +73,7 @@ grouping rules. They should share one language instead of each growing its own f
 ### New Capabilities
 
 - `search-query`: the query language. Its syntax, the meaning of every term and operator, date
-  values, how a query is tested against tasks and subtasks, the problems reported for a text that
+  values, how a query is tested against tasks and subtasks, the problems reported for terms that
   cannot be read, the tree form with its canonical text and the round trip between them, and the
   functions offered to other plugins as `app.plugins.plugins.shixu.api` (`parseQuery`,
   `serializeQuery`, `queryTasks`).

@@ -178,7 +178,7 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 - **WHEN** the user types `is:important date:this-week`
 - **THEN** "Matches in other views (1)" lists `Plan`
 
-#### Scenario: Query that cannot be read
+#### Scenario: Query with a problem
 - **GIVEN** "My day" is shown with the search `invoice` and "Matches in other views (2)"
 - **WHEN** the user goes on typing to `invoice date:tomorow`
 - **THEN** the same two matches stay listed
@@ -226,30 +226,39 @@ Obsidian switch to another tab.
 
 ### Requirement: Search problems
 
-While the text of the search box cannot be read as a query, the plugin SHALL mark the box and show
-the first problem as a sentence in the interface language in a line below it, naming the part of the
-text it is about. The task boards and "Matches in other views" SHALL keep the last query that could
-be read since the box was last empty, or show all tasks if there is none. A missing value directly
-before the cursor at the end of the text (`tag:`) SHALL NOT be shown as a problem. The line SHALL
-disappear as soon as the text can be read. On phones the line SHALL be shown below the header row.
+While the query in the search box has a term that cannot be read, the plugin SHALL mark the box and
+show the first problem in a line below it, as a sentence in the interface language that quotes the
+term. The task boards and "Matches in other views" SHALL be filtered by the rest of the query (see
+search-query "Matching a query with problems"). A missing value at the end of the text, with the
+cursor behind it (`tag:`), SHALL NOT be shown as a problem. The line SHALL disappear as soon as the
+query has no problem. On phones the line SHALL be shown below the header row.
 
 #### Scenario: Unknown date
 - **GIVEN** the interface is English and "All" shows the results of `invoice`
 - **WHEN** the user goes on typing to `invoice date:tomorow`
 - **THEN** the box is marked, the line below it reads "Unknown date: date:tomorow", and the board still shows the results of `invoice`
 
+#### Scenario: Problem in the middle
+- **GIVEN** "All" shows the open task `Send invoice` and the completed task `Pay invoice`, and "Hide completed" is off
+- **WHEN** the user types `invoice status:maybe is:done`
+- **THEN** only `Pay invoice` is shown, and the line names `status:maybe`
+
 #### Scenario: Problem fixed
 - **GIVEN** the search box holds `invoice date:tomorow` and shows a problem
 - **WHEN** the user corrects it to `invoice date:tomorrow`
 - **THEN** the mark and the line disappear and the board shows the results of the new query
 
-#### Scenario: Nothing to fall back to
+#### Scenario: Only a problem
 - **GIVEN** the search box is empty
 - **WHEN** the user pastes `block:x`
-- **THEN** the line reads "Not supported in Shixu: block:", and the board shows all its tasks
+- **THEN** the line reads "Not supported in Shixu: block:x", the board shows all its tasks and no other matches are listed
 
 #### Scenario: Still typing a value
 - **WHEN** the user has typed `invoice tag:` and the cursor is behind the colon
+- **THEN** no problem is shown and the board shows the results of `invoice`
+
+#### Scenario: Still typing a second term
+- **WHEN** the user has typed `invoice OR `
 - **THEN** no problem is shown and the board shows the results of `invoice`
 
 #### Scenario: Open quote

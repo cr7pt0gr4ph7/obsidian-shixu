@@ -91,23 +91,33 @@ Constraints that bind the design:
    - Consequence: every colon in a word is escaped (`10\:30`), so that adding an operator named
      `10` or `estimate` later cannot change a stored query.
 
-5. **An `error` node for texts that cannot be read.** `parseQuery` never throws and never returns
-   "no tree": the whole text becomes one `error` node with the text as given and its problems.
-   Requested by the user. The node is always the whole tree and is written back unchanged, which
-   keeps the round trip trivially true for it. It matches no task.
-   - Problems carry a code, positions and a detail, not a message, so a stored tree does not depend
-     on the interface language.
-   - *Alternative:* an error node per broken term inside an otherwise readable tree. The good terms
-     could keep filtering, and chips and coloring could point at the broken one. It needs rules for
-     where a broken term ends and how it is written back next to normalized neighbors. Not chosen
-     for now; see Open Questions.
+5. **`error` nodes inside the tree.** `parseQuery` never throws and never returns "no tree". A
+   term that cannot be read becomes an `error` node in its place, holding the term's text as typed
+   and a code; the terms around it are read as usual. Requested by the user, who chose this over one
+   `error` node for the whole text.
+   - The round trip needs an `error` to mean the same wherever it stands. So its text is always one
+     complete term (a quote or parenthesis closed by the end of the text is added to it), and an
+     operator that takes no query becomes an `error` as a whole, name and value.
+   - A dangling `OR` and a stray `)` cannot be `error` nodes: between two terms `OR` is an operator
+     again, and inside a group `)` closes it, so a tree holding one could not be written back. They
+     are repaired silently instead, like an open quote: left out, without a node. This also fits
+     typing, where `invoice OR ` is a query in the making and not a mistake.
+   - The node holds no position and no message. A position differs between a text and its canonical
+     form, the engine's message for a regular expression between devices; either would break the
+     equality of trees. Positions come from a separate function over the text.
+   - *Alternative:* one `error` node for the whole text. Trivial to write back, but one mistake
+     hides every readable term from the callers, and the view needs a remembered "last readable
+     query" to keep its rows. Rejected by the user.
 
-6. **While typing, the boards keep the last readable query.** A text with a problem would
-   otherwise empty the board at every typing mistake (an `error` node matches nothing). The view
-   remembers the last tree without a problem since the box was last empty. An open quote,
-   parenthesis or bracket is not a problem at all, since it is the normal state while typing.
+6. **A query with problems is matched without them in the view, and not at all by the API.** The
+   view leaves out the `error` nodes and what they leave empty, and filters by the rest, so the rows
+   follow the query while a term is wrong or unfinished; no state besides the text is needed.
+   `queryTasks` returns nothing for a query with a problem: a plugin or a rule must not act on more
+   tasks than its query meant.
+   - *Alternative:* an `error` matches nothing. `invoice date:tom` would empty the board at every
+     keystroke of the date. Rejected for the view.
    - *Alternative:* fall back to searching the raw text as one phrase. The board would jump between
-     two unrelated result sets while a value is typed. Rejected.
+     unrelated result sets. Rejected.
 
 7. **Exact tags, with a trailing slash for nested ones.** `tag:#work` matches only `#work`, like a
    click on the tag; `tag:#work/` matches the tags below it. Decided by the user, so that click and
@@ -171,6 +181,5 @@ No data changes. `ctx.query` stays a string. The change can be reverted by resto
 
 ## Open Questions
 
-- Should errors become nodes inside an otherwise readable tree (see decision 5)? The whole-text
-  form is specified here; the user has not chosen yet. Changing it later affects "Query problems",
-  "Query tree" and "Canonical query text", and the `error` handling of callers.
+- How a stored query with a problem behaves (a saved filter, an embedded list): leniently like the
+  search box or strictly like `queryTasks`. Left to the changes that add those features.

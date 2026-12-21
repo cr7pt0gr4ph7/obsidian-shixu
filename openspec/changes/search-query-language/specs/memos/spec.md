@@ -7,7 +7,7 @@ name, category and relative modification date, filtered by the header's search b
 search-query) of which the words, phrases, regular expressions, `OR`, `-`, parentheses,
 `match-case:` and `ignore-case:` are tested against the memo's name. Every other operator SHALL count
 as matching, and while the query contains one, a note below the box SHALL say that operators do not
-apply to memos. A text that cannot be read SHALL be handled as main-view "Search problems" says. With no
+apply to memos. A term that cannot be read SHALL be handled as main-view "Search problems" says. With no
 memo selected, the first one SHALL be opened.
 
 #### Scenario: Search memos

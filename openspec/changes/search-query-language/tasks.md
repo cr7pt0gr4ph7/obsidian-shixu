@@ -16,24 +16,26 @@
 ## 2. Query module
 
 - [ ] 2.1 Create the query module (e.g. `src/query/`) without imports from `src/view` or
-      `obsidian`: node types as plain data, the problem type with its codes.
+      `obsidian`: node types as plain data, the `error` node with its codes.
 - [ ] 2.2 Tokenizer and parser: words with backslash escapes, phrases, regular expressions, `OR`,
       `-`, parentheses, operators, square brackets, punctuation variants, closing of open quotes and
-      groups at the end, and all problems with positions. A text with a problem gives one `error`
-      node.
+      groups at the end, the silent repair of a dangling `OR` and a stray `)`, and an `error` node
+      for every term that cannot be read (its text completed where the end of the text closed it).
+      Add `locateProblems(text)` for the positions.
 - [ ] 2.3 Normalization while parsing: `is:` status values, `has:` aliases, `task:` /
       `task-todo:` / `task-done:`, bracket fields (looked up through the configured and built-in
       field names), case of names. No flattening or reordering.
-- [ ] 2.4 `serializeQuery`: the canonical text of every node, word escaping, parentheses, `error`
-      text unchanged.
-- [ ] 2.5 `compileQuery(tree, now)` and `matches(compiled, task, list)` for every node, and a
-      helper that tells whether a top-level task or one of its subtasks matches.
+- [ ] 2.4 `serializeQuery`: the canonical text of every node, word escaping, parentheses, operator
+      values, `error` text unchanged.
+- [ ] 2.5 `problemsOf(tree)` and `withoutErrors(tree)`; `compileQuery(tree, now)` and
+      `matches(compiled, task, list)` for every other node, and a helper that tells whether a top-level task or one of its subtasks matches.
 - [ ] 2.6 A function of the tree that tells whether a query looks for text or asks for closed
       tasks (for "Hide completed tasks").
 - [ ] 2.7 Unit tests for every scenario of the `search-query` requirements "Words and phrases" to
       "Canonical query text", each annotated with `@tg: verifies::` for its scenario.
 - [ ] 2.8 A generated round-trip test: build random valid trees from the node table (including
-      nested groups, words with special characters and `error` trees) and check
+      nested groups, words with special characters and `error` nodes at every place a term can
+      stand, generated from texts that read as one `error`) and check
       `parseQuery(serializeQuery(tree))` equals `tree`, and that canonical texts are stable.
       Annotate with `@tg: verifies:: [[openspec:search-query#Query round trip#Tree to text to tree]]`
       and the other two scenarios.
@@ -44,7 +46,7 @@
 ## 3. Search in the view
 
 - [ ] 3.1 Keep the compiled query in the view context: derived from `ctx.query`, recompiled when
-      the text or the day changes, holding the last tree without a problem since the box was empty.
+      the text or the day changes, compiled from the tree without its errors.
       Do not parse while an input method is composing.
 - [ ] 3.2 Replace `matchesText` in `matchesQuery` (`src/view/filters.ts`) and in `otherMatches`
       (`src/view/searchMatches.svelte.ts`) by the compiled query. Keep `ctx.filters` and the quick
@@ -74,7 +76,7 @@
 
 - [ ] 4.1 Add `api` to the plugin class in `src/main.ts` with `parseQuery`, `serializeQuery` and
       `queryTasks` (text or tree; top-level tasks with their list name, in file order; nothing for
-      an `error` tree). Annotate with
+      a tree with an `error`). Annotate with
       `@tg: implements:: [[openspec:search-query#Query functions for other plugins]]`.
 - [ ] 4.2 Tests for its three scenarios with an in-memory store, annotated with `@tg: verifies::`.
 
@@ -88,8 +90,8 @@
 - [ ] 5.3 Record in `lat.md/decisions.md`, as `Decision` sections with `motivated_by::` edges to
       the constraints and decisions named in `design.md`: "Search query modeled after Obsidian",
       "Query and filter controls stay separate", "Queries test one task at a time", "Query tree with
-      a canonical text" (motivated_by "Read leniently, write canonically"), "Unreadable queries are
-      error trees", "Exact tags in queries" (with `-contradicts::` to "Obsidian search syntax"),
+      a canonical text" (motivated_by "Read leniently, write canonically"), "Unreadable terms are
+      error nodes", "Queries with problems match leniently in the view", "Exact tags in queries" (with `-contradicts::` to "Obsidian search syntax"),
       "No due operator" and "English operator names". Use only edge names `tg ontology` lists.
 - [ ] 5.4 Update `lat.md/view.md` ("Filters", "Header", "Phone layout") and
       `lat.md/architecture.md` ("Parsers": the query module and the shared date values), and add

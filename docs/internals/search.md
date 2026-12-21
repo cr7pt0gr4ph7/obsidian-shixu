@@ -13,9 +13,11 @@ filters, commands, links and other plugins use the same code.
 
 | Function | Does |
 | --- | --- |
-| `parseQuery(text)` | Reads a text into a tree. It never fails: a text that cannot be read gives an `error` node |
+| `parseQuery(text)` | Reads a text into a tree. It never fails: a term that cannot be read becomes an `error` node in its place |
+| `problemsOf(tree)` | The `error` nodes of a tree, in their order |
+| `withoutErrors(tree)` | The tree with its `error` nodes left out, for matching what could be read |
 | `serializeQuery(tree)` | Writes a tree as its canonical text |
-| `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions. An `error` node compiles to a query that matches nothing |
+| `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
 | `matches(compiled, task, list)` | Whether one task or subtask matches |
 
 Two guarantees hold and are tested with generated trees:
@@ -23,8 +25,8 @@ Two guarantees hold and are tested with generated trees:
 - **Round trip.** `parseQuery(serializeQuery(tree))` equals `tree`, for every valid tree.
 - **Stable normal form.** `serializeQuery(parseQuery(text))` is the canonical spelling of `text`,
   and normalizing a canonical text changes nothing.
-- **Every text has a tree.** `parseQuery` returns a tree for any string. A text with a problem is
-  kept whole in an `error` node, and written back unchanged.
+- **Every text has a tree.** `parseQuery` returns a tree for any string. A term with a problem is
+  kept as typed in an `error` node, next to the terms that could be read.
 
 The first one is the reason for most rules on this page: the tree keeps everything a text can say,
 and the canonical text can say everything a tree can hold.
@@ -37,7 +39,7 @@ and the canonical text can say everything a tree can hold.
 | --- | --- |
 | Word | Characters up to the next whitespace, `(`, `)` or `"`. A backslash makes the next character an ordinary one: `a\ b` is one word with a space, `\-1` a word starting with `-` |
 | Phrase | `"…"`, with `\"` and `\\` inside. Curly quotes `“ ” „` open and close a phrase like `"` |
-| Regular expression | `/…/` at the start of a term, with `\/` for a slash inside |
+| Regular expression | `/…/` at the start of a term or of an operator's value, with `\/` for a slash inside |
 | Operator | A known name directly followed by `:` (or the full-width `：`) and a value without a space between |
 | Bracket | `[field]`, `[field:value]` or `[field::value]` |
 | `OR` | The word `OR` in capital letters, standing alone |
@@ -54,45 +56,62 @@ From strongest to weakest: `-`, then terms next to each other ("and"), then `OR`
 - **Empty text** or only whitespace is the `all` node: every task matches.
 - **Unknown operator names.** `10:30`, `https://example.com` and `foo:bar` are words, colon
   included. Only the names listed in [Nodes](#nodes) are operators.
-- **Operator without a value.** `tag:` followed by a space or the end of the text is a problem
-  ("Missing value"), not a word; while the cursor is right behind it, the box does not report it.
 - **A lone `-`**, and `-` followed by a space, is a word.
-- **`OR` at the start or end**, or two in a row, is a problem ("Nothing to combine"). `or` in lower
-  case is a word.
-- **Open quote, parenthesis or bracket.** Closed at the end of the text without a problem, because
-  it is the normal state while typing. A closing `)` without an opening one is a problem.
-- **Empty group or phrase.** `()` and `""` are problems.
-- **A slash inside a word** is not a regular expression: `a/b/c` and `12/24` are words. A regular
-  expression starts a term.
-- **A regular expression that does not compile** is a problem carrying the engine's message.
-- **Unsupported Obsidian operators.** `section:` and `block:` are problems ("Not supported in
-  Shixu").
+- **`or` in lower case** is a word.
+- **A slash inside a word** is not a regular expression: `a/b/c` and `12/24` are words.
 - **Case of names.** Operator names and their fixed values ignore case: `Status:Open` is
   `status:open`.
 - **Chinese operator names** are not read. Chinese date words are, because the date values come
   from the quick-add parser.
+- **The value of an operator** is a word, a phrase, a regular expression or a group. `title:a:b`
+  is `title:` with the word `a:b`; an operator as a value needs parentheses: `title:(tag:#x)`.
+
+### Repairs
+
+Some texts are incomplete rather than wrong, most of all while they are typed. They are read as
+what they are about to become, without a problem and without a trace in the tree:
+
+| Text | Read as |
+| --- | --- |
+| An open `"`, `(`, `[` or `/…` at the end | Closed at the end: `call (bank OR tax` is `call (bank OR tax)` |
+| A `)` without an opening one | Left out: `a) b` is `a b` |
+| `OR` without a term on one of its sides | Left out: `a OR` is `a`, `OR a` is `a`, `a OR OR b` is `a OR b`, `(OR)` is `()` |
+
+These cannot be `error` nodes: a lone `OR` or `)` means something else as soon as it stands between
+other terms, so a tree holding one could not be written back.
 
 ### Problems
 
-A text with at least one problem is not read in part: the whole text becomes one `error` node,
-which is then the tree's only node. It holds the text exactly as given, leading and trailing
-whitespace included, and all problems found, not only the first, in the order of their position.
+A term that cannot be read becomes an `error` node in the place of the term. The rest of the text
+is read as usual: `invoice date:tomorow` is an `and` of the word `invoice` and an `error`.
 
-A problem has a code, the start and end position in the text, and for some codes a detail:
+An `error` holds the term's text as typed and a code:
 
-| Code | Raised by | Detail |
+| Code | Term | Example of `text` |
 | --- | --- | --- |
-| `missing-value` | `tag:` without a value | The operator's name |
-| `bad-value` | A value the operator does not take: `status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12` | The operator's name |
-| `unsupported` | `section:`, `block:` | The operator's name |
-| `unknown-field` | `[colour:red]` | The field's name |
-| `bad-regex` | A regular expression that does not compile | The engine's message |
-| `nothing-to-combine` | `OR` at the start or end, or twice in a row | |
-| `unexpected-close` | `)` or `]` without an opening one | |
-| `empty-group` | `()`, `""`, `//`, `[]` | |
+| `missing-value` | An operator without a value | `tag:` |
+| `bad-value` | A value the operator does not take | `status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`, `list:(a b)`, `[postponed:many]` |
+| `unsupported` | Obsidian's `section:` and `block:`, with their value | `block:(dog cat)` |
+| `unknown-field` | A name in square brackets that is no field | `[colour:red]` |
+| `bad-regex` | A regular expression that does not compile | `/(/` |
+| `empty-group` | A group, phrase, regular expression or bracket with nothing in it | `()`, `""`, `//`, `[]` |
 
-The code, not a message, is stored, so a tree is the same in every interface language; the box
-turns a code into a sentence when it shows it.
+Details:
+
+- **The text is one term**, from its first to its last character, without the `-` before it:
+  `-date:tomorow` is a `not` of the `error` with the text `date:tomorow`.
+- **As typed**, case and punctuation variants included (`Status：maybe`). The one change: a quote,
+  parenthesis, bracket or slash that the end of the text closed is added, so that the text is
+  complete on its own (`block:"dog c` at the end gives the text `block:"dog c"`).
+- **Operators that take a query** (`title:`, `note:`, `content:`, `line:`, `match-case:`,
+  `ignore-case:`, `task:`, `task-todo:`, `task-done:`) are read even when their value has a
+  problem: `title:(bank date:tomorow)` is an `in` node holding an `and` with an `error`, and
+  `title:/(/` an `in` node holding the `error` `/(/`. Every other operator with a wrong value is
+  one `error` covering name and value.
+- **No positions and no messages.** Where a problem is in the text, and the engine's message for a
+  regular expression, are not part of the node: both would differ between a text and its canonical
+  form, or between devices. `locateProblems(text)` gives the start and end of each `error` in a
+  text, for callers that mark them.
 
 ## The tree
 
@@ -101,7 +120,7 @@ turns a code into a sentence when it shows it.
 | Node | Fields | Canonical text |
 | --- | --- | --- |
 | `all` | | The empty query |
-| `error` | `text`; `problems` (one or more) | `text`, unchanged |
+| `error` | `text`; `code` | `text`, unchanged |
 | `and` | `terms` (two or more) | `a b` |
 | `or` | `terms` (two or more) | `a OR b` |
 | `not` | `term` | `-a` |
@@ -137,9 +156,8 @@ A **date value** is one of:
 | Range | Two days | `today..+7d` |
 | Presence | `none` or `any` | `none` |
 
-An `error` node is valid when reading its `text` gives exactly its `problems`. It is always the
-whole tree: it has no place inside an `and`, `or`, `not` or operator. A tree that could be read
-contains no `error` node.
+An `error` node can stand wherever a term can: alone, in an `and`, `or` or `not`, and as the term
+of an `in` or `case` node. It is valid when reading its `text` alone gives exactly that node.
 
 ### What the tree keeps
 
@@ -183,22 +201,24 @@ the settings.
   keeps its meaning when an operator is added later: the word `10:30` is written `10\:30`.
 - **Phrases.** A `phrase` is written in straight double quotes with `\"` and `\\` inside.
 - **Regular expressions** are written between slashes, with `/` inside as `\/`.
-- **Operators** are written `name:value` with the English name in lower case. A value that is an
-  `and`, `or` or `not` node is written in parentheses.
+- **Operators** are written `name:value` with the English name in lower case. A value that is a
+  `word`, `phrase` or `regex` is written directly after the colon, any other node in parentheses:
+  `title:bank`, `title:(-bank)`, `title:(tag:#x)`, `title:(/(/)`.
 - **Groups.** An `and` or `or` inside another node is written in parentheses, except an `and`
   directly inside an `or`: `a b OR c`. A `not` of a group is `-(a b)`.
 - **Spacing.** One space between terms, none at the start or end.
-- **Errors.** An `error` node is written as its `text`, character for character. Reading that text
-  finds the same problems again, which is what makes the round trip hold for it.
+- **Errors.** An `error` node is written as its `text`, character for character, between its
+  neighbors like any other term: `status:done Date:tomorow "pay invoice"`. Reading it there gives
+  the same node again, because the text is one complete term.
 
 ## Matching
 
-`matches` answers for one task or subtask and the list it is in. The view shows a top-level task
+`matches` answers for one task or subtask and the list it is in. It works on a tree without
+`error` nodes; see [Trees with errors](#trees-with-errors) for what callers do with the others. The view shows a top-level task
 when it or any task below it matches; this is the same rule the tag filter follows.
 
 | Node | Matches when |
 | --- | --- |
-| `error` | Never |
 | `word`, `phrase` | The text is part of the title, of one note line, of `#` followed by one of the tags, or of the list's name. Case is ignored unless a `case` node says otherwise |
 | `regex` | It finds a match in one of the same places |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
@@ -255,27 +275,50 @@ it.
 Dates are compared as `YYYY-MM-DD` strings. A view left open compiles its query again when the day
 changes, together with the boards' own day rollover.
 
+### Trees with errors
+
+`withoutErrors` leaves out every `error` node, and then every node that is left without a term: a
+`not`, `in` or `case` whose term is gone, an `and` or `or` with no terms. An `and` or `or` with one
+term left becomes that term. If nothing is left, the result is `all`.
+
+| Tree of | Without errors |
+| --- | --- |
+| `invoice date:tomorow` | `invoice` |
+| `invoice OR date:tomorow` | `invoice` |
+| `invoice -block:x` | `invoice` |
+| `title:(bank date:tomorow)` | `title:bank` |
+| `date:tomorow` | The empty query |
+
+Two ways to treat a tree with errors, and who uses which:
+
+- **Lenient**: match with `withoutErrors(tree)` and show the problems. The search box does this,
+  so the rows follow what could be read while a term is still wrong or unfinished.
+- **Strict**: match nothing while `problemsOf(tree)` is not empty. `queryTasks` does this, so a
+  plugin or a rule never acts on more tasks than its query meant.
+
+A feature that stores queries decides for itself and says so in its own specification.
+
 ## In the view
 
 - **The box** keeps the text as typed. It is parsed on every change, but not while an input method
   is composing a character.
-- **Problems.** While the tree is an `error` node, the box is marked and a line below it shows the
-  first problem as a sentence. The boards do not use the `error` node: they keep the last tree
-  that could be read, so the rows do not vanish at every typing mistake. With no such tree yet,
-  they are not filtered. Anything that stores a query (a saved filter, a link) stores the text of
-  the `error` node and shows no tasks for it, together with the problem.
+- **Problems.** While the tree has an `error` node, the box is marked and a line below it shows the
+  first problem as a sentence that quotes the node's text. The boards filter by the tree without
+  its errors, so the rows follow the rest of the query and do not vanish at a typing mistake. A
+  `missing-value` error at the very end of the text, with the cursor behind it, is not shown: the
+  value is about to be typed.
 - **Combination with the filters.** The query, the tag and list filters, the quick filters and the
   matrix filters are separate and all must pass. The filters are not part of the tree and not
   written into the box.
 - **The pill** shows the text as typed, not the canonical text.
 - **"Hide completed".** The list boards, "Unscheduled" and "Matrix" show closed tasks during a
-  search when the tree contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
+  search when the tree without its errors contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
   a `list` or `repeat` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
   `completed`. Otherwise the toggle decides. `status:open` therefore does not unhide anything.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".
 - **Memos.** The memo list uses only the nodes that work on a name: `all`, `and`, `or`, `not`,
-  `word`, `phrase`, `regex` and `case`. An `error` node is handled as on the boards. Any other node counts as true, and a note below the box
+  `word`, `phrase`, `regex` and `case`. Errors are left out as on the boards. Any other node counts as true, and a note below the box
   says that operators do not apply to memos.
 
 ## Speed

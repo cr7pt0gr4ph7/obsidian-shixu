@@ -35,8 +35,10 @@ the next character an ordinary one. An empty query SHALL match every task.
 
 Terms separated by whitespace SHALL all have to match. `OR` in capital letters between terms SHALL
 match when either side does, and SHALL bind weaker than whitespace. A `-` directly before a term
-SHALL match when the term does not. Parentheses SHALL group terms. A quote, parenthesis or square
-bracket that is still open at the end of the query SHALL be read as closed there.
+SHALL match when the term does not. Parentheses SHALL group terms. A quote, parenthesis, square
+bracket or regular expression that is still open at the end of the query SHALL be read as closed
+there. A `)` without an opening one, and an `OR` without a term on one of its sides, SHALL be left
+out.
 
 #### Scenario: All words
 - **GIVEN** a task `Invoice for March` with the note `pay by Friday` and a task `Pay rent`
@@ -69,6 +71,10 @@ bracket that is still open at the end of the query SHALL be read as closed there
 - **WHEN** the query is `call (bank OR tax`
 - **THEN** both match
 
+#### Scenario: Dangling OR and parenthesis
+- **GIVEN** the tasks `Send invoice` and `Call bank`
+- **THEN** the queries `invoice OR`, `OR invoice` and `invoice)` match only `Send invoice`, and `invoice OR OR bank` matches both
+
 ### Requirement: Regular expressions
 
 A term that starts with `/` and runs to the next `/` not preceded by a backslash SHALL be read as a
@@ -89,7 +95,8 @@ inside a word SHALL NOT start one.
 
 An operator SHALL be one of the names of this specification directly followed by `:` and a value,
 with no space around the colon. Names and fixed values SHALL ignore case. A value SHALL be a word, a
-phrase, a regular expression, or for operators that take a query a group in parentheses. A word
+phrase, a regular expression, or for operators that take a query (the text operators and Obsidian's
+task operators) a group in parentheses. A word
 with a colon whose first part is not an operator name SHALL be read as a word. Operator names SHALL
 be English.
 
@@ -365,34 +372,57 @@ The plugin SHALL read the curly quotes `“`, `”` and `„` like `"`, and the 
 
 ### Requirement: Query problems
 
-A text SHALL have a problem, with a code and the start and end of the part it is about, in these
-cases:
+A term that cannot be read SHALL be a problem with one of these codes, and SHALL NOT keep the rest
+of the query from being read:
 
-| Code | Case |
+| Code | Term |
 | --- | --- |
-| `missing-value` | An operator without a value (`tag:` before a space or the end) |
-| `bad-value` | A value the operator does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`) |
-| `unsupported` | Obsidian's `section:` and `block:` |
-| `unknown-field` | A name in square brackets that is no field (`[colour:red]`) |
+| `missing-value` | An operator followed by whitespace, `)` or the end (`tag:`) |
+| `bad-value` | An operator with a value it does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`, `list:(a b)`, `[postponed:many]`) |
+| `unsupported` | Obsidian's `section:` and `block:`, with their value |
+| `unknown-field` | Square brackets with a name that is no field (`[colour:red]`) |
 | `bad-regex` | A regular expression that does not compile |
-| `nothing-to-combine` | `OR` at the start or end, or twice in a row |
-| `unexpected-close` | `)` or `]` without an opening one |
 | `empty-group` | `()`, `""`, `//` or `[]` |
 
-The plugin SHALL report every problem of a text, ordered by position. A text with a problem SHALL
-match no task.
+An operator that takes a query SHALL be read even when its value has a problem; the problem is then
+the term inside the value. The plugin SHALL be able to give, for a text, the start and end of every
+problem in it.
 
-#### Scenario: Bad value
-- **WHEN** the text `invoice date:tomorow` is read
-- **THEN** it has one problem `bad-value` for the characters 8 to 20, and matches no task
+#### Scenario: Bad value among good terms
+- **WHEN** the text `invoice date:tomorow status:open` is read
+- **THEN** it has one problem, `bad-value` for `date:tomorow`, at the characters 8 to 20, and the terms `invoice` and `status:open` are read as usual
 
 #### Scenario: Several problems
-- **WHEN** the text `OR block:x /(/` is read
-- **THEN** it has the problems `nothing-to-combine`, `unsupported` and `bad-regex`, in this order
+- **WHEN** the text `block:(dog cat) x /(/ tag:` is read
+- **THEN** it has the problems `unsupported` for `block:(dog cat)`, `bad-regex` for `/(/` and `missing-value` for `tag:`, in this order
+
+#### Scenario: Problem inside a value
+- **WHEN** the text `title:(bank date:tomorow)` is read
+- **THEN** the problem is `bad-value` for `date:tomorow`, inside the value of `title:`
+
+#### Scenario: Whole operator as problem
+- **WHEN** the text `list:(a b)` is read
+- **THEN** the problem is `bad-value` for `list:(a b)`
 
 #### Scenario: Open quote is no problem
 - **WHEN** the text `"pay inv` is read
 - **THEN** it has no problem
+
+### Requirement: Matching a query with problems
+
+To match a query that has problems, the plugin SHALL leave out every term with a problem, then
+every `-`, operator or group left without a term, and match what remains; if nothing remains, every
+task matches. The view SHALL match this way. `queryTasks` SHALL instead return no task for a query
+with a problem.
+
+#### Scenario: Rest of the query
+- **GIVEN** the tasks `Send invoice` and `Call bank`
+- **THEN** `invoice date:tomorow`, `invoice OR date:tomorow`, `invoice -block:x` and `title:(invoice date:tomorow)` match only `Send invoice` in the view
+
+#### Scenario: Nothing remains
+- **GIVEN** the tasks `Send invoice` and `Call bank`
+- **WHEN** the query in the view is `date:tomorow`
+- **THEN** both match
 
 ### Requirement: Query tree
 
@@ -401,7 +431,7 @@ The plugin SHALL read every text into a tree of these nodes:
 | Node | Holds |
 | --- | --- |
 | `all` | Nothing: the empty query |
-| `error` | The text as given and its problems; only ever the whole tree |
+| `error` | The text of a term with a problem, as typed, and the problem's code; wherever a term can stand |
 | `and`, `or` | Two or more terms |
 | `not` | One term |
 | `word`, `phrase` | The text |
@@ -439,9 +469,17 @@ and names in any case or with punctuation variants as their plain lowercase form
 - **GIVEN** the text `date:this-week` is read on 2026-12-19
 - **THEN** the tree holds "this week", and matches a task dated 2026-12-30 when evaluated on 2026-12-28
 
-#### Scenario: Text with a problem
-- **WHEN** the text ` invoice date:tomorow` is read
-- **THEN** the tree is one `error` node with that text, leading space included, and the problem `bad-value`
+#### Scenario: Term with a problem
+- **WHEN** the text `invoice -Date:tomorow` is read
+- **THEN** the tree is an `and` of the word `invoice` and a `not` of an `error` with the text `Date:tomorow` and the code `bad-value`
+
+#### Scenario: Error text is a complete term
+- **WHEN** the text `x block:"dog c` is read
+- **THEN** the `error` holds the text `block:"dog c"`, with the quote that the end of the text closed
+
+#### Scenario: Repairs leave no node
+- **WHEN** the texts `a OR`, `a) b` and `OR` are read
+- **THEN** the trees are the word `a`, an `and` of `a` and `b`, and `all`
 
 ### Requirement: Canonical query text
 
@@ -456,7 +494,8 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 | `regex` | Between slashes, with `\/` for a slash |
 | `tag` | With `#`, and a `/` at the end when nested tags are meant |
 | `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
-| `error` | Its text, unchanged |
+| `error` | Its text, unchanged, in its place among the other terms |
+| The value of an operator that takes a query | Directly after the colon for a `word`, `phrase` or `regex`, otherwise in parentheses |
 
 #### Scenario: Normalized spelling
 - **WHEN** the text `[postponed::>2]  IS:Done “pay invoice” tag:work` is read and written
@@ -471,14 +510,18 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 - **THEN** the results are `a b OR c`, `a (b OR c)`, `(a b) c` and `(call status:open) x`
 
 #### Scenario: Error text unchanged
-- **WHEN** the text `  Status:maybe ` is read and written
-- **THEN** the result is `  Status:maybe `
+- **WHEN** the text `IS:Done   Status:maybe  “x y”` is read and written
+- **THEN** the result is `status:done Status:maybe "x y"`
+
+#### Scenario: Operator values
+- **WHEN** the texts `title:(bank)`, `title:(-bank)`, `title:(tag:x)` and `title:/(/` are read and written
+- **THEN** the results are `title:bank`, `title:(-bank)`, `title:(tag:#x)` and `title:(/(/)`
 
 ### Requirement: Query round trip
 
 Reading the canonical text of a tree SHALL give that same tree, for every tree whose nodes hold what
 "Query tree" allows (text not empty and on one line, a regular expression that compiles, a valid
-tag, an `error` whose text has exactly its problems). Writing the tree of a canonical text SHALL give
+tag, an `error` whose text, read alone, gives exactly that node). Writing the tree of a canonical text SHALL give
 that text again.
 
 #### Scenario: Tree to text to tree
@@ -486,10 +529,15 @@ that text again.
 - **WHEN** the tree is written and the text read again
 - **THEN** the text is `\OR "a \"b\"" -(status:done OR completed:last-30d) (x y\:z)` and the tree is the same
 
-#### Scenario: Error tree
-- **GIVEN** the `error` tree of the text `tag: x`
+#### Scenario: Tree with errors
+- **GIVEN** an `or` of an `and` of the `error` `tag:` (`missing-value`) and the word `x`, and a `not` of the `error` `block:(a b)` (`unsupported`)
 - **WHEN** it is written and read again
-- **THEN** the text is `tag: x` and the tree is the same
+- **THEN** the text is `tag: x OR -block:(a b)` and the tree is the same
+
+#### Scenario: Errors in a group
+- **GIVEN** an `and` of the word `x` and an `and` of the word `y` and the `error` `tag:`
+- **WHEN** it is written and read again
+- **THEN** the text is `x (y tag:)` and the tree is the same
 
 #### Scenario: Canonical text is stable
 - **WHEN** the text `status:done "pay invoice" tag:#work` is read and written
@@ -504,6 +552,7 @@ SHALL be plain data that can be stored as JSON.
 | --- | --- |
 | `parseQuery(text)` | The tree of the text |
 | `serializeQuery(tree)` | The canonical text of the tree |
+| `problemsOf(tree)` | The `error` nodes of the tree, in their order |
 | `queryTasks(query)` | For a text or a tree: the top-level tasks of all lists that match it or have a subtask matching it, each with its list's name, in the order of the lists and of the tasks in their files. The view's filters, its search box and "Hide completed" are ignored. No task for a query with a problem |
 
 #### Scenario: Query from another plugin
@@ -517,4 +566,9 @@ SHALL be plain data that can be stored as JSON.
 
 #### Scenario: Query with a problem
 - **WHEN** another plugin calls `queryTasks("date:tomorow")`
-- **THEN** it gets no task, and `parseQuery("date:tomorow")` is an `error` tree naming the problem
+- **THEN** it gets no task, and `problemsOf(parseQuery("date:tomorow"))` holds one `error` with the code `bad-value`
+
+#### Scenario: Problem next to good terms
+- **GIVEN** the list `Work` holds `- [ ] Send invoice`
+- **WHEN** another plugin calls `queryTasks("invoice date:tomorow")`
+- **THEN** it gets no task
