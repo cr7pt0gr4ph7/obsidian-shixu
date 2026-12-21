@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { css, Harness, setup, text } from "./harness";
+import { css, Harness, settle, setup, text } from "./harness";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
@@ -466,7 +466,7 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging tasks]]
-    it("makes rows draggable with a fine pointer, highlights drop targets, and disables dragging in batch mode", async () => {
+    it("makes rows draggable with a fine pointer, highlights drop targets, and keeps them draggable in batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: { defaultSection: "list" } });
       expect(h.row("a").draggable).toBe(true);
       const finish = await h.dragOver(h.row("a"), h.$(".sx-list-section[data-list='Work']")!);
@@ -476,7 +476,164 @@ describe("task rows", () => {
       expect(h.lines("Work")).toEqual(["- [ ] a"]);
 
       await h.click(h.button("Batch"));
-      expect(h.row("b").draggable).toBe(false);
+      expect(h.row("b").draggable).toBe(true);
+    });
+  });
+
+  describe("dragging a batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    const select = async (h: Harness, ...titles: string[]) => {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+    const work = (h: Harness) => h.$(".sx-list-section[data-list='Work']")!;
+    const dialogItems = (h: Harness) => [...h.modal.contentEl.querySelectorAll("li")].map((li) => text(li));
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to another list]]
+    it("moves every selected task, shows them all as dragged and ends batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      const finish = await h.dragOver(h.row("a"), work(h));
+      expect(["a", "b", "c"].map((t) => h.row(t).classList.contains("is-dragging"))).toEqual([true, false, true]);
+      await finish();
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Work"');
+      expect(h.ctx.batchMode).toBe(false);
+      expect(h.$$(".sx-task.is-dragging")).toEqual([]);
+      // One undo step
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag an unselected row in batch mode]]
+    it("drags only an unselected row and keeps batch mode and the selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("b"), work(h));
+      expect(h.lines("Work")).toEqual(["- [ ] b"]);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("drags only the row when it is the only selected one", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b", Work: "" }));
+      await select(h, "a");
+      await h.drag(h.row("a"), work(h));
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Selected subtask with its selected task]]
+    it("moves a selected subtask with its selected task, without asking", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "p", "s", "b");
+      await h.drag(h.row("b"), work(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Work"');
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Confirm turning subtasks into top-level tasks]]
+    it("asks before turning selected subtasks into top-level tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      expect(h.modal.titleEl.textContent).toBe("Turn subtasks into top-level tasks?");
+      expect(text(h.modal.contentEl.querySelector(".sx-modal-msg"))).toBe("The drag contains 1 subtask that will be turned into a top-level task:");
+      expect(dialogItems(h)).toEqual(['s in "p"']);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      await h.click(h.button("Turn subtasks into top-level tasks", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b"]);
+      expect(h.lines("Home")).toEqual(["- [ ] p"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Cancel turning subtasks into top-level tasks]]
+    it("changes nothing when the question is cancelled or closed", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+      // Closing the dialog (Escape) cancels as well
+      await h.drag(h.row("b"), work(h));
+      h.modal.close();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Long list of subtasks]]
+    it("lists the first 5 of more than 7 subtasks and the rest on request", async () => {
+      const subs = Array.from({ length: 9 }, (_, i) => `s${i + 1}`);
+      const h = await setup(opts({ Home: "- [ ] p\n" + subs.map((t) => `  - [ ] ${t}`).join("\n"), Work: "" }));
+      await expand(h, "p");
+      await select(h, ...subs);
+      await h.drag(h.row("s1"), work(h));
+      expect(dialogItems(h)).toEqual([...subs.slice(0, 5).map((t) => `${t} in "p"`), "and 4 more"]);
+      await h.click(h.button("and 4 more", h.modal.contentEl));
+      expect(dialogItems(h)).toEqual(subs.map((t) => `${t} in "p"`));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("lists up to 7 subtasks in full", async () => {
+      const subs = Array.from({ length: 7 }, (_, i) => `s${i + 1}`);
+      const h = await setup(opts({ Home: "- [ ] p\n" + subs.map((t) => `  - [ ] ${t}`).join("\n"), Work: "" }));
+      await expand(h, "p");
+      await select(h, ...subs);
+      await h.drag(h.row("s1"), work(h));
+      expect(dialogItems(h)).toEqual(subs.map((t) => `${t} in "p"`));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Do not ask in the future]]
+    it("stops asking after \"Do not ask in the future\"", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n  - [ ] t\n- [ ] b\n- [ ] c", Work: "" }));
+      await expand(h, "p");
+      await select(h, "s", "b");
+      await h.drag(h.row("b"), work(h));
+      await h.toggle(h.modal.contentEl.querySelector<HTMLInputElement>("input[type=checkbox]")!);
+      await h.click(h.button("Turn subtasks into top-level tasks", h.modal.contentEl));
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b"]);
+      expect(h.saved.confirmSubtasksToTopLevel).toBe(false);
+      await select(h, "t", "c");
+      await h.drag(h.row("c"), work(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b", "- [ ] t", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Selection of subtasks dropped on a task]]
+    it("drops a selection of subtasks on a task as its last subtasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s1\n  - [ ] s2\n  - [ ] s3\n- [ ] q\n  - [ ] r" }));
+      await expand(h, "p");
+      await select(h, "s1", "s3");
+      await h.drag(h.row("s3"), line(h.row("q")));
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s2", "- [ ] q", "  - [ ] r", "  - [ ] s1", "  - [ ] s3"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
+    it("does not drop a selection with a top-level task on a task's subtasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] q\n  - [ ] r" }));
+      await expand(h, "p");
+      await expand(h, "q");
+      await select(h, "s", "b");
+      const drag = await h.dragAcross(h.row("s"), line(h.row("r")));
+      expect(h.$$(".is-drop-before, .is-drop-after, .is-drop-into")).toEqual([]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b", "- [ ] q", "  - [ ] r"]);
     });
   });
 

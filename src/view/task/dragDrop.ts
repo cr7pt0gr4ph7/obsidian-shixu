@@ -1,5 +1,5 @@
 // Drag and drop of tasks as Svelte attachments: moving between lists, rescheduling onto dates,
-// reordering within a day, and reordering list columns
+// reordering within a day, and reordering list columns. In batch mode a selected row drags the whole selection
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { humanDate } from "../../parser/dates";
@@ -7,6 +7,8 @@ import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
 import { findTask } from "../../store";
+import { menuActsOnBatch, runBatchOn } from "./batchSelect";
+import { SubtasksToTopLevelModal } from "../modals/subtasksToTopLevel";
 
 const TASK = "text/shixu-task";
 const COL = "text/shixu-col";
@@ -84,8 +86,139 @@ function refuse(ctx: ShixuViewContext, ev: DragEvent) {
  * columns, sidebar lists) refuse it
  */
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
-export function draggingSubtask(ctx: ShixuViewContext): boolean {
+function draggingSubtask(ctx: ShixuViewContext): boolean {
   return !!ctx.draggingTaskId && !!ctx.store.parentOf(ctx.draggingTaskId);
+}
+
+/**
+ * The selected tasks in display order (rows as the board shows them), then selected tasks the board doesn't show,
+ * such as subtasks of a collapsed task
+ */
+function selectionInDisplayOrder(ctx: ShixuViewContext): string[] {
+  const shown = new Set<string>();
+  for (const el of ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")) {
+    const id = el.dataset.id!;
+    if (ctx.batchIds.has(id)) shown.add(id);
+  }
+  return [...shown, ...[...ctx.batchIds].filter((id) => !shown.has(id))];
+}
+
+/**
+ * Start dragging task `taskId`: in batch mode, when its task menu would act on the selection (the row is selected,
+ * and so is another one), the drag carries the selection, without subtasks whose task (or a task above it) is
+ * selected too: those move with it. The selected rows are shown as dragged
+ */
+// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
+function startDrag(ctx: ShixuViewContext, taskId: string) {
+  ctx.draggingTaskId = taskId;
+  ctx.draggingGroup = menuActsOnBatch(ctx, taskId) ? ctx.store.outermostIds(selectionInDisplayOrder(ctx)) : null;
+  if (!ctx.draggingGroup) return;
+  for (const el of ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")) {
+    if (ctx.batchIds.has(el.dataset.id!)) el.classList.add("is-dragging");
+  }
+}
+
+function endDrag(ctx: ShixuViewContext) {
+  ctx.draggingTaskId = null;
+  ctx.draggingGroup = null;
+  ctx.contentEl.querySelectorAll(".sx-task.is-dragging").forEach((el) => el.classList.remove("is-dragging"));
+  clearDropMarks(ctx);
+}
+
+/** Whether a batch selection is dragged whose tasks are all subtasks */
+function groupOfSubtasks(ctx: ShixuViewContext): boolean {
+  const g = ctx.draggingGroup;
+  return !!g && g.every((id) => !!ctx.store.parentOf(id));
+}
+
+/**
+ * Whether a target that places top-level tasks (a list, list section or column, an end zone, the gaps of a card)
+ * refuses the drag: a single subtask, which drag and drop never makes a top-level task. A dragged batch selection is
+ * taken; selected subtasks then become top-level tasks after a confirmation (see dropGroupInList)
+ */
+export function refusesTopLevelDrop(ctx: ShixuViewContext): boolean {
+  return !ctx.draggingGroup && draggingSubtask(ctx);
+}
+
+/**
+ * Whether a task row takes the drag as subtasks (subtaskDropTarget, subtaskArea) rather than reordering it among
+ * top-level tasks: a single dragged subtask, or a dragged batch selection of nothing but subtasks
+ */
+function subtaskDrag(ctx: ShixuViewContext): boolean {
+  return ctx.draggingGroup ? groupOfSubtasks(ctx) : draggingSubtask(ctx);
+}
+
+/**
+ * Whether the dragged subtasks (the dragged batch selection, or the one dragged subtask) can go under or next to task
+ * `taskId`: they are subtasks, `taskId` is none of them and not inside one of them
+ */
+function subtasksFit(ctx: ShixuViewContext, taskId: string): boolean {
+  const dragged = ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
+  if (!dragged.length || !subtaskDrag(ctx)) return false;
+  return dragged.every((id) => {
+    const hit = ctx.store.find(id);
+    return id !== taskId && !!hit && !findTask(hit.task.children, taskId);
+  });
+}
+
+/**
+ * Before a dragged batch selection turns subtasks into top-level tasks: unless "confirmSubtasksToTopLevel" is off,
+ * ask, listing them. "Do not ask in the future" turns the setting off. Resolves with whether to go ahead
+ */
+// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
+async function confirmSubtasksToTopLevel(ctx: ShixuViewContext, ids: string[]): Promise<boolean> {
+  const subs = ids.flatMap((id) => {
+    const parent = ctx.store.parentOf(id);
+    const hit = parent && ctx.store.find(id);
+    return hit ? [{ title: hit.task.title, parent: parent.title }] : [];
+  });
+  const st = ctx.store.getSettings();
+  if (!subs.length || !st.confirmSubtasksToTopLevel) return true;
+  const { ok, dontAsk } = await new SubtasksToTopLevelModal(ctx.app, subs).ask();
+  if (ok && dontAsk) {
+    st.confirmSubtasksToTopLevel = false;
+    await ctx.saveSettings();
+  }
+  return ok;
+}
+
+/**
+ * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
+ * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are. Asks first when
+ * subtasks would become top-level tasks; cancelling leaves batch mode and the selection as they are
+ */
+// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
+export function dropGroupInList(ctx: ShixuViewContext, group: string[], listName: string, beforeId: string | null, keepInList = false) {
+  void (async () => {
+    if (!(await confirmSubtasksToTopLevel(ctx, group))) return;
+    if (!keepInList) await ensureManualSort(ctx);
+    await runBatchOn(
+      ctx,
+      group,
+      (ids) => ctx.store.batchMoveTo(ids, listName, beforeId, keepInList),
+      keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined
+    );
+  })();
+}
+
+/** Drop a dragged batch selection in a day card before `beforeId` (null: at the end): rescheduled and placed in the day's order */
+function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string, dayIds: string[], beforeId: string | null) {
+  void (async () => {
+    await ensureManualSort(ctx);
+    await runBatchOn(
+      ctx,
+      group,
+      (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId),
+      (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) })
+    );
+  })();
+}
+
+/** Drop a dragged batch selection of subtasks under the task `parentId`, before its subtask `beforeId` (null: at the end) */
+function dropGroupAsSubtasks(ctx: ShixuViewContext, group: string[], parentId: string, beforeId: string | null) {
+  ctx.expanded.add(parentId);
+  if (group.some((id) => ctx.store.find(id)?.task.status !== " ")) ctx.expandedDoneSubs.add(parentId);
+  void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId));
 }
 
 /** Switch to manual sort before a manual reorder */
@@ -109,13 +242,12 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       ev.stopPropagation();
       ev.dataTransfer?.setData(TASK, taskId);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
-      ctx.draggingTaskId = taskId;
+      startDrag(ctx, taskId);
       row.classList.add("is-dragging");
     });
     on("dragend", () => {
-      ctx.draggingTaskId = null;
       row.classList.remove("is-dragging");
-      clearDropMarks(ctx);
+      endDrag(ctx);
     });
     // Dropped on its own row a task stays where it is: the line above the row says so, and the drop changes nothing
     // (neither the row, card or section around it takes it)
@@ -134,7 +266,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
     if (inlineListName) {
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx) || ctx.draggingTaskId === taskId || !onOwnLine(row, ev)) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || subtaskDrag(ctx) || ctx.draggingTaskId === taskId || !onOwnLine(row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         markDrop(ctx, row, "is-drop-before");
@@ -143,9 +275,10 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove(...MARKS);
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId || draggingSubtask(ctx) || !onOwnLine(row, ev)) return;
+        if (!draggedId || draggedId === taskId || subtaskDrag(ctx) || !onOwnLine(row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
+        if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, inlineListName, taskId);
         void (async () => {
           await ensureManualSort(ctx);
           await ctx.store.moveTask(draggedId, inlineListName, taskId);
@@ -164,7 +297,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
   if (isCoarsePointer()) return undefined;
   return listeners((zone, on) => {
     on("dragover", (ev) => {
-      if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
+      if (!ev.dataTransfer?.types.includes(TASK) || refusesTopLevelDrop(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
       markDrop(ctx, zone, "is-drop-before");
@@ -173,9 +306,10 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
     on("drop", (ev) => {
       zone.classList.remove(...MARKS);
       const draggedId = ev.dataTransfer?.getData(TASK);
-      if (!draggedId || draggingSubtask(ctx)) return;
+      if (!draggedId || refusesTopLevelDrop(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
+      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null);
       void (async () => {
         await ensureManualSort(ctx);
         await ctx.store.moveTask(draggedId, listName, null, true);
@@ -192,7 +326,7 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
       const types = ev.dataTransfer?.types;
       // A column dropped on itself keeps its place: no mark
       if (types?.includes(COL) && ctx.draggingListName === listName) return;
-      if ((types?.includes(TASK) && !draggingSubtask(ctx)) || types?.includes(COL)) {
+      if ((types?.includes(TASK) && !refusesTopLevelDrop(ctx)) || types?.includes(COL)) {
         ev.preventDefault();
         markDrop(ctx, col, "is-drag-over");
       }
@@ -202,8 +336,9 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
       col.classList.remove(...MARKS);
       const taskId = ev.dataTransfer?.getData(TASK);
       if (taskId) {
-        if (draggingSubtask(ctx)) return;
+        if (refusesTopLevelDrop(ctx)) return;
         ev.preventDefault();
+        if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null, true);
         void ctx.store.moveTask(taskId, listName);
         return;
       }
@@ -238,10 +373,11 @@ export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<
 
 /**
  * A target that takes a dropped task as a whole (a day card, calendar day, matrix quadrant or hour slot): marked
- * while a task is dragged over it, then `drop` gets the task's id
+ * while a task is dragged over it, then `drop` gets the task's id, and for a dragged batch selection its tasks
+ * (outermost, in display order)
  */
 // @tg: implements:: [[openspec:task-rows#Drop indicators]]
-export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string) => void): Attachment<HTMLElement> {
+export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string, group: string[] | null) => void): Attachment<HTMLElement> {
   return listeners((el, on) => {
     on("dragover", (ev) => {
       if (!ev.dataTransfer?.types.includes(TASK)) return;
@@ -254,7 +390,7 @@ export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string) => vo
       const taskId = ev.dataTransfer?.getData(TASK);
       if (!taskId) return;
       ev.preventDefault();
-      drop(taskId);
+      drop(taskId, ctx.draggingGroup);
     });
   });
 }
@@ -262,7 +398,13 @@ export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string) => vo
 /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]] {reviewed: "fp:6406a3112f5e"}
 export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: string[]): Attachment<HTMLElement> {
-  return taskDropZone(ctx, (taskId) => {
+  return taskDropZone(ctx, (taskId, group) => {
+    if (group) {
+      // Tasks of the day go to the end of its order; with none of them in the selection, nothing is numbered
+      if (dayIds && group.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
+      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }));
+      return;
+    }
     if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
     else void ctx.store.postpone(taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
   });
@@ -279,8 +421,8 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
   // Open top-level tasks only: day orders number a day's open tasks, and a dropped completed task is left to the card
   const accepts = () => {
     const dragged = ctx.draggingTaskId;
-    if (!dragged || dragged === taskId || draggingSubtask(ctx)) return false;
-    return dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
+    if (!dragged || dragged === taskId || subtaskDrag(ctx)) return false;
+    return !!ctx.draggingGroup || dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
@@ -296,6 +438,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
+      if (ctx.draggingGroup) return dropGroupInDay(ctx, ctx.draggingGroup, dateStr, dayIds, taskId);
       if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, taskId);
       else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr);
     });
@@ -314,10 +457,13 @@ async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], dragged
  * anywhere in it outside a row lands between two rows, never on the card around it: before the first open row whose
  * middle is below the pointer, or after the last one (on the list's end zone where there is one), or at the top of an
  * empty body. Rows that take the drop themselves stop it before it gets here. Subtasks have no place between top-level
- * tasks, so the body refuses them
+ * tasks, so the body refuses a single one (see refusesTopLevelDrop). `drop` gets the dragged batch selection too
  */
 // @tg: implements:: [[openspec:task-rows#Drop indicators]]
-export function orderedBody(ctx: ShixuViewContext, drop: (draggedId: string, beforeId: string | null) => void): Attachment<HTMLElement> | undefined {
+export function orderedBody(
+  ctx: ShixuViewContext,
+  drop: (draggedId: string, beforeId: string | null, group: string[] | null) => void
+): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   /** The open top-level row a drop at height `y` goes before (null: after the last one) and all such rows */
   const slot = (body: HTMLElement, y: number) => {
@@ -332,7 +478,7 @@ export function orderedBody(ctx: ShixuViewContext, drop: (draggedId: string, bef
     body.classList.add("sx-drop-body");
     on("dragover", (ev) => {
       if (!ev.dataTransfer?.types.includes(TASK)) return;
-      if (draggingSubtask(ctx)) return refuse(ctx, ev);
+      if (refusesTopLevelDrop(ctx)) return refuse(ctx, ev);
       ev.preventDefault();
       ev.stopPropagation();
       const { rows, before } = slot(body, ev.clientY);
@@ -349,13 +495,14 @@ export function orderedBody(ctx: ShixuViewContext, drop: (draggedId: string, bef
     });
     on("drop", (ev) => {
       const draggedId = ctx.draggingTaskId ?? ev.dataTransfer?.getData(TASK);
-      if (!draggedId || draggingSubtask(ctx)) return;
+      if (!draggedId || refusesTopLevelDrop(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
       const { before } = slot(body, ev.clientY);
       clearDropMarks(ctx);
-      if (before?.dataset.id === draggedId) return;
-      drop(draggedId, before?.dataset.id ?? null);
+      const group = ctx.draggingGroup;
+      if (!group && before?.dataset.id === draggedId) return;
+      drop(draggedId, before?.dataset.id ?? null, group);
     });
     return () => body.classList.remove("sx-drop-body");
   });
@@ -364,7 +511,8 @@ export function orderedBody(ctx: ShixuViewContext, drop: (draggedId: string, bef
 /** Drop in the body of a day card: reorder a task of this day, reschedule an open task of another day into place, give a completed one the date */
 // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
 export function dayBodyDrop(ctx: ShixuViewContext, dateStr: string, dayIds: string[]) {
-  return (draggedId: string, beforeId: string | null) => {
+  return (draggedId: string, beforeId: string | null, group: string[] | null) => {
+    if (group) return dropGroupInDay(ctx, group, dateStr, dayIds, beforeId);
     if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
     else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
     else void ctx.store.postpone(draggedId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
@@ -374,7 +522,8 @@ export function dayBodyDrop(ctx: ShixuViewContext, dateStr: string, dayIds: stri
 /** Drop in the body of a list section or kanban column: move the task before that row, or to the end of the list */
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
 export function listBodyDrop(ctx: ShixuViewContext, listName: string) {
-  return (draggedId: string, beforeId: string | null) => {
+  return (draggedId: string, beforeId: string | null, group: string[] | null) => {
+    if (group) return dropGroupInList(ctx, group, listName, beforeId);
     void (async () => {
       await ensureManualSort(ctx);
       await ctx.store.moveTask(draggedId, listName, beforeId, !beforeId);
@@ -412,21 +561,21 @@ export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<H
     });
     return { rows, before: before ?? null };
   };
-  /** The dragged subtask can go here: not into its own subtasks */
-  const accepts = (dragged: string) => {
-    const hit = ctx.store.find(dragged);
-    return !!hit && !findTask(hit.task.children, taskId);
-  };
   return listeners((row, on) => {
     on("dragover", (ev) => {
       const dragged = ctx.draggingTaskId;
       if (!dragged || dragged === taskId || !inArea(row, ev)) return;
-      if (!draggingSubtask(ctx)) {
+      if (!subtaskDrag(ctx)) {
         ev.stopImmediatePropagation();
         return refuse(ctx, ev);
       }
-      // Inside its own subtasks: left to the dragged row above, which shows its own line
-      if (!accepts(dragged)) return;
+      // Inside its own subtasks: left to the dragged row above, which shows its own line. A dragged selection has no
+      // place among the subtasks of one of its tasks
+      if (!subtasksFit(ctx, taskId)) {
+        if (!ctx.draggingGroup) return;
+        ev.stopImmediatePropagation();
+        return refuse(ctx, ev);
+      }
       ev.preventDefault();
       ev.stopImmediatePropagation();
       const { rows, before } = slot(row, ev.clientY);
@@ -439,11 +588,12 @@ export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<H
     });
     on("drop", (ev) => {
       const dragged = ctx.draggingTaskId;
-      if (!dragged || dragged === taskId || !inArea(row, ev) || !draggingSubtask(ctx) || !accepts(dragged)) return;
+      if (!dragged || dragged === taskId || !inArea(row, ev) || !subtasksFit(ctx, taskId)) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
       const { before } = slot(row, ev.clientY);
       clearDropMarks(ctx);
+      if (ctx.draggingGroup) return dropGroupAsSubtasks(ctx, ctx.draggingGroup, taskId, before?.dataset.id ?? null);
       if (before?.dataset.id === dragged) return;
       ctx.expanded.add(taskId);
       if (ctx.store.find(dragged)?.task.status !== " ") ctx.expandedDoneSubs.add(taskId);
@@ -472,13 +622,8 @@ function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; a
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]] {reviewed: "fp:6e4445a46f45"}
 export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
-  const accepts = () => {
-    const dragged = ctx.draggingTaskId;
-    if (!dragged || dragged === taskId || !ctx.store.parentOf(dragged)) return false;
-    // Not into its own subtasks
-    const hit = ctx.store.find(dragged);
-    return !!hit && !findTask(hit.task.children, taskId);
-  };
+  // Not into its own subtasks, nor into a dragged selected task's
+  const accepts = () => subtasksFit(ctx, taskId);
   return listeners((row, on) => {
     on("dragover", (ev) => {
       if (!accepts() || !onOwnLine(row, ev)) return;
@@ -503,6 +648,7 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
       // The lower half of a subtask's line: after it, i.e. before the next shown subtask, or at the end
       const { next, after } = isSubtask ? subtaskSlot(row, ev.clientY) : { next: null, after: false };
       const beforeId = !isSubtask ? null : after ? (next?.dataset.id ?? null) : taskId;
+      if (ctx.draggingGroup) return dropGroupAsSubtasks(ctx, ctx.draggingGroup, parent.id, beforeId);
       if (beforeId === draggedId) return;
       // Show where the subtask went: expand the parent's subtasks, and their completed group for a completed subtask
       ctx.expanded.add(parent.id);

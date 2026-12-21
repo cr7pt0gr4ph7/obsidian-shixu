@@ -144,12 +144,16 @@ export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLEle
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
 export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
-  const ids = [...ctx.batchIds];
+  await runBatchOn(ctx, [...ctx.batchIds], fn, msg);
+}
+
+/** `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is optional */
+export async function runBatchOn(ctx: ShixuViewContext, ids: string[], fn: (ids: string[]) => Promise<number>, msg?: (n: number) => string) {
   if (!ids.length) return;
   const n = await fn(ids);
   setBatchMode(ctx, false);
   ctx.render();
-  if (n > 0) new Notice(msg(n));
+  if (n > 0 && msg) new Notice(msg(n));
 }
 
 /**

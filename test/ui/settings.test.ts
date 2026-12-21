@@ -794,6 +794,7 @@ describe("settings", () => {
     const NAME = "Click selects only one task in batch mode";
     const ANIMATION = "Animate checking a task";
     const FILL = "Fill checked batch checkboxes in the list color";
+    const ASK = "Ask before dragged subtasks become top-level tasks";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
     it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
@@ -803,7 +804,9 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL, ASK]);
+      expect(t.toggle(ASK).checked).toBe(true);
+      expect(text(t.setting(ASK).querySelector(".setting-item-description"))).not.toBe("");
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       const select = t.select(NAME);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([

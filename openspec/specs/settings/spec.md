@@ -290,12 +290,15 @@ checked with its circle is completed at once, without the checking animation (se
 animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
 description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
 checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
-with the theme's accent color. Changes SHALL be saved immediately and
+with the theme's accent color. After it, the section SHALL offer "Ask before dragged subtasks become top-level
+tasks", with a description, as a toggle (on by default). Where it is on, dropping a batch selection where its
+subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
+not ask in the future" turns it off. Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, and the toggle "Ask before dragged subtasks become top-level tasks", which is on
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected

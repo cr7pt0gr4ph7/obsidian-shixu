@@ -569,6 +569,45 @@ offered when every selected top-level task is shelved.
 - **GIVEN** batch mode in "My day" with only a subtask selected
 - **THEN** the bar offers neither "Shelve" nor "Unshelve"
 
+
+### Requirement: Dragging a batch selection
+
+A dragged batch selection (see task-rows, "Dragging a batch selection") SHALL be dropped as a whole, in one undo
+step, on the targets that take a single task, with the selected tasks in the order the board shows them; tasks the
+board doesn't show (subtasks of a collapsed task) come last. A selected subtask of a selected task SHALL stay
+under it. The drop SHALL:
+
+- on a list in the sidebar or a list section or column: move the selected tasks that are not top-level tasks of
+  that list to its end; its own top-level tasks stay where they are;
+- on a row, gap or end zone of a list board: place the selected tasks together where a single task would go
+  (before that row, or at the end), switching to manual order as for one task; when the place is next to a
+  selected task, before the first task after it that is not selected;
+- on a day card's row or gap: reschedule the selected tasks that are not already on that day, as "Postpone"
+  does, and place the open top-level ones, with those already on the day, together in the day's manual order where
+  a single task would go; on the card as a whole they go to the end of its order, and when none of them is on that
+  day they are only rescheduled, as on a calendar day;
+- on a matrix quadrant: give every selected task the quadrant's priority;
+- on an hour slot of the schedule: give every selected task that day and hour;
+- on a task row that takes subtasks (selections of nothing but subtasks only): move the subtasks together there,
+  as for one subtask.
+
+Selected subtasks that end up among top-level tasks SHALL become top-level tasks, with their subtasks and notes.
+
+#### Scenario: Reorder the selection within a list
+- **GIVEN** the list `Home` with `a`, `b`, `c` and `d`, and `a` and `c` selected in batch mode
+- **WHEN** the user drags `c` onto the row of `d`
+- **THEN** `Home` reads `b`, `a`, `c`, `d`, with one undo step to restore it
+
+#### Scenario: Reschedule the selection onto a day
+- **GIVEN** batch mode in "My day" with today's tasks `a` and `b` selected, and tomorrow's tasks `x` and `y`
+- **WHEN** the user drags `a` onto the row of `y`
+- **THEN** `a` and `b` get tomorrow's date, tomorrow's card reads `x`, `a`, `b`, `y`, and a notice reports 2 tasks rescheduled
+
+#### Scenario: Selection onto a quadrant
+- **GIVEN** batch mode in the matrix with two unimportant tasks selected
+- **WHEN** the user drags one of them onto "Important and urgent"
+- **THEN** both become important and urgent, a notice reports 2 tasks moved, and one undo restores both
+
 ### Requirement: Undo
 
 The plugin SHALL keep an undo history of up to 30 steps for task changes made in the plugin (add,

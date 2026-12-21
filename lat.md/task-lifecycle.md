@@ -133,6 +133,17 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 
 [[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from `ctx.batchIds`.
 
+### Dragging a selection
+
+In batch mode rows stay draggable. A selected row drags the whole selection, with the same rule as the task menu; an unselected row, or the only selected one, drags alone and batch mode stays on.
+
+- defines:: [[openspec:task-rows#Dragging a batch selection]]
+- defines:: [[openspec:task-operations#Dragging a batch selection]]
+
+The drops are those of [[task-lifecycle#Task lifecycle#Moving and reordering]], applied to every task the menu would act on ([[task-lifecycle#Task lifecycle#Batch actions#Task menu of a selection]]). At `dragstart` the drag attachments ask [[src/view/task/batchSelect.ts#menuActsOnBatch]] and keep the selection in `ctx.draggingGroup`: outermost tasks only ([[src/store.ts#TaskStore#outermostIds]]), in display order, since a selected subtask of a selected task travels with it. Each drop target that takes a task hands the group to one store operation, so a drop is one undo step and ends batch mode like [[src/view/task/batchSelect.ts#runBatchOn]]: [[src/store.ts#TaskStore#batchMoveTo]] for lists and list order, [[src/store.ts#TaskStore#batchRescheduleIntoDay]] for day cards, [[src/store.ts#TaskStore#batchMoveSubtasks]] for subtask targets, and [[src/store.ts#TaskStore#batchUpdate]] for quadrants and hour slots. A group dropped next to one of its own tasks lands before the first task after it that is not in the group.
+
+A single dragged subtask is still refused wherever it would become a top-level task. A group is taken there ([[src/view/task/dragDrop.ts#refusesTopLevelDrop]]); [[src/view/task/dragDrop.ts#dropGroupInList]] first asks in a dialog (`SubtasksToTopLevel.svelte`, via `SubtasksToTopLevelModal`) that lists the subtasks it would turn into top-level tasks, unless the setting `confirmSubtasksToTopLevel` is off. On a task row a group of nothing but subtasks keeps the subtask meaning (made a subtask of that task, or placed among its subtasks). A group with a top-level task is refused there, because dropping a task among subtasks is the deferred change `drop-task-among-subtasks`.
+
 ### Range selection
 
 Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and makes it the anchor, Shift+Click selects only the rows from the anchor to the clicked row.
