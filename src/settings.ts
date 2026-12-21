@@ -1,5 +1,5 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
-import { tr } from "./i18n";
+import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
 
@@ -66,6 +66,8 @@ export function isValidPropertyName(name: string): boolean {
 }
 
 export interface ShixuSettings {
+  /** The interface language: Obsidian's language or a chosen one */
+  language: LanguageChoice;
   folder: string;
   memoFolder: string;
   defaultSection: string;
@@ -113,18 +115,29 @@ export interface ShixuSettings {
 export type RailGroupKey = "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
-/** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
+/**
+ * Default folders, field names and quick-add parsing languages are localized to the current UI language; written to
+ * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
+ * they follow the "Language" setting, which is applied after this module loads.
+ */
 // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2f656d5bf0e9"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
-  folder: tr("defaults.taskFolder"),
-  memoFolder: tr("defaults.memoFolder"),
-  fieldNames: {
-    important: tr("defaults.fields.important"),
-    urgent: tr("defaults.fields.urgent"),
-    shelved: tr("defaults.fields.shelved"),
-    postponed: tr("defaults.fields.postponed"),
-    order: tr("defaults.fields.order"),
-    yes: tr("defaults.fields.yes"),
+  language: "obsidian",
+  get folder() {
+    return tr("defaults.taskFolder");
+  },
+  get memoFolder() {
+    return tr("defaults.memoFolder");
+  },
+  get fieldNames() {
+    return {
+      important: tr("defaults.fields.important"),
+      urgent: tr("defaults.fields.urgent"),
+      shelved: tr("defaults.fields.shelved"),
+      postponed: tr("defaults.fields.postponed"),
+      order: tr("defaults.fields.order"),
+      yes: tr("defaults.fields.yes"),
+    };
   },
   listIconField: "icon",
   listColorField: "color",

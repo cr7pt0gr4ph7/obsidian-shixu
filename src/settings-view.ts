@@ -1,7 +1,7 @@
 import { App, Notice, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
-import { resources, tr } from "./i18n";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
 import { ConfirmModal } from "./view/modals/confirm";
 import {
   DEFAULT_SETTINGS,
@@ -101,6 +101,12 @@ export class ShixuSettingTab extends PluginSettingTab {
       await this.plugin.saveSettings();
       return;
     }
+    if (key === "language") {
+      // Saves the setting and translates the plugin's other texts; the tab shows its own again
+      await this.plugin.setLanguage(toLanguageChoice(value));
+      this.refresh();
+      return;
+    }
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
     await this.plugin.saveSettings();
@@ -166,6 +172,19 @@ export class ShixuSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.general"),
         items: [
+          {
+            name: tr("settings.language"),
+            desc: tr("settings.languageDesc"),
+            control: {
+              type: "dropdown",
+              key: "language",
+              defaultValue: "obsidian",
+              options: {
+                obsidian: tr("settings.languageObsidian", { language: LANG_NAMES[obsidianLang()] }),
+                ...Object.fromEntries(LANGS.map((l) => [l, LANG_NAMES[l]])),
+              },
+            },
+          },
           {
             name: tr("settings.defaultView"),
             desc: tr("settings.defaultViewDesc"),

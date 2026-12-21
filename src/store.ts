@@ -2,7 +2,7 @@
 import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
-import { tr } from "./i18n";
+import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
 import { extractTags, firstTagIndex } from "./tags";
 import { WriteActivity } from "./writeActivity";
@@ -953,7 +953,7 @@ export function listColorVar(color: string): string | undefined {
 }
 
 /** 16 curated list icons (Shiguangxu-style category icons) */
-export const LIST_ICONS: { id: string; label: string }[] = [
+export const LIST_ICONS = translatedTable<{ id: string; label: string }>(() => [
   { id: "folder", label: tr("icon.folder") },
   { id: "briefcase", label: tr("icon.briefcase") },
   { id: "rocket", label: tr("icon.rocket") },
@@ -970,7 +970,7 @@ export const LIST_ICONS: { id: string; label: string }[] = [
   { id: "globe", label: tr("icon.globe") },
   { id: "award", label: tr("icon.award") },
   { id: "layers", label: tr("icon.layers") },
-];
+]);
 
 const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
 

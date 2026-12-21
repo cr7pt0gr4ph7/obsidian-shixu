@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (default view, folders, sort order, auto-postpone), Markdown fields and format (ending with created dates), quick-add languages and customizations of input handling.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown fields and format (ending with created dates), quick-add languages and customizations of input handling.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
@@ -86,7 +86,7 @@ A vault that used Shixu before its English defaults existed: the settings file h
 
 ## Interface language
 
-Chinese when Obsidian's language starts with `zh`, English otherwise, decided once when the plugin loads. It sets all texts, date formats and the defaults for folders, field names and the "Inbox" list.
+By default Chinese when Obsidian's language starts with `zh`, English otherwise, decided once when the plugin loads. It sets all texts, date formats and the defaults for folders, field names and the "Inbox" list.
 
 The quick-add languages are a separate setting: a user with an English interface can still type Chinese keywords.
 
@@ -95,3 +95,16 @@ The quick-add languages are a separate setting: a user with an English interface
 - defines:: [[openspec:localization#Language-dependent defaults]]
 - defines:: [[openspec:localization#Language-aware text measures]]
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
+
+### Language setting
+
+"Language", the first entry under "General", overrides Obsidian's language: "Same as Obsidian (English)" (the default, naming the language it stands for), "English" or "中文", each language named in itself.
+
+It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[src/main.ts#ShixuPlugin#onload]] before any setting default is read. A change applies at once through [[src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
+
+Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
+
+Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[src/i18n.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
+
+- defines:: [[openspec:localization#Language setting]]
+- defines:: [[openspec:settings#General settings]]

@@ -536,6 +536,11 @@ export class Plugin extends Component {
     this.app.__commands?.push(cmd);
     return cmd;
   }
+  removeCommand(id: string) {
+    const commands: { id: string }[] | undefined = this.app.__commands;
+    const i = commands?.findIndex((c) => c.id === id) ?? -1;
+    if (i >= 0) commands!.splice(i, 1);
+  }
   registerView(type: string, factory: (leaf: unknown) => View) {
     this.app.__viewFactories?.set(type, factory);
   }

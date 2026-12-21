@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setLang } from "../src/i18n";
 import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../src/settings";
 
-// DEFAULT_SETTINGS are computed at module load; there is no localStorage in node, so the language is English.
+// The localized DEFAULT_SETTINGS follow the current interface language, which test/setup.ts sets to Chinese
+beforeEach(() => setLang("en"));
 const none = async () => false;
 
 describe("resolveInitialSettings: defaults on first launch", () => {

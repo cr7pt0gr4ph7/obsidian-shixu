@@ -133,6 +133,29 @@ export class ShixuView extends ItemView {
       window.clearInterval(this.minuteTimer);
       this.minuteTimer = null;
     }
+    await this.unmountApp();
+  }
+
+  /**
+   * Build the view's content again, on the same board and with the same filters: after a change of the interface
+   * language, so that every text is translated anew. Unsaved edits in the detail drawer or a memo are saved first.
+   */
+  // @tg: implements:: [[openspec:localization#Language setting]]
+  async remount() {
+    if (!this.app_) return;
+    this.contentEl.removeEventListener("keydown", this.keyHandler);
+    await this.unmountApp();
+    this.contentEl.empty();
+    this.ctx.deferRowsUntilPainted();
+    this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    // After mounting, as in onOpen: component handlers run first
+    this.contentEl.addEventListener("keydown", this.keyHandler);
+    // The tab's title (getDisplayText); `updateHeader` is not in Obsidian's public API, so only if it exists
+    (this.leaf as { updateHeader?: () => void }).updateHeader?.();
+  }
+
+  /** Save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */
+  private async unmountApp() {
     if (this.ctx.pendingDetailFlush) {
       await this.ctx.pendingDetailFlush();
       this.ctx.pendingDetailFlush = null;
