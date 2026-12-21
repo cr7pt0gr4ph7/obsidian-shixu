@@ -33,14 +33,15 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     } else if (ctx.expandedQuad) {
       ctx.expandedQuad = null;
       ctx.render();
-    } else if (ctx.batchMode) {
-      setBatchMode(ctx, false);
-      ctx.render();
     } else if (ctx.selectedId) {
+      // The detail drawer, also when "Edit details" opened it in batch mode, closes before batch mode ends
       void ctx.flushPendingEdits().then(() => {
         ctx.selectedId = null;
         ctx.render();
       });
+    } else if (ctx.batchMode) {
+      setBatchMode(ctx, false);
+      ctx.render();
     } else if (ctx.query || ctx.filters.length) {
       ctx.query = "";
       ctx.filters = [];
@@ -81,7 +82,8 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
-  if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+  // Arrow keys open the next task's details, which batch mode leaves closed unless "Edit details" opens them
+  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ctx.batchMode) {
     const taskEls = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
     if (!taskEls.length) return;
     ev.preventDefault();

@@ -10,7 +10,8 @@ its subtasks and its note, saving behavior, keyboard handling and the footer act
 ### Requirement: Opening and closing
 
 Selecting a task (clicking its row, "Edit details", `↑`/`↓`) SHALL open the detail drawer over the
-board, without narrowing it, on every section except "Memos" and "Statistics" and not in batch mode.
+board, without narrowing it, on every section except "Memos" and "Statistics". In batch mode only
+"Edit details" SHALL open it (see task-rows "Edit details in batch mode").
 The drawer SHALL close with its close button, a click on the backdrop, Escape, the mobile "Back"
 button or a swipe to the right on touch devices, saving pending edits first. If the task no longer
 exists, the drawer SHALL close. Turning batch mode on or switching to "Memos" or "Statistics" SHALL
