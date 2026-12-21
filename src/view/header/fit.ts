@@ -18,6 +18,12 @@ export const HEADER_COMPACT_CLASSES = ["sx-cmp-btns", "sx-cmp-span", "sx-cmp-mor
 /** Class on `.sx-root` while the sidebar is a drawer */
 export const RAIL_DRAWER_CLASS = "sx-rail-drawer";
 
+/**
+ * Class on the view's container (the parent of `.sx-root`) while the view is at most `PHONE_MAX_WIDTH` wide: the
+ * phone styles of boards, task groups and the detail drawer apply then, in a window of any width
+ */
+export const NARROW_VIEW_CLASS = "sx-narrow-view";
+
 /** Class on `.sx-header` while `measureHeader()` lays it out on one line at its natural width */
 export const HEADER_MEASURE_CLASS = "sx-header-measure";
 
@@ -83,7 +89,15 @@ export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: r
   const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && root.clientWidth <= PHONE_MAX_WIDTH);
   applyHeaderLevel(header, level);
   root.classList.toggle(RAIL_DRAWER_CLASS, drawer);
+  markNarrowView(root);
   return { level, drawer };
+}
+
+/** Set `NARROW_VIEW_CLASS` on the parent of `root` by the width of the view alone */
+// @tg: implements:: [[openspec:mobile#Phone layout]]
+// @tg: implements:: [[decisions#Phone rules follow a class on the view]]
+export function markNarrowView(root: HTMLElement) {
+  root.parentElement?.classList.toggle(NARROW_VIEW_CLASS, root.clientWidth > 0 && root.clientWidth <= PHONE_MAX_WIDTH);
 }
 
 /** Whether the window `el` is shown in is at most `PHONE_MAX_WIDTH` wide */

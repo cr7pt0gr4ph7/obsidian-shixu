@@ -97,3 +97,8 @@
   user-select: none !important;
   -webkit-user-select: none !important;
 }
+
+// A Shixu view at most 760px wide in a wide window: drawers and the detail drawer are placed against the view
+.sx-narrow-view > .sx-root {
+  position: relative;
+}

@@ -1,4 +1,7 @@
-// Breakpoints. Mobile styles are strictly isolated to phones (≤ 760px); desktop stays unchanged.
+// Breakpoints. Mobile styles are strictly isolated to phones (≤ 760px) and views at most that wide.
+@use "sass:selector";
+@use "sass:string";
+
 $phone-max: 760px;
 
 @mixin below($width) {
@@ -83,5 +86,28 @@ $phone-max: 760px;
   }
   .sx-root.sx-rail-drawer & {
     @content;
+  }
+}
+
+// The phone styles of boards, task groups and the detail drawer: on phones, and in a view at most 760px wide in a
+// window of any width (a Shixu view in a sidebar or a narrow pane). fitLayout() (src/view/header/fit.ts) sets
+// `.sx-narrow-view` on the view's container, the parent of `.sx-root`. Use it nested in a rule or at the top level;
+// nested in a rule that starts at `.theme-dark`, the class goes right after it.
+@mixin view-phone {
+  @include phone {
+    @content;
+  }
+  @if & {
+    $sel: selector.nest(".sx-narrow-view", &);
+    @if string.index(#{&}, ".theme-dark") {
+      $sel: selector.replace(&, ".theme-dark", ".theme-dark .sx-narrow-view");
+    }
+    @at-root #{$sel} {
+      @content;
+    }
+  } @else {
+    .sx-narrow-view {
+      @content;
+    }
   }
 }

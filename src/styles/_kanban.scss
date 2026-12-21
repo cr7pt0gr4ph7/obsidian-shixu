@@ -52,7 +52,7 @@
     overflow: hidden;
     padding: calc(12px + var(--sx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 16px 20px;
   }
-  @include phone {
+  @include view-phone {
     // Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile
     // floating toolbar
     padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
@@ -173,7 +173,7 @@
   min-height: 60px;
 }
 
-@include phone {
+@include view-phone {
   .sx-board > .sx-col > .sx-col-body {
     overflow: visible !important;
     max-height: none !important;
@@ -210,13 +210,13 @@
   .theme-dark & {
     @include card-surface-dark;
   }
-  @include phone {
+  @include view-phone {
     width: 86vw;
     flex: 0 0 86vw;
   }
 }
 
-@include phone {
+@include view-phone {
   .sx-board > .sx-col {
     width: 100% !important;
     flex: 0 0 auto !important;
