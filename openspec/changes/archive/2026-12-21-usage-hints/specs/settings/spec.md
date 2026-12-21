@@ -33,3 +33,34 @@ Changes SHALL be saved immediately.
 - **GIVEN** "Show usage hints" is off
 - **WHEN** the user resets the hints
 - **THEN** "Show usage hints" is still off
+
+## MODIFIED Requirements
+
+### Requirement: General settings
+
+The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
+"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Default sort
+order" ("Priority first", "Date first", "Manual"), "Auto-postpone overdue tasks" (on by default) and
+"Show usage hints" (see "Usage hint settings").
+Changes SHALL be saved immediately; a changed sort order SHALL update an open view.
+
+#### Scenario: Change the default view
+- **WHEN** the user sets "Default view" to "My week" and reopens the view
+- **THEN** "My week" is shown
+
+#### Scenario: General section
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Show usage hints"
+
+#### Scenario: Toggle defaults
+- **GIVEN** a new installation
+- **THEN** "Auto-postpone overdue tasks" is on
+
+#### Scenario: Sort order updates the open view
+- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **WHEN** the user sets "Default sort order" to "Date first"
+- **THEN** the open view is sorted "Date first" without reopening it
+
+#### Scenario: Saved immediately
+- **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
+- **THEN** the setting is still off

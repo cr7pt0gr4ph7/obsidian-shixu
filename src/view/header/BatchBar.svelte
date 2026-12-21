@@ -3,7 +3,7 @@
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { batchSelection, runBatch } from "../task/batchSelect";
+  import { batchSelection, runBatch, type BatchAction } from "../task/batchSelect";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -13,7 +13,7 @@
     return ctx.store.lists.map((l) => l.name);
   });
 
-  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => runBatch(ctx, fn, msg);
+  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) => runBatch(ctx, fn, msg, action);
 
   // In My day and My week, the selection can be put on the shelf, or taken off it when every selected top-level task is
   // shelved; subtasks are never shelved and don't count
@@ -31,22 +31,22 @@
   function onMove(ev: Event) {
     const target = (ev.currentTarget as HTMLSelectElement).value;
     if (!target) return;
-    void run((ids) => ctx.store.batchMove(ids, target), (n) => tr("view.movedTasksTo", { count: n, target }));
+    void run((ids) => ctx.store.batchMove(ids, target), (n) => tr("view.movedTasksTo", { count: n, target }), { action: "move", value: target });
   }
 </script>
 
 <div class="sx-batchbar">
   <span class="sx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
   <div class="sx-batch-acts">
-    <button class="sx-btn-primary sx-btn-xs" onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }))}>
+    <button class="sx-btn-primary sx-btn-xs" onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
       {tr("common.complete")}
     </button>
-    <button class="sx-btn sx-btn-xs" onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }))}>
+    <button class="sx-btn sx-btn-xs" onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
       {tr("common.today")}
     </button>
     <button
       class="sx-btn sx-btn-xs"
-      onclick={() => run((ids) => ctx.store.batchPostpone(ids, tomorrow()), (n) => tr("view.movedTasksToTomorrow", { count: n }))}
+      onclick={() => run((ids) => ctx.store.batchPostpone(ids, tomorrow()), (n) => tr("view.movedTasksToTomorrow", { count: n }), { action: "reschedule", value: "tomorrow" })}
     >
       {tr("common.tomorrow")}
     </button>
@@ -57,7 +57,8 @@
           const shelve = !allShelved;
           void run(
             (ids) => ctx.store.setShelved(ids, shelve),
-            (n) => tr(shelve ? "view.shelvedTasksNotice" : "view.unshelvedTasksNotice", { count: n })
+            (n) => tr(shelve ? "view.shelvedTasksNotice" : "view.unshelvedTasksNotice", { count: n }),
+            { action: shelve ? "shelve" : "unshelve" }
           );
         }}
       >
@@ -68,7 +69,7 @@
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}
     </select>
-    <button class="sx-btn sx-btn-xs sx-btn-danger" onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }))}>
+    <button class="sx-btn sx-btn-xs sx-btn-danger" onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
   </div>

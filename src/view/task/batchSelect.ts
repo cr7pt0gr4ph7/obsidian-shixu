@@ -1,6 +1,8 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
+import { hintEvents } from "../../hints/index";
+import type { TaskChange } from "../../hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
 import type { TaskNode } from "../../store";
@@ -130,6 +132,7 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
 // @tg: implements:: [[openspec:task-detail#Opening and closing]]
 // @tg: implements:: [[openspec:task-rows#Batch selection per view]]
 export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
+  if (on && !ctx.batchMode) hintEvents.trigger("batch.entered", {});
   if (on && ctx.selectedId) ctx.closeDetail();
   ctx.batchMode = on;
   for (const set of ctx.batchSelections.values()) set.clear();
@@ -183,27 +186,32 @@ export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLEle
   ctx.render();
 }
 
+/** What a batch action does, as reported to the usage hints */
+export type BatchAction = { action: TaskChange; value?: string };
+
 /**
  * Apply a batch action to every selected task, then end batch mode and report how many tasks `fn` changed. Used by
  * the batch bar and by the task menu of a selected row.
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
-export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
-  await runBatchOn(ctx, batchSelection(ctx), fn, msg);
+export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) {
+  await runBatchOn(ctx, batchSelection(ctx), fn, msg, { action });
 }
 
 /**
  * `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is
- * optional. With `keepBatch`, batch mode and the selection stay as they are (a selection dropped on the board)
+ * optional. With `keepBatch`, batch mode and the selection stay as they are (a selection dropped on the board).
+ * `action`, if given, is reported to the usage hints
  */
 export async function runBatchOn(
   ctx: ShixuViewContext,
   ids: string[],
   fn: (ids: string[]) => Promise<number>,
   msg?: (n: number) => string,
-  { keepBatch = false }: { keepBatch?: boolean } = {}
+  { keepBatch = false, action }: { keepBatch?: boolean; action?: BatchAction } = {}
 ) {
   if (!ids.length) return;
+  if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
   const n = await fn(ids);
   if (!keepBatch) setBatchMode(ctx, false);
   ctx.render();

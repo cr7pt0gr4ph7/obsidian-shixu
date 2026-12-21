@@ -6,6 +6,7 @@
   import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openTagMenu } from "./menus";
+  import { reportNav } from "../hints/report";
 
   let {
     ctx,
@@ -48,6 +49,7 @@
       ctx.pendingMemoFlush = null;
     }
     ctx.activeTag = ctx.activeTag === tag ? null : tag;
+    if (ctx.activeTag) reportNav(ctx, "tag", ctx.activeTag, group === "favorites" ? "favorites" : ctx.railSearch.tags.query ? "search" : "sidebar");
     if (ctx.activeTag && (ctx.section === "memos" || ctx.section === "stats")) ctx.section = "all";
     ctx.mobileNavOpen = false;
     ctx.render();

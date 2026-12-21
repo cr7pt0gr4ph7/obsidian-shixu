@@ -1,4 +1,5 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
+import { reportToggle } from "./hints/report";
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
@@ -98,6 +99,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
 
   if (ev.key === " " && ctx.selectedId && target?.tagName !== "BUTTON") {
     ev.preventDefault();
+    reportToggle(ctx.store, ctx.selectedId, "key");
     void ctx.store.toggle(ctx.selectedId);
   }
 }

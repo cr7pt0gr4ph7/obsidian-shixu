@@ -1,5 +1,6 @@
 <script lang="ts">
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
+  import { reportChange, reportMove, reportReschedule, reportToggle } from "../hints/report";
   import { Menu, Notice } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
@@ -90,7 +91,10 @@
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input, textarea")) active.blur();
     void ctx.flushPendingEdits().then(async () => {
-      if (markDone && task.status === " ") await ctx.store.toggle(task.id);
+      if (markDone && task.status === " ") {
+        reportToggle(ctx.store, task.id, "drawer");
+        await ctx.store.toggle(task.id);
+      }
       if (ctx.selectedId === task.id) ctx.selectedId = null;
     });
   }
@@ -278,7 +282,10 @@
   // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial}
   function quickDate(date: string | null) {
     if (date === null) void ctx.store.update(task.id, { due: null, startDate: null });
-    else void ctx.store.postpone(task.id, date);
+    else {
+      reportReschedule(ctx.store, task.id, date, "drawer");
+      void ctx.store.postpone(task.id, date);
+    }
   }
 
   /** Toolbar of the quick date buttons: arrow keys / Home / End only move focus, the whole group takes a single Tab stop */
@@ -348,6 +355,7 @@
   async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();
+    reportMove(ctx.store, task.id, targetName, "drawer");
     const movedId = await ctx.store.moveTask(task.id, targetName);
     if (movedId) {
       ctx.selectedId = movedId;
@@ -414,6 +422,7 @@
 
   // @tg: implements:: [[openspec:task-detail#Drawer footer]] {reviewed: "fp:fd429814e830"}
   async function remove() {
+    reportChange(ctx.store, task.id, "delete", "drawer");
     await ctx.store.remove(task.id);
     ctx.selectedId = null;
     new Notice(tr("common.deleted"));
@@ -449,7 +458,10 @@
 
   function completeOn(date: string) {
     completedOnAnchor = null;
-    if (task.status === " ") void ctx.store.toggle(task.id, false, date);
+    if (task.status === " ") {
+      reportToggle(ctx.store, task.id, "drawer");
+      void ctx.store.toggle(task.id, false, date);
+    }
   }
 
   function cancelCompletedOn() {
@@ -655,13 +667,19 @@
       {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
-      onclick={() => void ctx.store.toggle(task.id)}
+      onclick={() => {
+        reportToggle(ctx.store, task.id, "drawer");
+        void ctx.store.toggle(task.id);
+      }}
       oncontextmenu={openCompleteMenu}
     >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
     {#if t.status === " "}
-      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => void ctx.store.toggle(task.id, true)}>{tr("view.failed")}</button>
+      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => {
+        reportToggle(ctx.store, task.id, "drawer", true);
+        void ctx.store.toggle(task.id, true);
+      }}>{tr("view.failed")}</button>
     {/if}
     <button class="sx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
     <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>

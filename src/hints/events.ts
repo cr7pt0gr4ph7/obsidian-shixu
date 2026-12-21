@@ -1,0 +1,70 @@
+// Usage hints: the events features report. Feature code describes what happened; it never names a hint.
+
+/** A change to a single task, or the action of a batch */
+export type TaskChange = "complete" | "fail" | "reopen" | "reschedule" | "move" | "delete" | "shelve" | "unshelve";
+
+/** How a single task was changed */
+export type ChangeVia = "menu" | "drawer" | "drag" | "key" | "circle";
+
+/** Where a list or tag was chosen */
+export type NavVia = "sidebar" | "favorites" | "search" | "filterbar";
+
+/**
+ * Every event the plugin reports, by name, with its data. `value` of a `reschedule` is `today`, `tomorrow`, `week`
+ * or `date`; of a `move`, the target list's name.
+ */
+export interface HintEventMap {
+  /**
+   * One task was changed, one at a time (not through batch mode). `taskKey` names the task by its list and title,
+   * which survive a re-read of the list (its id may not)
+   */
+  "task.changed": { taskId: string; taskKey: string; change: TaskChange; value?: string; via: ChangeVia };
+  /** Batch mode was turned on */
+  "batch.entered": Record<string, never>;
+  /** A batch action ran on `count` selected tasks */
+  "batch.action": { action: TaskChange; value?: string; count: number };
+  /** The "New task" dialog opened */
+  "newTask.opened": Record<string, never>;
+  /** A task was created in the "New task" dialog */
+  "newTask.created": { keepOpen: boolean; asDone: boolean };
+  /** The "New task" dialog closed after `created` tasks were created in it */
+  "newTask.closed": { created: number };
+  /** "Keep open" was turned on or off in the "New task" dialog */
+  "newTask.keepOpenToggled": { on: boolean };
+  /** A list or tag was chosen; `available` is the number of lists and tags the sidebar offers */
+  "nav.selected": { kind: "list" | "tag"; name: string; pinned: boolean; via: NavVia; available: number };
+  /** A list or tag was pinned to or unpinned from "My favorites" */
+  "favorites.pinned": { kind: "list" | "tag"; name: string; pinned: boolean };
+  /** The settings were loaded with `count` pinned lists and tags */
+  "favorites.loaded": { count: number };
+}
+
+export type HintEventName = keyof HintEventMap;
+
+/** An event as detectors see it: its name, data and the time it was reported (ms since the epoch) */
+export type HintEvent = { [K in HintEventName]: { name: K; data: HintEventMap[K]; time: number } }[HintEventName];
+
+/** The event `ev` narrowed to the name `name`, or null */
+export function eventOf<K extends HintEventName>(ev: HintEvent, name: K): { name: K; data: HintEventMap[K]; time: number } | null {
+  return ev.name === name ? (ev as { name: K; data: HintEventMap[K]; time: number }) : null;
+}
+
+/**
+ * The entry point for feature code: `events.trigger(name, data)`. It stamps the event with the time and hands it to
+ * the listener synchronously; an error in the listener is logged and never reaches the caller.
+ */
+// @tg: implements:: [[decisions#Features report events, hints interpret them]]
+export class HintEvents {
+  constructor(
+    private listener: (ev: HintEvent) => void,
+    private now: () => number = () => Date.now()
+  ) {}
+
+  trigger<K extends HintEventName>(name: K, data: HintEventMap[K]): void {
+    try {
+      this.listener({ name, data, time: this.now() } as HintEvent);
+    } catch (e) {
+      console.error(`[Shixu] Usage hints failed on the event "${name}":`, e);
+    }
+  }
+}

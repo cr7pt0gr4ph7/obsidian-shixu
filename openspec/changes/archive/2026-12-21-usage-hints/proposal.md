@@ -31,6 +31,8 @@ again) and point to the faster way at that moment, once, without nagging users w
 
 ## Open questions
 
+Implemented with the proposed answers; each is easy to change later.
+
 - **Placement of the setting:** at the end of "General" (proposed), or in "Customizations", or a
   heading of its own.
 - **Limit on showings:** retire a hint after it was shown three times with "Got it" (proposed), or
@@ -71,7 +73,7 @@ again) and point to the faster way at that moment, once, without nagging users w
   (hint statuses live in `data.json`, nothing in the vault); [[decisions#Settings tab from setting definitions]]
   (the toggle and button are a setting definition); [[decisions#Plus buttons and N keep opening the dialog]]
   (the keep-open hint counts every way of opening the dialog).
-- Code: a new `src/hints/` module (event bus, detectors, hint definitions, manager), `plugin.hints`
+- Code: a new `src/hints/` module (events, detectors, hint definitions, saved state, manager), `plugin.hints`
   in `src/main.ts`, event calls at the places that change tasks, run batch actions, open and submit
   the "New task" dialog, choose lists and tags and pin them; a `HintCard.svelte` in the view and
   in `AddTask.svelte`; the settings row and confirmation; English and Chinese texts; styles.

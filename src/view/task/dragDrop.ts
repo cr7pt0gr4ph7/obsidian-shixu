@@ -1,5 +1,6 @@
 // Drag and drop of tasks as Svelte attachments: moving between lists, rescheduling onto dates,
 // reordering within a day, and reordering list columns. In batch mode a selected row drags the whole selection
+import { reportMove, reportReschedule, rescheduleValue } from "../hints/report";
 import { Notice, Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { humanDate } from "../../parser/dates";
@@ -241,7 +242,7 @@ export function dropGroupInList(
       group,
       (ids) => ctx.store.batchMoveTo(ids, listName, beforeId, keepInList),
       keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined,
-      { keepBatch: !fromSidebar }
+      { keepBatch: !fromSidebar, action: { action: "move", value: listName } }
     );
   })();
 }
@@ -255,7 +256,7 @@ function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string,
       group,
       (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId),
       (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }),
-      ON_BOARD
+      { ...ON_BOARD, action: { action: "reschedule", value: rescheduleValue(dateStr) } }
     );
   })();
 }
@@ -328,6 +329,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
         if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, inlineListName, taskId);
         void (async () => {
           await ensureManualSort(ctx);
+          reportMove(ctx.store, draggedId, inlineListName, "drag");
           await ctx.store.moveTask(draggedId, inlineListName, taskId);
         })();
       });
@@ -359,6 +361,7 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
       if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null);
       void (async () => {
         await ensureManualSort(ctx);
+        reportMove(ctx.store, draggedId, listName, "drag");
         await ctx.store.moveTask(draggedId, listName, null, true);
       })();
     });
@@ -386,6 +389,7 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
         if (refusesTopLevelDrop(ctx)) return;
         ev.preventDefault();
         if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null, { keepInList: true });
+        reportMove(ctx.store, taskId, listName, "drag");
         void ctx.store.moveTask(taskId, listName);
         return;
       }
@@ -442,6 +446,12 @@ export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string, group
   });
 }
 
+/** Give a dragged task the date it was dropped on */
+function rescheduleByDrag(ctx: ShixuViewContext, taskId: string, dateStr: string) {
+  reportReschedule(ctx.store, taskId, dateStr, "drag");
+  return ctx.store.postpone(taskId, dateStr);
+}
+
 /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]] {reviewed: "fp:6406a3112f5e"}
 export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: string[]): Attachment<HTMLElement> {
@@ -449,11 +459,14 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
     if (group) {
       // Tasks of the day go to the end of its order; with none of them in the selection, nothing is numbered
       if (dayIds && group.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
-      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), ON_BOARD);
+      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), {
+        ...ON_BOARD,
+        action: { action: "reschedule", value: rescheduleValue(dateStr) },
+      });
       return;
     }
     if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
-    else void ctx.store.postpone(taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
+    else void rescheduleByDrag(ctx, taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
   });
 }
 
@@ -495,6 +508,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
 /** Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order (null: at its end) */
 async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string) {
   await ensureManualSort(ctx);
+  reportReschedule(ctx.store, draggedId, dateStr, "drag");
   if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId)) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
   else ctx.refresh();
 }
@@ -562,7 +576,7 @@ export function dayBodyDrop(ctx: ShixuViewContext, dateStr: string, dayIds: stri
     if (group) return dropGroupInDay(ctx, group, dateStr, dayIds, beforeId);
     if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
     else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
-    else void ctx.store.postpone(draggedId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
+    else void rescheduleByDrag(ctx, draggedId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
   };
 }
 
@@ -573,6 +587,7 @@ export function listBodyDrop(ctx: ShixuViewContext, listName: string) {
     if (group) return dropGroupInList(ctx, group, listName, beforeId);
     void (async () => {
       await ensureManualSort(ctx);
+      reportMove(ctx.store, draggedId, listName, "drag");
       await ctx.store.moveTask(draggedId, listName, beforeId, !beforeId);
     })();
   };

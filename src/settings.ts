@@ -3,6 +3,7 @@ import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
+import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -137,6 +138,8 @@ export interface ShixuSettings {
   contextSort: ContextSort;
   /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
   activeContext: ContextChoice | null;
+  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
+  hints: HintSettings;
 }
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
@@ -206,6 +209,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   contexts: [],
   contextSort: "manual",
   activeContext: null,
+  get hints() {
+    return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
+  },
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */

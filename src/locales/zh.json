@@ -203,6 +203,17 @@
       }
     ]
   },
+  "hints": {
+    "batchActions": "提示：要把「{{change}}」同时应用到多个事项，可点击顶栏的「批量」，选中这些事项后只需操作一次。",
+    "batchActionsMenu": "提示：要把「{{change}}」同时应用到多个事项，可在 ⋯ 菜单中选择「批量管理」，选中这些事项后只需操作一次。",
+    "close": "关闭",
+    "dontShowAgain": "不再显示",
+    "gotIt": "知道了",
+    "keepOpen": "提示：打开「保持打开」（∞），即可连续创建多个事项，无需反复打开此对话框。",
+    "moveTo": "移动到 {{list}}",
+    "pinFavorites": "提示：你经常在 {{names}} 之间切换。把它们固定到「我的收藏」（右键 →「固定到收藏」），它们就会一直显示在侧栏顶部。",
+    "showMe": "指给我看"
+  },
   "icon": {
     "award": "成就",
     "bookOpen": "学习",
@@ -389,7 +400,12 @@
     "listFiguresRemove": "从所有清单中移除",
     "listFiguresDashboard": "创建清单仪表盘",
     "taskFolder": "事项文件夹",
-    "taskFolderDesc": "存放清单 Markdown 的目录，每个清单对应一个 <code>.md</code> 文件（填 <code>/</code> 表示库根目录）"
+    "taskFolderDesc": "存放清单 Markdown 的目录，每个清单对应一个 <code>.md</code> 文件（填 <code>/</code> 表示库根目录）",
+    "resetHints": "重置提示",
+    "resetHintsConfirm": "已关闭或不再显示的提示，在适用时会再次显示。",
+    "resetHintsTitle": "重置提示？",
+    "usageHints": "显示使用提示",
+    "usageHintsDesc": "不时提示一种更快完成刚才操作的方法"
   },
   "stats": {
     "completedThisWeek": "本周已完成流水",

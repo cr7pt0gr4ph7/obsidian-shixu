@@ -43,7 +43,7 @@ search and the filter bar of "All". Pins are saved as `pinnedLists` and `pinnedT
 
 ## Decisions
 
-### Features report events; hints interpret them
+### Features report events, hints interpret them
 
 Feature code calls `plugin.hints.events.trigger(name, data)` with a plain description of what
 happened (`"task.changed"`, `{ change: "reschedule", value: "tomorrow", via: "menu", taskId }`).
@@ -60,17 +60,17 @@ It never asks whether a hint should show and never names a hint. All pattern log
   and say nothing about navigation or dialogs.
 
 <consequence kind="good">New hints usually need no new events.</consequence>
-<consequence kind="risk">An event missing at one call site (say, swipe gestures) makes a hint
-blind to that path; each event gets a test at its call site.</consequence>
+<consequence kind="risk">An event missing at one call site makes a hint blind to that path; the UI
+tests drive each path the hints count.</consequence>
 
 ### A typed event map behind a string API
 
 ```ts
 interface HintEventMap {
-  "task.changed": { taskId: string; change: TaskChange; value?: string; via: ChangeVia };
-  "batch.entered": { via: "button" | "shift-click" | "menu" };
+  "task.changed": { taskId: string; taskKey: string; change: TaskChange; value?: string; via: ChangeVia };
+  "batch.entered": {};
   "batch.action": { action: TaskChange; value?: string; count: number };
-  "newTask.opened": { via: "button" | "key" | "command" | "card" };
+  "newTask.opened": {};
   "newTask.created": { keepOpen: boolean; asDone: boolean };
   "newTask.closed": { created: number };
   "newTask.keepOpenToggled": { on: boolean };
@@ -80,7 +80,7 @@ interface HintEventMap {
   "favorites.loaded": { count: number };
 }
 type TaskChange = "complete" | "fail" | "reopen" | "reschedule" | "move" | "delete" | "shelve" | "unshelve";
-type ChangeVia = "menu" | "drawer" | "drag" | "swipe" | "key" | "circle";
+type ChangeVia = "menu" | "drawer" | "drag" | "key" | "circle";
 
 class HintEvents {
   trigger<K extends keyof HintEventMap>(name: K, data: HintEventMap[K]): void;
@@ -91,7 +91,11 @@ class HintEvents {
 throws into the caller (a failing detector is logged and skipped). `available` in `nav.selected`
 is the number of lists and tags the sidebar offers, so the favorites hint can tell a small set
 from "a much larger list" without reading the store. `value` of `move` is the target list name;
-of `reschedule`, `today`, `tomorrow` or `date`.
+of `reschedule`, `today`, `tomorrow`, `week` or `date`. `taskKey` is the task's list and title: task ids change
+when a list is read again (e.g. after an undo), so "different tasks" is decided by the key. Changes are reported
+right before they happen, while the task still has its old state (a move within the task's own list is no move).
+Code without a reference to the plugin (the view, the store) reports through `hintEvents.trigger(...)` from
+`src/hints/index.ts`, which forwards to the loaded plugin's manager and does nothing without one.
 
 - Rejected: an untyped `trigger(name: string, data: object)`. The map catches typos and wrong data
   at compile time and documents the catalog in one place.
@@ -103,7 +107,7 @@ of `reschedule`, `today`, `tomorrow` or `date`.
 ```ts
 interface HintDefinition {
   id: string;                       // saved in data.json; never renamed
-  text: (params: HintParams) => string;  // from the locale, with params such as list names
+  text: (params: HintParams, env: HintEnv) => string;  // plain text from the locale, with params such as list names
   placement: "view" | "newTaskDialog";
   target?: string;                  // data-hint-target of the element "Show me" pulses
   available?: (env: HintEnv) => boolean;  // false: disabled by the system for now
@@ -123,10 +127,11 @@ Detectors are small state machines built from a few reusable kinds in `src/hints
   previous one. An event that `breakOn` accepts, or a matching one with another key, restarts the
   streak; every other event is ignored, so unrelated actions in between don't break it.
 - `sequence([...steps], { within })`: steps in order, each a predicate, with a time limit.
-- `frequentSet({ match, key, window, minHits, maxSize, share, minSwitches, minAvailable })`: over the
-  last `window` matching events, finds the smallest set of at most `maxSize` keys that each occur at
-  least `minHits` times and together make up at least `share` of the window, with at least
-  `minSwitches` changes between different members of the set. This is the fuzzy part: selections
+- `frequentSet({ match, key, window, maxAge, minHits, minSize, maxSize, share, minSwitches, small })`:
+  over the last `window` matching events no older than `maxAge`, finds the smallest set of the most
+  frequent keys (from `minSize` to `maxSize` of them) that each occur at least `minHits` times and
+  together make up at least `share` of the window, with at least `minSwitches` changes between
+  different members of the set; `small(size, event)` checks the set against what could be chosen. This is the fuzzy part: selections
   outside the set may come in between, up to `1 - share` of the window.
 
 - motivated_by: the three first hints need exactly a streak, a sequence and a frequent set; any
@@ -179,7 +184,7 @@ saved).
 
 Hosts register themselves: the view registers a `view` host while it is open, `AddTask.svelte` a
 `newTaskDialog` host while it is open. A host shows one card at a time and says whether it can
-show one now (not during a drag, not while another modal covers the view).
+show one now (the view's host: not while a dialog covers the view).
 
 Pacing:
 
@@ -202,8 +207,8 @@ closes; a hint whose card was shown counts as shown even when its host closes it
 
 ### The hint card is part of the view and the dialog
 
-`HintCard.svelte` renders the lightbulb icon, the text (locale text through the existing HTML
-fragments helper, so `<code>` and `<b>` are allowed and params are escaped) and the buttons. The view
+`HintCard.svelte` renders the lightbulb icon, the text (plain text: the locale files allow markup only in
+settings descriptions) and the buttons. The view
 host floats it at the bottom right of the board, above the batch bar and clear of the add row; on
 phones it spans the bottom above Obsidian's toolbar. The dialog host shows it as a callout under the
 dialog's button row, next to the "Keep open" toggle, which is also its "Show me" target.
@@ -217,7 +222,7 @@ dialog's button row, next to the "Keep open" toggle, which is also its "Show me"
 
 - Trigger: `streak` over `task.changed` with `via` other than `circle`, `change` one of the batch
   actions (`complete`, `fail`, `reschedule` with `today` or `tomorrow`, `move`, `delete`, `shelve`,
-  `unshelve`), key `change + value`, distinct `taskId`, `count: 3`, `maxGap: 60 s`, broken by
+  `unshelve`), key `change + value`, distinct `taskKey`, `count: 3`, `maxGap: 60 s`, broken by
   `batch.entered` and `batch.action`. Params: the action as shown in the batch bar ("Tomorrow",
   "Move to Work").
 - Known: `once("batch.action", count >= 2)`.
@@ -240,12 +245,12 @@ dialog's button row, next to the "Keep open" toggle, which is also its "Show me"
 
 - Trigger: `frequentSet` over `nav.selected` with `pinned: false` and `via` not `favorites`, key
   `kind + name`, `window: 12` selections within 20 minutes, `minHits: 3`, `maxSize: 3`,
-  `share: 0.6`, `minSwitches: 4`, `minAvailable: max(8, 3 × set size)`. Selections of pinned entries
+  `share: 0.6`, `minSwitches: 4`, `small`: at least `max(8, 3 × set size)` lists and tags available. Selections of pinned entries
   are left out of the window rather than counted as noise. Params: the names of the set, lists by
   name, tags with `#`.
 - Known: `once("favorites.pinned", pinned)`, or `favorites.loaded` with `count > 0` (the plugin
   sends it once after loading the settings, so users who pinned before hints existed are known).
-- Text: "Tip: you often switch between Work, Home and #errands. Pin them to “My favorites” (right-click
+- Text: "Tip: you often switch between “Work”, “Home” and “#errands”. Pin them to “My favorites” (right-click
   → Pin to favorites) to keep them at the top of the sidebar."
 
 ### Setting row with a toggle and a reset button

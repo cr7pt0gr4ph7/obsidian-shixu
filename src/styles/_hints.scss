@@ -1,0 +1,98 @@
+// Usage hints: the hint card in the view and in the "New task" dialog, and the highlight of "Show me"
+@use "breakpoints" as *;
+
+// In the view the host is a zero-height row at the bottom of `.sx-main`, above the batch bar: the card floats up from it
+// over the board, at the right, without taking space or blocking the rest of the view.
+.sx-hint-in-view {
+  position: relative;
+  flex: none;
+  height: 0;
+  z-index: 20;
+
+  .sx-hint-card {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    width: min(360px, calc(100% - 32px));
+    box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.18));
+
+    @include phone {
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      width: auto;
+    }
+  }
+}
+
+// In the dialog the card is a callout below the buttons
+.sx-hint-in-newTaskDialog {
+  margin-top: 12px;
+}
+
+.sx-hint-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--sx-primary) 35%, var(--background-modifier-border));
+  border-radius: 10px;
+  background: var(--sx-card, var(--background-primary));
+  color: var(--text-normal);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sx-hint-icon {
+  flex: none;
+  display: flex;
+  margin-top: 1px;
+  color: var(--sx-primary);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.sx-hint-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.sx-hint-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sx-hint-close.clickable-icon {
+  flex: none;
+  padding: 2px;
+  margin-top: -2px;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// "Show me": the element the hint is about pulses a few times
+.sx-hint-pulse {
+  animation: sx-hint-pulse 0.65s ease-in-out 3;
+}
+
+@keyframes sx-hint-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sx-primary) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-hint-pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sx-primary) 45%, transparent);
+  }
+}

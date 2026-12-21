@@ -32,6 +32,8 @@
   import { withShortcut } from "../shortcuts";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
+  import { hintEvents } from "../../hints/index";
+  import HintHost from "../hints/HintHost.svelte";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
@@ -41,7 +43,16 @@
     opts,
     modalEl,
     close,
-  }: { app: App; store: TaskStore; opts: AddTaskOptions; modalEl: HTMLElement; close: () => void } = $props();
+    onCreated,
+  }: {
+    app: App;
+    store: TaskStore;
+    opts: AddTaskOptions;
+    modalEl: HTMLElement;
+    close: () => void;
+    /** Called after each task created in this opening of the dialog */
+    onCreated?: () => void;
+  } = $props();
 
   // The options only give the initial values
   // svelte-ignore state_referenced_locally
@@ -163,6 +174,11 @@
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
+  function toggleKeepOpen() {
+    keepOpen = !keepOpen;
+    hintEvents.trigger("newTask.keepOpenToggled", { on: keepOpen });
+  }
+
   // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:8be926af6add"}
   // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:8be926af6add"}
   async function submit(markDone = false) {
@@ -206,6 +222,8 @@
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     initial.onDone?.(list);
+    hintEvents.trigger("newTask.created", { keepOpen, asDone: markDone });
+    onCreated?.();
     if (keepOpen) {
       // Ready for the next task: clear the text and subtasks, keep the other fields
       title = "";
@@ -363,10 +381,12 @@
     class:is-active={keepOpen}
     {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
     aria-pressed={keepOpen}
-    onclick={() => (keepOpen = !keepOpen)}
+    data-hint-target="keep-open"
+    onclick={toggleKeepOpen}
     {@attach icon("infinity")}
   ></button>
   <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
   <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>
+<HintHost placement="newTaskDialog" root={() => modalEl} />
