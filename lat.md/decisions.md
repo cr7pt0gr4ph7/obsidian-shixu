@@ -190,6 +190,8 @@ The shadowed built-in name no longer works for its built-in field. Lines written
 
 Changing folders, field names, the date emoji or the format options re-reads the lists but rewrites no file. A list takes the new form only the next time the plugin saves it for another reason.
 
+The subtask indentation does not even re-read them, since it only changes how lists are written.
+
 A settings change can never damage or mass-edit the vault, and is easy to revert.
 
 <option outcome="rejected">

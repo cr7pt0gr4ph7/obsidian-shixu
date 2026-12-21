@@ -5,6 +5,7 @@ import { parse as parseYaml } from "yaml";
 import {
   parseTaskSection,
   setDayEmoji,
+  setSubtaskIndent,
   setEmojiShorthands,
   setFieldNames,
   setInsertSpaceAfterDateEmoji,
@@ -216,6 +217,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     ...DEFAULT_SETTINGS,
     fieldNames: { ...ENGLISH_FIELD_NAMES },
     setCreatedDate: false,
+    subtaskIndent: "2-spaces",
     ...fx.settings,
   };
   // The Markdown format is module state, set from the settings as the plugin does when it loads
@@ -223,6 +225,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   setEmojiShorthands(settings.emojiShorthands);
   setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
   setDayEmoji(settings.dayEmoji);
+  setSubtaskIndent(settings.subtaskIndent);
   setQuickAddLanguages(settings.quickAddLanguages);
 
   const app = new FakeApp({ value: settings, saves: 0 });

@@ -16,6 +16,8 @@ import {
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
+  setSubtaskIndent,
+  SUBTASK_INDENTS,
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
@@ -213,12 +215,14 @@ export default class ShixuPlugin extends Plugin {
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
     Object.assign(settings, initial);
     if (!DAY_EMOJIS.includes(settings.dayEmoji)) settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
+    if (!SUBTASK_INDENTS.includes(settings.subtaskIndent)) settings.subtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
 
     this.settings = settings;
     setFieldNames(settings.fieldNames);
     setEmojiShorthands(settings.emojiShorthands);
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
+    setSubtaskIndent(settings.subtaskIndent);
     setQuickAddLanguages(settings.quickAddLanguages);
     setStableSuggestPopups(settings.stableSuggestPopups);
     return Object.keys(initial).length > 0;

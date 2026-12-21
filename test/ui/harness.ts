@@ -46,6 +46,8 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   listOrder: [],
   // The tests of batch mode expect a click to toggle a task, as before this setting existed
   batchClickSelectsOnly: "off",
+  // The expected list files indent subtasks by two spaces, the default before this setting existed
+  subtaskIndent: "2-spaces",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */

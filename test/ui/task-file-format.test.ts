@@ -590,12 +590,12 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Notes before subtasks]]
     it("writes notes before subtasks, indented by two spaces per level", async () => {
-      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d")).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
+      expect(await roundTrip("- [ ] p\n\t> n\n\t- [ ] c\n\t\t- [ ] d", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  > n", "  - [ ] c", "    - [ ] d"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Tab indentation is normalized]]
     it("writes a tab-indented subtask with two spaces", async () => {
-      expect(await roundTrip("- [ ] p\n\t- [ ] c")).toEqual(["- [ ] p", "  - [ ] c"]);
+      expect(await roundTrip("- [ ] p\n\t- [ ] c", { settings: { subtaskIndent: "2-spaces" } })).toEqual(["- [ ] p", "  - [ ] c"]);
     });
   });
 
@@ -774,6 +774,43 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Write with the scheduled emoji]]
     it("writes dates with ⏳ when it is selected", async () => {
       expect(await roundTrip("- [ ] a 📅 2026-12-02", { settings: { dayEmoji: "⏳" } })).toEqual(["- [ ] a ⏳ 2026-12-02"]);
+    });
+  });
+
+  describe("subtask indentation", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Default indentation]]
+    it.each(LANGUAGES)("indents subtasks with a tab in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] p\n  - [ ] c", async (h, save) => {
+        expect(h.settings.subtaskIndent).toBe("tab");
+        expect(await save()).toEqual(["- [ ] p", "\t- [ ] c"]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Four spaces]]
+    it("indents subtasks with four spaces and writes their notes at their content column", async () => {
+      expect(await roundTrip("- [ ] p\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "4-spaces" } })).toEqual([
+        "- [ ] p",
+        "    - [ ] c",
+        "      > n",
+        "        - [ ] d",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#One tab]]
+    it("indents subtasks with one tab per level and writes their notes after the tabs", async () => {
+      const lines = await roundTrip("- [ ] p\n  > m\n  - [ ] c\n    > n\n    - [ ] d", { settings: { subtaskIndent: "tab" } });
+      expect(lines).toEqual(["- [ ] p", "  > m", "\t- [ ] c", "\t  > n", "\t\t- [ ] d"]);
+      const h = await boot(`${lines.join("\n")}\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      const p = task(h, "p");
+      expect(p.note).toEqual(["m"]);
+      expect(p.children.map((x) => [x.title, x.note, x.children.map((y) => y.title)])).toEqual([["c", ["n"], ["d"]]]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Other indentation read]]
+    it("reads subtasks indented with spaces while tabs are chosen", async () => {
+      const h = await boot(`- [ ] p\n  - [ ] c\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "tab" } });
+      expect(task(h, "p").children.map((x) => x.title)).toEqual(["c"]);
+      expect(await save(h)).toEqual(["- [ ] p", "\t- [ ] c"]);
     });
   });
 

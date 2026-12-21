@@ -14,8 +14,9 @@ import {
   ListPropertyKey,
   PLATFORM_CHOICES,
   PlatformChoice,
+  SubtaskIndent,
 } from "./settings";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji } from "./store";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
@@ -23,6 +24,13 @@ import { groupDescription, renderSettingPages } from "./settings-compat";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { html } from "./utilities/html-fragments";
 import type ShixuPlugin from "./main";
+
+/** Locale keys of the choices of "Subtask indentation" */
+const SUBTASK_INDENT_LABELS = {
+  "2-spaces": "settings.subtaskIndentTwoSpaces",
+  "4-spaces": "settings.subtaskIndentFourSpaces",
+  tab: "settings.subtaskIndentTab",
+} as const satisfies Record<SubtaskIndent, string>;
 
 /**
  * A translated setting description whose markup (`<code>` around literal syntax) is rendered. Interpolated values
@@ -112,6 +120,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     }
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
+    if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
     await this.plugin.saveSettings();
     await this.controlEffects[key]?.(value);
   }
@@ -272,7 +281,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Markdown fields": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
+  /** "Markdown settings": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
   private fieldDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
@@ -299,6 +308,15 @@ export class ShixuSettingTab extends PluginSettingTab {
           },
         },
         {
+          name: tr("settings.subtaskIndent"),
+          desc: trHtml("settings.subtaskIndentDesc"),
+          control: {
+            type: "dropdown",
+            key: "subtaskIndent",
+            options: Object.fromEntries(SUBTASK_INDENTS.map((i) => [i, tr(SUBTASK_INDENT_LABELS[i])])),
+          },
+        },
+        {
           name: tr("settings.storeListAppearanceInFrontmatter"),
           desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
@@ -313,7 +331,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page with the Markdown inline field names and the list property names, linked from "Markdown fields". The link
+   * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
