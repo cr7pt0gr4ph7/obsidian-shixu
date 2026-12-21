@@ -264,6 +264,16 @@ describe("commands", () => {
       expect(h.$$(".sx-batch-chk")).toHaveLength(0);
     });
 
+    // @tg: verifies:: [[openspec:commands#View commands#Switch layout in My week]]
+    it("switches My week to the timeline and back", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
+      await h.runCommand("Switch between list and board layout");
+      expect(h.saved.weekLayout).toBe("board");
+      expect(h.$(".sx-tlb")).not.toBeNull();
+      await h.runCommand("Switch between list and board layout");
+      expect(h.$(".sx-tlb")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:commands#View commands#Switch layout]]
     it("switches All to the kanban layout", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
@@ -296,8 +306,8 @@ describe("commands", () => {
 
     // @tg: verifies:: [[openspec:commands#View commands]]
     it.each([
-      ["day", true, true, false],
-      ["week", true, true, false],
+      ["day", true, true, true],
+      ["week", true, true, true],
       ["month", false, false, false],
       ["schedule", true, false, false],
       ["memos", false, false, false],

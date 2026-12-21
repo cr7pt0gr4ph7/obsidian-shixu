@@ -9,6 +9,7 @@ import { css, Harness, setup, text } from "./harness";
 
 /** A phone: a touch device with a view 400 pixels wide */
 const PHONE = { coarse: true, width: 400 };
+const cards = (h: Harness) => h.$$(".sx-day-card:not(.sx-shelf-card)");
 const isOpen = (h: Harness) => h.$(".sx-rail")!.classList.contains("is-mobile-open");
 const shown = (el: Element | null) => !!el && css(el).display !== "none";
 const taskLine = (h: Harness, title: string) => h.row(title).querySelector(":scope > .sx-task-line")!;
@@ -234,6 +235,7 @@ describe("mobile", () => {
         "Today only",
         "✓ 3 days",
         "7 days",
+        "Board layout",
         "Copy daily report",
         "Show completed",
         "Change sort (current: Priority first)",
@@ -266,6 +268,33 @@ describe("mobile", () => {
       await h.click(h.$(".sx-mobile-more-btn")!);
       await h.chooseMenu("Back to this week");
       expect(h.ctx.planOffset).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
+    it("offers Board layout after the week navigation in My week", async () => {
+      const h = await setup({ files: { Home: "" }, ...PHONE, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["Previous week", "Back to this week", "Next week", "Board layout"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout from the menu]]
+    it("shows the timeline after Board layout, then offers List layout and neither batch nor groups", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Batch edit");
+      await h.chooseMenu("Board layout");
+      expect(h.$(".sx-tlb")).not.toBeNull();
+      expect(h.saved.weekLayout).toBe("board");
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      const titles = h.menu.titles();
+      expect(titles).toContain("List layout");
+      expect(titles).not.toContain("Board layout");
+      expect(titles).not.toContain("Batch edit");
+      expect(titles).not.toContain("Show groups");
+      expect(titles).not.toContain("Hide groups");
+      await h.chooseMenu("List layout");
+      expect(h.$(".sx-tlb")).toBeNull();
+      expect(cards(h)).toHaveLength(7);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
@@ -334,6 +363,7 @@ describe("mobile", () => {
         "Today only",
         "✓ 3 days",
         "7 days",
+        "Board layout",
         "Copy daily report",
         "Show completed",
         "Change sort (current: Priority first)",

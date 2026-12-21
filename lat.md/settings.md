@@ -101,11 +101,13 @@ Loading drops malformed entries, repeated names and invalid tags, gives a contex
 
 ### View preferences
 
-Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
+Layout choices made in the view and saved as settings so they survive restarts: sort mode, "Hide completed", the layouts of "All", "My day" and "My week", the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
 
 Whether "Toggle sidebar" hid the sidebar is saved too (`sidebarHidden`, see [[view#Sidebar]]).
 
 The settings also keep automatic list colors, and colors and icons saved by earlier versions as a fallback (see [[data-model#List#List appearance]]).
+
+The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or board), each on its own and independent of the "All" layout.
 
 The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards.
 

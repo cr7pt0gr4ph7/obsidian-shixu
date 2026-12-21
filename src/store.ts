@@ -1,7 +1,7 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
-import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, parseDate, today } from "./parser/dates";
+import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
@@ -3009,6 +3009,43 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
     rescheduleTask(t, dateStr);
     await this.persist(hit.list);
+  }
+
+  /**
+   * A task dropped in the timeline on the day `dateStr`: on its hour `hour` (keeping the minutes when the task's time
+   * is already in that hour) or, with `hour` null, on the day's "All day" strip (removing the time). A multi-day task
+   * keeps its length: dragged from a day of its range (`fromDay`) it moves by the days between `fromDay` and
+   * `dateStr`, otherwise its date becomes `dateStr` and its start date moves along. The postponed count follows
+   * `postpone`, a shelved task is taken off the shelf. One undo step; nothing is written when nothing changes.
+   * Returns whether the task changed
+   */
+  // @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+  // @tg: implements:: [[openspec:planning-boards#Dropping a multi-day task in the timeline]]
+  // @tg: implements:: [[openspec:planning-boards#Shelf in the board layout]]
+  async dropInTimeline(id: string, dateStr: string, hour: number | null, fromDay: string | null = null): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit) return false;
+    const t = hit.task;
+    const shift = (d: string, n: number) => fmtDate(addDays(parseDate(d) ?? new Date(), n));
+    let due = dateStr;
+    let start = t.startDate;
+    if (t.startDate && t.due && t.startDate < t.due) {
+      const inRange = !!fromDay && fromDay >= t.startDate && fromDay <= t.due;
+      const n = inRange ? diffDays(fromDay!, dateStr) : diffDays(t.due, dateStr);
+      due = shift(t.due, n);
+      start = shift(t.startDate, n);
+    }
+    let time: string | null = null;
+    if (hour !== null) time = t.time && Number(t.time.split(":")[0]) === hour ? t.time : `${pad(hour)}:00`;
+    if (due === t.due && start === t.startDate && time === (t.time || null) && !t.shelved) return false;
+    this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
+    // Only a new date (or leaving the shelf) counts for the postponed count: a new time on the same day doesn't
+    if (due !== t.due || t.shelved) rescheduleTask(t, due);
+    t.startDate = start;
+    t.time = time;
+    await this.persist(hit.list);
+    return true;
   }
 
   /**

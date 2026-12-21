@@ -8,7 +8,7 @@ import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
-import type { BatchSelectionScope, BoardLayout } from "../settings";
+import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
 import { TaskNode, TaskStore } from "../store";
 import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
@@ -85,6 +85,8 @@ export class ShixuViewContext extends TaskHost {
   negateHeld = $state(false);
   readonly collapsedGroups = new SvelteSet<string>();
   dayProgressExpanded = $state(false);
+  /** The "All day" strip of the timeline shows all chips of every day (kept until the view is reopened) */
+  timelineStripExpanded = $state(false);
   readonly expandedDoneCols = new SvelteSet<string>();
   readonly donePageLimits = new SvelteMap<string, number>();
   /** "Statistics": the shown period (null: the current month, see `statsShownPeriod`); kept until the view closes */
@@ -414,6 +416,19 @@ export class ShixuViewContext extends TaskHost {
 
   boardLayout(): BoardLayout {
     return this.store.getSettings().boardLayout === "kanban" ? "kanban" : "list";
+  }
+
+  /** Layout of the shown planning board ("My day" or "My week"); "list" for every other section */
+  // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
+  planLayout(): PlanLayout {
+    const st = this.store.getSettings();
+    const v = this.section === "day" ? st.dayLayout : this.section === "week" ? st.weekLayout : "list";
+    return v === "board" ? "board" : "list";
+  }
+
+  /** Whether the shown section is "My day" or "My week" in the board layout (the timeline) */
+  planBoard(): boolean {
+    return this.planLayout() === "board";
   }
 
   daySpan(): 1 | 3 | 7 {

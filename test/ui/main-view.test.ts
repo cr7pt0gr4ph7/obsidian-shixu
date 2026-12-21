@@ -229,7 +229,7 @@ describe("main view", () => {
       h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more");
       const shown = (el: Element | null) => !!el && css(el).display !== "none";
       const navTexts = h.$$(".sx-nav > button", h.header).filter(shown).map((b) => text(b));
-      expect(navTexts).toEqual(["‹", "Today", "›"]);
+      expect(navTexts).toEqual(["‹", "Today", "›", "Board"]);
       expect(shown(h.$(".sx-seg-group", h.header))).toBe(true);
       expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
       expect(shown(h.$(".sx-mobile-more-btn", h.header))).toBe(true);
@@ -248,7 +248,7 @@ describe("main view", () => {
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Groups", "Batch"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Board", "Report", "Priority first", "Groups", "Batch"]);
       expect(h.$(".sx-header .sx-search")).not.toBeNull();
       expect(h.$(".sx-header .sx-hide-done-btn")?.getAttribute("aria-label")).toBe("Show completed");
       expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
@@ -326,6 +326,40 @@ describe("main view", () => {
       expect(text(h.$(".sx-header-right .sx-toggle"))).toBe("Completed only");
       expect(h.$(".sx-header-right .sx-header-add")).not.toBeNull();
       expect(h.queryByText(".sx-header button", "Batch")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header#Header of My day in the board layout]]
+    it("shows navigation, day span, List, report, sort, search, Hide completed and + but no Batch or Groups in the board layout of My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { dayLayout: "board" } });
+      const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "List", "Report", "Priority first"]);
+      expect(h.$(".sx-header .sx-search")).not.toBeNull();
+      expect(h.$(".sx-header .sx-hide-done-btn")).not.toBeNull();
+      expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header#Header of My week]]
+    it("shows the layout switch in My week and hides Batch and Groups after switching to Board", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
+      const nav = () => h.$$(".sx-header .sx-nav > button").map((b) => text(b));
+      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Priority first", "Groups", "Batch"]);
+      const sw = h.$(".sx-plan-layout-btn", h.header)!;
+      expect(sw.getAttribute("aria-label")).toBe("Switch between list and board");
+      expect(h.$(".sx-btn-ic", sw)!.dataset.icon).toBe("columns");
+      await h.click(h.button("Board", h.header));
+      expect(nav()).toEqual(["‹", "This week", "›", "List", "Priority first"]);
+      expect(h.$(".sx-btn-ic", h.$(".sx-plan-layout-btn", h.header)!)!.dataset.icon).toBe("list");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header#Groups choice is kept]]
+    it("keeps Groups on across a switch to the board layout and back", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
+      await h.click(h.button("Groups", h.header));
+      expect(h.saved.groupTasks).toBe(true);
+      await h.click(h.button("Board", h.header));
+      await h.click(h.button("List", h.header));
+      expect(h.saved.groupTasks).toBe(true);
+      expect(h.$(".sx-groups-btn", h.header)!.classList).toContain("is-active-btn");
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of All]]

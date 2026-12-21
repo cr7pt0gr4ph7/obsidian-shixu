@@ -3296,3 +3296,77 @@ Placing them like any other task: the timetable would fill with work that has to
 
 - motivated_by:: [[decisions#Blocked and waiting tasks keep their date]] {weight: primary}
 - motivated_by:: [[decisions#First fit for the timetable]]
+
+## Timeline as the board layout of My day and My week
+
+The day-and-hour timeline is the "Board" layout of "My day" and "My week", switched with the header's layout switch and saved per board, rather than a new section or a mode of "Schedule".
+
+- motivated_by:: [[decisions#One view with sections]] {weight: primary}
+
+The board shows exactly the days of the list layout, so ‹, ›, "Today" / "This week" and the day spans need no new controls. Each board has its own setting, so switching "All" to the kanban does not turn "My week" into a timeline.
+
+<option outcome="chosen">
+
+A layout of the two existing boards, sharing filters, undo, the drawer and the shelf.
+
+</option>
+
+<option outcome="rejected">
+
+A "Day" / "Week" toggle on "Schedule": it changes the time range rather than the layout, and changes what ‹ and › do.
+
+</option>
+
+<option outcome="rejected">
+
+A new sidebar section "Week timeline": one more section showing the same tasks.
+
+</option>
+
+## Chips in the timeline
+
+The timeline shows tasks as compact chips (circle and title, events also the time) instead of task rows, and opens the details in the drawer.
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: primary}
+- motivated_by:: [[decisions#First paint before all rows]] {weight: secondary}
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: secondary, note: "chips, bars and events show a ⋯ button on hover or focus"}
+
+A column can be 120 pixels wide, too narrow for meta information, subtasks and inline editing, and seven days of full rows would be the heaviest board.
+
+<consequence kind="bad">
+
+No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode.
+
+</consequence>
+
+## Hour rows grow with their events
+
+The timeline is one CSS grid whose hour rows grow to their fullest cell, so all days stay aligned and no event is hidden.
+
+A busy hour makes its row tall for the whole week; accepted until tasks have durations, which will bring fixed-height hours with positioned blocks.
+
+<option outcome="rejected" id="plus-n-popover">
+
+Fixed-height hours with a "+n" popover: closer to what durations need, but hides tasks and adds a popover.
+
+</option>
+
+<consequence kind="good">
+
+The sticky hour labels and headings work by CSS alone: the board scrolls both ways and has no padding of its own, since sticky cells keep a scroll container's padding free.
+
+</consequence>
+
+## Timeline drops move a multi-day task as a whole
+
+A drop in the timeline goes through one store operation that sets date and time and moves a multi-day task's start date by the same number of days, in one undo step.
+
+- motivated_by:: [[constraints#Tasks plugin task format]] {weight: secondary, note: "a task has a start time only, no duration"}
+
+Dragged from a day of its range, a multi-day task moves by the days between the two columns, otherwise its date becomes the drop day. A drop within the task's own hour keeps the minutes, a drop on the strip removes the time, and only a new date counts for the postponed count. A drop on a day card of the list layout still changes only the date; aligning the two is left to the user.
+
+<consequence kind="risk">
+
+Two rescheduling behaviors for multi-day tasks, board and list layout.
+
+</consequence>

@@ -18,6 +18,7 @@
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
   import ShelfCard from "./ShelfCard.svelte";
+  import TimelineBoard from "./TimelineBoard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -49,9 +50,19 @@
     });
   });
 
+  // The board layout shows the same days as a timeline (see "Planning board layouts")
+  // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
+  const timeline = $derived.by(() => {
+    void ctx.rev;
+    return ctx.planBoard();
+  });
+
   reportBoardTasks(() => ctx, () => [...days.flatMap((d) => d.rows), ...visibleShelvedRows(ctx)]);
 </script>
 
+{#if timeline}
+  <TimelineBoard {ctx} {days} />
+{:else}
 <div class="sx-stream-wrap" data-scroll-key="week:stream">
   {#each days as day (day.d)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
@@ -75,3 +86,4 @@
   <ShelfCard {ctx} />
   <OtherMatches {ctx} />
 </div>
+{/if}

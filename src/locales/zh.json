@@ -1134,7 +1134,15 @@
     "blockNotToday": "今天不做",
     "blockMenu": "在建议中移动",
     "blockRemove": "从建议中移除",
-    "proposedTime": "建议时间"
+    "proposedTime": "建议时间",
+    "allDay": "全天",
+    "boardLayout": "看板布局",
+    "listLayoutMenu": "列表布局",
+    "moreChips": "+{{n}} 项",
+    "showLess": "收起",
+    "rescheduledToTime": "已改期至 {{date}} {{time}}",
+    "continuesBefore": "之前已开始",
+    "continuesAfter": "之后仍继续"
   },
   "goals": {
     "days_one": "{{count}} 天",

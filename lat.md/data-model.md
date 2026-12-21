@@ -187,6 +187,8 @@ A task with a start date and an equal or later date. It appears on every day of 
 
 A task with only a start date appears on its start date alone.
 
+Dropped in the timeline, a multi-day task keeps its length: its start date moves with its date ([[src/store.ts#TaskStore#dropInTimeline]]). A drop on a day card of the list layout changes only the date.
+
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#Multi-day progress badge]]
 
@@ -241,7 +243,7 @@ The quadrants are Ⅰ important and urgent, Ⅱ important only, Ⅲ urgent only 
 
 Top-level tasks set aside from the days of "My day" and "My week", marked shelved with `[shelved::yes]` or the `📑` shorthand. They are shown in the "Shelved tasks" card below the days of both boards, whatever their date.
 
-Shelving only adds or removes the mark: the date and every other attribute stay, and auto-postpone skips shelved tasks. Moving a shelved task to a day takes it off the shelf. Other boards show shelved tasks as usual. See [[decisions#Shelving keeps the date]].
+Shelving only adds or removes the mark: the date and every other attribute stay, and auto-postpone skips shelved tasks. Moving a shelved task to a day, also to a day or hour of the timeline, takes it off the shelf; the timeline never shows shelved tasks in its columns. Other boards show shelved tasks as usual. See [[decisions#Shelving keeps the date]].
 
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
 - defines:: [[openspec:planning-boards#Shelving from My day and My week]]

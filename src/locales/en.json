@@ -1200,7 +1200,15 @@
     "blockNotToday": "Not today",
     "blockMenu": "Move in the proposal",
     "blockRemove": "Remove from the proposal",
-    "proposedTime": "Proposed time"
+    "proposedTime": "Proposed time",
+    "allDay": "All day",
+    "boardLayout": "Board layout",
+    "listLayoutMenu": "List layout",
+    "moreChips": "+{{n}} more",
+    "showLess": "Show less",
+    "rescheduledToTime": "Rescheduled to {{date}}, {{time}}",
+    "continuesBefore": "Continues before",
+    "continuesAfter": "Continues after"
   },
   "goals": {
     "days_one": "{{count}} day",

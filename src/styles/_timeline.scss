@@ -1,0 +1,407 @@
+// Timeline: the board layout of "My day" and "My week". One CSS grid: a column for the hour labels and one per day,
+// a row for the headings, one for the "All day" strip and one per hour. A cell's events make its row as tall as
+// the fullest cell of that hour, so the rows of all days stay aligned. The board scrolls both ways: the hour labels
+// stick to the left edge, the headings to the top (below the filter bar lying over the board).
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+// @tg: implements:: [[openspec:planning-boards#Timeline in narrow panes]]
+// The board has no padding here: sticky cells stick to the edges of the scroll container's padding box minus its
+// padding, so scrolled content would show in the padding. The timeline pads itself instead
+.sx-board.sx-timeline-board {
+  display: block;
+  overflow: auto;
+  padding: 0 !important;
+  // The shelf below the grid is as wide as the board (100cqw), however far the grid is scrolled sideways
+  container-type: inline-size;
+  @include contain-scroll;
+  @include phone {
+    padding: 0 !important;
+  }
+}
+
+// As wide as the board, or as wide as the day columns need: the board then scrolls sideways, and the shelf below the
+// grid stays in place (sticky) across that whole width
+.sx-tlb {
+  --sx-tlb-label-w: 52px;
+  --sx-tlb-col-min: 120px;
+  --sx-tlb-pad-x: 24px;
+  --sx-tlb-line: color-mix(in srgb, var(--sx-border) 65%, transparent);
+  box-sizing: border-box;
+  width: max(100%, calc(var(--sx-tlb-label-w) + var(--sx-tlb-days, 7) * var(--sx-tlb-col-min) + 2 * var(--sx-tlb-pad-x)));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(14px + var(--sx-filterbar-h, 0px)) var(--sx-tlb-pad-x) 28px;
+  @include phone {
+    --sx-tlb-label-w: 44px;
+    --sx-tlb-pad-x: 10px;
+    padding-bottom: 96px;
+  }
+}
+
+.sx-tlb-grid {
+  display: grid;
+  @include card-surface;
+  border-radius: 14px;
+  background: var(--sx-card);
+  .theme-dark & {
+    @include card-surface-dark;
+  }
+}
+
+// Sticky cells need an opaque background
+.sx-tlb-corner,
+.sx-tlb-head,
+.sx-tlb-strip-label,
+.sx-tlb-label {
+  background: var(--sx-card);
+  .theme-dark & {
+    background: #1e2028;
+  }
+}
+
+.sx-tlb-corner,
+.sx-tlb-head {
+  position: sticky;
+  top: var(--sx-filterbar-h, 0px);
+  z-index: 6;
+  border-bottom: 1px solid var(--sx-border);
+}
+
+.sx-tlb-corner,
+.sx-tlb-strip-label,
+.sx-tlb-label {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  border-right: 1px solid var(--sx-tlb-line);
+}
+
+.sx-tlb-corner {
+  z-index: 7;
+  border-top-left-radius: 14px;
+}
+
+.sx-tlb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 8px 10px;
+  border-left: 1px solid var(--sx-tlb-line);
+  &.is-today {
+    box-shadow: inset 0 -2px 0 var(--sx-primary);
+    .sx-tlb-head-title {
+      color: var(--sx-primary);
+    }
+  }
+}
+
+// Up to two lines, so that weekday and date fit a narrow column next to the count and `+`
+.sx-tlb-head-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+}
+
+.sx-tlb-strip-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 7px 6px 0 0;
+  font-size: 10.5px;
+  color: var(--sx-meta-ink);
+  border-bottom: 1px solid var(--sx-border);
+  text-align: right;
+}
+
+.sx-root button.sx-tlb-less,
+.sx-root button.sx-tlb-more-chips {
+  height: auto;
+  min-height: 0;
+  padding: 1px 4px;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--sx-primary);
+  font-size: 11px;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// The strip is a grid of its own with the same day columns, so bars can span several of them
+.sx-tlb-strip {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-auto-rows: auto;
+  border-bottom: 1px solid var(--sx-border);
+  min-width: 0;
+}
+
+.sx-tlb-strip-day {
+  border-left: 1px solid var(--sx-tlb-line);
+  min-height: 34px;
+  cursor: pointer;
+  &.is-today {
+    background: color-mix(in srgb, var(--sx-primary) 4%, transparent);
+  }
+  &:hover {
+    background: color-mix(in srgb, var(--sx-primary) 5%, transparent);
+  }
+  &.is-drag-over {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  }
+}
+
+// Above the day's background, which takes clicks and drops on the empty part of the strip
+.sx-tlb-chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 5px 5px;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+  > .sx-tlb-more-chips {
+    align-self: flex-start;
+  }
+}
+
+.sx-tlb-label {
+  padding: 4px 6px 0 0;
+  text-align: right;
+  font-size: 11px;
+  font-family: var(--font-monospace, monospace);
+  color: var(--sx-meta-ink);
+  border-bottom: 1px solid var(--sx-tlb-line);
+  user-select: none;
+  &.is-now-hour {
+    color: var(--sx-red);
+    font-weight: 700;
+  }
+}
+
+.sx-tlb-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 5px;
+  border-left: 1px solid var(--sx-tlb-line);
+  border-bottom: 1px solid var(--sx-tlb-line);
+  cursor: pointer;
+  &.is-today {
+    background: color-mix(in srgb, var(--sx-primary) 3%, transparent);
+  }
+  &:hover {
+    background: color-mix(in srgb, var(--sx-primary) 5%, transparent);
+  }
+  &.is-drag-over {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  }
+}
+
+.sx-tlb-nowline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--sx-red);
+  pointer-events: none;
+  z-index: 4;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sx-red);
+  }
+}
+
+// Chips, bars and events: circle, (time,) title on one line, in the list's color
+.sx-tlb-item {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border-left: 3px solid var(--sx-c, var(--sx-primary));
+  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 11%, var(--sx-card));
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--sx-title-ink);
+  cursor: pointer;
+  &.is-done {
+    opacity: 0.55;
+    .sx-tlb-title {
+      text-decoration: line-through;
+    }
+  }
+  &.is-selected {
+    outline: 2px solid var(--sx-primary);
+    outline-offset: -1px;
+  }
+  &.is-dragging {
+    opacity: 0.4;
+  }
+  &:focus-visible {
+    @include focus-glow;
+  }
+}
+
+.sx-root .sx-tlb-item > button.sx-circle {
+  width: 13px;
+  height: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  margin: 0;
+  border-width: 1.5px;
+  font-size: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.sx-root .sx-tlb-item.is-done > button.sx-circle:not(.clickable-icon) {
+  background-color: var(--sx-c, var(--sx-primary));
+  color: #fff;
+}
+
+.sx-tlb-time {
+  flex: none;
+  font-family: var(--font-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-tlb-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The `⋯` button: an overlay at the item's right end on hover or focus, as on task rows
+// @tg: implements:: [[decisions#Menu button for every context menu]]
+.sx-root button.sx-tlb-more {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: inline-flex;
+  opacity: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-muted);
+  cursor: pointer;
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  &:hover {
+    color: var(--text-normal);
+  }
+}
+
+.sx-root .sx-tlb-item:hover > button.sx-tlb-more,
+.sx-root .sx-tlb-item:focus-within > button.sx-tlb-more {
+  opacity: 1;
+}
+
+@include phone {
+  .sx-root .sx-tlb-item > button.sx-tlb-more {
+    display: none !important;
+  }
+}
+
+// A bar spans the columns of its days, at the top of the strip; its days are transparent targets that tell which
+// day a drag starts from
+.sx-tlb-bar {
+  margin: 4px 5px 0;
+  z-index: 2;
+  &.continues-before {
+    margin-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  &.continues-after {
+    margin-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  > .sx-tlb-title {
+    pointer-events: none;
+  }
+}
+
+.sx-tlb-bar-days {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 1;
+  > .sx-tlb-bar-day {
+    flex: 1;
+  }
+}
+
+.sx-tlb-cont {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  color: var(--sx-meta-ink);
+  font-weight: 700;
+}
+
+// Shelf and "Matches in other views" below the grid: as wide as the board, kept in place while the grid scrolls sideways
+.sx-tlb-below {
+  position: sticky;
+  left: var(--sx-tlb-pad-x);
+  width: calc(100cqw - 2 * var(--sx-tlb-pad-x));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  &:empty {
+    display: none;
+  }
+}

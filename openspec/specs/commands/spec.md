@@ -198,6 +198,11 @@ board layout" outside "All", and "Undo last change" while there is nothing to un
 - **WHEN** the user runs "Switch between list and board layout"
 - **THEN** the kanban layout is shown
 
+#### Scenario: Switch layout in My week
+- **GIVEN** "My week" is shown in the list layout
+- **WHEN** the user runs "Switch between list and board layout"
+- **THEN** the timeline is shown (see planning-boards "Planning board layouts")
+
 #### Scenario: Undo
 - **GIVEN** the user just deleted the task `Pay rent`
 - **WHEN** the user runs "Undo last change"
