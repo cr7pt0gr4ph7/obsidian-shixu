@@ -96,6 +96,7 @@
     new ListAppearanceModal(ctx.app, ctx.store, list.name).open();
   }
 
+  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
