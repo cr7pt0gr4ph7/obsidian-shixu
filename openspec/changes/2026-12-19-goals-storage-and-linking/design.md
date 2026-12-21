@@ -43,6 +43,21 @@ Rejected: a plain-text value (`[goal::Ship v2]`) is shorter but is no link, so a
 the plugin to rewrite list files. It is still read ([[decisions#Read leniently, write canonically]])
 and written back as a wikilink.
 
+### `🏁[[Name]]` is the emoji shorthand of the goal field
+
+With "Use emoji shorthands" on, each goal link is written as `🏁[[Ship v2]]`; both forms are always
+read, like `⏫` and `[important::yes]`. Chosen by the user. One field with several comma-separated
+links (`[goal::[[A]], [[B]]]`, a Dataview list value) is read as well; the plugin writes one field
+per goal.
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+Consequence (risk): the Tasks plugin uses `🏁` for its "on completion" action (`🏁 delete`, `🏁 keep`).
+Shixu reads `🏁` as a goal only when a wikilink follows, and leaves `🏁 delete` in the title as
+today. How the Tasks plugin treats a line with `🏁[[Name]]` must be checked in Obsidian before the
+shorthand ships (task 3.4).
+
 ### A task can name several goals
 
 The field may appear several times in a line; each is one link. Chosen by the user over "one goal per
@@ -86,8 +101,10 @@ Like "New list" in the list input, also in the "New task" dialog.
 - [[constraints#Portable file names]] binds goal names. Wikilink syntax adds `#`, `^`, `[` and `]`,
   which would cut or break the link. This is a new constraint to record: "Wikilink target syntax"
   (source: Obsidian internal links), constraining [[openspec:goals#Goal names]].
+- [[constraints#Tasks plugin task format]]: `🏁` already has a meaning there ("on completion"); see
+  the decision above. The constraint section should name it when this change is recorded.
 - [[constraints#Obsidian tag syntax]]: a `#word` after a space inside a wikilink would be read as a
-  tag; the goal field is taken out of the line before tags are read, and goal names cannot contain `#`.
+  tag; goal fields and shorthands are taken out of the line before tags are read, and goal names cannot contain `#`.
 
 ## Risks / Trade-offs
 

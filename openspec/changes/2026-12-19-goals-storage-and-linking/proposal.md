@@ -15,6 +15,8 @@ and a measure updated by hand follow in their own changes.
 - A task or subtask links to a goal with a wikilink in an inline field,
   `- [ ] Write release notes [goal::[[Ship v2]]]`. A line can name several goals. The link is a real
   Obsidian link, so the goal note lists its tasks under "Backlinks".
+- With "Use emoji shorthands" on, goal links are written as `🏁[[Ship v2]]`, one per goal. Both
+  forms are always read, and one field may list several links, `[goal::[[Ship v2]], [[Learn Rust]]]`.
 - Task rows show a chip per goal (`◎ Ship v2`) after the tags.
 - The detail drawer and the "New task" dialog get a "Goals" input with suggestions and "New goal",
   which creates the goal note at once.
@@ -36,7 +38,8 @@ filtering by goal and setting goals from the task menu or in batch mode
 
 ### Modified Capabilities
 
-- `task-file-format`: new requirement "Goal field" for `[goal::[[Name]]]` in task lines.
+- `task-file-format`: new requirements "Goal field" for `[goal::[[Name]]]` and "Goal emoji shorthand"
+  for `🏁[[Name]]` in task lines.
 - `settings`: new requirements "Goal folder setting", "Goal field and property name settings" and
   "Initial goal settings".
 - `memos`: new requirement "Goal notes are not memos".
@@ -46,7 +49,7 @@ filtering by goal and setting goals from the task menu or in batch mode
 ## Impact
 
 - Users: a new folder appears in the vault once the first goal is created. Lines that already
-  contain a hand-typed `[goal::[[Name]]]` lose it from the title and show a chip; the field moves to
+  contain a hand-typed `[goal::[[Name]]]` or `🏁[[Name]]` lose it from the title and show a chip; the field moves to
   its fixed place in the line the next time the list is saved.
 - Code: `src/store.ts` (`parseTaskLine`, `serializeTask`, the field name patterns, a goal index read
   from the goal folder next to the memo index), `src/settings.ts`, `src/settings-compat.ts`,
@@ -61,14 +64,16 @@ filtering by goal and setting goals from the task menu or in batch mode
   [[decisions#Read leniently, write canonically]], [[decisions#Settings never rewrite list files]],
   [[decisions#Freeze defaults on first launch]], [[decisions#New lists from the list input right away]],
   [[decisions#Next occurrence as a new copy]], [[decisions#Task identity from content]],
-  [[constraints#Inline field syntax]], [[constraints#Obsidian tag syntax]],
+  [[constraints#Inline field syntax]], [[constraints#Tasks plugin task format]],
+  [[constraints#Obsidian tag syntax]],
   [[constraints#Portable file names]], [[constraints#Vault files change outside the plugin]].
 - Requirements added: [[openspec:goals#Goal notes]], [[openspec:goals#Goal properties]],
   [[openspec:goals#Goal period]], [[openspec:goals#Goal state]], [[openspec:goals#Goal names]],
   [[openspec:goals#Goal links of a task]], [[openspec:goals#Goal chips on task rows]],
   [[openspec:goals#Goals in the drawer]], [[openspec:goals#Goal suggestions]],
   [[openspec:goals#Goals in the new task dialog]], [[openspec:goals#Goal notes change outside the plugin]],
-  [[openspec:task-file-format#Goal field]], [[openspec:settings#Goal folder setting]],
+  [[openspec:task-file-format#Goal field]], [[openspec:task-file-format#Goal emoji shorthand]],
+  [[openspec:settings#Goal folder setting]],
   [[openspec:settings#Goal field and property name settings]], [[openspec:settings#Initial goal settings]],
   [[openspec:memos#Goal notes are not memos]], [[openspec:task-lists#Goal notes are not lists]],
   [[openspec:task-operations#Next occurrence keeps goals]].

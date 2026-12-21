@@ -34,7 +34,12 @@
       unit tests for "Goal links of a task" with a fake vault.
 - [ ] 3.3 Keep goals on the next occurrence of a repeating task. Verify: a unit test for each
       scenario of "Next occurrence keeps goals".
-- [ ] 3.4 Annotate with `@tg: implements::` for [[openspec:task-file-format#Goal field]],
+- [ ] 3.4 Read `🏁[[Name]]` and write it when "Use emoji shorthands" is on; stop a custom repeat rule
+      at `🏁`. Verify: unit tests for every scenario of "Goal emoji shorthand" and a file change
+      fixture with shorthands on. In Obsidian with the Tasks plugin enabled, check that a line with
+      `🏁[[Name]]` keeps its dates and status in Tasks queries, and report the result.
+- [ ] 3.5 Annotate with `@tg: implements::` for [[openspec:task-file-format#Goal field]],
+      [[openspec:task-file-format#Goal emoji shorthand]],
       [[openspec:goals#Goal links of a task]] and [[openspec:task-operations#Next occurrence keeps goals]],
       and each test with `@tg: verifies::`.
 
