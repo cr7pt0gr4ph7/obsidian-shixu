@@ -75,20 +75,20 @@ grouping rules. They should share one language instead of each growing its own f
 - `search-query`: the query language. Its syntax, the meaning of every term and operator, date
   values, how a query is tested against tasks and subtasks, the problems reported for a text that
   cannot be read, the tree form with its canonical text and the round trip between them, and the
-  functions offered to other features and plugins.
+  functions offered to other plugins as `app.plugins.plugins.shixu.api` (`parseQuery`,
+  `serializeQuery`, `queryTasks`).
 
 ### Modified Capabilities
 
 - `main-view`:
-  - "Search": the box takes a query; several words must all match; a problem is shown below the
-    box; the operator list of the empty box.
+  - "Search": the box takes a query; several words must all match; query and filters are combined.
   - "Hide completed tasks": which queries show closed tasks.
   - "Matches in other views": matches of the whole query.
-  - "Escape key": Escape closes the operator list before it clears the search.
+  - "Escape key": Escape closes the operator list before it leaves the search box.
+  - New: "Search problems" (the line below the box) and "Search operator list" (the list shown for
+    the empty box). Both cover phones and both interface languages, so `mobile` and `localization`
+    need no change of their own.
 - `memos`: "Memo list" (which parts of a query filter memo names).
-- `mobile`: the operator list and the problem line in the single-row header.
-- `localization`: the texts of problems and of the operator list in both languages, with English
-  operator names.
 
 ## Dependencies
 

@@ -1,0 +1,520 @@
+## ADDED Requirements
+
+### Requirement: Words and phrases
+
+In a query, the plugin SHALL read a run of characters without whitespace as a word and text in
+double quotes as a phrase, in which `\"` stands for a quote and `\\` for a backslash. A word or
+phrase SHALL match a task whose title, one of whose note lines, one of whose tags written with its
+`#`, or whose list's name contains the text, ignoring case. Outside quotes a backslash SHALL make
+the next character an ordinary one. An empty query SHALL match every task.
+
+#### Scenario: Word in each place
+- **GIVEN** a task `Call bank` with the note `ask about invoice`, a task `Pay` tagged `#invoices` and a task `Review` in the list `Invoices`
+- **WHEN** the query is `INVOICE`
+- **THEN** all three tasks match
+
+#### Scenario: Phrase
+- **GIVEN** the tasks `Pay invoice today` and `Invoice to pay`
+- **WHEN** the query is `"pay invoice"`
+- **THEN** only `Pay invoice today` matches
+
+#### Scenario: Quote inside a phrase
+- **GIVEN** the task `Read "Dune"`
+- **WHEN** the query is `"read \"dune\""`
+- **THEN** the task matches
+
+#### Scenario: Special characters as text
+- **GIVEN** the tasks `Check status:open filter` and `Cool to -1 degrees`
+- **THEN** the query `"status:open"` matches only the first, and `\-1` and `"-1"` only the second
+
+#### Scenario: Empty query
+- **WHEN** the query is empty or only spaces
+- **THEN** every task matches
+
+### Requirement: Combining terms
+
+Terms separated by whitespace SHALL all have to match. `OR` in capital letters between terms SHALL
+match when either side does, and SHALL bind weaker than whitespace. A `-` directly before a term
+SHALL match when the term does not. Parentheses SHALL group terms. A quote, parenthesis or square
+bracket that is still open at the end of the query SHALL be read as closed there.
+
+#### Scenario: All words
+- **GIVEN** a task `Invoice for March` with the note `pay by Friday` and a task `Pay rent`
+- **WHEN** the query is `pay invoice`
+- **THEN** only `Invoice for March` matches
+
+#### Scenario: Either word
+- **GIVEN** the tasks `Send invoice`, `File receipt` and `Call bank`
+- **WHEN** the query is `invoice OR receipt`
+- **THEN** `Send invoice` and `File receipt` match
+
+#### Scenario: OR binds weaker than a space
+- **GIVEN** the tasks `Pay invoice`, `Send receipt`, `Pay receipt`
+- **WHEN** the query is `pay invoice OR send receipt`
+- **THEN** `Pay invoice` and `Send receipt` match
+- **WHEN** the query is `pay (invoice OR send) receipt`
+- **THEN** no task matches
+
+#### Scenario: Exclusion
+- **GIVEN** the tasks `Invoice paid`, `Invoice open` and `Rent paid`
+- **THEN** the query `invoice -paid` matches only `Invoice open`, and `-(invoice paid)` matches `Invoice open` and `Rent paid`
+
+#### Scenario: Lowercase or
+- **GIVEN** the task `Black or white`
+- **WHEN** the query is `black or white`
+- **THEN** the task matches, with `or` read as a word
+
+#### Scenario: Open parenthesis
+- **GIVEN** the tasks `Call bank` and `Call tax office`
+- **WHEN** the query is `call (bank OR tax`
+- **THEN** both match
+
+### Requirement: Regular expressions
+
+A term that starts with `/` and runs to the next `/` not preceded by a backslash SHALL be read as a
+JavaScript regular expression and tested against the same places as a word, ignoring case. A slash
+inside a word SHALL NOT start one.
+
+#### Scenario: Regular expression
+- **GIVEN** the tasks `Release v2.10` and `Release notes`
+- **WHEN** the query is `/v\d+\.\d+/`
+- **THEN** only `Release v2.10` matches
+
+#### Scenario: Slash inside a word
+- **GIVEN** the task `Compare a/b/c`
+- **WHEN** the query is `a/b/c`
+- **THEN** the task matches
+
+### Requirement: Operators
+
+An operator SHALL be one of the names of this specification directly followed by `:` and a value,
+with no space around the colon. Names and fixed values SHALL ignore case. A value SHALL be a word, a
+phrase, a regular expression, or for operators that take a query a group in parentheses. A word
+with a colon whose first part is not an operator name SHALL be read as a word. Operator names SHALL
+be English.
+
+#### Scenario: Value with spaces
+- **GIVEN** the lists `Side projects` and `Side`
+- **WHEN** the query is `list:"Side projects"`
+- **THEN** only the tasks of `Side projects` match
+
+#### Scenario: Not an operator
+- **GIVEN** the tasks `Meeting at 10:30` and `See https://example.com`
+- **THEN** the query `10:30` matches the first and `https://example.com` the second
+
+#### Scenario: Case of names
+- **WHEN** the query is `Status:Open`
+- **THEN** it means the same as `status:open`
+
+#### Scenario: No Chinese operator names
+- **GIVEN** the task `标签:#工作 说明`
+- **WHEN** the query is `标签:#工作`
+- **THEN** it is read as a word and matches that task
+
+### Requirement: Text operators
+
+`title:` and `note:` SHALL match their value in the title or in the note only, and `content:` in
+either but not in tags or the list's name. `line:` SHALL match when its whole value matches within
+the title or within a single note line. `match-case:` SHALL match its value with upper and lower
+case as written, `ignore-case:` ignoring case. These operators SHALL take a word, a phrase, a
+regular expression or a group.
+
+#### Scenario: Title and note
+- **GIVEN** a task `Call bank` with the note `ask about invoice`
+- **THEN** `title:bank` and `note:invoice` match it, and `title:invoice` and `note:bank` do not
+
+#### Scenario: Content leaves out tags and list
+- **GIVEN** the task `Send invoice` in the list `Work`, and the task `Review` with the note `see invoice` and the task `Pay` in the list `Invoices`
+- **WHEN** the query is `content:invoice`
+- **THEN** `Send invoice` and `Review` match, and `Pay` does not
+
+#### Scenario: Same line
+- **GIVEN** a task `Ask bank` with the note line `invoice missing` and a task `Ask about invoice`
+- **WHEN** the query is `line:(ask invoice)`
+- **THEN** only `Ask about invoice` matches
+
+#### Scenario: Case
+- **GIVEN** the tasks `Update API docs` and `Visit apiary`
+- **THEN** `match-case:API` matches only the first, and `api` both
+
+#### Scenario: Group as value
+- **GIVEN** the tasks `Call bank`, `Call tax office` and `Bank holiday`
+- **WHEN** the query is `title:(call (bank OR tax))`
+- **THEN** `Call bank` and `Call tax office` match
+
+### Requirement: List and tag operators
+
+`list:` SHALL match the tasks of the list whose name equals its value, ignoring case, or matches its
+regular expression. `file:` SHALL match when the list's file name without extension contains the
+value, `path:` when the list file's vault path does. `tag:` SHALL match a task that has exactly the
+named tag, ignoring case, with or without `#` in the value; with a `/` at the end of the value it
+SHALL instead match a task with a tag nested below the named one. The value of `tag:` SHALL be a tag
+as Obsidian defines it.
+
+#### Scenario: List by name
+- **GIVEN** the lists `Work` and `Homework`
+- **WHEN** the query is `list:work`
+- **THEN** only the tasks of `Work` match
+
+#### Scenario: File and path
+- **GIVEN** the list files `Shixu/Projects/Alpha.md` and `Shixu/Home.md`
+- **THEN** `path:Projects/` matches the tasks of `Alpha`, and `file:ho` those of `Home`
+
+#### Scenario: Exact tag
+- **GIVEN** the tasks `a #work`, `b #work/client` and `c #homework`
+- **THEN** `tag:#work` and `tag:work` match only `a`
+
+#### Scenario: Nested tags
+- **GIVEN** the tasks `a #work`, `b #work/client` and `c #work/client/acme`
+- **THEN** `tag:#work/` matches `b` and `c`, and `tag:#work OR tag:#work/` all three
+
+### Requirement: Status and flag operators
+
+`status:` SHALL take `open`, `done`, `failed` and `closed` (done or failed). `is:` SHALL take the
+same four values with the same meaning, and `important`, `urgent`, `repeating` (has a repeat rule),
+`shelved`, `postponed` (postponed at least once), `overdue` (open, with a date before today) and
+`subtask` (has a parent task). `has:` SHALL take `note`, `subtasks` or `subtask` (at least one direct
+subtask), `tag` or `tags` (any tag), `date`, `start` and `time`.
+
+#### Scenario: Status
+- **GIVEN** the tasks `- [ ] a`, `- [x] b` and `- [-] c`
+- **THEN** `status:open` matches `a`, `status:done` matches `b`, `status:failed` matches `c`, and `status:closed` matches `b` and `c`
+
+#### Scenario: Status through is
+- **GIVEN** the tasks `- [ ] a` and `- [x] b`
+- **THEN** `is:done` matches `b` and `-is:open` matches `b`
+
+#### Scenario: Flags
+- **GIVEN** today is 2026-12-19 and the tasks `- [ ] a [important::yes]`, `- [ ] b 🔁 every week 📅 2026-12-20`, `- [ ] c 📅 2026-12-18` and `- [x] d 📅 2026-12-18 ✅ 2026-12-18`
+- **THEN** `is:important` matches `a`, `is:repeating` matches `b`, and `is:overdue` matches only `c`
+
+#### Scenario: Presence
+- **GIVEN** the tasks `- [ ] a ⏰ 09:00 📅 2026-12-20`, `- [ ] b #x` and `- [ ] c` with the subtask `- [ ] d`
+- **THEN** `has:time` and `has:date` match `a`, `has:tag` and `has:tags` match `b`, `has:subtasks` and `has:subtask` match `c`, and `is:subtask` matches `d`
+
+### Requirement: Number operators
+
+`postponed:` SHALL compare how often a task was postponed, `subtasks:` the number of its direct
+subtasks, open and closed. The value SHALL be a whole number, a comparison with `<`, `<=`, `>` or
+`>=`, or a range `a..b` including both ends. `repeat:` SHALL match a task that has a repeat rule
+whose text contains the value.
+
+#### Scenario: Comparison
+- **GIVEN** the tasks `a [postponed::1]`, `b [postponed::3]` and `c`
+- **THEN** `postponed:>2` matches `b`, `postponed:1` matches `a`, and `postponed:0` matches `c`
+
+#### Scenario: Range of subtasks
+- **GIVEN** a task `a` with two subtasks and a task `b` with six
+- **WHEN** the query is `subtasks:2..5`
+- **THEN** only `a` matches
+
+#### Scenario: Repeat rule
+- **GIVEN** the tasks `a 🔁 every week`, `b 🔁 every 2 weeks` and `c 🔁 every month`
+- **THEN** `repeat:week` matches `a` and `b`, and `repeat:"every week"` only `a`
+
+### Requirement: Date operators
+
+`date:` SHALL look at the days a task is planned for: from its start date to its date, or its date
+alone; a task without a date has none, even with a start date. `start:`, `completed:` and
+`created:` SHALL look at the start date, the day of completion or failure, and the creation date. A
+day, period or range as value SHALL match when it shares at least one day with the task's days; a
+comparison SHALL compare the single date, for `date:` the task's date. `none` SHALL match a task
+without that date and `any` one with it. The plugin SHALL NOT offer a `due:` operator.
+
+#### Scenario: Planned span
+- **GIVEN** today is 2026-12-19 and the tasks `a 🛫 2026-12-17 📅 2026-12-21`, `b 📅 2026-12-19` and `c 📅 2026-12-20`
+- **WHEN** the query is `date:today`
+- **THEN** `a` and `b` match
+
+#### Scenario: Comparison uses the date
+- **GIVEN** today is 2026-12-19 and the tasks `a 🛫 2026-12-17 📅 2026-12-21` and `b 📅 2026-12-18`
+- **WHEN** the query is `date:<today`
+- **THEN** only `b` matches
+
+#### Scenario: Other dates
+- **GIVEN** today is 2026-12-19 and the tasks `- [x] a ✅ 2026-12-10`, `- [-] b ❌ 2026-12-19` and `- [ ] c ➕ 2026-11-01`
+- **THEN** `completed:today` matches `b`, `completed:<today` matches `a`, and `created:2026-11` matches `c`
+
+#### Scenario: None and any
+- **GIVEN** the tasks `a 📅 2026-12-19`, `b 🛫 2026-12-19` and `c`
+- **THEN** `date:none` matches `b` and `c`, `date:any` matches `a`, and `start:any` matches `b`
+
+#### Scenario: No due operator
+- **GIVEN** the task `Check due:today label`
+- **WHEN** the query is `due:today`
+- **THEN** it is read as a word and matches that task
+
+### Requirement: Date values
+
+A date value SHALL be one of the following, relative values being worked out against the current
+day whenever the query is evaluated. Weeks SHALL run from Monday to Sunday. Words separated by
+spaces in the table SHALL also be accepted joined by hyphens, and the hyphenated form in quotes
+with spaces.
+
+| Value | Days |
+| --- | --- |
+| `YYYY-MM-DD` | That day |
+| `today`, `tomorrow`, `yesterday` | Relative to today |
+| The weekday, weekend and end-of-month words of quick-add-parsing "Dates" and "Weekday dates", in English and Chinese | As quick add resolves them |
+| `M/D` | That day in the current year |
+| `+Nd`, `-Nd`, `+Nw`, `-Nw`, `+Nm`, `-Nm` | Today plus or minus N days, weeks or months (clamped to the end of the month) |
+| `this-week`, `next-week`, `last-week` | That calendar week |
+| `this-month`, `next-month`, `last-month`, `this-year`, `next-year`, `last-year` | That calendar month or year |
+| `next-Nd`, `next-Nw`, `next-Nm` | Today up to the day N days, weeks or months ahead |
+| `last-Nd`, `last-Nw`, `last-Nm` | The day N days, weeks or months ago up to today |
+| `YYYY-MM`, `YYYY` | That month or year |
+| `<day`, `<=day`, `>day`, `>=day` | Before, up to, after, from that day |
+| `day..day` | From the first to the second day, both included; nothing if the second is earlier |
+| `none`, `any` | No date, any date |
+
+#### Scenario: Periods
+- **GIVEN** today is Saturday, 2026-12-19, and tasks dated 2026-12-13, 2026-12-14, 2026-12-20 and 2026-12-21
+- **THEN** `date:this-week` matches those of 2026-12-14 and 2026-12-20, `date:next-week` that of 2026-12-21 and `date:last-week` that of 2026-12-13
+
+#### Scenario: Offsets and counted periods
+- **GIVEN** today is 2026-12-19 and tasks dated 2026-12-19, 2026-12-26 and 2026-12-27
+- **THEN** `date:+7d` matches that of 2026-12-26, `date:next-7d` those of 2026-12-19 and 2026-12-26, and `date:today..+8d` all three
+
+#### Scenario: Weekday words
+- **GIVEN** today is Saturday, 2026-12-19, and tasks dated 2026-12-25 and 2026-12-31
+- **THEN** `date:friday`, `date:next-friday`, `date:"next friday"` and `date:下周五` match that of 2026-12-25, and `date:月底` and `date:end-of-month` that of 2026-12-31
+
+#### Scenario: Month and day
+- **GIVEN** today is 2026-12-19 and tasks dated 2026-01-05 and 2027-01-05
+- **WHEN** the query is `date:1/5`
+- **THEN** only that of 2026-01-05 matches
+
+#### Scenario: Month and year
+- **GIVEN** tasks completed on 2026-11-30 and 2026-12-01
+- **THEN** `completed:2026-12` matches the second and `completed:2026` both
+
+#### Scenario: Day change
+- **GIVEN** a view left open with the search `date:today` and a task dated 2026-12-20
+- **WHEN** the day changes from 2026-12-19 to 2026-12-20
+- **THEN** the task is shown
+
+### Requirement: Fields in square brackets
+
+The plugin SHALL read `[field]`, `[field:value]` and `[field::value]` as the operator for that
+field: `important`, `urgent` and `shelved` as the flags of `is:`, `postponed` and `subtasks` as
+numbers, `date`, `start`, `completed` and `created` as dates. A field name SHALL be looked up as in
+a task line: the configured field name first, then the built-in English and Chinese names, a
+configured name shadowing a built-in one. For a flag, no value or the configured or built-in word
+for "yes" SHALL mean the flag is set, and `null` or `no` that it is not.
+
+#### Scenario: Same as the operators
+- **WHEN** a query uses square brackets
+- **THEN** `[important]` means the same as `is:important`, `[postponed:>2]` as `postponed:>2`, `[date:<today]` as `date:<today` and `[shelved:null]` as `-is:shelved`
+
+#### Scenario: Copied from a task line
+- **GIVEN** the tasks `a [important::yes]` and `b`
+- **WHEN** the query is `[important::yes]`
+- **THEN** only `a` matches
+
+#### Scenario: Configured and built-in names
+- **GIVEN** the field name for "important" is configured as `prio`, and the tasks `a [prio::yes]` and `b`
+- **THEN** `[prio]`, `[重要]` and `[important]` match only `a`
+
+### Requirement: Obsidian task operators
+
+`task:` SHALL match its value as a query, `task-todo:` its value on open tasks only, and
+`task-done:` its value on completed or failed tasks only.
+
+#### Scenario: Task operators
+- **GIVEN** the tasks `- [ ] Call bank`, `- [x] Call tax office` and `- [ ] Email bank`
+- **THEN** `task:call` matches the first two, `task-todo:call` the first, and `task-done:(call OR email)` the second
+
+### Requirement: Subtasks in queries
+
+A query SHALL be tested against a task or subtask on its own, with its own title, note, tags, flags
+and dates and the list it is in. The view and the query function SHALL show a top-level task when it
+or any task below it matches the whole query.
+
+#### Scenario: Subtask matches
+- **GIVEN** the task `Taxes` with the subtask `Send invoice #x`
+- **THEN** `invoice` and `tag:#x` show `Taxes`
+
+#### Scenario: Terms on the same task
+- **GIVEN** the completed task `Call bank` with the open subtask `Write letter`
+- **WHEN** the query is `call status:open`
+- **THEN** `Call bank` is not shown
+
+#### Scenario: Exclusion looks at one task
+- **GIVEN** the task `a #x` and the task `b` with the subtask `c #x`
+- **WHEN** the query is `-tag:#x`
+- **THEN** `b` is shown and `a` is not
+
+#### Scenario: Top-level tasks only
+- **GIVEN** the task `Release` with the subtask `Release notes`, and the task `Plan` with the subtask `Release date`
+- **WHEN** the query is `release -is:subtask`
+- **THEN** only `Release` is shown
+
+### Requirement: Punctuation variants
+
+The plugin SHALL read the curly quotes `“`, `”` and `„` like `"`, and the full-width colon `：` like
+`:` after an operator name and inside square brackets.
+
+#### Scenario: Curly quotes
+- **GIVEN** the task `Pay invoice today`
+- **WHEN** the query is `“pay invoice”`
+- **THEN** the task matches
+
+#### Scenario: Full-width colon
+- **WHEN** the query is `status：open`
+- **THEN** it means the same as `status:open`
+
+### Requirement: Query problems
+
+A text SHALL have a problem, with a code and the start and end of the part it is about, in these
+cases:
+
+| Code | Case |
+| --- | --- |
+| `missing-value` | An operator without a value (`tag:` before a space or the end) |
+| `bad-value` | A value the operator does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`) |
+| `unsupported` | Obsidian's `section:` and `block:` |
+| `unknown-field` | A name in square brackets that is no field (`[colour:red]`) |
+| `bad-regex` | A regular expression that does not compile |
+| `nothing-to-combine` | `OR` at the start or end, or twice in a row |
+| `unexpected-close` | `)` or `]` without an opening one |
+| `empty-group` | `()`, `""`, `//` or `[]` |
+
+The plugin SHALL report every problem of a text, ordered by position. A text with a problem SHALL
+match no task.
+
+#### Scenario: Bad value
+- **WHEN** the text `invoice date:tomorow` is read
+- **THEN** it has one problem `bad-value` for the characters 8 to 20, and matches no task
+
+#### Scenario: Several problems
+- **WHEN** the text `OR block:x /(/` is read
+- **THEN** it has the problems `nothing-to-combine`, `unsupported` and `bad-regex`, in this order
+
+#### Scenario: Open quote is no problem
+- **WHEN** the text `"pay inv` is read
+- **THEN** it has no problem
+
+### Requirement: Query tree
+
+The plugin SHALL read every text into a tree of these nodes:
+
+| Node | Holds |
+| --- | --- |
+| `all` | Nothing: the empty query |
+| `error` | The text as given and its problems; only ever the whole tree |
+| `and`, `or` | Two or more terms |
+| `not` | One term |
+| `word`, `phrase` | The text |
+| `regex` | The source |
+| `in` | `title`, `note`, `content` or `line`, and a term |
+| `case` | Whether case matters, and a term |
+| `list` | `name`, `file` or `path`, and a word, phrase or regex |
+| `tag` | The tag, and whether nested tags are meant |
+| `status`, `is`, `has` | The value |
+| `number` | `postponed` or `subtasks`, and a number value |
+| `repeat` | A word, phrase or regex |
+| `date` | `date`, `start`, `completed` or `created`, and a date value |
+
+The tree SHALL keep the difference between a word and a phrase, the nesting that parentheses give to
+terms of the same kind, the order of terms, and relative date values as relative. Parentheses around
+a single term SHALL leave no node. Spellings with the same meaning SHALL give the same tree: `is:`
+with a status value as `status`, `has:subtask` and `has:tags` as `has:subtasks` and `has:tag`,
+`task:` as its value, `task-todo:` and `task-done:` as an `and` of the value and a `status`, square
+brackets as their operator, a date value with spaces or in Chinese as its hyphenated English form,
+and names in any case or with punctuation variants as their plain lowercase form.
+
+#### Scenario: Word and phrase
+- **WHEN** the texts `invoice` and `"invoice"` are read
+- **THEN** `invoice` is read as a `word` and `"invoice"` as a `phrase`, both with the text `invoice`
+
+#### Scenario: Nesting is kept
+- **WHEN** the texts `(a b) c`, `a b c` and `(a)` are read
+- **THEN** `(a b) c` is read as an `and` of an `and` (of `a` and `b`) and `c`, `a b c` as one `and` of three words, and `(a)` as the word `a`
+
+#### Scenario: Same meaning, same tree
+- **WHEN** texts with the same meaning are read
+- **THEN** `is:done` and `status:done` are read as the same tree, as are `[postponed::>2]` and `postponed:>2`, `date:"next friday"`, `date:下周五` and `date:next-friday`, and `task-todo:call` and `(call status:open)`
+
+#### Scenario: Relative date stays relative
+- **GIVEN** the text `date:this-week` is read on 2026-12-19
+- **THEN** the tree holds "this week", and matches a task dated 2026-12-30 when evaluated on 2026-12-28
+
+#### Scenario: Text with a problem
+- **WHEN** the text ` invoice date:tomorow` is read
+- **THEN** the tree is one `error` node with that text, leading space included, and the problem `bad-value`
+
+### Requirement: Canonical query text
+
+The plugin SHALL write every tree as one text, its canonical text, by these rules:
+
+| Part | Written as |
+| --- | --- |
+| Operator names and fixed values | Lower case English |
+| Terms | Separated by one space, none at the ends |
+| `word` | Bare, with a backslash before whitespace, `(`, `)`, `"`, `\`, every `:` and `：`, a leading `-`, `/` or `[`, and the first letter of the word `OR` |
+| `phrase` | In straight double quotes, with `\"` and `\\` |
+| `regex` | Between slashes, with `\/` for a slash |
+| `tag` | With `#`, and a `/` at the end when nested tags are meant |
+| `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
+| `error` | Its text, unchanged |
+
+#### Scenario: Normalized spelling
+- **WHEN** the text `[postponed::>2]  IS:Done “pay invoice” tag:work` is read and written
+- **THEN** the result is `postponed:>2 status:done "pay invoice" tag:#work`
+
+#### Scenario: Escaped words
+- **WHEN** the texts `10:30`, `"10:30"` and `\OR` are read and written
+- **THEN** the results are `10\:30`, `"10:30"` and `\OR`
+
+#### Scenario: Parentheses
+- **WHEN** the texts `a b OR c`, `a (b OR c)`, `(a b) c` and `task-todo:call x` are read and written
+- **THEN** the results are `a b OR c`, `a (b OR c)`, `(a b) c` and `(call status:open) x`
+
+#### Scenario: Error text unchanged
+- **WHEN** the text `  Status:maybe ` is read and written
+- **THEN** the result is `  Status:maybe `
+
+### Requirement: Query round trip
+
+Reading the canonical text of a tree SHALL give that same tree, for every tree whose nodes hold what
+"Query tree" allows (text not empty and on one line, a regular expression that compiles, a valid
+tag, an `error` whose text has exactly its problems). Writing the tree of a canonical text SHALL give
+that text again.
+
+#### Scenario: Tree to text to tree
+- **GIVEN** an `and` of the word `OR`, the phrase `a "b"`, a `not` of an `or` of `status` `done` and a `date` on `completed` with "last 30 days", and an `and` of the words `x` and `y:z`
+- **WHEN** the tree is written and the text read again
+- **THEN** the text is `\OR "a \"b\"" -(status:done OR completed:last-30d) (x y\:z)` and the tree is the same
+
+#### Scenario: Error tree
+- **GIVEN** the `error` tree of the text `tag: x`
+- **WHEN** it is written and read again
+- **THEN** the text is `tag: x` and the tree is the same
+
+#### Scenario: Canonical text is stable
+- **WHEN** the text `status:done "pay invoice" tag:#work` is read and written
+- **THEN** the result is the same text
+
+### Requirement: Query functions for other plugins
+
+The plugin SHALL offer these functions to other plugins as `app.plugins.plugins.shixu.api`. Trees
+SHALL be plain data that can be stored as JSON.
+
+| Function | Result |
+| --- | --- |
+| `parseQuery(text)` | The tree of the text |
+| `serializeQuery(tree)` | The canonical text of the tree |
+| `queryTasks(query)` | For a text or a tree: the top-level tasks of all lists that match it or have a subtask matching it, each with its list's name, in the order of the lists and of the tasks in their files. The view's filters, its search box and "Hide completed" are ignored. No task for a query with a problem |
+
+#### Scenario: Query from another plugin
+- **GIVEN** today is 2026-12-19, and the list `Work` holds `- [ ] Plan [important::yes] 📅 2026-12-21` and `- [x] Old [important::yes] ✅ 2026-12-01`
+- **WHEN** another plugin calls `queryTasks("is:important status:open")`
+- **THEN** it gets one task, `Plan`, with the list name `Work`
+
+#### Scenario: Tree as JSON
+- **WHEN** another plugin stores `JSON.stringify(parseQuery("tag:#x date:this-week"))` and later calls `queryTasks` with the parsed JSON
+- **THEN** the result is the same as for the text
+
+#### Scenario: Query with a problem
+- **WHEN** another plugin calls `queryTasks("date:tomorow")`
+- **THEN** it gets no task, and `parseQuery("date:tomorow")` is an `error` tree naming the problem
