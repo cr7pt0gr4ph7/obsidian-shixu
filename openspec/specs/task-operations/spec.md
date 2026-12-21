@@ -347,8 +347,10 @@ whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manu
 
 ### Requirement: Manual order of subtasks
 
-On every board, a dragged subtask dropped onto another subtask SHALL be placed before it, under that
-subtask's parent, and a subtask dropped onto a task row SHALL become the last subtask of that task.
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it (on the upper
+half of its line) or after it (on the lower half), under that subtask's parent, and a subtask dropped onto
+a task row's line SHALL become the last subtask of that task. Dropped elsewhere among a task's shown
+subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
 The parent can be the same task, another task or a task in another list; the subtask keeps its own
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the

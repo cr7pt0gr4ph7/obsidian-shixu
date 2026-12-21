@@ -652,6 +652,56 @@ describe("task rows", () => {
       expect(empty.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1] [order::1]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("marks a place between two subtasks wherever a subtask is in an expanded task outside its line", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" },
+        settings: { defaultSection: "list" },
+      });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-chevron", h.row("q"))!);
+      const p = h.row("p");
+      layOut([h.row("x"), h.row("y")]);
+      const s = h.row("s");
+
+      let drag = await h.dragAcross(s, [p, 130]);
+      expect(marks(h)).toEqual(["y:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(s, [p, 190]);
+      expect(marks(h)).toEqual(["y:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "  - [ ] s", "- [ ] q"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("drops a subtask after the last subtask from the lower half of its line", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-chevron", h.row("q"))!);
+      for (const [title, top] of [["x", 100], ["y", 140]] as const) {
+        vi.spyOn(line(h.row(title)), "getBoundingClientRect").mockReturnValue({ top, height: 40, bottom: top + 40 } as DOMRect);
+      }
+      let drag = await h.dragAcross(h.row("s"), [line(h.row("x")), 130]);
+      expect(marks(h)).toEqual(["y:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("s"), [line(h.row("y")), 170]);
+      expect(marks(h)).toEqual(["y:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "  - [ ] s", "- [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("refuses a top-level task among the subtasks of an expanded task", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const before = h.file("Home");
+      const drag = await h.dragAcross(h.row("q"), [h.row("p"), 150]);
+      expect(marks(h)).toEqual([]);
+      await drag.drop();
+      expect(h.file("Home")).toBe(before);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]
     it("does not highlight a sidebar list, list section or end zone for a dragged subtask", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s", Work: "- [ ] w" }, settings: { defaultSection: "list" } });

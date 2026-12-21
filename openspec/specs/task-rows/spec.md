@@ -402,6 +402,12 @@ the list's end zone) when there is none, or at the top of a body without open ta
 still takes a drop on the card as a whole. A dragged subtask SHALL be refused in such a body outside
 the rows.
 
+In the same way, within a task row that shows its subtasks but outside the row's own line, a dragged
+subtask SHALL always land between two of the shown subtasks, never on the task itself: before the first
+subtask whose middle is below the pointer, or after the last one, at the end of the task's subtasks.
+On a subtask's own line, the upper half SHALL place a dragged subtask before it and the lower half
+after it. A dragged top-level task SHALL be refused there, and not taken by the row or card around.
+
 #### Scenario: Subtask over another day card
 - **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
 - **WHEN** the user drags `a` over the row of `c`, then over the row of `C`, then over an empty part of tomorrow's card
@@ -436,6 +442,18 @@ the rows.
 - **THEN** a line is shown above `a`, then above `b`, then below `b`, and today's card is never highlighted
 - **WHEN** the user drops it there
 - **THEN** `c` is due today as the last of today's tasks
+
+#### Scenario: Between subtasks
+- **GIVEN** the expanded task `p` with the subtasks `x` and `y`, and the subtask `s` of another task
+- **WHEN** the user drags `s` into `p` between `x` and `y`, then over the lower half of `y`
+- **THEN** a line is shown above `y`, then below `y`, and `p` is never marked
+- **WHEN** the user drops it there
+- **THEN** `s` is the last subtask of `p`
+
+#### Scenario: Top-level task among subtasks
+- **GIVEN** the expanded task `p` with the subtask `x`
+- **WHEN** the user drags the top-level task `q` over the subtasks of `p`
+- **THEN** nothing is marked, and dropping it there changes nothing
 
 #### Scenario: Refused place
 - **WHEN** the user drags a subtask over the list `Home` in the sidebar

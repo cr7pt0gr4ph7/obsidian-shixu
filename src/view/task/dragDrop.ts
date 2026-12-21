@@ -63,6 +63,15 @@ function unmarkOnLeave(el: HTMLElement, ev: DragEvent) {
   if (!el.contains(ev.relatedTarget as Node | null)) el.classList.remove(...MARKS);
 }
 
+/**
+ * Whether a drag event over a task row is for the row's own line: everywhere in a row without shown subtasks, else only
+ * on its line (the rest of the row is the subtask area, see subtaskArea)
+ */
+function onOwnLine(row: HTMLElement, ev: DragEvent): boolean {
+  const line = row.querySelector(":scope > .sx-task-line");
+  return !line || line.contains(ev.target as Node) || !row.querySelector(":scope > .sx-task");
+}
+
 /** Refuse the drop here, and keep the targets around this one from taking it (and showing a mark) */
 function refuse(ctx: ShixuViewContext, ev: DragEvent) {
   ev.stopPropagation();
@@ -125,7 +134,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
     if (inlineListName) {
       // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx) || ctx.draggingTaskId === taskId) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx) || ctx.draggingTaskId === taskId || !onOwnLine(row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         markDrop(ctx, row, "is-drop-before");
@@ -134,7 +143,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove(...MARKS);
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId || draggingSubtask(ctx)) return;
+        if (!draggedId || draggedId === taskId || draggingSubtask(ctx) || !onOwnLine(row, ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         void (async () => {
@@ -275,7 +284,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
-      if (!accepts()) return;
+      if (!accepts() || !onOwnLine(row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
       markDrop(ctx, row, "is-drop-before");
@@ -283,7 +292,7 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
     on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
       row.classList.remove(...MARKS);
-      if (!accepts()) return;
+      if (!accepts() || !onOwnLine(row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
@@ -381,6 +390,81 @@ async function reorderWithinDay(ctx: ShixuViewContext, dayIds: string[], dragged
 }
 
 /**
+ * The subtasks of an expanded task row: while the pointer is in the row but outside its own line (and not on a subtask
+ * row that takes the drop itself), a dragged subtask lands between two of the shown subtasks: before the first one
+ * whose middle is below the pointer, or after the last one. Never the row itself. A dragged top-level task has no place
+ * there and is refused, so the rows and cards around don't take it either. The row's other drop targets only take
+ * events from its line while it shows subtasks (onOwnLine)
+ */
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+// @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  const childRows = (row: HTMLElement) =>
+    [...row.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains("sx-task"));
+  /** Whether the event is for the subtask area: inside the row, outside its own line, with subtasks shown */
+  const inArea = (row: HTMLElement, ev: DragEvent) => !!ev.dataTransfer?.types.includes(TASK) && !onOwnLine(row, ev);
+  const slot = (row: HTMLElement, y: number) => {
+    const rows = childRows(row);
+    const before = rows.find((r) => {
+      const box = r.getBoundingClientRect();
+      return box.top + box.height / 2 > y;
+    });
+    return { rows, before: before ?? null };
+  };
+  /** The dragged subtask can go here: not into its own subtasks */
+  const accepts = (dragged: string) => {
+    const hit = ctx.store.find(dragged);
+    return !!hit && !findTask(hit.task.children, taskId);
+  };
+  return listeners((row, on) => {
+    on("dragover", (ev) => {
+      const dragged = ctx.draggingTaskId;
+      if (!dragged || dragged === taskId || !inArea(row, ev)) return;
+      if (!draggingSubtask(ctx)) {
+        ev.stopImmediatePropagation();
+        return refuse(ctx, ev);
+      }
+      // Inside its own subtasks: left to the dragged row above, which shows its own line
+      if (!accepts(dragged)) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const { rows, before } = slot(row, ev.clientY);
+      if (before) markDrop(ctx, before, "is-drop-before");
+      else markDrop(ctx, rows[rows.length - 1], "is-drop-after");
+    });
+    on("dragleave", (ev) => {
+      if (row.contains(ev.relatedTarget as Node | null)) return;
+      for (const r of childRows(row)) r.classList.remove("is-drop-before", "is-drop-after");
+    });
+    on("drop", (ev) => {
+      const dragged = ctx.draggingTaskId;
+      if (!dragged || dragged === taskId || !inArea(row, ev) || !draggingSubtask(ctx) || !accepts(dragged)) return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const { before } = slot(row, ev.clientY);
+      clearDropMarks(ctx);
+      if (before?.dataset.id === dragged) return;
+      ctx.expanded.add(taskId);
+      if (ctx.store.find(dragged)?.task.status !== " ") ctx.expandedDoneSubs.add(taskId);
+      void ctx.store.moveSubtask(dragged, taskId, before?.dataset.id ?? null);
+    });
+  });
+}
+
+/**
+ * Where a drop on a subtask row's line goes: its upper half before the subtask, its lower half after it (`after`),
+ * which is before the next shown subtask (`next`) or, after the last one, at the end of the parent's subtasks
+ */
+function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; after: boolean } {
+  const box = (row.querySelector(":scope > .sx-task-line") ?? row).getBoundingClientRect();
+  if (!(y > box.top + box.height / 2)) return { next: null, after: false };
+  let next = row.nextElementSibling;
+  while (next && !next.classList.contains("sx-task")) next = next.nextElementSibling;
+  return { next: next as HTMLElement | null, after: true };
+}
+
+/**
  * Task row, as a drop target for a dragged subtask: a subtask row places it before that subtask
  * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
  * the other targets (list and day order, rescheduling, moving to a list)
@@ -397,25 +481,33 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
-      if (!accepts()) return;
+      if (!accepts() || !onOwnLine(row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
       // Rows are nested: only the innermost row under the pointer is marked (and not the day card around it)
-      markDrop(ctx, row, isSubtask ? "is-drop-before" : "is-drop-into");
+      if (!isSubtask) return markDrop(ctx, row, "is-drop-into");
+      const { next, after } = subtaskSlot(row, ev.clientY);
+      if (!after) markDrop(ctx, row, "is-drop-before");
+      else if (next) markDrop(ctx, next, "is-drop-before");
+      else markDrop(ctx, row, "is-drop-after");
     });
     on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
       row.classList.remove(...MARKS);
-      if (!accepts()) return;
+      if (!accepts() || !onOwnLine(row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
       const parent = isSubtask ? ctx.store.parentOf(taskId) : ctx.store.find(taskId)?.task;
       if (!parent) return;
+      // The lower half of a subtask's line: after it, i.e. before the next shown subtask, or at the end
+      const { next, after } = isSubtask ? subtaskSlot(row, ev.clientY) : { next: null, after: false };
+      const beforeId = !isSubtask ? null : after ? (next?.dataset.id ?? null) : taskId;
+      if (beforeId === draggedId) return;
       // Show where the subtask went: expand the parent's subtasks, and their completed group for a completed subtask
       ctx.expanded.add(parent.id);
       if (ctx.store.find(draggedId)?.task.status !== " ") ctx.expandedDoneSubs.add(parent.id);
-      void ctx.store.moveSubtask(draggedId, parent.id, isSubtask ? taskId : null);
+      void ctx.store.moveSubtask(draggedId, parent.id, beforeId);
     });
   });
 }
