@@ -62,8 +62,8 @@ reserves the prefix `shixu_` for computed properties.
 
 - `task-file-format`: "List file layout" keeps the frontmatter unchanged except for the appearance
   properties and, now, the list figures.
-- `settings`: "Storing the list appearance" is no longer the last entry of "Markdown fields"; the
-  new requirement "List figures setting" follows it.
+- `settings`: "Storing the list appearance" is now followed by the new requirement "List figures
+  setting" (the toggle and its buttons), which comes before "Set creation date on new tasks".
 - `task-operations`: "Undo access and scope" names updating and removing the figures in all lists
   as not undoable.
 

@@ -26,7 +26,8 @@
       name. Verify: tests for "Task lines stay as written", "Nothing to update", "Turn off and
       remove" and task-operations "Updating all lists is not a step". Annotate with
       `@tg: implements:: [[openspec:list-figures#Figures in all lists]]`.
-- [ ] 2.2 Add the toggle, its description and the three buttons at the end of "Markdown fields" in
+- [ ] 2.2 Add the toggle, its description and the three buttons right after "Store list appearance in
+      frontmatter" (before "Set creation date on new tasks") in "Markdown fields" in
       `src/settings-view.ts`, with the confirmation dialogs on switching ("Write now" / "Later",
       "Remove" / "Keep", skipped when no file has a figure) and the notices. Keep "Reset to
       defaults" away from the toggle. Verify: tests for the settings scenarios "Off by default",

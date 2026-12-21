@@ -2,8 +2,8 @@
 
 ### Requirement: Storing the list appearance
 
-"Markdown fields" SHALL have, after the list property names, the toggle "Store list appearance in
-frontmatter", off by default.
+"Markdown fields" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
@@ -30,15 +30,16 @@ values between the files and the settings.
 
 ### Requirement: List figures setting
 
-"Markdown fields" SHALL end with the toggle "Write list figures to frontmatter", off by default,
-with the description "Keeps the number of open and completed tasks, the progress, the next due date
+"Markdown fields" SHALL have the toggle "Write list figures to frontmatter", off by default, right
+after "Store list appearance in frontmatter", with the description "Keeps the number of open and completed tasks, the progress, the next due date
 and the last completion date as `shixu_…` properties in each list file, for Bases and Dataview.
 They are updated when you change a list in Shixu, not when you edit its file by hand; values you
-change by hand are overwritten." Under it there SHALL be the buttons "Update all lists" and "Create
-list dashboard", both disabled while the toggle is off, and "Remove from all lists" (see
-list-figures "Figures in all lists" and "List dashboard"). The toggle SHALL be independent of "Store
-list appearance in frontmatter". Switching it SHALL NOT change a file unless the user confirms the
-question it asks. "Reset to defaults" of "Markdown fields" SHALL NOT change the toggle.
+change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
+"List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
+both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
+lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
+frontmatter". Switching it SHALL NOT change a file unless the user confirms the question it asks.
+"Reset to defaults" on the field names page SHALL NOT change the toggle.
 
 #### Scenario: Off by default
 - **GIVEN** a new installation

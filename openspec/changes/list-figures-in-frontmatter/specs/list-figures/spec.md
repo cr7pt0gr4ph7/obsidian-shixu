@@ -52,7 +52,7 @@ figures: the tasks of the file are the only source of the list's state.
 ### Requirement: Writing the list figures
 
 While "Write list figures to frontmatter" is on (see settings "List figures setting"), every time
-the plugin saves a list file it SHALL set the five figures in the file's frontmatter to the values
+the plugin saves a list file, and when it creates a new list file, it SHALL set the five figures in the file's frontmatter to the values
 of the list as saved, in the same write. An existing top-level line of a figure SHALL get the new
 value in its place; missing figures SHALL be added as the last lines of the frontmatter in the
 order `shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done` (creating
@@ -106,6 +106,21 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
   shixu_last_done:
   ---
   # Home
+  ```
+
+#### Scenario: New list
+- **GIVEN** the setting is on
+- **WHEN** the user creates the list `Errands`
+- **THEN** `Errands.md` reads
+  ```
+  ---
+  shixu_open: 0
+  shixu_done: 0
+  shixu_progress: 0
+  shixu_next_due:
+  shixu_last_done:
+  ---
+  # Errands
   ```
 
 #### Scenario: Other properties and the user's order are kept
@@ -195,7 +210,7 @@ SHALL change no file. Neither action SHALL be added to the undo history.
 - **THEN** the setting is on and no file is changed
 
 #### Scenario: Task lines stay as written
-- **GIVEN** `Home.md` has the hand-written line `* [ ] a` followed by three empty lines and `- [ ] b`
+- **GIVEN** `Home.md` has the hand-written task line `-[ ] a` followed by three empty lines and `- [ ] b`
 - **WHEN** the user runs "Update list figures" and confirms
 - **THEN** `Home.md` has the five figures and every line below the frontmatter is unchanged
 
