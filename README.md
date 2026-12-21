@@ -154,6 +154,12 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
 | `Esc` | Close detail drawer, exit batch/zoom mode, or clear search & tag filter |
 
+These keys work while the Shixu view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Shixu`); none has a hotkey by default, and their ids stay the same across versions:
+
+* **Anywhere in Obsidian:** open the task panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), Quick add task, Search tasks, Copy daily / weekly / monthly report.
+* **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout, Undo last change.
+* **On the task shown in the detail drawer** (or, in batch mode, on all ticked tasks where it makes sense): Complete or reopen, Mark failed, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Toggle important / urgent, Move to list… (with a searchable list picker), Delete, Open in its file.
+
 ## 📦 Installation
 
 ### Option 1: Obsidian Community Plugins (Recommended)
@@ -278,6 +284,14 @@ Notes:
 * **PC 与移动端双端深度打磨**：桌面端支持快捷键与拖拽；移动端配备 48px 单行顶栏、侧滑 `☰` 抽屉、40×40px 大触控圆圈、500ms 长按快捷菜单、手势滑闭与底部安全区避让。
 
 * **界面语言**：跟随 Obsidian 的语言设置——选择中文（简体 / 繁體）时显示中文界面，选择其他任何语言时显示英文界面（切换语言后需重启 Obsidian）。
+
+### ⌨️ 快捷键与命令
+
+在视图获得焦点时：`N` 新建事项、`/` 搜索、`↑` / `↓` 选择事项、空格完成、`Ctrl/Cmd + Z` 撤销、`Esc` 关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+
+* **任何位置可用**：打开任务面板或各视图（含待排期、重复、备忘录）、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报。
+* **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局、撤销上一步操作。
+* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、标记失败、改期到今天 / 明天、顺延一周、搁置或取消搁置、切换重要 / 紧急、移动到清单…（带搜索的清单选择器）、删除、在文件中打开。
 
 ### 📦 安装方式
 

@@ -155,9 +155,14 @@ Where Obsidian matches a note, Shixu matches a task; `tag:#work` there includes 
 
 Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
 
+Commander, Advanced URI and scripts run commands by the same id. Obsidian lists a command in the palette, and runs it on its hotkey, only while its `checkCallback(true)` returns true.
+
 The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
 
 - constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}
+- constrains:: [[openspec:commands#Commands and their ids]] {strength: must, source: "Obsidian hotkey settings"}
+- constrains:: [[openspec:commands#Command availability]] {strength: must, note: "checkCallback decides what the palette offers"}
+- constrains:: [[decisions#Stable command ids with prefixes]] {strength: must}
 
 ## Obsidian notices are short-lived
 

@@ -14,6 +14,8 @@ The plugin class loads and resolves the settings, creates the task store, regist
 
 It also runs the flows of the list figures: the confirmations to write them to or remove them from all lists, and the prompt that creates the list dashboard ([[src/dashboard.ts#createListDashboard]]); see [[decisions#Computed list figures in the frontmatter]].
 
+Most commands come from the table in [[src/commands.ts#COMMANDS]]; see [[view#Commands]].
+
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
