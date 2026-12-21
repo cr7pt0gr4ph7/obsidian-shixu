@@ -80,3 +80,17 @@ jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and 
 
 - Spec: `openspec/specs/list-figures/spec.md`, requirement "List dashboard", scenarios "Create the dashboard" and "Overdue without a file change".
 - Tests in `test/ui/list-figures.test.ts`, under "list dashboard".
+
+## Blockers in other notes are checked against a fake metadata cache
+
+jsdom has no Obsidian, so `test/ui/app.ts` fakes the metadata cache: it reports every list item with its task character and every block id with a lowercase key, nested items included. `src/dependencies.ts` relies on that shape for blockers outside the lists (it also accepts block ids in their written case). Check in real Obsidian that `getFileCache()` reports the task character and the block id of a nested task line, and how it spells block ids, with the scenario "Blocker in an ordinary note".
+
+- Spec: `openspec/specs/task-dependencies/spec.md`, requirement "Blockers and blocked tasks", scenario "Blocker in an ordinary note".
+- Test in `test/ui/task-dependencies.test.ts`, under "blockers and blocked tasks": "follows a blocker in a note outside the task folder through the metadata cache, without reloading".
+
+## The "Waiting for" board on phones is checked through styles only
+
+The test loads the stylesheet for a view 400 pixels wide and checks that the cards' container is a full-width column. Check in real Obsidian, below 760 pixels, that the cards stack over the full width.
+
+- Spec: `openspec/specs/waiting-for/spec.md`, requirement "Waiting for board on phones", scenario "One column".
+- Test in `test/ui/waiting-for.test.ts`, under "waiting for board on phones": "stacks the cards in one column, opened from the sidebar drawer".

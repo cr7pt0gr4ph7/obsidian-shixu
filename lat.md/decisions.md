@@ -2752,3 +2752,147 @@ Jumping to "My month" on the clicked day: it leaves the section and has no place
 A selection that also narrows "Completed by": one click would change three cards, and the period selector already does that job.
 
 </option>
+
+## Blockers as Obsidian block links
+
+A blocker is addressed by its Obsidian block id, and the blocked task holds a link to it (`[[Work#^inv1]]`), not the Tasks plugin's `🆔`/`⛔` ids.
+
+The link is a real Obsidian link: it can be clicked in the editor, Obsidian rewrites it when the file is renamed, it shows in the backlinks, and it names the file, so the blocker is found without an index of every id in the vault. Block ids are already kept on task lines, so no second kind of id is needed.
+
+<option id="block-links" outcome="chosen">
+
+A link to the blocker's block id, in a `[blockedBy::…]` field or after `⛔`.
+
+</option>
+
+<option id="tasks-plugin-ids" outcome="rejected">
+
+The Tasks plugin's `🆔 id` on the blocker and `⛔ id` on the dependent: keeps its `is blocked` queries working, but adds an id next to the block id, is not a link, and needs a search of the whole vault to find a blocker outside the lists.
+
+</option>
+
+<option id="both-markers" outcome="rejected">
+
+Writing both: two markers per line that can drift apart.
+
+</option>
+
+<consequence kind="bad">
+
+The Tasks plugin does not see these dependencies; its own `⛔ abc123` stays in the title, untouched, for users of both plugins.
+
+</consequence>
+
+- -contradicts:: [[constraints#Tasks plugin task format]] {reason: "⛔ followed by a link is not the Tasks plugin's syntax; the constraint has the strength should and the user chose links knowingly"}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {note: "a rename must not break a dependency"}
+
+## Two written forms of blockers
+
+Both `[blockedBy::[[a]], [[b]]]` and `⛔[[a]] ⛔[[b]]` are read; "Use emoji shorthands" decides which one is written, as for important, urgent and shelved.
+
+The field form is one field with all links; the emoji form repeats `⛔` per link, without a space. A `⛔` without a link stays in the title, so a line written for the Tasks plugin is not half read. Links are kept as written, path and alias included; only links the plugin creates get the shortest link text Obsidian resolves.
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Block ids only on blockers
+
+A block id (`^` and six lowercase letters or digits, unique in the file) is written only when a task without one is picked as a blocker. No other line changes.
+
+In-memory task identity stays as it is; this only narrows the rejection of ids in every line to the lines that need one to be linked.
+
+- motivated_by:: [[decisions#Task identity from content]] {note: "refines it: ids in every line stay rejected as clutter"}
+
+## Blocked state is derived
+
+A task is blocked while at least one direct blocker is open. Nothing about the state is written, so a blocker completed in the editor, by another plugin or on another device unblocks without any write.
+
+The links stay on the line after the blocker is done: reopening it blocks again, and the drawer shows the finished blocker struck through. Completed and failed blockers unblock, as in the Tasks plugin: a failed blocker will never be done. An unknown blocker (no block id, missing file or block, a block that is not a task) does not block, so stale links never lock tasks silently; the drawer names it "Not found". Circular blockers cannot be chosen in the dialog; written by hand they block each other and the drawer says "Circular". The index of blocked tasks is computed once per change of the lists or of a linked note ([[src/dependencies.ts#DependencyIndex]]).
+
+<option outcome="rejected">
+
+Keeping a task locked until an unknown link is removed: stale links would lock tasks without the user noticing.
+
+</option>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+- motivated_by:: [[decisions#Cheap setup per task row]] {note: "one index per change, not a lookup per row"}
+
+## Blockers outside the lists from the metadata cache
+
+For a link into a list, the blocker is the task with that block id in the store. For a link into any other note, the plugin asks Obsidian's metadata cache for the file, its block and the list item on that line with its task character.
+
+The plugin neither reads nor indexes other notes for their state, and it follows the cache's `changed` event to update locks. Only the title of a linked task line is read once from the file, for the chips. There is no "now unblocked" notice for changes outside the plugin: the notice answers an action the user just took in Shixu. Open means a task character other than `x`, `X` or `-`, the same rule as in the lists.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+## Only top-level tasks are offered as blockers
+
+The dialog offers open top-level tasks; subtasks can be blocked but are not offered as blockers.
+
+A link to a subtask's block id written by hand is still honoured, like a link to any task line in another note: reading stays lenient and one rule covers lists and notes.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## One rule for actionable tasks
+
+Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the "My day" count use the same function ([[src/dependencies.ts#DependencyIndex#isActionable]]).
+
+- motivated_by:: [[decisions#Cheap setup per task row]]
+
+## Blocked and waiting tasks keep their date
+
+Auto-postpone leaves blocked and waiting tasks on their date, like shelved tasks; they show as overdue on today. A task that could not be done does not collect "postponed" days for it.
+
+<option outcome="rejected">
+
+Moving the date without counting: a third behavior next to "postponed" and "left alone", for little gain.
+
+</option>
+
+<consequence kind="bad">
+
+Once such a task is unblocked or answered while its date is in the past, the next auto-postpone adds all those days to its counter at once, as for a task taken off the shelf.
+
+</consequence>
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {note: "refines it with two more exceptions"}
+- motivated_by:: [[decisions#Shelving keeps the date]]
+
+## Waiting is a field, not a status
+
+Waiting carries who and since when, which a status box cannot hold, and it is independent of the status: a task can be in progress and waiting. So it is the fields `[waiting::…]` and `[since::…]`, always written as fields.
+
+Two fields keep both values typed for Dataview (links and a date). Several people go into one field, separated by commas; the task stops waiting when the last is removed. "Since" is set when the first person is added and "Follow up" leaves it alone, so the age on the board is the time since the first request. A completed task keeps the fields as a record but is not waiting. A `since` field alone stays in the title, so a field of the user's own with that name is not taken.
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Configurable field names]]
+
+## A person is a note or a name
+
+Entries name the same person when their links resolve to the same note or their names match without case, so `[[Alice]]`, `[[People/Alice|Al]]` and `alice` share a card. Nothing about people is stored outside the task lines.
+
+A person's note lists their tasks through Obsidian's backlinks without any work here.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Follow up sets a date and nothing else
+
+"Follow up" gives a waiting task a date so it shows up on that day; it keeps the people and the since date and does not add to the postponed count, which sets it apart from "Move to tomorrow". "Answer received" removes both fields.
+
+- motivated_by:: [[decisions#Waiting is a field, not a status]]
+
+## Waiting for counts subtasks
+
+"Waiting for" is a section under Tasks with one card per person, ordered by the oldest task; waiting subtasks are listed and counted too.
+
+"Ask Bob for the numbers" is typically a step of a larger task, and it is the step that someone owes. Statistics and reports still count top-level tasks.
+
+<option outcome="rejected">
+
+A quick filter "Waiting" on the list boards: it could not group by person.
+
+</option>
+
+- -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "the sidebar count of this one section includes subtasks, by design"}

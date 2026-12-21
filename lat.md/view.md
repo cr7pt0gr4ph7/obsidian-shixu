@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar]
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for]
 ---
 # The Shixu view
 
@@ -98,6 +98,15 @@ The board for triage: top-level tasks with neither a date nor a start date, grou
 The board of repeating tasks, in columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
 
 - defines:: [[openspec:recurring-board#Recurring board]]
+
+### Waiting for
+
+The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows, the longest waiting first.
+
+A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself. On phones the cards stack in one column like the other single-column boards.
+
+- defines:: [[openspec:waiting-for#Waiting for board]]
+- defines:: [[openspec:waiting-for#Waiting for board on phones]]
 
 ### Memos
 
@@ -226,6 +235,11 @@ On hover or focus a `⋯` button over the row's right end opens the task menu, a
 
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
 
+A blocked task shows a lock at the start of its meta, with "Blocked by" and the titles of its open blockers as tooltip; a waiting task shows an hourglass with the people and the days waited ("Alice · 9 d"). Both come from the index of blocked tasks, computed once per update rather than per row.
+
+- defines:: [[openspec:task-dependencies#Lock mark on blocked rows]]
+- defines:: [[openspec:waiting-for#Waiting mark on rows]]
+
 - defines:: [[openspec:task-rows#Row content]]
 - defines:: [[openspec:task-rows#Row meta information]]
 - defines:: [[openspec:task-rows#Tag and list visibility]]
@@ -299,6 +313,11 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
 
+Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
+
+- defines:: [[openspec:task-dependencies#Blockers in the detail drawer]]
+- defines:: [[openspec:waiting-for#Waiting in the detail drawer]]
+
 ### Details dialog
 
 Outside the Shixu view, from the Today panel, the same detail component opens in an Obsidian modal with a row host of its own, so the view's selection and drawer stay as they are.
@@ -357,6 +376,10 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Filter bar overlay]]
 - defines:: [[openspec:main-view#Hide completed tasks]]
 - defines:: [[openspec:main-view#Completed only in My month]]
+
+The quick filter "Actionable" of the list boards and the toggle "Actionable" after the matrix's date pills hide blocked and waiting tasks; the toggle counts as a matrix filter that "Reset" turns off ([[decisions#One rule for actionable tasks]]).
+
+- defines:: [[openspec:matrix-board#Actionable filter in the matrix]]
 
 ## Sort mode
 
