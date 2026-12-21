@@ -1195,6 +1195,7 @@ export class TaskStore extends Events {
       }
       await this.readLists();
     });
+    hintEvents.trigger("undo.done", {});
     this.trigger("update");
     return entry.label;
   }

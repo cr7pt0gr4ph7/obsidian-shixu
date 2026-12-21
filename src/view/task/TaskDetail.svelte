@@ -422,7 +422,7 @@
 
   // @tg: implements:: [[openspec:task-detail#Drawer footer]] {reviewed: "fp:fd429814e830"}
   async function remove() {
-    reportChange(ctx.store, task.id, "delete", "drawer");
+    reportChange(task.id, "delete", "drawer");
     await ctx.store.remove(task.id);
     ctx.selectedId = null;
     new Notice(tr("common.deleted"));

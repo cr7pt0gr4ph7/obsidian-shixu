@@ -14,11 +14,10 @@ export type NavVia = "sidebar" | "favorites" | "search" | "filterbar";
  * or `date`; of a `move`, the target list's name.
  */
 export interface HintEventMap {
-  /**
-   * One task was changed, one at a time (not through batch mode). `taskKey` names the task by its list and title,
-   * which survive a re-read of the list (its id may not)
-   */
-  "task.changed": { taskId: string; taskKey: string; change: TaskChange; value?: string; via: ChangeVia };
+  /** One task was changed, one at a time (not through batch mode) */
+  "task.changed": { taskId: string; change: TaskChange; value?: string; via: ChangeVia };
+  /** The last change was undone (lists are read again; a task whose date or status changed back gets a new id) */
+  "undo.done": Record<string, never>;
   /** Batch mode was turned on */
   "batch.entered": Record<string, never>;
   /** A batch action ran on `count` selected tasks */

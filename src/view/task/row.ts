@@ -106,7 +106,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
         .setTitle(t.shelved ? tr("view.moveOutOfShelf") : tr("view.moveToShelf"))
         .setIcon(t.shelved ? "archive-restore" : "archive")
         .onClick(() => {
-          reportChange(ctx.store, t.id, t.shelved ? "unshelve" : "shelve", "menu");
+          reportChange(t.id, t.shelved ? "unshelve" : "shelve", "menu");
           void ctx.store.setShelved([t.id], !t.shelved);
         })
     );
@@ -140,7 +140,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
   menu.addItem((m) =>
     m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(async () => {
       const gone = subtreeIds(t);
-      reportChange(ctx.store, t.id, "delete", "menu");
+      reportChange(t.id, "delete", "menu");
       await ctx.store.remove(t.id);
       if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
       // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of every view's selection

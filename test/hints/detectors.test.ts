@@ -7,7 +7,7 @@ import { setLang } from "../../src/i18n";
 
 const ev = <K extends HintEventName>(name: K, data: HintEventMap[K], time = 0) => ({ name, data, time }) as HintEvent;
 const changed = (taskId: string, change: HintEventMap["task.changed"]["change"], value?: string, time = 0, via: HintEventMap["task.changed"]["via"] = "menu") =>
-  ev("task.changed", { taskId, taskKey: taskId, change, value, via }, time);
+  ev("task.changed", { taskId, change, value, via }, time);
 const nav = (name: string, time = 0, { kind = "list", pinned = false, via = "sidebar", available = 16 }: Partial<HintEventMap["nav.selected"]> = {}) =>
   ev("nav.selected", { kind, name, pinned, via, available }, time);
 
@@ -136,6 +136,7 @@ describe("batch actions hint", () => {
     const t = () => def("batch-actions").trigger();
     expect(feed(t(), [changed("a", "delete"), changed("b", "reopen"), changed("c", "delete"), changed("d", "delete")])).toEqual([]);
     expect(feed(t(), [changed("a", "delete"), ev("batch.entered", {}), changed("c", "delete"), changed("d", "delete")])).toEqual([]);
+    expect(feed(t(), [changed("a", "delete"), changed("b", "delete"), ev("undo.done", {}), changed("c", "delete")])).toEqual([]);
   });
 
   it("is never retired by using batch mode", () => {

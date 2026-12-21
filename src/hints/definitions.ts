@@ -80,11 +80,14 @@ const batchActions: HintDefinition = {
         const e = eventOf(ev, "task.changed")!;
         return `${e.data.change}:${e.data.value ?? ""}`;
       },
-      distinct: (ev) => eventOf(ev, "task.changed")!.data.taskKey,
+      // Undo can give the task it restores a new id (see "Task identity from content" in lat.md/decisions.md); it ends
+      // the series, so a task changed, undone and changed again counts once
+      distinct: (ev) => eventOf(ev, "task.changed")!.data.taskId,
       count: 3,
       maxGap: 60_000,
-      // Any other change interrupts the series, and so does batch mode
-      breakOn: (ev) => ev.name === "batch.entered" || ev.name === "batch.action" || (ev.name === "task.changed" && !batchableChange(ev)),
+      // Any other change interrupts the series, and so do batch mode and undo
+      breakOn: (ev) =>
+        ev.name === "batch.entered" || ev.name === "batch.action" || ev.name === "undo.done" || (ev.name === "task.changed" && !batchableChange(ev)),
       params: (events) => {
         const e = eventOf(events[0], "task.changed")!;
         return { change: e.data.change, value: e.data.value ?? "" };

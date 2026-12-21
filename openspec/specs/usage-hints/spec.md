@@ -141,7 +141,8 @@ counts when batch mode offers it: completing or failing a task other than with i
 rescheduling to "Today" or "Tomorrow", moving to a list (from the menu or by dragging), deleting,
 shelving and unshelving; it is the same change when the action and its target (the list, the day)
 are equal. Other actions in between, such as opening tasks or switching lists, SHALL NOT interrupt
-the series; a different change, or entering batch mode, SHALL. The hint SHALL name the change and say how to apply
+the series; a different change, entering batch mode, or an undo, SHALL. Tasks SHALL count as
+different even when they have the same title. The hint SHALL name the change and say how to apply
 it to several tasks at once ("Batch" in the header; on phones "Batch edit" in the `⋯` menu). The hint
 SHALL also be shown to users who used batch mode before, since they may not think of it for the change
 at hand; only "Don't show again", the pacing and the limit of three showings keep it away.
@@ -174,6 +175,15 @@ at hand; only "Don't show again", the pacing and the limit of three showings kee
 
 #### Scenario: Same task three times
 - **WHEN** the user changes the same task to "Today", undoes it, and does so three times
+- **THEN** no hint is shown
+
+#### Scenario: Tasks with the same title
+- **GIVEN** three tasks titled `test` in one list
+- **WHEN** the user chooses "Delete" in the context menu of each, one after the other
+- **THEN** the batch actions hint is shown, naming "Delete"
+
+#### Scenario: Undo breaks the series
+- **WHEN** the user changes two tasks to "Tomorrow", undoes the second change and changes a third task to "Tomorrow"
 - **THEN** no hint is shown
 
 #### Scenario: Pause breaks the series

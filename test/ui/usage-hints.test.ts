@@ -112,6 +112,23 @@ describe("usage hints", () => {
       expect(card(h)).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Tasks with the same title]]
+    it("counts tasks with the same title as different tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] test\n- [ ] test\n- [ ] test\n- [ ] other" }, settings: ALL });
+      for (let i = 0; i < 3; i++) await menu(h, "test", "Delete");
+      expect(h.$$(".sx-task .sx-title-text").map(text)).toEqual(["other"]);
+      expect(text(card(h)!.querySelector(".sx-hint-text"))).toContain("to apply “Delete” to several tasks");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Undo breaks the series]]
+    it("starts over after an undo", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      await threeTomorrows(h, ["a", "b"]);
+      await h.ctx.doUndo();
+      await menu(h, "c", "Move to tomorrow");
+      expect(card(h)).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Pause breaks the series]]
     it("starts over after a pause of two minutes", async () => {
       const h = await setup({ files: THREE, settings: ALL });
