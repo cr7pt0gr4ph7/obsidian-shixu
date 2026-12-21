@@ -587,7 +587,7 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
-visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
+visible task (wrapping around) and open it in the detail drawer, except in batch mode; Space completes or reopens the
 selected task; Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
@@ -650,8 +650,8 @@ SHALL be ignored.
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: leave a focused text
-field, leave the zoomed matrix quadrant, leave batch mode, close the detail drawer (saving pending
-edits), or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
+field, leave the zoomed matrix quadrant, close the detail drawer (saving pending edits), leave batch
+mode, or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
 Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
@@ -673,6 +673,11 @@ Obsidian switch to another tab.
 - **GIVEN** no field has focus, batch mode is on with two tasks selected and a search is entered
 - **WHEN** the user presses Escape
 - **THEN** batch mode ends, the selection is cleared and the search is unchanged
+
+#### Scenario: Escape closes the drawer before leaving batch mode
+- **GIVEN** batch mode is on with two tasks selected and "Edit details" opened one of them in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the drawer closes and batch mode and the selection stay; a second Escape leaves batch mode
 
 #### Scenario: Escape clears the filters
 - **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active

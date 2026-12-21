@@ -134,6 +134,12 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 
 [[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
+"Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
+
+- defines:: [[openspec:task-rows#Edit details in batch mode]]
+
+Turning batch mode on closes the drawer ([[src/view/task/batchSelect.ts#setBatchMode]]); the drawer itself no longer checks batch mode, only whether a task is open. In batch mode rows are highlighted by `ctx.batchIds` alone, `↑`/`↓` don't open tasks, and Escape closes the drawer before it leaves batch mode.
+
 ### Dragging a selection
 
 In batch mode rows stay draggable. A selected row drags the whole selection, with the same rule as the task menu; an unselected row, or the only selected one, drags alone and batch mode stays on.

@@ -56,8 +56,10 @@
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
 
-  // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view)
-  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "stats" && !ctx.batchMode);
+  // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view). Turning batch mode on
+  // closes it, but "Edit details" in a row's menu opens it in batch mode too, over the kept selection
+  // @tg: implements:: [[openspec:task-rows#Edit details in batch mode]]
+  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "stats");
   const hit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;

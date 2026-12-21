@@ -474,7 +474,7 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
-drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
+drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
 have a border in its task's list color, as the circle it replaces has.
@@ -518,6 +518,28 @@ have a border in its task's list color, as the circle it replaces has.
 - **GIVEN** an expanded task with a subtask
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** the subtask's checkbox has the size and position of the subtask's smaller circle
+
+### Requirement: Edit details in batch mode
+
+In batch mode, "Edit details" in the usual task menu of a row (a row that is not selected, or the only selected row)
+SHALL open that task in the detail drawer. Batch mode SHALL stay on and the selection SHALL stay as it is; closing
+the drawer SHALL return to batch mode. While the drawer is open, rows SHALL be highlighted only by the batch
+selection, not because their task is open in the drawer.
+
+#### Scenario: Edit details of an unselected row
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user right-clicks `b` and chooses "Edit details"
+- **THEN** the detail drawer shows `b`, batch mode is still on and `a` and `c` are still selected
+
+#### Scenario: Edit details of the only selected row
+- **GIVEN** batch mode with only the task `a` selected
+- **WHEN** the user right-clicks `a` and chooses "Edit details"
+- **THEN** the detail drawer shows `a` and `a` is still selected
+
+#### Scenario: Close the drawer in batch mode
+- **GIVEN** batch mode with `a` selected and the task `b` open in the detail drawer by "Edit details"
+- **WHEN** the user closes the drawer
+- **THEN** batch mode is still on with `a` selected
 
 ### Requirement: Batch selection of subtasks
 
