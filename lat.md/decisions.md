@@ -1511,3 +1511,95 @@ Two devices that change the same list offline both change the same frontmatter l
 - motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "line-level edits; no file change without a user action"}
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary, note: "bulk actions leave hand-written task lines alone"}
+
+## Features report events, hints interpret them
+
+Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `src/hints/`, so hints can be tuned without touching features.
+
+One event can feed several hints, and patterns can cross components (a drag in one card, a menu in another). The event map is typed, so a wrong name or data fails the build. Changes are reported right before they happen, while the task still has its old state, and name the task by its list and title as well, since ids change when a list is read again.
+
+<option outcome="rejected">
+
+Calling `plugin.hints.show("batch-actions")` from feature code after counting there: spreads counters and thresholds over many components and can't see patterns across them.
+
+</option>
+
+<option outcome="rejected">
+
+Deriving everything from the store's `update` events: they don't say how a change was made (menu, drag, circle) and say nothing about navigation or dialogs.
+
+</option>
+
+<option outcome="rejected">
+
+Obsidian's workspace events: global to the app, untyped, open to other plugins.
+
+</option>
+
+<consequence kind="risk">
+
+A call site that reports nothing makes a hint blind to that path; the UI tests drive each path the hints count.
+
+</consequence>
+
+## Hint statuses from two saved facts and one session fact
+
+The settings keep per hint why it was turned off (`user`, `known`, `exhausted`) and how often and when it was shown; "shown in this session" is kept in memory only. Every status a hint has is derived from these.
+
+What the user did is never saved: the patterns span minutes, and a log of actions in `data.json`, which syncs, would be out of proportion. Telling "Don't show again" from "already known" keeps the user's choice apart from the system's.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "data.json is the only other state"}
+
+<option outcome="rejected">
+
+Saving the event history so patterns can span sessions.
+
+</option>
+
+<option outcome="rejected">
+
+One flag "dismissed": can't tell the user's choice from a known feature.
+
+</option>
+
+## The manager decides when a match becomes a card
+
+A detector match only makes a hint due; the manager shows it when no other card is open, three minutes have passed since the last card closed, the hint wasn't shown this session and a host of its placement is open and free.
+
+The keep-open hint waits for the next "New task" dialog instead of explaining a toggle the user can't see. A due hint is forgotten when the session ends. Known features are noticed while hints are off, so turning hints back on shows nothing about features already used. After three showings closed without "Don't show again" a hint retires.
+
+<option outcome="rejected">
+
+Showing a due hint at once anywhere, e.g. as an Obsidian notice: a hint about the dialog would appear after the dialog closed.
+
+</option>
+
+<option outcome="rejected">
+
+Ignoring everything while hints are off: hints for features used in the meantime would appear when they are turned back on.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian notices are short-lived]]
+
+## The batch hint doesn't retire when batch mode is used
+
+The batch actions hint has no "known" detector: it shows also to users who used batch mode before, and a `known` saved for it by an earlier version is ignored.
+
+Having used batch mode once doesn't mean the user thinks of it when deleting or rescheduling tasks one by one, which is exactly when the hint helps. "Don't show again", once per session, the pause between hints and the limit of three showings still keep it from nagging.
+
+- motivated_by:: [[decisions#The manager decides when a match becomes a card]]
+
+<option outcome="rejected">
+
+Retiring it after one batch action on two or more tasks, like the other hints: users who tried batch mode once never heard of it again.
+
+</option>
+
+## Setting row with a toggle and a reset button
+
+"Show usage hints" is the last row of "General", with the toggle and a "Reset hints" button in the same row; resetting asks first in the shared confirmation dialog.
+
+Two controls don't justify a heading of their own, and a button right next to a toggle is easy to hit by mistake. The row is a setting definition with a `render` function, so Obsidian 1.13 renders and searches it and older versions get it from the compatibility rendering.
+
+- motivated_by:: [[decisions#Settings tab from setting definitions]]

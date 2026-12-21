@@ -1,4 +1,5 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
+import { hintEvents } from "./hints/index";
 import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
@@ -1194,6 +1195,7 @@ export class TaskStore extends Events {
       }
       await this.readLists();
     });
+    hintEvents.trigger("undo.done", {});
     this.trigger("update");
     return entry.label;
   }
@@ -1386,6 +1388,7 @@ export class TaskStore extends Events {
     if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedLists || []).filter((n) => n !== name);
     s.pinnedLists = pinned ? [...rest, name] : rest;
+    hintEvents.trigger("favorites.pinned", { kind: "list", name, pinned });
     await this.saveSettings();
     this.trigger("update");
   }
@@ -1397,6 +1400,7 @@ export class TaskStore extends Events {
     if (pinned) this.expandEmptyFavorites();
     const rest = (s.pinnedTags || []).filter((t) => t !== tag);
     s.pinnedTags = pinned ? [...rest, tag] : rest;
+    hintEvents.trigger("favorites.pinned", { kind: "tag", name: tag, pinned });
     await this.saveSettings();
     this.trigger("update");
   }

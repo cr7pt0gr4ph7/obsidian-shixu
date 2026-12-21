@@ -24,6 +24,10 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
 
+"General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
+
+- defines:: [[openspec:settings#Usage hint settings]]
+
 "Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
 
 "Subtask indentation" ("2 spaces", "4 spaces" or "1 tab") defaults to "1 tab", unlike the two spaces the plugin wrote before it existed. Installs without a saved value get the tab as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).

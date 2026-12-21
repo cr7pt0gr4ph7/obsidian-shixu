@@ -158,8 +158,8 @@
   <button class="sx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
 {/snippet}
 
-{#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string)}
-  <button class={cls} {@attach tooltip(title)} {onclick}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
+{#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string, hintTarget?: string)}
+  <button class={cls} {@attach tooltip(title)} {onclick} data-hint-target={hintTarget}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
 {/snippet}
 
 <div class="sx-header" bind:this={headerEl}>
@@ -256,7 +256,8 @@
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),
-          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined
+          ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined,
+          "batch"
         )}
       {/if}
       <!-- Global batch selection: how many tasks are selected in all views; it stays when the button collapses -->
@@ -317,6 +318,7 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-mobile-more-btn"
+        data-hint-target="batch"
         {@attach tooltip(tr("view.moreOptions"))}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}

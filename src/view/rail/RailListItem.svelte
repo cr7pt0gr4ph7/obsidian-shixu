@@ -10,6 +10,7 @@
   import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
+  import { reportMove, reportNav } from "../hints/report";
 
   let {
     ctx,
@@ -72,6 +73,7 @@
     if (taskId && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
       if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
+      reportMove(ctx.store, taskId, list.name, "drag");
       await ctx.store.moveTask(taskId, list.name);
       new Notice(tr("view.movedToList", { name: list.name }));
     }
@@ -83,6 +85,7 @@
       ctx.pendingMemoFlush = null;
     }
     ctx.mobileNavOpen = false;
+    reportNav(ctx, "list", list.name, group === "favorites" ? "favorites" : ctx.railSearch.lists.query ? "search" : "sidebar");
     ctx.activeListName = list.name;
     ctx.section = "single-list";
     ctx.render();

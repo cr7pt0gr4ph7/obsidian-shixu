@@ -1,5 +1,6 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
+  import { reportNav } from "../hints/report";
   import { tr } from "../../i18n";
   import {
     anyFilterActive,
@@ -56,7 +57,10 @@
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
     if (hasFilter(ctx, f)) removeFilter(ctx, f);
-    else ctx.activeTag = tag;
+    else {
+      reportNav(ctx, "tag", tag, "filterbar");
+      ctx.activeTag = tag;
+    }
     ctx.render();
   }
 

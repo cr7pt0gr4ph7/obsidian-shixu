@@ -141,3 +141,11 @@ Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the 
 The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
 
 - constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}
+
+## Obsidian notices are short-lived
+
+An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the window and has no buttons of its own. Source: Obsidian API (`Notice`).
+
+A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
+
+- constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}

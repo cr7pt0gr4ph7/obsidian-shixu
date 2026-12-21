@@ -7,6 +7,7 @@
   import Header from "./header/Header.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
+  import HintHost from "./hints/HintHost.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -15,6 +16,11 @@
     void ctx.rev;
     setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
   });
+
+  // Usage hints about the view: not while a dialog covers the view
+  const hintCanShow = () => !document.querySelector(".modal-container");
+  // The "Batch" button is in the `⋯` menu from the third collapse step of the header on (see header/fit.ts)
+  const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".sx-header.sx-cmp-more") });
 </script>
 
 {#if ctx.mobileNavOpen}
@@ -26,6 +32,8 @@
 <div class="sx-main">
   <Header {ctx} />
   <Body {ctx} />
+  <!-- Above the batch bar, so a card never covers it -->
+  <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
   {#if ctx.batchMode && ctx.section !== "memos" && ctx.section !== "stats"}
     <BatchBar {ctx} />
   {/if}
