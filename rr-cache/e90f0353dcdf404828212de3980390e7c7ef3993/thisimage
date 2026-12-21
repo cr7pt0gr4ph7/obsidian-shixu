@@ -14,12 +14,9 @@ import {
   ListPropertyKey,
   PLATFORM_CHOICES,
   PlatformChoice,
-  MAX_DAILY_GOAL,
-  toDailyGoal,
-  toRestDays,
+  SubtaskIndent,
 } from "./settings";
-import { isValidTag } from "./tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji } from "./store";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
@@ -37,7 +34,13 @@ import {
   planningOptions,
 } from "./planning";
 import type ShixuPlugin from "./main";
-import { normalizeFilePath, type Retention } from "./history/file";
+
+/** Locale keys of the choices of "Subtask indentation" */
+const SUBTASK_INDENT_LABELS = {
+  "2-spaces": "settings.subtaskIndentTwoSpaces",
+  "4-spaces": "settings.subtaskIndentFourSpaces",
+  tab: "settings.subtaskIndentTab",
+} as const satisfies Record<SubtaskIndent, string>;
 
 /**
  * A translated setting description whose markup (`<code>` around literal syntax) is rendered. Interpolated values
@@ -89,12 +92,6 @@ export class ShixuSettingTab extends PluginSettingTab {
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
     batchCheckboxListColor: () => this.plugin.store.trigger("update"),
-    showDayComplete: () => this.plugin.store.trigger("update"),
-    allowMissedDay: () => this.plugin.store.trigger("update"),
-    streakReminder: () => this.plugin.store.trigger("update"),
-    dailyGoal: () => this.plugin.store.trigger("update"),
-    keepDeletedTasks: () => this.plugin.store.trigger("update"),
-    keepActivityLog: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -109,8 +106,6 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.autoPostpone !== false;
       case "storeListAppearanceInFrontmatter":
         return s.storeListAppearanceInFrontmatter === true;
-      case "dailyGoal":
-        return String(toDailyGoal(s.dailyGoal));
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -133,9 +128,9 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.refresh();
       return;
     }
-    if (key === "dailyGoal") value = toDailyGoal(Number(value));
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
+    if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
     await this.plugin.saveSettings();
     await this.controlEffects[key]?.(value);
   }
@@ -227,14 +222,14 @@ export class ShixuSettingTab extends PluginSettingTab {
               defaultValue: "day",
               options: {
                 day: tr("common.myDay"),
-                list: tr("common.all"),
-                quadrant: tr("common.matrix"),
+                all: tr("common.all"),
+                matrix: tr("common.matrix"),
                 schedule: tr("common.schedule"),
                 week: tr("common.myWeek"),
                 month: tr("common.myMonth"),
-                undated: tr("common.unscheduled"),
-                repeat: tr("common.recurring"),
-                memo: tr("common.memos"),
+                unscheduled: tr("common.unscheduled"),
+                recurring: tr("common.recurring"),
+                memos: tr("common.memos"),
                 stats: tr("common.statistics"),
               },
             },
@@ -270,12 +265,10 @@ export class ShixuSettingTab extends PluginSettingTab {
       },
       this.dayPlanningDefinitions(),
       this.customizationDefinitions(),
-      this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       this.fieldDefinitions(),
       this.keywordDefinitions(),
       this.quirkDefinitions(),
-      this.historyDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -299,7 +292,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Markdown fields": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
+  /** "Markdown settings": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
   private fieldDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
@@ -326,6 +319,15 @@ export class ShixuSettingTab extends PluginSettingTab {
           },
         },
         {
+          name: tr("settings.subtaskIndent"),
+          desc: trHtml("settings.subtaskIndentDesc"),
+          control: {
+            type: "dropdown",
+            key: "subtaskIndent",
+            options: Object.fromEntries(SUBTASK_INDENTS.map((i) => [i, tr(SUBTASK_INDENT_LABELS[i])])),
+          },
+        },
+        {
           name: tr("settings.storeListAppearanceInFrontmatter"),
           desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
@@ -340,7 +342,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page with the Markdown inline field names and the list property names, linked from "Markdown fields". The link
+   * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
@@ -620,121 +622,23 @@ export class ShixuSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
-      ],
-    };
-  }
-
-  /**
-   * "Motivation": optional encouragement in the view ("Day complete", the streak's rest rules and evening reminder, the
-   * daily goal). Every change is saved at once and shown in an open view; no list file is rewritten.
-   */
-  // @tg: implements:: [[openspec:settings#Motivation settings]]
-  // @tg: implements:: [[openspec:settings#Streak settings]]
-  // @tg: implements:: [[openspec:settings#Daily goal setting]]
-  private motivationDefinitions(): SettingDefinitionGroup {
-    const weekdays = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
-    const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
-    return {
-      type: "group",
-      heading: tr("settings.motivation"),
-      items: [
-        groupDescription(tr("settings.motivationDesc")),
         {
-          name: tr("settings.showDayComplete"),
-          desc: tr("settings.showDayCompleteDesc"),
-          control: { type: "toggle", key: "showDayComplete" },
+          name: tr("settings.confirmSubtasksToTopLevel"),
+          desc: tr("settings.confirmSubtasksToTopLevelDesc"),
+          control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
         },
         {
-          name: tr("settings.dailyGoal"),
-          desc: tr("settings.dailyGoalDesc"),
+          name: tr("settings.dropRightHalfNests"),
+          desc: tr("settings.dropRightHalfNestsDesc"),
           control: {
             type: "dropdown",
-            key: "dailyGoal",
-            defaultValue: "0",
-            options: {
-              "0": tr("settings.dailyGoalOff"),
-              ...Object.fromEntries(Array.from({ length: MAX_DAILY_GOAL }, (_, i) => [String(i + 1), tr("settings.dailyGoalCount", { count: i + 1 })])),
-            },
+            key: "dropRightHalfNests",
+            defaultValue: DEFAULT_SETTINGS.dropRightHalfNests,
+            options: platformChoiceOptions(),
           },
-        },
-        {
-          id: "restDays",
-          name: tr("settings.restDays"),
-          desc: tr("settings.restDaysDesc"),
-          // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
-          render: (setting) => {
-            setting.setClass("sx-rest-days");
-            weekdays.forEach((name, i) => {
-              const day = (i + 1) % 7;
-              setting.controlEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
-              setting.addToggle((toggle) => {
-                toggle
-                  .setValue((this.plugin.settings.restDays || []).includes(day))
-                  .setTooltip(name)
-                  .onChange((on) => void this.setRestDay(day, on));
-              });
-            });
-          },
-        },
-        {
-          name: tr("settings.allowMissedDay"),
-          desc: tr("settings.allowMissedDayDesc"),
-          control: { type: "toggle", key: "allowMissedDay" },
-        },
-        {
-          id: "dayOffTag",
-          name: tr("settings.dayOffTag"),
-          desc: trHtml("settings.dayOffTagDesc"),
-          render: (setting) =>
-            void setting.addText((text) => {
-              text.setValue(this.plugin.settings.dayOffTag);
-              text.inputEl.addEventListener("change", () => void this.commitDayOffTag(text.inputEl));
-              new TagSuggest(this.app, text.inputEl, this.plugin.store, {
-                multi: false,
-                parents: true,
-                onPick: (tag) => {
-                  text.setValue(tag);
-                  void this.commitDayOffTag(text.inputEl);
-                },
-              });
-            }),
-        },
-        {
-          name: tr("settings.streakReminder"),
-          desc: tr("settings.streakReminderDesc"),
-          control: { type: "toggle", key: "streakReminder" },
         },
       ],
     };
-  }
-
-  /** Turn a weekday (0 = Sunday) on or off under "Rest days" */
-  // @tg: implements:: [[openspec:settings#Streak settings]]
-  private async setRestDay(day: number, on: boolean) {
-    const set = new Set(this.plugin.settings.restDays || []);
-    if (on) set.add(day);
-    else set.delete(day);
-    this.plugin.settings.restDays = toRestDays([...set]);
-    await this.plugin.saveSettings();
-    this.plugin.store.trigger("update");
-  }
-
-  /** Save the day-off tag typed or picked (with or without `#`, saved without); a value that is not a tag is refused */
-  // @tg: implements:: [[openspec:settings#Streak settings]]
-  private async commitDayOffTag(input: HTMLInputElement) {
-    const s = this.plugin.settings;
-    const value = input.value.trim().replace(/^#/, "");
-    const show = (tag: string) => (input.value = tag);
-    if (value && !isValidTag(value)) {
-      new Notice(tr("settings.dayOffTagInvalid"));
-      show(s.dayOffTag);
-      return;
-    }
-    show(value);
-    if (value === s.dayOffTag) return;
-    s.dayOffTag = value;
-    await this.plugin.saveSettings();
-    this.plugin.store.trigger("update");
   }
 
   /** List icon / color property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance */
@@ -894,54 +798,6 @@ export class ShixuSettingTab extends PluginSettingTab {
     };
   }
 
-  /**
-   * "History": how long deleted tasks and the activity log are kept, and their files. A path is saved only when its
-   * input is left or Enter is pressed; empty means the default file in the plugin's folder
-   */
-  // @tg: implements:: [[openspec:settings#History settings]]
-  private historyDefinitions(): SettingDefinitionGroup {
-    const retention = (key: "keepDeletedTasks" | "keepActivityLog", name: string, desc: string): SettingDefinition => ({
-      name,
-      desc,
-      control: { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: retentionOptions() },
-    });
-    const path = (key: "deletedTasksFile" | "activityLogFile", name: string, desc: string, placeholder: () => string): SettingDefinition => ({
-      id: key,
-      name,
-      desc,
-      render: (setting) =>
-        void setting.addText((text) => {
-          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
-          const save = () => {
-            const value = normalizeFilePath(text.getValue());
-            text.setValue(value);
-            if (value === this.plugin.settings[key]) return;
-            this.plugin.settings[key] = value;
-            void (async () => {
-              await this.plugin.saveSettings();
-              // The old file may have been a list or a memo, the new one no longer is: read the lists again
-              await this.plugin.store.load();
-              this.plugin.store.trigger("update");
-            })();
-          };
-          text.inputEl.addEventListener("change", save);
-          text.inputEl.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") save();
-          });
-        }),
-    });
-    return {
-      type: "group",
-      heading: tr("settings.history"),
-      items: [
-        retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
-        path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
-        retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
-        path("activityLogFile", tr("settings.activityLogFile"), tr("settings.activityLogFileDesc"), () => this.plugin.store.activity.defaultPath),
-      ],
-    };
-  }
-
   /** "Quirks & workarounds": toggles for workarounds of Obsidian behavior */
   // @tg: implements:: [[openspec:settings#Quirks and workarounds]]
   private quirkDefinitions(): SettingDefinitionGroup {
@@ -963,17 +819,6 @@ export class ShixuSettingTab extends PluginSettingTab {
       ],
     };
   }
-}
-
-/** Dropdown options of "Keep deleted tasks" and "Keep activity log" */
-function retentionOptions(): Record<Retention, string> {
-  return {
-    "7": tr("settings.retention7"),
-    "30": tr("settings.retention30"),
-    "90": tr("settings.retention90"),
-    forever: tr("settings.retentionForever"),
-    off: tr("settings.retentionOff"),
-  };
 }
 
 /** Dropdown options of a `PlatformChoice` setting, in the order of `PLATFORM_CHOICES` */
