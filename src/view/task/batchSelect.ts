@@ -44,10 +44,10 @@ function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
 }
 
 /**
- * Whether the point (`x`, `y`) of a click on the row line `lineEl` lies in the square area around the row's batch
- * checkbox `box`: a square centred on the checkbox that reaches from the line's left edge to as far right of the
- * checkbox (but no further than halfway to whatever follows it), so a click that just misses the small checkbox
- * still counts as a click on it
+ * Whether the point (`x`, `y`) of a click on the row line `lineEl` lies in the area around the row's batch checkbox
+ * `box`, so a click that just misses the small checkbox still counts as a click on it. The area reaches from the
+ * line's left edge to the left edge of the title text (while the title is edited, halfway to the text field), and as
+ * far above and below the checkbox's centre as the line's left edge is from it.
  */
 export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number, y: number): boolean {
   const line = lineEl.getBoundingClientRect();
@@ -56,9 +56,11 @@ export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number,
   const cx = b.left + b.width / 2;
   const cy = b.top + b.height / 2;
   const half = Math.max(cx - line.left, b.width / 2);
+  const title = lineEl.querySelector(".sx-title-text")?.getBoundingClientRect();
   const next = box.nextElementSibling?.getBoundingClientRect();
-  const right = next && next.left > b.right ? Math.min(cx + half, (b.right + next.left) / 2) : cx + half;
-  return x >= cx - half && x <= right && y >= cy - half && y <= cy + half;
+  const right =
+    title && title.left > b.right ? title.left : next && next.left > b.right ? (b.right + next.left) / 2 : b.right;
+  return x >= line.left && x < right && y >= cy - half && y <= cy + half;
 }
 
 /** Make the selection exactly `ids`, touching only rows whose state changes */
