@@ -94,6 +94,8 @@ export interface ShixuSettings {
   listColorField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
+  /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
+  listFiguresInFrontmatter: boolean;
   emojiShorthands: boolean;
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
@@ -162,6 +164,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listIconField: "icon",
   listColorField: "color",
   storeListAppearanceInFrontmatter: false,
+  listFiguresInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,

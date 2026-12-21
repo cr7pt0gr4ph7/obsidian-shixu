@@ -1559,6 +1559,24 @@ describe("task operations", () => {
       expect(h.settings.sortMode).toBe("time");
       expect(h.saved.sortMode).toBe("time");
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Updating all lists is not a step]]
+    it("undoes the completion before Update list figures, restoring the file from before the completion", async () => {
+      const original = "# Home\n\n- [ ] a\n- [ ] b\n";
+      const h = await setup({ files: { [`${TASKS}/Home.md`]: original, Work: "- [ ] w" }, settings: { defaultSection: "list", listFiguresInFrontmatter: true } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.advance(2000);
+      await h.runCommand("Update list figures");
+      await h.click(h.button("Update", h.modal.contentEl));
+      await settle();
+      h.root.focus();
+      await h.press("z", { ctrl: true }, h.root);
+      await h.advance(2000);
+      expect(h.store.list("Home")!.tasks[0].status).toBe(" ");
+      expect(h.vault.text(`${TASKS}/Home.md`)).toBe(original);
+      // The figures written to Work by the update stay
+      expect(h.file("Work")).toMatch(/^---\nshixu_open: 1\n/);
+    });
   });
 
   describe("locating a task in its file", () => {

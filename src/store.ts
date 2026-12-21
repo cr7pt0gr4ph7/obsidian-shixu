@@ -249,11 +249,12 @@ export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
 /**
  * Set top-level properties in a raw frontmatter block by editing lines: an existing `<name>:` line gets the new value,
  * a missing property is appended before the closing `---`, and a missing block is created. Other lines stay byte for byte.
- * Values are written as given (quote them with `yamlScalar` where needed).
+ * Values are written as given (quote them with `yamlScalar` where needed); an empty value leaves nothing after the colon.
  */
 // @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
 export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string][]): string {
-  if (!frontmatter) return `---\n${props.map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n`;
+  const line = (name: string, value: string) => (value ? `${name}: ${value}` : `${name}:`);
+  if (!frontmatter) return `---\n${props.map(([k, v]) => line(k, v)).join("\n")}\n---\n`;
   const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
   const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
   const close = lines.length - 1; // the closing `---`
@@ -261,11 +262,57 @@ export function setFrontmatterProps(frontmatter: string, props: [name: string, v
   for (const [name, value] of props) {
     const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`);
     const i = lines.findIndex((l, idx) => idx > 0 && idx < close && re.test(l));
-    if (i >= 0) lines[i] = `${name}: ${value}`;
-    else added.push(`${name}: ${value}`);
+    if (i >= 0) lines[i] = line(name, value);
+    else added.push(line(name, value));
   }
   lines.splice(close, 0, ...added);
   return lines.join(eol) + eol;
+}
+
+/**
+ * Remove top-level properties from a raw frontmatter block by dropping their `<name>:` lines; other lines stay byte for
+ * byte. Returns "" when no line is left between the `---` lines.
+ */
+// @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+export function removeFrontmatterProps(frontmatter: string, names: readonly string[]): string {
+  if (!frontmatter) return frontmatter;
+  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
+  const close = lines.length - 1;
+  const res = names.map((name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`));
+  const kept = lines.filter((l, idx) => idx === 0 || idx === close || !res.some((re) => re.test(l)));
+  if (kept.length === lines.length) return frontmatter;
+  if (kept.length <= 2) return "";
+  return kept.join(eol) + eol;
+}
+
+/** Names of the list figures, in the order they are added to a frontmatter block */
+export const LIST_FIGURE_NAMES = ["shixu_open", "shixu_done", "shixu_progress", "shixu_next_due", "shixu_last_done"] as const;
+
+/**
+ * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
+ * open and completed tasks (failed tasks and subtasks are not counted), progress in percent, the earliest date of an
+ * open task that is not shelved and the latest completion date ("" for no date). They do not depend on today's date.
+ */
+// @tg: implements:: [[openspec:list-figures#List figures]]
+export function listFigures(tasks: TaskNode[]): [name: string, value: string][] {
+  let open = 0;
+  let done = 0;
+  let nextDue = "";
+  let lastDone = "";
+  for (const t of tasks) {
+    if (t.status === " ") {
+      open++;
+      if (t.due && !t.shelved && (!nextDue || t.due < nextDue)) nextDue = t.due;
+    } else if (t.status === "x") {
+      done++;
+      const d = t.completedAt?.slice(0, 10) ?? "";
+      if (d > lastDone) lastDone = d;
+    }
+  }
+  const progress = open + done ? Math.round((done * 100) / (open + done)) : 0;
+  const values = [String(open), String(done), String(progress), nextDue, lastDone];
+  return LIST_FIGURE_NAMES.map((name, i) => [name, values[i]]);
 }
 
 /** A YAML scalar for a list color or icon: hex colors in double quotes (an unquoted `#` starts a comment), other values as they are */
@@ -1163,6 +1210,70 @@ export class TaskStore extends Events {
     return this.getSettings().storeListAppearanceInFrontmatter === true;
   }
 
+  /** Whether saves of a list file set its list figures (setting "Write list figures to frontmatter") */
+  listFiguresOn(): boolean {
+    return this.getSettings().listFiguresInFrontmatter === true;
+  }
+
+  /** The lists that have a file (not the placeholder inbox) */
+  listsWithFiles(): ListInfo[] {
+    return this.lists.filter((l) => l.source !== undefined);
+  }
+
+  /** How many list files have at least one list figure in their frontmatter */
+  countListsWithFigures(): number {
+    return this.listsWithFiles().filter((l) => LIST_FIGURE_NAMES.some((name) => name in parseFrontmatter(l.frontmatter))).length;
+  }
+
+  /** Set the current list figures in every list file; returns the number of files written (see `rewriteFrontmatters`) */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async updateAllListFigures(): Promise<number> {
+    return this.rewriteFrontmatters((l, fm) => setFrontmatterProps(fm, listFigures(l.tasks)));
+  }
+
+  /** Remove the list figures from every list file, and a frontmatter block left empty; returns the number of files written */
+  // @tg: implements:: [[openspec:list-figures#Figures in all lists]]
+  async removeAllListFigures(): Promise<number> {
+    return this.rewriteFrontmatters((_l, fm) => removeFrontmatterProps(fm, LIST_FIGURE_NAMES));
+  }
+
+  /**
+   * Change the frontmatter of every list file as `edit` returns it, in the file's text as last read or written: the rest
+   * of the file stays byte for byte, also task lines a save would write differently. Unchanged files are not written.
+   * Outside the undo history. Returns the number of files written.
+   */
+  private async rewriteFrontmatters(edit: (list: ListInfo, frontmatter: string) => string): Promise<number> {
+    this.releaseHolds();
+    await this.whenSaved();
+    let count = 0;
+    await this.writes.track(async () => {
+      for (const list of this.listsWithFiles()) {
+        const source = list.source!;
+        const { frontmatter, body } = splitFrontmatter(source);
+        const next = edit(list, frontmatter);
+        if (next === frontmatter) continue;
+        const text = next + body;
+        const file = this.app.vault.getAbstractFileByPath(list.path);
+        if (!(file instanceof TFile)) continue;
+        let changed = false;
+        this.markSelfWrite(list.path);
+        await this.app.vault.process(file, (data) => {
+          if (data !== source) {
+            changed = true;
+            return data;
+          }
+          return text;
+        });
+        // Changed outside the plugin and not read yet: left alone, the re-read that follows picks it up
+        if (changed) continue;
+        list.frontmatter = next;
+        list.source = text;
+        count++;
+      }
+    });
+    return count;
+  }
+
   /** A top-level frontmatter property of a list file; undefined while the appearance is kept in the settings only */
   private listProperty(name: string, key: string): unknown {
     if (!this.appearanceInFrontmatter()) return undefined;
@@ -1589,9 +1700,11 @@ export class TaskStore extends Events {
    * Resolves as soon as the save is queued; `whenSaved()` waits for the writes.
    */
   // @tg: implements:: [[openspec:task-lists#Saving in the background]]
+  // @tg: implements:: [[openspec:list-figures#Writing the list figures]]
   private async persist(list: ListInfo, emit = true) {
     // A held task is completed in the file: never write it back as open
     for (const [id, h] of this.held) if (findTask(list.tasks, id)) this.releaseHold(h.task.id);
+    if (this.listFiguresOn()) list.frontmatter = setFrontmatterProps(list.frontmatter, listFigures(list.tasks));
     list.pending = this.formatListFile(list);
     this.queued.set(list.path, list);
     if (!this.writers.has(list.path)) {
@@ -1769,7 +1882,8 @@ export class TaskStore extends Events {
     const { name: safe, path } = target;
     if (this.app.vault.getAbstractFileByPath(path)) return null;
     this.markSelfWrite(path);
-    await this.createFile(path, `# ${listTitle(safe)}\n\n`);
+    const frontmatter = this.listFiguresOn() ? setFrontmatterProps("", listFigures([])) : "";
+    await this.createFile(path, `${frontmatter}# ${listTitle(safe)}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];

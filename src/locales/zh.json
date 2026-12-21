@@ -14,6 +14,7 @@
     "teal": "青碧"
   },
   "command": {
+    "createListDashboard": "创建清单仪表盘",
     "openAllTasks": "打开全部事项",
     "openMatrix": "打开四象限",
     "openMyDay": "打开我的一天",
@@ -22,7 +23,8 @@
     "openSchedule": "打开日程时间轴",
     "openStatistics": "打开统计复盘",
     "openTaskPanel": "打开任务面板",
-    "quickAddTask": "快速新建事项"
+    "quickAddTask": "快速新建事项",
+    "updateListFigures": "更新清单统计"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -97,6 +99,21 @@
     "unscheduled": "待排期",
     "urgent": "紧急"
   },
+  "dashboard": {
+    "cardsView": "进行中",
+    "create": "创建",
+    "done": "已完成",
+    "exists": "{{name}} 已存在",
+    "lastDone": "最近完成",
+    "list": "清单",
+    "nextDue": "最近截止",
+    "open": "未完成",
+    "overdue": "已过期",
+    "pathPlaceholder": "Bases 文件的路径",
+    "pathTitle": "创建清单仪表盘",
+    "progress": "进度 (%)",
+    "tableView": "清单"
+  },
   "date": {
     "monthDay": "{{month}}月{{day}}日",
     "monthYear": "{{year}}年{{month}}月",
@@ -146,6 +163,19 @@
     },
     "memoFolder": "时序/备忘录",
     "taskFolder": "时序/事项"
+  },
+  "figures": {
+    "keep": "保留",
+    "later": "稍后",
+    "noneToRemove": "没有清单文件包含清单统计",
+    "remove": "移除",
+    "removeConfirm_other": "从全部 {{count}} 个清单中移除统计吗？",
+    "removed_other": "已从 {{count}} 个清单中移除清单统计",
+    "update": "更新",
+    "upToDate": "清单统计已是最新",
+    "writeConfirm_other": "现在将统计写入全部 {{count}} 个清单吗？",
+    "writeNow": "立即写入",
+    "written_other": "已将清单统计写入 {{count}} 个清单"
   },
   "help": {
     "sections": [
@@ -347,6 +377,13 @@
     "stableSuggestPopupsDesc": "在开启的设备上，在带有建议的输入框（清单、标签、文件夹）中输入时，弹窗保持在打开时所在的输入框上方或下方，水平位置也不变；只有放不下时才会移动。在其他设备上由 Obsidian 每次按键都重新放置弹窗，因此弹窗可能从输入框上方跳到下方。",
     "storeListAppearanceInFrontmatter": "在 frontmatter 中保存清单外观",
     "storeListAppearanceInFrontmatterDesc": "将在“图标与颜色”中选择的颜色和图标写入清单文件的 frontmatter（使用上方的属性名），复制、同步或重命名文件时随之保留，并从中读取。关闭后只保存在插件设置中，不会因此修改清单文件，清单文件中的图标和颜色属性也会被忽略。切换此选项不会重写或迁移已有的值。",
+    "listFiguresInFrontmatter": "将清单统计写入 frontmatter",
+    "listFiguresInFrontmatterDesc": "在每个清单文件中以 <code>shixu_…</code> 属性保存未完成和已完成事项数、进度、最近截止日期和最近完成日期，供 Bases 和 Dataview 使用。在时序中修改清单时更新，手动编辑文件时不更新；手动修改的值会被覆盖。",
+    "listFiguresActions": "所有清单的统计",
+    "listFiguresActionsDesc": "将当前统计写入每个清单文件、从每个清单文件中移除统计，或创建一个显示各清单及其统计的 Bases 文件。只修改每个文件中的统计行。",
+    "listFiguresUpdate": "更新所有清单",
+    "listFiguresRemove": "从所有清单中移除",
+    "listFiguresDashboard": "创建清单仪表盘",
     "taskFolder": "事项文件夹",
     "taskFolderDesc": "存放清单 Markdown 的目录，每个清单对应一个 <code>.md</code> 文件（填 <code>/</code> 表示库根目录）"
   },

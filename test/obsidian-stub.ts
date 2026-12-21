@@ -532,7 +532,7 @@ export class Plugin extends Component {
     this.app.__ribbon?.push({ icon, title, cb });
     return typeof document !== "undefined" ? document.createElement("div") : null;
   }
-  addCommand(cmd: { id: string; name: string; callback?: () => unknown }) {
+  addCommand(cmd: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void }) {
     this.app.__commands?.push(cmd);
     return cmd;
   }

@@ -1,0 +1,43 @@
+# @tg: verifies:: [[openspec:list-figures#Writing the list figures#Hand-edited figure is overwritten]]
+description: A figure changed by hand gets the value of the list again on the next save
+settings:
+  listFiguresInFrontmatter: true
+changes:
+  - type: update
+    text: "- [ ] a"
+    data: { title: a2 }
+files:
+  Home.md:
+    before: |
+      ---
+      shixu_open: 99
+      shixu_done: 0
+      shixu_progress: 0
+      shixu_next_due:
+      shixu_last_done:
+      ---
+      # Home
+
+      - [ ] a
+      - [ ] b
+    after: |
+      ---
+      shixu_open: 2
+      shixu_done: 0
+      shixu_progress: 0
+      shixu_next_due:
+      shixu_last_done:
+      ---
+      # Home
+
+      - [ ] a2
+      - [ ] b
+tasks:
+  before:
+    Home.md:
+      - title: a
+      - title: b
+  after:
+    Home.md:
+      - title: a2
+      - title: b
