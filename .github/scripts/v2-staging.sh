@@ -26,6 +26,8 @@
 #   CLAUDE_RESOLVE=0  do not ask Claude Code to resolve conflicts: a PR that does not merge automatically (with
 #                   the recorded resolutions) is left out (default 1)
 #   CLAUDE_FIX=0    do not ask Claude Code to fix a merge whose build fails: the PR is left out (default 1)
+#   AGENT_TRANSCRIPTS=0  do not write Claude Code's transcripts to the log (default 1: each call's transcript is
+#                   a log group of its own)
 #   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN   enables conflict resolution with Claude Code
 #   CLAUDE_RESOLVE_TIMEOUT, CLAUDE_RESOLVE_MAX_TURNS, CLAUDE_RESOLVE_BUDGET_USD
 #                   limits of one conflict resolution by Claude Code (default 15m, 60 turns, 3 USD)
@@ -44,6 +46,7 @@ BUILD_CONFLICTS=${BUILD_CONFLICTS:-${BUILD_CHECK:-1}}
 BUILD_ALL=${BUILD_ALL:-0}
 CLAUDE_RESOLVE=${CLAUDE_RESOLVE:-1}
 CLAUDE_FIX=${CLAUDE_FIX:-1}
+AGENT_TRANSCRIPTS=${AGENT_TRANSCRIPTS:-1}
 CLAUDE_RESOLVE_TIMEOUT=${CLAUDE_RESOLVE_TIMEOUT:-15m}
 CLAUDE_RESOLVE_MAX_TURNS=${CLAUDE_RESOLVE_MAX_TURNS:-60}
 CLAUDE_RESOLVE_BUDGET_USD=${CLAUDE_RESOLVE_BUDGET_USD:-3}
@@ -97,7 +100,7 @@ prs=$(jq -r --arg repo "$REPO" \
    | [.number, .head.sha, .head.ref, .title] | @tsv' <<<"$pulls_json")
 
 manifest="base $base_sha"$'\n'"options build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"$'\n'
-log "Options: build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"
+log "Options: build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX agent_transcripts=$AGENT_TRANSCRIPTS"
 pr_count=0
 log "Pull requests that will be attempted to be merged into $STAGING_BRANCH, in this order:"
 while IFS=$'\t' read -r num sha ref title; do
@@ -154,22 +157,43 @@ has_markers() {
   return 0
 }
 
-# Runs Claude Code in print mode with prompt $4 and the remaining arguments, stopping it after $1 (a `timeout`
-# duration), $2 turns or $3 USD, whichever comes first. Logs its answer and what it used. Returns 0 when it
-# finished, 2 when it hit a limit (claude_limit then says which), 1 on another error. A run that hit a limit has
-# not finished its task, so the caller leaves the PR out rather than spend more on it.
+# Runs Claude Code in print mode with prompt $5 and the remaining arguments, stopping it after $2 (a `timeout`
+# duration), $3 turns or $4 USD, whichever comes first; $1 names the task in the log. Logs its answer and what it
+# used, adds that to the pull request's totals (claude_calls, claude_turns, claude_tokens, claude_seconds,
+# claude_cost) and, with AGENT_TRANSCRIPTS, writes its transcript to the log as a group of its own. Returns 0 when
+# it finished, 2 when it hit a limit (claude_limit then says which), 1 on another error. A run that hit a limit
+# has not finished its task, so the caller leaves the PR out rather than spend more on it.
 claude_limit=
+claude_calls=0 claude_turns=0 claude_tokens=0 claude_seconds=0 claude_cost=0
+pr_group_title=
 run_claude() {
-  local time_limit=$1 max_turns=$2 budget=$3 prompt=$4 out="$git_dir/v2-staging-claude.json" rc=0 subtype
-  shift 4
+  local task=$1 time_limit=$2 max_turns=$3 budget=$4 prompt=$5 out="$git_dir/v2-staging-claude.jsonl" rc=0
+  local subtype result stats start=$SECONDS seconds turns tokens cost
+  shift 5
   claude_limit=
-  # timeout signals Claude Code's whole process group, so builds it started stop too.
-  timeout --kill-after=30s "$time_limit" claude -p "$prompt" --output-format json \
+  # stream-json writes every message as it happens, so a call stopped by the time limit leaves its transcript
+  # and the usage so far. timeout signals Claude Code's whole process group, so builds it started stop too.
+  timeout --kill-after=30s "$time_limit" claude -p "$prompt" --output-format stream-json --verbose \
     --max-turns "$max_turns" --max-budget-usd "$budget" "$@" </dev/null >"$out" || rc=$?
-  jq -r '.result // empty' "$out" >&2 2>/dev/null || true
-  jq -r '"Claude Code: \(.subtype // "no result"), \(.num_turns // "?") turns, \((.duration_ms // 0) / 1000 | floor) s, \(.total_cost_usd // "?") USD"' \
-    "$out" >&2 2>/dev/null || true
-  subtype=$(jq -r '.subtype // empty' "$out" 2>/dev/null || true)
+  seconds=$((SECONDS - start))
+  [[ "$AGENT_TRANSCRIPTS" != 1 ]] || print_transcript "$task" "$out"
+  result=$(jq -cR 'fromjson? | select(.type == "result")' "$out" 2>/dev/null | tail -n 1)
+  [[ -z "$result" ]] || jq -r '.result // empty' <<<"$result" >&2
+  subtype=$(jq -r '.subtype // empty' <<<"${result:-null}")
+  # Usage: from the result when there is one, else summed over the assistant messages written so far.
+  stats=$(jq -rsR --argjson result "${result:-null}" '
+    [split("\n")[] | fromjson? | select(.type == "assistant")] | unique_by(.message.id) as $msgs
+    | ($result.usage // ($msgs | map(.message.usage // {}) | reduce .[] as $u ({};
+        .input_tokens += ($u.input_tokens // 0) | .output_tokens += ($u.output_tokens // 0)
+        | .cache_creation_input_tokens += ($u.cache_creation_input_tokens // 0)
+        | .cache_read_input_tokens += ($u.cache_read_input_tokens // 0)))) as $u
+    | "\($result.num_turns // ($msgs | length)) \(($u.input_tokens // 0) + ($u.output_tokens // 0)
+        + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) \($result.total_cost_usd // 0)"' \
+    "$out" 2>/dev/null || echo "0 0 0")
+  read -r turns tokens cost <<<"$stats"
+  log "Claude Code ($task): ${subtype:-stopped}, $(claude_usage 1 "$turns" "$tokens" "$seconds" "$cost")"
+  claude_calls=$((claude_calls + 1)) claude_turns=$((claude_turns + turns)) claude_tokens=$((claude_tokens + tokens))
+  claude_seconds=$((claude_seconds + seconds)) claude_cost=$(awk -v a="$claude_cost" -v b="$cost" 'BEGIN { print a + b }')
   if [[ $rc == 124 || $rc == 137 ]]; then
     claude_limit="Claude Code did not finish within $time_limit"
   elif [[ $subtype == error_max_turns ]]; then
@@ -184,6 +208,41 @@ run_claude() {
   fi
   log "$claude_limit; giving up on this pull request."
   return 2
+}
+
+# Prints "<calls> calls, " (only when $1 > 1), turns $2, tokens $3, duration $4 (seconds) and cost $5.
+claude_usage() {
+  local calls=$1 turns=$2 tokens=$3 seconds=$4 cost=$5
+  (( calls > 1 )) && printf '%s calls, ' "$calls"
+  printf '%s turns, %s tokens, %dm %02ds' "$turns" \
+    "$(awk -v t="$tokens" 'BEGIN { if (t >= 1e6) printf "%.1fM", t / 1e6; else if (t >= 1e3) printf "%.0fk", t / 1e3; else print t }')" \
+    $((seconds / 60)) $((seconds % 60))
+  awk -v c="$cost" 'BEGIN { if (c > 0) printf ", %.2f USD", c }'
+}
+
+# Writes the transcript in stream-json file $2 to the log as a group named after task $1. Groups do not nest, so
+# the pull request's group is closed around it and opened again after it.
+print_transcript() {
+  local task=$1 file=$2
+  [[ -n "$pr_group_title" ]] && log "::endgroup::"
+  log "::group::Claude Code transcript: $task"
+  jq -rR '
+    def clip($n): if length > $n then .[0:$n] + " … (\(length - $n) more characters)" else . end;
+    def text_of: if type == "string" then . elif type == "array" then map(.text? // (.type? // "") | tostring) | join("\n") else tojson end;
+    fromjson? |
+    if .type == "system" and .subtype == "init" then "[session] model \(.model // "?"), cwd \(.cwd // "?")"
+    elif .type == "assistant" then .message.content[]? |
+      if .type == "text" then "Claude: \(.text)"
+      elif .type == "tool_use" then "→ \(.name) \(.input | tojson | clip(600))"
+      elif .type == "thinking" then "(thinking) \(.thinking // "" | clip(1500))"
+      else empty end
+    elif .type == "user" then .message.content[]? | select(type == "object" and .type == "tool_result") |
+      "← \(if .is_error then "error: " else "" end)\(.content | text_of | clip(1500))"
+    elif .type == "result" then "[result] \(.subtype // "?")"
+    else empty end' "$file" >&2 2>/dev/null || log "(the transcript could not be read)"
+  log "::endgroup::"
+  [[ -n "$pr_group_title" ]] && log "::group::$pr_group_title (continued)"
+  return 0
 }
 
 have_claude() {
@@ -229,7 +288,7 @@ EOF
 )
   log "Asking Claude Code to resolve the conflicts of #$num: ${files[*]}"
   local rc=0
-  run_claude "$CLAUDE_RESOLVE_TIMEOUT" "$CLAUDE_RESOLVE_MAX_TURNS" "$CLAUDE_RESOLVE_BUDGET_USD" "$prompt" \
+  run_claude "resolving the conflicts of #$num" "$CLAUDE_RESOLVE_TIMEOUT" "$CLAUDE_RESOLVE_MAX_TURNS" "$CLAUDE_RESOLVE_BUDGET_USD" "$prompt" \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*)' \
     || rc=$?
   [[ $rc != 2 ]] || return 1
@@ -328,7 +387,7 @@ EOP
 )
   log "Asking Claude Code to fix the build after merging #$num"
   local rc=0
-  run_claude "$CLAUDE_FIX_TIMEOUT" "$CLAUDE_FIX_MAX_TURNS" "$CLAUDE_FIX_BUDGET_USD" "$prompt" \
+  run_claude "fixing the build after merging #$num" "$CLAUDE_FIX_TIMEOUT" "$CLAUDE_FIX_MAX_TURNS" "$CLAUDE_FIX_BUDGET_USD" "$prompt" \
     --add-dir "$notes_dir" \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*),Bash(npm run build),Bash(npm run check)' \
     || rc=$?
@@ -437,19 +496,26 @@ save_progress() {
 pr_done() {
   save_progress "$num"
   log "::endgroup::"
-  log "$*"
+  pr_group_title=
+  if (( claude_calls > 0 )); then
+    log "$* - Claude Code: $(claude_usage "$claude_calls" "$claude_turns" "$claude_tokens" "$claude_seconds" "$claude_cost")"
+  else
+    log "$*"
+  fi
 }
 # The list comes in on fd 3, not stdin: a command in the loop that reads stdin (claude -p appends piped input to
 # its prompt) would otherwise swallow the remaining pull requests and end the loop.
 while IFS=$'\t' read -r -u 3 num sha ref title; do
   [[ -n "$num" ]] || continue
   claude_limit= build_passed_now=0
+  claude_calls=0 claude_turns=0 claude_tokens=0 claude_seconds=0 claude_cost=0
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
   # If the PR moved since it was listed, its synchronize event queues another build; merge what is there now.
   sha=$(git rev-parse "refs/pr/$num")
   before=$(git rev-parse HEAD)
   msg="Merge #$num: $title"$'\n\n'"Branch: $ref"$'\n'"Head: $sha"
-  log "::group::Merging #$num ($ref @ ${sha:0:8})"
+  pr_group_title="Merging #$num ($ref @ ${sha:0:8})"
+  log "::group::$pr_group_title"
   how=clean
   if ! git merge --quiet --no-ff --no-edit -m "$msg" "$sha" >&2; then
     conflicted=$(git diff --name-only --diff-filter=U)
@@ -571,7 +637,7 @@ summary "## \`$STAGING_BRANCH\` rebuilt"
 summary ""
 summary "Base: \`$BASE_BRANCH\` @ \`${base_sha:0:8}\` → \`$STAGING_BRANCH\` @ \`${staging_sha:0:8}\`"
 summary ""
-summary "Options: build_conflicts=$BUILD_CONFLICTS, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX"
+summary "Options: build_conflicts=$BUILD_CONFLICTS, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX, agent_transcripts=$AGENT_TRANSCRIPTS"
 summary ""
 summary "- Merged: ${merged[*]/#/#}"
 [[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
