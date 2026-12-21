@@ -100,7 +100,7 @@ export class ShixuView extends ItemView {
       // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
       if (plainEscape) ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:11d853b665b2"}
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:ff26096aebb5"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));

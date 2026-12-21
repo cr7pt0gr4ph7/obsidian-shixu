@@ -35,11 +35,11 @@
     rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:74d0be8de81f"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:13423c485998"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   // Global batch selection: the number of selected tasks in all views, for the chip next to the batch button
-  // @tg: implements:: [[openspec:task-rows#Global batch selection]] {reviewed: "fp:bebc87932d00"}
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]] {reviewed: "fp:13423c485998"}
   const globalSelected = $derived.by(() => {
     void ctx.rev;
     return ctx.batchMode && ctx.globalBatchSelection ? batchSelection(ctx).length : 0;
@@ -125,15 +125,15 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:74d0be8de81f"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:13423c485998"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:5ce503199c95"}
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:13423c485998"}
   const toggleLayout = () => toggleBoardLayout(ctx);
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:74d0be8de81f"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:13423c485998"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -146,7 +146,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:74d0be8de81f"}
+  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:13423c485998"}
   const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
 
   // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
@@ -181,7 +181,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:74d0be8de81f"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:13423c485998"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();
