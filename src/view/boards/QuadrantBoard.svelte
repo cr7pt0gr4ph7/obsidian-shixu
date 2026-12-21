@@ -19,8 +19,8 @@
   import { taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:28090ad7b427"}
-  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:28090ad7b427"}
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
