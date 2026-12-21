@@ -973,7 +973,14 @@
     "blockNotToday": "Not today",
     "blockMenu": "Move in the proposal",
     "blockRemove": "Remove from the proposal",
-    "proposedTime": "Proposed time"
+    "proposedTime": "Proposed time",
+    "timeTooltip": "Time spent / estimate",
+    "timeRow": "Time",
+    "estimate": "Estimate",
+    "spent": "Spent",
+    "timeTotal": "{{time}} with subtasks",
+    "invalidDuration": "Enter a time such as 45m, 1h30m or 3 pomodoros",
+    "plannedTime": "{{time}} planned"
   },
   "history": {
     "deletedTasksHeading": "Deleted tasks",
@@ -1076,14 +1083,7 @@
       "open": "open",
       "done": "completed",
       "failed": "failed"
-    },
-    "timeTooltip": "Time spent / estimate",
-    "timeRow": "Time",
-    "estimate": "Estimate",
-    "spent": "Spent",
-    "timeTotal": "{{time}} with subtasks",
-    "invalidDuration": "Enter a time such as 45m, 1h30m or 3 pomodoros",
-    "plannedTime": "{{time}} planned"
+    }
   },
   "focus": {
     "logHeading": "Focus log",
