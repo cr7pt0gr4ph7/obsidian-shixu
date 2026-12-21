@@ -4,7 +4,7 @@ import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekda
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
-import { menuActsOnBatch } from "./batchSelect";
+import type { TaskHost } from "../host.svelte";
 import {
   batchCanShelve,
   batchComplete,
@@ -88,26 +88,26 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
   };
 }
 
-// @tg: implements:: [[openspec:task-rows#Task menu]]
-// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
-// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
+// @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:86ce35113c23"}
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
  * "Matches in other views", which My day and My week don't show
  */
 export function openTaskMenu(
-  ctx: ShixuViewContext,
+  ctx: TaskHost,
   ev: MouseEvent | { x: number; y: number },
   t: TaskNode,
   list: ListInfo,
   { shelf = true }: { shelf?: boolean } = {}
 ) {
-  const menu = menuActsOnBatch(ctx, t.id) ? batchTaskMenu(ctx) : singleTaskMenu(ctx, t, list, shelf);
+  const menu = ctx.batchMenu(t.id) ?? singleTaskMenu(ctx, t, list, shelf);
   if ("pageX" in ev) menu.showAtMouseEvent(ev);
   else menu.showAtPosition(ev);
 }
 
-function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
+function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => toggleComplete(ctx, t.id, "menu")));
   if (t.status === " ") {
@@ -145,18 +145,11 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
     });
   }
   addGoalsSubmenu(ctx, menu, t, list);
-  if (menuMoves(ctx, t)) {
-    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
-    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
-  }
+  // Moving with Alt+↑/↓ and the clipboard belong to the Shixu view (see `addViewMenuItems`)
+  ctx.addTaskMenuItems(menu, t);
 
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
-
-  menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => (ctx.selectedId = t.id)));
+  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => ctx.selectTask(t.id)));
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
   return menu;
@@ -166,9 +159,9 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
  * Task menu of a row that is part of the batch selection: every action applies to all selected tasks, like the batch
  * bar's buttons, and ends batch mode. Actions for a single task ("Edit details", "Open file") are left out.
  */
-// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:66661459829f"}
-// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-function batchTaskMenu(ctx: ShixuViewContext): Menu {
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:bb1412c7dc0c"}
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:bb1412c7dc0c"}
+export function batchTaskMenu(ctx: ShixuViewContext): Menu {
   const menu = new Menu();
   const tasks = batchTasks(ctx);
 
@@ -221,8 +214,8 @@ function batchTaskMenu(ctx: ShixuViewContext): Menu {
  * "Goals" in the task menu: the active goals and the task's other goals, checked where the task names them, and "New
  * goal". Choosing one adds or removes the link at once.
  */
-// @tg: implements:: [[openspec:task-rows#Goals in the task menu]]
-function addGoalsSubmenu(ctx: ShixuViewContext, menu: Menu, t: TaskNode, list: ListInfo) {
+// @tg: implements:: [[openspec:task-rows#Goals in the task menu]] {reviewed: "fp:1335d9716900"}
+function addGoalsSubmenu(ctx: TaskHost, menu: Menu, t: TaskNode, list: ListInfo) {
   const own = ctx.store.goalsOf(t, list);
   const goals = [...new Set([...ctx.store.activeGoals(), ...own])].sort((a, b) => a.name.localeCompare(b.name, "zh"));
   if (!ctx.store.lists.some((l) => l.name !== list.name)) menu.addSeparator();
@@ -252,3 +245,15 @@ function addGoalsSubmenu(ctx: ShixuViewContext, menu: Menu, t: TaskNode, list: L
   });
 }
 
+/** The entries of a task's menu that need the Shixu view: moving it up or down, and cut, copy and paste */
+export function addViewMenuItems(ctx: ShixuViewContext, menu: Menu, t: TaskNode) {
+  if (menuMoves(ctx, t)) {
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
+  }
+
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
+}

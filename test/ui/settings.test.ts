@@ -993,7 +993,7 @@ describe("settings", () => {
       expect(select.value).toBe("desktop");
       expect(h.settings.batchClickSelectsOnly).toBe("desktop");
       // between General and Markdown settings; help stays last
-      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown settings"]);
+      expect(t.headings().slice(0, 5)).toEqual(["General", "Customizations", "Task groups", "Today panel and status bar", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -1631,6 +1631,7 @@ describe("settings", () => {
         "group:Customizations",
         "group:Task groups",
         "list:",
+        "group:Today panel and status bar",
         "group:Markdown settings",
         "group:Quick add parsing",
         "group:Quirks & workarounds",
@@ -2004,6 +2005,44 @@ describe("settings", () => {
       await h.change(t.input("List goal property"), "Color");
       expect(h.notices.at(-1)).toMatch(/^Property names must not be empty/);
       expect(t.input("List goal property").value).toBe("goal");
+    });
+  });
+  describe("today panel and status bar", () => {
+    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Group in the settings tab]]
+    it("offers the status bar toggle, on, and the click action, Today panel or My day", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" } });
+      const t = settingsTab(h);
+      expect(section(t.el, "Today panel and status bar")).toEqual(["Show today's progress in the status bar", "Click on the status bar item"]);
+      expect(t.toggle("Show today's progress in the status bar").checked).toBe(true);
+      const select = t.select("Click on the status bar item");
+      expect(select.value).toBe("panel");
+      expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+        ["panel", "Today panel"],
+        ["day", "My day"],
+      ]);
+      await h.change(select, "day");
+      expect(h.saved.statusBarClick).toBe("day");
+    });
+
+    it("falls back to the defaults for invalid saved values", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { statusBarClick: "nope", todayPanelDaySpan: 5, statusBarProgress: "x" } as never });
+      expect(h.settings.statusBarClick).toBe("panel");
+      expect(h.settings.todayPanelDaySpan).toBe(1);
+      expect(h.settings.statusBarProgress).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Phones]]
+    it("disables both settings on phones and says that phones have no status bar", async () => {
+      Platform.isMobile = true;
+      try {
+        const h = await setup({ files: { Home: "" } });
+        const t = settingsTab(h);
+        expect(t.el.textContent).toContain("Phones have no status bar");
+        expect(t.toggle("Show today's progress in the status bar").disabled).toBe(true);
+        expect(t.select("Click on the status bar item").disabled).toBe(true);
+      } finally {
+        Platform.isMobile = false;
+      }
     });
   });
 });

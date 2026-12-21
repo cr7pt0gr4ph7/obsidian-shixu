@@ -21,7 +21,7 @@
   height: 100%;
   gap: 12px;
   width: 100%;
-  @include phone {
+  @include view-phone {
     flex-direction: column;
   }
 }
@@ -41,7 +41,7 @@
   width: 158px;
   flex: 0 0 158px;
   gap: 2px;
-  @include phone {
+  @include view-phone {
     width: 100%;
     flex: 0 0 auto;
     flex-direction: row;
@@ -53,7 +53,7 @@
   width: 252px;
   flex: 0 0 252px;
   gap: 4px;
-  @include phone {
+  @include view-phone {
     width: 100%;
     flex: 0 0 170px;
   }

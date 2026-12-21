@@ -6,19 +6,17 @@
   import { isImeEvent } from "../ime";
   import { platformChoiceApplies } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { TaskHost } from "../host.svelte";
   import { icon, tooltip } from "../attach";
   import LinkedText from "../LinkedText.svelte";
-  import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./dragDrop";
-  import { batchClick, batchMods, enterBatchWith, inCheckboxArea } from "./batchSelect";
-  import { clickFilter, negateKey, type ViewFilter } from "../filters";
+  import type { ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import { goalChips } from "../goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
   import BatchChip from "./BatchChip.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:13045faabf44"}
+  // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {
     ctx,
     list,
@@ -28,7 +26,7 @@
     contextDate,
     dayIds,
   }: {
-    ctx: ShixuViewContext;
+    ctx: TaskHost;
     list: ListInfo;
     task: TaskNode;
     depth?: number;
@@ -59,34 +57,39 @@
   const popping = $derived(isPopping(t.id));
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
   // In batch mode every row, subtasks included, shows a checkbox
-  const batchRow = $derived(ctx.batchMode);
+  const batchRow = $derived(ctx.isBatchMode());
   // Whether a checked batch checkbox is filled with the list color ("batchCheckboxListColor" on this device)
-  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial}
+  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial, reviewed: "fp:60624bb9ea8c"}
   const batchFill = $derived.by(() => {
     void ctx.rev;
     return platformChoiceApplies(ctx.store.getSettings().batchCheckboxListColor, Platform.isMobile);
   });
   // In batch mode only the batch selection is highlighted, not the task open in the detail drawer
-  const selected = $derived(ctx.batchMode ? ctx.batchIds.has(t.id) : t.id === ctx.selectedId);
+  const selected = $derived(ctx.isBatchMode() ? ctx.inBatch(t.id) : t.id === ctx.selectedId);
   const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
-  const showDoneSubs = $derived(!!ctx.query || ctx.expandedDoneSubs.has(t.id));
-  // The planning boards mix tasks of all lists: their rows name the list after the tags. The header's tags and
-  // lists buttons hide either.
-  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:13045faabf44"}
+  const showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
+  // The planning boards and the Today panel mix tasks of all lists: their rows name the list after the tags. The
+  // header's tags and lists buttons hide either.
+  // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:60624bb9ea8c"}
   const showTags = $derived.by(() => {
     void ctx.rev;
     return ctx.showRowTags();
   });
   const showList = $derived.by(() => {
     void ctx.rev;
-    return depth === 0 && (ctx.section === "day" || ctx.section === "week" || ctx.section === "month") && ctx.showRowLists();
+    return depth === 0 && ctx.showListName();
   });
   const tags = $derived(showTags ? t.tags : []);
+  /** Whether a click on a tag or list name sets a filter (not in the Today panel) */
+  const filters = $derived(ctx.tagsClickable());
   const hasMeta = $derived(
     t.note.length > 0 || !open || tags.length > 0 || goals.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
   );
+
+  // Dragging rows (in batch mode: the batch selection), where the host allows it
+  const drag = $derived(ctx.rowDrag());
 
   let editing = $state(false);
   /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
@@ -94,37 +97,23 @@
 
   let rowEl: HTMLElement;
 
-  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:fea0e259cd9d"}
-  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:fea0e259cd9d"}
-  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]] {reviewed: "fp:fea0e259cd9d"}
-  function toggleBatch(ev: MouseEvent, checkbox = false) {
-    batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
-  }
-
-  // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
-  // toggles, even with the "Click selects only one task in batch mode" setting
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:60624bb9ea8c"}
+  // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:60624bb9ea8c"}
+  // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]] {reviewed: "fp:60624bb9ea8c"}
+  // A click selects the task (the detail drawer) or, in batch mode or with Shift in the Shixu view, toggles it in the
+  // batch selection; the Today panel opens the details dialog (see the row host)
   function onLineClick(ev: MouseEvent) {
-    if (batchRow) {
-      const lineEl = rowEl.querySelector<HTMLElement>(":scope > .sx-task-line");
-      const box = lineEl?.querySelector<HTMLElement>(":scope > .sx-batch-chk");
-      toggleBatch(ev, !!lineEl && !!box && inCheckboxArea(lineEl, box, ev.clientX, ev.clientY));
-      return;
-    }
-    if (ev.shiftKey && !ctx.batchMode) {
-      enterBatchWith(ctx, t.id, rowEl, batchMods(ev));
-      return;
-    }
-    ctx.selectedId = t.id;
+    ctx.rowClick(t.id, rowEl, ev);
   }
 
   // Shift+click on a row selects rows (entering batch mode if needed), not text
   function onLineMouseDown(ev: MouseEvent) {
-    if (ev.shiftKey) ev.preventDefault();
+    if (ev.shiftKey && ctx.tagsClickable()) ev.preventDefault();
   }
 
   // The row's frame (its selection border and the space around its subtasks) belongs to the row: a click on the
   // frame itself, not on anything inside it, acts like a click on the row's line
-  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:13045faabf44"}
+  // @tg: implements:: [[openspec:task-rows#Row frame]] {reviewed: "fp:60624bb9ea8c"}
   function onFrameClick(ev: MouseEvent) {
     if (ev.target === ev.currentTarget) onLineClick(ev);
   }
@@ -138,35 +127,35 @@
   function onBatchCheckboxClick(ev: MouseEvent) {
     ev.stopPropagation();
     const box = ev.currentTarget as HTMLInputElement;
-    toggleBatch(ev, true);
-    box.checked = ctx.batchIds.has(t.id);
+    ctx.batchCheckboxClick(t.id, rowEl, ev);
+    box.checked = ctx.inBatch(t.id);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:13045faabf44"}
-  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
+  // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:60624bb9ea8c"}
+  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]] {reviewed: "fp:976503f9b81c"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
     openTaskMenu(ctx, ev, task, list);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:ef7a36d42aea"}
+  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:60624bb9ea8c"}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
     void toggleFromCircle(ctx, t.id, rowEl);
   }
 
-  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:13045faabf44"}
-  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:13045faabf44"}
+  // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:60624bb9ea8c"}
+  // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:60624bb9ea8c"}
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
-    clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+    ctx.filterBy(ev, kind, value);
   }
 
-  // @tg: implements:: [[openspec:main-view#Goal filter]] {reviewed: "fp:5103400a62b9"}
+  // @tg: implements:: [[openspec:main-view#Goal filter]] {reviewed: "fp:976503f9b81c"}
   function filterByGoal(ev: MouseEvent, name: string | undefined) {
     ev.stopPropagation();
-    if (name) clickFilter(ctx, { kind: "goal", value: name, negated: negateKey(ev) }, ev.shiftKey);
+    if (name) ctx.filterBy(ev, "goal", name);
   }
 
   // Shift+click adds a filter: don't select text
@@ -176,10 +165,10 @@
 
   // Ctrl may have been pressed while another window had the focus: take it from the pointer
   function trackNegate(ev: MouseEvent) {
-    ctx.negateHeld = negateKey(ev);
+    ctx.trackNegate(ev);
   }
 
-  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:ef7a36d42aea"}
+  // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:60624bb9ea8c"}
   function toggleExpanded(ev: MouseEvent) {
     ev.stopPropagation();
     if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
@@ -195,7 +184,7 @@
   // Inline title editing (double-click the title)
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
   function startEdit(ev: MouseEvent) {
-    if (ctx.batchMode) return;
+    if (ctx.isBatchMode()) return;
     ev.stopPropagation();
     editing = true;
   }
@@ -223,7 +212,7 @@
   }
 
   // "Move to new task": Enter or leaving the field keeps the new task, Escape cancels the move
-  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]]
+  // @tg: implements:: [[openspec:task-rows#Moving a subtask to a new task]] {reviewed: "fp:60624bb9ea8c"}
   function onDraftKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     const input = ev.currentTarget as HTMLInputElement;
@@ -287,11 +276,12 @@
 {#snippet goalChipList()}{#each goals as g (g.key)}<span
       class="sx-task-goal"
       class:is-dim={g.dim}
-      class:is-negating={ctx.negateHeld && !!g.goal}
-      {@attach tooltip(g.tip ?? tr(ctx.negateHeld ? "goals.filterNotTip" : "goals.filterTip", { goal: g.name }))}
-      onmouseenter={trackNegate}
-      onmousedown={onFilterMouseDown}
-      onclick={(ev) => filterByGoal(ev, g.goal?.name)}>◎ {g.name}</span
+      class:is-static={!filters}
+      class:is-negating={filters && ctx.negating() && !!g.goal}
+      {@attach (g.tip || filters) && tooltip(g.tip ?? tr(ctx.negating() ? "goals.filterNotTip" : "goals.filterTip", { goal: g.name }))}
+      onmouseenter={filters ? trackNegate : undefined}
+      onmousedown={filters ? onFilterMouseDown : undefined}
+      onclick={filters ? (ev) => filterByGoal(ev, g.goal?.name) : undefined}>◎ {g.name}</span
     >{/each}{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -300,15 +290,15 @@
   class:is-done={!open}
   class:is-fail={t.status === "-"}
   class:is-selected={selected}
-  class:is-cut={ctx.cutIds.has(t.id)}
+  class:is-cut={ctx.isCut(t.id)}
   data-id={t.id}
   bind:this={rowEl}
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
-  {@attach expanded && subtaskArea(ctx, t.id)}
-  {@attach taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
-  {@attach depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
-  {@attach subtaskDropTarget(ctx, t.id, depth > 0)}
+  {@attach drag && expanded && drag.subtaskArea(t.id)}
+  {@attach drag && drag.task(t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach drag && depth === 0 && contextDate && dayIds?.includes(t.id) && drag.dayReorder(t.id, dayIds, contextDate)}
+  {@attach drag && drag.subtaskDrop(t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
@@ -327,7 +317,7 @@
         class:sx-list-fill={batchFill}
         style:--sx-c={listColorVar(color)}
         type="checkbox"
-        checked={ctx.batchIds.has(t.id)}
+        checked={ctx.inBatch(t.id)}
         onclick={onBatchCheckboxClick}
       />
     {:else}
@@ -385,18 +375,20 @@
       <div class="sx-task-meta">
         {#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
-              class:is-negating={ctx.negateHeld}
-              {@attach tooltip(tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg }))}
-              onmouseenter={trackNegate}
-              onmousedown={onFilterMouseDown}
-              onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
+              class:is-static={!filters}
+              class:is-negating={filters && ctx.negating()}
+              {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg }))}
+              onmouseenter={filters ? trackNegate : undefined}
+              onmousedown={filters ? onFilterMouseDown : undefined}
+              onclick={filters ? (ev) => filterBy(ev, "tag", tg) : undefined}>#{tg}</span
             >{/each}{@render goalChipList()}{#if showList}<span
               class="sx-task-list"
-              class:is-negating={ctx.negateHeld}
-              {@attach tooltip(tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name }))}
-              onmouseenter={trackNegate}
-              onmousedown={onFilterMouseDown}
-              onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
+              class:is-static={!filters}
+              class:is-negating={filters && ctx.negating()}
+              {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name }))}
+              onmouseenter={filters ? trackNegate : undefined}
+              onmousedown={filters ? onFilterMouseDown : undefined}
+              onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span

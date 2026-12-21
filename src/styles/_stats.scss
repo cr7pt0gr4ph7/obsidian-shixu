@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 16px;
   padding-bottom: 24px;
-  @include phone {
+  @include view-phone {
     padding: 0 2px 92px !important;
     // "Stats review" strictly locked to a single 100%-wide column, preventing bar charts from overflowing the
     // right edge
@@ -27,7 +27,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  @include phone {
+  @include view-phone {
     flex-direction: column !important;
     align-items: flex-start !important;
     gap: 10px !important;
@@ -50,7 +50,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  @include phone {
+  @include view-phone {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -120,7 +120,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 14px;
-  @include phone {
+  @include view-phone {
     grid-template-columns: 1fr;
     grid-template-columns: minmax(0, 1fr) !important;
   }
@@ -143,7 +143,7 @@
   @include card-surface-dark;
 }
 
-@include phone {
+@include view-phone {
   .sx-stats-card,
   .sx-kpi-card {
     border-radius: 14px !important;
@@ -151,7 +151,7 @@
 }
 
 .sx-stats-card {
-  @include phone {
+  @include view-phone {
     min-width: 0 !important;
     width: 100% !important;
     box-sizing: border-box !important;
@@ -178,7 +178,7 @@
   &.is-dense {
     gap: 3px;
   }
-  @include phone {
+  @include view-phone {
     gap: 2px !important;
     min-width: 0 !important;
   }
@@ -192,7 +192,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  @include phone {
+  @include view-phone {
     min-width: 0 !important;
     flex: 1 1 0 !important;
   }
@@ -243,7 +243,7 @@
 }
 
 .sx-bar-lbl {
-  @include phone {
+  @include view-phone {
     font-size: 8.5px !important;
     white-space: nowrap;
     overflow: hidden;

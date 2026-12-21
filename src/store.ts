@@ -1262,6 +1262,8 @@ function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
 }
 
 export class TaskStore extends Events {
+  /** The list of the previous new task, the default list of the next one in every view (not saved) */
+  lastAddList: string | null = null;
   lists: ListInfo[] = [];
   /** The goals: the notes in the goal folder, by name */
   goals: Goal[] = [];

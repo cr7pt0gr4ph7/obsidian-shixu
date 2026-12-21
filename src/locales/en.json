@@ -54,7 +54,8 @@
     "moveDown": "Move selected task down",
     "cut": "Cut selected tasks",
     "copy": "Copy selected tasks",
-    "paste": "Paste tasks"
+    "paste": "Paste tasks",
+    "openTodayPanel": "Open Today panel"
   },
   "common": {
     "aListNamedAlreadyExists": "A list named \"{{name}}\" already exists",
@@ -534,7 +535,15 @@
     "goalPropertyInvalid": "Goal property names must not be empty, must differ from each other, must not contain : and must not start with # or -",
     "goalWordInvalid": "The words for active, reached and dropped must not be empty, must differ from each other and must fit on one line",
     "listGoalField": "List goal property",
-    "listGoalFieldDesc": "Frontmatter property of a list file that holds the goals the list is linked to, e.g. <code>goal: \"[[Ship v2]]\"</code>. Changing the name does not rewrite existing files."
+    "listGoalFieldDesc": "Frontmatter property of a list file that holds the goals the list is linked to, e.g. <code>goal: \"[[Ship v2]]\"</code>. Changing the name does not rewrite existing files.",
+    "todayHeading": "Today panel and status bar",
+    "statusBarProgress": "Show today's progress in the status bar",
+    "statusBarProgressDesc": "Today's completed and total tasks, the next timed task and overdue tasks, counted as the progress bar of \"My day\" counts them.",
+    "statusBarClick": "Click on the status bar item",
+    "statusBarClickDesc": "What a click on the status bar item opens.",
+    "statusBarClickPanel": "Today panel",
+    "statusBarClickDay": "My day",
+    "statusBarMobileNote": "Phones have no status bar, so these settings have no effect here."
   },
   "stats": {
     "completedThisWeek": "Completed this week",
@@ -997,5 +1006,19 @@
     "linkedTasks_one": "Linked {{count}} task to \"{{name}}\"",
     "linkedTasks_other": "Linked {{count}} tasks to \"{{name}}\"",
     "batchGoal": "Goal"
+  },
+  "today": {
+    "title": "Today",
+    "spanToday": "Today only",
+    "span3": "3 days",
+    "span7": "7 days",
+    "spanLabel": "Days shown",
+    "openMyDay": "Open My day"
+  },
+  "statusBar": {
+    "progress": "{{done}}/{{total}} today",
+    "allDone": "{{done}}/{{total}} ✓",
+    "overdue_one": "{{count}} overdue",
+    "overdue_other": "{{count}} overdue"
   }
 }

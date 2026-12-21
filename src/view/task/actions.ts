@@ -5,6 +5,7 @@ import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
+import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
 import { batchSelection, runBatch } from "./batchSelect";
@@ -15,8 +16,8 @@ export function daysFromToday(days: number): string {
 }
 
 /** Whether a task can be put on the shelf, or taken off it, in the shown section: a top-level task in "My day" or "My week" */
-export function canShelve(ctx: ShixuViewContext, t: TaskNode, list: ListInfo): boolean {
-  return (ctx.section === "day" || ctx.section === "week") && list.tasks.includes(t);
+export function canShelve(ctx: TaskHost, t: TaskNode, list: ListInfo): boolean {
+  return ctx.shelfOffered() && list.tasks.includes(t);
 }
 
 /** Ids of `t` and of all its subtasks, at any depth */
@@ -28,28 +29,28 @@ export function subtreeIds(t: TaskNode): string[] {
 // Each reports the change to the usage hints (`via`: "menu" from the task menu, "key" from a command), then makes it
 
 /** Complete an open task, reopen a completed or failed one */
-export function toggleComplete(ctx: ShixuViewContext, id: string, via: ChangeVia): Promise<void> {
+export function toggleComplete(ctx: TaskHost, id: string, via: ChangeVia): Promise<void> {
   reportToggle(ctx.store, id, via);
   return ctx.store.toggle(id);
 }
 
-export function markFailed(ctx: ShixuViewContext, id: string, via: ChangeVia): Promise<void> {
+export function markFailed(ctx: TaskHost, id: string, via: ChangeVia): Promise<void> {
   reportToggle(ctx.store, id, via, true);
   return ctx.store.toggle(id, true);
 }
 
 /** Move a task to a day (today, tomorrow, one week from today) */
-export function moveToDate(ctx: ShixuViewContext, id: string, date: string, via: ChangeVia): Promise<void> {
+export function moveToDate(ctx: TaskHost, id: string, date: string, via: ChangeVia): Promise<void> {
   reportReschedule(ctx.store, id, date, via);
   return ctx.store.postpone(id, date);
 }
 
-export function setShelved(ctx: ShixuViewContext, t: TaskNode, shelved: boolean, via: ChangeVia): Promise<number> {
+export function setShelved(ctx: TaskHost, t: TaskNode, shelved: boolean, via: ChangeVia): Promise<number> {
   reportChange(t.id, shelved ? "shelve" : "unshelve", via);
   return ctx.store.setShelved([t.id], shelved);
 }
 
-export function toggleFlag(ctx: ShixuViewContext, t: TaskNode, flag: "important" | "urgent"): Promise<void> {
+export function toggleFlag(ctx: TaskHost, t: TaskNode, flag: "important" | "urgent"): Promise<void> {
   return ctx.store.update(t.id, { [flag]: !t[flag] });
 }
 
@@ -57,7 +58,7 @@ export function toggleFlag(ctx: ShixuViewContext, t: TaskNode, flag: "important"
  * Move a task to the end of another list; the detail drawer follows it to its new id.
  * Returns the new id, or null.
  */
-export async function moveToList(ctx: ShixuViewContext, id: string, listName: string, via: ChangeVia): Promise<string | null> {
+export async function moveToList(ctx: TaskHost, id: string, listName: string, via: ChangeVia): Promise<string | null> {
   reportMove(ctx.store, id, listName, via);
   const moved = await ctx.store.moveTask(id, listName);
   if (moved && moved !== id && ctx.selectedId === id) ctx.selectedId = moved;
@@ -65,17 +66,17 @@ export async function moveToList(ctx: ShixuViewContext, id: string, listName: st
 }
 
 /** Delete a task with its subtasks without asking; the detail drawer closes if it shows one of them */
-export async function deleteTask(ctx: ShixuViewContext, t: TaskNode, via: ChangeVia): Promise<void> {
+export async function deleteTask(ctx: TaskHost, t: TaskNode, via: ChangeVia): Promise<void> {
   const gone = subtreeIds(t);
   reportChange(t.id, "delete", via);
   await ctx.store.remove(t.id);
   if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
   // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of every view's selection
-  for (const set of ctx.batchSelections.values()) for (const id of gone) set.delete(id);
+  ctx.forgetTasks(gone);
   new Notice(tr("common.deleted"));
 }
 
-export function openInFile(ctx: ShixuViewContext, id: string): Promise<void> {
+export function openInFile(ctx: TaskHost, id: string): Promise<void> {
   return ctx.openTaskInFile(id);
 }
 

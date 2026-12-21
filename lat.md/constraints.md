@@ -205,3 +205,11 @@ An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the wi
 A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
 
 - constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
+
+## Obsidian's workspace owns view placement
+
+Obsidian's workspace decides where a view sits and restores it with the layout when Obsidian starts; the plugin only chooses the first place of a new view. Source: Obsidian API (`Workspace`).
+
+A plugin that detached its views on unload would lose the place the user gave them.
+
+- constrains:: [[openspec:today-panel#Opening the Today panel]] {strength: must, source: "Obsidian API"}

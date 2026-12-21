@@ -17,6 +17,10 @@ matrix", "Open My week", "Open My month", "Open schedule timeline", "Open statis
 Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
 active, focused tab, so that keys such as Escape act on it.
 
+The Today panel (see today-panel) is not a Shixu view: it MAY be open at the same time, and opening
+the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL open a menu with
+"Open task panel" and "Open Today panel".
+
 #### Scenario: Open a section by command
 - **GIVEN** the Shixu view is open on "My day" in a background tab
 - **WHEN** the user runs "Open Eisenhower matrix"
@@ -44,6 +48,15 @@ active, focused tab, so that keys such as Escape act on it.
 - **GIVEN** the user opened the Shixu view by a command and the search box holds `invoice`
 - **WHEN** the user presses Escape
 - **THEN** the search is cleared and Obsidian does not switch to another tab
+
+#### Scenario: Ribbon menu
+- **WHEN** the user right-clicks the plugin's ribbon icon
+- **THEN** a menu offers "Open task panel" and "Open Today panel"
+
+#### Scenario: View and Today panel together
+- **GIVEN** the Today panel is open in the right sidebar
+- **WHEN** the user clicks the ribbon icon
+- **THEN** the Shixu view opens in a tab and the Today panel stays open
 
 ### Requirement: Sections
 

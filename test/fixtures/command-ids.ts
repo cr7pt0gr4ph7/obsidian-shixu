@@ -3,6 +3,7 @@
 // (see openspec/specs/commands/spec.md, "Commands and their ids").
 export const COMMAND_IDS: [id: string, name: string][] = [
   ["open", "Open task panel"],
+  ["open-today-panel", "Open Today panel"],
   ["open-day", "Open My day"],
   ["open-list", "Open All tasks"],
   ["open-quadrant", "Open Eisenhower matrix"],

@@ -20,6 +20,8 @@ Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
 
+It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[src/main.ts#ShixuPlugin#activate]] and [[src/main.ts#ShixuPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
+
 Its `api` field offers the query functions to other plugins as `app.plugins.plugins.shixu.api` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
@@ -94,21 +96,23 @@ Code: [[src/query/parse.ts#parseQuery]], [[src/query/serialize.ts#serializeQuery
 
 The Obsidian view and everything drawn in it, written as Svelte 5 components. A reactive view context holds the view state (section, selection, filters, per-board state) and is passed to every component.
 
+The view context extends the row host [[src/view/host.svelte.ts#TaskHost]], the narrow part that task rows, the day rows, the task menu, the "Add task" line and the detail component take: the store, the revision counter, the expanded sets, and answers such as whether batch mode is on or rows may be dragged. The Today panel and the details dialog are hosts too; see [[decisions#Row host instead of the view context]].
+
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[src/view/task/batchSelect.ts#batchClick]] and [[src/view/task/batchSelect.ts#setBatchMode]].
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]]; [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]]; [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 
-Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
+Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[src/view/host.svelte.ts#TaskHost#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
 
 The context also tells the commands whether the sidebar is a drawer (`railDrawer`, set by the header's layout fit) and saves the drawer's pending edits before a task command acts, leaving the drawer open ([[src/view/context.svelte.ts#ShixuViewContext#savePendingEdits]]); see [[view#Commands]].
 
-The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
+The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/host.svelte.ts#TaskHost#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
 
 The header's tooltips name the hotkeys users bound to the view's commands. The context keeps a separate revision for them (`hotkeysRev`), bumped by [[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]] only when one changed, so a hotkey check when the tab becomes active or the pointer enters the header redraws no task rows; see [[view#Keyboard#Shortcut tooltips]].
 
