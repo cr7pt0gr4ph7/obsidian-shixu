@@ -321,6 +321,85 @@ export class Modal {
   onClose() {}
 }
 
+/**
+ * Obsidian's fuzzy picker: a search field over a list of items. Typing narrows the items to those whose text contains
+ * the typed characters in order (case-insensitive); Enter chooses the first shown item, a click the clicked one, and
+ * Escape closes the picker. Choosing closes the picker first, then calls `onChooseItem`, as in Obsidian.
+ */
+export abstract class FuzzySuggestModal<T> extends Modal {
+  limit = 100;
+  emptyStateText = "No results found.";
+  inputEl!: HTMLInputElement;
+  resultContainerEl!: HTMLElement;
+  constructor(app: unknown) {
+    super(app);
+    this.modalEl.classList.add("prompt");
+    this.inputEl = document.createElement("input");
+    this.inputEl.className = "prompt-input";
+    this.resultContainerEl = document.createElement("div");
+    this.resultContainerEl.className = "prompt-results";
+    this.modalEl.prepend(this.inputEl, this.resultContainerEl);
+    this.inputEl.addEventListener("input", () => this.renderResults());
+    this.inputEl.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.close();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        const first = this.matches()[0];
+        if (first !== undefined) this.choose(first, ev);
+      }
+    });
+  }
+  setPlaceholder(placeholder: string) {
+    this.inputEl.placeholder = placeholder;
+  }
+  abstract getItems(): T[];
+  abstract getItemText(item: T): string;
+  abstract onChooseItem(item: T, evt: MouseEvent | KeyboardEvent): void;
+  /** Test helper: the texts of the shown items */
+  get shownTexts(): string[] {
+    return [...this.resultContainerEl.querySelectorAll(".suggestion-item")].map((el) => el.textContent ?? "");
+  }
+  open() {
+    super.open();
+    this.renderResults();
+    this.inputEl.focus();
+  }
+  private matches(): T[] {
+    const q = this.inputEl.value.toLowerCase();
+    return this.getItems()
+      .filter((item) => {
+        const text = this.getItemText(item).toLowerCase();
+        let i = 0;
+        for (const ch of text) if (ch === q[i]) i++;
+        return i >= q.length;
+      })
+      .slice(0, this.limit);
+  }
+  private renderResults() {
+    this.resultContainerEl.replaceChildren();
+    const items = this.matches();
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "suggestion-empty";
+      empty.textContent = this.emptyStateText;
+      this.resultContainerEl.append(empty);
+    }
+    for (const item of items) {
+      const el = document.createElement("div");
+      el.className = "suggestion-item";
+      el.textContent = this.getItemText(item);
+      el.addEventListener("click", (ev) => this.choose(item, ev));
+      this.resultContainerEl.append(el);
+    }
+  }
+  private choose(item: T, ev: MouseEvent | KeyboardEvent) {
+    this.close();
+    this.onChooseItem(item, ev);
+  }
+}
+
 // ---------- Suggestions ----------
 
 /**
