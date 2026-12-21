@@ -40,8 +40,7 @@ Put text in double quotes to search for it exactly as written, spaces included: 
 Write `\"` for a quote inside a phrase.
 
 Quotes also turn off the special meaning of every character on this page. To find the text
-`status:open` or a word starting with `-`, write `"status:open"` or `"-1"`. A single special
-character can be escaped with a backslash instead: `\-1`.
+`status:open` or a word starting with `-`, write `"status:open"` or `"-1"`.
 
 ## Combining terms
 
@@ -155,8 +154,8 @@ Every date operator takes the same values:
 | --- | --- | --- |
 | A day | `date:2026-12-31` | That day |
 | | `date:today`, `tomorrow`, `yesterday` | Relative to today |
-| | `date:friday`, `date:"next friday"` | The words quick add understands, in English and Chinese (`周五`, `下周五`, `月底`) |
-| | `date:12/24` | Month and day, as in quick add |
+| | `date:friday`, `date:"next friday"` | The date words quick add understands, in English and Chinese (`周五`, `下周五`, `月底`) |
+| | `date:12/24` | Month and day of the current year |
 | | `date:+3d`, `-2w`, `+1m` | Today plus or minus days, weeks or months |
 | A period | `date:this-week`, `next-week`, `last-week` | A week from Monday to Sunday |
 | | `date:this-month`, `next-month`, `last-month` | A calendar month |
@@ -189,36 +188,8 @@ Obsidian's property syntax reaches the same fields as the operators. Both forms 
 | `[shelved:null]` | `-is:shelved` |
 
 The double colon used in list files (`[important::yes]`) is accepted as well, so a field can be
-copied from a task line into the search box.
-
-## Chinese names
-
-Operator names and values are English, and every one of them can also be written in Chinese,
-whatever the interface language. The full-width colon `：` and curly quotes `“ ”` are read like `:`
-and `"`.
-
-| English | Chinese | | English | Chinese |
-| --- | --- | --- | --- | --- |
-| `list:` | `清单:` | | `is:` | `是:` |
-| `tag:` | `标签:` | | `has:` | `有:` |
-| `title:` | `标题:` | | `important` | `重要` |
-| `note:` | `备注:` | | `urgent` | `紧急` |
-| `status:` | `状态:` | | `repeating` | `重复` |
-| `date:` | `日期:` | | `shelved` | `搁置` |
-| `start:` | `开始:` | | `postponed` | `顺延` |
-| `completed:` | `完成:` | | `overdue` | `逾期` |
-| `created:` | `创建:` | | `subtask`, `subtasks` | `子任务` |
-| `postponed:` | `顺延:` | | `open` | `未完成` |
-| `subtasks:` | `子任务:` | | `done` | `已完成` |
-| `repeat:` | `重复:` | | `failed` | `已放弃` |
-| | | | `closed` | `已结束` |
-| | | | `none`, `any` | `无`, `有` |
-| | | | `today`, `this-week`, `next-month` | `今天`, `本周`, `下月` |
-
-`标签:#工作 日期:本周 是:重要` is the same query as `tag:#工作 date:this-week is:important`.
-
-If you changed the field names in the settings ("Field names"), your names work for `important`,
-`urgent`, `shelved` and `postponed` too, as operators, as values of `is:` and in square brackets.
+copied from a task line into the search box. Inside the brackets the field names from the settings
+("Field names") work too, next to the built-in English and Chinese names.
 
 ## Subtasks
 
@@ -250,82 +221,14 @@ or when one of its subtasks does; it then appears with its subtasks as usual.
 ## While you type
 
 - With the box empty and focused, a list of the operators appears, ending in a link to this page.
-- After `tag:`, `list:` and the date operators, matching tags, lists and date words are suggested.
-  Arrow keys and Tab or Enter pick one; on a phone the suggestions are a row to tap.
+  Picking an operator writes its name into the box.
 - A quote or parenthesis that is still open is treated as closed at the end of the text, so the
   results follow along while you type.
 - If a term cannot be read, the box turns red and a line below it names the problem, e.g. "Unknown
   date: `date:tomorow`". The board keeps showing the results of the last query that could be read.
-- `/` focuses the box. Escape closes the suggestions, a second Escape clears the search.
-- While an input method is composing a character, nothing is searched and no key picks a
-  suggestion.
-
-## Queries as data
-
-Every query that can be read has a tree form, and every tree has a text form that reads back as
-exactly the same tree. Saved filters, links, commands and other plugins work with the tree; the
-text is how a tree is stored and shown.
-
-- `parseQuery(text)` returns the tree, or the list of problems if the text cannot be read. There
-  is no tree for a query with a mistake in it.
-- `serializeQuery(tree)` returns the canonical text of a tree.
-- `parseQuery(serializeQuery(tree))` equals `tree`, for every valid tree.
-
-The other direction normalizes: different spellings of one query read as the same tree, and
-writing that tree back gives one spelling. `是:重要 [postponed::>2] is:done` becomes
-`is:important postponed:>2 status:done`. Normalizing a canonical text changes nothing.
-
-### Nodes
-
-| Node | Fields | Canonical text |
-| --- | --- | --- |
-| `all` | | The empty query |
-| `and` | `terms` (two or more) | `a b` |
-| `or` | `terms` (two or more) | `a OR b` |
-| `not` | `term` | `-a` |
-| `text` | `value` (not empty, one line) | `invoice`, `"pay invoice"` |
-| `regex` | `source` (a valid regular expression) | `/v\d+/` |
-| `in` | `field`: `title`, `note`, `content` or `line`; `term` | `title:bank`, `line:(ask invoice)` |
-| `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
-| `list` | `by`: `name`, `file` or `path`; `term` (a `text` or `regex`) | `list:Work`, `path:Projects/` |
-| `tag` | `tag`; `nested` | `tag:#work`, `tag:#work/` |
-| `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
-| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue` or `subtask` | `is:important` |
-| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start` or `time` | `has:note` |
-| `number` | `field`: `postponed` or `subtasks`; `value` | `postponed:>2` |
-| `repeat` | `term` (a `text` or `regex`) | `repeat:week` |
-| `date` | `field`: `date`, `start`, `completed` or `created`; `value` | `date:this-week` |
-
-A number value is an exact number, a comparison (`<`, `<=`, `>`, `>=` with a number) or a range.
-
-A date value is a day, a period, a comparison with a day, a range of two days, `none` or `any`. A
-day is a calendar date (`2026-12-31`), an offset from today (`+3d`), a month and day without a year
-(`12/24`) or a named day (`today`, `friday`, `next-friday`, `end-of-month`). Relative values stay
-relative in the tree: `date:this-week` is stored as "this week", not as the dates of the week it
-was typed in, so a saved filter keeps its meaning.
-
-The tree keeps its shape. Parentheses that group terms of the same kind give a nested node:
-`(a b) c` is an `and` holding an `and`, and is written back with its parentheses. Nothing is
-simplified or reordered, and `--a` is a `not` inside a `not`.
-
-### Canonical text
-
-- **Names and values are English.** Chinese names, configured field names, the square-bracket form
-  and `::` are read, but never written.
-- **One spelling per meaning.** `is:done` is written `status:done`, `has:tags` is `has:tag`,
-  `has:subtask` is `has:subtasks`, `date:"next friday"` is `date:next-friday`. `task-todo:call`
-  is `call status:open`, and `task:call` is `call`; when they stand among other terms they are
-  written as a group, `(call status:open)`.
-- **Text is quoted unless it is plain.** A `text` value made only of letters and digits of any
-  script, `_` and `#` is written bare, unless it is the word `OR`. Everything else is written in
-  double quotes, with `\"` and `\\` inside: `"10:30"`, `"-1"`, `"pay invoice"`, `"OR"`. Text
-  with a colon is always quoted, so a stored query cannot change its meaning when an operator is
-  added later.
-- **A phrase is not a node of its own.** `"invoice"` and `invoice` are the same `text`.
-- **Regular expressions** are written between slashes, with `/` inside as `\/`.
-- **Groups.** An `and` or `or` inside another node is written in parentheses, except an `and`
-  directly inside an `or`, which needs none: `a b OR c`. A `not` of a group is `-(a b)`.
-- **Spacing.** Terms are separated by one space, with none at the start or end.
+- `/` focuses the box. Escape closes the operator list, a second Escape clears the search.
+- Operator names are English. Curly quotes `“ ”` and the full-width colon `：` are read like `"` and
+  `:`, so a phone keyboard or a Chinese input method does not get in the way.
 
 ## Differences from Obsidian
 
@@ -342,6 +245,9 @@ simplified or reordered, and `--a` is a `not` inside a `not`.
 
 A word followed by a colon that is not an operator, such as `10:30` or `https://example.com`, is
 searched as plain text.
+
+For the exact rules, the edge cases and the tree form of a query that other features and plugins
+use, see [internals/search.md](internals/search.md).
 
 ## Examples
 
