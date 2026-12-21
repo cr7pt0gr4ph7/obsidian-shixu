@@ -37,6 +37,8 @@ A section that shows tasks as rows, grouped in a way of its own. Boards share th
 
 "All" (one section or kanban column per list) and the single-list section. They have quick filters, tag pills, a "Completed (n)" group per list and drop targets for manual order.
 
+In the list layout of "All", a list with no task left to show is hidden while a context or "Unassigned" is chosen, or a search, tag, list or quick filter other than "All" and "Favorites" is active (`src/view/boards/ListBoard.svelte`); otherwise its section stays, with only "Add task".
+
 - defines:: [[openspec:list-boards#Layout switch]]
 - defines:: [[openspec:list-boards#List layout]]
 - defines:: [[openspec:list-boards#Kanban layout]]
