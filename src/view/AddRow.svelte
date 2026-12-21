@@ -12,7 +12,7 @@
   import { humanDate, today } from "../parser/dates";
   import { parseSmartInput } from "../parser/quickAdd";
   import { listColorClass, listColorVar } from "../store";
-  import type { ShixuViewContext } from "./context.svelte";
+  import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";
   import { isImeEvent } from "./ime";
@@ -20,14 +20,14 @@
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "./suggest/list";
 
-  // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {
     ctx,
     cardKey,
     list,
     date,
   }: {
-    ctx: ShixuViewContext;
+    ctx: TaskHost;
     /** Identifies the card, e.g. `list:Home` or `day:2026-12-18` (see `ctx.addRowKey`) */
     cardKey: string;
     /** The list of a list section, the single list or a kanban column: tasks go there and no list chip is shown */
@@ -38,7 +38,7 @@
 
   const open = $derived(ctx.addRowKey === cardKey);
   // The text is shown with the live preview of quick-add parsing below the field (`SmartPreview`)
-  // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:ce9ed52ac16e"}
   const text = $derived(ctx.addRowDrafts.get(cardKey) ?? "");
   let inputEl: HTMLInputElement | undefined = $state();
   let rowEl: HTMLElement | undefined = $state();
@@ -54,12 +54,12 @@
   /** The list picked in the chip of this card, while it exists */
   let picked: string | null = $state(null);
 
-  // @tg: implements:: [[openspec:inline-add-row#List chip]] {reviewed: "fp:fcfc0ce81796"}
-  // @tg: implements:: [[openspec:inline-add-row#Defaults from the card]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#List chip]] {reviewed: "fp:ce9ed52ac16e"}
+  // @tg: implements:: [[openspec:inline-add-row#Defaults from the card]] {reviewed: "fp:ce9ed52ac16e"}
   const targetList = $derived.by(() => {
     void ctx.rev;
     if (list) return list;
-    const name = picked ?? ctx.filterOrLastList();
+    const name = picked ?? ctx.defaultList();
     return (name && ctx.store.list(name) ? name : ctx.store.lists[0]?.name) ?? null;
   });
   const chipColor = $derived.by(() => {
@@ -83,9 +83,9 @@
 
   // ---------- Adding ----------
 
-  // @tg: implements:: [[openspec:inline-add-row#Adding a task]] {reviewed: "fp:fcfc0ce81796"}
-  // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:fcfc0ce81796"}
-  // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task]] {reviewed: "fp:ce9ed52ac16e"}
+  // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:ce9ed52ac16e"}
+  // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:ce9ed52ac16e"}
   async function submit(done: boolean) {
     if (submitting) return;
     const v = text.trim();
@@ -95,7 +95,7 @@
     try {
       const parsedDue = parseSmartInput(v).due;
       // The store merges these with what the text says: a typed date or tag takes precedence or is added
-      const tag = ctx.activeTag;
+      const tag = ctx.defaultTag();
       const id = await ctx.store.addTask(target, v, undefined, {
         due: date ?? (done ? today() : null),
         tags: tag ? [tag] : undefined,
@@ -119,12 +119,12 @@
     }
   }
 
-  // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:ce9ed52ac16e"}
   function handOver() {
     const title = text.trim();
     const defaultList = targetList;
     close(true);
-    ctx.openContextAddModal({ dateStr: date, defaultList, title });
+    ctx.openAddModal({ dateStr: date, defaultList, title });
   }
 
   /** Close the field (discard: also drop its text) and give the focus back to the view, so its shortcuts keep working */
@@ -137,8 +137,8 @@
 
   // ---------- Keys ----------
 
-  // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]] {reviewed: "fp:fcfc0ce81796"}
-  // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]] {reviewed: "fp:ce9ed52ac16e"}
+  // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:ce9ed52ac16e"}
   function onKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
@@ -158,7 +158,7 @@
   }
 
   // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
-  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:fcfc0ce81796"}
+  // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:ce9ed52ac16e"}
   function onFocus() {
     ctx.addRowSubmit = (done) => void submit(done);
     ctx.addRowHandOver = handOver;

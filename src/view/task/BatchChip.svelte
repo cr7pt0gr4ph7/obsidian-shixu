@@ -3,15 +3,21 @@
   // their subtasks at any depth
   import { tr } from "../../i18n";
   import type { TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
-  import { selectedInTrees } from "./batchSelect";
+  import type { TaskHost } from "../host.svelte";
 
-  // @tg: implements:: [[openspec:task-rows#Selection count chips]]
-  let { ctx, tasks }: { ctx: ShixuViewContext; tasks: readonly TaskNode[] } = $props();
+  // @tg: implements:: [[openspec:task-rows#Selection count chips]] {reviewed: "fp:633bc8aa96ec"}
+  let { ctx, tasks }: { ctx: TaskHost; tasks: readonly TaskNode[] } = $props();
 
   const n = $derived.by(() => {
     void ctx.rev;
-    return ctx.batchMode ? selectedInTrees(ctx, tasks) : 0;
+    if (!ctx.isBatchMode()) return 0;
+    let count = 0;
+    const walk = (t: TaskNode) => {
+      if (ctx.inBatch(t.id)) count++;
+      t.children.forEach(walk);
+    };
+    tasks.forEach(walk);
+    return count;
   });
 </script>
 
