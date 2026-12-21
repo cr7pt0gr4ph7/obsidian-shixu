@@ -1,0 +1,751 @@
+# settings Specification
+
+## Purpose
+
+Defines the plugin's settings tab, how settings are saved, and how initial values are chosen on
+first launch so that existing vaults keep their data and new vaults get defaults in the
+interface language.
+
+## Requirements
+
+### Requirement: General settings
+
+The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
+"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Default sort
+order" ("Priority first", "Date first", "Manual"), "Auto-postpone overdue tasks" (on by default) and
+"Show usage hints" (see "Usage hint settings").
+Changes SHALL be saved immediately; a changed sort order SHALL update an open view.
+
+#### Scenario: Change the default view
+- **WHEN** the user sets "Default view" to "My week" and reopens the view
+- **THEN** "My week" is shown
+
+#### Scenario: General section
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Show usage hints"
+
+#### Scenario: Toggle defaults
+- **GIVEN** a new installation
+- **THEN** "Auto-postpone overdue tasks" is on
+
+#### Scenario: Sort order updates the open view
+- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **WHEN** the user sets "Default sort order" to "Date first"
+- **THEN** the open view is sorted "Date first" without reopening it
+
+#### Scenario: Saved immediately
+- **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
+- **THEN** the setting is still off
+
+### Requirement: Section names in saved settings
+
+The plugin SHALL save the section chosen as "Default view" under one of these names: `all` ("All"),
+`matrix` ("Matrix"), `schedule` ("Schedule"), `unscheduled` ("Unscheduled"), `recurring`
+("Recurring"), `memos` ("Memos"), `day` ("My day"), `week` ("My week"), `month` ("My month") and
+`stats` ("Statistics"). A name saved by an earlier version SHALL be read as the same section: `list`
+as `all`, `quadrant` as `matrix`, `undated` as `unscheduled`, `repeat` as `recurring` and `memo` as
+`memos`; the plugin SHALL write the new name the next time it saves the settings. A name the plugin
+does not know SHALL be treated like an unset "Default view".
+
+#### Scenario: New name is saved
+- **WHEN** the user sets "Default view" to "Matrix"
+- **THEN** the saved settings hold `"defaultSection": "matrix"`
+
+#### Scenario: Old name is still understood
+- **GIVEN** the saved settings of an earlier version hold `"defaultSection": "quadrant"`
+- **WHEN** the user updates the plugin and opens the view
+- **THEN** "Matrix" is shown and "Default view" in the settings shows "Matrix"
+
+#### Scenario: Old name is replaced on the next save
+- **GIVEN** the saved settings hold `"defaultSection": "undated"`
+- **WHEN** the user changes any setting
+- **THEN** the saved settings hold `"defaultSection": "unscheduled"`
+
+#### Scenario: Old name of All
+- **GIVEN** the saved settings hold `"defaultSection": "list"`
+- **WHEN** the user opens the view
+- **THEN** "All" is shown
+
+#### Scenario: Unknown name
+- **GIVEN** the saved settings hold `"defaultSection": "kanban"`
+- **WHEN** the user opens the view
+- **THEN** "My day" is shown
+
+### Requirement: Folder settings
+
+The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
+input is left, Enter is pressed or a suggestion is picked, so that no half-typed folder is used. An
+empty input SHALL mean the default folder; `/` SHALL mean the vault root. After a change, the lists
+SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
+
+#### Scenario: Move the task folder
+- **WHEN** the user types `Projects/Tasks` and leaves the field
+- **THEN** the lists are read from `Projects/Tasks` and no folder is created yet
+
+#### Scenario: Folder suggestions
+- **GIVEN** the vault has the folders `Projects` and `Projects/Tasks`
+- **WHEN** the user types `Proj` in "Task folder"
+- **THEN** both folders are suggested, and picking `Projects/Tasks` saves it
+
+#### Scenario: Half-typed folder is not used
+- **WHEN** the user types `Proj` in "Task folder" without leaving the field
+- **THEN** the lists are still read from the previous folder
+
+#### Scenario: Save with Enter
+- **WHEN** the user types `Projects/Tasks` in "Task folder" and presses Enter
+- **THEN** the lists are read from `Projects/Tasks`
+
+#### Scenario: Empty means the default
+- **GIVEN** the interface is English
+- **WHEN** the user clears "Memo folder" and leaves the field
+- **THEN** the memos are read from `Shixu/Memos`
+
+#### Scenario: Vault root
+- **WHEN** the user enters `/` in "Memo folder" and leaves the field
+- **THEN** the Markdown files in the vault root and its subfolders are the memos
+
+#### Scenario: Folder created on write
+- **GIVEN** the task folder was changed to `Projects/Tasks`, which does not exist
+- **WHEN** the user creates a list
+- **THEN** the folder `Projects/Tasks` is created with the list file in it
+
+### Requirement: Grouping rule settings
+
+The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping
+rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
+the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and controls to move
+and delete the rule, and a control to add one: in Obsidian 1.13 and later the list's drag handle (or
+Alt+Up/Down), delete button and "+" button labelled "Add group"; in older versions "Move up", "Move
+down" and "Delete" buttons and an "Add group" button below the rules. Without rules, the list SHALL say
+what a rule does. While the user types in
+"Match", the tags of the tasks and their parent tags SHALL be suggested as in the task drawer (see
+task-detail "Tag suggestions"); picking one SHALL fill in `#tag`. Each row SHALL show a hint that names
+the `#tag` form; a "Match" value that is not a supported expression SHALL mark the field and the hint,
+without moving the row's fields and buttons. Changes SHALL be saved immediately and SHALL update an
+open view.
+
+#### Scenario: Add a rule
+- **WHEN** the user clicks "Add group", types "Work" as header and `#Work` as match
+- **THEN** the setting `groupingRules` is `[{ enabled: true, header: "Work", match: "#Work" }]` and an open view with groups on shows "Work" above tasks tagged `#Work`
+
+#### Scenario: Reorder, disable and delete rules
+- **GIVEN** the rules "A" and "B"
+- **WHEN** the user moves "B" up
+- **THEN** the rules are "B", "A"
+- **WHEN** the user turns "Enabled" off for "B" and deletes "A"
+- **THEN** the only rule is "B", disabled
+
+#### Scenario: Tag suggestions for the match
+- **GIVEN** tasks are tagged `#work` and `#Projects/External`
+- **WHEN** the user types `#` in a rule's "Match" field
+- **THEN** `#work`, `#Projects/External` and its parent `#Projects` are suggested
+- **WHEN** the user types `#pro` and picks `#Projects`
+- **THEN** the field holds `#Projects` and the rule is saved with that match
+
+#### Scenario: Unsupported match
+- **WHEN** the user types `Work` as match
+- **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
+
+### Requirement: Markdown field settings
+
+"Markdown settings" SHALL start with the entry "Field names", which opens a page of its own in place of
+the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
+entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
+On the page the user SHALL be able to set the names of the important, urgent, shelved,
+postponed and order fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
+and the names of the list icon and list color frontmatter properties under "List properties" (see "List property names"),
+with a "Reset to defaults" button that restores the defaults after confirmation.
+
+#### Scenario: Field names link
+- **WHEN** the user opens the plugin's settings tab on a new installation
+- **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
+
+#### Scenario: Custom names on the link
+- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "Field names" shows "2 custom names"
+
+#### Scenario: Open and leave the field names
+- **WHEN** the user clicks "Field names"
+- **THEN** only the page "Field names" is shown, with "Task fields" and "List properties"
+- **WHEN** the user goes back
+- **THEN** the other settings are shown again
+
+#### Scenario: Reset field names
+- **WHEN** the user clicks "Reset to defaults" and confirms
+- **THEN** the field names of the interface language and the property names `icon` and `color` are
+  restored
+
+#### Scenario: Field inputs
+- **WHEN** the user opens "Field names"
+- **THEN** there are inputs for the important, urgent, shelved, postponed days and order fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
+
+#### Scenario: Rename a field
+- **WHEN** the user sets the important field name to `prio` and leaves the input
+- **THEN** important tasks are written as `[prio::yes]` the next time their list is saved
+
+#### Scenario: Cancel the reset
+- **GIVEN** the important field name is `prio`
+- **WHEN** the user clicks "Reset to defaults" and cancels the confirmation
+- **THEN** the important field name stays `prio`
+
+### Requirement: Validating field names
+
+A name SHALL be committed when the
+input is left; empty means the default. Names containing `[`, `]`, `::` or a line break, and names
+that duplicate another field's configured name (case-insensitive), SHALL be rejected with a notice and
+the previous value restored. A name that is only another field's built-in name SHALL be accepted (see
+task-file-format "Configurable field names").
+
+#### Scenario: Duplicate field name
+- **WHEN** the user sets the urgent field name to `Important`
+- **THEN** a notice explains the rule and the urgent field name is restored
+
+#### Scenario: Another field's built-in name
+- **GIVEN** the important field is named `important`
+- **WHEN** the user sets the urgent field name to `重要`
+- **THEN** the name is accepted and saved
+
+#### Scenario: Empty means the default name
+- **GIVEN** the interface is English and the important field name is `prio`
+- **WHEN** the user clears the input and leaves it
+- **THEN** the important field name is `important`
+
+#### Scenario: Invalid characters
+- **WHEN** the user sets the order field name to `pos]`, `a::b` or a name with a line break
+- **THEN** the notice "Field names must not be empty, must differ from each other and must not contain [, ] or ::" is shown and the previous name is restored
+
+#### Scenario: Committed when leaving the input
+- **WHEN** the user types `prio` in the important field input without leaving it
+- **THEN** the important field name is unchanged
+
+### Requirement: Markdown format settings
+
+The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
+"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("2 spaces", "4 spaces" or
+"1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
+first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
+task-file-format "Created date").
+
+#### Scenario: Switch the date emoji
+- **WHEN** the user picks "⏳ Scheduled date"
+- **THEN** tasks are shown unchanged and a list is written with `⏳` the next time it is saved
+
+#### Scenario: Format settings offered
+- **WHEN** the user opens "Markdown settings"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "2 spaces", "4 spaces" and "1 tab"
+
+#### Scenario: Creation date setting last
+- **GIVEN** a new installation
+- **WHEN** the user opens "Markdown settings"
+- **THEN** its last setting is "Set creation date on new tasks", which is off
+
+#### Scenario: Emoji shorthands do not rewrite files
+- **GIVEN** a list file contains `- [ ] a [important::yes]`
+- **WHEN** the user turns "Use emoji shorthands" on
+- **THEN** the file is unchanged until the list is saved again
+
+#### Scenario: Indentation setting does not rewrite files
+- **GIVEN** a list file contains `- [ ] p` and `  - [ ] c`
+- **WHEN** the user sets "Subtask indentation" to "4 spaces"
+- **THEN** the file is unchanged until the list is saved again, which writes `    - [ ] c`
+
+#### Scenario: Space setting does not rewrite files
+- **GIVEN** a list file contains `- [ ] a 📅 2026-12-05`
+- **WHEN** the user turns "Space after date emojis" off
+- **THEN** the file is unchanged until the list is saved again
+
+### Requirement: Quick add settings and help
+
+Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English, German) as
+described in quick-add-parsing, and at the end a "Help & quick syntax" section about quick syntax, tag filters,
+search, mouse/touch actions and keyboard shortcuts.
+
+#### Scenario: Turn off Chinese
+- **WHEN** the user turns off Chinese
+- **THEN** new tasks no longer recognize Chinese keywords
+
+#### Scenario: Language toggles
+- **WHEN** the user opens "Quick add parsing"
+- **THEN** there is one toggle each for Chinese, English and German, each describing the keywords of its language
+
+#### Scenario: Help section
+- **WHEN** the user scrolls to the end of the settings tab
+- **THEN** a "Help & quick syntax" section explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
+
+### Requirement: Quirks and workarounds
+
+After "Quick add parsing" and before "Help & quick syntax", the settings SHALL have a "Quirks & workarounds"
+section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
+suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
+"Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
+"Click selects only one task in batch mode", taking effect for the next popup without reopening the view.
+
+#### Scenario: Quirks section
+- **WHEN** the user opens the settings tab
+- **THEN** a described "Quirks & workarounds" section follows "Quick add parsing", with "Keep suggestion popups in place" set to "On"
+
+#### Scenario: Turning off stable suggestion popups
+- **WHEN** the user sets "Keep suggestion popups in place" to "Off"
+- **THEN** suggestion popups are placed by Obsidian again for every change of their suggestions
+- **AND** the setting is still "Off" after Obsidian restarts
+
+#### Scenario: Stable suggestion popups per device
+- **GIVEN** "Keep suggestion popups in place" is "Desktop only"
+- **THEN** suggestion popups keep their place in Obsidian for desktop, and are placed by Obsidian in its mobile app
+
+### Requirement: View preferences
+
+Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
+group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
+groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
+earlier versions, pinned lists and tags, the "Groups" toggle, and whether task rows show tags and lists.
+
+#### Scenario: Preferences survive a restart
+- **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"
+- **WHEN** Obsidian restarts
+- **THEN** "Tags" is still collapsed and "My day" shows 7 days
+
+#### Scenario: Board preferences survive a restart
+- **GIVEN** the user chose the kanban layout for "All", the sort mode "Manual" and turned "Hide completed" off in "My day"
+- **WHEN** Obsidian restarts
+- **THEN** "All" uses the kanban layout, the sort mode is "Manual" and "My day" shows completed tasks
+
+#### Scenario: Sidebar preferences survive a restart
+- **GIVEN** the user resized the sidebar, showed lists as a tree, reordered the lists, changed the color and icon of `Work` and pinned `Work` and `#urgent`
+- **WHEN** Obsidian restarts
+- **THEN** the sidebar has the same width, tree display, list order, appearance of `Work` and favorites
+
+### Requirement: Customizations
+
+The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
+before "Markdown settings", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
+with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
+`on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
+desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
+selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
+removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
+(`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
+as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
+checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
+animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
+description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
+checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
+with the theme's accent color. After it, the section SHALL offer "Ask before dragged subtasks become top-level
+tasks", with a description, as a toggle (on by default). Where it is on, dropping a batch selection where its
+subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
+not ask in the future" turns it off. After it, the section SHALL offer "Drop on the right half of a task to
+make it a subtask", with a description, as a selector with the same four choices, saved the same way ("On" by
+default). Where it is on, a top-level task dropped on the right half of another top-level task's line becomes
+its last subtask (see task-operations, "Making a task a subtask by drag and drop"); elsewhere the whole line
+reorders or moves it. Changes SHALL be saved immediately and
+apply to an open view.
+
+#### Scenario: Customizations section
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
+
+#### Scenario: Turning on single selection by click
+- **GIVEN** the Shixu view is open in batch mode with two tasks selected
+- **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
+- **THEN** only the third task is selected, and the setting is still "On" after a restart
+
+#### Scenario: Single selection by click on some devices
+- **GIVEN** "Click selects only one task in batch mode" is "Desktop only"
+- **WHEN** the user clicks two tasks in batch mode in the desktop app
+- **THEN** only the second task is selected
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** both tasks are selected
+
+#### Scenario: Checking animation on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Animate checking a task" has a description and "On" is chosen
+
+#### Scenario: Turning off the checking animation
+- **GIVEN** the Shixu view is open
+- **WHEN** the user sets "Animate checking a task" to "Off" and checks a task with its circle
+- **THEN** the task is completed at once, and the setting is still "Off" after a restart
+
+#### Scenario: Checking animation on some devices
+- **GIVEN** "Animate checking a task" is "Desktop only"
+- **WHEN** the user checks a task with its circle in the desktop app
+- **THEN** the animation plays before the task is completed
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** the task is completed at once
+
+#### Scenario: Checkbox fill on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
+
+#### Scenario: Turning off the checkbox fill
+- **GIVEN** the Shixu view is open in batch mode
+- **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
+- **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
+
+#### Scenario: Checkbox fill on some devices
+- **GIVEN** "Fill checked batch checkboxes in the list color" is "Desktop only"
+- **WHEN** the user checks a task in batch mode in the desktop app
+- **THEN** its checkbox is filled with the list color
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** its checkbox is filled with the theme's accent color
+
+#### Scenario: Nesting by drop on some devices
+- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Mobile only"
+- **WHEN** the user drags a task onto the right half of another task's line in the desktop app
+- **THEN** it is placed before that task and stays a top-level task, and the setting is still "Mobile only" after a restart
+
+#### Scenario: Saved value of the former toggle
+- **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
+- **WHEN** the plugin starts
+- **THEN** the setting is "On" or "Off"
+
+### Requirement: Initial values of unsaved settings
+
+A setting has no saved value when the settings file does not exist, cannot be read, or does not
+contain that setting. When the plugin starts and "Task folder", "Memo folder", a Markdown field name
+or the quick-add languages have no saved value, the plugin SHALL choose an initial value as the
+following requirements describe and save it right away. Saved values SHALL NOT be changed, and later changes of Obsidian's language SHALL
+NOT change them.
+
+#### Scenario: New English vault
+- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Shixu folders
+- **WHEN** the plugin starts
+- **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add
+  languages are saved
+
+#### Scenario: Unreadable settings file
+- **GIVEN** the settings file cannot be read, Obsidian is in English and the vault has no Shixu folders
+- **WHEN** the plugin starts
+- **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add languages are saved
+
+#### Scenario: Saved values are kept
+- **GIVEN** the settings file contains all folders, field names and quick-add languages
+- **WHEN** the plugin starts
+- **THEN** none of them is changed
+
+#### Scenario: Language change does not change saved values
+- **GIVEN** the plugin started once in English and saved `Shixu/Tasks`
+- **WHEN** Obsidian is switched to Chinese and restarted
+- **THEN** the task folder stays `Shixu/Tasks`
+
+### Requirement: Initial folders
+
+The initial "Task folder" / "Memo folder" SHALL be `时序/事项` / `时序/备忘录` if that folder exists in
+the vault, otherwise the default of the interface language (`Shixu/Tasks` / `Shixu/Memos` in English).
+
+#### Scenario: Existing Chinese task folder
+- **GIVEN** there is no settings file and the vault contains `时序/事项`
+- **WHEN** the plugin starts
+- **THEN** "Task folder" is saved as `时序/事项` and the Chinese field names are saved
+
+#### Scenario: Saved folder is kept
+- **GIVEN** the settings file contains the task folder `Projects/Tasks` but no memo folder, and
+  Obsidian is in English
+- **WHEN** the plugin starts
+- **THEN** the task folder stays `Projects/Tasks` and the memo folder `Shixu/Memos` is saved
+
+#### Scenario: New Chinese vault
+- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Shixu folders
+- **WHEN** the plugin starts
+- **THEN** "Task folder" is saved as `时序/事项` and "Memo folder" as `时序/备忘录`
+
+#### Scenario: Existing Chinese memo folder in an English vault
+- **GIVEN** Obsidian is in English, there is no settings file and the vault contains `时序/备忘录` but not `时序/事项`
+- **WHEN** the plugin starts
+- **THEN** "Memo folder" is saved as `时序/备忘录` and "Task folder" as `Shixu/Tasks`
+
+### Requirement: Initial field names
+
+The field names (important, urgent, shelved, postponed, order and the word for "yes") SHALL be treated as
+unsaved one by one; a saved name that is not a valid field name SHALL count as unsaved. Missing names
+SHALL be taken from a built-in set (English or Chinese). If no field name is saved, the plugin SHALL
+use the Chinese names if an older installation is detected (the settings file contains any other
+setting, or `时序/事项` or `时序/备忘录` exists in the vault), otherwise the names of the interface
+language.
+
+#### Scenario: Settings saved before field names existed
+- **GIVEN** Obsidian is in English and the settings file contains other settings but no field names
+- **WHEN** the plugin starts
+- **THEN** the Chinese field names `重要`, `紧急`, `搁置`, `顺延`, `排序` and `是` are saved
+
+#### Scenario: New vault uses the interface language
+- **GIVEN** Obsidian is in English, there is no settings file and no `时序/事项` or `时序/备忘录` folder
+- **WHEN** the plugin starts
+- **THEN** the field names `important`, `urgent`, `shelved`, `postponed`, `order` and `yes` are saved
+
+#### Scenario: Older installation detected by folder
+- **GIVEN** Obsidian is in English, there is no settings file and the vault contains `时序/事项`
+- **WHEN** the plugin starts
+- **THEN** the Chinese field names are saved
+
+#### Scenario: Invalid saved name counts as unsaved
+- **GIVEN** the saved field names are `important`, `urgent`, `shelved`, `postponed`, `order` and `yes`, but the order name is saved as `po[s`
+- **WHEN** the plugin starts
+- **THEN** the order field name is saved as `order` and the other names stay unchanged
+
+### Requirement: Completing partly saved field names
+
+If some field names are saved, missing names SHALL be taken from the built-in set whose word for
+"yes" equals the saved one, otherwise (custom word for "yes") from the names of the interface
+language. If a name filled in this way equals another field's saved name (case-insensitive), the
+other built-in set's name for that field SHALL be used instead.
+
+#### Scenario: Settings saved before the order field
+- **GIVEN** the saved field names are `重要`, `紧急`, `顺延`, `是`
+- **WHEN** the plugin starts
+- **THEN** the order field name `排序` is added and the other names stay unchanged
+
+#### Scenario: Settings saved before the shelved field
+- **GIVEN** the saved field names are `important`, `urgent`, `postponed`, `order` and `yes`
+- **WHEN** the plugin starts
+- **THEN** the shelved field name `shelved` is added and the other names stay unchanged
+
+#### Scenario: English names completed
+- **GIVEN** the saved field names are `important`, `urgent`, `postponed`, `yes`
+- **WHEN** the plugin starts
+- **THEN** the order field name `order` is added
+
+#### Scenario: Custom word for yes
+- **GIVEN** Obsidian is in English and the saved field names are `prio`, `rush`, `delay` and the word for "yes" `y`
+- **WHEN** the plugin starts
+- **THEN** the order field name `order` is added
+
+#### Scenario: Filled-in name already taken
+- **GIVEN** Obsidian is in English and the saved field names are `order` for important, `rush` for urgent, `delay` for postponed and `y` for "yes"
+- **WHEN** the plugin starts
+- **THEN** the order field name `排序` is added, because `order` is already used
+
+### Requirement: Initial and saved quick-add languages
+
+The initial quick-add languages SHALL be Chinese and English; German SHALL start turned off. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
+languages turned off) SHALL be kept.
+
+#### Scenario: All languages turned off
+- **GIVEN** the user turned off all quick-add languages
+- **WHEN** Obsidian restarts
+- **THEN** all languages are still off
+
+#### Scenario: Unsupported value dropped
+- **GIVEN** the saved quick-add languages are English and `fr`
+- **WHEN** the plugin starts
+- **THEN** the saved quick-add languages become English only
+
+#### Scenario: No saved languages
+- **GIVEN** the settings file contains other settings but no quick-add languages
+- **WHEN** the plugin starts
+- **THEN** Chinese and English are saved as quick-add languages
+
+### Requirement: List property names
+
+The list icon and list color property names SHALL default to `icon` and `color` in every interface
+language. Only the configured property names SHALL be read; changing them SHALL NOT rewrite existing
+files. A property name SHALL be committed when the input is left; empty means the default. Names
+containing `:` or a line break, starting with `#` or `-`, or equal to the other property name
+(case-insensitive) SHALL be rejected with a notice and the previous value restored.
+
+#### Scenario: Rename the color property
+- **GIVEN** a list file has `color: teal` and the color property is renamed to `shixu-color`
+- **THEN** the list no longer reads `color: teal` and the file is not changed
+
+#### Scenario: Name used by the other property
+- **GIVEN** the icon property is named `icon`
+- **WHEN** the user enters `Icon` as the color property name and leaves the input
+- **THEN** a notice is shown and the color property name stays `color`
+
+### Requirement: Storing the list appearance
+
+"Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+before "Set creation date on new tasks".
+While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
+write the ones applied in "List appearance" there (see task-lists "List appearance in the
+frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
+icon in the settings only, list files SHALL NOT be changed for them, and the icon and color
+properties in list files SHALL be ignored. Switching the toggle SHALL NOT rewrite files or move
+values between the files and the settings.
+
+#### Scenario: Off by default
+- **GIVEN** a new installation
+- **WHEN** the user applies teal and the star icon to the list `Home`
+- **THEN** `Home` is shown teal with the star icon, the choice is saved in the settings and
+  `Home.md` is unchanged
+
+#### Scenario: Frontmatter ignored while off
+- **GIVEN** the toggle is off, the settings save green for `Work` and `Work.md` has `color: teal`
+- **THEN** `Work` is green
+
+#### Scenario: Turn it on
+- **GIVEN** `Work.md` has `color: teal` and the settings save green for `Work`
+- **WHEN** the user turns on "Store list appearance in frontmatter"
+- **THEN** `Work` is teal and no file is changed
+
+### Requirement: Settings changed outside the plugin
+
+When the settings file (`data.json`) is changed outside the plugin while it runs, e.g. by a sync
+service or on another device, the plugin SHALL load the changed settings without a restart. The open
+view and the open settings tab SHALL show the new values. The task lists SHALL be read again when
+the task folder, the memo folder, the field names, emoji shorthands or the date emoji changed, and
+the interface texts SHALL switch when the language changed. A
+changed settings file that cannot be read SHALL leave the current settings in place, and initial
+values picked for settings missing from the changed file SHALL NOT be saved.
+
+#### Scenario: Synced sort order
+- **GIVEN** the view is open with "Smart" sort order
+- **WHEN** the settings file changes to "By time" sort order
+- **THEN** the view sorts tasks by time without a restart
+
+#### Scenario: Synced task folder
+- **GIVEN** the view is open on the lists of the task folder `Tasks`
+- **WHEN** the task folder in the settings file changes to `Projects`
+- **THEN** the sidebar shows the lists in `Projects`
+
+#### Scenario: Synced field names
+- **GIVEN** a list has a task with `[wichtig:: ja]`
+- **WHEN** the settings file changes the field names for important and yes to `wichtig` and `ja`
+- **THEN** the task is shown as important
+
+#### Scenario: Synced interface language
+- **GIVEN** the view is open in English
+- **WHEN** the settings file changes the language to Chinese
+- **THEN** the view and the commands are shown in Chinese without a restart
+
+#### Scenario: Open settings tab
+- **GIVEN** the settings tab is open
+- **WHEN** the settings file changes the default view
+- **THEN** the tab shows the new default view
+
+#### Scenario: Unreadable change
+- **GIVEN** the sort order is "By time"
+- **WHEN** the settings file changes but cannot be read
+- **THEN** the sort order stays "By time" and nothing is saved
+
+<<<<<<<
+### Requirement: Motivation settings
+
+The settings tab SHALL have a "Motivation" section, with a description, after "Customizations" and
+before "Markdown fields", for optional encouragement in the view. It SHALL offer the toggle
+'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
+finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
+and apply to an open view.
+
+#### Scenario: Motivation section
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** a "Motivation" heading with a description, between "Customizations" and "Markdown fields", offers 'Show "Day complete"', which has a description and is on
+
+#### Scenario: Turning the line off
+- **GIVEN** the Shixu view is open on "My day" and today's card shows "Day complete · 2 done"
+- **WHEN** the user turns 'Show "Day complete"' off
+- **THEN** the line is no longer shown, and the toggle is still off after a restart
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the section is named "激励" and the toggle "显示“今日已完成”"
+
+### Requirement: Streak settings
+
+The "Motivation" section of the settings tab SHALL offer, each with a description: "Rest days", one
+toggle per weekday from Monday to Sunday (none chosen by default); "Allow one missed day a week"
+(off by default); "Day-off tag", a text field (empty by default) with tag suggestions as for a
+grouping rule's "Match"; and "Remind me in the evening when a streak is at risk" (on by default).
+The description of "Rest days" SHALL say that the streak, also of past days, follows the current
+choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
+that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
+an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved immediately, apply
+to an open view and SHALL NOT rewrite any list file.
+
+#### Scenario: Defaults
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Motivation" offers "Rest days" with seven toggles from Monday to Sunday, all off, "Allow one missed day a week", off, an empty "Day-off tag" and "Remind me in the evening when a streak is at risk", on
+
+#### Scenario: Choose the weekend
+- **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
+- **WHEN** the user turns on Saturday and Sunday under "Rest days"
+- **THEN** the streak card shows 3 days without reopening the view, and both are still on after a restart
+
+#### Scenario: Set the day-off tag
+- **WHEN** the user enters `#off` under "Day-off tag" and leaves the field
+- **THEN** the setting is saved as `off` and the task `- [ ] Sick #off 📅 2026-12-16` makes December 16 a day off
+
+#### Scenario: Invalid tag
+- **GIVEN** "Day-off tag" is `off`
+- **WHEN** the user enters `day off!` and leaves the field
+- **THEN** a notice says that this is not a tag, and the field shows `off` again
+
+#### Scenario: Clear the tag
+- **GIVEN** "Day-off tag" is `off` and the task `- [ ] Sick #off 📅 2026-12-16`
+- **WHEN** the user clears the field and leaves it
+- **THEN** December 16 is no longer a day off, and the line in the file is unchanged
+
+#### Scenario: Tag suggestions
+- **GIVEN** tasks are tagged `#off` and `#work`
+- **WHEN** the user types `o` under "Day-off tag"
+- **THEN** `#off` is suggested
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the settings are named "休息日", "每周允许中断一天", "休息日标签" and "傍晚提醒连续记录即将中断"
+
+### Requirement: Daily goal setting
+
+The "Motivation" section of the settings tab SHALL offer "Daily goal", with a description, as a
+selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
+day". The description SHALL say that top-level tasks count on the day they are completed and that
+past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
+open view; a saved value that is not a whole number from 1 to 10 SHALL be read as "Off".
+
+#### Scenario: Off by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Daily goal" under "Motivation" has a description and "Off" is chosen
+
+#### Scenario: Set a goal
+- **GIVEN** the Shixu view is open on "My day" and 1 task was completed today
+- **WHEN** the user sets "Daily goal" to "3 tasks a day"
+- **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
+
+#### Scenario: Turn the goal off
+- **GIVEN** the daily goal is 3
+- **WHEN** the user sets "Daily goal" to "Off"
+- **THEN** the ring, the heatmap markers and the goal streak line are no longer shown
+
+#### Scenario: Unreadable saved value
+- **GIVEN** the settings file saves the daily goal as `50` or `"many"`
+- **WHEN** the plugin starts
+- **THEN** "Daily goal" is "Off"
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the setting is named "每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"
+=======
+### Requirement: Usage hint settings
+
+The settings tab SHALL end "General" with "Show usage hints", with a description, as a toggle (on by
+default) and, in the same row, a "Reset hints" button. Turning the toggle off SHALL close a shown hint
+and show no more hints until it is turned on again. "Reset hints" SHALL open a confirmation dialog
+"Reset hints?" with the message "Hints you dismissed or turned off will be shown again when they
+apply." and the buttons "Cancel" and "Reset". Confirming SHALL make every hint enabled and never shown
+again, as in a new installation, without changing the toggle; cancelling SHALL change nothing.
+Changes SHALL be saved immediately.
+
+#### Scenario: Hint settings row
+- **WHEN** the user opens the plugin's settings tab of a new installation
+- **THEN** the last row of "General" is "Show usage hints", with a description, turned on, and a "Reset hints" button next to the toggle
+
+#### Scenario: Turning hints off
+- **GIVEN** a hint is shown in the view
+- **WHEN** the user turns "Show usage hints" off
+- **THEN** the card closes, no hint is shown afterwards, and the toggle is still off after a restart
+
+#### Scenario: Reset after confirmation
+- **GIVEN** the user chose "Don't show again" on the batch actions hint
+- **WHEN** the user clicks "Reset hints" and confirms with "Reset"
+- **THEN** the batch actions hint is shown again the next time its pattern happens
+
+#### Scenario: Cancelled reset
+- **GIVEN** the user chose "Don't show again" on the batch actions hint
+- **WHEN** the user clicks "Reset hints" and then "Cancel"
+- **THEN** the batch actions hint stays off
+
+#### Scenario: Reset keeps the toggle
+- **GIVEN** "Show usage hints" is off
+- **WHEN** the user resets the hints
+- **THEN** "Show usage hints" is still off
+>>>>>>>
