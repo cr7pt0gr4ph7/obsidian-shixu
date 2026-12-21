@@ -168,7 +168,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",
-  subtaskIndent: "2-spaces",
+  subtaskIndent: "tab",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },

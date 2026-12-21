@@ -3,7 +3,7 @@
 ### Requirement: Subtask indentation
 
 The plugin SHALL write each level of subtasks indented as chosen in the setting "Subtask
-indentation": two spaces ("2 spaces", the default), four spaces ("4 spaces") or one tab ("1 tab").
+indentation": two spaces ("2 spaces"), four spaces ("4 spaces") or one tab ("1 tab", the default).
 A task's note lines SHALL be written at its content column: the indentation of its line followed by
 two spaces and `> `. Any indentation SHALL be recognized when reading (see "Subtasks and note
 lines"). Changing the setting SHALL NOT rewrite files: a list is written with the new indentation
@@ -13,7 +13,7 @@ assume "2 spaces".
 #### Scenario: Default indentation
 - **GIVEN** a new installation
 - **WHEN** a task `p` with the subtask `c` is written
-- **THEN** the lines are `- [ ] p` and `  - [ ] c`
+- **THEN** the lines are `- [ ] p` and a tab followed by `- [ ] c`
 
 #### Scenario: Four spaces
 - **GIVEN** "Subtask indentation" is "4 spaces"

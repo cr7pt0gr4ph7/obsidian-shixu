@@ -779,10 +779,10 @@ describe("task file format", () => {
 
   describe("subtask indentation", () => {
     // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Default indentation]]
-    it.each(LANGUAGES)("indents subtasks with two spaces in a new installation of $obsidian Obsidian", async ({ language }) => {
-      await newInstall(language, "- [ ] p\n\t- [ ] c", async (h, save) => {
-        expect(h.settings.subtaskIndent).toBe("2-spaces");
-        expect(await save()).toEqual(["- [ ] p", "  - [ ] c"]);
+    it.each(LANGUAGES)("indents subtasks with a tab in a new installation of $obsidian Obsidian", async ({ language }) => {
+      await newInstall(language, "- [ ] p\n  - [ ] c", async (h, save) => {
+        expect(h.settings.subtaskIndent).toBe("tab");
+        expect(await save()).toEqual(["- [ ] p", "\t- [ ] c"]);
       });
     });
 

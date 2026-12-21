@@ -1,6 +1,6 @@
 ## 1. Setting
 
-- [x] 1.1 Add the `subtaskIndent` setting ("2 spaces" by default) and write subtasks with it
+- [x] 1.1 Add the `subtaskIndent` setting ("2 spaces" by default at first) and write subtasks with it
 - [x] 1.2 Rename "Markdown fields" to "Markdown settings"
 
 ## 2. Tests
@@ -10,5 +10,5 @@
 
 ## 3. Default
 
-- [ ] 3.1 Change the default to "1 tab"
-- [ ] 3.2 Update lat.md and archive the change
+- [x] 3.1 Change the default to "1 tab"
+- [x] 3.2 Update lat.md and archive the change

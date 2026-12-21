@@ -7,7 +7,8 @@ user's vault. The settings section "Markdown fields" also holds format options, 
 ## What Changes
 
 - A new dropdown "Subtask indentation" under the Markdown settings: "2 spaces", "4 spaces" or "1 tab".
-  It decides how each level of subtasks is written; any indentation is still read. Changing it rewrites
+  It decides how each level of subtasks is written ("1 tab" by default, which differs from the two
+  spaces written before); any indentation is still read. Changing it rewrites
   no file: a list takes the new indentation the next time it is saved.
 - The settings section "Markdown fields" is renamed "Markdown settings".
 
