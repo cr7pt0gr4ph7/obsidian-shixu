@@ -1,0 +1,39 @@
+// Shixu stylesheet entry point, compiled to `styles.css` by `npm run build` (Dart Sass).
+//
+// One partial per UI component. Theme values are CSS custom properties (`--sx-*`, see `base`), so
+// Obsidian themes and snippets can still override them at runtime.
+//
+// The order of the partials is part of the cascade: later partials refine earlier ones (e.g. the
+// detail drawer restyles shared buttons), so keep new rules in the partial of the component they style.
+//
+// unused/ holds styles for features the plugin no longer renders (e.g. lunar dates). They are kept for
+// reference and deliberately not loaded here.
+
+@use "tokens";
+@use "base";
+@use "controls";
+@use "list-icons";
+@use "sidebar";
+@use "toolbar";
+@use "quick-add";
+@use "add-row";
+@use "tasks";
+@use "kanban";
+@use "day-week";
+@use "month";
+@use "schedule";
+@use "quadrants";
+@use "memos";
+@use "stats";
+@use "goals";
+@use "detail";
+<<<<<<<
+@use "focus";
+=======
+@use "today";
+>>>>>>>
+@use "task-form";
+@use "modals";
+@use "hints";
+@use "settings";
+@use "utilities";
