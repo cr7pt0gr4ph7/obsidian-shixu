@@ -27,6 +27,8 @@ The in-memory model of all lists and the only code that writes list files. It of
 
 It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[src/store.ts#TaskStore]].
 
+Its lists are also the cache between the files and the view: an operation updates them and the view at once and queues the file writes, which run in the background, one per file at a time. A write that fails or finds its file changed rolls that list back to the file; see [[decisions#Optimistic saves with rollback]]. A completion from the circle can be held back from the view while it is already saved, see [[decisions#Completing at the start of the checking animation]].
+
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
 Every file write goes through its [[src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
@@ -35,7 +37,7 @@ Its list of all tags can count only inside the top-level tasks a predicate accep
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
-Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]].
+Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]].
 
 ### List file codec
 
