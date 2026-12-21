@@ -186,6 +186,41 @@ describe("list and tag operators", () => {
   });
 });
 
+describe("context operator", () => {
+  const work = { name: "Work", tags: [{ tag: "work", includeSubtags: true }] };
+  const deep = { name: "Deep work", tags: [{ tag: "focus", includeSubtags: false }] };
+  const files = { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work/client\n- [ ] d #home" };
+
+  // @tg: verifies:: [[openspec:search-query#Context operator#Tasks of a context]]
+  it("matches the tasks of a context, by name and ignoring case, as when it is chosen", () => {
+    expect(shown("context:work", files, NOW, [work])).toEqual(["a", "b"]);
+    expect(shown("CONTEXT:WORK", files, NOW, [work])).toEqual(["a", "b"]);
+    expect(matching("context:Work", files, NOW, [work])).toEqual(["a", "b", "c"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Context operator#Not in a context]]
+  it("matches the tasks outside a context with -context:", () => {
+    expect(shown("-context:Work", files, NOW, [work])).toEqual(["d"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Context operator#Name with spaces and unknown names]]
+  it("takes a name in quotes, and matches nothing for an unknown name", () => {
+    const f = { Home: "- [ ] a #focus\n- [ ] b" };
+    expect(shown('context:"deep work"', f, NOW, [work, deep])).toEqual(["a"]);
+    expect(shown("context:Garden", f, NOW, [work, deep])).toEqual([]);
+    expect(shown("context:Work", f)).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Context operator]]
+  it("keeps the name as typed in the tree, and reports a regular expression or group as a bad value", () => {
+    expect(parseQuery('context:"Deep work"')).toEqual({ type: "context", term: { type: "phrase", value: "Deep work" } });
+    expect(serializeQuery(parseQuery("Context:Work"))).toBe("context:Work");
+    expect(parseQuery("context:/w/")).toMatchObject({ type: "error", code: "bad-value" });
+    expect(parseQuery("context:(a b)")).toMatchObject({ type: "error", code: "bad-value" });
+    expect(parseQuery("context:")).toMatchObject({ type: "error", code: "missing-value" });
+  });
+});
+
 describe("status and flag operators", () => {
   // @tg: verifies:: [[openspec:search-query#Status and flag operators#Status]]
   it("matches status:", () => {

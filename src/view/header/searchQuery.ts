@@ -10,6 +10,7 @@ export const SEARCH_SYNTAX_URL = "https://github.com/cr7pt0gr4ph7/obsidian-shixu
 export const OPERATOR_LIST = [
   "tag",
   "list",
+  "context",
   "status",
   "is",
   "has",

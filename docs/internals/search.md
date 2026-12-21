@@ -17,7 +17,7 @@ filters, commands, links and other plugins use the same code.
 | `problemsOf(tree)` | The `error` nodes of a tree, in their order |
 | `withoutErrors(tree)` | The tree with its `error` nodes left out, for matching what could be read |
 | `serializeQuery(tree)` | Writes a tree as its canonical text |
-| `compileQuery(tree, now)` | Prepares a tree for matching: resolves dates against `now`, lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
+| `compileQuery(tree, now, { contexts })` | Prepares a tree for matching: resolves dates against `now`, looks up the contexts `context:` names, lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
 | `matches(compiled, task, list, opts)` | Whether one task or subtask matches. `opts.subtask` says whether it is a subtask (for `is:subtask`), `opts.listText: false` keeps words off the list's name |
 | `matchesDeep(compiled, task, list, opts)` | Whether a top-level task or any task below it matches |
 | `locateProblems(text)` | The `error` nodes of a text with their start and end |
@@ -138,6 +138,7 @@ Details:
 | `in` | `field`: `title`, `note`, `content` or `line`; `term` | `title:bank`, `line:(ask invoice)` |
 | `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
 | `list` | `by`: `name`, `file` or `path`; `term` (a `word`, `phrase` or `regex`) | `list:Work`, `path:Projects/` |
+| `context` | `term` (a `word` or `phrase`: the context's name as typed) | `context:Work`, `context:"Deep work"` |
 | `tag` | `tag` (a valid tag, without `#`); `nested` | `tag:#work`, `tag:#work/` |
 | `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
 | `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue` or `subtask` | `is:important` |
@@ -234,6 +235,7 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | `regex` | It finds a match in one of the same places |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
 | `list` | `name`: the list's name equals a `word` or `phrase` (ignoring case), or matches a `regex`. `file` and `path`: the file name without extension, or the vault path, contains the text |
+| `context` | The context of that name (ignoring case) has one of its tags on the task or a task below it, as for the chosen context of the sidebar. A name that is no context matches nothing |
 | `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/` |
 | `status` | The task's status. `closed` is `done` or `failed` |
 | `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date is before today. `subtask`: the task has a parent |
@@ -253,6 +255,10 @@ Consequences worth knowing:
 - **Exclusion looks at one task.** `-tag:#x` is true for a parent without the tag, even when a
   subtask has it; the parent is shown with all its subtasks. This is what the negative tag filter
   does.
+- **`context:` holds a name, not tags.** The contexts are looked up when the query is compiled, so a
+  stored query keeps working when a context's tags change, and the view compiles its query again
+  when they do. Unlike `tag:`, `-context:Work` hides a task whose subtask is in "Work": being in a
+  context already includes the subtasks, as in the sidebar.
 - **`line:` with several words** needs them in the same line: `line:(ask invoice)` does not match
   a title with "ask" and a note line with "invoice".
 - **`case` reaches everything below it**, regular expressions included, and an inner `case` wins.
@@ -328,7 +334,7 @@ A feature that stores queries decides for itself and says so in its own specific
 - **The pill** shows the text as typed, not the canonical text.
 - **"Hide completed".** The list boards, "Unscheduled" and "Matrix" show closed tasks during a
   search when the tree without its errors contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
-  a `list` or `repeat` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
+  a `list`, `context` or `repeat` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
   `completed`. Otherwise the toggle decides. `status:open` therefore does not unhide anything.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".

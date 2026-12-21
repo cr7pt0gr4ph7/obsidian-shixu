@@ -20,6 +20,7 @@ The examples on this page assume that today is Saturday, 2026-12-19.
 | `/v\d+\.\d+/` | Tasks matching a regular expression |
 | `tag:#work` | Tasks tagged `#work` |
 | `list:Work` | Tasks in the list "Work" |
+| `context:Work` | Tasks in the context "Work" of "My contexts" |
 | `status:open` or `is:open` | Open tasks |
 | `is:important` | Important tasks |
 | `has:note` | Tasks with a note |
@@ -90,6 +91,11 @@ quotes (`list:"Side projects"`). A value in parentheses is a query of its own
 | `path:` | `path:Projects/` | Tasks in lists whose file path contains the text |
 | `tag:` | `tag:#work` | Tasks with exactly this tag |
 | `tag:` with a trailing `/` | `tag:#work/` | Tasks with a tag nested below it, such as `#work/client` |
+| `context:` | `context:Work` | Tasks in the context with this name (ignoring case), as when you choose it under "My contexts" |
+
+`context:` looks at the context's tags, so a task belongs to it when the task or one of its subtasks
+has one of them. `-context:Work` finds the tasks outside "Work"; a name that is no context finds
+nothing. A name with spaces needs quotes: `context:"Deep work"`.
 
 `tag:#work` does not include nested tags; this differs from Obsidian. Write
 `tag:#work OR tag:#work/` for the tag together with everything below it. The `#` is optional.
@@ -263,4 +269,5 @@ use, see [internals/search.md](internals/search.md).
 | `has:subtasks -has:date "release"` | Unplanned tasks with subtasks that mention "release" |
 | `date:today..+7d has:time` | Appointments of the coming week |
 | `(tag:#home OR list:Family) is:shelved` | Shelved tasks around the house |
+| `-context:Work -context:Home status:open` | Open tasks in neither context |
 | `title:/^(call\|email)\b/ status:open` | Open tasks whose title starts with "call" or "email" |

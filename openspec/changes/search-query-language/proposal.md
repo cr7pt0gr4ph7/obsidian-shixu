@@ -20,7 +20,7 @@ grouping rules. They should share one language instead of each growing its own f
   - Operators taken from Obsidian: `tag:`, `file:`, `path:`, `content:`, `line:`, `match-case:`,
     `ignore-case:`, `task:`, `task-todo:`, `task-done:`, and fields in square brackets
     (`[postponed:>2]`). `section:` and `block:` are reported as not supported.
-  - Operators for tasks: `list:`, `title:`, `note:`, `status:` (`open`, `done`, `failed`,
+  - Operators for tasks: `list:`, `context:` (the tasks of a context of "My contexts"), `title:`, `note:`, `status:` (`open`, `done`, `failed`,
     `closed`), `is:` (`important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`,
     `subtask`, and the status values), `has:` (`note`, `subtasks`, `tag`, `date`, `start`, `time`),
     `postponed:`, `subtasks:` and `repeat:`.

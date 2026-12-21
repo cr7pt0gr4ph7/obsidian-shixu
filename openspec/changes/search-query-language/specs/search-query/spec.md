@@ -175,6 +175,28 @@ as Obsidian defines it.
 - **GIVEN** the tasks `a #work`, `b #work/client` and `c #work/client/acme`
 - **THEN** `tag:#work/` matches `b` and `c`, and `tag:#work OR tag:#work/` all three
 
+### Requirement: Context operator
+
+`context:` SHALL match the tasks of the context ("My contexts") whose name equals its value, ignoring
+case: a task or subtask matches when it or a task below it has one of the context's tags, as when the
+context is chosen in the sidebar. A name that is no context SHALL match no task. The value SHALL be a
+word or a phrase, and the tree SHALL hold the name as typed, so that a stored query does not depend
+on the contexts that exist.
+
+#### Scenario: Tasks of a context
+- **GIVEN** the context `Work` with the tag `#work` and the tasks `a #work`, `b` with the subtask `c #work`, and `d #home`
+- **WHEN** the query is `context:work`
+- **THEN** `a` and `b` are shown, and `d` is not
+
+#### Scenario: Not in a context
+- **GIVEN** the same context and tasks
+- **WHEN** the query is `-context:Work`
+- **THEN** only `d` is shown
+
+#### Scenario: Name with spaces and unknown names
+- **GIVEN** the context `Deep work` with the tag `#focus` and the task `a #focus`
+- **THEN** `context:"deep work"` shows `a`, and `context:Garden` shows no task
+
 ### Requirement: Status and flag operators
 
 `status:` SHALL take `open`, `done`, `failed` and `closed` (done or failed). `is:` SHALL take the
@@ -439,6 +461,7 @@ The plugin SHALL read every text into a tree of these nodes:
 | `in` | `title`, `note`, `content` or `line`, and a term |
 | `case` | Whether case matters, and a term |
 | `list` | `name`, `file` or `path`, and a word, phrase or regex |
+| `context` | A word or phrase: the context's name |
 | `tag` | The tag, and whether nested tags are meant |
 | `status`, `is`, `has` | The value |
 | `number` | `postponed` or `subtasks`, and a number value |

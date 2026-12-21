@@ -30,6 +30,7 @@ export const OPERATOR_NAMES = new Set([
   "list",
   "file",
   "path",
+  "context",
   "tag",
   "status",
   "is",
@@ -304,6 +305,7 @@ class Parser {
         return { type: "repeat", term: value };
     }
     if (value.type === "regex") return bad();
+    if (name === "context") return { type: "context", term: value };
     return interpretValue(name, value.value) ?? bad();
   }
 

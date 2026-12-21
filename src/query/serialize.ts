@@ -67,6 +67,8 @@ function write(n: QueryNode, place: Place): string {
       return `${n.sensitive ? "match-case" : "ignore-case"}:${writeValue(n.term)}`;
     case "list":
       return `${n.by === "name" ? "list" : n.by}:${write(n.term, "other")}`;
+    case "context":
+      return `context:${write(n.term, "other")}`;
     case "tag":
       return `tag:#${n.tag}${n.nested ? "/" : ""}`;
     case "status":

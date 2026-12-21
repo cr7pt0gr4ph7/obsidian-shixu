@@ -29,7 +29,11 @@ export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   /** Query functions for other plugins: `app.plugins.plugins.shixu.api` (see docs/internals/search.md) */
-  readonly api: ShixuQueryApi<TaskNode> = createQueryApi(() => this.store?.lists ?? [], () => today());
+  readonly api: ShixuQueryApi<TaskNode> = createQueryApi(
+    () => this.store?.lists ?? [],
+    () => today(),
+    () => this.settings.contexts || []
+  );
   private reloadTimer: number | null = null;
   /** The first load of the task lists, with its automatic postponing; null until it starts */
   private firstLoad: Promise<void> | null = null;

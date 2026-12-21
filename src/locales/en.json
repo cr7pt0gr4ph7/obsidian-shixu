@@ -229,6 +229,7 @@
     "op": {
       "completed": "Completed or failed on a date",
       "content": "In the title or note",
+      "context": "In the context with that name",
       "created": "Created on a date",
       "date": "Planned for a date: today, this-week, next-7d",
       "file": "In a list file whose name contains it",

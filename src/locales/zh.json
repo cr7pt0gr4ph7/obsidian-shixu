@@ -227,6 +227,7 @@
     "op": {
       "completed": "在某日完成或失败",
       "content": "在标题或备注中",
+      "context": "在该名称的情境中",
       "created": "在某日创建",
       "date": "计划在某日：today、this-week、next-7d",
       "file": "清单文件名包含该文本",

@@ -5,7 +5,7 @@ export { parseQuery, problemsOf, locateProblems, setQueryFieldNames, OPERATOR_NA
 export type { LocatedProblem } from "./parse";
 export { serializeQuery, escapeWord } from "./serialize";
 export { withoutErrors, compileQuery, matches, matchesDeep, queryShowsClosed, hasTaskOperators, matchesName } from "./match";
-export type { CompiledQuery, QueryTask, QueryList, MatchOptions } from "./match";
+export type { CompiledQuery, QueryTask, QueryList, MatchOptions, QueryContext, CompileOptions } from "./match";
 export { readDateValue, writeDateValue, resolveDateValue } from "./dateValue";
 export { queryTasks, createQueryApi } from "./api";
 export type { ShixuQueryApi, QueryableList } from "./api";

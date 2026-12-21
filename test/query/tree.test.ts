@@ -300,8 +300,13 @@ function generate(rand: () => number, depth: number): QueryNode {
         return textTerm();
       case 4:
         return errorNode();
-      case 5:
+      case 5: {
+        if (rand() < 0.3) {
+          const term = textTerm();
+          return { type: "context", term: term.type === "regex" ? { type: "word", value: text() } : term };
+        }
         return { type: "list", by: pick(LIST_BY), term: textTerm() };
+      }
       case 6:
         return { type: "tag", tag: pick(["work", "工作", "a/b", "x_y-z"]), nested: rand() < 0.5 };
       case 7:

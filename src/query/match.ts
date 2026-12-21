@@ -1,5 +1,6 @@
 // Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
 // resolved, regular expressions built) and testing it against each task and subtask on its own
+import { inContext, type ContextTags } from "../contextTags";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, TextField, TextTerm } from "./types";
 
@@ -26,6 +27,16 @@ export interface QueryTask {
 export interface QueryList {
   name: string;
   path: string;
+}
+
+/** A context ("Work") as a query reads it: its name and its tags (see `contextTags.ts`) */
+export interface QueryContext extends ContextTags {
+  name: string;
+}
+
+/** What a compiled query needs besides the day: the contexts that `context:` looks up by name */
+export interface CompileOptions {
+  contexts?: readonly QueryContext[];
 }
 
 /** Options of a match: whether the task is a subtask, and whether a word may match the list's name (default: yes) */
@@ -134,22 +145,28 @@ function dateTest(field: DateField, r: ResolvedDates): Test {
   };
 }
 
-function compile(n: QueryNode, sensitive: boolean, now: string): Test {
+interface Compile {
+  now: string;
+  contexts: readonly QueryContext[];
+}
+
+function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
+  const now = cx.now;
   switch (n.type) {
     case "all":
     case "error":
       // Errors are left out before compiling (`withoutErrors`); one that is not matches nothing
       return n.type === "all" ? () => true : () => false;
     case "and": {
-      const terms = n.terms.map((x) => compile(x, sensitive, now));
+      const terms = n.terms.map((x) => compile(x, sensitive, cx));
       return (t, env) => terms.every((f) => f(t, env));
     }
     case "or": {
-      const terms = n.terms.map((x) => compile(x, sensitive, now));
+      const terms = n.terms.map((x) => compile(x, sensitive, cx));
       return (t, env) => terms.some((f) => f(t, env));
     }
     case "not": {
-      const f = compile(n.term, sensitive, now);
+      const f = compile(n.term, sensitive, cx);
       return (t, env) => !f(t, env);
     }
     case "word":
@@ -159,13 +176,13 @@ function compile(n: QueryNode, sensitive: boolean, now: string): Test {
       return (t, env) => places(t, env).some(test);
     }
     case "in": {
-      const f = compile(n.term, sensitive, now);
+      const f = compile(n.term, sensitive, cx);
       if (n.field === "line") return (t, env) => [t.title, ...t.note].some((line) => f(t, { ...env, line }));
       const scope = n.field;
       return (t, env) => f(t, { ...env, scope, line: undefined });
     }
     case "case":
-      return compile(n.term, n.sensitive, now);
+      return compile(n.term, n.sensitive, cx);
     case "list": {
       const term = n.term;
       if (n.by === "name") {
@@ -179,6 +196,14 @@ function compile(n: QueryNode, sensitive: boolean, now: string): Test {
       const test = textTest(term, sensitive);
       if (n.by === "path") return (_t, env) => test(env.list.path);
       return (_t, env) => test((env.list.path.split("/").pop() ?? "").replace(/\.md$/i, ""));
+    }
+    case "context": {
+      // The context's tags on the task or a task below it, as when the context is chosen in the sidebar; an unknown
+      // name matches nothing
+      const name = n.term.value.toLowerCase();
+      const c = cx.contexts.find((x) => x.name.toLowerCase() === name);
+      if (!c) return () => false;
+      return (t) => inContext(t, c);
     }
     case "tag": {
       const tag = n.tag.toLowerCase();
@@ -265,8 +290,9 @@ function compile(n: QueryNode, sensitive: boolean, now: string): Test {
 // @tg: implements:: [[openspec:search-query#Number operators]]
 // @tg: implements:: [[openspec:search-query#Date operators]]
 // @tg: implements:: [[openspec:search-query#Obsidian task operators]]
-export function compileQuery(tree: QueryNode, now: string): CompiledQuery {
-  return { now, test: compile(tree, false, now) };
+// @tg: implements:: [[openspec:search-query#Context operator]]
+export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
+  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [] }) };
 }
 
 /** Whether one task or subtask matches, on its own: its own title, note, tags, flags and dates, and the list it is in */

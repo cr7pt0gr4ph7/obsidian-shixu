@@ -74,6 +74,8 @@ export type QueryNode =
   | { type: "in"; field: TextField; term: QueryNode }
   | { type: "case"; sensitive: boolean; term: QueryNode }
   | { type: "list"; by: ListBy; term: TextTerm }
+  /** The tasks of a context ("Work"), by its name (a word or phrase), case ignored */
+  | { type: "context"; term: WordNode | PhraseNode }
   | { type: "tag"; tag: string; nested: boolean }
   | { type: "status"; value: StatusValue }
   | { type: "is"; flag: IsFlag }

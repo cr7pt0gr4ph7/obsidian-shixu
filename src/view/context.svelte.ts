@@ -45,8 +45,8 @@ export class ShixuViewContext {
   readonly queryTree: QueryNode = $derived(parseQuery(this.query));
   /** The search without the terms that cannot be read: what the boards filter by */
   readonly searchTree: QueryNode = $derived(withoutErrors(this.queryTree));
-  /** The search compiled for matching, again when the text or the day changes */
-  readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay));
+  /** The search compiled for matching, again when the text, the day or the contexts change */
+  readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay, { contexts: this.queryContexts() }));
   /** Whether the search filters anything (an empty box, or a query of problems only, does not) */
   readonly searching: boolean = $derived(this.searchTree.type !== "all");
   /** Whether the search shows closed tasks under "Hide completed": it looks for text or asks for closed tasks */
@@ -368,6 +368,12 @@ export class ShixuViewContext {
   activeContext(): TaskContext | null {
     const choice = this.activeChoice();
     return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
+  }
+
+  /** The contexts the search's `context:` looks up; follows changes to them through `rev` */
+  queryContexts(): readonly TaskContext[] {
+    void this.rev;
+    return this.store.getSettings().contexts || [];
   }
 
   /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */

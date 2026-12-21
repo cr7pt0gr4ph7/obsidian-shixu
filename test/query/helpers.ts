@@ -1,6 +1,6 @@
 // Helpers for the query tests: lists from Markdown task lines, and which tasks a query matches
 import { parseMarkdown, type TaskNode } from "../../src/store";
-import { compileQuery, matches, matchesDeep, parseQuery, withoutErrors, type QueryNode } from "../../src/query";
+import { compileQuery, matches, matchesDeep, parseQuery, withoutErrors, type QueryContext, type QueryNode } from "../../src/query";
 
 /** Today in the query tests: Saturday, 2026-12-19 */
 export const NOW = "2026-12-19";
@@ -20,14 +20,14 @@ export function lists(files: Record<string, string>): TestList[] {
   });
 }
 
-function compiled(query: string | QueryNode, now: string) {
+function compiled(query: string | QueryNode, now: string, contexts: QueryContext[]) {
   const tree = typeof query === "string" ? parseQuery(query) : query;
-  return compileQuery(withoutErrors(tree), now);
+  return compileQuery(withoutErrors(tree), now, { contexts });
 }
 
 /** Titles of every task and subtask that matches the query on its own (as the view matches, leaving out problems) */
-export function matching(query: string | QueryNode, files: Record<string, string>, now = NOW): string[] {
-  const q = compiled(query, now);
+export function matching(query: string | QueryNode, files: Record<string, string>, now = NOW, contexts: QueryContext[] = []): string[] {
+  const q = compiled(query, now, contexts);
   const out: string[] = [];
   const walk = (t: TaskNode, list: TestList, subtask: boolean) => {
     if (matches(q, t, list, { subtask })) out.push(t.title);
@@ -38,8 +38,8 @@ export function matching(query: string | QueryNode, files: Record<string, string
 }
 
 /** Titles of the top-level tasks shown for the query: the task or a task below it matches */
-export function shown(query: string | QueryNode, files: Record<string, string>, now = NOW): string[] {
-  const q = compiled(query, now);
+export function shown(query: string | QueryNode, files: Record<string, string>, now = NOW, contexts: QueryContext[] = []): string[] {
+  const q = compiled(query, now, contexts);
   return lists(files).flatMap((l) => l.tasks.filter((t) => matchesDeep(q, t, l)).map((t) => t.title));
 }
 

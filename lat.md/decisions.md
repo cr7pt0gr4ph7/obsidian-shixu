@@ -1444,3 +1444,12 @@ Inside square brackets a field name is looked up like in a task line, and the tr
 - motivated_by:: [[decisions#Configurable field names]] {weight: secondary}
 - motivated_by:: [[decisions#Configured field names shadow built-in names]] {weight: secondary}
 
+## Context operator looks up contexts by name
+
+`context:Work` holds the context's name, not its tags; the contexts are looked up when the query is compiled, case ignored, and a name that is no context matches nothing. Asked for by the user, case-insensitive.
+
+A stored query thus keeps its meaning when a context's tags change, in line with [[decisions#English operator names]]. Membership follows the context's rule (the task or a task below it has a tag), so `-context:Work` is "outside Work", as "Unassigned" is outside every context.
+
+- motivated_by:: [[decisions#Queries test one task at a time]] {weight: secondary, note: "membership already includes subtasks"}
+- motivated_by:: [[decisions#Contexts stored in the settings]] {weight: primary}
+

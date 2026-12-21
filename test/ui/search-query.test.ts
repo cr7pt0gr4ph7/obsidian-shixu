@@ -62,6 +62,35 @@ describe("search query", () => {
     });
   });
 
+  describe("context operator", () => {
+    // @tg: verifies:: [[openspec:search-query#Context operator#Tasks of a context]]
+    // @tg: verifies:: [[openspec:search-query#Context operator#Not in a context]]
+    it("filters by the tasks (not) in a context, by name and ignoring case", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work\n- [ ] d #home" },
+        settings: { defaultSection: "list", contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" }] },
+      });
+      await h.type(search(h), "context:work");
+      expect(h.titles().filter((t) => t !== "c")).toEqual(["a", "b"]);
+      await h.type(search(h), "-context:WORK");
+      expect(h.titles()).toEqual(["d"]);
+      expect(problemLine(h)).toBeNull();
+    });
+
+    it("follows a context's tags when they change", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] d #home" },
+        settings: { defaultSection: "list", contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" }] },
+      });
+      await h.type(search(h), "context:Work");
+      expect(h.titles()).toEqual(["a"]);
+      h.settings.contexts![0].tags = [{ tag: "home", includeSubtags: false }];
+      h.ctx.refresh();
+      await h.advance(0);
+      expect(h.titles()).toEqual(["d"]);
+    });
+  });
+
   describe("hide completed tasks", () => {
     // @tg: verifies:: [[openspec:main-view#Hide completed tasks#Operators alone follow the toggle]]
     it("follows the toggle for a query of operators only", async () => {
@@ -225,7 +254,7 @@ describe("search query", () => {
       h.root.focus();
       await h.press("/");
       expect(operatorNames(h)).toEqual(expect.arrayContaining(["tag:", "list:", "status:", "is:", "has:", "date:", "title:", "repeat:"]));
-      expect(operatorNames(h).slice(0, 6)).toEqual(["tag:", "list:", "status:", "is:", "has:", "date:"]);
+      expect(operatorNames(h).slice(0, 7)).toEqual(["tag:", "list:", "context:", "status:", "is:", "has:", "date:"]);
       for (const desc of h.$$(".sx-header .sx-search-op-desc")) expect(text(desc)).not.toBe("");
       const entries = h.$$(".sx-header .sx-search-op");
       expect(text(entries[entries.length - 1])).toBe("Syntax help");
@@ -334,6 +363,8 @@ describe("search query", () => {
       expect(api.serializeQuery(api.parseQuery("IS:Done"))).toBe("status:done");
       expect(api.problemsOf(api.parseQuery("date:tomorow"))).toHaveLength(1);
       expect(api.queryTasks("date:tomorow")).toEqual([]);
+      h.settings.contexts = [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" }];
+      expect(api.queryTasks("context:work")).toEqual([]);
     });
   });
 });
