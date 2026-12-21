@@ -9,7 +9,7 @@
 # are kept per pull request on v2-staging-rerere and amended into its merge commit until they no longer apply.
 # Claude Code is used only when a manual run turns on claude_resolve or claude_fix. A manual run can also turn off
 # the build of merges whose conflicts were resolved, and can build every merge, leaving out PRs whose merge does
-# not build.
+# not build, and set the time, turn and cost limits of each Claude Code call.
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 
@@ -54,6 +54,32 @@ on:
         description: Build every merge, not only those with resolved conflicts, and leave out PRs that break it
         type: boolean
         default: false
+      # Limits of one Claude Code call; a PR whose call hits one is left out. Keep the defaults in step with
+      # .github/scripts/v2-staging.sh, which uses its own for runs that are not started by hand.
+      claude_resolve_timeout:
+        description: Time limit of one conflict resolution by Claude Code (such as 90s, 15m or 1h)
+        type: string
+        default: 1m
+      claude_resolve_max_turns:
+        description: Turn limit of one conflict resolution by Claude Code
+        type: number
+        default: 30
+      claude_resolve_budget_usd:
+        description: Cost limit of one conflict resolution by Claude Code, in USD
+        type: number
+        default: 1
+      claude_fix_timeout:
+        description: Time limit of one build fix by Claude Code (such as 90s, 15m or 1h)
+        type: string
+        default: 2m
+      claude_fix_max_turns:
+        description: Turn limit of one build fix by Claude Code
+        type: number
+        default: 60
+      claude_fix_budget_usd:
+        description: Cost limit of one build fix by Claude Code, in USD
+        type: number
+        default: 3
 
 permissions:
   contents: read
@@ -93,6 +119,13 @@ jobs:
       AGENT_TRANSCRIPTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.agent_transcripts) && '0' || '1' }}
       BUILD_CONFLICTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.build_conflicts) && '0' || '1' }}
       BUILD_ALL: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_all) && '1' || '0' }}
+      # Empty for runs not started by hand, so the script's defaults apply; the script checks the values.
+      CLAUDE_RESOLVE_TIMEOUT: ${{ inputs.claude_resolve_timeout }}
+      CLAUDE_RESOLVE_MAX_TURNS: ${{ inputs.claude_resolve_max_turns }}
+      CLAUDE_RESOLVE_BUDGET_USD: ${{ inputs.claude_resolve_budget_usd }}
+      CLAUDE_FIX_TIMEOUT: ${{ inputs.claude_fix_timeout }}
+      CLAUDE_FIX_MAX_TURNS: ${{ inputs.claude_fix_max_turns }}
+      CLAUDE_FIX_BUDGET_USD: ${{ inputs.claude_fix_budget_usd }}
     permissions:
       contents: write
       pull-requests: read
@@ -109,8 +142,10 @@ jobs:
           echo "Event: $EVENT"
           echo "Inputs: $INPUTS"
           echo "Effective values:"
-          for name in FORCE CLAUDE_RESOLVE CLAUDE_FIX AGENT_TRANSCRIPTS BUILD_CONFLICTS BUILD_ALL HAS_CLAUDE; do
-            printf '  %s=%s\n' "$name" "${!name}"
+          for name in FORCE CLAUDE_RESOLVE CLAUDE_FIX AGENT_TRANSCRIPTS BUILD_CONFLICTS BUILD_ALL HAS_CLAUDE \
+            CLAUDE_RESOLVE_TIMEOUT CLAUDE_RESOLVE_MAX_TURNS CLAUDE_RESOLVE_BUDGET_USD \
+            CLAUDE_FIX_TIMEOUT CLAUDE_FIX_MAX_TURNS CLAUDE_FIX_BUDGET_USD; do
+            printf '  %s=%s\n' "$name" "${!name:-(script default)}"
           done
 
       - uses: actions/checkout@v4

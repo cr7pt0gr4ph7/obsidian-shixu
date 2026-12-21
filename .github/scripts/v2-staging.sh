@@ -14,8 +14,7 @@
 #   BASE_BRANCH     branch the PRs target (default v2)
 #   STAGING_BRANCH  branch to (re)create (default v2-staging)
 #   RERERE_BRANCH   orphan branch holding the rerere cache, the per-PR instructions and fix-ups, and the last
-#                   build's manifest
-#                   (default v2-staging-rerere)
+#                   build's manifest (default v2-staging-rerere)
 #   REPO            owner/name, for the GitHub API (default: $GITHUB_REPOSITORY)
 #   DRY_RUN=1       build locally, push nothing
 #   FORCE=1         rebuild even if nothing changed since the last build
@@ -28,12 +27,14 @@
 #   CLAUDE_FIX=0    do not ask Claude Code to fix a merge whose build fails: the PR is left out (default 1)
 #   AGENT_TRANSCRIPTS=0  do not write Claude Code's transcripts to the log (default 1: each call's transcript is
 #                   a log group of its own)
-#   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN   enables conflict resolution with Claude Code
+#   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN   enables conflict resolution and build fixes with Claude Code
 #   CLAUDE_RESOLVE_TIMEOUT, CLAUDE_RESOLVE_MAX_TURNS, CLAUDE_RESOLVE_BUDGET_USD
-#                   limits of one conflict resolution by Claude Code (default 15m, 60 turns, 3 USD)
+#                   limits of one conflict resolution by Claude Code (default 1m, 30 turns, 1 USD)
 #   CLAUDE_FIX_TIMEOUT, CLAUDE_FIX_MAX_TURNS, CLAUDE_FIX_BUDGET_USD
-#                   limits of one build fix by Claude Code (default 20m, 80 turns, 5 USD)
+#                   limits of one build fix by Claude Code (default 2m, 60 turns, 3 USD)
 #                   A PR whose resolution or fix hits a limit is left out, even if the result looks finished.
+#                   A time limit is a `timeout` duration (a number with an optional s, m, h or d), turns a whole
+#                   number above 0, a budget a number of USD above 0; the limits are part of the manifest.
 set -euo pipefail
 
 BASE_BRANCH=${BASE_BRANCH:-v2}
@@ -53,6 +54,19 @@ CLAUDE_RESOLVE_BUDGET_USD=${CLAUDE_RESOLVE_BUDGET_USD:-1}
 CLAUDE_FIX_TIMEOUT=${CLAUDE_FIX_TIMEOUT:-2m}
 CLAUDE_FIX_MAX_TURNS=${CLAUDE_FIX_MAX_TURNS:-60}
 CLAUDE_FIX_BUDGET_USD=${CLAUDE_FIX_BUDGET_USD:-3}
+# The limits may come from workflow inputs: check them before anything else runs.
+check_limit() {
+  local name=$1 pattern=$2 what=$3
+  if ! [[ ${!name} =~ $pattern ]] || ! awk -v v="${!name%[smhd]}" 'BEGIN { exit !(v > 0) }'; then
+    echo "$name must be $what, not '${!name}'." >&2
+    exit 1
+  fi
+}
+for kind in RESOLVE FIX; do
+  check_limit "CLAUDE_${kind}_TIMEOUT" '^[0-9]+(\.[0-9]+)?[smhd]?$' 'a duration above 0 such as 90s, 15m or 1h'
+  check_limit "CLAUDE_${kind}_MAX_TURNS" '^[0-9]+$' 'a whole number of turns above 0'
+  check_limit "CLAUDE_${kind}_BUDGET_USD" '^[0-9]+(\.[0-9]+)?$' 'a number of USD above 0 such as 2 or 0.5'
+done
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stderr}
 # The builds run the pull requests' code: keep credentials out of their environment, and out of the environment
 # of the commands Claude Code runs.
@@ -99,8 +113,11 @@ prs=$(jq -r --arg repo "$REPO" \
   '[.[] | select(.draft | not) | select(.head.repo.full_name == $repo)] | sort_by(.number) | .[]
    | [.number, .head.sha, .head.ref, .title] | @tsv' <<<"$pulls_json")
 
-manifest="base $base_sha"$'\n'"options build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"$'\n'
+limits="resolve_limits=$CLAUDE_RESOLVE_TIMEOUT/$CLAUDE_RESOLVE_MAX_TURNS/$CLAUDE_RESOLVE_BUDGET_USD"
+limits+=" fix_limits=$CLAUDE_FIX_TIMEOUT/$CLAUDE_FIX_MAX_TURNS/$CLAUDE_FIX_BUDGET_USD"
+manifest="base $base_sha"$'\n'"options build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX $limits"$'\n'
 log "Options: build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX agent_transcripts=$AGENT_TRANSCRIPTS"
+log "Claude Code limits (time/turns/USD): $limits"
 pr_count=0
 log "Pull requests that will be attempted to be merged into $STAGING_BRANCH, in this order:"
 while IFS=$'\t' read -r num sha ref title; do
