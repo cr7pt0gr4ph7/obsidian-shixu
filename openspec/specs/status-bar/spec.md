@@ -10,9 +10,10 @@ desktop, how it stays up to date and what a click on it opens.
 ### Requirement: Today's progress in the status bar
 
 On the desktop the plugin SHALL show an item in Obsidian's status bar with today's progress as
-`done/total today`, counted as the progress bar of "My day" counts (planning-boards "Day progress":
-top-level tasks on today, overdue open tasks included, shelved tasks not, failed tasks in the
-total), and only the tasks of the chosen context while one is chosen. When every task of today is
+`done/total today`, counted as the progress bar of "My day" counts (planning-boards "Day progress
+bar": top-level tasks on today, overdue open tasks included, shelved tasks and day-off tasks not;
+failed tasks and open multi-day tasks that continue after today are left out of the total), and
+only the tasks of the chosen context while one is chosen. When every task of today is
 closed and at least one is completed, the item SHALL read `done/total ✓`. While today has no tasks
 the item SHALL be hidden. The item SHALL be shown whether or not the Shixu view or the Today panel
 is open, from the moment the lists are loaded after Obsidian starts. Its tooltip SHALL be the
@@ -28,9 +29,9 @@ SHALL remove the item at once when turned off. Phones have no status bar and get
 - **WHEN** Obsidian starts with neither the Shixu view nor the Today panel open
 - **THEN** the status bar item reads `3/8 today` once the lists are loaded
 
-#### Scenario: Failed tasks count toward the total
+#### Scenario: Failed tasks are left out of the total
 - **GIVEN** today has 4 tasks, of which 1 is completed and 1 is failed
-- **THEN** the item reads `1/4 today`
+- **THEN** the item reads `1/3 today`
 
 #### Scenario: All done
 - **GIVEN** today has 8 tasks and all are completed

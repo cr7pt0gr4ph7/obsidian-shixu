@@ -135,7 +135,11 @@
     "urgent": "紧急",
     "unblockedOne": "「{{title}}」现已解除阻塞",
     "unblockedMany_other": "{{count}} 条事项现已解除阻塞",
-    "add": "添加"
+    "add": "添加",
+    "dayComplete_other": "今日已完成 · 共 {{count}} 项",
+    "streakAtRisk_other": "已连续 {{count}} 天 · 今天完成一项即可延续",
+    "dailyGoalProgress": "每日目标：已完成 {{done}}/{{goal}} 项",
+    "dailyGoalReached": "已达成每日目标"
   },
   "dashboard": {
     "cardsView": "进行中",
@@ -599,7 +603,33 @@
     "focusStatusBarDesc": "在 Obsidian 状态栏中显示正在进行的专注。",
     "focusLogFile": "专注记录文件",
     "focusLogFileDesc": "每次专注都会作为一行追加到此文件，例如 <code>- 2026-12-19 09:30 25m [[工作]] 写报告</code>。统计只读取此文件；更改后不会移动旧文件。",
-    "focusRangeInvalid": "请输入 {{min}} 到 {{max}} 之间的整数"
+    "focusRangeInvalid": "请输入 {{min}} 到 {{max}} 之间的整数",
+    "motivation": "激励",
+    "motivationDesc": "视图中可选的激励提示。一切都根据事项清单计算，除这些设置外不保存任何内容。",
+    "showDayComplete": "显示“今日已完成”",
+    "showDayCompleteDesc": "今天的事项全部完成后，“我的一天”中今天的卡片会用一行字标记这一天，例如“今日已完成 · 共 7 项”。",
+    "restDays": "休息日",
+    "restDaysDesc": "这些星期几既不会中断连续记录，也不是延续所必需的；在这些日子完成的事项照样计入。连续记录（包括过去的日子）始终按当前选择计算。",
+    "weekdays": [
+      "星期一",
+      "星期二",
+      "星期三",
+      "星期四",
+      "星期五",
+      "星期六",
+      "星期日"
+    ],
+    "allowMissedDay": "每周允许中断一天",
+    "allowMissedDayDesc": "每周（周一至周日）有一天没有完成事项时，连续记录不会中断。",
+    "dayOffTag": "休息日标签",
+    "dayOffTagDesc": "带有此标签且有日期的事项会把它覆盖的每一天设为休息日，效果与休息日相同，例如 <code>- [ ] 休假 #off 🛫 2026-12-24 📅 2026-12-31</code>。这样的事项不会被顺延到今天，休息日也不计入其他事项的顺延天数。留空表示没有休息日。",
+    "dayOffTagInvalid": "这不是有效的标签：请使用字母、数字、_、- 或 /，不要包含空格",
+    "streakReminder": "傍晚提醒连续记录即将中断",
+    "streakReminderDesc": "18:00 以后，如果已连续 3 天以上且今天还没有完成事项，“我的一天”中今天的卡片会提示如何延续。休息日不会提示。",
+    "dailyGoal": "每日目标",
+    "dailyGoalDesc": "每天要完成的事项数。“我的一天”中今天的卡片会显示一个圆环，达成目标时闭合；“我的一月”会标记达成目标的日子；“统计复盘”会显示连续达成目标的天数。顶层事项按完成当天计算；过去的日子按当前设置的目标判断。",
+    "dailyGoalOff": "关闭",
+    "dailyGoalCount_other": "每天完成 {{count}} 项"
   },
   "stats": {
     "chartTitle": {
@@ -741,7 +771,13 @@
     "focusedLastWeek": "上周：{{time}}",
     "focusedByList": "近 30 天 · 按清单",
     "focusedByTag": "近 30 天 · 按标签",
-    "noTag": "无标签"
+    "noTag": "无标签",
+    "restingToday": "今天休息",
+    "bridgedThisWeek": "本周已跳过 1 天",
+    "recordsLongest_other": "最长连续 {{count}} 天",
+    "recordsBest": "单日最多 {{best}} 项",
+    "goalStreak_other": "连续 {{count}} 天达成目标",
+    "goalNone_other": "目标：每天完成 {{count}} 项"
   },
   "undo": {
     "add": "添加「{{title}}」",
@@ -1060,7 +1096,9 @@
     "spent": "已用",
     "timeTotal": "含子事项共 {{time}}",
     "invalidDuration": "请输入时长，例如 45m、1h30m 或 3 个番茄",
-    "plannedTime": "计划 {{time}}"
+    "plannedTime": "计划 {{time}}",
+    "heatmapGoalSuffix": " · 达成目标",
+    "heatmapGoalLegend": "达成目标"
   },
   "goals": {
     "days_one": "{{count}} 天",

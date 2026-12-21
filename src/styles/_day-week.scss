@@ -211,3 +211,98 @@
     padding: 4px 8px 10px !important;
   }
 }
+
+// "Day complete": one quiet line at the top of today's card; the check mark is drawn once when the day turns complete
+.sx-day-complete,
+.sx-day-streak-risk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 2px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-day-complete-check {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  .theme-dark & {
+    stroke: #22c55e;
+  }
+  path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  &.is-drawing path {
+    animation: sx-draw-check 0.6s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &.is-drawing path {
+      animation: none;
+    }
+  }
+}
+
+@keyframes sx-draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// The evening reminder of a streak at risk
+.sx-day-streak-risk-ic {
+  display: inline-flex;
+  color: #ea580c;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Daily goal: a small ring in the header of today's card, filled by the share of the goal and closed with a check mark
+.sx-goal-ring {
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+  }
+}
+
+.sx-goal-ring-track {
+  stroke: color-mix(in srgb, var(--sx-muted) 22%, transparent);
+  stroke-width: 2.5;
+}
+
+.sx-goal-ring-fill {
+  stroke: #16a34a;
+  stroke-width: 2.5;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dasharray 0.25s ease;
+  .theme-dark & {
+    stroke: #22c55e;
+  }
+}
+
+.sx-goal-ring-check {
+  stroke: #16a34a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  .theme-dark & {
+    stroke: #22c55e;
+  }
+}

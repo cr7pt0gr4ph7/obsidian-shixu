@@ -34,10 +34,10 @@ describe("status bar", () => {
       expect(h.statusText).toBe("3/8 today");
     });
 
-    // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Failed tasks count toward the total]]
-    it("counts failed tasks in the total", async () => {
+    // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Failed tasks are left out of the total]]
+    it("leaves failed tasks out of the total", async () => {
       const h = await boot({ Home: [done("a"), `- [-] b ${T} ❌ 2026-12-21`, open("c"), open("d")].join("\n") });
-      expect(h.statusText).toBe("1/4 today");
+      expect(h.statusText).toBe("1/3 today");
     });
 
     // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#All done]]

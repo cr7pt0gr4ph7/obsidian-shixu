@@ -186,6 +186,14 @@ An open task whose date is before today. Overdue tasks also appear on today; wit
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 
+### Day off
+
+A day covered by a day-off task: a dated top-level task, open or completed, with exactly the day-off tag set in the settings (no tag set: no days off). Days off work like rest days for the streak.
+
+A day-off task is a marker, not work: it is shown as a row on its days, but not on today when it is past, auto-postpone leaves it alone, and it counts neither in a day's open number, the day progress or "Day complete" nor as a completion for the streak, the records and the daily goal. See [[decisions#Days off as tagged tasks]] and [[src/store.ts#dayOffDates]].
+
+- defines:: [[openspec:planning-boards#Days off]]
+
 ### Unscheduled task
 
 A task with neither a date (`📅`/`⏳`) nor a start date (`🛫`). The "Unscheduled" board lists them for triage, its sidebar count counts the open ones, and the matrix shows them under "No date".
@@ -201,6 +209,8 @@ All three use the one predicate [[src/store.ts#isUnscheduled]].
 The number of days a task has been pushed back, kept in `[postponed::N]`. Moving a task to a later date adds the difference; giving it no date, or a date today or earlier, resets it.
 
 Rows and the detail drawer show it as "Postponed N days"; the quick filter and matrix filter "Postponed" also include overdue tasks.
+
+Auto-postpone adds only the overdue days that are not days off, so a task left open through a vacation is not counted as postponed for it ([[decisions#Days off are not postponed days]]).
 
 - defines:: [[openspec:task-operations#Postponed counter]]
 - defines:: [[openspec:task-operations#Postponed counter on rescheduling]]

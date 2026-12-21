@@ -56,6 +56,16 @@ A header goes before every row whose group differs from the row above, so the sa
 - defines:: [[openspec:list-boards#Group headers in a task group]]
 - defines:: [[openspec:list-boards#Groups toggle]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
+- defines:: [[openspec:planning-boards#Day progress bar]]
+- defines:: [[openspec:planning-boards#Day complete]]
+- defines:: [[openspec:planning-boards#Days off]]
+- defines:: [[openspec:planning-boards#Streak at risk]]
+- defines:: [[openspec:planning-boards#Daily goal ring]]
+- defines:: [[openspec:planning-boards#Goal days in the heatmap]]
+
+The first card of "My day" has a progress bar of its day. Its total leaves out failed tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), and it follows the filters like every count on a board.
+
+Today's card can carry three quiet additions from the settings' "Motivation" section, all looking at the whole day whatever is filtered or chosen: the line "Day complete · N done" at the top of its body while nothing that ends today is open and something is done ([[decisions#A finished day is derived, not stored]]); from 18:00 the line "N-day streak · complete a task today to keep it" while a streak of 3 days or more would end without a completion today; and with a daily goal, a ring next to the open count that closes with a check mark at the goal ([[decisions#Daily goal as a number of completions]]). "My month" marks the days that reached the goal with a dot on top of the unchanged heatmap shading. Day-off tasks ([[data-model#Task dates#Day off]]) are shown as rows but count in none of these figures.
 
 Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
 
@@ -132,6 +142,12 @@ The period is a week, month, quarter, year or custom range, the current month un
 - defines:: [[openspec:statistics-and-reports#Statistics filters]]
 - defines:: [[openspec:statistics-and-reports#Log selection]]
 - defines:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
+- defines:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
+- defines:: [[openspec:statistics-and-reports#Rest in the streak]]
+- defines:: [[openspec:statistics-and-reports#Personal records]]
+- defines:: [[openspec:statistics-and-reports#Goal streak]]
+
+The streak skips rest days, days off and, if allowed, one missed day a week, with no limit in days ([[decisions#Streak rest as a rule over days]]). Its card names a resting day or this week's bridged day, or the goal streak while a daily goal is set. Below the cards, "Longest streak: N days · Best day: M" gives the personal records by the same rules. [[src/stats.ts#computeStats]] works them out with [[src/stats.ts#streakFrom]] and [[src/stats.ts#longestStreak]].
 
 ## Sidebar
 

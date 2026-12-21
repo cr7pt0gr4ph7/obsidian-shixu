@@ -1,6 +1,6 @@
 // Helpers of the day and week boards: the tasks of a day and their manual order
 import type { ListInfo, TaskNode } from "../../store";
-import { rowsOnDay, sortForDay } from "../../today";
+import { dayCounts, rowsOnDay, sortForDay } from "../../today";
 import type { TaskHost } from "../host.svelte";
 import type { ShixuViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
@@ -15,9 +15,9 @@ export function plannedMinutes(rows: { task: TaskNode }[]): number {
   return sum;
 }
 
-/** All top-level tasks covering a given day, see `rowsOnDay` */
-export function rowsForDay(ctx: { store: { lists: ListInfo[] } }, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {
-  return rowsOnDay(ctx.store.lists, d, isToday, skipShelved);
+/** All top-level tasks covering a given day, see `rowsOnDay`; open day-off tasks in the past are not added to today */
+export function rowsForDay(ctx: { store: { lists: ListInfo[]; dayOffTag(): string } }, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {
+  return rowsOnDay(ctx.store.lists, d, isToday, skipShelved, ctx.store.dayOffTag());
 }
 
 /** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
@@ -52,4 +52,16 @@ export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: Task
 export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
   const hideDone = ctx.hideDone();
   return all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "));
+}
+
+/**
+ * Whether today is complete, and with how many completed tasks: at least one top-level task on today is completed and
+ * none that ends today is open. Looks at the whole day: not at the search, the filters, the chosen context or "Hide
+ * completed"; shelved tasks and day-off tasks don't count. Returns the number of completed tasks, or 0 while today is
+ * not complete.
+ */
+// @tg: implements:: [[openspec:planning-boards#Day complete]]
+export function dayCompleteCount(ctx: ShixuViewContext, todayStr: string): number {
+  const c = dayCounts(rowsForDay(ctx, todayStr, true, true), todayStr, ctx.store.dayOffTag());
+  return c.done > 0 && c.openEnds === 0 ? c.done : 0;
 }

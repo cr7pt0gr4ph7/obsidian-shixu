@@ -40,6 +40,9 @@ None.
   scenario of the old requirement no longer holds, so it is removed and added under a new name);
   new requirement "Day complete".
 - `settings`: new requirement "Motivation settings".
+- `status-bar`: "Today's progress in the status bar" counts like the new "Day progress bar" (failed tasks
+  and multi-day tasks that continue after today leave the total); added when the change met the status
+  bar on `v2`.
 
 ## Impact
 

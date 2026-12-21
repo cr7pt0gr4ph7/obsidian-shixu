@@ -309,3 +309,30 @@
     color: #cbd5e1 !important;
   }
 }
+
+// Daily goal reached: a small dot in the cell's top right corner, on top of the unchanged shading
+.sx-hm-goal-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d97706;
+  box-shadow: 0 0 0 1px var(--sx-card);
+}
+
+.sx-hm-leg-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  .sx-hm-leg-box {
+    position: relative;
+    background: color-mix(in srgb, var(--sx-muted) 12%, transparent);
+  }
+  .sx-hm-goal-dot {
+    top: 1px;
+    right: 1px;
+  }
+}

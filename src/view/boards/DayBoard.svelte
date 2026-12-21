@@ -16,25 +16,91 @@
   import BatchChip from "../task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
+  import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
+  import { dayCounts } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
+  import { completionsByDay, streakFrom, streakRules } from "../../stats";
+  import { untrack } from "svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  /** Figures of today that look at the whole day, whatever the search, filters, chosen context or "Hide completed" */
+  const todayInfo = $derived.by(() => {
+    void ctx.rev;
+    const d = today();
+    const settings = ctx.store.getSettings();
+    const completions = completionsByDay(ctx.store);
+    const doneToday = completions.get(d) || 0;
+    return {
+      d,
+      complete: settings.showDayComplete !== false ? dayCompleteCount(ctx, d) : 0,
+      streakAtRisk: settings.streakReminder !== false && !doneToday ? streakAtRisk(d, completions) : 0,
+      goal: settings.dailyGoal || 0,
+      doneToday,
+    };
+  });
+
+  /**
+   * The streak that a completion today would keep, from 18:00 on: at least 3 days, and today is not a rest day or a day
+   * off and cannot be bridged by "Allow one missed day a week"; 0 otherwise
+   */
+  // @tg: implements:: [[openspec:planning-boards#Streak at risk]]
+  function streakAtRisk(d: string, completions: Map<string, number>): number {
+    void ctx.clock;
+    if (new Date().getHours() < 18) return 0;
+    const rules = streakRules(ctx.store, (day) => (completions.get(day) || 0) > 0, completions.keys());
+    if (rules.isRest(d)) return 0;
+    const run = streakFrom(d, rules);
+    if (run.streak < 3 || (rules.bridge && !run.bridgeUsedThisWeek)) return 0;
+    return run.streak;
+  }
+
+  /**
+   * Draw the check mark of "Day complete" only when today turns complete while "My day" is shown: not when the board
+   * opens on a complete day, not a second time on the same date and not when the system asks for reduced motion
+   */
+  // @tg: implements:: [[openspec:planning-boards#Day complete]]
+  let drawCheck = $state(false);
+  let seenComplete: { d: string; complete: boolean } | null = null;
+  $effect(() => {
+    const { d, complete } = todayInfo;
+    untrack(() => {
+      const was = seenComplete;
+      seenComplete = { d, complete: complete > 0 };
+      if (!complete) {
+        drawCheck = false;
+        return;
+      }
+      if (ctx.dayCompleteSeen === d) return;
+      ctx.dayCompleteSeen = d;
+      const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      drawCheck = was !== null && was.d === d && !was.complete && !reduced;
+    });
+  });
+
+  // @tg: implements:: [[openspec:planning-boards#Daily goal ring]]
+  function goalLabel(done: number, goal: number): string {
+    return done >= goal ? tr("common.dailyGoalReached") : tr("common.dailyGoalProgress", { done, goal });
+  }
 
   const days = $derived.by(() => {
     void ctx.rev;
     const todayStr = today();
     const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
     const hideDone = ctx.hideDone();
+    const dayOffTag = ctx.store.dayOffTag();
     const out = [];
     for (let i = 0; i < ctx.daySpan(); i++) {
       const dateObj = addDays(base, i);
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
       const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
-      const done = all.filter((r) => r.task.status === "x").length;
+      // Failed tasks and open multi-day tasks that continue after the day are left out of the total; day-off tasks too
+      const counts = dayCounts(all, d, dayOffTag);
+      const done = counts.done;
+      const total = done + counts.openEnds;
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
       const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
@@ -45,11 +111,12 @@
         title: rel ? `${rel} · ${dayDate}` : dayDate,
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
-        open: all.filter((r) => r.task.status === " ").length,
+        open: counts.openEnds + counts.openContinues,
         planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
         done,
-        total: all.length,
-        pct: all.length ? Math.round((done / all.length) * 100) : 0,
+        total,
+        hasProgress: done + counts.failed + counts.openEnds + counts.openContinues > 0,
+        pct: total ? Math.round((done / total) * 100) : 0,
         doneRows: ctx.sortRows(all.filter((r) => r.task.status === "x" || r.task.status === "-")),
         rows: sortDayRows(ctx, all.filter((r) => !hideDone || r.task.status === " ")),
       });
@@ -64,7 +131,7 @@
     else ctx.collapsedGroups.add(key);
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:c93bcee09629"}
+  // @tg: implements:: [[openspec:planning-boards#Day progress bar]]
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }
@@ -84,6 +151,8 @@
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+    {@const risk = day.isToday ? todayInfo.streakAtRisk : 0}
+    {@const complete = day.isToday ? todayInfo.complete : 0}
     <div class="sx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
@@ -97,11 +166,26 @@
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
         {#if day.planned}<span class="sx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
+        {#if day.isToday && todayInfo.goal > 0}
+          {@const reached = todayInfo.doneToday >= todayInfo.goal}
+          <span class="sx-goal-ring" class:is-reached={reached} role="img" {@attach tooltip(goalLabel(todayInfo.doneToday, todayInfo.goal))}
+            ><svg viewBox="0 0 20 20" aria-hidden="true"
+              ><circle class="sx-goal-ring-track" cx="10" cy="10" r="8" /><circle
+                class="sx-goal-ring-fill"
+                cx="10"
+                cy="10"
+                r="8"
+                pathLength="100"
+                stroke-dasharray="{Math.round(Math.min(1, todayInfo.doneToday / todayInfo.goal) * 100)} 100"
+              />{#if reached}<path class="sx-goal-ring-check" d="M6.5 10.2l2.4 2.4 4.6-4.8" />{/if}</svg
+            ></span
+          >
+        {/if}
         <BatchChip {ctx} tasks={[...day.rows, ...day.doneRows].map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
 
-      {#if day.i === 0 && day.total > 0}
+      {#if day.i === 0 && day.hasProgress}
         <div
           class="sx-day-progress is-clickable"
           class:is-expanded={ctx.dayProgressExpanded}
@@ -140,8 +224,20 @@
 
       {#if !collapsed}
         <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+          {#if risk}<div class="sx-day-streak-risk"><span class="sx-day-streak-risk-ic" {@attach icon("flame")}></span><span>{tr("common.streakAtRisk", { count: risk })}</span></div>{/if}
+          {#if complete}<div class="sx-day-complete"
+              ><svg class="sx-day-complete-check" class:is-drawing={drawCheck} viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" /></svg
+              ><span class="sx-day-complete-text">{tr("common.dayComplete", { count: complete })}</span></div
+            >{/if}
           {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
-          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
+          <DayRows
+            {ctx}
+            rows={day.rows}
+            contextDate={day.d}
+            dayIds={day.dayIds}
+            emptyText={complete ? "" : tr("common.noTasks")}
+            addRow={ctx.batchMode ? undefined : addRow}
+          />
         </div>
       {/if}
     </div>

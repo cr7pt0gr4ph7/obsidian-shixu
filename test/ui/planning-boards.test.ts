@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/planning-boards/spec.md
 import { describe, expect, it, vi } from "vitest";
+import { flushSync } from "svelte";
 import type { Harness } from "./harness";
-import { setup, text } from "./harness";
+import { settle, setup, text } from "./harness";
+import type { TaskContext } from "../../src/contexts";
+
+const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 
 const cards = (h: Harness) => h.$$(".sx-day-card");
 const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".sx-day-card-title")));
@@ -295,8 +299,8 @@ describe("planning boards", () => {
     });
   });
 
-  describe("day progress", () => {
-    // @tg: verifies:: [[openspec:planning-boards#Day progress#Expand the done list]]
+  describe("day progress bar", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Expand the done list]]
     it("reads 1/4 (25%) and lists the completed task after a click", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" } });
       const prog = h.$(".sx-day-progress")!;
@@ -308,19 +312,57 @@ describe("planning boards", () => {
       expect(h.$$(".sx-day-done-title").map(text)).toEqual(["done"]);
     });
 
-    // @tg: verifies:: [[openspec:planning-boards#Day progress]]
-    it("counts failed tasks toward the total, toggles with Enter and Space and opens a done task in the drawer", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Failed tasks are left out of the total]]
+    it("leaves a failed task out of the total and lists it with the completed one", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
       expect(text(h.$(".sx-day-progress-text"))).toBe("1/3 (33%)");
+      await h.click(h.$(".sx-day-progress")!);
+      expect(h.$$(".sx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Multi-day task that continues]]
+    it("leaves an open multi-day task that continues after today out of the total, but shows its row", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: "2026-12-21T10:00" });
+      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(bodyTitles(cardFor(h, "Today"))).toContain("b");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Multi-day task on its last day]]
+    it("counts an open multi-day task on its last day", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-22 ✅ 2026-12-22\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: "2026-12-22T10:00" });
+      expect(text(h.$(".sx-day-progress-text"))).toBe("1/2 (50%)");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Tooltip]]
+    it("ends the tooltip with the number of completed tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
+      expect(h.$(".sx-day-progress")!.getAttribute("aria-label")!.endsWith("1 out of 4 tasks completed (25%)")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Keyboard toggle]]
+    it("toggles the list with Enter and Space", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
       const prog = h.$(".sx-day-progress")!;
       await h.press("Enter", {}, prog);
       expect(prog.getAttribute("aria-expanded")).toBe("true");
       expect(h.$$(".sx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
       await h.press(" ", {}, prog);
       expect(prog.getAttribute("aria-expanded")).toBe("false");
-      await h.press(" ", {}, prog);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Open a done task]]
+    it("opens a done task in the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
+      await h.press(" ", {}, h.$(".sx-day-progress")!);
       await h.click(h.byText(".sx-day-done-item", /^.*f/));
       expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("f");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Only on the first card]]
+    it("shows the bar only on the first card", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06\n- [ ] c 📅 2026-12-07" } });
+      expect(cards(h)).toHaveLength(3);
+      expect(cards(h).map((c) => !!c.querySelector(".sx-day-progress"))).toEqual([true, false, false]);
     });
   });
 
@@ -655,6 +697,513 @@ describe("planning boards", () => {
       expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
       await h.click(tlRow(h, "09:00").querySelector(".sx-tl-event .sx-circle")!);
       expect(h.lines("Home")).toEqual(["- [x] ev 📅 2026-12-05 ⏰ 09:00 ✅ 2026-12-05"]);
+    });
+  });
+});
+
+describe("planning boards: motivation", () => {
+  const MON = "2026-12-21T10:00";
+  const line = (card: Element) => card.querySelector(".sx-day-complete");
+  const lineText = (card: Element) => text(card.querySelector(".sx-day-complete-text"));
+  const check = (card: Element) => card.querySelector(".sx-day-complete-check");
+  const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
+  const today = (h: Harness) => h.$(".sx-day-card.is-today")!;
+
+  describe("day complete", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Last task of the day]]
+    it("shows the line when the last open task of today is completed, drawing the check mark once", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" },
+        now: MON,
+        motion: true,
+        settings: { checkingAnimation: "off" },
+      });
+      expect(line(today(h))).toBeNull();
+      await h.click(circle(h, "b"));
+      expect(lineText(today(h))).toBe("Day complete · 2 done");
+      expect(check(today(h))!.classList).toContain("is-drawing");
+      expect(text(h.$(".sx-day-progress-text"))).toBe("2/2 (100%)");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Open task left]]
+    it("is not shown while an open task of today is left", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" }, now: MON });
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Overdue task keeps the day open]]
+    it("is not shown while an overdue task is open", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-18" }, now: MON, settings: { autoPostpone: false } });
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Nothing completed]]
+    it("is not shown on a day without tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-22" }, now: MON, settings: { batchClickSelectsOnly: "off" } });
+      expect(line(today(h))).toBeNull();
+      await h.click(h.button(/^(Batch|Exit batch)$/));
+      expect(text(today(h).querySelector(".sx-day-card-body .sx-empty"))).toBe("No tasks");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Only failed tasks]]
+    it("is not shown when the only task of today failed", async () => {
+      const h = await setup({ files: { Home: "- [-] a 📅 2026-12-21 ❌ 2026-12-21" }, now: MON });
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Failed task does not keep the day open]]
+    it("does not let a failed task keep the day open", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [-] b 📅 2026-12-21 ❌ 2026-12-21" }, now: MON });
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Running multi-day task]]
+    it("does not let a running multi-day task keep the day open, and shows the line above its row", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: MON });
+      const card = today(h);
+      expect(lineText(card)).toBe("Day complete · 1 done");
+      const body = card.querySelector(".sx-day-card-body")!;
+      expect(body.firstElementChild).toBe(line(card));
+      expect(line(card)!.compareDocumentPosition(h.row("b", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Multi-day task on its last day keeps the day open]]
+    it("lets a multi-day task keep the day open on its last day", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-22 ✅ 2026-12-22\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: "2026-12-22T10:00" });
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Repeating task]]
+    it("completes the day with a repeating task, whose next occurrence goes to tomorrow", async () => {
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-21 🔁 every day" }, now: MON });
+      await h.click(circle(h, "Review"));
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+      expect(bodyTitles(cardFor(h, "Tomorrow"))).toContain("Review");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Shelved task]]
+    it("leaves shelved tasks out", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21 [shelved::yes]" }, now: MON });
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Subtasks do not count]]
+    it("counts a completed task with completed subtasks once", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n  - [x] s1 ✅ 2026-12-21\n  - [x] s2 ✅ 2026-12-21" }, now: MON });
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Filters do not complete the day]]
+    it("is not shown when a filter hides the open task, while the bar is full", async () => {
+      const h = await setup({ files: { Home: "- [x] a #work 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b #home 📅 2026-12-21" }, now: MON });
+      h.ctx.activeTag = "work";
+      flushSync();
+      await settle();
+      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Chosen context does not complete the day]]
+    it("is not shown when the chosen context hides the open task", async () => {
+      const h = await setup({ files: { Home: "- [x] a #work 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b #home 📅 2026-12-21" }, now: MON, settings: { contexts: [WORK] } });
+      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      expect(h.queryRow("b")).toBeNull();
+      expect(line(today(h))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Hide completed]]
+    it("shows the line in place of the empty card while completed tasks are hidden", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21\n- [x] c 📅 2026-12-21 ✅ 2026-12-21" },
+        now: MON,
+        settings: { hideDoneByView: { tasks: true, plan: true, month: false }, batchClickSelectsOnly: "off" },
+      });
+      expect(bodyTitles(today(h))).toEqual([]);
+      expect(lineText(today(h))).toBe("Day complete · 3 done");
+      await h.click(h.button(/^(Batch|Exit batch)$/));
+      expect(today(h).querySelector(".sx-day-card-body .sx-empty")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#New task after the day is complete]]
+    it("hides the line for a new open task and shows it again without drawing once that is done", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" },
+        now: MON,
+        motion: true,
+        settings: { checkingAnimation: "off" },
+      });
+      await h.click(circle(h, "b"));
+      expect(lineText(today(h))).toBe("Day complete · 2 done");
+      await h.store.addTask("Home", "c", undefined, { due: "2026-12-21" });
+      await settle();
+      expect(line(today(h))).toBeNull();
+      await h.click(circle(h, "c"));
+      expect(lineText(today(h))).toBe("Day complete · 3 done");
+      expect(check(today(h))!.classList).not.toContain("is-drawing");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Opening the view on a complete day]]
+    it("shows the check mark without drawing when the view opens on a complete day", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, motion: true });
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+      expect(check(today(h))).not.toBeNull();
+      expect(check(today(h))!.classList).not.toContain("is-drawing");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Reduced motion]]
+    it("shows the check mark without drawing when the system asks for reduced motion", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" }, now: MON });
+      await h.click(circle(h, "b"));
+      expect(lineText(today(h))).toBe("Day complete · 2 done");
+      expect(check(today(h))!.classList).not.toContain("is-drawing");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Only today's card]]
+    it("is shown on today's card only", async () => {
+      const h = await setup({ files: { Home: "- [x] t 📅 2026-12-22 ✅ 2026-12-21" }, now: MON });
+      expect(cards(h)).toHaveLength(3);
+      expect(line(cardFor(h, "Tomorrow"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Today as the second card]]
+    it("follows today's card when it is the second card", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON });
+      await h.click(navBtn(h, "‹"));
+      expect(cards(h).map((c) => !!line(c))).toEqual([false, true, false]);
+      expect(cards(h)[1].classList).toContain("is-today");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Next day]]
+    it("moves to the new today's card when the date changes", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21\n- [ ] c 📅 2026-12-22" }, now: "2026-12-21T23:59" });
+      expect(lineText(today(h))).toBe("Day complete · 2 done");
+      await h.advance(61_000);
+      expect(text(today(h).querySelector(".sx-day-card-title"))).toContain("Dec 22");
+      expect(h.$$(".sx-day-complete")).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Phone]]
+    it("is shown on a phone as on the desktop, without changing the header", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, width: 400 });
+      expect(lineText(today(h))).toBe("Day complete · 1 done");
+      expect(h.header.querySelector(".sx-day-complete")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Chinese interface]]
+    it("reads 今日已完成 · 共 7 项 in Chinese", async () => {
+      const files = { Home: Array.from({ length: 7 }, (_, i) => `- [x] t${i} 📅 2026-12-21 ✅ 2026-12-21`).join("\n") };
+      const h = await setup({ files, now: MON, lang: "zh" });
+      expect(text(h.$(".sx-day-complete-text"))).toBe("今日已完成 · 共 7 项");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Setting off]]
+    it("is not shown with the setting off", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: { showDayComplete: false } });
+      expect(line(today(h))).toBeNull();
+    });
+  });
+
+  describe("days off", () => {
+    const OFF = { dayOffTag: "off" };
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Past day-off task is not on today]]
+    it("does not show a past open day-off task on today", async () => {
+      const h = await setup({ files: { Home: "- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16" }, now: MON, settings: OFF });
+      expect(bodyTitles(today(h))).toEqual([]);
+      expect(h.lines("Home")).toEqual(["- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16"]);
+      await h.click(h.railItem("My week"));
+      await h.click(navBtn(h, "‹"));
+      expect(bodyTitles(cardFor(h, "Dec 15"))).toEqual(["Vacation"]);
+      expect(bodyTitles(cardFor(h, "Dec 16"))).toEqual(["Vacation"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Vacation]]
+    it("makes every day of a vacation task a day off, with its row on each card", async () => {
+      const h = await setup({ files: { Home: "- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31" }, now: MON, settings: { ...OFF, daySpan: 7 } });
+      const off = h.store.dayOffDates();
+      expect([...off].sort()).toEqual(["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]);
+      h.ctx.planOffset = 7;
+      flushSync();
+      for (const d of ["Dec 28", "Dec 29", "Dec 30", "Dec 31"]) expect(bodyTitles(cardFor(h, d))).toEqual(["Vacation"]);
+      expect(bodyTitles(cardFor(h, "Jan 1"))).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Single day off]]
+    it("makes the day of a single dated day-off task a day off", async () => {
+      const h = await setup({ files: { Home: "- [ ] Sick #off 📅 2026-12-16" }, now: MON, settings: OFF });
+      expect([...h.store.dayOffDates()]).toEqual(["2026-12-16"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted in the card]]
+    it("leaves a day-off task out of the open number, the bar and Day complete", async () => {
+      const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: OFF });
+      const card = today(h);
+      expect(text(card.querySelector(".sx-day-card-head .sx-col-count"))).toBe("0");
+      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(lineText(card)).toBe("Day complete · 1 done");
+      expect(line(card)!.compareDocumentPosition(h.row("Holiday", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it.each([
+      // @tg: verifies:: [[openspec:planning-boards#Days off#Failed day-off task]]
+      ["a failed task", "- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10"],
+      // @tg: verifies:: [[openspec:planning-boards#Days off#Subtask with the tag]]
+      ["a subtask", "- [ ] Plan 📅 2026-12-16\n  - [ ] rest #off"],
+      // @tg: verifies:: [[openspec:planning-boards#Days off#Sub-tag does not match]]
+      ["a sub-tag", "- [ ] a #off/later 📅 2026-12-16"],
+      // @tg: verifies:: [[openspec:planning-boards#Days off#Undated task with the tag]]
+      ["an undated task", "- [ ] Someday #off"],
+    ])("makes no day off for %s", async (_, md) => {
+      const h = await setup({ files: { Home: md }, now: MON, settings: OFF });
+      expect([...h.store.dayOffDates()]).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#No tag set]]
+    it("has no days off without a tag, and the task counts like any other", async () => {
+      const h = await setup({ files: { Home: "- [ ] Vacation #off 📅 2026-12-21" }, now: MON });
+      expect([...h.store.dayOffDates()]).toEqual([]);
+      expect(text(today(h).querySelector(".sx-day-card-head .sx-col-count"))).toBe("1");
+      expect(text(h.$(".sx-day-progress-text"))).toBe("0/1 (0%)");
+    });
+  });
+
+  describe("streak at risk", () => {
+    const THU_EVENING = "2026-12-17T19:00";
+    const risk = (h: Harness) => text(today(h).querySelector(".sx-day-streak-risk"));
+    const completed = (...days: number[]) => days.map((d, i) => `- [x] t${i} ✅ 2026-12-${String(d).padStart(2, "0")}`).join("\n");
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Evening without a completion]]
+    it("shows the line in the evening of a 3-day streak without a completion today", async () => {
+      const h = await setup({ files: { Home: completed(14, 15, 16) }, now: THU_EVENING });
+      expect(risk(h)).toBe("3-day streak · complete a task today to keep it");
+      expect(today(h).querySelector(".sx-day-card-body")!.firstElementChild!.classList).toContain("sx-day-streak-risk");
+      expect(h.notices).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Before the evening]]
+    it("shows the line within a minute of 18:00", async () => {
+      const h = await setup({ files: { Home: completed(14, 15, 16) }, now: "2026-12-17T17:30" });
+      expect(risk(h)).toBe("");
+      await h.advance(29 * 60_000);
+      expect(risk(h)).toBe("");
+      await h.advance(61_000);
+      expect(risk(h)).toBe("3-day streak · complete a task today to keep it");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Completing a task]]
+    it("goes when a task is completed", async () => {
+      const h = await setup({ files: { Home: `${completed(14, 15, 16)}\n- [ ] a 📅 2026-12-17` }, now: THU_EVENING });
+      expect(risk(h)).not.toBe("");
+      await h.click(circle(h, "a"));
+      expect(risk(h)).toBe("");
+    });
+
+    it.each([
+      // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Short streak]]
+      ["a short streak", completed(15, 16), THU_EVENING, {}],
+      // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Rest day]]
+      ["a rest day", completed(16, 17, 18), "2026-12-19T19:00", { restDays: [6, 0] }],
+      // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Day off]]
+      ["a day off", `${completed(14, 15, 16)}\n- [ ] Sick #off 📅 2026-12-17`, THU_EVENING, { dayOffTag: "off" }],
+      // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Missed day still available]]
+      ["a missed day still available", completed(14, 15, 16), THU_EVENING, { allowMissedDay: true }],
+      // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Reminder off]]
+      ["the reminder off", completed(14, 15, 16), THU_EVENING, { streakReminder: false }],
+    ])("is not shown with %s", async (_, md, now, settings) => {
+      const h = await setup({ files: { Home: md }, now, settings });
+      expect(today(h).querySelector(".sx-day-streak-risk")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Missed day already used]]
+    it("is shown when this week's missed day is already used", async () => {
+      const h = await setup({ files: { Home: completed(11, 12, 13, 14, 16) }, now: THU_EVENING, settings: { allowMissedDay: true } });
+      expect(risk(h)).toBe("5-day streak · complete a task today to keep it");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Chosen context]]
+    it("counts all tasks, whatever context is chosen", async () => {
+      const md = [14, 15, 16].map((d) => `- [x] h${d} #home ✅ 2026-12-${d}`).join("\n");
+      const h = await setup({ files: { Home: md }, now: THU_EVENING, settings: { contexts: [WORK], activeContext: "Work" } });
+      expect(risk(h)).toBe("3-day streak · complete a task today to keep it");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Chinese interface]]
+    it("reads 已连续 3 天 · 今天完成一项即可延续 in Chinese", async () => {
+      const h = await setup({ files: { Home: completed(14, 15, 16) }, now: THU_EVENING, lang: "zh" });
+      expect(text(h.$(".sx-day-streak-risk"))).toBe("已连续 3 天 · 今天完成一项即可延续");
+    });
+  });
+
+  describe("daily goal ring", () => {
+    const ring = (h: Harness, card: Element = today(h)) => card.querySelector<HTMLElement>(".sx-day-card-head .sx-goal-ring");
+    const share = (h: Harness) => ring(h)!.querySelector(".sx-goal-ring-fill")!.getAttribute("stroke-dasharray");
+    const doneToday = (n: number, prefix = "t") => Array.from({ length: n }, (_, i) => `- [x] ${prefix}${i} ✅ 2026-12-21`).join("\n");
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Below the goal]]
+    it("fills the ring by the share of the goal", async () => {
+      const h = await setup({ files: { Home: doneToday(3) }, now: MON, settings: { dailyGoal: 5 } });
+      expect(share(h)).toBe("60 100");
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal: 3 of 5 done");
+      expect(ring(h)!.classList).not.toContain("is-reached");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Goal reached]]
+    it("closes the ring with a check mark when the goal is reached", async () => {
+      const h = await setup({ files: { Home: `${doneToday(4)}\n- [ ] a 📅 2026-12-21` }, now: MON, settings: { dailyGoal: 5 } });
+      await h.click(circle(h, "a"));
+      expect(ring(h)!.classList).toContain("is-reached");
+      expect(ring(h)!.querySelector(".sx-goal-ring-check")).not.toBeNull();
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal reached");
+      expect(h.notices).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Beyond the goal]]
+    it("looks the same beyond the goal", async () => {
+      const h = await setup({ files: { Home: doneToday(8) }, now: MON, settings: { dailyGoal: 5 } });
+      expect(share(h)).toBe("100 100");
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal reached");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Nothing completed yet]]
+    it("is empty while nothing was completed today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, now: MON, settings: { dailyGoal: 3 } });
+      expect(share(h)).toBe("0 100");
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal: 0 of 3 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Task of another day completed today]]
+    it("counts a task of another day completed today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-23" }, now: MON, settings: { dailyGoal: 1 } });
+      await h.click(navBtn(h, "›"));
+      await h.click(navBtn(h, "›"));
+      await h.click(circle(h, "a"));
+      await h.click(navBtn(h, "Today"));
+      expect(ring(h)!.classList).toContain("is-reached");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Reopening a task]]
+    it("follows a reopened task", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: { dailyGoal: 2, hideDoneByView: { tasks: true, plan: false, month: false } } });
+      expect(ring(h)!.classList).toContain("is-reached");
+      await h.click(circle(h, "a"));
+      expect(share(h)).toBe("50 100");
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal: 1 of 2 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Subtasks do not count]]
+    it("counts top-level tasks only", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-21\n  - [x] s1 ✅ 2026-12-21\n  - [x] s2 ✅ 2026-12-21" }, now: MON, settings: { dailyGoal: 3 } });
+      expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal: 1 of 3 done");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Filters do not change the ring]]
+    it("does not follow the filters or the chosen context", async () => {
+      const md = "- [x] a #work ✅ 2026-12-21\n- [x] b #home ✅ 2026-12-21\n- [x] c #home ✅ 2026-12-21";
+      const h = await setup({ files: { Home: md }, now: MON, settings: { dailyGoal: 3, contexts: [WORK] } });
+      h.ctx.activeTag = "work";
+      flushSync();
+      await settle();
+      expect(ring(h)!.classList).toContain("is-reached");
+      h.ctx.activeTag = null;
+      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      expect(ring(h)!.classList).toContain("is-reached");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Only today's card]]
+    it("is shown on today's card only", async () => {
+      const h = await setup({ files: { Home: "" }, now: MON, settings: { dailyGoal: 3 } });
+      expect(cards(h).map((c) => !!ring(h, c))).toEqual([true, false, false]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Phone]]
+    it("is shown in the card header on a phone, and not in the phone header", async () => {
+      const h = await setup({ files: { Home: "" }, now: MON, width: 400, settings: { dailyGoal: 3 } });
+      expect(ring(h)).not.toBeNull();
+      expect(h.header.querySelector(".sx-goal-ring")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Chinese interface]]
+    it("reads 每日目标：已完成 3/5 项, then 已达成每日目标, in Chinese", async () => {
+      const h = await setup({ files: { Home: `${doneToday(3)}\n- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21` }, now: MON, lang: "zh", settings: { dailyGoal: 5 } });
+      expect(ring(h)!.getAttribute("aria-label")).toBe("每日目标：已完成 3/5 项");
+      await h.click(circle(h, "a"));
+      await h.click(circle(h, "b"));
+      expect(ring(h)!.getAttribute("aria-label")).toBe("已达成每日目标");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Goal off]]
+    it("is not shown with the goal off", async () => {
+      const h = await setup({ files: { Home: doneToday(3) }, now: MON });
+      expect(h.$$(".sx-goal-ring")).toHaveLength(0);
+    });
+  });
+
+  describe("goal days in the heatmap", () => {
+    const MONTH = { defaultSection: "month" };
+    const done = (n: number, date: string, prefix: string) => Array.from({ length: n }, (_, i) => `- [x] ${prefix}${i} ✅ ${date}`).join("\n");
+    const marker = (c: Element) => c.querySelector(".sx-hm-goal-dot");
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Goal day]]
+    it("marks a day that reached the goal and extends its tooltip", async () => {
+      const h = await setup({ files: { Home: `${done(3, "2026-12-03", "a")}\n${done(2, "2026-12-04", "b")}` }, settings: { ...MONTH, dailyGoal: 3 } });
+      expect(hmCell(h, 3).classList).toContain("hm-3");
+      expect(marker(hmCell(h, 3))).not.toBeNull();
+      expect(hmCell(h, 3).getAttribute("aria-label")).toBe("2026-12-03: 3 done, 0 open · goal reached");
+      expect(hmCell(h, 4).classList).toContain("hm-2");
+      expect(marker(hmCell(h, 4))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Same marker beyond the goal]]
+    it("uses the same marker beyond the goal", async () => {
+      const h = await setup({ files: { Home: `${done(3, "2026-12-03", "a")}\n${done(12, "2026-12-05", "b")}` }, settings: { ...MONTH, dailyGoal: 3 } });
+      expect(marker(hmCell(h, 3))!.outerHTML).toBe(marker(hmCell(h, 5))!.outerHTML);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Legend]]
+    it("explains the marker in the legend", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { ...MONTH, dailyGoal: 3 } });
+      const legend = text(h.$(".sx-hm-legend"));
+      expect(legend).toBe("Less More Goal reached");
+      expect(h.$(".sx-hm-legend .sx-hm-goal-dot")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Changing the goal]]
+    it("judges days by the goal as it is set now", async () => {
+      const h = await setup({ files: { Home: done(3, "2026-12-03", "a") }, settings: { ...MONTH, dailyGoal: 3 } });
+      expect(marker(hmCell(h, 3))).not.toBeNull();
+      h.settings.dailyGoal = 5;
+      h.store.trigger("update");
+      await settle();
+      expect(marker(hmCell(h, 3))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Chosen context]]
+    it("follows the chosen context", async () => {
+      const h = await setup({ files: { Home: "- [x] w #work ✅ 2026-12-03\n- [x] x #home ✅ 2026-12-03" }, settings: { ...MONTH, dailyGoal: 2, contexts: [WORK] } });
+      expect(marker(hmCell(h, 3))).not.toBeNull();
+      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      expect(hmCell(h, 3).classList).toContain("hm-1");
+      expect(marker(hmCell(h, 3))).toBeNull();
+    });
+
+    it("does not count completed day-off tasks toward the goal", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-03\n- [x] Sick #off 📅 2026-12-03 ✅ 2026-12-03" }, settings: { ...MONTH, dailyGoal: 2, dayOffTag: "off" } });
+      expect(hmCell(h, 3).classList).toContain("hm-2");
+      expect(marker(hmCell(h, 3))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Chinese interface]]
+    it("names the marker 达成目标 in Chinese", async () => {
+      const h = await setup({ files: { Home: "" }, lang: "zh", settings: { ...MONTH, dailyGoal: 3 } });
+      expect(text(h.$(".sx-hm-leg-goal"))).toBe("达成目标");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Goal off]]
+    it("shows no marker, tooltip suffix or legend entry with the goal off", async () => {
+      const h = await setup({ files: { Home: done(3, "2026-12-03", "a") }, settings: MONTH });
+      expect(marker(hmCell(h, 3))).toBeNull();
+      expect(hmCell(h, 3).getAttribute("aria-label")).toBe("2026-12-03: 3 done, 0 open");
+      expect(h.$(".sx-hm-leg-goal")).toBeNull();
     });
   });
 });

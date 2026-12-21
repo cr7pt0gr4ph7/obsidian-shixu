@@ -1,7 +1,7 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
-import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
+import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, parseDate, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
@@ -1279,6 +1279,47 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   return false;
 }
 
+/**
+ * Whether a top-level task is a day-off task: it has exactly the day-off tag (compared like Obsidian compares tags, without
+ * case; sub-tags don't match), is open or completed and has a date. Without a tag (`""`), no task is one.
+ */
+// @tg: implements:: [[openspec:planning-boards#Days off]]
+export function isDayOffTask(t: TaskNode, dayOffTag: string): boolean {
+  if (!dayOffTag || t.status === "-" || (!t.due && !t.startDate)) return false;
+  const tag = dayOffTag.toLowerCase();
+  return (t.tags || []).some((x) => x.toLowerCase() === tag);
+}
+
+/** The days the day-off tasks among `tasks` (top-level tasks) appear on, by their dates as in "Tasks on a day" */
+// @tg: implements:: [[openspec:planning-boards#Days off]]
+export function dayOffDates(tasks: Iterable<TaskNode>, dayOffTag: string): Set<string> {
+  const out = new Set<string>();
+  if (!dayOffTag) return out;
+  for (const t of tasks) {
+    if (!isDayOffTask(t, dayOffTag)) continue;
+    if (t.startDate && t.due && t.startDate <= t.due) {
+      const end = parseDate(t.due);
+      for (let d = parseDate(t.startDate); d && end && d <= end; d = addDays(d, 1)) out.add(fmtDate(d));
+    } else {
+      const d = t.due || t.startDate;
+      if (d) out.add(d);
+    }
+  }
+  return out;
+}
+
+/** Days from `from` up to the day before `now` that are not in `daysOff`: how many days an overdue task slipped */
+// @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+export function postponedDays(from: string, now: string, daysOff: Set<string>): number {
+  const n = overdueDays(from, now);
+  if (!daysOff.size) return n;
+  const start = parseDate(from);
+  if (!start) return n;
+  let count = 0;
+  for (let i = 0; i < n; i++) if (!daysOff.has(fmtDate(addDays(start, i)))) count++;
+  return count;
+}
+
 /** Whether a task is unscheduled: it has neither a date (📅/⏳) nor a start date (🛫) */
 // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
 // @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
@@ -2276,18 +2317,36 @@ export class TaskStore extends Events {
 
   }
 
+  /** The day-off tag of the settings (without `#`), or `""` when none is set */
+  dayOffTag(): string {
+    return this.getSettings().dayOffTag || "";
+  }
+
+  /** Whether a top-level task is a day-off task by the current settings */
+  isDayOffTask(t: TaskNode): boolean {
+    return isDayOffTask(t, this.dayOffTag());
+  }
+
+  /** The days off: every day a day-off task of any list appears on */
+  // @tg: implements:: [[openspec:planning-boards#Days off]]
+  dayOffDates(): Set<string> {
+    return dayOffDates(this.lists.flatMap((l) => l.tasks), this.dayOffTag());
+  }
+
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   // @tg: implements:: [[decisions#Blocked and waiting tasks keep their date]]
   async applyAutoPostpone(): Promise<number> {
     this.releaseHolds();
     const now = today();
+    const tag = this.dayOffTag();
+    const daysOff = this.dayOffDates();
     let totalCount = 0;
     this.deps.invalidate();
     for (const l of this.lists) {
       let changed = false;
-      walkTasks(l.tasks, (t) => {
-        if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t)) {
-          const days = overdueDays(t.due, now);
+      walkTasks(l.tasks, (t, parent) => {
+        if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t) && !(parent === null && isDayOffTask(t, tag))) {
+          const days = postponedDays(t.due, now, daysOff);
           t.postponed = (t.postponed || 0) + days;
           t.due = now;
           changed = true;
@@ -2304,11 +2363,14 @@ export class TaskStore extends Events {
   async postponeAllOverdue(): Promise<number> {
     this.releaseHolds();
     const now = today();
+    const tag = this.dayOffTag();
+    // Day-off tasks are markers of free days, not work: they keep their dates
+    const overdue = (t: TaskNode, parent: TaskNode | null) => t.status === " " && !t.shelved && !!t.due && t.due < now && !(parent === null && isDayOffTask(t, tag));
     const affected: ListInfo[] = [];
     for (const l of this.lists) {
       let has = false;
-      walkTasks(l.tasks, (t) => {
-        if (t.status === " " && !t.shelved && t.due && t.due < now) has = true;
+      walkTasks(l.tasks, (t, parent) => {
+        if (overdue(t, parent)) has = true;
       });
       if (has) affected.push(l);
     }
@@ -2316,8 +2378,8 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.postponeOverdue"), affected);
     let count = 0;
     for (const l of affected) {
-      walkTasks(l.tasks, (t) => {
-        if (t.status === " " && !t.shelved && t.due && t.due < now) {
+      walkTasks(l.tasks, (t, parent) => {
+        if (overdue(t, parent) && t.due) {
           const days = overdueDays(t.due, now);
           t.postponed = (t.postponed || 0) + days;
           t.due = now;

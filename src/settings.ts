@@ -297,6 +297,18 @@ export interface ShixuSettings {
   focusStatusBar: boolean;
   /** Vault path of the focus log, chosen on first launch */
   focusLogFile: string;
+  /** Show the line "Day complete · N done" in today's card of "My day" while today is complete */
+  showDayComplete: boolean;
+  /** Weekdays (0 = Sunday … 6 = Saturday, as `Date#getDay`) that neither end the streak nor are needed for it */
+  restDays: number[];
+  /** One further day without a completion per week (Monday to Sunday) does not end the streak */
+  allowMissedDay: boolean;
+  /** Tag (without `#`) that makes a dated top-level task a day-off task; `""` for none */
+  dayOffTag: string;
+  /** Show the evening line "N-day streak · complete a task today to keep it" in today's card while a streak is at risk */
+  streakReminder: boolean;
+  /** Number of top-level tasks to complete each day (1 to 10); 0 for no daily goal */
+  dailyGoal: number;
 }
 
 export type StatusBarClick = "panel" | "day";
@@ -428,7 +440,29 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   get focusLogFile() {
     return tr("defaults.focusLogFile");
   },
+  showDayComplete: true,
+  restDays: [],
+  allowMissedDay: false,
+  dayOffTag: "",
+  streakReminder: true,
+  dailyGoal: 0,
 };
+
+/** The highest daily goal that can be chosen */
+export const MAX_DAILY_GOAL = 10;
+
+/** A saved daily goal: a whole number from 1 to `MAX_DAILY_GOAL`, anything else is 0 (off) */
+// @tg: implements:: [[openspec:settings#Daily goal setting]]
+export function toDailyGoal(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_DAILY_GOAL ? value : 0;
+}
+
+/** Saved rest days: the distinct weekday numbers from 0 to 6, in ascending order */
+// @tg: implements:: [[openspec:settings#Streak settings]]
+export function toRestDays(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b);
+}
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
 export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;

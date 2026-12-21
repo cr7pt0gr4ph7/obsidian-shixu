@@ -131,3 +131,15 @@
     }
   }
 }
+
+// "Rest days": seven toggles, Monday to Sunday, each after the weekday's short name
+.sx-rest-days .setting-item-control {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.sx-rest-day-label {
+  margin-left: 6px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}

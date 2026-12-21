@@ -3,7 +3,7 @@
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ListInfo, TaskNode } from "../../store";
+  import { isDayOffTask, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -19,6 +19,7 @@
 
   // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
   // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}
+  // @tg: implements:: [[openspec:planning-boards#Goal days in the heatmap]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const weekdaysMin = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
@@ -44,6 +45,10 @@
     // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
     const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
     const doneCountByDay = new Map<string, number>();
+    // Completions toward the daily goal: as the heatmap counts them, without day-off tasks
+    const goalCountByDay = new Map<string, number>();
+    const goal = ctx.store.getSettings().dailyGoal || 0;
+    const dayOffTag = ctx.store.dayOffTag();
     const openCountByDay = new Map<string, number>();
     const push = (ds: string, list: ListInfo, task: TaskNode) => {
       if (!byDay.has(ds)) byDay.set(ds, []);
@@ -58,6 +63,7 @@
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
           push(bucketDate, l, t);
           doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
+          if (!isDayOffTask(t, dayOffTag)) goalCountByDay.set(bucketDate, (goalCountByDay.get(bucketDate) || 0) + 1);
           monthDoneTotal++;
         } else if (t.status === " " && t.startDate && t.due && t.startDate < t.due) {
           for (let dd = 1; dd <= daysInMonth; dd++) {
@@ -83,7 +89,8 @@
       const ds = `${monthPrefix}${pad(d)}`;
       const doneN = doneCountByDay.get(ds) || 0;
       const openN = openCountByDay.get(ds) || 0;
-      cells.push({ d, ds, doneN, openN, level: doneN === 0 ? 0 : doneN === 1 ? 1 : doneN === 2 ? 2 : doneN <= 4 ? 3 : 4 });
+      const goalReached = goal > 0 && (goalCountByDay.get(ds) || 0) >= goal;
+      cells.push({ d, ds, doneN, openN, goalReached, level: doneN === 0 ? 0 : doneN === 1 ? 1 : doneN === 2 ? 2 : doneN <= 4 ? 3 : 4 });
     }
 
     // Feed: all dates this month with tasks + the selected day and the two days around it, keeping the context above and below continuous
@@ -114,6 +121,7 @@
 
     return {
       todayStr,
+      goal,
       monthDoneTotal,
       activeDays,
       offset: (new Date(y, m, 1).getDay() + 6) % 7,
@@ -155,11 +163,12 @@
           class="sx-hm-cell hm-{c.level}"
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
-          {@attach tooltip(tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN }))}
+          class:is-goal={c.goalReached}
+          {@attach tooltip(tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN }) + (c.goalReached ? tr("view.heatmapGoalSuffix") : ""))}
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >
-          <span class="sx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}
+          <span class="sx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}{#if c.goalReached}<span class="sx-hm-goal-dot"></span>{/if}
         </div>
       {/each}
     </div>
@@ -168,6 +177,7 @@
       <span>{tr("view.heatmapLess")}</span>
       {#each [0, 1, 2, 3, 4] as lv (lv)}<span class="sx-hm-leg-box hm-{lv}"></span>{/each}
       <span>{tr("view.heatmapMore")}</span>
+      {#if data.goal > 0}<span class="sx-hm-leg-goal"><span class="sx-hm-leg-box"><span class="sx-hm-goal-dot"></span></span><span>{tr("view.heatmapGoalLegend")}</span></span>{/if}
     </div>
   </div>
 

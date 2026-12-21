@@ -181,6 +181,11 @@ export class ShixuViewContext extends TaskHost {
   hotkeysRev = $state(0);
   private hotkeysKey: string | null = null;
 
+  /** The time of the view's last minute tick (ms): components that depend on the time of day read it to update */
+  clock = $state(Date.now());
+
+  /** The date for which the check mark of "Day complete" was shown (drawn or not), so it is drawn at most once a day */
+  dayCompleteSeen: string | null = null;
 
   /**
    * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
