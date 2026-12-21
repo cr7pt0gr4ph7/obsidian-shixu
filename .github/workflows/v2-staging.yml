@@ -7,7 +7,8 @@
 # out if it still fails (unless the build already failed before the merge). Repairs beyond the lines that conflicted
 # are kept per pull request on v2-staging-rerere and amended into its merge commit until they no longer apply.
 # A manual run can turn off either use of Claude Code (conflict resolution, build fix), so PRs that need it are left
-# out, and can build every merge, leaving out PRs whose merge does not build.
+# out, can turn off the build of merges whose conflicts were resolved, and can build every merge, leaving out PRs
+# whose merge does not build.
 # The logic is in .github/scripts/v2-staging.sh.
 name: v2-staging
 
@@ -38,6 +39,10 @@ on:
         default: true
       claude_fix:
         description: Let Claude Code fix a merge whose build fails; when off, such a PR is left out
+        type: boolean
+        default: true
+      build_conflicts:
+        description: Build merges whose conflicts were resolved, and leave out PRs that break the build
         type: boolean
         default: true
       build_all:
@@ -80,6 +85,7 @@ jobs:
       # true for a missing input, so test the event).
       CLAUDE_RESOLVE: ${{ (github.event_name == 'workflow_dispatch' && !inputs.claude_resolve) && '0' || '1' }}
       CLAUDE_FIX: ${{ (github.event_name == 'workflow_dispatch' && !inputs.claude_fix) && '0' || '1' }}
+      BUILD_CONFLICTS: ${{ (github.event_name == 'workflow_dispatch' && !inputs.build_conflicts) && '0' || '1' }}
       BUILD_ALL: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_all) && '1' || '0' }}
     permissions:
       contents: write

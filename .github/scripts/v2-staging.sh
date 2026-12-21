@@ -19,9 +19,10 @@
 #   REPO            owner/name, for the GitHub API (default: $GITHUB_REPOSITORY)
 #   DRY_RUN=1       build locally, push nothing
 #   FORCE=1         rebuild even if nothing changed since the last build
-#   BUILD_CHECK=0   skip the build of merges with resolved conflicts (default 1; needs node and npm)
+#   BUILD_CONFLICTS=0  do not build merges whose conflicts were resolved or whose fix-ups were applied or
+#                   dropped (default 1; BUILD_CHECK is the older name). The builds need node and npm.
 #   BUILD_ALL=1     build every merge, also those that merged without conflicts, and leave a PR out when its
-#                   merge does not build (default 0; needs BUILD_CHECK=1)
+#                   merge does not build (default 0)
 #   CLAUDE_RESOLVE=0  do not ask Claude Code to resolve conflicts: a PR that does not merge automatically (with
 #                   the recorded resolutions) is left out (default 1)
 #   CLAUDE_FIX=0    do not ask Claude Code to fix a merge whose build fails: the PR is left out (default 1)
@@ -39,7 +40,7 @@ RERERE_BRANCH=${RERERE_BRANCH:-v2-staging-rerere}
 REPO=${REPO:-${GITHUB_REPOSITORY:?set REPO or GITHUB_REPOSITORY}}
 DRY_RUN=${DRY_RUN:-0}
 FORCE=${FORCE:-0}
-BUILD_CHECK=${BUILD_CHECK:-1}
+BUILD_CONFLICTS=${BUILD_CONFLICTS:-${BUILD_CHECK:-1}}
 BUILD_ALL=${BUILD_ALL:-0}
 CLAUDE_RESOLVE=${CLAUDE_RESOLVE:-1}
 CLAUDE_FIX=${CLAUDE_FIX:-1}
@@ -95,8 +96,8 @@ prs=$(jq -r --arg repo "$REPO" \
   '[.[] | select(.draft | not) | select(.head.repo.full_name == $repo)] | sort_by(.number) | .[]
    | [.number, .head.sha, .head.ref, .title] | @tsv' <<<"$pulls_json")
 
-manifest="base $base_sha"$'\n'"options build_check=$BUILD_CHECK build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"$'\n'
-log "Options: build_check=$BUILD_CHECK build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"
+manifest="base $base_sha"$'\n'"options build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"$'\n'
+log "Options: build_conflicts=$BUILD_CONFLICTS build_all=$BUILD_ALL claude_resolve=$CLAUDE_RESOLVE claude_fix=$CLAUDE_FIX"
 pr_count=0
 log "Pull requests that will be attempted to be merged into $STAGING_BRANCH, in this order:"
 while IFS=$'\t' read -r num sha ref title; do
@@ -355,7 +356,6 @@ EOP
 check_merge_build() {
   local num=$1 ref=$2 title=$3 before=$4
   build_note= build_fixed_now=0 build_passed_now=0
-  [[ "$BUILD_CHECK" == 1 ]] || return 0
   log "Building the merge of #$num"
   if run_build .; then
     build_note="Build passed (npm run build)."
@@ -508,8 +508,8 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
 
   # Resolutions replayed by rerere came from Claude Code too, and a merge whose fix-ups were applied or dropped
   # may need new ones, so all of these are built.
-  # With BUILD_ALL, every merge is built.
-  if [[ $how != clean || $fixup_state != none || ( "$BUILD_ALL" == 1 && "$BUILD_CHECK" == 1 ) ]]; then
+  # With BUILD_CONFLICTS these merges are built; with BUILD_ALL, every merge is.
+  if [[ "$BUILD_ALL" == 1 || ( "$BUILD_CONFLICTS" == 1 && ( $how != clean || $fixup_state != none ) ) ]]; then
     if ! check_merge_build "$num" "$ref" "$title" "$before"; then
       git reset --quiet --hard "$before"
       git clean -fdq   # files Claude Code created and left unstaged (ignored files such as node_modules stay)
@@ -571,7 +571,7 @@ summary "## \`$STAGING_BRANCH\` rebuilt"
 summary ""
 summary "Base: \`$BASE_BRANCH\` @ \`${base_sha:0:8}\` → \`$STAGING_BRANCH\` @ \`${staging_sha:0:8}\`"
 summary ""
-summary "Options: build_check=$BUILD_CHECK, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX"
+summary "Options: build_conflicts=$BUILD_CONFLICTS, build_all=$BUILD_ALL, claude_resolve=$CLAUDE_RESOLVE, claude_fix=$CLAUDE_FIX"
 summary ""
 summary "- Merged: ${merged[*]/#/#}"
 [[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
