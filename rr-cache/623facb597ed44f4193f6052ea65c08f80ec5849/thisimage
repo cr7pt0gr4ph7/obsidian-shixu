@@ -44,12 +44,12 @@ export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
 
 /** Sections whose header has the "Hide completed" toggle */
 export function hasHideCompletedToggle(ctx: ShixuViewContext): boolean {
-  return ctx.section !== "month" && ctx.section !== "memo" && ctx.section !== "stats";
+  return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats";
 }
 
 /** Sections whose header has the "Batch" button */
 export function hasBatchButton(ctx: ShixuViewContext): boolean {
-  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memo" && ctx.section !== "stats";
+  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "stats";
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
@@ -61,10 +61,10 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
 /** Sections whose boards are made of task groups, where the "Groups" toggle has an effect */
 export function hasTaskGroups(ctx: ShixuViewContext): boolean {
   switch (ctx.section) {
-    case "list":
+    case "all":
     case "single-list":
-    case "undated":
-    case "repeat":
+    case "unscheduled":
+    case "recurring":
     case "day":
     case "week":
     case "month":
@@ -249,7 +249,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("common.nextDay")).setIcon("chevron-right").onClick(() => moveSchedule(ctx, 1)));
   }
 
-  if (ctx.section !== "month" && ctx.section !== "memo" && ctx.section !== "stats") {
+  if (ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats") {
     menu.addSeparator();
     menu.addItem((m) =>
       m.setTitle(ctx.hideDone() ? tr("view.showCompleted") : tr("common.hideCompleted")).setIcon("eye").onClick(() => setHideDone(ctx, !ctx.hideDone()))
@@ -259,7 +259,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
     }
   }
-  if (ctx.section !== "memo" && ctx.section !== "stats") {
+  if (ctx.section !== "memos" && ctx.section !== "stats") {
     if (ctx.section === "month") menu.addSeparator();
     menu.addItem((m) =>
       m
