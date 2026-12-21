@@ -287,12 +287,15 @@ removes the task like Ctrl+Click. A saved value from when the setting was a togg
 (`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
 as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
 checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
-animation"). Changes SHALL be saved immediately and
+animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
+description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
+checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
+with the theme's accent color. Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" with the same choices
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
@@ -321,6 +324,22 @@ apply to an open view.
 - **THEN** the animation plays before the task is completed
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** the task is completed at once
+
+#### Scenario: Checkbox fill on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
+
+#### Scenario: Turning off the checkbox fill
+- **GIVEN** the Shixu view is open in batch mode
+- **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
+- **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
+
+#### Scenario: Checkbox fill on some devices
+- **GIVEN** "Fill checked batch checkboxes in the list color" is "Desktop only"
+- **WHEN** the user checks a task in batch mode in the desktop app
+- **THEN** its checkbox is filled with the list color
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** its checkbox is filled with the theme's accent color
 
 #### Scenario: Saved value of the former toggle
 - **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`

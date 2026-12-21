@@ -194,6 +194,7 @@ export default class ShixuPlugin extends Plugin {
     // Was a toggle before it could be limited to desktop or mobile devices
     settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
+    settings.batchCheckboxListColor = toPlatformChoice(loaded.batchCheckboxListColor, DEFAULT_SETTINGS.batchCheckboxListColor);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
