@@ -1,6 +1,6 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, moveContext, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
+import { contextProblem, deleteContext, moveContext, nextContextSort, sortContexts, validContextSort, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../src/contexts";
 import { parseMarkdown } from "../src/store";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
@@ -117,6 +117,25 @@ describe("unassigned tasks", () => {
     const s: ContextSettings = { contexts: [ctx("work")], activeContext: { kind: "unassigned" } };
     deleteContext(s, "Work");
     expect(s.activeContext).toBeNull();
+  });
+});
+
+describe("context sort order", () => {
+  const c = (name: string): TaskContext => ({ name, tags: [], color: "blue", icon: "layers" });
+
+  // @tg: verifies:: [[openspec:contexts#Context sort order]]
+  it("sorts by name (case ignored, numbers numerically) or by count (ties keep the manual order)", () => {
+    const list = [c("b"), c("Item 10"), c("A"), c("item 9")];
+    const counts: Record<string, number> = { b: 1, "Item 10": 3, A: 1, "item 9": 0 };
+    expect(sortContexts(list, "manual", () => 0).map((x) => x.name)).toEqual(["b", "Item 10", "A", "item 9"]);
+    expect(sortContexts(list, "name", () => 0).map((x) => x.name)).toEqual(["A", "b", "item 9", "Item 10"]);
+    expect(sortContexts(list, "count", (x) => counts[x.name]).map((x) => x.name)).toEqual(["Item 10", "b", "A", "item 9"]);
+    expect(list.map((x) => x.name)).toEqual(["b", "Item 10", "A", "item 9"]);
+  });
+
+  it("cycles the orders and loads only known ones", () => {
+    expect([nextContextSort("manual"), nextContextSort("name"), nextContextSort("count")]).toEqual(["name", "count", "manual"]);
+    expect([validContextSort("count"), validContextSort("alpha"), validContextSort(undefined)]).toEqual(["count", "manual", "manual"]);
   });
 });
 

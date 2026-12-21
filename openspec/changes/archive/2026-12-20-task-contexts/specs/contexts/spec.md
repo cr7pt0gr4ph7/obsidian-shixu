@@ -3,7 +3,7 @@
 ### Requirement: My contexts group
 
 The sidebar SHALL show a collapsible group "My contexts" between the sections and "My favorites".
-Each context SHALL be listed by name, in the order it was created or dragged into, with the number of open
+Each context SHALL be listed by name, in the chosen sort order (see "Context sort order"), with the number of open
 top-level tasks in it (hidden when zero) and a `⋯` menu button shown on hover. The number SHALL NOT
 depend on the chosen context. Hovering an entry SHALL show a tooltip with the context's tags,
 marking those that include their sub-tags, or a hint that it has no tags yet. The heading SHALL have a `+` button that opens the "New context"
@@ -288,7 +288,8 @@ memo count SHALL stay the same.
 
 ### Requirement: Reorder contexts
 
-Contexts SHALL be reordered by dragging their entries in "My contexts". A context dropped on
+While the sort order is manual, contexts SHALL be reordered by dragging their entries in "My
+contexts". A context dropped on
 another SHALL take its place: before it when moved up, after it when moved down. While dragging,
 a line SHALL show where the context will land. The order SHALL be saved and SHALL also apply to the
 context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target.
@@ -311,6 +312,39 @@ context pills in "All". "Unassigned" SHALL stay last and SHALL be neither dragga
 #### Scenario: Unassigned stays last
 - **WHEN** the user drags a context onto "Unassigned"
 - **THEN** nothing changes
+
+### Requirement: Context sort order
+
+While contexts exist, the heading of "My contexts" SHALL show a sort button right before its `+`
+button. It SHALL show the current order and switch to the next one on a click: "Manual" (a down
+arrow with an M; the order the contexts were created or dragged into) → "Alphabetically" (Lucide's
+`arrow-down-a-z`; by name, case ignored, numbers in numeric order) → "Task count" (Lucide's
+`arrow-down-1-0`; most open tasks first) → "Manual". Contexts with the same count SHALL keep their
+manual order. Its tooltip SHALL name the current order and the next one. The order SHALL be saved,
+SHALL also apply to the context pills in "All", and SHALL NOT change the manual order. Contexts
+SHALL be draggable only in the manual order. "Unassigned" SHALL stay last.
+
+#### Scenario: Cycle through the orders
+- **GIVEN** the contexts `Work` (1 open task), `errands` (none) and `Home` (2 open tasks), in that order
+- **WHEN** the user clicks the sort button once, twice and three times
+- **THEN** "My contexts" shows `errands`, `Home`, `Work`, then `Home`, `Work`, `errands`, then again `Work`, `errands`, `Home`
+
+#### Scenario: Sort button shows the order
+- **GIVEN** contexts exist and the order is manual
+- **THEN** the sort button shows the manual icon, and its tooltip says the order is manual and a click sorts by name
+
+#### Scenario: Order kept after a restart and used by the pills
+- **GIVEN** the order is "Alphabetically"
+- **WHEN** Obsidian restarts and the user shows "All"
+- **THEN** the contexts and the context pills are still ordered by name
+
+#### Scenario: No dragging in a sorted order
+- **GIVEN** the order is "Task count"
+- **THEN** the contexts cannot be dragged, and dropping one on another changes nothing
+
+#### Scenario: No sort button without contexts
+- **GIVEN** no context is defined
+- **THEN** the heading of "My contexts" shows only its `+` button
 
 ### Requirement: Context menu
 

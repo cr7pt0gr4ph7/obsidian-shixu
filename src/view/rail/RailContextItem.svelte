@@ -21,7 +21,19 @@
     count,
     active,
     index,
-  }: { ctx: ShixuViewContext; name: string; color: string; iconId: string; tip: string; count: number; active: boolean; index: number } = $props();
+    draggable,
+  }: {
+    ctx: ShixuViewContext;
+    name: string;
+    color: string;
+    iconId: string;
+    tip: string;
+    count: number;
+    active: boolean;
+    index: number;
+    /** Only the manual order can be changed by dragging */
+    draggable: boolean;
+  } = $props();
 
   const DRAG_TYPE = "text/shixu-context";
   let dragging = $state(false);
@@ -29,6 +41,7 @@
   let dropSide = $state<"before" | "after" | null>(null);
 
   function ondragstart(ev: DragEvent) {
+    if (!draggable) return;
     ev.dataTransfer?.setData(DRAG_TYPE, name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
     dragFrom = index;
@@ -36,7 +49,7 @@
   }
 
   function ondragover(ev: DragEvent) {
-    if (!ev.dataTransfer?.types.includes(DRAG_TYPE) || dragFrom === null || dragFrom === index) return;
+    if (!draggable || !ev.dataTransfer?.types.includes(DRAG_TYPE) || dragFrom === null || dragFrom === index) return;
     ev.preventDefault();
     ev.dataTransfer.dropEffect = "move";
     dropSide = dragFrom > index ? "before" : "after";
@@ -46,7 +59,7 @@
   async function ondrop(ev: DragEvent) {
     dropSide = null;
     const from = ev.dataTransfer?.getData(DRAG_TYPE);
-    if (!from || from === name) return;
+    if (!draggable || !from || from === name) return;
     ev.preventDefault();
     moveContext(ctx.store.getSettings(), from, name);
     await ctx.saveSettings();
@@ -59,7 +72,7 @@
     dropSide = null;
   }
 
-  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:fbc9ce01d9d2"}
+  // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:70bd51e06374"}
   async function onclick() {
     if (ctx.pendingMemoFlush) {
       await ctx.pendingMemoFlush();
@@ -70,13 +83,13 @@
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
-  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:fbc9ce01d9d2"}
+  // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:70bd51e06374"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
     openContextDialog(ctx, name);
   }
 
-  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:fbc9ce01d9d2"}
+  // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:70bd51e06374"}
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -92,7 +105,7 @@
   class:is-drop-before={dropSide === "before"}
   class:is-drop-after={dropSide === "after"}
   data-rail-key="contexts:{name}"
-  draggable="true"
+  draggable={draggable ? "true" : undefined}
   {ondragstart}
   {ondragend}
   {ondragover}

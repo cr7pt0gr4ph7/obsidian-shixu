@@ -33,7 +33,9 @@
       All".
 - [x] 3.7 Drag and drop to reorder the contexts in the sidebar. Verify: tests for "Reorder
       contexts".
-- [x] 3.8 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
+- [x] 3.8 Sort toggle (manual, by name, by task count) in the heading of "My contexts", with the
+      custom `arrow-down-m` icon. Verify: tests for "Context sort order".
+- [x] 3.9 English and Chinese texts and styles. Verify: `test/i18n.test.ts` passes.
 
 ## 4. Traceability and docs
 

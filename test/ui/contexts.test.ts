@@ -14,6 +14,8 @@ const contextItem = (h: Harness, name: string) => h.$(`.sx-rail-contexts [data-r
 const contextLabels = (h: Harness) => contextItems(h).map((el) => text(el.querySelector(".sx-rail-label")));
 const badge = (el: Element) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
 const heading = (h: Harness) => h.byText(".sx-rail-group-row", "My contexts");
+const plusButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-plus:not(.sx-rail-context-sort)");
+const sortButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-context-sort");
 const clearButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-tag-clear");
 /** Tag rows of the open context dialog */
 const tagRows = (h: Harness) => [...h.modal.contentEl.querySelectorAll<HTMLElement>(".sx-context-tag-row")];
@@ -70,13 +72,13 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] a" } });
       expect(contextItems(h)).toHaveLength(0);
       expect(text(h.$(".sx-rail-empty-context"))).toMatch(/^No contexts yet/);
-      expect(heading(h).querySelector(".sx-rail-plus")!.getAttribute("aria-label")).toBe("New context");
+      expect(plusButton(h)!.getAttribute("aria-label")).toBe("New context");
     });
 
     // @tg: verifies:: [[openspec:contexts#My contexts group#New context button]]
     it("opens the New context dialog from the + in its heading", async () => {
       const h = await setup();
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       expect(h.modal.titleEl.textContent).toBe("New context");
       expect(tagRows(h)).toHaveLength(1);
       const sw = tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement;
@@ -101,7 +103,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Create a context]]
     it("creates a context with its tags and their Include sub-tags setting", async () => {
       const h = await setup();
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await fillDialog(h, "Work", [
         ["#work", true],
         ["office", false],
@@ -125,7 +127,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Pick a suggestion for the typed tag]]
     it("keeps a picked suggestion that equals the typed text", async () => {
       const h = await setup({ files: { Inbox: "- [ ] laundry #home" } });
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await h.type(nameField(h), "Home");
       const field = tagRows(h)[0].querySelector(".sx-context-tag") as HTMLInputElement;
       await h.type(field, "#home");
@@ -161,7 +163,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Duplicate name]]
     it("refuses a name another context has", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await fillDialog(h, "work", [["x", true]]);
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.notices.at(-1)).toBe('A context named "work" already exists');
@@ -172,7 +174,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Empty name]]
     it("asks for a name", async () => {
       const h = await setup();
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.notices.at(-1)).toBe("Give the context a name");
       expect(h.modals).toHaveLength(1);
@@ -181,7 +183,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Invalid tag]]
     it("refuses a tag that is not a valid tag", async () => {
       const h = await setup();
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await fillDialog(h, "Work", [["#123", true]]);
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.notices.at(-1)).toBe('"123" is not a valid tag');
@@ -191,7 +193,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context dialog#Empty and repeated rows]]
     it("drops empty rows and repeated tags", async () => {
       const h = await setup();
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       await fillDialog(h, "Work", [
         ["work", true],
         ["", true],
@@ -472,7 +474,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Default color and icon]]
     it("gives a new context the next free theme color and the layers icon", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
-      await h.click(heading(h).querySelector(".sx-rail-plus")!);
+      await h.click(plusButton(h)!);
       expect(h.modal.contentEl.querySelector(".sx-appear-swatch.is-on")!.getAttribute("aria-label")).toBe("Green");
       expect(h.modal.contentEl.querySelector<HTMLElement>(".sx-appear-icon-btn.is-on")!.dataset.icon).toBe("layers");
     });
@@ -545,6 +547,66 @@ describe("contexts", () => {
       await h.drag(contextItem(h, "Work"), unassigned(h)!);
       expect(contextLabels(h)).toEqual(["Work", "Home", "Errands"]);
       expect(h.$$(".sx-rail-contexts .sx-rail-item").at(-1)).toBe(unassigned(h));
+    });
+  });
+
+  describe("context sort order", () => {
+    const ctxs: TaskContext[] = [WORK, { ...HOME, name: "errands", tags: [{ tag: "errands", includeSubtags: true }] }, { ...HOME }];
+    const FILES = { Inbox: "- [ ] a #work\n- [ ] b #home\n- [ ] c #home" };
+
+    // @tg: verifies:: [[openspec:contexts#Context sort order#Cycle through the orders]]
+    it("cycles manual → by name → by task count → manual", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: ctxs } });
+      expect(contextLabels(h)).toEqual(["Work", "errands", "Home"]);
+      await h.click(sortButton(h)!);
+      expect(h.saved.contextSort).toBe("name");
+      expect(contextLabels(h)).toEqual(["errands", "Home", "Work"]);
+      await h.click(sortButton(h)!);
+      expect(h.saved.contextSort).toBe("count");
+      expect(contextLabels(h)).toEqual(["Home", "Work", "errands"]);
+      await h.click(sortButton(h)!);
+      expect(h.saved.contextSort).toBe("manual");
+      expect(contextLabels(h)).toEqual(["Work", "errands", "Home"]);
+      expect(h.saved.contexts.map((c: TaskContext) => c.name)).toEqual(["Work", "errands", "Home"]);
+      expect(h.$$(".sx-rail-contexts .sx-rail-item").at(-1)).toBe(unassigned(h));
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context sort order#Sort button shows the order]]
+    it("shows the current order on the button, right before the +", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: ctxs } });
+      const buttons = [...heading(h).querySelectorAll(".sx-rail-group-actions button")];
+      expect(buttons.indexOf(sortButton(h)!)).toBe(buttons.indexOf(plusButton(h)!) - 1);
+      const state = () => [sortButton(h)!.querySelector("[data-icon]")?.getAttribute("data-icon") ?? sortButton(h)!.dataset.icon, sortButton(h)!.getAttribute("aria-label")];
+      expect(state()).toEqual(["arrow-down-m", "Order: manual. Click to sort by name"]);
+      await h.click(sortButton(h)!);
+      expect(state()).toEqual(["arrow-down-a-z", "Order: by name. Click to sort by task count"]);
+      await h.click(sortButton(h)!);
+      expect(state()).toEqual(["arrow-down-1-0", "Order: by task count. Click for the manual order"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context sort order#Order kept after a restart and used by the pills]]
+    it("keeps the order after a restart and uses it for the pills in All", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: ctxs, defaultSection: "list" } });
+      await h.click(sortButton(h)!);
+      await h.restart();
+      expect(contextLabels(h)).toEqual(["errands", "Home", "Work"]);
+      expect(h.$$(".sx-filterbar .sx-filter-context").map(text)).toEqual(["errands", "Home", "Work", "Unassigned"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context sort order#No dragging in a sorted order]]
+    it("does not drag contexts in a sorted order", async () => {
+      const h = await setup({ files: FILES, settings: { contexts: ctxs, contextSort: "count" } });
+      expect(contextItem(h, "Home").getAttribute("draggable")).toBeNull();
+      await h.drag(contextItem(h, "errands"), contextItem(h, "Home"));
+      expect(contextLabels(h)).toEqual(["Home", "Work", "errands"]);
+      expect(h.saved.contexts?.map((c: TaskContext) => c.name) ?? ["Work", "errands", "Home"]).toEqual(["Work", "errands", "Home"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context sort order#No sort button without contexts]]
+    it("shows no sort button without contexts", async () => {
+      const h = await setup();
+      expect(sortButton(h)).toBeNull();
+      expect(plusButton(h)).not.toBeNull();
     });
   });
 

@@ -138,7 +138,7 @@ The filter bar of "All" repeats the choice: after its tag pills come a pill per 
 
 An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
-Contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Unassigned" stays last.
+A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Unassigned" stays last.
 
 Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
@@ -155,6 +155,7 @@ Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svel
 - defines:: [[openspec:contexts#Unassigned tasks]]
 - defines:: [[openspec:contexts#Context pills in All]]
 - defines:: [[openspec:contexts#Reorder contexts]]
+- defines:: [[openspec:contexts#Context sort order]]
 
 See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
 

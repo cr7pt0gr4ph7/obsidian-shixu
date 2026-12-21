@@ -30,7 +30,7 @@
     void ctx.rev;
     if (ctx.section !== "list") return [];
     const choice = ctx.activeChoice();
-    const items = (ctx.store.getSettings().contexts || []).map((c) => ({
+    const items = ctx.orderedContexts().map(({ context: c }) => ({
       key: `context:${c.name}`,
       label: c.name,
       choice: { kind: "context", name: c.name } as ContextChoice,
@@ -45,14 +45,14 @@
     ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
   );
 
-  // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:0b01f0e0b161"}
+  // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:39687d596084"}
   function setQuick(key: QuickFilter) {
     ctx.quickFilter = key;
     ctx.activeTag = null;
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:list-boards#Tag pills]] {reviewed: "fp:0b01f0e0b161"}
+  // @tg: implements:: [[openspec:list-boards#Tag pills]] {reviewed: "fp:39687d596084"}
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
     if (hasFilter(ctx, f)) removeFilter(ctx, f);
@@ -60,12 +60,12 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:contexts#Context pills in All]]
+  // @tg: implements:: [[openspec:contexts#Context pills in All]] {reviewed: "fp:39687d596084"}
   function toggleContext(item: { choice: ContextChoice; active: boolean }) {
     void ctx.setActiveContext(item.active ? null : item.choice);
   }
 
-  // @tg: implements:: [[openspec:main-view#Filter pills]] {reviewed: "fp:0b01f0e0b161"}
+  // @tg: implements:: [[openspec:main-view#Filter pills]] {reviewed: "fp:39687d596084"}
   function clearFilter(f: ViewFilter) {
     removeFilter(ctx, f);
     ctx.render();

@@ -632,6 +632,9 @@
     "contextTagWithSubtags": "{{tag}}（含子标签）",
     "contextTagSep": "、",
     "contextNoTags": "还没有标签：编辑情境以添加",
-    "unassignedTip": "不属于任何情境的任务"
+    "unassignedTip": "不属于任何情境的任务",
+    "contextSortManual": "排序：手动。点击按名称排序",
+    "contextSortName": "排序：按名称。点击按任务数排序",
+    "contextSortCount": "排序：按任务数。点击恢复手动排序"
   }
 }

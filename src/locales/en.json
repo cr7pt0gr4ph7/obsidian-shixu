@@ -661,6 +661,9 @@
     "contextTagWithSubtags": "{{tag}} (with sub-tags)",
     "contextTagSep": ", ",
     "contextNoTags": "No tags yet: edit the context to add some",
-    "unassignedTip": "Tasks that belong to no context"
+    "unassignedTip": "Tasks that belong to no context",
+    "contextSortManual": "Order: manual. Click to sort by name",
+    "contextSortName": "Order: by name. Click to sort by task count",
+    "contextSortCount": "Order: by task count. Click for the manual order"
   }
 }

@@ -12,7 +12,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
-import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../contexts";
+import { findContext, inContext, matchesChoice, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
@@ -363,6 +363,24 @@ export class ShixuViewContext {
   /** Every tag with its open count inside the chosen context or "Unassigned" (see `TaskStore.allTags`) */
   allTags(): { tag: string; count: number }[] {
     return this.activeChoice() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
+  }
+
+  /**
+   * The contexts in the order "My contexts" shows them (see `contextSort`), each with its own open top-level task
+   * count, which does not depend on what is chosen
+   */
+  orderedContexts(): { context: TaskContext; open: number }[] {
+    const st = this.store.getSettings();
+    const contexts = st.contexts || [];
+    const open = new Map(contexts.map((c) => [c, this.countOpen((t) => inContext(t, c))]));
+    return sortContexts(contexts, st.contextSort ?? "manual", (c) => open.get(c)!).map((context) => ({ context, open: open.get(context)! }));
+  }
+
+  /** The number of open top-level tasks that pass `test`, in every list */
+  countOpen(test: (t: TaskNode) => boolean): number {
+    let open = 0;
+    for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && test(t)) open++;
+    return open;
   }
 
   /** Choose a context or "Unassigned" (null: nothing); the choice is saved */
