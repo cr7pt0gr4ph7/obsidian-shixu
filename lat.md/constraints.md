@@ -149,3 +149,11 @@ Where Obsidian matches a note, Shixu matches a task; `tag:#work` there includes 
 
 - constrains:: [[openspec:search-query#Combining terms]] {strength: should, source: "Obsidian help: Search"}
 - constrains:: [[openspec:search-query#Operators]] {strength: should}
+
+## Hotkeys are stored per command id
+
+Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
+
+The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
+
+- constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}

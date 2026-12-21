@@ -11,6 +11,7 @@
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
@@ -57,6 +58,7 @@
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
+        <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
       </div>
       <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>

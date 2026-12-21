@@ -6,7 +6,7 @@ import { css, settle, setup, text } from "./harness";
 import { dragRow } from "../view/sortable";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 
 async function open(h: Harness, title: string) {
@@ -133,12 +133,12 @@ describe("task detail", () => {
     // @tg: verifies:: [[openspec:task-detail#Opening and closing#Memos and Statistics close the drawer]]
     it("stays closed after switching to Statistics or Memos and back", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
-      for (const sec of ["stats", "memo"] as const) {
+      for (const sec of ["stats", "memos"] as const) {
         await open(h, "a");
         h.ctx.setSection(sec);
         await settle();
         expect(h.detail).toBeNull();
-        h.ctx.setSection("list");
+        h.ctx.setSection("all");
         await settle();
         expect(h.detail).toBeNull();
       }

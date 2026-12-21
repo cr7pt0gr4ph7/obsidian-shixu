@@ -50,7 +50,7 @@ files:
 | `description` | no | One line, shown as the test's name after the file name. |
 | `known_failure` | no | Why the fixture fails: it exposes a known bug, listed in `bugs-to-fix.md`. The test then passes as long as the fixture fails, like tests marked with `expectFailure`. Remove the key and the bug's entry once it passes. |
 | `now` | no | Local date and time of "today": `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`. Default `2026-12-05T10:00`, a Saturday. Only `Date` is faked; timers run normally. |
-| `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on. |
+| `settings` | no | Plugin settings over the English defaults (`[important::yes]` field names, `📅` dates), e.g. `dayEmoji: "⏳"` or `emojiShorthands: true`. `setCreatedDate` defaults to `false` here, so added tasks get no `➕` date unless a fixture turns it on, and `subtaskIndent` to `"2-spaces"`, so subtasks are written two spaces deeper per level. |
 | `changes` | yes | The changes, performed in order. |
 | `files` | yes | The list files, by path relative to the task folder (`Home.md`, `Work/Projects.md`). The list's name is the path without `.md`. |
 | `tasks` | no, but every fixture has one | The tasks the plugin recognizes in each file before and after the changes. Put it last. |

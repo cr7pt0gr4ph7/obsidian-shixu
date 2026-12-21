@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const sections = (h: Harness) => h.$$(".sx-list-section").map((s) => s.dataset.list);
 const columns = (h: Harness) => h.$$(".sx-col[data-list]").map((c) => c.dataset.list);
 const pill = (h: Harness, label: string) => h.byText(".sx-filter-pill", label);
@@ -133,6 +133,17 @@ describe("list boards", () => {
       await h.click(h.byText(".sx-filter-tag", "#errand"));
       expect(sections(h)).toEqual(["Home"]);
       expect(h.titles(h.board)).toEqual(["stamps"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#List layout#Chosen context hides empty lists]]
+    it("hides lists without tasks in the chosen context", async () => {
+      const work = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+      const h = await setup({ files: { Home: "- [ ] cook", Inbox: "- [ ] call #work", Work: "- [ ] report #work" }, settings: { ...ALL, contexts: [work] } });
+      expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
+      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      expect(sections(h)).toEqual(["Inbox", "Work"]);
+      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#All keeps empty lists]]
@@ -424,10 +435,10 @@ describe("list boards", () => {
         expect(text(h.$(".sx-done-head", container))).toBe("Completed (1)");
       };
 
-      const u = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "undated" } });
+      const u = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "unscheduled" } });
       groupsOpenFirst(u, h$(u, ".sx-list-section .sx-list-sec-body"));
 
-      const r = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "repeat" } });
+      const r = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "recurring" } });
       const daily = r.$$(".sx-col").find((c) => text(c.querySelector(".sx-col-name")) === "Daily")!;
       groupsOpenFirst(r, h$(r, ".sx-col-body", daily));
     });

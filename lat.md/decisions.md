@@ -190,6 +190,8 @@ The shadowed built-in name no longer works for its built-in field. Lines written
 
 Changing folders, field names, the date emoji or the format options re-reads the lists but rewrites no file. A list takes the new form only the next time the plugin saves it for another reason.
 
+The subtask indentation does not even re-read them, since it only changes how lists are written.
+
 A settings change can never damage or mass-edit the vault, and is easy to revert.
 
 <option outcome="rejected">
@@ -1041,11 +1043,11 @@ The notice tells the user that files were changed while they were not looking at
 
 The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
 
-The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`. It can also turn off either use of Claude Code: without `claude_resolve`, a pull request that does not merge automatically (with the recorded resolutions) is left out; without `claude_fix`, so is one whose merge does not build. Turning off `build_conflicts` skips the build of merges whose conflicts were resolved, so `claude_fix` then never applies. With `build_all`, every merge is built, also those without conflicts, and a pull request whose merge breaks the build is left out. The options are part of the manifest, so changing them rebuilds an unchanged branch. The line after each pull request's log group names the turns, tokens, time and cost its Claude Code calls used, and with `agent_transcripts` (on by default, not part of the manifest) each call's transcript is a log group of its own. The run's log lists every open pull request the API returned with why it was taken or skipped, then the pull requests it will try to merge, in order; each merge's output is a collapsible group, followed by a line saying whether the pull request was merged or left out. The recorded resolutions and per-PR files are pushed to `v2-staging-rerere` after each pull request, so a cancelled or timed-out run keeps the work Claude Code has done; the manifest is updated only when the whole build finishes, so the next run does not mistake a cancelled build for an up-to-date one.
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code when a run allows it, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`. Claude Code is used only when a manual run turns it on, because its calls cost money and time that an automatic rebuild after every push should not spend: without `claude_resolve`, a pull request that does not merge automatically (with the recorded resolutions) is left out; without `claude_fix`, so is one whose merge does not build. Turning off `build_conflicts` skips the build of merges whose conflicts were resolved, so `claude_fix` then never applies. With `build_all`, every merge is built, also those without conflicts, and a pull request whose merge breaks the build is left out. The options are part of the manifest, so changing them rebuilds an unchanged branch. The line after each pull request's log group names the turns, tokens, time and cost its Claude Code calls used, and with `agent_transcripts` (on by default, not part of the manifest) each call's transcript is a log group of its own. The run's summary lists the merged pull requests and those left out, with the reason, as `#<number> (<title>)` links to the pull requests on GitHub. The run's log starts with the workflow parameters: the event, the inputs as given and the values the rebuild uses. It then lists every open pull request the API returned with why it was taken or skipped, then the pull requests it will try to merge, in order; each merge's output is a collapsible group, followed by a line saying whether the pull request was merged or left out. The recorded resolutions and per-PR files are pushed to `v2-staging-rerere` after each pull request, so a cancelled or timed-out run keeps the work Claude Code has done; the manifest is updated only when the whole build finishes, so the next run does not mistake a cancelled build for an up-to-date one.
 
 A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `npm run build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
 
-Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment. Each Claude Code call is limited in time, turns and cost (15 minutes, 60 turns and 3 USD to resolve conflicts; 20 minutes, 80 turns and 5 USD to fix a build); one that hits a limit has not finished, so the pull request is left out, with the limit named in the summary, instead of spending more on it. Claude Code runs its commands in its sandbox, which the workflow sets up with bubblewrap and socat; without the sandbox its Bash tool does not start, and it could not even stage a resolved file.
+Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment. Each Claude Code call is limited in time, turns and cost (by default 1 minute, 30 turns and 1 USD to resolve conflicts; 2 minutes, 60 turns and 3 USD to fix a build); a manual run can set all six limits with its inputs, which the script checks before it starts, and the limits are part of the manifest. A call that hits a limit has not finished, so the pull request is left out, with the limit named in the summary, instead of spending more on it. Claude Code runs its commands in its sandbox, which the workflow sets up with bubblewrap and socat; without the sandbox its Bash tool does not start, and it could not even stage a resolved file.
 
 <option id="build-resolved-merges" outcome="chosen">
 
@@ -1536,3 +1538,40 @@ Inside both, `tag:` and `context:` look at the one task tested, so `has:(is:subt
 
 </option>
 
+## Readable section names
+
+The view's sections are named after what they show (`all`, `matrix`, `unscheduled`, `recurring`, `memos`) in the code and in the saved "Default view", instead of the earlier keys `list`, `quadrant`, `undated`, `repeat` and `memo`.
+
+The plugin API, `obsidian://` links and new commands will show section names to script authors and in links, where `list` meaning "All" would be a lasting source of mistakes. Renaming once, before anything outside the plugin depends on the names, leaves one vocabulary. Old saved values are read forever and replaced on the next save, without a settings version; see [[settings#Settings and language#Settings#Section names]].
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: secondary}
+
+<option outcome="rejected">
+
+Keep the internal keys and map them to public names in the API and in links: no migration, but two vocabularies forever, and every new entry point needs the table.
+
+</option>
+
+<option outcome="chosen">
+
+A single list's section keeps its key `single-list`. Renaming it to `list` would give the old value `list` ("All") a second meaning in saved settings and in readers' memory of the code.
+
+</option>
+
+<option outcome="chosen">
+
+The command ids (`open-list`, `open-quadrant`, ...) stay: Obsidian stores hotkeys per command id, so renaming them would silently drop the user's hotkeys.
+
+</option>
+
+<option outcome="rejected">
+
+A settings version number with one-time migrations: more machinery than one string needs. New versions never save an old name, so an old name always means the old section.
+
+</option>
+
+<consequence kind="risk">
+
+A device with an older plugin version that reads a synced `data.json` with a new name does not know it and shows "My day" until it is updated.
+
+</consequence>

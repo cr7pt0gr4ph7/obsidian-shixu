@@ -46,10 +46,10 @@ export function otherMatchesShown(ctx: ShixuViewContext): boolean {
 /** Whether the board of the current section lists its cards in a `.sx-stream-wrap`, which then holds the other matches */
 export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean {
   switch (ctx.section) {
-    case "list":
+    case "all":
       return !kanban;
     case "single-list":
-    case "undated":
+    case "unscheduled":
     case "day":
     case "week":
       return true;

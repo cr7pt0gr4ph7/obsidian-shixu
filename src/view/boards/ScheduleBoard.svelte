@@ -11,6 +11,7 @@
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
+  import BatchChip from "../task/BatchChip.svelte";
   import { taskDrag, taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
   import { matchesQuery } from "../filters";
@@ -107,7 +108,7 @@
   <div class="sx-timeline-allday">
     <div class="sx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
-      <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} />
+      <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
     </div>
     {#if data.allDay.length}
       <div class="sx-timeline-allday-body">

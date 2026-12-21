@@ -13,6 +13,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
@@ -23,7 +24,8 @@
 
   const sections = $derived.by(() => {
     void ctx.rev;
-    const filtering = ctx.searching || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
+    const filtering =
+      !!ctx.activeChoice() || ctx.searching || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);
@@ -85,6 +87,7 @@
         ></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
+        <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} />
         <span
           class="sx-col-more"

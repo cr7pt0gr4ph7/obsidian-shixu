@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
-const UNDATED = { defaultSection: "undated" as const };
+const UNDATED = { defaultSection: "unscheduled" as const };
 const sections = (h: Harness) => h.$$(".sx-list-section").map((s) => text(s.querySelector(".sx-col-name")));
 
 describe("unscheduled board", () => {

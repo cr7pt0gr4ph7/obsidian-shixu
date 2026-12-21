@@ -663,3 +663,17 @@
     }
   }
 }
+
+// Batch mode: "N tasks selected" chip in a card header or a task row with selected subtasks
+.sx-root .sx-batch-chip {
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--sx-primary);
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+}

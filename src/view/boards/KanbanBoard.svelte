@@ -12,6 +12,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
   import { columnDrag, listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu, promptNewList } from "../rail/menus";
@@ -49,6 +50,7 @@
       <span class="sx-col-head-ic" {@attach icon("layers")}></span>
       <span class="sx-col-name">{tr("common.all")}</span>
       <ColCount n={data.allOpen} />
+      <BatchChip {ctx} tasks={data.allRows.map((r) => r.task)} />
     </div>
     <div class="sx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
   </div>
@@ -79,6 +81,7 @@
         ></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={c.open} />
+        <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskIn", { name: l.name })} {onAdd} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span

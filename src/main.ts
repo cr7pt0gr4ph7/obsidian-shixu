@@ -16,13 +16,15 @@ import {
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
+  setSubtaskIndent,
+  SUBTASK_INDENTS,
   type TaskNode,
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
-import type { Section } from "./view/sections";
+import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type ShixuQueryApi } from "./query";
 
 export default class ShixuPlugin extends Plugin {
@@ -108,8 +110,8 @@ export default class ShixuPlugin extends Plugin {
     };
     add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
     add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
-    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
-    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
+    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("all") });
+    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("matrix") });
     add({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
     add({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
     add({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
@@ -215,18 +217,22 @@ export default class ShixuPlugin extends Plugin {
     settings.contexts = normalizeContexts(loaded.contexts);
     settings.activeContext = validChoice(loaded.activeContext, settings.contexts);
     settings.contextSort = validContextSort(loaded.contextSort);
+    // Names saved by earlier versions are read as their new names; written with the next save of the settings
+    settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
     Object.assign(settings, initial);
     if (!DAY_EMOJIS.includes(settings.dayEmoji)) settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
+    if (!SUBTASK_INDENTS.includes(settings.subtaskIndent)) settings.subtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
 
     this.settings = settings;
     setFieldNames(settings.fieldNames);
     setEmojiShorthands(settings.emojiShorthands);
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
+    setSubtaskIndent(settings.subtaskIndent);
     setQuickAddLanguages(settings.quickAddLanguages);
     setStableSuggestPopups(settings.stableSuggestPopups);
     return Object.keys(initial).length > 0;

@@ -7,7 +7,7 @@ import { tr } from "../../i18n";
 import type { ShixuViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
 import { findTask } from "../../store";
-import { menuActsOnBatch, runBatchOn } from "./batchSelect";
+import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";
 import { SubtasksToTopLevelModal } from "../modals/subtasksToTopLevel";
 import { platformChoiceApplies } from "../../settings";
 
@@ -120,16 +120,17 @@ function draggingSubtask(ctx: ShixuViewContext): boolean {
 }
 
 /**
- * The selected tasks in display order (rows as the board shows them), then selected tasks the board doesn't show,
- * such as subtasks of a collapsed task
+ * The selected tasks batch actions apply to (see `batchSelection`) in display order (rows as the board shows them),
+ * then those without a row on screen, such as subtasks of a collapsed task
  */
 function selectionInDisplayOrder(ctx: ShixuViewContext): string[] {
+  const sel = new Set(batchSelection(ctx));
   const shown = new Set<string>();
   for (const el of ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")) {
     const id = el.dataset.id!;
-    if (ctx.batchIds.has(id)) shown.add(id);
+    if (sel.has(id)) shown.add(id);
   }
-  return [...shown, ...[...ctx.batchIds].filter((id) => !shown.has(id))];
+  return [...shown, ...[...sel].filter((id) => !shown.has(id))];
 }
 
 /**

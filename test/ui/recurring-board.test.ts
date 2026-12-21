@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, TASKS, text } from "./harness";
 
-const REPEAT = { defaultSection: "repeat" as const };
+const REPEAT = { defaultSection: "recurring" as const };
 const columns = (h: Harness) => h.$$(".sx-col").map((c) => text(c.querySelector(".sx-col-name")));
 const column = (h: Harness, name: string) => h.$$(".sx-col").find((c) => text(c.querySelector(".sx-col-name")) === name)!;
 

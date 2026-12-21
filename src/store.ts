@@ -3,7 +3,7 @@ import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "ob
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
-import { DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode } from "./settings";
+import { DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
 import { extractTags, firstTagIndex } from "./tags";
 import { WriteActivity } from "./writeActivity";
@@ -172,6 +172,23 @@ export function setInsertSpaceAfterDateEmoji(space: boolean) {
 
 export function getInsertSpaceAfterDateEmoji(): boolean {
   return insertSpaceAfterDateEmoji;
+}
+
+/** Subtask indentations that can be selected for writing (see `SubtaskIndent`) */
+export const SUBTASK_INDENTS: SubtaskIndent[] = ["2-spaces", "4-spaces", "tab"];
+
+const INDENT_TEXT: Record<SubtaskIndent, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
+
+let subtaskIndent: SubtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
+
+/** Set the indentation written before each subtask level; any indentation is recognized when parsing */
+// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
+export function setSubtaskIndent(indent: SubtaskIndent) {
+  subtaskIndent = SUBTASK_INDENTS.includes(indent) ? indent : DEFAULT_SETTINGS.subtaskIndent;
+}
+
+export function getSubtaskIndent(): SubtaskIndent {
+  return subtaskIndent;
 }
 
 let _uidSeq = 1;
@@ -438,8 +455,9 @@ function noteLines(note: string[], indent: string): string[] {
 
 // @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
+// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 export function serializeTask(t: TaskNode, indent = 0): string {
-  const pad = "  ".repeat(indent);
+  const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
   if (t.tags && t.tags.length) {
     for (const tag of t.tags) s += ` #${tag}`;

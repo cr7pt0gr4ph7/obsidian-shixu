@@ -56,7 +56,7 @@
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
     return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.shixu");
   });
-  const isTaskView = $derived(ctx.section !== "memo" && ctx.section !== "stats");
+  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats");
 
   // How many collapse steps fitLayout() applied; only used for tooltips, the layout follows the classes it sets
   let headerEl = $state<HTMLElement>();
@@ -175,7 +175,7 @@
   </div>
 
   <div class="sx-nav">
-    {#if ctx.section === "list"}
+    {#if ctx.section === "all"}
       {@render iconBtn(
         "sx-btn",
         info.layout === "list" ? "columns" : "list",
@@ -316,7 +316,7 @@
       ></button>
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N"))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
-    {:else if ctx.section === "memo"}
+    {:else if ctx.section === "memos"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
     {/if}
   </div>

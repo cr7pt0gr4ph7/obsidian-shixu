@@ -356,7 +356,7 @@ describe("search query", () => {
 
     // @tg: verifies:: [[openspec:main-view#Search operator list#Not in Memos]]
     it("shows no operator list in Memos", async () => {
-      const h = await setup({ files: { [`${MEMOS}/a.md`]: "" }, settings: { defaultSection: "memo" } });
+      const h = await setup({ files: { [`${MEMOS}/a.md`]: "" }, settings: { defaultSection: "memos" } });
       search(h).focus();
       await h.advance(0);
       expect(operatorList(h)).toBeNull();
@@ -382,7 +382,7 @@ describe("search query", () => {
     it("filters memo names by the words and exclusions of the query", async () => {
       const h = await setup({
         files: { [`${MEMOS}/Team meeting.md`]: "", [`${MEMOS}/Meeting notes.md`]: "", [`${MEMOS}/Team lunch.md`]: "" },
-        settings: { defaultSection: "memo" },
+        settings: { defaultSection: "memos" },
       });
       await h.type(search(h), "meeting -notes");
       expect([...h.$$(".sx-memo-item .sx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
@@ -390,7 +390,7 @@ describe("search query", () => {
 
     // @tg: verifies:: [[openspec:memos#Memo list#Operators do not apply]]
     it("counts operators as matching and says that they do not apply", async () => {
-      const h = await setup({ files: { [`${MEMOS}/Team meeting.md`]: "", [`${MEMOS}/Team lunch.md`]: "" }, settings: { defaultSection: "memo" } });
+      const h = await setup({ files: { [`${MEMOS}/Team meeting.md`]: "", [`${MEMOS}/Team lunch.md`]: "" }, settings: { defaultSection: "memos" } });
       await h.type(search(h), "meet is:important");
       expect([...h.$$(".sx-memo-item .sx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
       expect(text(h.$(".sx-header .sx-search-below"))).toBe("Operators do not apply to memos");
