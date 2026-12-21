@@ -16,6 +16,8 @@ Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
 
+Its `api` field offers the query functions to other plugins as `app.plugins.plugins.shixu.api` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
+
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
 Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingPages]] and [[src/settings-compat.ts#renderSettingDefinitions]].
@@ -68,7 +70,7 @@ The search query module (`src/query/`) reads a query into a plain-data tree, wri
 
 It has no view or Obsidian imports, so the search box, other plugins and later features share it.
 
-A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
+A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
 
 Code: [[src/query/parse.ts#parseQuery]], [[src/query/serialize.ts#serializeQuery]], [[src/query/match.ts#compileQuery]], [[src/query/match.ts#matchesDeep]], [[src/query/dateValue.ts#resolveDateValue]], [[src/query/api.ts#queryTasks]].
 
@@ -87,6 +89,8 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
 It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]]; [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+
+It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 

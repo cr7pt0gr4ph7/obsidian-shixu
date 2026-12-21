@@ -14,8 +14,8 @@ export interface QueryableList<T extends QueryTask> extends QueryList {
  * its list's name, in the order of the lists and of the tasks in their files. No task for a query with a problem: a
  * plugin or a rule must not act on more tasks than its query meant
  */
-// @tg: implements:: [[openspec:search-query#Query functions for other plugins]]
-// @tg: implements:: [[openspec:search-query#Matching a query with problems]] {confidence: partial}
+// @tg: implements:: [[openspec:search-query#Query functions for other plugins]] {reviewed: "fp:b3b0998aa018"}
+// @tg: implements:: [[openspec:search-query#Matching a query with problems]] {confidence: partial, reviewed: "fp:b3b0998aa018"}
 export function queryTasks<T extends QueryTask>(
   query: string | QueryNode,
   lists: QueryableList<T>[],
@@ -43,7 +43,7 @@ export interface ShixuQueryApi<T extends QueryTask = QueryTask> {
 }
 
 /** The API over the lists `getLists` returns, with relative dates resolved against `getToday()` and `context:` looking up `getContexts()` */
-// @tg: implements:: [[openspec:search-query#Query functions for other plugins]]
+// @tg: implements:: [[openspec:search-query#Query functions for other plugins]] {reviewed: "fp:dea8b3f72c4a"}
 export function createQueryApi<T extends QueryTask>(
   getLists: () => QueryableList<T>[],
   getToday: () => string,

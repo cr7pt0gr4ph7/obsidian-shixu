@@ -18,8 +18,8 @@
   import { quadDateMatches } from "./quadrant";
   import { taskDropZone } from "../task/dragDrop";
 
-  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:e4445e1a64de"}
-  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:e4445e1a64de"}
+  // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:28090ad7b427"}
+  // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:28090ad7b427"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [

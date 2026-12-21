@@ -15,7 +15,7 @@
   import { matchesQuery } from "../filters";
   import { isUnscheduled } from "../../store";
 
-  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
+  // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:4549d20cdb4b"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {

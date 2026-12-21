@@ -92,7 +92,7 @@ export class ShixuView extends ItemView {
       // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
       if (plainEscape) ev.preventDefault();
     });
-    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:e514bf331f59"}
+    // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:11d853b665b2"}
     // Holding Ctrl/Cmd turns the tag and list names of task rows into negative filters: track it for their hover style
     const win = this.contentEl.ownerDocument.defaultView ?? window;
     const trackNegate = (ev: KeyboardEvent) => (this.ctx.negateHeld = negateKey(ev));
@@ -171,7 +171,7 @@ export class ShixuView extends ItemView {
   }
 
   /** Show the new day: "My month"'s selection follows it if it was on the previous day */
-  // @tg: implements:: [[openspec:main-view#Day rollover]]
+  // @tg: implements:: [[openspec:main-view#Day rollover]] {reviewed: "fp:753d742af673"}
   private onDayChange(prevDay: string, cur: string) {
     if (this.ctx.monthSelectedDate === prevDay) this.ctx.monthSelectedDate = cur;
     // Relative dates of the search ("date:today") follow the new day

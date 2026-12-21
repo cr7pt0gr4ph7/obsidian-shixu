@@ -284,12 +284,12 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
 }
 
 /** Prepare a tree without `error` nodes for matching: dates resolved against `now` (`YYYY-MM-DD`), regular expressions built */
-// @tg: implements:: [[openspec:search-query#Text operators]]
-// @tg: implements:: [[openspec:search-query#List and tag operators]]
-// @tg: implements:: [[openspec:search-query#Status and flag operators]]
-// @tg: implements:: [[openspec:search-query#Number operators]]
-// @tg: implements:: [[openspec:search-query#Date operators]]
-// @tg: implements:: [[openspec:search-query#Obsidian task operators]]
+// @tg: implements:: [[openspec:search-query#Text operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#List and tag operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#Status and flag operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#Number operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#Date operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#Obsidian task operators]] {reviewed: "fp:76e3ccde7633"}
 // @tg: implements:: [[openspec:search-query#Context operator]]
 export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
   return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [] }) };
