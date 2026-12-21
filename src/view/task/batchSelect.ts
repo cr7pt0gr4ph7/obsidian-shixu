@@ -120,8 +120,13 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
   else ctx.batchIds.add(id);
 }
 
-/** Turn batch mode on or off; either way nothing is selected afterwards */
+/**
+ * Turn batch mode on or off; either way nothing is selected afterwards. Turning it on closes the detail drawer as its
+ * close button would, so that it stays closed when batch mode ends
+ */
+// @tg: implements:: [[openspec:task-detail#Opening and closing]]
 export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
+  if (on && ctx.selectedId) ctx.closeDetail();
   ctx.batchMode = on;
   ctx.batchIds.clear();
   ctx.batchRange = null;
