@@ -46,9 +46,11 @@ function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
 /**
  * Whether the point (`x`, `y`) of a click on the row line `lineEl` lies in the area around the row's batch checkbox
  * `box`, so a click that just misses the small checkbox still counts as a click on it. The area reaches from the
- * line's left edge to the left edge of the title text (while the title is edited, halfway to the text field), and as
- * far above and below the checkbox's centre as the line's left edge is from it.
+ * line's left edge to `CHECKBOX_AREA_OVERLAP` px past the left edge of the title text (while the title is edited,
+ * past halfway to the text field), and as far above and below the checkbox's centre as the line's left edge is from it.
  */
+export const CHECKBOX_AREA_OVERLAP = 20;
+
 export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number, y: number): boolean {
   const line = lineEl.getBoundingClientRect();
   const b = box.getBoundingClientRect();
@@ -59,7 +61,8 @@ export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number,
   const title = lineEl.querySelector(".sx-title-text")?.getBoundingClientRect();
   const next = box.nextElementSibling?.getBoundingClientRect();
   const right =
-    title && title.left > b.right ? title.left : next && next.left > b.right ? (b.right + next.left) / 2 : b.right;
+    CHECKBOX_AREA_OVERLAP +
+    (title && title.left > b.right ? title.left : next && next.left > b.right ? (b.right + next.left) / 2 : b.right);
   return x >= line.left && x < right && y >= cy - half && y <= cy + half;
 }
 

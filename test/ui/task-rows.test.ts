@@ -1063,7 +1063,7 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click beside the checkbox]]
-    it("treats a click between the checkbox and the title as a click on the checkbox", async () => {
+    it("treats a click between the checkbox and the start of the title as a click on the checkbox", async () => {
       const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: "on" } });
       await h.click(h.button("Batch"));
       // jsdom has no layout: give each line a 44px high row, its checkbox 17px at 14px from the left, the title text at 42px
@@ -1078,13 +1078,13 @@ describe("task rows", () => {
       }
       await h.click(line(h.row("a")));
       expect(checked(h)).toEqual(["a"]);
-      // left of c's checkbox and right up to its title text: toggles c like the checkbox would
+      // left of c's checkbox, and right up to 20px into its title text: toggles c like the checkbox would
       await h.click(line(h.row("c")), { clientX: 4, clientY: 40 });
       expect(checked(h)).toEqual(["a", "c"]);
-      await h.click(line(h.row("c")), { clientX: 41, clientY: 4 });
+      await h.click(line(h.row("c")), { clientX: 61, clientY: 4 });
       expect(checked(h)).toEqual(["a"]);
-      // on the title text: a plain click, which selects only that row
-      await h.click(line(h.row("d")), { clientX: 42, clientY: 22 });
+      // further into the title text: a plain click, which selects only that row
+      await h.click(line(h.row("d")), { clientX: 62, clientY: 22 });
       expect(checked(h)).toEqual(["d"]);
     });
 
