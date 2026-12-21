@@ -132,3 +132,11 @@ Obsidian ships its own copy of Lucide and renames or drops icons between version
 Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
 
 - constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}
+
+## Hotkeys are stored per command id
+
+Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
+
+The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
+
+- constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}

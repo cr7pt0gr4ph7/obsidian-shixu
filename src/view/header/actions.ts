@@ -44,10 +44,10 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
 /** Sections whose boards are made of task groups, where the "Groups" toggle has an effect */
 export function hasTaskGroups(ctx: ShixuViewContext): boolean {
   switch (ctx.section) {
-    case "list":
+    case "all":
     case "single-list":
-    case "undated":
-    case "repeat":
+    case "unscheduled":
+    case "recurring":
     case "day":
     case "week":
     case "month":
@@ -184,7 +184,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("common.nextDay")).setIcon("chevron-right").onClick(() => moveSchedule(ctx, 1)));
   }
 
-  if (ctx.section !== "month" && ctx.section !== "memo" && ctx.section !== "stats") {
+  if (ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats") {
     menu.addSeparator();
     menu.addItem((m) =>
       m.setTitle(ctx.hideDone() ? tr("view.showCompleted") : tr("common.hideCompleted")).setIcon("eye").onClick(() => setHideDone(ctx, !ctx.hideDone()))
@@ -194,7 +194,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
     }
   }
-  if (ctx.section !== "memo" && ctx.section !== "stats") {
+  if (ctx.section !== "memos" && ctx.section !== "stats") {
     if (ctx.section === "month") menu.addSeparator();
     menu.addItem((m) =>
       m

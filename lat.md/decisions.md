@@ -1411,3 +1411,41 @@ A modifier key while dropping: it cannot be seen before the drop, and Obsidian's
 Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
 
 </consequence>
+
+## Readable section names
+
+The view's sections are named after what they show (`all`, `matrix`, `unscheduled`, `recurring`, `memos`) in the code and in the saved "Default view", instead of the earlier keys `list`, `quadrant`, `undated`, `repeat` and `memo`.
+
+The plugin API, `obsidian://` links and new commands will show section names to script authors and in links, where `list` meaning "All" would be a lasting source of mistakes. Renaming once, before anything outside the plugin depends on the names, leaves one vocabulary. Old saved values are read forever and replaced on the next save, without a settings version; see [[settings#Settings and language#Settings#Section names]].
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: secondary}
+
+<option outcome="rejected">
+
+Keep the internal keys and map them to public names in the API and in links: no migration, but two vocabularies forever, and every new entry point needs the table.
+
+</option>
+
+<option outcome="chosen">
+
+A single list's section keeps its key `single-list`. Renaming it to `list` would give the old value `list` ("All") a second meaning in saved settings and in readers' memory of the code.
+
+</option>
+
+<option outcome="chosen">
+
+The command ids (`open-list`, `open-quadrant`, ...) stay: Obsidian stores hotkeys per command id, so renaming them would silently drop the user's hotkeys.
+
+</option>
+
+<option outcome="rejected">
+
+A settings version number with one-time migrations: more machinery than one string needs. New versions never save an old name, so an old name always means the old section.
+
+</option>
+
+<consequence kind="risk">
+
+A device with an older plugin version that reads a synced `data.json` with a new name does not know it and shows "My day" until it is updated.
+
+</consequence>

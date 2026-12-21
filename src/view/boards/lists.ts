@@ -5,13 +5,13 @@ import { matchesQuery, matchesQuickFilter } from "../filters";
 
 /** "Favorites" quick filter: in the "All" view, only show pinned lists */
 export function visibleLists(ctx: ShixuViewContext): ListInfo[] {
-  if (ctx.section !== "list" || ctx.quickFilter !== "favorites") return ctx.store.lists;
+  if (ctx.section !== "all" || ctx.quickFilter !== "favorites") return ctx.store.lists;
   return ctx.store.lists.filter((l) => ctx.store.isListPinned(l.name));
 }
 
 /** Whether there are no pinned lists to show under the "Favorites" filter */
 export function noPinnedLists(ctx: ShixuViewContext): boolean {
-  return ctx.section === "list" && ctx.quickFilter === "favorites" && !visibleLists(ctx).length;
+  return ctx.section === "all" && ctx.quickFilter === "favorites" && !visibleLists(ctx).length;
 }
 
 export function isTaskVisible(ctx: ShixuViewContext, t: TaskNode, listName: string, queryMatchesList = true): boolean {

@@ -124,7 +124,7 @@ describe("settings", () => {
     it("sorts the open All board by date after choosing Date first, without reopening it", async () => {
       const h = await setup({
         files: { Home: "- [ ] late 📅 2026-12-09 [important::yes]\n- [ ] soon 📅 2026-12-06" },
-        settings: { defaultSection: "list", sortMode: "smart" },
+        settings: { defaultSection: "all", sortMode: "smart" },
       });
       expect(text(h.$(".sx-sort"))).toBe("Priority first");
       expect(h.titles()).toEqual(["late", "soon"]);
@@ -162,10 +162,92 @@ describe("settings", () => {
     });
   });
 
+  describe("section names in saved settings", () => {
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#New name is saved]]
+    it("saves Matrix as matrix", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect([...t.select("Default view").options].map((o) => o.value)).toEqual([
+        "day",
+        "all",
+        "matrix",
+        "schedule",
+        "week",
+        "month",
+        "unscheduled",
+        "recurring",
+        "memos",
+        "stats",
+      ]);
+      expect([...t.select("Default view").options].map((o) => o.text)).toEqual([
+        "My day",
+        "All",
+        "Matrix",
+        "Schedule",
+        "My week",
+        "My month",
+        "Unscheduled",
+        "Recurring",
+        "Memos",
+        "Statistics",
+      ]);
+      await h.change(t.select("Default view"), "matrix");
+      expect(h.saved.defaultSection).toBe("matrix");
+      await h.closeView();
+      await h.openView();
+      expect(text(h.$(".sx-title"))).toContain("Matrix");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#Old name is still understood]]
+    it("opens Matrix for the old name quadrant and shows Matrix as Default view, without saving on load", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "quadrant" }, open: false });
+      expect(h.data.saves).toBe(0);
+      expect(h.saved.defaultSection).toBe("quadrant");
+      await h.openView();
+      expect(text(h.$(".sx-title"))).toContain("Matrix");
+      const t = settingsTab(h);
+      expect(t.select("Default view").value).toBe("matrix");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#Old name is replaced on the next save]]
+    it("writes unscheduled for the old name undated when any setting is changed", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "undated" } });
+      expect(text(h.$(".sx-title"))).toContain("Unscheduled");
+      const t = settingsTab(h);
+      await h.toggle(t.toggle("Auto-postpone overdue tasks"));
+      expect(h.saved.defaultSection).toBe("unscheduled");
+      expect(h.saved.autoPostpone).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#Old name of All]]
+    it("opens All for the old name list", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      expect(text(h.$(".sx-title"))).toContain("All");
+      expect(h.$(".sx-rail-item.is-active")?.textContent).toContain("All");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings]]
+    it.each([
+      ["repeat", "Recurring", "recurring"],
+      ["memo", "Memos", "memos"],
+    ])("opens the section for the old name %s", async (old, title, name) => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: old } });
+      expect(text(h.$(".sx-title"))).toContain(title);
+      expect(settingsTab(h).select("Default view").value).toBe(name);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#Unknown name]]
+    it("opens My day for an unknown name", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "kanban" } });
+      expect(text(h.$(".sx-title"))).toContain("My day");
+      expect(settingsTab(h).select("Default view").value).toBe("day");
+    });
+  });
+
   describe("folders", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Move the task folder]]
     it("reads the lists from Projects/Tasks after leaving the field, without creating it", async () => {
-      const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       const inp = t.input("Task folder");
       inp.focus();
@@ -193,7 +275,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Folder settings#Half-typed folder is not used]]
     it("keeps reading the previous folder while Proj is being typed", async () => {
-      const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       await h.type(t.input("Task folder"), "Proj");
       expect(h.saved.folder).toBe(TASKS);
@@ -204,7 +286,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Folder settings#Save with Enter]]
     it("reads the lists from Projects/Tasks after pressing Enter", async () => {
-      const h = await setup({ files: { Home: "- [ ] old", "Projects/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] old", "Projects/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       const inp = t.input("Task folder");
       await h.type(inp, "Projects/Tasks");
@@ -366,7 +448,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename a field]]
     it("writes [prio::yes] the next time the list is saved after renaming the important field", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h, "Field names");
       await h.change(t.input("Important field"), "prio");
       expect(h.saved.fieldNames.important).toBe("prio");
@@ -404,7 +486,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names#Rename the color property]]
     it("stops reading color: teal after renaming the color property to shixu-color, without changing the file", async () => {
       const content = "---\ncolor: teal\n---\n# Work\n\n- [ ] a\n";
-      const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: { defaultSection: "list", storeListAppearanceInFrontmatter: true } });
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: { defaultSection: "all", storeListAppearanceInFrontmatter: true } });
       const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
       expect(ic().classList).toContain("c-teal");
       const writes = h.vault.writes.length;
@@ -438,7 +520,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#List property names]]
     it("reads the renamed property, uses the default for an empty name and commits only when the input is left", async () => {
-      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\nsymbol: rocket\n---\n# Work\n" }, settings: { defaultSection: "list", storeListAppearanceInFrontmatter: true } });
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\nsymbol: rocket\n---\n# Work\n" }, settings: { defaultSection: "all", storeListAppearanceInFrontmatter: true } });
       const ic = () => h.$('.sx-rail-lists [data-rail-key="lists:list:Work"] .sx-list-ic')!;
       const t = settingsTab(h, "Field names");
       await h.type(t.input("List icon property"), "symbol");
@@ -587,7 +669,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Validating field names]]
     it("commits a valid name when the input is left, uses the default for an empty one and rejects brackets and ::", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [important::yes]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a [important::yes]" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h, "Field names");
       const inp = t.input("Important field");
       inp.focus();
@@ -607,7 +689,7 @@ describe("settings", () => {
   describe("Markdown format", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Switch the date emoji]]
     it("shows tasks unchanged and writes ⏳ the next time a list is saved", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n- [ ] b" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       const writes = h.vault.writes.length;
       await h.change(t.select("Date emoji"), "⏳");
@@ -642,7 +724,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Emoji shorthands do not rewrite files]]
     it("leaves the file unchanged after turning on emoji shorthands until the list is saved again", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       const writes = h.vault.writes.length;
       await h.toggle(t.toggle("Use emoji shorthands"));
@@ -668,7 +750,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Space setting does not rewrite files]]
     it("leaves the file unchanged after turning off the space after date emojis until the list is saved again", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       const writes = h.vault.writes.length;
       await h.toggle(t.toggle("Space after date emojis"));
@@ -692,7 +774,7 @@ describe("settings", () => {
   describe("quick add and help", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Turn off Chinese]]
     it("stops recognizing Chinese keywords after turning Chinese off", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h);
       await h.toggle(t.toggle("Chinese (中文)"));
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
@@ -851,7 +933,7 @@ describe("settings", () => {
       const was = Platform.isMobile;
       Platform.isMobile = mobile;
       try {
-        const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "list" } });
+        const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all" } });
         await h.change(settingsTab(h).select(NEST), choice);
         expect(h.saved.dropRightHalfNests).toBe(choice);
         await h.drag(h.row("q"), h.row("p").querySelector(":scope > .sx-task-line")!, { x: 100 });
@@ -865,7 +947,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Customizations#Turning on single selection by click]]
     it("makes a click select only one task in the open view and keeps the setting after a restart", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .sx-task-line")!;
       await h.click(h.button("Batch"));
       await h.click(line("a"));
@@ -893,7 +975,7 @@ describe("settings", () => {
       const was = Platform.isMobile;
       Platform.isMobile = mobile;
       try {
-        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", batchClickSelectsOnly: choice } });
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all", batchClickSelectsOnly: choice } });
         const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .sx-task-line")!;
         await h.click(h.button("Batch"));
         await h.click(line("a"));
@@ -932,7 +1014,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checking animation]]
     it("completes a checked task at once in the open view after setting the animation to Off, also after a restart", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" }, motion: true });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" }, motion: true });
       const circle = (x: string) => h.$(".sx-circle", h.row(x))!;
       await h.click(circle("a"));
       expect(circle("a").classList).toContain("is-popping"); // still animating, already saved
@@ -964,7 +1046,7 @@ describe("settings", () => {
       const was = Platform.isMobile;
       Platform.isMobile = mobile;
       try {
-        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", checkingAnimation: choice }, motion: true });
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all", checkingAnimation: choice }, motion: true });
         await h.click(h.$(".sx-circle", h.row("a"))!);
         expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
         expect(h.titles()).toEqual(animates ? ["a", "b"] : ["b"]);
@@ -993,7 +1075,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checkbox fill]]
     it("fills checked checkboxes with the accent color in the open view after setting it to Off, also after a restart", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       expect(filled(h, "a")).toBe(true);
       await h.change(settingsTab(h).select(FILL), "off");
@@ -1017,7 +1099,7 @@ describe("settings", () => {
       const was = Platform.isMobile;
       Platform.isMobile = mobile;
       try {
-        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", batchCheckboxListColor: choice } });
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all", batchCheckboxListColor: choice } });
         await h.click(h.button("Batch"));
         expect(filled(h, "a")).toBe(fill);
       } finally {
@@ -1092,7 +1174,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#View preferences]]
     it("saves sort mode, Hide completed per group, the All layout, list order and pins", async () => {
-      const h = await setup({ files: { A: "", B: "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { A: "", B: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-sort")!);
       await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       await h.click(h.button("Board"));
@@ -1335,7 +1417,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Add a rule]]
     it("adds a rule that an open view with groups on uses right away", async () => {
-      const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "list", groupTasks: true } });
+      const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "all", groupTasks: true } });
       expect(h.$(".sx-task-group-head")).toBeNull();
       const t = settingsTab(h);
       await h.click(t.button("Add group"));
@@ -1514,7 +1596,7 @@ describe("settings", () => {
     it("sorts the open All board by date when the synced settings say Date first", async () => {
       const h = await setup({
         files: { Home: "- [ ] late 📅 2026-12-09 [important::yes]\n- [ ] soon 📅 2026-12-06" },
-        settings: { defaultSection: "list", sortMode: "smart" },
+        settings: { defaultSection: "all", sortMode: "smart" },
       });
       expect(h.titles()).toEqual(["late", "soon"]);
       const saves = h.data.saves;
@@ -1526,7 +1608,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced task folder]]
     it("shows the lists of Projects when the synced task folder changes to it", async () => {
-      const h = await setup({ files: { Home: "- [ ] old", "Projects/Work.md": "# Work\n\n- [ ] new\n" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] old", "Projects/Work.md": "# Work\n\n- [ ] new\n" }, settings: { defaultSection: "all" } });
       expect(h.railLabels()).toContain("Home");
       await changeExternally(h, { folder: "Projects" });
       expect(h.railLabels()).toContain("Work");
@@ -1536,7 +1618,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Synced field names]]
     it("reads [wichtig:: ja] as important after the synced field names change to German words", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [wichtig:: ja]" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { Home: "- [ ] a [wichtig:: ja]" }, settings: { defaultSection: "all" } });
       const task = () => h.store.lists.find((l) => l.name === "Home")!.tasks[0];
       expect(task().important).toBeFalsy();
       await changeExternally(h, { fieldNames: { ...EN_FIELDS, important: "wichtig", yes: "ja" } });

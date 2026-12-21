@@ -208,7 +208,7 @@ describe("localization", () => {
   describe("complete translations", () => {
     // @tg: verifies:: [[openspec:localization#Complete translations#English plural]]
     it("shows 1 task and 2 tasks in English", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "quadrant" } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "matrix" } });
       await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-05");
       expect(text(h.$(".sx-quad-match-cnt"))).toBe("2 tasks");
       await h.click(h.byText(".sx-filter-pill", "No date"));
@@ -217,7 +217,7 @@ describe("localization", () => {
 
     // @tg: verifies:: [[openspec:localization#Complete translations#Chinese count]]
     it("shows 共 1 项 and 共 2 项 in Chinese", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "quadrant" }, lang: "zh" });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "matrix" }, lang: "zh" });
       await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-05");
       expect(text(h.$(".sx-quad-match-cnt"))).toBe("共 2 项");
       await h.click(h.byText(".sx-filter-pill", "无日期"));
@@ -232,7 +232,7 @@ describe("localization", () => {
       expect([...en].filter((k) => !zh.has(k))).toEqual([]);
       expect([...zh].filter((k) => !en.has(k))).toEqual([]);
 
-      const h = await setup({ files: { "<b>x</b>": "- [ ] a" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { "<b>x</b>": "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(h.$(".sx-list-sec-head")!);
       await h.chooseMenu("Delete list");
       expect(h.modal.contentEl.textContent).toContain('Delete the list "<b>x</b>" and its 1 task?');
@@ -241,7 +241,7 @@ describe("localization", () => {
 
     // @tg: verifies:: [[openspec:localization#Complete translations#Interpolated values as plain text]]
     it("shows a list name with angle brackets as text in the Added to notice", async () => {
-      const h = await setup({ files: { "<b>Home</b>": "" }, settings: { defaultSection: "list" } });
+      const h = await setup({ files: { "<b>Home</b>": "" }, settings: { defaultSection: "all" } });
       await addTask(h, "a", "Create task");
       expect(h.lines("<b>Home</b>")).toEqual(["- [ ] a"]);
       expect(h.notices.at(-1)).toBe('Added to "<b>Home</b>"');
@@ -328,19 +328,19 @@ describe("localization", () => {
   describe("text measures", () => {
     // @tg: verifies:: [[openspec:localization#Language-aware text measures#English word count]]
     it("counts Buy milk today as 3 words in English", async () => {
-      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "Buy milk today" }, settings: { defaultSection: "memo" } });
+      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "Buy milk today" }, settings: { defaultSection: "memos" } });
       expect(text(h.$(".sx-memo-status"))).toBe("3 words · Synced");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-aware text measures#Chinese character count]]
     it("counts 买 牛奶 今天 as 5 characters in Chinese", async () => {
-      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶 今天" }, settings: { defaultSection: "memo" }, lang: "zh" });
+      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶 今天" }, settings: { defaultSection: "memos" }, lang: "zh" });
       expect(text(h.$(".sx-memo-status"))).toBe("5 字 · 已同步");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-aware text measures]]
     it("ignores line breaks when counting Chinese characters", async () => {
-      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶\n今天" }, settings: { defaultSection: "memo" }, lang: "zh" });
+      const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶\n今天" }, settings: { defaultSection: "memos" }, lang: "zh" });
       expect(text(h.$(".sx-memo-status"))).toBe("5 字 · 已同步");
     });
   });

@@ -48,7 +48,7 @@
       ctx.pendingMemoFlush = null;
     }
     ctx.activeTag = ctx.activeTag === tag ? null : tag;
-    if (ctx.activeTag && (ctx.section === "memo" || ctx.section === "stats")) ctx.section = "list";
+    if (ctx.activeTag && (ctx.section === "memos" || ctx.section === "stats")) ctx.section = "all";
     ctx.mobileNavOpen = false;
     ctx.render();
   }

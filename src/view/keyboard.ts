@@ -15,7 +15,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   const inInput = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
 
   // Memos: Ctrl/Cmd + E toggles between edit and preview
-  if (ctx.section === "memo" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
+  if (ctx.section === "memos" && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "e") {
     ev.preventDefault();
     void (async () => {
       if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();

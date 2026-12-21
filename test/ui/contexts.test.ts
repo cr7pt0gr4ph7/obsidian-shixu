@@ -261,7 +261,7 @@ describe("contexts", () => {
   describe("chosen context narrows every board", () => {
     // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Board shows only the context]]
     it("shows only the tasks of the context in All", async () => {
-      const h = await setup({ files: { Inbox: "- [ ] report #work\n- [ ] laundry #home" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      const h = await setup({ files: { Inbox: "- [ ] report #work\n- [ ] laundry #home" }, settings: { contexts: [WORK], defaultSection: "all" } });
       expect(h.titles()).toEqual(["report", "laundry"]);
       await h.click(contextItem(h, "Work"));
       expect(h.titles()).toEqual(["report"]);
@@ -279,7 +279,7 @@ describe("contexts", () => {
       const work: TaskContext = { ...WORK, tags: [{ tag: "work", includeSubtags: true }, { tag: "office", includeSubtags: true }] };
       const h = await setup({
         files: { Inbox: "- [ ] a #work #urgent\n- [ ] b #office\n- [ ] c #home #urgent" },
-        settings: { contexts: [work], activeContext: "Work", defaultSection: "list" },
+        settings: { contexts: [work], activeContext: "Work", defaultSection: "all" },
       });
       expect(h.titles()).toEqual(["a", "b"]);
       h.ctx.activeTag = "urgent";
@@ -334,7 +334,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Show unassigned tasks]]
     it("shows only the tasks in no context", async () => {
-      const h = await setup({ files: FILES, settings: { contexts: [WORK], defaultSection: "list" } });
+      const h = await setup({ files: FILES, settings: { contexts: [WORK], defaultSection: "all" } });
       await h.click(unassigned(h)!);
       expect(unassigned(h)!.classList).toContain("is-active");
       expect(h.saved.activeContext).toEqual(UNASSIGNED);
@@ -368,7 +368,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Deleting the last context]]
     it("clears Unassigned when the last context is deleted", async () => {
-      const h = await setup({ files: FILES, settings: { contexts: [WORK], activeContext: UNASSIGNED, defaultSection: "list" } });
+      const h = await setup({ files: FILES, settings: { contexts: [WORK], activeContext: UNASSIGNED, defaultSection: "all" } });
       await contextMenu(h, "Work", "Delete context");
       await h.click(h.button("Delete", h.modal.contentEl));
       expect(h.saved.activeContext).toBeNull();
@@ -383,7 +383,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#Pills after the tags]]
     it("ends the filter bar of All with a separator and the contexts, then Unassigned", async () => {
-      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], defaultSection: "list" } });
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], defaultSection: "all" } });
       expect(pills(h).map(text)).toEqual(["Work", "Home", "Unassigned"]);
       const bar = [...h.$(".sx-filterbar")!.children];
       const first = bar.indexOf(pills(h)[0]);
@@ -394,7 +394,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#Choose a context from its pill]]
     it("chooses a context from its pill", async () => {
-      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], defaultSection: "all" } });
       await h.click(pill(h, "Work"));
       expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
       expect(pill(h, "Work").classList).toContain("is-active");
@@ -407,7 +407,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#Clear from the pill]]
     it("clears the choice from the chosen pill, but not with Remove all filters", async () => {
-      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], activeContext: { kind: "unassigned" }, defaultSection: "list" } });
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b" }, settings: { contexts: [WORK], activeContext: { kind: "unassigned" }, defaultSection: "all" } });
       expect(pill(h, "Unassigned").classList).toContain("is-active");
       h.ctx.activeTag = "work";
       await settle();
@@ -421,9 +421,9 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#No pills without contexts or outside All]]
     it("shows no pills without contexts, in a single list or on My day", async () => {
-      const none = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { defaultSection: "list" } });
+      const none = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { defaultSection: "all" } });
       expect(pills(none)).toHaveLength(0);
-      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], defaultSection: "list" } });
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], defaultSection: "all" } });
       await h.click(h.$('.sx-rail-lists [data-rail-key="lists:list:Inbox"]')!);
       expect(h.ctx.section).toBe("single-list");
       expect(pills(h)).toHaveLength(0);
@@ -503,7 +503,7 @@ describe("contexts", () => {
 
   describe("reorder contexts", () => {
     const ERRANDS: TaskContext = { name: "Errands", tags: [{ tag: "errands", includeSubtags: true }], color: "purple", icon: "layers" };
-    const THREE = { contexts: [WORK, HOME, ERRANDS], defaultSection: "list" as const };
+    const THREE = { contexts: [WORK, HOME, ERRANDS], defaultSection: "all" as const };
 
     // @tg: verifies:: [[openspec:contexts#Reorder contexts#Move a context up]]
     it("moves a context before the one it is dropped on when moved up, kept after a restart", async () => {
@@ -586,7 +586,7 @@ describe("contexts", () => {
 
     // @tg: verifies:: [[openspec:contexts#Context sort order#Order kept after a restart and used by the pills]]
     it("keeps the order after a restart and uses it for the pills in All", async () => {
-      const h = await setup({ files: FILES, settings: { contexts: ctxs, defaultSection: "list" } });
+      const h = await setup({ files: FILES, settings: { contexts: ctxs, defaultSection: "all" } });
       await h.click(sortButton(h)!);
       await h.restart();
       expect(contextLabels(h)).toEqual(["errands", "Home", "Work"]);

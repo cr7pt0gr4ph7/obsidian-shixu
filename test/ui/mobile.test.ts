@@ -342,7 +342,7 @@ describe("mobile", () => {
     // @tg: verifies:: [[openspec:mobile#Touch gestures#No dragging on touch]]
     it("doesn't drag a task to another list, day or quadrant on a touch device", async () => {
       const files = { Home: "- [ ] h", Work: "- [ ] w 📅 2026-12-05" };
-      const list = await setup({ files, ...PHONE, settings: { defaultSection: "list" } });
+      const list = await setup({ files, ...PHONE, settings: { defaultSection: "all" } });
       expect(list.row("w").draggable).toBe(false);
       await list.touch(taskLine(list, "w"), { x: 50, y: 50 }, { x: 50, y: 300 });
       await list.drag(list.row("w"), list.$(".sx-list-section[data-list='Home']")!);
@@ -355,7 +355,7 @@ describe("mobile", () => {
       await day.drag(day.row("w"), tomorrow);
       expect(day.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
 
-      const matrix = await setup({ files, ...PHONE, settings: { defaultSection: "quadrant" } });
+      const matrix = await setup({ files, ...PHONE, settings: { defaultSection: "matrix" } });
       expect(matrix.row("w").draggable).toBe(false);
       await matrix.drag(matrix.row("w"), matrix.$(".sx-quad-card.q1")!);
       expect(matrix.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);

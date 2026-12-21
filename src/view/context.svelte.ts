@@ -139,7 +139,7 @@ export class ShixuViewContext {
   setSection(sec: Section) {
     this.deferRowsUntilPainted();
     // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
-    if ((sec === "memo" || sec === "stats") && this.selectedId) this.closeDetail();
+    if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
     this.section = sec;
     this.addRowKey = null;
     this.addRowDrafts.clear();
@@ -195,7 +195,7 @@ export class ShixuViewContext {
     if (defaultDate === undefined) {
       if (this.section === "day" || this.section === "schedule") defaultDate = today();
       else if (this.section === "month") defaultDate = this.monthSelectedDate;
-      else if (this.section === "quadrant") {
+      else if (this.section === "matrix") {
         if (this.quadDateFilter === "today") defaultDate = today();
         else if (this.quadDateFilter === "custom" && this.quadCustomDate) defaultDate = this.quadCustomDate;
       }
@@ -203,7 +203,7 @@ export class ShixuViewContext {
     const defaultList =
       overrides?.defaultList ??
       (this.section === "single-list" ? this.activeListName : null) ??
-      (this.section === "quadrant" && this.quadListFilter ? this.quadListFilter : null) ??
+      (this.section === "matrix" && this.quadListFilter ? this.quadListFilter : null) ??
       this.filterOrLastList();
 
     new AddTaskModal(this.app, this.store, {

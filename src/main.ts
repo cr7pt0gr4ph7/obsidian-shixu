@@ -23,7 +23,7 @@ import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
-import type { Section } from "./view/sections";
+import { toSectionName, type Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
@@ -102,8 +102,8 @@ export default class ShixuPlugin extends Plugin {
     };
     add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
     add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
-    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
-    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
+    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("all") });
+    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("matrix") });
     add({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
     add({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
     add({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
@@ -209,6 +209,8 @@ export default class ShixuPlugin extends Plugin {
     settings.contexts = normalizeContexts(loaded.contexts);
     settings.activeContext = validChoice(loaded.activeContext, settings.contexts);
     settings.contextSort = validContextSort(loaded.contextSort);
+    // Names saved by earlier versions are read as their new names; written with the next save of the settings
+    settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them

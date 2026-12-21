@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { BASE_SETTINGS, setup, text } from "./harness";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const m = (h: Harness) => h.modal.contentEl;
 const titleInput = (h: Harness) => m(h).querySelector(".sx-add-title-inp") as HTMLInputElement;
 const preview = (h: Harness) => m(h).querySelector(".sx-smart-preview") as HTMLElement;

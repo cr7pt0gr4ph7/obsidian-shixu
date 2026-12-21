@@ -83,19 +83,19 @@ export function sectionCount(ctx: ShixuViewContext, key: Section): number | null
     return n;
   };
   switch (key) {
-    case "list":
+    case "all":
       return each(() => true);
-    case "quadrant":
+    case "matrix":
       return each((t) => t.important || t.urgent);
     case "schedule":
       return each((t) => taskCoversDate(t, now) && !!t.time);
-    case "undated":
+    case "unscheduled":
       return each(isUnscheduled);
     case "day":
       return each((t) => taskCoversDate(t, now) || !!(t.due && t.due < now));
-    case "repeat":
+    case "recurring":
       return each((t) => !!t.repeat);
-    case "memo":
+    case "memos":
       return ctx.store.memoFiles().length;
     default:
       return null;
