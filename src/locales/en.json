@@ -80,6 +80,8 @@
     "priorityFirst": "Priority first",
     "recurring": "Recurring",
     "reopen": "Reopen",
+    "saveConflict": "The list \"{{list}}\" was changed outside Shixu. Your unsaved changes to it were undone.",
+    "saveFailed": "Couldn't save the changes to the list \"{{list}}\". They were undone.",
     "schedule": "Schedule",
     "shixu": "Shixu",
     "startDateOptionalMultiDay": "Start date (optional, multi-day)",

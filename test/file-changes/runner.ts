@@ -334,6 +334,8 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
         break;
       }
     }
+    // The store saves in the background: wait for the files before reading them
+    await store.whenSaved();
   }
 
   const files: FixtureRun["files"] = {};

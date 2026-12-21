@@ -178,18 +178,18 @@ describe("task rows", () => {
     const ALL_MS = SLIDE_DELAY_MS + SLIDE_OUT_MS + CLOSE_GAP_MS;
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
-    it("fills the circle and keeps the row until the animation has played, then completes the task", async () => {
+    it("saves the task at once, keeps the row until the animation has played, then hides it", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
       await h.click(circle(h, "a"));
       expect(circle(h, "a").classList).toContain("is-popping");
       expect(circle(h, "a").textContent).toBe("✓");
       expect(h.titles()).toEqual(["a", "b"]);
-      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
-      await h.advance(ALL_MS - 20);
-      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
-      await h.advance(20);
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
+      await h.advance(ALL_MS - 20);
+      expect(h.titles()).toEqual(["a", "b"]);
+      await h.advance(20);
       expect(h.titles()).toEqual(["b"]);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Checking animation#Slide out and close the gap]]
@@ -219,9 +219,9 @@ describe("task rows", () => {
         await h.advance(SLIDE_OUT_MS);
         expect(calls).toHaveLength(2);
         expect(calls[1].frames.at(-1)).toMatchObject({ height: "0px" });
-        expect(h.lines("Home")[0]).toBe("- [ ] a");
+        expect(h.titles()).toEqual(["a", "b"]);
         await h.advance(CLOSE_GAP_MS);
-        expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+        expect(h.titles()).toEqual(["b"]);
         expect(calls.every((c) => c.cancelled)).toBe(true);
       } finally {
         delete proto.animate;

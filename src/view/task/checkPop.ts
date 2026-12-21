@@ -1,6 +1,6 @@
 // Checking a task from its completion circle: the circle fills with a short pop, the row slides out to the right
-// (starting while the circle still pops)
-// and the rows below move up into its place; only then is the task completed, so rows that leave the open tasks
+// (starting while the circle still pops) and the rows below move up into its place. The task is completed and saved
+// at the click, but the store shows it as open until the animation has played, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
 import { Platform } from "obsidian";
 import { tick } from "svelte";
@@ -17,7 +17,10 @@ export const SLIDE_OUT_MS = 240;
 /** The rows below move up into the space the row leaves */
 export const CLOSE_GAP_MS = 200;
 
-/** Ids of tasks whose circle is playing the pop and that are not completed yet */
+/** The store shows a task completed from its circle as open at most this long, should the animation never end */
+export const HOLD_LIMIT_MS = 2000;
+
+/** Ids of tasks whose circle is playing the animation (completed, but still shown as open) */
 const popping = new SvelteSet<string>();
 
 export function isPopping(id: string): boolean {
@@ -73,9 +76,10 @@ function closeGap(row: HTMLElement): Animation | null {
 const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.status === " ";
 
 /**
- * Toggle a task from its circle. Checking an open task plays the pop, slides `row` (when given) out to the right,
- * closes the gap it leaves and completes the task afterwards. Reopening a task, or any toggle with reduced motion or
- * with the "checkingAnimation" setting off on this device, happens at once. Further clicks while the animation plays are ignored.
+ * Toggle a task from its circle. Checking an open task completes and saves it at once, then plays the pop, slides
+ * `row` (when given) out to the right and closes the gap it leaves while the store still shows the task as open;
+ * the view shows it completed afterwards. Reopening a task, or any toggle with reduced motion or with the
+ * "checkingAnimation" setting off on this device, happens at once. Further clicks while the animation plays are ignored.
  */
 // @tg: implements:: [[openspec:task-rows#Checking animation]]
 export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: HTMLElement) {
@@ -85,24 +89,26 @@ export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: 
     return;
   }
   popping.add(id);
+  // Completed and saved right away; shown as open until `releaseHold` below
+  void ctx.store.toggle(id, false, undefined, HOLD_LIMIT_MS);
+  // Ends early when something else shows the completion (another change, a failed save that reopens the task)
+  const held = () => ctx.store.isCompletionHeld(id);
   const anims: (Animation | null)[] = [];
   try {
     // Without a row to slide (Schedule board events), the pop plays to its end
     await wait(row ? SLIDE_DELAY_MS : CHECK_POP_MS);
-    if (row?.isConnected && isOpen(ctx, id)) {
+    if (row?.isConnected && held()) {
       anims.push(slideOut(row));
       await wait(SLIDE_OUT_MS);
-      if (row.isConnected && isOpen(ctx, id)) {
+      if (row.isConnected && held()) {
         anims.push(closeGap(row));
         await wait(CLOSE_GAP_MS);
       }
     }
   } finally {
     popping.delete(id);
-    // Completed some other way meanwhile (keyboard, menu, file change): don't reopen it
-    // The view redraws once the file is written; a row that is still shown then (its board keeps completed tasks
-    // in place) comes back
-    if (isOpen(ctx, id)) await ctx.store.toggle(id).catch(() => {});
+    ctx.store.releaseHold(id);
+    // The view has redrawn: a row that is still shown (its board keeps completed tasks in place) comes back
     await tick();
     for (const a of anims) a?.cancel();
     if (row) row.style.pointerEvents = row.style.overflow = "";

@@ -914,12 +914,14 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: original + "\n  > note\n  - [ ] sub" }, settings: { autoPostpone: false } });
       const id = h.store.lists[0].tasks[0].id;
       await h.store.setShelved([id], true);
+      await h.store.whenSaved();
       expect(h.lines("Home")).toEqual([
         "- [ ] a #t 🛫 2026-12-01 📅 2026-12-03 ⏰ 09:00 🔁 every week [important::yes] [shelved::yes] [postponed::2] [order::1]",
         "  > note",
         "  - [ ] sub",
       ]);
       await h.store.setShelved([id], false);
+      await h.store.whenSaved();
       expect(h.lines("Home")).toEqual([original, "  > note", "  - [ ] sub"]);
     });
 

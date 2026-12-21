@@ -182,7 +182,7 @@ Enter or leaving the field keeps the new task, with the typed title or else the 
 
 A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
 
-Clicking the circle of an open task fills it with a ✓ and plays a short pop, then the row slides out to the right of its list section and the rows below move up; only then is the task completed, so the row doesn't vanish unseen. See [[decisions#Completing after the checking animation]].
+Clicking the circle of an open task completes and saves it at once, fills the circle with a ✓ and plays a short pop, then the row slides out to the right of its list section and the rows below move up; the view shows the task as open until then, so the row doesn't vanish unseen. See [[decisions#Completing at the start of the checking animation]].
 
 - defines:: [[openspec:task-rows#Checking animation]]
 
