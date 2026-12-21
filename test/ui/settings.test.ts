@@ -793,6 +793,7 @@ describe("settings", () => {
   describe("customizations", () => {
     const NAME = "Click selects only one task in batch mode";
     const ANIMATION = "Animate checking a task";
+    const FILL = "Fill checked batch checkboxes in the list color";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
     it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
@@ -802,7 +803,7 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL]);
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       const select = t.select(NAME);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
@@ -925,6 +926,56 @@ describe("settings", () => {
         expect(h.titles()).toEqual(animates ? ["a", "b"] : ["b"]);
         await h.advance(1000);
         expect(h.titles()).toEqual(["b"]);
+      } finally {
+        Platform.isMobile = was;
+      }
+    });
+  });
+
+  describe("batch checkbox fill", () => {
+    const FILL = "Fill checked batch checkboxes in the list color";
+    const filled = (h: Harness, x: string) => h.$(".sx-batch-chk", h.row(x))!.classList.contains("sx-list-fill");
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Checkbox fill on by default]]
+    it("has the described checkbox fill selector set to On in a new installation", async () => {
+      const h = await setup({ files: {}, rawData: undefined });
+      const t = settingsTab(h);
+      const select = t.select(FILL);
+      expect([...select.options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
+      expect(select.value).toBe("on");
+      expect(text(t.setting(FILL).querySelector(".setting-item-description"))).toContain("accent color");
+      expect(h.settings.batchCheckboxListColor).toBe("on");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checkbox fill]]
+    it("fills checked checkboxes with the accent color in the open view after setting it to Off, also after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      expect(filled(h, "a")).toBe(true);
+      await h.change(settingsTab(h).select(FILL), "off");
+      expect(h.settings.batchCheckboxListColor).toBe("off");
+      expect(filled(h, "a")).toBe(false);
+      await h.restart();
+      expect(settingsTab(h).select(FILL).value).toBe("off");
+      await h.click(h.button("Batch"));
+      expect(filled(h, "b")).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Checkbox fill on some devices]]
+    it.each([
+      ["desktop", false, true],
+      ["desktop", true, false],
+      ["mobile", false, false],
+      ["mobile", true, true],
+      ["on", true, true],
+      ["off", false, false],
+    ] as const)("with %s, on a mobile device: %s, a checked checkbox has the list color: %s", async (choice, mobile, fill) => {
+      const was = Platform.isMobile;
+      Platform.isMobile = mobile;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", batchCheckboxListColor: choice } });
+        await h.click(h.button("Batch"));
+        expect(filled(h, "a")).toBe(fill);
       } finally {
         Platform.isMobile = was;
       }

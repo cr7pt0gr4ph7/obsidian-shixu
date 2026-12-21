@@ -241,6 +241,8 @@
     "platformOff": "Off",
     "checkingAnimation": "Animate checking a task",
     "checkingAnimationDesc": "When you check a task with its circle, the circle pops, the task slides out to the right and the tasks below move up before the task is completed. Where it is off, the task is completed at once. The animation is also left out when your system asks for reduced motion.",
+    "batchCheckboxListColor": "Fill checked batch checkboxes in the list color",
+    "batchCheckboxListColorDesc": "Where it is on, a task's checkbox in batch mode is filled with the color of the task's list when checked, like its completion circle. Elsewhere it is filled with the theme's accent color. An unchecked checkbox has a border in the list color either way.",
     "customizations": "Customizations",
     "customizationsDesc": "Adjust how the view responds to your mouse and keyboard.",
     "dayEmoji": "Date emoji",
