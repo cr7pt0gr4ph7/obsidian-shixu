@@ -163,7 +163,7 @@ export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进"
  * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
  * they follow the "Language" setting, which is applied after this module loads.
  */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:1cd8270f1997"}
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2b3bafb25bba"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   language: "obsidian",
   get folder() {

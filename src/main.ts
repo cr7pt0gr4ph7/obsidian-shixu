@@ -76,7 +76,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:b551aacf960c"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:60732a542a97"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );

@@ -130,8 +130,8 @@ export function moveSchedule(ctx: ShixuViewContext, delta: number | null) {
   ctx.render();
 }
 
-// @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
-// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
+// @tg: implements:: [[openspec:statistics-and-reports#Daily report]] {reviewed: "fp:6434064ab5d6"}
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:6434064ab5d6"}
 export async function copyDailyReport(store: TaskStore, done = tr("common.dailyReportCopiedToClipboard")) {
   try {
     await navigator.clipboard.writeText(buildDailyMarkdownReport(store));
@@ -142,8 +142,8 @@ export async function copyDailyReport(store: TaskStore, done = tr("common.dailyR
 }
 
 /** Copy this week's report */
-// @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
-// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
+// @tg: implements:: [[openspec:statistics-and-reports#Weekly report]] {reviewed: "fp:c7c93887fe16"}
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:c7c93887fe16"}
 export async function copyWeeklyReport(store: TaskStore) {
   try {
     await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store));
@@ -154,9 +154,9 @@ export async function copyWeeklyReport(store: TaskStore) {
 }
 
 /** Copy the report of the month `monthIndex` (0-based) of `year`; `done` replaces the notice "Report for <month> copied" */
-// @tg: implements:: [[openspec:planning-boards#Month reports and drops]]
-// @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
-// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
+// @tg: implements:: [[openspec:planning-boards#Month reports and drops]] {reviewed: "fp:0330d5cdb55a"}
+// @tg: implements:: [[openspec:statistics-and-reports#Monthly report]] {reviewed: "fp:0330d5cdb55a"}
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:0330d5cdb55a"}
 export async function copyMonthlyReport(store: TaskStore, year: number, monthIndex: number, done?: string) {
   try {
     await navigator.clipboard.writeText(buildMonthlyMarkdownReport(store, year, monthIndex));

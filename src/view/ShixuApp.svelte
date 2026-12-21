@@ -10,7 +10,7 @@
   import HintHost from "./hints/HintHost.svelte";
   import RailHandle from "./rail/RailHandle.svelte";
 
-  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sidebarShown = $derived.by(() => {

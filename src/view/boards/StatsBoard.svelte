@@ -7,12 +7,12 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { copyDailyReport, copyWeeklyReport } from "../header/actions";
 
-  // @tg: implements:: [[openspec:statistics-and-reports#Statistics header]] {reviewed: "fp:229702d77625"}
-  // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:229702d77625"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:229702d77625"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:229702d77625"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:229702d77625"}
-  // @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Statistics header]] {reviewed: "fp:0dce6c62d682"}
+  // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:0dce6c62d682"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:0dce6c62d682"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:0dce6c62d682"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:0dce6c62d682"}
+  // @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:0dce6c62d682"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const s = $derived.by(() => {
