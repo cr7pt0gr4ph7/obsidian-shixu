@@ -7,7 +7,7 @@
   import { icon, tooltip } from "../attach";
   import { OPERATOR_LIST, SEARCH_SYNTAX_URL, operatorDescription, problemMessage, shownProblem } from "./searchQuery";
 
-  // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:2c41decec04a"}
+  // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:e0af8beac82d"}
   let {
     value,
     onChange,

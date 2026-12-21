@@ -115,7 +115,7 @@ export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: st
  * Whether a task passes the tag and list filters and the search query: the task or one of its subtasks must match the
  * query. `queryMatchesList`: a word of the query may match the list's name, and so all of its tasks
  */
-// @tg: implements:: [[openspec:main-view#Search]]
+// @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
 // @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
 export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;

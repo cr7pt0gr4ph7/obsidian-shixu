@@ -114,7 +114,7 @@
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:3300b303d052"}
   async function toggleLayout() {
     ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
     await ctx.saveSettings();
@@ -134,7 +134,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial}
+  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:3300b303d052"}
   const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
 
   function setMemoQuery(v: string) {
@@ -142,7 +142,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:008d4d895398"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:3300b303d052"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();

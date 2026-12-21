@@ -345,7 +345,7 @@ export function matchesDeep(q: CompiledQuery, task: QueryTask, list: QueryList, 
  * other than the value of `list:`, `file:`, `path:` or `repeat:`) or asks for closed tasks (`status:` done, failed or
  * closed, or `completed:`). Call it with the tree without its errors
  */
-// @tg: implements:: [[openspec:main-view#Hide completed tasks]]
+// @tg: implements:: [[openspec:main-view#Hide completed tasks]] {reviewed: "fp:5a15935a93ab"}
 export function queryShowsClosed(tree: QueryNode): boolean {
   switch (tree.type) {
     case "word":
