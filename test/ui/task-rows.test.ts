@@ -1062,6 +1062,32 @@ describe("task rows", () => {
       expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click beside the checkbox]]
+    it("treats a click between the checkbox and the start of the title as a click on the checkbox", async () => {
+      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: "on" } });
+      await h.click(h.button("Batch"));
+      // jsdom has no layout: give each line a 44px high row, its checkbox 17px at 14px from the left, the title text at 42px
+      const rect = (left: number, top: number, width: number, height: number) =>
+        ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
+      for (const x of ["a", "b", "c", "d", "e"]) {
+        const l = line(h.row(x));
+        l.getBoundingClientRect = () => rect(0, 0, 400, 44);
+        box(h, x).getBoundingClientRect = () => rect(14, 13.5, 17, 17);
+        l.querySelector<HTMLElement>(".sx-task-text")!.getBoundingClientRect = () => rect(42, 9, 300, 26);
+        l.querySelector<HTMLElement>(".sx-title-text")!.getBoundingClientRect = () => rect(42, 12, 60, 20);
+      }
+      await h.click(line(h.row("a")));
+      expect(checked(h)).toEqual(["a"]);
+      // left of c's checkbox, and right up to 20px into its title text: toggles c like the checkbox would
+      await h.click(line(h.row("c")), { clientX: 4, clientY: 40 });
+      expect(checked(h)).toEqual(["a", "c"]);
+      await h.click(line(h.row("c")), { clientX: 61, clientY: 4 });
+      expect(checked(h)).toEqual(["a"]);
+      // further into the title text: a plain click, which selects only that row
+      await h.click(line(h.row("d")), { clientX: 62, clientY: 22 });
+      expect(checked(h)).toEqual(["d"]);
+    });
+
     describe("entering batch mode with Shift+click", () => {
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click starts batch mode]]
       it("turns batch mode on, closes the drawer and selects only the clicked row", async () => {
