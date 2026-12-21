@@ -1522,6 +1522,24 @@ describe("main view", () => {
       expect(h.ctx.query).toBe("a");
     });
 
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes the drawer before leaving batch mode]]
+    it("closes a drawer opened in batch mode before leaving batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      await h.click(h.row("a").querySelector(".sx-task-line")!);
+      await h.click(h.row("b").querySelector(".sx-task-line")!);
+      await h.contextmenu(h.row("c").querySelector(".sx-task-line")!);
+      await h.chooseMenu("Edit details");
+      expect(h.$(".sx-detail")).not.toBeNull();
+      h.root.focus();
+      await h.press("Escape", {}, h.root);
+      expect(h.$(".sx-detail")).toBeNull();
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+      await h.press("Escape", {}, h.root);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape leaves batch mode]]
     it("leaves batch mode and clears the selection, keeping the search", async () => {
       const h = await setup({ files: { Home: "- [ ] a1\n- [ ] a2\n- [ ] b" }, settings: { defaultSection: "all" } });

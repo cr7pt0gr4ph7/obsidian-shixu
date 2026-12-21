@@ -1208,6 +1208,50 @@ describe("task rows", () => {
     });
   });
 
+  describe("edit details in batch mode", () => {
+    const opts = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" as const } };
+    const select = async (h: Harness, ...titles: string[]) => {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+    const selected = (h: Harness) => h.$$(".sx-task.is-selected").map((el) => text(el.querySelector(".sx-task-title")));
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Edit details of an unselected row]]
+    it("opens the drawer for an unselected row and keeps the selection", async () => {
+      const h = await setup(opts);
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Edit details");
+      expect((h.$(".sx-detail textarea[data-focus-key=title]") as HTMLTextAreaElement).value).toBe("b");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+      // only the batch selection is highlighted, not the task open in the drawer
+      expect(selected(h)).toEqual(["a", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Edit details of the only selected row]]
+    it("opens the drawer for the only selected row", async () => {
+      const h = await setup(opts);
+      await select(h, "a");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Edit details");
+      expect((h.$(".sx-detail textarea[data-focus-key=title]") as HTMLTextAreaElement).value).toBe("a");
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Edit details in batch mode#Close the drawer in batch mode]]
+    it("returns to batch mode when the drawer closes", async () => {
+      const h = await setup(opts);
+      await select(h, "a");
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Edit details");
+      await h.click(h.$(".sx-detail button[data-focus-key=close]")!);
+      expect(h.$(".sx-detail")).toBeNull();
+      expect(h.ctx.batchMode).toBe(true);
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+  });
+
   describe("row frame", () => {
     // The row's own element: its border, the glow's hit ring (a pseudo-element, which events target it with) and the
     // space around its subtasks. jsdom has no layout, so tests click the element itself.
