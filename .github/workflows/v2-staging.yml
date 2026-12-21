@@ -26,6 +26,10 @@ on:
         description: Rebuild even if v2 and the pull requests did not change
         type: boolean
         default: false
+      skip_wait:
+        description: Start at once instead of waiting a minute for further changes
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,7 +46,9 @@ jobs:
       group: v2-staging-wait
       cancel-in-progress: true
     steps:
-      - run: sleep 60
+      # A manual run can skip the wait; for other events `inputs` is empty, so they always wait.
+      - if: ${{ !inputs.skip_wait }}
+        run: sleep 60
 
   # Never cancelled mid-build (a Claude resolution in progress is kept); a newer pending run replaces an older one.
   rebuild:
