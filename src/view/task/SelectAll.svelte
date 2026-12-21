@@ -20,8 +20,9 @@
   const all = $derived(ids.length > 0 && selected === ids.length);
 
   function toggle() {
-    if (all) for (const id of ids) ctx.batchIds.delete(id);
-    else for (const id of ids) ctx.batchIds.add(id);
+    const sel = ctx.batchSelectionForEdit();
+    if (all) for (const id of ids) sel.delete(id);
+    else for (const id of ids) sel.add(id);
   }
 </script>
 

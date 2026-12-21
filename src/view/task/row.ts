@@ -4,7 +4,7 @@ import { addDays, diffDays, fmtDate, humanDate, humanRepeat, overdueDays, parseD
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
-import { menuActsOnBatch, runBatch } from "./batchSelect";
+import { batchSelection, menuActsOnBatch, runBatch } from "./batchSelect";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -125,8 +125,8 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
       const gone = subtreeIds(t);
       await ctx.store.remove(t.id);
       if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
-      // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of the selection
-      for (const id of gone) ctx.batchIds.delete(id);
+      // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of every view's selection
+      for (const set of ctx.batchSelections.values()) for (const id of gone) set.delete(id);
       new Notice(tr("common.deleted"));
     })
   );
@@ -140,7 +140,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
 function batchTaskMenu(ctx: ShixuViewContext): Menu {
   const menu = new Menu();
-  const tasks = [...ctx.batchIds].map((id) => ctx.store.find(id)).filter((h) => !!h);
+  const tasks = batchSelection(ctx).map((id) => ctx.store.find(id)).filter((h) => !!h);
   const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => void runBatch(ctx, fn, msg);
   const reschedule = (date: string, msg: (n: number) => string) => run((ids) => ctx.store.batchPostpone(ids, date), msg);
 

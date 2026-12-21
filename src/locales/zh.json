@@ -605,6 +605,7 @@
     "selectAllInSection": "全选此处的任务",
     "selectOrCreateAMemo": "选择或新建一条备忘录",
     "selectedCount": "已选择 {{n}} 项",
+    "tasksSelected_other": "已选择 {{count}} 条事项",
     "shelve": "搁置",
     "shelvedTasks": "搁置的事项",
     "shelvedTasksNotice_other": "已将 {{count}} 条移入搁置",
