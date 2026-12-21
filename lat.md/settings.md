@@ -92,6 +92,16 @@ The "Groups" toggle of the list boards is saved the same way, and so are the hea
 
 - defines:: [[openspec:settings#View preferences]]
 
+### Today panel and status bar
+
+The group "Today panel and status bar" holds `statusBarProgress` (show the status bar item, on by default) and `statusBarClick` (open the Today panel, the default, or "My day").
+
+On phones both are disabled with a note. The panel's day span is saved as `todayPanelDaySpan`, apart from the span of "My day".
+
+Saving any setting redraws the status bar item and the Today panel ([[src/main.ts#ShixuPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
+
+- defines:: [[openspec:settings#Today panel and status bar settings]]
+
 ### Section names
 
 "Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `goals` and `stats`, which are also the view's internal section keys.

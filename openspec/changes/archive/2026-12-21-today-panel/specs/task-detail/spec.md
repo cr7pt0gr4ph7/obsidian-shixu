@@ -7,7 +7,8 @@ dialog with the content of the detail drawer: the same fields, sections, footer
 buttons, keys and saving rules as the detail drawer ("List selector" to "Completing on another
 day"). The dialog SHALL close with its close button, a click outside it and Escape (when no field of
 it handles Escape first), saving pending edits first; Ctrl/Cmd+Enter SHALL save and close it and
-Ctrl/Cmd+Shift+Enter SHALL save, complete and close it, as in the drawer. "Delete" and a task that
+Ctrl/Cmd+Shift+Enter SHALL save, complete and close it, as in the drawer; the footer's "Complete" button
+completes the task and leaves the dialog open, as in the drawer. "Delete" and a task that
 no longer exists SHALL close it. "Open file" SHALL close it and open the task's list file at the
 task. Opening the dialog SHALL NOT select the task in the Shixu view; edits made in it SHALL show in
 an open Shixu view and its detail drawer at once. On phones the dialog SHALL be shown full screen
@@ -34,7 +35,7 @@ with a "‹ Back" button, as the drawer is.
 
 #### Scenario: Complete from the dialog
 - **WHEN** the user clicks "Complete" in the dialog
-- **THEN** the task is completed and the dialog closes, as the drawer does
+- **THEN** the task is completed and the button reads "Reopen", as in the drawer
 
 #### Scenario: Open file
 - **WHEN** the user clicks "Open file" in the dialog

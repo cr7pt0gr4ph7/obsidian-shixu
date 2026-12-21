@@ -502,6 +502,8 @@ One Obsidian view per board: users could place boards side by side, but filters,
 
 </option>
 
+The Today panel is the one other view type: it has no sidebar, search, filters, undo or drawer of its own, so none of them is duplicated (see [[decisions#Today panel as a second view type]]).
+
 - motivated_by:: [[view#Section]]
 
 ## Count top-level tasks in statistics
@@ -953,6 +955,8 @@ A drawer whenever the view is narrow, with a menu button added to the desktop he
 Deciding by the widest task board's header in every section: all sections would switch together, but it means measuring a header that isn't shown.
 
 </option>
+
+The boards, task groups and the detail drawer follow the view's width as well, through a class of their own (see [[decisions#Phone rules follow a class on the view]]).
 
 - motivated_by:: [[view#Phone layout]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
@@ -2320,3 +2324,104 @@ The task's own goals replace its list's goals.
 </option>
 
 - motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "only top-level tasks inherit the list's goals"}
+
+## Today panel as a second view type
+
+The Today panel is its own Obsidian view type with its own small root component, registered beside the Shixu view; it is neither a second Shixu view nor a section of it.
+
+It has no sidebar, search or filters, the sort mode is a shared setting, undo belongs to the store and details open in a dialog, so nothing that "One view with sections" keeps in one place is duplicated.
+
+<option outcome="rejected">
+
+The Shixu view dragged into a sidebar: the whole application in 300 pixels, and since only one exists it would leave the main tab.
+
+</option>
+
+<option outcome="rejected">
+
+A second Shixu view locked to "My day": two contexts with their own filters, selection and Escape handling.
+
+</option>
+
+- motivated_by:: [[decisions#One view with sections]] {weight: primary}
+- motivated_by:: [[view#Shixu view]]
+
+## Row host instead of the view context
+
+Task rows, the day rows, the task menu, the "Add task" line and the detail component take a narrow row host instead of the whole view context.
+
+The host holds the store, the revision counter and the expanded-subtask sets, and answers a few questions (batch mode, may tags filter, may rows be dragged, is the shelf offered, where do details open). The view context extends it with today's behavior; the Today panel and the details dialog use it with batch mode, dragging and tag filters off. Rows cannot reach the section or the filters of a view that is not there, and lists embedded in notes can be a third host.
+
+<option outcome="rejected">
+
+A full view context for the panel with most fields unused: rows would keep reading the section and filters of a view that is not there.
+
+</option>
+
+<option outcome="rejected">
+
+A separate, simpler row component for the panel: two rows to keep alike in content, menus and touch behavior.
+
+</option>
+
+- motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
+- motivated_by:: [[decisions#Cheap setup per task row]] {note: "the host is passed by reference; no per-row setup is added"}
+
+## The panel shows the day cards of My day
+
+A card of the Today panel is computed by the same functions as the card of that day in "My day": tasks on a day, overdue tasks on today, shelved tasks left out, the day order, group headers and the progress bar.
+
+The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and done list are its own.
+
+<option outcome="rejected">
+
+A flat list of today's tasks with its own sorting: simpler to draw, but a second definition of "today".
+
+</option>
+
+- motivated_by:: [[decisions#Counts follow the chosen context]]
+- motivated_by:: [[decisions#Chosen context as a saved filter]]
+
+## Details open in a dialog from the panel
+
+A click on a row of the Today panel opens the detail component in an Obsidian modal, not in the main view and not inside the panel.
+
+The panel exists to stay in the note, and a drawer inside a 300 pixel panel has no room for dates, subtasks and tags. The modal's scope claims Escape and Ctrl/Cmd+Enter as the view's scope does for the drawer, and closing the modal saves the pending edits first.
+
+<option outcome="rejected">
+
+Opening the task in the main view: it changes the main view's section and selection and leaves the note.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]]
+- motivated_by:: [[view#Detail drawer]]
+
+## Status bar item with a chosen click action
+
+The plugin class owns one status bar item with today's count, the next timed task and the overdue count; a setting chooses whether a click opens the Today panel (the default) or "My day".
+
+It redraws on the store's `update` and `day-change` events, on saved settings and on the plugin's minute timer. The focus timer will add an item of its own, so each has its own click.
+
+<option outcome="rejected">
+
+One shared item for the count and the focus timer: one click target for two things.
+
+</option>
+
+- motivated_by:: [[decisions#Day rollover in the plugin]] {note: "the lists are loaded and the day is tracked without a view"}
+
+## Phone rules follow a class on the view
+
+The phone rules of boards, task groups and the detail drawer apply on phone windows or when the view's container has the class set for a view at most 760 pixels wide.
+
+The size observer of the header sets the class by the view's width alone, on the parent of `.sx-root`, and the `view-phone` mixin in `src/styles/_breakpoints.scss` writes each rule for both cases. Dialogs are outside the view and keep the window's width; task rows follow their own width.
+
+<option outcome="rejected">
+
+A CSS size container on the view's root with container queries: size containment changes how fixed and absolutely positioned children (drawers, backdrops, popups) are placed.
+
+</option>
+
+- motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]

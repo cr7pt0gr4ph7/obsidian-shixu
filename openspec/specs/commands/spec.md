@@ -18,6 +18,7 @@ working.
 | Id | Name |
 | --- | --- |
 | `open` | Open task panel |
+| `open-today-panel` | Open Today panel |
 | `open-day` | Open My day |
 | `open-list` | Open All tasks |
 | `open-quadrant` | Open Eisenhower matrix |

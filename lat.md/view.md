@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints]
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar]
 ---
 # The Shixu view
 
@@ -137,7 +137,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 
 A context ("Work", "Home") is a named set of tags, listed under "My contexts" in the sidebar. Choosing one narrows every board, the sidebar counts and the statistics to the tasks in it.
 
-A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
+A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/host.svelte.ts#TaskHost#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
 
 While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[src/contexts.ts#inNoContext]]). The choice is a [[src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
 
@@ -203,6 +203,8 @@ On the planning boards the list name follows a small folder icon, drawn as a CSS
 
 The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
 
+Rows take a row host rather than the whole view context, so the Today panel and the details dialog show the same rows; see [[decisions#Row host instead of the view context]] and [[src/view/host.svelte.ts#TaskHost]].
+
 Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
@@ -222,7 +224,7 @@ A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) unti
 
 The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
 
-Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[src/view/context.svelte.ts#ShixuViewContext#moveToNewTask]] and [[src/view/context.svelte.ts#ShixuViewContext#finishNewTaskDraft]]; the field is in `src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
+Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[src/view/host.svelte.ts#TaskHost#moveToNewTask]] and [[src/view/host.svelte.ts#TaskHost#finishNewTaskDraft]]; the field is in `src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
 
 - defines:: [[openspec:task-rows#Moving a subtask to a new task]]
 
@@ -238,7 +240,7 @@ In batch mode a checkbox takes the circle's exact place, so rows don't move when
 
 A muted "Add task" line after the open tasks of list sections, the single list, kanban list columns (pinned below the tasks) and the day cards of "My day" and "My week"; a click or Shift+`N` turns it into a field.
 
-Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `src/view/AddRow.svelte`; opening it goes through [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
+Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `src/view/AddRow.svelte`; opening it goes through [[src/view/host.svelte.ts#TaskHost#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
 
 In a card without tasks the line takes the place of "No tasks"; `TaskGroup` and `DayRows` show "No tasks" only when no line is passed to them (or, in kanban columns, pinned below them). See [[decisions#Add task line instead of No tasks]].
 
@@ -283,6 +285,14 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Reordering subtasks]]
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
+
+### Details dialog
+
+Outside the Shixu view, from the Today panel, the same detail component opens in an Obsidian modal with a row host of its own, so the view's selection and drawer stay as they are.
+
+The modal's scope claims Escape, Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter, closing saves pending edits first, and "Open file" closes the dialog before opening the file. The dialog closes once its task is gone; on phones it is full screen. See [[decisions#Details open in a dialog from the panel]] and [[src/view/modals/taskDetail.ts#TaskDetailModal]].
+
+- defines:: [[openspec:task-detail#Details dialog]]
 
 ## List input
 
@@ -430,7 +440,7 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
 
-In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). Everything else on phones follows the window width only.
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.sx-narrow-view` on the view's container set by [[src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap.
 
@@ -441,6 +451,35 @@ The "Add task" line is shown on phones too; its field gets a send button, since 
 - defines:: [[openspec:mobile#Phone layout]]
 - defines:: [[openspec:mobile#Mobile overflow menu]]
 - defines:: [[openspec:mobile#Touch gestures]]
+
+## Today panel
+
+A second, compact view named "Today" that docks in the right sidebar and shows the day cards of "My day" from today on, so today's tasks stay in sight while writing a note.
+
+Its header chooses "Today only", "3 days" or "7 days" (its own setting) and has "Open My day". The cards hold the same tasks in the same order as "My day", narrowed by the chosen context but not by the view's search and filters, with only open tasks; today's card has the progress bar and its own done list. Rows have no batch mode, dragging or tag filters, a click opens the [[view#Detail drawer#Details dialog]], and each card has the "Add task" line. It opens by the command "Open Today panel" or the ribbon icon's menu, and Obsidian's workspace keeps its place.
+
+See [[decisions#Today panel as a second view type]] and [[decisions#The panel shows the day cards of My day]]; code in [[src/view/panel/view.ts#TodayPanelView]], [[src/view/panel/context.svelte.ts#TodayPanelContext]] and `src/view/panel/TodayPanel.svelte`, with the day helpers in [[src/today.ts#rowsOnDay]] and [[src/today.ts#dayProgress]].
+
+- defines:: [[openspec:today-panel#Opening the Today panel]]
+- defines:: [[openspec:today-panel#Today panel content]]
+- defines:: [[openspec:today-panel#Today panel progress]]
+- defines:: [[openspec:today-panel#Task rows in the Today panel]]
+- defines:: [[openspec:today-panel#Task details from the panel]]
+- defines:: [[openspec:today-panel#Adding tasks in the Today panel]]
+- defines:: [[openspec:today-panel#Today panel stays up to date]]
+- defines:: [[openspec:today-panel#Today panel on phones]]
+
+## Status bar item
+
+On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done, and nothing on a day without tasks.
+
+It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[src/today.ts#todaySummary]], [[src/today.ts#statusBarText]] and [[src/main.ts#ShixuPlugin#updateStatusBar]].
+
+- defines:: [[openspec:status-bar#Today's progress in the status bar]]
+- defines:: [[openspec:status-bar#Next timed task in the status bar]]
+- defines:: [[openspec:status-bar#Overdue tasks in the status bar]]
+- defines:: [[openspec:status-bar#Status bar item stays up to date]]
+- defines:: [[openspec:status-bar#Clicking the status bar item]]
 
 ## Report
 
