@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import { Menu, MenuItem, Modal, Notice } from "obsidian";
 import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
-import { ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
+import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
 import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
@@ -12,9 +12,10 @@ import { clipboard, installDom, media, setViewWidth } from "./dom";
 export const NOW = "2026-12-05"; // a Saturday
 export const TASKS = "Shixu/Tasks";
 export const MEMOS = "Shixu/Memos";
+export const GOALS = "Shixu/Goals";
 
 export interface SetupOptions {
-  /** Files in the vault: path → content. Paths without a folder are put into the task folder as lists: `{ Home: "- [ ] a" }` */
+  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Shixu/Tasks/Lists.base`) are kept */
   files?: Record<string, string>;
   /** Folders that exist without files */
   folders?: string[];
@@ -46,7 +47,9 @@ export interface SetupOptions {
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
   folder: TASKS,
   memoFolder: MEMOS,
+  goalFolder: GOALS,
   fieldNames: { ...ENGLISH_FIELD_NAMES },
+  goalNames: { ...ENGLISH_GOAL_NAMES },
   quickAddLanguages: ["zh", "en"],
   listOrder: [],
   // The tests of batch mode expect a click to toggle a task, as before this setting existed
@@ -124,12 +127,17 @@ export class Harness {
   async runCommand(name: string) {
     const cmd = this.command(name);
     if (cmd.checkCallback) {
-      if (!cmd.checkCallback(true)) throw new Error(`The command "${cmd.name}" is not available`);
+      if (!cmd.checkCallback(true)) throw new Error(`The command "${name}" is not offered now`);
       cmd.checkCallback(false);
-    } else {
-      await cmd.callback?.();
-    }
+    } else await cmd.callback?.();
     await settle();
+  }
+
+  /** Whether the command palette offers the command now (a command with `checkCallback` can hide itself) */
+  commandOffered(name: string): boolean {
+    const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
+    if (!cmd) return false;
+    return cmd.checkCallback ? cmd.checkCallback(true) !== false : true;
   }
 
   /** A hotkey bound to a command: runs it if it is available, like Obsidian's keymap, and returns whether it ran */
@@ -531,8 +539,10 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`shixu:${id}`, ...keys);
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
-    const path = name.endsWith(".md") ? name : `${TASKS}/${name}.md`;
-    const text = name.endsWith(".md") || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
+    // A full path with another extension (e.g. a `.base` file) is seeded as it is
+    const other = /\.[A-Za-z]+$/.test(name) && !name.endsWith(".md");
+    const path = name.endsWith(".md") || other ? name : `${TASKS}/${name}.md`;
+    const text = name.endsWith(".md") || other || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
     h.vault.seed(path, text);
   }
 
