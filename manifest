@@ -1,6 +1,5 @@
-base 1c4868e2e476bbd8336525908704fff709bb0a65
+base d55062ebe8319110eb52b296764f1ff817666bf3
 options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limits=1m/30/1 fix_limits=2m/60/3
-pr 84 4eff2cde838c168df2f3513c09e849f093e97735
 pr 87 68d0fc6135aa320d0d0fca5449d0e0866300d688
 pr 88 2e686f1ec01fdd2cf4b59e0d485c2010bde4b693
 pr 89 c91b91bf3359edabdff3380374f1170105e03f4c
