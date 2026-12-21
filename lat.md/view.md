@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos]
+openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts]
 ---
 # The Shixu view
 
@@ -112,17 +112,52 @@ A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open t
 
 ## Sidebar
 
-The left column of the view: the sections with their open-task counts, then "My favorites", "My lists" and "Tags", each collapsible and searchable. Lists and tags can be shown as trees by `/`.
+The left column of the view: the sections with their open-task counts, then "My contexts", "My favorites", "My lists" and "Tags", each collapsible; lists and tags are searchable. Lists and tags can be shown as trees by `/`.
 
 In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
 Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
+
+Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#My lists]]
 - defines:: [[openspec:sidebar#List tree display]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
+
+## Contexts
+
+A context ("Work", "Home") is a named set of tags, listed under "My contexts" in the sidebar. Choosing one narrows every board, the sidebar counts and the statistics to the tasks in it.
+
+A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contexts.ts#inContext]]). One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
+
+While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[src/contexts.ts#inNoContext]]). The choice is a [[src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
+
+The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
+
+An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
+
+A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Unassigned" stays last.
+
+Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
+
+Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+
+- defines:: [[openspec:contexts#My contexts group]]
+- defines:: [[openspec:contexts#Context dialog]]
+- defines:: [[openspec:contexts#Context color and icon]]
+- defines:: [[openspec:contexts#Tasks in a context]]
+- defines:: [[openspec:contexts#Choosing a context]]
+- defines:: [[openspec:contexts#Chosen context narrows every board]]
+- defines:: [[openspec:contexts#Counts in a chosen context]]
+- defines:: [[openspec:contexts#Context menu]]
+- defines:: [[openspec:contexts#Unassigned tasks]]
+- defines:: [[openspec:contexts#Context pills in All]]
+- defines:: [[openspec:contexts#Reorder contexts]]
+- defines:: [[openspec:contexts#Context sort order]]
+
+See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
 
 ## Header
 
@@ -260,7 +295,7 @@ While the popup is open, it keeps its side and horizontal offset from the input 
 
 ## Filters
 
-Ways to narrow the shown tasks. Search and the tag and list filters apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
+Ways to narrow the shown tasks. The chosen context (see [[view#Contexts]]), search and the tag and list filters apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
 
 A search also reaches completed tasks, so the full history stays findable. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away; a long list ends in a link that lists more of them, 5 at a time while 10 or more are left, and the list's header runs the search in "All". These matches have the same task menu as rows, minus shelving, since My day and My week don't show them.
 
@@ -316,8 +351,8 @@ The same text serves both, so screen readers hear what the tooltip shows, shortc
 
 Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
 
-- **Right** of the sidebar's sections, lists, tags and folders, of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
-- **Top** of the buttons in the sidebar's group heads, of the icon and pin button inside a sidebar row, of the settings button at the foot of the sidebar, of the buttons at the bottom of dialogs and the detail drawer, of subtask rows' grips and delete buttons, of the inline add row and its buttons, of list fields with suggestions and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
+- **Right** of the sidebar's sections, lists, tags, folders and contexts (including "Unassigned"), of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
+- **Top** of the buttons in the sidebar's group heads, of the icon and pin button inside a sidebar row, of the settings button at the foot of the sidebar, of the buttons at the bottom of dialogs and the detail drawer, of subtask rows' grips and delete buttons, of the inline add row and its buttons, of list fields with suggestions, of the tag fields of the context dialog and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
 - **Bottom** (Obsidian's default) everywhere else, such as the header, the filter bars and the controls of task rows.
 
 See [[decisions#Tooltip placement by position]].

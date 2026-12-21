@@ -5,6 +5,8 @@ import {
   Archive,
   ArchiveRestore,
   ArrowDown,
+  ArrowDown10,
+  ArrowDownAZ,
   ArrowUp,
   ArrowUpDown,
   Award,
@@ -83,6 +85,16 @@ import {
 } from "lucide";
 
 /**
+ * "Manual order" for the sort toggle of "My contexts", drawn for the plugin in the style of Lucide's sort icons: the
+ * arrow of `arrow-down-a-z` with an M in the place of its A, and no Z. Not in Lucide, so always added
+ */
+const ARROW_DOWN_M: IconNode = [
+  ["path", { d: "m3 16 4 4 4-4" }],
+  ["path", { d: "M7 20V4" }],
+  ["path", { d: "M14.5 10V4l3 4 3-4v6" }],
+];
+
+/**
  * Every icon the plugin names in `setIcon()`, the `icon` attachment, `MenuItem.setIcon()`, `addRibbonIcon()` and its
  * section, board and list icon tables, by the name the code uses. `test/icons.test.ts` checks that no name is missing
  */
@@ -91,6 +103,9 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   archive: Archive,
   "archive-restore": ArchiveRestore,
   "arrow-down": ArrowDown,
+  "arrow-down-1-0": ArrowDown10,
+  "arrow-down-a-z": ArrowDownAZ,
+  "arrow-down-m": ARROW_DOWN_M,
   "arrow-up": ArrowUp,
   "arrow-up-down": ArrowUpDown,
   award: Award,

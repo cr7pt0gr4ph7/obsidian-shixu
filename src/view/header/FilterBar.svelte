@@ -14,6 +14,7 @@
   import { icon, tooltip } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
+  import type { ContextChoice } from "../../contexts";
 
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
@@ -22,21 +23,36 @@
   const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "list" ? "all" : ctx.quickFilter);
   const tags = $derived.by(() => {
     void ctx.rev;
-    return ctx.store.allTags().slice(0, 8);
+    return ctx.allTags().slice(0, 8);
+  });
+  // "All" ends with the contexts, in the order of "My contexts", and "Unassigned"; one of them can be chosen
+  const contexts = $derived.by(() => {
+    void ctx.rev;
+    if (ctx.section !== "list") return [];
+    const choice = ctx.activeChoice();
+    const items = ctx.orderedContexts().map(({ context: c }) => ({
+      key: `context:${c.name}`,
+      label: c.name,
+      choice: { kind: "context", name: c.name } as ContextChoice,
+      active: choice?.kind === "context" && choice.name === c.name,
+    }));
+    if (!items.length) return [];
+    items.push({ key: "unassigned", label: tr("view.unassigned"), choice: { kind: "unassigned" }, active: choice?.kind === "unassigned" });
+    return items;
   });
   // Active filters without a tag pill of their own in the list boards' bar
   const extraFilters = $derived(
     ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
   );
 
-  // @tg: implements:: [[openspec:list-boards#Quick filters]]
+  // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:39687d596084"}
   function setQuick(key: QuickFilter) {
     ctx.quickFilter = key;
     ctx.activeTag = null;
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:list-boards#Tag pills]]
+  // @tg: implements:: [[openspec:list-boards#Tag pills]] {reviewed: "fp:39687d596084"}
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
     if (hasFilter(ctx, f)) removeFilter(ctx, f);
@@ -44,7 +60,12 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Filter pills]]
+  // @tg: implements:: [[openspec:contexts#Context pills in All]] {reviewed: "fp:39687d596084"}
+  function toggleContext(item: { choice: ContextChoice; active: boolean }) {
+    void ctx.setActiveContext(item.active ? null : item.choice);
+  }
+
+  // @tg: implements:: [[openspec:main-view#Filter pills]] {reviewed: "fp:39687d596084"}
   function clearFilter(f: ViewFilter) {
     removeFilter(ctx, f);
     ctx.render();
@@ -80,6 +101,19 @@
           onclick={() => toggleTag(item.tag)}
         >
           #{item.tag}
+        </button>
+      {/each}
+    {/if}
+    {#if contexts.length}
+      <span class="sx-filter-sep"></span>
+      {#each contexts as item (item.key)}
+        <button
+          class="sx-filter-pill sx-filter-context"
+          class:is-active={item.active}
+          {@attach tooltip(item.active ? tr("view.clearContext") : undefined)}
+          onclick={() => toggleContext(item)}
+        >
+          {item.label}
         </button>
       {/each}
     {/if}

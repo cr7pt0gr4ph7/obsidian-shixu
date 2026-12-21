@@ -60,16 +60,18 @@ export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean 
 
 /**
  * Top-level tasks of all lists whose text matches the search and that the board doesn't show, whatever the board,
- * the tag filter, the quick filters and "Hide completed": open tasks first, each part in the view's sort order
+ * the tag filter, the quick filters and "Hide completed" (but only in the chosen context): open tasks first, each
+ * part in the view's sort order
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
+// @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function otherMatches(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
   const q = ctx.query.trim().toLowerCase();
   if (!q) return [];
   const shown = ctx.boardTaskIds;
   const rows: { list: ListInfo; task: TaskNode }[] = [];
   for (const list of ctx.store.lists) {
-    for (const task of list.tasks) if (!shown?.has(task.id) && matchesText(task, q, list.name)) rows.push({ list, task });
+    for (const task of list.tasks) if (!shown?.has(task.id) && ctx.inActiveContext(task) && matchesText(task, q, list.name)) rows.push({ list, task });
   }
   const sorted = ctx.sortRows(rows);
   return [...sorted.filter((r) => r.task.status === " "), ...sorted.filter((r) => r.task.status !== " ")];

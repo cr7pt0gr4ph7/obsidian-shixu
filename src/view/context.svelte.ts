@@ -12,6 +12,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
+import { findContext, inContext, matchesChoice, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
@@ -340,6 +341,54 @@ export class ShixuViewContext {
   /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
   groupingRules(): ActiveGroupingRule[] {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
+  }
+
+  /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */
+  activeChoice(): ContextChoice | null {
+    const st = this.store.getSettings();
+    return validChoice(st.activeContext, st.contexts || []);
+  }
+
+  /** The chosen context, or null (also while "Unassigned" is chosen) */
+  activeContext(): TaskContext | null {
+    const choice = this.activeChoice();
+    return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
+  }
+
+  /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */
+  inActiveContext(t: TaskNode): boolean {
+    return matchesChoice(t, this.activeChoice(), this.store.getSettings().contexts || []);
+  }
+
+  /** Every tag with its open count inside the chosen context or "Unassigned" (see `TaskStore.allTags`) */
+  allTags(): { tag: string; count: number }[] {
+    return this.activeChoice() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
+  }
+
+  /**
+   * The contexts in the order "My contexts" shows them (see `contextSort`), each with its own open top-level task
+   * count, which does not depend on what is chosen
+   */
+  orderedContexts(): { context: TaskContext; open: number }[] {
+    const st = this.store.getSettings();
+    const contexts = st.contexts || [];
+    const open = new Map(contexts.map((c) => [c, this.countOpen((t) => inContext(t, c))]));
+    return sortContexts(contexts, st.contextSort ?? "manual", (c) => open.get(c)!).map((context) => ({ context, open: open.get(context)! }));
+  }
+
+  /** The number of open top-level tasks that pass `test`, in every list */
+  countOpen(test: (t: TaskNode) => boolean): number {
+    let open = 0;
+    for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && test(t)) open++;
+    return open;
+  }
+
+  /** Choose a context or "Unassigned" (null: nothing); the choice is saved */
+  async setActiveContext(choice: ContextChoice | null) {
+    const st = this.store.getSettings();
+    st.activeContext = validChoice(choice, st.contexts || []);
+    await this.saveSettings();
+    this.refresh();
   }
 
   sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {

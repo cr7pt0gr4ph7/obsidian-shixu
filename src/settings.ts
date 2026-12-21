@@ -2,6 +2,7 @@
 import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
+import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -112,9 +113,15 @@ export interface ShixuSettings {
   showRowLists: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
+  /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
+  contexts: TaskContext[];
+  /** How "My contexts" and the context pills of "All" are ordered: manually, by name or by open task count */
+  contextSort: ContextSort;
+  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
+  activeContext: ContextChoice | null;
 }
 
-export type RailGroupKey = "favorites" | "lists" | "tags";
+export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /**
@@ -122,7 +129,7 @@ export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进"
  * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
  * they follow the "Language" setting, which is applied after this module loads.
  */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2f656d5bf0e9"}
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:1cd8270f1997"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
   language: "obsidian",
   get folder() {
@@ -163,7 +170,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
-  collapsedRailGroups: { favorites: false, lists: false, tags: false },
+  collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
   checkingAnimation: "on",
   pinnedLists: [],
@@ -172,6 +179,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   showRowTags: true,
   showRowLists: true,
   groupingRules: [],
+  contexts: [],
+  contextSort: "manual",
+  activeContext: null,
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */

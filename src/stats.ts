@@ -198,12 +198,19 @@ export interface StatsData {
 }
 
 /** Everything the statistics board shows, computed from the store as of `now` */
-// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]]
-// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
-// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
-// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
-// @tg: implements:: [[openspec:statistics-and-reports#This week's log]]
-export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = today()): StatsData {
+// @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:389f3dbc9344"}
+// @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
+export function computeStats(
+  store: TaskStore,
+  trendDays: 14 | 30 = 14,
+  now = today(),
+  /** Only count the top-level tasks it accepts (the chosen context) */
+  counted: (t: TaskNode) => boolean = () => true
+): StatsData {
   const nowDate = parseDateOrToday(now);
   const weekStartDate = addDays(nowDate, -((nowDate.getDay() + 6) % 7));
   const weekStart = fmtDate(weekStartDate);
@@ -225,6 +232,7 @@ export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = to
 
   for (const l of store.lists) {
     for (const t of l.tasks) {
+      if (!counted(t)) continue;
       if (t.status === " ") {
         totalOpen++;
         if (t.due && t.due <= now) openToday++;
@@ -318,9 +326,10 @@ export function computeStats(store: TaskStore, trendDays: 14 | 30 = 14, now = to
   ].map((q) => ({ ...q, pct: totalOpen ? Math.round((q.count / totalOpen) * 100) : 0, width: (q.count / quadTotal) * 100 }));
 
   const lists = store.lists.map((l) => {
-    const open = l.tasks.filter((t) => t.status === " ").length;
-    const done = l.tasks.filter((t) => t.status === "x").length;
-    const done30 = l.tasks.filter((t) => t.status === "x" && t.completedAt && t.completedAt >= cutoff30).length;
+    const tasks = l.tasks.filter(counted);
+    const open = tasks.filter((t) => t.status === " ").length;
+    const done = tasks.filter((t) => t.status === "x").length;
+    const done30 = tasks.filter((t) => t.status === "x" && t.completedAt && t.completedAt >= cutoff30).length;
     const total = open + done30;
     const pct = total ? Math.round((done30 / total) * 100) : done > 0 ? 100 : 0;
     return { name: l.name, color: store.colorOf(l.name), icon: store.iconOf(l.name), open, done, done30, pct };

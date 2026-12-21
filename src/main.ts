@@ -1,5 +1,6 @@
 import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
 import type { Command } from "obsidian";
+import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
@@ -37,7 +38,7 @@ export default class ShixuPlugin extends Plugin {
   /** The ids of the commands `addCommands` added */
   private commandIds: string[] = [];
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:4882414bc984"}
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
     let loaded: Partial<ShixuSettings> = {};
@@ -72,6 +73,9 @@ export default class ShixuPlugin extends Plugin {
     this.settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
       : [];
+    this.settings.contexts = normalizeContexts(loaded.contexts);
+    this.settings.activeContext = validChoice(loaded.activeContext, this.settings.contexts);
+    this.settings.contextSort = validContextSort(loaded.contextSort);
     this.settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
 
     // First launch: determine default folders and field names from the current UI language and save immediately; later changes of the Obsidian language won't change them

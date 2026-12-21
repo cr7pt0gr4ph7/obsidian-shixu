@@ -58,6 +58,14 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
+### Contexts
+
+The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
+
+How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[src/contexts.ts#validContextSort]]).
+
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[src/contexts.ts#normalizeContexts]]), and reads the choice with [[src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+
 ### View preferences
 
 Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
@@ -103,7 +111,7 @@ The quick-add languages are a separate setting: a user with an English interface
 
 "Language", the first entry under "General", overrides Obsidian's language: "Same as Obsidian (English)" (the default, naming the language it stands for), "English" or "中文", each language named in itself.
 
-It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[src/main.ts#ShixuPlugin#onload]] before any setting default is read. A change applies at once through [[src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
+It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[src/main.ts#ShixuPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
 
 Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
 
