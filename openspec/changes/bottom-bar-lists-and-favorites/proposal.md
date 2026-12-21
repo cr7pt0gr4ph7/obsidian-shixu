@@ -1,4 +1,8 @@
-> **Status: deferred.** Recorded on 2026-12-21 from the fleshing out of feature idea 62 ("Swipe actions
+---
+status: deferred
+---
+
+> Recorded on 2026-12-21 from the fleshing out of feature idea 62 ("Swipe actions
 > and a bottom bar on phones"). Not scheduled. It builds on `phone-bottom-bar`, which is itself
 > deferred and whose slots hold sections only.
 

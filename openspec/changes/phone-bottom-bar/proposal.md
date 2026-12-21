@@ -1,4 +1,8 @@
-> **Status: deferred.** Recorded on 2026-12-21 from the fleshing out of feature idea 62 ("Swipe actions
+---
+status: deferred
+---
+
+> Recorded on 2026-12-21 from the fleshing out of feature idea 62 ("Swipe actions
 > and a bottom bar on phones"). Not scheduled. The choices under "Open decisions" are undecided on
 > purpose; decide them with a screenshot from a real phone before writing specs, design or tasks.
 
