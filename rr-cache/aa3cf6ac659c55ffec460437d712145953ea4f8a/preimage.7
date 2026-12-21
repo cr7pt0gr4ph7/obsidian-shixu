@@ -1,0 +1,582 @@
+// UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Shixu view
+// and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
+import { vi } from "vitest";
+import { Menu, MenuItem, Modal, Notice } from "obsidian";
+import ShixuPlugin from "../../src/main";
+import { setLang } from "../../src/i18n";
+import { ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
+import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
+import { FakeApp, FakeLeaf } from "./app";
+import { clipboard, installDom, media, setViewWidth } from "./dom";
+
+export const NOW = "2026-12-05"; // a Saturday
+export const TASKS = "Shixu/Tasks";
+export const MEMOS = "Shixu/Memos";
+
+export interface SetupOptions {
+  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Shixu/Tasks/Lists.base`) are kept */
+  files?: Record<string, string>;
+  /** Folders that exist without files */
+  folders?: string[];
+  /** Saved settings (data.json); merged over sensible English defaults unless `rawData` is set */
+  settings?: Partial<ShixuSettings> & Record<string, unknown>;
+  /** Use exactly this as data.json (undefined: no settings file) */
+  rawData?: unknown;
+  /** The settings file exists but cannot be read (loading it throws) */
+  unreadableData?: boolean;
+  /** Local date-time of "now", e.g. "2026-12-05T10:00" */
+  now?: string;
+  /** Interface language (default English) */
+  lang?: "en" | "zh";
+  /** Open the view right away (default true) */
+  open?: boolean;
+  /** Emulate a touch device */
+  coarse?: boolean;
+  /** Play animations, as without "reduce motion" (default: reduced motion, so actions take effect at once) */
+  motion?: boolean;
+  /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
+  width?: number;
+  /**
+   * Hotkeys the user bound in Obsidian's Hotkeys settings, by command id without the plugin id, e.g.
+   * `{ "view-toggle-batch-mode": ["Alt+B"] }`; null: Obsidian has no hotkey manager the plugin can read
+   */
+  hotkeys?: Record<string, string[]> | null;
+}
+
+export const BASE_SETTINGS: Partial<ShixuSettings> = {
+  folder: TASKS,
+  memoFolder: MEMOS,
+  fieldNames: { ...ENGLISH_FIELD_NAMES },
+  quickAddLanguages: ["zh", "en"],
+  listOrder: [],
+  // The tests of batch mode expect a click to toggle a task, as before this setting existed
+  batchClickSelectsOnly: "off",
+<<<<<<<
+  // The expected list files indent subtasks by two spaces, the default before this setting existed
+  subtaskIndent: "2-spaces",
+=======
+  focusLogFile: "Shixu/Focus log.md",
+>>>>>>>
+};
+
+/** Wait until pending promises (store writes, async click handlers) have run */
+export async function settle() {
+  for (let i = 0; i < 10; i++) {
+    await vi.advanceTimersByTimeAsync(0);
+  }
+}
+
+export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean };
+
+export class Harness {
+  app: FakeApp;
+  plugin!: ShixuPlugin;
+  data: { value: unknown; saves: number };
+
+  constructor(data: { value: unknown; saves: number }) {
+    this.data = data;
+    this.app = new FakeApp(data);
+  }
+
+  get vault() {
+    return this.app.vault;
+  }
+  get store() {
+    return this.plugin.store;
+  }
+  get settings() {
+    return this.plugin.settings;
+  }
+  /** Settings as last saved to data.json */
+  get saved(): Record<string, any> {
+    return this.data.value as Record<string, any>;
+  }
+  get notices() {
+    return Notice.shown;
+  }
+  get clipboard() {
+    return clipboard;
+  }
+  get leaf(): FakeLeaf | null {
+    return this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)[0] ?? null;
+  }
+  get view(): ShixuView {
+    const v = this.leaf?.view;
+    if (!(v instanceof ShixuView)) throw new Error("The Shixu view is not open");
+    return v;
+  }
+  get ctx() {
+    return this.view.ctx;
+  }
+  /** Root element of the view */
+  get root(): HTMLElement {
+    return this.view.contentEl;
+  }
+
+  // ---------- Commands and view lifecycle ----------
+
+  command(name: string) {
+    const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
+    if (!cmd) throw new Error(`No command "${name}" (have: ${this.app.__commands.map((c) => c.name).join(", ")})`);
+    return cmd;
+  }
+
+  /**
+   * Run a command as the command palette or a hotkey does: a command with a check runs only if it is available, and
+   * `runCommand` throws if it is not (use `pressHotkey` for a hotkey that does nothing then)
+   */
+  async runCommand(name: string) {
+    const cmd = this.command(name);
+    if (cmd.checkCallback) {
+      if (!cmd.checkCallback(true)) throw new Error(`The command "${name}" is not offered now`);
+      cmd.checkCallback(false);
+    } else await cmd.callback?.();
+    await settle();
+  }
+
+  /** Whether the command palette offers the command now (a command with `checkCallback` can hide itself) */
+  commandOffered(name: string): boolean {
+    const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
+    if (!cmd) return false;
+    return cmd.checkCallback ? cmd.checkCallback(true) !== false : true;
+  }
+
+  /** A hotkey bound to a command: runs it if it is available, like Obsidian's keymap, and returns whether it ran */
+  async pressHotkey(name: string): Promise<boolean> {
+    const cmd = this.command(name);
+    let ran = true;
+    if (!cmd.checkCallback) await cmd.callback?.();
+    else if (cmd.checkCallback(true)) cmd.checkCallback(false);
+    else ran = false;
+    await settle();
+    return ran;
+  }
+
+  /** Whether a command is offered in the command palette now */
+  available(name: string): boolean {
+    const cmd = this.command(name);
+    return cmd.checkCallback ? !!cmd.checkCallback(true) : true;
+  }
+
+  /** The names of the plugin's commands the command palette offers now */
+  get palette(): string[] {
+    return this.app.__commands.filter((c) => (c.checkCallback ? !!c.checkCallback(true) : true)).map((c) => c.name);
+  }
+
+  async openView() {
+    await this.runCommand("open");
+  }
+
+  async closeView() {
+    await this.leaf?.detach();
+    await settle();
+  }
+
+  /** Restart: reload the plugin with the saved settings and the same vault */
+  /** Let `ms` of fake time pass */
+  async advance(ms: number) {
+    await vi.advanceTimersByTimeAsync(ms);
+    await settle();
+  }
+  async restart(open = true) {
+    await this.closeView();
+    this.plugin.onunload();
+    const app = new FakeApp(this.data);
+    // keep the vault
+    (app as { vault: unknown }).vault = this.app.vault;
+    (app as { fileManager: unknown }).fileManager = this.app.fileManager;
+<<<<<<<
+    // Local storage stays on the device
+    app.__localStorage = this.app.__localStorage;
+=======
+    // and the hotkeys the user bound
+    app.hotkeyManager = this.app.hotkeyManager;
+>>>>>>>
+    this.app = app;
+    this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
+    await this.plugin.onload();
+    if (open) await this.openView();
+  }
+
+  // ---------- Queries ----------
+
+  $(sel: string, root: ParentNode = this.root): HTMLElement | null {
+    return root.querySelector<HTMLElement>(sel);
+  }
+  $$(sel: string, root: ParentNode = this.root): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>(sel)];
+  }
+  /** The element matching `sel` whose text (trimmed) equals or contains `text` */
+  byText(sel: string, text: string | RegExp, root: ParentNode = this.root): HTMLElement {
+    const all = this.$$(sel, root);
+    const hit =
+      all.find((el) => (typeof text === "string" ? el.textContent?.trim() === text : text.test(el.textContent ?? ""))) ??
+      (typeof text === "string" ? all.find((el) => el.textContent?.includes(text)) : undefined);
+    if (!hit) throw new Error(`No ${sel} with text ${text} (have: ${all.map((e) => JSON.stringify(e.textContent?.trim())).join(", ")})`);
+    return hit;
+  }
+  queryByText(sel: string, text: string | RegExp, root: ParentNode = this.root): HTMLElement | null {
+    try {
+      return this.byText(sel, text, root);
+    } catch {
+      return null;
+    }
+  }
+  /** Header buttons and other `.sx-btn`s by label */
+  button(text: string | RegExp, root: ParentNode = this.root): HTMLElement {
+    return this.byText("button", text, root);
+  }
+  /** Sidebar entry (section, list, tag) by its label */
+  railItem(label: string): HTMLElement {
+    const items = this.$$(".sx-rail .sx-rail-item");
+    const hit = items.find((el) => el.querySelector(".sx-rail-label")?.textContent === label);
+    if (!hit) throw new Error(`No sidebar entry "${label}" (have: ${items.map((e) => e.querySelector(".sx-rail-label")?.textContent).join(", ")})`);
+    return hit;
+  }
+  railLabels(selector = ".sx-rail-item"): string[] {
+    return this.$$(`.sx-rail ${selector}`).map((el) => el.querySelector(".sx-rail-label")?.textContent ?? "");
+  }
+  /** Task row by title (first match) */
+  row(title: string, root: ParentNode = this.root): HTMLElement {
+    const rows = this.$$(".sx-task", root);
+    const hit = rows.find((r) => r.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent === title);
+    if (!hit) throw new Error(`No task row "${title}" (have: ${this.titles(root).join(", ")})`);
+    return hit;
+  }
+  queryRow(title: string, root: ParentNode = this.root): HTMLElement | null {
+    try {
+      return this.row(title, root);
+    } catch {
+      return null;
+    }
+  }
+  /** Titles of all task rows in document order */
+  titles(root: ParentNode = this.root): string[] {
+    return this.$$(".sx-task", root).map((r) => r.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent ?? "");
+  }
+  get board(): HTMLElement {
+    return this.$(".sx-board")!;
+  }
+  get header(): HTMLElement {
+    return this.$(".sx-header")!;
+  }
+  get detail(): HTMLElement | null {
+    return this.$(".sx-detail");
+  }
+  /** Content of a file in the task folder (`Home` → `Shixu/Tasks/Home.md`) or at a full path */
+  file(nameOrPath: string): string | undefined {
+    return this.vault.text(nameOrPath.endsWith(".md") ? nameOrPath : `${TASKS}/${nameOrPath}.md`);
+  }
+  /** Task lines (without the heading and blank lines) of a list file */
+  lines(name: string): string[] {
+    return (this.file(name) ?? "").split("\n").filter((l) => l.trim() && !l.startsWith("# "));
+  }
+
+  // ---------- Modals and menus ----------
+
+  get modals() {
+    return Modal.openModals;
+  }
+  /** The topmost open modal */
+  get modal(): Modal {
+    const m = Modal.openModals[Modal.openModals.length - 1];
+    if (!m) throw new Error("No modal is open");
+    return m;
+  }
+  get menu(): Menu {
+    if (!Menu.last) throw new Error("No menu is open");
+    return Menu.last;
+  }
+  menuItem(title: string | RegExp, menu: Menu = this.menu): MenuItem {
+    const items = menu.items.filter((i) => !i.isSeparator);
+    const hit = items.find((i) => (typeof title === "string" ? i.title === title : title.test(i.title)));
+    if (!hit) throw new Error(`No menu item ${title} (have: ${items.map((i) => i.title).join(", ")})`);
+    return hit;
+  }
+  /** Click a menu item of the open menu; a path like ["Move to list", "Home"] opens submenus */
+  async chooseMenu(...path: (string | RegExp)[]) {
+    let menu = this.menu;
+    let item: MenuItem | undefined;
+    for (const step of path) {
+      item = this.menuItem(step, menu);
+      if (item.submenu) menu = item.submenu;
+    }
+    Menu.last = null;
+    await item!.callback?.(new MouseEvent("click"));
+    await settle();
+  }
+
+  // ---------- Input ----------
+
+  /** Click like a mouse: mousedown moves the focus (to the clicked focusable element, else away from the focused one) */
+  async click(el: Element, init: MouseEventInit = {}) {
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, ...init });
+    el.dispatchEvent(down);
+    if (!down.defaultPrevented) {
+      const focusable = el.closest<HTMLElement>("button, input, select, textarea, a[href], [tabindex]");
+      const active = document.activeElement as HTMLElement | null;
+      if (focusable) {
+        if (focusable !== active) focusable.focus();
+      } else if (active && active !== document.body && !active.contains(el)) {
+        active.blur();
+      }
+    }
+    el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, ...init }));
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
+    await settle();
+  }
+  async dblclick(el: Element) {
+    el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
+    await settle();
+  }
+  async contextmenu(el: Element) {
+    el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 }));
+    await settle();
+  }
+  focus(el: HTMLElement) {
+    el.focus();
+  }
+  async blur(el: HTMLElement) {
+    el.blur();
+    await settle();
+  }
+  /** Type into an input: set the value and fire "input" (like a user typing; `append` keeps the existing text) */
+  async type(el: HTMLInputElement | HTMLTextAreaElement, text: string, { append = false } = {}) {
+    if (document.activeElement !== el) el.focus();
+    el.value = append ? el.value + text : text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+  }
+  /** Set an input's value and fire "change" (and "input") */
+  async change(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, value: string | boolean) {
+    if (el instanceof HTMLInputElement && el.type === "checkbox") el.checked = value as boolean;
+    else el.value = value as string;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+  }
+  /** Click a checkbox, toggling it and firing click/input/change */
+  async toggle(el: HTMLInputElement) {
+    el.click();
+    await settle();
+  }
+  /**
+   * Press a key with the focused element (or `el`) as target. Like Obsidian, the active view's Scope sees the key
+   * first (see the capturing listener in `setup`).
+   */
+  async press(key: string, mods: Mods = {}, el: Element | null = null) {
+    const target = el ?? (document.activeElement as Element) ?? document.body;
+    const init: KeyboardEventInit = {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: !!mods.ctrl,
+      shiftKey: !!mods.shift,
+      altKey: !!mods.alt,
+      metaKey: !!mods.meta,
+    };
+    target.dispatchEvent(new KeyboardEvent("keydown", init));
+    target.dispatchEvent(new KeyboardEvent("keyup", init));
+    await settle();
+  }
+
+  // ---------- Drag and drop ----------
+
+  /** Drag `source` onto `target`: dragstart, dragover, drop and dragend with a shared DataTransfer */
+  /**
+   * Drag `source` onto `target` and drop it there. `x` is the pointer's clientX over the target: jsdom has no layout,
+   * so every box is at 0 with no width, and any `x` above 0 is on the right half of a row's line
+   */
+  async drag(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
+    const dt = new FakeDataTransfer();
+    fireDrag(source, "dragstart", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
+    await settle();
+    fireDrag(target, "drop", dt, null, 0, x);
+    await settle();
+    fireDrag(source, "dragend", dt);
+    await settle();
+  }
+
+  /** Start dragging and hover over a target, returning a function that finishes the drag */
+  async dragOver(source: Element, target: Element, { x = 0 }: { x?: number } = {}) {
+    const dt = new FakeDataTransfer();
+    fireDrag(source, "dragstart", dt);
+    fireDrag(target, "dragenter", dt, null, 0, x);
+    fireDrag(target, "dragover", dt, null, 0, x);
+    await settle();
+    return async () => {
+      fireDrag(target, "drop", dt, null, 0, x);
+      await settle();
+      fireDrag(source, "dragend", dt);
+      await settle();
+    };
+  }
+
+  /**
+   * Start dragging `source` and move the pointer over each of `targets` in turn: dragleave on the previous target
+   * (with the next one as its relatedTarget), then dragenter and dragover on the next. `drop()` drops on the last
+   * target, `cancel()` ends the drag there without a drop (as Escape does); both end with dragend. As in a browser,
+   * there is no drop where the last dragover was not accepted (not cancelled). A target given as `[element, y]` gets the
+   * pointer's height `y` as clientY, and `[element, y, x]` also `x` as clientX (jsdom has no layout: stub the boxes the
+   * code measures)
+   */
+  async dragAcross(source: Element, ...targets: (Element | [Element, number] | [Element, number, number])[]) {
+    const dt = new FakeDataTransfer();
+    fireDrag(source, "dragstart", dt);
+    let prev: Element | null = null;
+    let y = 0;
+    let x = 0;
+    let accepted = false;
+    for (const t of targets) {
+      const [target, ty, tx = 0] = Array.isArray(t) ? t : [t, 0];
+      if (prev) fireDrag(prev, "dragleave", dt, target);
+      fireDrag(target, "dragenter", dt, prev, ty, tx);
+      accepted = fireDrag(target, "dragover", dt, null, ty, tx).defaultPrevented;
+      prev = target;
+      y = ty;
+      x = tx;
+    }
+    await settle();
+    const end = async (drop: boolean) => {
+      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y, x);
+      await settle();
+      fireDrag(source, "dragend", dt);
+      await settle();
+    };
+    return { drop: () => end(true), cancel: () => end(false) };
+  }
+
+  // ---------- Touch ----------
+
+  async touch(el: Element, from: { x: number; y: number }, to: { x: number; y: number } = from, holdMs = 0) {
+    el.dispatchEvent(touchEvent("touchstart", [from]));
+    if (holdMs) await vi.advanceTimersByTimeAsync(holdMs);
+    if (to.x !== from.x || to.y !== from.y) el.dispatchEvent(touchEvent("touchmove", [to]));
+    el.dispatchEvent(touchEvent("touchend", [], [to]));
+    await settle();
+  }
+}
+
+class FakeDataTransfer {
+  private data = new Map<string, string>();
+  effectAllowed = "all";
+  dropEffect = "none";
+  get types() {
+    return [...this.data.keys()];
+  }
+  setData(type: string, value: string) {
+    this.data.set(type, value);
+  }
+  getData(type: string) {
+    return this.data.get(type) ?? "";
+  }
+  clearData() {
+    this.data.clear();
+  }
+  setDragImage() {}
+}
+
+function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0, clientX = 0) {
+  const ev = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(ev, "dataTransfer", { value: dt });
+  Object.defineProperty(ev, "relatedTarget", { value: relatedTarget });
+  Object.defineProperty(ev, "clientY", { value: clientY });
+  Object.defineProperty(ev, "clientX", { value: clientX });
+  el.dispatchEvent(ev);
+  return ev;
+}
+
+function touchEvent(type: string, touches: { x: number; y: number }[], changed: { x: number; y: number }[] = touches) {
+  const ev = new Event(type, { bubbles: true, cancelable: true });
+  const mk = (p: { x: number; y: number }) => ({ clientX: p.x, clientY: p.y, pageX: p.x, pageY: p.y, identifier: 0 });
+  Object.defineProperty(ev, "touches", { value: touches.map(mk) });
+  Object.defineProperty(ev, "changedTouches", { value: changed.map(mk) });
+  return ev;
+}
+
+let keymapInstalled = false;
+let currentHarness: Harness | null = null;
+
+/** Close the views of the previous test, so their document listeners don't see this test's events */
+async function teardown() {
+  const prev = currentHarness;
+  currentHarness = null;
+  if (!prev) return;
+  for (const leaf of [...prev.app.workspace.leaves]) await leaf.detach().catch(() => {});
+  prev.plugin?.onunload();
+  prev.plugin?.unload();
+  vi.useRealTimers();
+}
+
+/** Boot the plugin with the given vault and settings, and (by default) open the Shixu view */
+export async function setup(opts: SetupOptions = {}): Promise<Harness> {
+  installDom();
+  await teardown();
+  vi.useFakeTimers({ now: new Date(`${opts.now ?? `${NOW}T10:00`}:00`), toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "requestAnimationFrame", "cancelAnimationFrame"] });
+  setLang(opts.lang ?? "en");
+  media.coarse = !!opts.coarse;
+  media.reducedMotion = !opts.motion;
+  setViewWidth(opts.width ?? null);
+  clipboard.text = null;
+  clipboard.failing = false;
+  Notice.shown.length = 0;
+  Menu.last = null;
+  for (const m of [...Modal.openModals]) m.close();
+  document.body.replaceChildren();
+
+  const value =
+    "rawData" in opts
+      ? opts.rawData
+      : JSON.parse(JSON.stringify({ ...BASE_SETTINGS, ...(opts.settings ?? {}) }));
+  const h = new Harness({ value, saves: 0 });
+  currentHarness = h;
+  if (opts.unreadableData) {
+    h.app.__pluginData.load = async () => {
+      throw new SyntaxError("Unexpected token in JSON");
+    };
+  }
+  if (opts.hotkeys === null) h.app.hotkeyManager = null;
+  for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`shixu:${id}`, ...keys);
+  for (const f of opts.folders ?? []) h.vault.seedFolder(f);
+  for (const [name, content] of Object.entries(opts.files ?? {})) {
+    // A full path with another extension (e.g. a `.base` file) is seeded as it is
+    const other = /\.[A-Za-z]+$/.test(name) && !name.endsWith(".md");
+    const path = name.endsWith(".md") || other ? name : `${TASKS}/${name}.md`;
+    const text = name.endsWith(".md") || other || content.startsWith("# ") ? content : `# ${name.slice(name.lastIndexOf("/") + 1)}\n\n${content}\n`;
+    h.vault.seed(path, text);
+  }
+
+  if (!keymapInstalled) {
+    keymapInstalled = true;
+    // Obsidian's keymap: the active view's Scope handles its hotkeys before element listeners see the key
+    document.addEventListener(
+      "keydown",
+      (ev) => {
+        const hh = currentHarness;
+        const leaf = hh?.app.workspace.activeLeaf;
+        const view = leaf?.view as unknown as { scope?: { handle(ev: KeyboardEvent): boolean }; containerEl?: HTMLElement } | null;
+        if (!view?.scope || !view.containerEl?.contains(ev.target as Node)) return;
+        if (Modal.openModals.length) return;
+        if (view.scope.handle(ev)) ev.stopImmediatePropagation();
+      },
+      true
+    );
+  }
+
+  h.plugin = new ShixuPlugin(h.app as never, { id: "shixu" } as never);
+  await h.plugin.onload();
+  if (opts.open !== false) await h.openView();
+  return h;
+}
+
+/** Computed style of an element (needs the `width` option, which loads the stylesheet) */
+export function css(el: Element): CSSStyleDeclaration {
+  return getComputedStyle(el);
+}
+
+/** Text content of an element with whitespace collapsed */
+export function text(el: Element | null | undefined): string {
+  return (el?.textContent ?? "").replace(/\s+/g, " ").trim();
+}
