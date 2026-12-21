@@ -48,7 +48,7 @@ active, focused tab, so that keys such as Escape act on it.
 ### Requirement: Sections
 
 The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
-"Unscheduled", "Recurring", "Waiting for"; Notes — "Memos"; Planning — "My day", "My week", "My month"; Insights —
+"Unscheduled", "Recurring"; Notes — "Memos"; Planning — "My day", "My week", "My month"; Insights —
 "Statistics"; plus one section per list (opened from the sidebar). On opening, the view SHALL show
 the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
 
@@ -59,7 +59,7 @@ the section chosen in Settings → "Default view" ("My day" by default) and load
 
 #### Scenario: Sidebar groups
 - **WHEN** the view is shown
-- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics"
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled" and "Recurring", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics"
 
 #### Scenario: Default view by default
 - **GIVEN** the setting "Default view" was never changed
@@ -385,11 +385,9 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 
 Clicking a tag in the sidebar, a tag chip on a task or a tag pill SHALL filter the task boards to
 tasks that have that tag or have a subtask with it; clicking the same tag again SHALL clear the
-filter. Selecting a tag while "Memos" is shown SHALL switch to "All". Selecting a tag while
-"Statistics" is shown SHALL keep "Statistics" shown and filter its figures (see
-statistics-and-reports "Statistics filters"). On boards without their own filter bar a removable
-`#tag ×` pill SHALL show the active tag, and the "Tags" group in the sidebar SHALL show a clear
-button.
+filter. Selecting a tag while "Memos" or "Statistics" is shown SHALL switch to "All". On boards
+without their own filter bar a removable `#tag ×` pill SHALL show the active tag, and the "Tags"
+group in the sidebar SHALL show a clear button.
 
 #### Scenario: Filter by tag across lists
 - **WHEN** the user clicks `#project` in the sidebar
@@ -408,11 +406,6 @@ button.
 - **GIVEN** "Memos" is shown
 - **WHEN** the user clicks the tag `#project` in the sidebar
 - **THEN** "All" is shown, filtered to `#project`
-
-#### Scenario: Tag from Statistics stays in Statistics
-- **GIVEN** "Statistics" is shown
-- **WHEN** the user clicks the tag `#project` in the sidebar
-- **THEN** "Statistics" is still shown, with the pill `#project ×`
 
 #### Scenario: Tag pill and clear button
 - **GIVEN** "My day" is shown
