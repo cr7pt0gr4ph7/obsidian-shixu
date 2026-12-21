@@ -1992,5 +1992,112 @@ describe("main view", () => {
         platform.isMacOS = false;
       }
     });
+
+    // The tooltip of a header button by its label; null when it has none
+    const tip = (h: Harness, label: string) => h.button(label, h.$(".sx-header")!).getAttribute("aria-label");
+    // Obsidian's Hotkeys settings: bind hotkeys to a command of the plugin, or remove them with none
+    const bind = (h: Harness, command: string, ...keys: string[]) => h.app.hotkeyManager!.bind(`shixu:${command}`, ...keys);
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey after the fixed key]]
+    it("names the user's hotkey after the fixed key of the plus button and the search box", async () => {
+      const h = await setup({ files: { Home: "" }, hotkeys: { "view-new-task": ["Alt+N"], "search-tasks": ["Mod+Shift+F"] } });
+      expect(h.$(".sx-header-add")!.getAttribute("aria-label")).toBe("New task (N, Alt+N)");
+      expect(h.$(".sx-header .sx-search")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
+      expect(h.$(".sx-mobile-search-btn")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey on a control without a fixed key]]
+    it("names the user's hotkey alone on Batch and nothing on a toggle whose command has none", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Alt+B"] } });
+      expect(tip(h, "Batch")).toBe("Batch (Alt+B)");
+      expect(h.$(".sx-hide-done-btn")!.getAttribute("aria-label")).toBe("Show completed");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Layout switch, Hide completed and the daily report]]
+    it("names the user's hotkeys of the layout switch, Hide completed and the daily report", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a" },
+        settings: { defaultSection: "list" },
+        hotkeys: { "view-switch-layout": ["Alt+L"], "view-toggle-hide-completed": ["Alt+H"], "copy-daily-report": ["Alt+R"] },
+      });
+      expect(tip(h, "Board")).toBe("Switch between list and board (Alt+L)");
+      expect(h.$(".sx-hide-done-btn")!.getAttribute("aria-label")).toBe("Show completed (Alt+H)");
+      await h.click(h.$(".sx-hide-done-btn")!);
+      expect(h.$(".sx-hide-done-btn")!.getAttribute("aria-label")).toBe("Hide completed (Alt+H)");
+      await h.click(h.railItem("My day"));
+      expect(tip(h, "Report")).toBe("Copy daily report (Alt+R)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Exit batch names both]]
+    it("names Esc and the user's hotkey on Exit batch", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Alt+B"] } });
+      await h.click(h.button("Batch"));
+      expect(tip(h, "Exit batch")).toBe("Exit batch (Esc, Alt+B)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Undo with a user hotkey]]
+    it("names Ctrl+Z and the user's hotkey on Undo", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, hotkeys: { "view-undo": ["Alt+U"] } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.$(".sx-undo-btn")!.getAttribute("aria-label")).toBe("Undo (Ctrl+Z, Alt+U)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Several hotkeys]]
+    it("names only the first of several hotkeys", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Alt+B", "F6"] } });
+      expect(tip(h, "Batch")).toBe("Batch (Alt+B)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey on macOS]]
+    it("writes the user's hotkey with Cmd on macOS", async () => {
+      const platform = Platform as { isMacOS?: boolean };
+      platform.isMacOS = true;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Mod+Shift+B"] } });
+        expect(tip(h, "Batch")).toBe("Batch (Cmd+Shift+B)");
+      } finally {
+        platform.isMacOS = false;
+      }
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Changed hotkey]]
+    it("names a changed hotkey once the pointer enters the header or the view becomes active again", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Alt+B"] } });
+      expect(tip(h, "Batch")).toBe("Batch (Alt+B)");
+
+      // Closing Obsidian's settings window leaves the view active: the tooltip follows when the pointer reaches the header
+      bind(h, "view-toggle-batch-mode");
+      h.$(".sx-header")!.dispatchEvent(new Event("pointerenter"));
+      await settle();
+      expect(tip(h, "Batch")).toBeNull();
+
+      // Settings changed while another tab was active
+      activateOther(h);
+      bind(h, "view-toggle-batch-mode", "Alt+X");
+      h.app.workspace.setActiveLeaf(h.leaf!);
+      await settle();
+      expect(tip(h, "Batch")).toBe("Batch (Alt+X)");
+
+      // Focus entering the header, for keyboard users
+      bind(h, "view-toggle-batch-mode", "F7");
+      h.$(".sx-header .sx-search")!.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+      await settle();
+      expect(tip(h, "Batch")).toBe("Batch (F7)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Month report names no hotkey]]
+    it("names no hotkey on the Report button of My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "month" }, hotkeys: { "report-copy-monthly": ["Alt+M"] } });
+      expect(tip(h, "Report")).toBe("Copy monthly report (Markdown)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Hotkeys not available]]
+    it("names only the fixed keys when Obsidian has no hotkey manager", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: null });
+      expect(h.$(".sx-header-add")!.getAttribute("aria-label")).toBe("New task (N)");
+      expect(tip(h, "Batch")).toBeNull();
+      await h.click(h.button("Batch"));
+      expect(tip(h, "Exit batch")).toBe("Exit batch (Esc)");
+    });
   });
 });

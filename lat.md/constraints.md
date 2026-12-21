@@ -140,6 +140,15 @@ Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` w
 
 - constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}
 
+## User hotkeys are not in Obsidian's public API
+
+Obsidian's public API has no way to read the hotkeys a user bound to a command. Source: Obsidian API.
+
+Only the private `app.hotkeyManager` has them (`getHotkeys(id)` for the user's, `getDefaultHotkeys(id)` for defaults), and it may change in any update.
+
+- constrains:: [[openspec:main-view#Shortcuts in tooltips]] {strength: should, note: "only the fixed keys when the hotkey manager is missing"}
+- constrains:: [[decisions#User hotkeys named after the fixed key]] {strength: must}
+
 ## Obsidian search syntax
 
 Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Shixu's search from it. Source: Obsidian help, Search.

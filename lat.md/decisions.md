@@ -1778,6 +1778,29 @@ Disabling every task command in batch mode.
 
 - motivated_by:: [[view#Commands]]
 
+## User hotkeys named after the fixed key
+
+A header control whose action is also a command names the first hotkey the user bound to that command after its fixed key, "New task (N, Alt+N)", or alone where it has none, "Batch (Alt+B)".
+
+Both keys work, so both are named; a user's own hotkey is as easy to forget as a fixed one. Only the first of several hotkeys is named, to keep tooltips readable. The "Report" button of "My month" names none: it copies the shown month, its command the current one.
+
+Hotkeys are looked up when the header draws, and again when the view's tab becomes active or the pointer or focus enters the header. Closing Obsidian's settings window fires no leaf change (checked in Obsidian 1.15.1), so the tab alone would miss a hotkey changed there.
+
+<option outcome="rejected">
+
+The user's hotkey replaces the fixed key: shorter, but hides a key that still works.
+
+</option>
+
+<option outcome="rejected">
+
+Patching the hotkey manager's save function to learn about changes: more private API for no visible gain.
+
+</option>
+
+- motivated_by:: [[decisions#Shortcuts named in tooltips]] {weight: primary}
+- motivated_by:: [[constraints#User hotkeys are not in Obsidian's public API]]
+
 ## Stable command ids with prefixes
 
 Command ids never change once released. New ids take a prefix: `open-*` opens a section or panel, `view-*` acts on the view, `task-*` on the selected task, `report-*` copies a report.

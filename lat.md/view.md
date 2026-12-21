@@ -354,6 +354,20 @@ A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)
 
 The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
 
+Header controls whose action is also one of the [[view#Commands]] name the first hotkey the user bound to it after the fixed key, or alone: "New task (N, Alt+N)", "Batch (Alt+B)". See [[decisions#User hotkeys named after the fixed key]].
+
+| Control | Fixed key | Command |
+| --- | --- | --- |
+| `+` button | `N` | `view-new-task` |
+| search box, phone search button | `/` | `search-tasks` |
+| "Undo" | Ctrl+Z | `view-undo` |
+| "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
+| "Hide completed" toggle | – | `view-toggle-hide-completed` |
+| layout switch | – | `view-switch-layout` |
+| "Report" of "My day" | – | `copy-daily-report` |
+
+[[src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
+
 - defines:: [[openspec:main-view#Shortcuts in tooltips]]
 - defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
 - defines:: [[openspec:task-detail#Shortcuts in tooltips]]
