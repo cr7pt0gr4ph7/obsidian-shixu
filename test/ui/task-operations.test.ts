@@ -1235,7 +1235,9 @@ describe("task operations", () => {
   });
 
   describe("dragging a batch selection", () => {
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
     const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
       await h.click(h.button("Batch"));
       for (const t of titles) await h.click(line(h.row(t)));
     };
@@ -1247,7 +1249,7 @@ describe("task operations", () => {
       await h.drag(h.row("c"), line(h.row("d")));
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "- [ ] c", "- [ ] d"]);
       expect(h.saved.sortMode).toBe("manual");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
       await h.ctx.store.undo();
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
@@ -1258,7 +1260,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
       await select(h, "a", "b");
       await h.drag(h.row("a"), line(h.row("b")));
-      // Already in place: nothing changes, batch mode ends
+      // Already in place: nothing changes
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
       await select(h, "a", "c");
       await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Work'] .sx-task-drop-end")!);
@@ -1280,7 +1282,7 @@ describe("task operations", () => {
         "- [ ] y 📅 2026-12-06 [order::4]",
       ]);
       expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]

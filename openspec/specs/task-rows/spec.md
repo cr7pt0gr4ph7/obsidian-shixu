@@ -621,7 +621,8 @@ the drag SHALL carry every selected task, and every selected row SHALL be shown 
 whose task (or a task above it) is selected too SHALL count as not selected: it moves with that task, under it.
 Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
 selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
-undo step; after it batch mode SHALL end, as after a batch action.
+undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
+selection can be dragged on; after a drop on a list in the sidebar, batch mode SHALL end, as after a batch action.
 
 Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
 row, gap or end zone of a list board), selected subtasks become top-level tasks. Before that, a dialog SHALL ask
@@ -638,7 +639,17 @@ a single subtask is; a selection with a top-level task SHALL NOT be dropped ther
 #### Scenario: Drag the selection to another list
 - **GIVEN** batch mode in the list board with the tasks `a` and `c` of `Home` selected and `b` not
 - **WHEN** the user drags `a` onto the section of `Work`
-- **THEN** `a` and `c` are at the end of `Work` in this order, `b` stays in `Home`, a notice reports 2 tasks moved and batch mode ends
+- **THEN** `a` and `c` are at the end of `Work` in this order, `b` stays in `Home`, a notice reports 2 tasks moved, and batch mode stays on with `a` and `c` selected
+
+#### Scenario: Drag the selection on
+- **GIVEN** the selection of the previous scenario, dropped on `Work`
+- **WHEN** the user drags `c` onto the section of `Errands`
+- **THEN** `a` and `c` move on to `Errands`
+
+#### Scenario: Drag the selection to a list in the sidebar
+- **GIVEN** batch mode with the tasks `a` and `c` of `Home` selected
+- **WHEN** the user drags `a` onto `Work` in the sidebar
+- **THEN** `a` and `c` are at the end of `Work`, and batch mode ends
 
 #### Scenario: Drag an unselected row in batch mode
 - **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not

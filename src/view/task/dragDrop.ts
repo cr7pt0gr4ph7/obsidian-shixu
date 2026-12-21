@@ -183,12 +183,26 @@ async function confirmSubtasksToTopLevel(ctx: ShixuViewContext, ids: string[]): 
 }
 
 /**
- * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
- * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are. Asks first when
- * subtasks would become top-level tasks; cancelling leaves batch mode and the selection as they are
+ * Batch mode after a dropped selection: a drop on the board keeps batch mode and the selection, so the selection can
+ * be dragged on; a drop outside it (a list in the sidebar) ends batch mode, as a batch action does
  */
 // @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
-export function dropGroupInList(ctx: ShixuViewContext, group: string[], listName: string, beforeId: string | null, keepInList = false) {
+const ON_BOARD = { keepBatch: true };
+
+/**
+ * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
+ * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are; `fromSidebar`: the
+ * drop is on the sidebar's list, which ends batch mode. Asks first when subtasks would become top-level tasks;
+ * cancelling leaves batch mode and the selection as they are
+ */
+// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
+export function dropGroupInList(
+  ctx: ShixuViewContext,
+  group: string[],
+  listName: string,
+  beforeId: string | null,
+  { keepInList = false, fromSidebar = false }: { keepInList?: boolean; fromSidebar?: boolean } = {}
+) {
   void (async () => {
     if (!(await confirmSubtasksToTopLevel(ctx, group))) return;
     if (!keepInList) await ensureManualSort(ctx);
@@ -196,7 +210,8 @@ export function dropGroupInList(ctx: ShixuViewContext, group: string[], listName
       ctx,
       group,
       (ids) => ctx.store.batchMoveTo(ids, listName, beforeId, keepInList),
-      keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined
+      keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined,
+      { keepBatch: !fromSidebar }
     );
   })();
 }
@@ -209,7 +224,8 @@ function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string,
       ctx,
       group,
       (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId),
-      (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) })
+      (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }),
+      ON_BOARD
     );
   })();
 }
@@ -218,7 +234,7 @@ function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string,
 function dropGroupAsSubtasks(ctx: ShixuViewContext, group: string[], parentId: string, beforeId: string | null) {
   ctx.expanded.add(parentId);
   if (group.some((id) => ctx.store.find(id)?.task.status !== " ")) ctx.expandedDoneSubs.add(parentId);
-  void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId));
+  void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId), undefined, ON_BOARD);
 }
 
 /** Switch to manual sort before a manual reorder */
@@ -338,7 +354,7 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
       if (taskId) {
         if (refusesTopLevelDrop(ctx)) return;
         ev.preventDefault();
-        if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null, true);
+        if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null, { keepInList: true });
         void ctx.store.moveTask(taskId, listName);
         return;
       }
@@ -402,7 +418,7 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
     if (group) {
       // Tasks of the day go to the end of its order; with none of them in the selection, nothing is numbered
       if (dayIds && group.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
-      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }));
+      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), ON_BOARD);
       return;
     }
     if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);

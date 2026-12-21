@@ -49,7 +49,7 @@
   // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
   async function ondrop(taskId: string, group: string[] | null, q: (typeof QUADS)[number]) {
     if (group) {
-      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }));
+      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }), { keepBatch: true });
       return;
     }
     await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });

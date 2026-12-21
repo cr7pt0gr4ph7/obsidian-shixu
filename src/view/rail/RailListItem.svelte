@@ -71,7 +71,7 @@
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
     if (taskId && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
-      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, true);
+      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
       await ctx.store.moveTask(taskId, list.name);
       new Notice(tr("view.movedToList", { name: list.name }));
     }

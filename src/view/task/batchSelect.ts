@@ -147,11 +147,20 @@ export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Pro
   await runBatchOn(ctx, [...ctx.batchIds], fn, msg);
 }
 
-/** `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is optional */
-export async function runBatchOn(ctx: ShixuViewContext, ids: string[], fn: (ids: string[]) => Promise<number>, msg?: (n: number) => string) {
+/**
+ * `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is
+ * optional. With `keepBatch`, batch mode and the selection stay as they are (a selection dropped on the board)
+ */
+export async function runBatchOn(
+  ctx: ShixuViewContext,
+  ids: string[],
+  fn: (ids: string[]) => Promise<number>,
+  msg?: (n: number) => string,
+  { keepBatch = false }: { keepBatch?: boolean } = {}
+) {
   if (!ids.length) return;
   const n = await fn(ids);
-  setBatchMode(ctx, false);
+  if (!keepBatch) setBatchMode(ctx, false);
   ctx.render();
   if (n > 0 && msg) new Notice(msg(n));
 }

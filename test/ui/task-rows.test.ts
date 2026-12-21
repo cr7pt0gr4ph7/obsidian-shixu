@@ -482,7 +482,9 @@ describe("task rows", () => {
 
   describe("dragging a batch selection", () => {
     const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const } });
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
     const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
       await h.click(h.button("Batch"));
       for (const t of titles) await h.click(line(h.row(t)));
     };
@@ -491,7 +493,7 @@ describe("task rows", () => {
     const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to another list]]
-    it("moves every selected task, shows them all as dragged and ends batch mode", async () => {
+    it("moves every selected task, shows them all as dragged and keeps batch mode and the selection", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
       await select(h, "a", "c");
       const finish = await h.dragOver(h.row("a"), work(h));
@@ -500,12 +502,33 @@ describe("task rows", () => {
       expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
       expect(h.lines("Home")).toEqual(["- [ ] b"]);
       expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Work"');
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(["a", "b", "c"].map((t) => h.row(t).classList.contains("is-selected"))).toEqual([true, false, true]);
       expect(h.$$(".sx-task.is-dragging")).toEqual([]);
       // One undo step
       await h.ctx.store.undo();
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to a list in the sidebar]]
+    it("ends batch mode after a drop on a list in the sidebar", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), h.railItem("Work"));
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection on]]
+    it("keeps the selection after a drop on the board, so it can be dragged again", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "", Errands: "" }));
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), work(h));
+      await h.drag(h.row("c"), h.$(".sx-list-section[data-list='Errands']")!);
+      expect(h.lines("Errands")).toEqual(["- [ ] a", "- [ ] c"]);
+      expect(h.lines("Work")).toEqual([]);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag an unselected row in batch mode]]
@@ -553,7 +576,7 @@ describe("task rows", () => {
       expect(h.modals).toHaveLength(0);
       expect(h.lines("Work")).toEqual(["- [ ] s", "- [ ] b"]);
       expect(h.lines("Home")).toEqual(["- [ ] p"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Cancel turning subtasks into top-level tasks]]
@@ -621,7 +644,7 @@ describe("task rows", () => {
       await h.drag(h.row("s3"), line(h.row("q")));
       expect(h.modals).toHaveLength(0);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s2", "- [ ] q", "  - [ ] r", "  - [ ] s1", "  - [ ] s3"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]

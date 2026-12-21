@@ -68,7 +68,7 @@
   // @tg: implements:: [[openspec:planning-boards#Schedule interactions]] {reviewed: "fp:2b62e96564fc"}
   async function ondrop(taskId: string, group: string[] | null, hourStr: string) {
     if (group) {
-      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { due: data.dStr, time: hourStr }), (n) => tr("view.scheduledTasksFor", { count: n, hourStr }));
+      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { due: data.dStr, time: hourStr }), (n) => tr("view.scheduledTasksFor", { count: n, hourStr }), { keepBatch: true });
       return;
     }
     await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
