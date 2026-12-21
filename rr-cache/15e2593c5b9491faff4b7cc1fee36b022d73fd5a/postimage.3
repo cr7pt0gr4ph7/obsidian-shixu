@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { setLang } from "../src/i18n";
+import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../src/settings";
+
+// The localized DEFAULT_SETTINGS follow the current interface language, which test/setup.ts sets to Chinese
+beforeEach(() => setLang("en"));
+const none = async () => false;
+
+describe("resolveInitialSettings: defaults on first launch", () => {
+  it("new users get the current language's default folders, field names and both quick-add languages", async () => {
+    const r = await resolveInitialSettings({}, none);
+    expect(r).toMatchObject({ folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" });
+    expect(r.fieldNames).toMatchObject({ important: "important", yes: "yes" });
+    expect(r.quickAddLanguages).toEqual(["zh", "en"]);
+  });
+
+  it("existing users keep an existing Chinese folder and Chinese field names", async () => {
+    const r = await resolveInitialSettings({}, async (p) => p === "时序/事项");
+    expect(r).toMatchObject({ folder: "时序/事项", memoFolder: "Shixu/Memos" });
+    expect(r.fieldNames).toMatchObject({ important: "重要", yes: "是" });
+    expect(r.quickAddLanguages).toEqual(["zh", "en"]);
+  });
+
+  it("leaves complete saved settings unchanged", async () => {
+    const saved = { folder: "Work", memoFolder: "Notes", fieldNames: { important: "i", urgent: "u", shelved: "s", proposed: "x", postponed: "p", order: "o", blockedBy: "b", waiting: "w", since: "f", estimate: "e", spent: "t", yes: "y" }, quickAddLanguages: [], focusLogFile: "Focus.md" };
+    expect(await resolveInitialSettings(saved, async () => true)).toEqual({});
+  });
+
+  it("only fills in missing fields; existing data.json keeps Chinese field names", async () => {
+    const r = await resolveInitialSettings({ folder: "Work" }, none);
+    expect(r).not.toHaveProperty("folder");
+    expect(r.memoFolder).toBe("Shixu/Memos");
+    expect(r.fieldNames).toMatchObject({ important: "重要", order: "排序" });
+  });
+});
+
+describe("resolveInitialSettings: field names saved before the order field existed", () => {
+  // The order field name is filled in using the language that matches the saved "yes" form
+  const old = (names: object) =>
+    resolveInitialSettings({ folder: "Work", memoFolder: "Notes", fieldNames: names as never, quickAddLanguages: [] }, none);
+
+  it("completes English field names with order", async () => {
+    const r = await old({ important: "important", urgent: "urgent", postponed: "postponed", yes: "yes" });
+    expect(r.fieldNames).toEqual({ ...ENGLISH_FIELD_NAMES });
+  });
+
+  it("completes Chinese field names with 排序 (order)", async () => {
+    const r = await old({ important: "重要", urgent: "紧急", postponed: "顺延", yes: "是" });
+    expect(r.fieldNames).toMatchObject({ order: "排序", important: "重要" });
+  });
+
+  it("completes custom field names using the current language", async () => {
+    const r = await old({ important: "i", urgent: "u", postponed: "p", yes: "y" });
+    expect(r.fieldNames).toMatchObject({ order: "order", important: "i" });
+  });
+
+  it("does not reuse a name that is already taken", async () => {
+    const r = await old({ important: "order", urgent: "u", postponed: "p", yes: "yes" });
+    expect(r.fieldNames).toMatchObject({ order: "排序", important: "order" });
+  });
+});
