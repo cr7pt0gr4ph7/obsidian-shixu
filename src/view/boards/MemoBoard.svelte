@@ -6,6 +6,7 @@
   import { icon } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import Empty from "../Empty.svelte";
+  import { matchesName, parseQuery, withoutErrors } from "../../query";
   import MemoEditor from "./MemoEditor.svelte";
   import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemo, promptNewCategory, promptNewMemo } from "./memo";
 
@@ -18,9 +19,10 @@
   });
   const categories = $derived(memoCategories(ctx, files));
   const shown = $derived.by(() => {
-    const q = ctx.memoQuery.toLowerCase();
+    // The words, phrases, regular expressions and groups of the query are tested against the name; operators count as matching
+    const q = withoutErrors(parseQuery(ctx.memoQuery));
     return files
-      .filter((f) => (ctx.memoFolder === null || memoCategory(ctx, f) === ctx.memoFolder) && (!q || f.basename.toLowerCase().includes(q)))
+      .filter((f) => (ctx.memoFolder === null || memoCategory(ctx, f) === ctx.memoFolder) && matchesName(q, f.basename))
       .sort((a, b) => b.stat.mtime - a.stat.mtime);
   });
   const file = $derived(shown.find((f) => f.path === ctx.selectedMemo) ?? shown[0]);

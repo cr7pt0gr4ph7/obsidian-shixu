@@ -657,3 +657,98 @@ button.sx-collapse-toggle.sx-collapse-toggle {
     height: 13px;
   }
 }
+
+// The search box reads its text as a query: a term that cannot be read marks the box and is named in a line below
+// it, and the empty focused box lists the operators. Both hang below the box, so the header keeps its height.
+.sx-root .sx-search-wrap {
+  position: relative;
+  &.is-invalid {
+    border-color: var(--text-error, #e5484d);
+    &:focus-within {
+      border-color: var(--text-error, #e5484d);
+    }
+  }
+}
+
+.sx-root .sx-search-below {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 31;
+  max-width: min(320px, 90vw);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-border);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  color: var(--sx-meta-ink);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  &.is-problem {
+    color: var(--text-error, #e5484d);
+  }
+}
+
+.sx-root .sx-search-ops {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 31;
+  width: 300px;
+  max-width: 90vw;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-border);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  cursor: default;
+}
+
+.sx-root .sx-search-op {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  &:hover,
+  &.is-selected {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  }
+}
+
+.sx-root .sx-search-op-name {
+  flex: 0 0 auto;
+  font-family: var(--font-monospace);
+  color: var(--sx-title-ink);
+}
+
+.sx-root .sx-search-op-desc {
+  min-width: 0;
+  color: var(--sx-meta-ink);
+}
+
+.sx-root .sx-search-help {
+  margin-top: 2px;
+  border-top: 1px solid var(--sx-border);
+  color: var(--sx-primary);
+}
+
+// On phones the box spans the row below the header: the line and the list span it too
+@include phone-header {
+  .sx-header-right .sx-search-wrap.is-mobile-open {
+    .sx-search-below,
+    .sx-search-ops {
+      left: 0;
+      right: 0;
+      width: auto;
+      max-width: none;
+    }
+  }
+}

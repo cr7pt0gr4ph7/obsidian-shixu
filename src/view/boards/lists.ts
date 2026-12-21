@@ -15,7 +15,7 @@ export function noPinnedLists(ctx: ShixuViewContext): boolean {
 }
 
 export function isTaskVisible(ctx: ShixuViewContext, t: TaskNode, listName: string, queryMatchesList = true): boolean {
-  if (!ctx.query && ctx.hideDone() && t.status !== " ") return false;
+  if (!ctx.searchShowsClosed && ctx.hideDone() && t.status !== " ") return false;
   if (!matchesQuickFilter(ctx, t)) return false;
   return matchesQuery(ctx, t, listName, queryMatchesList);
 }

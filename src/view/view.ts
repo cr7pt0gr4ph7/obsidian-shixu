@@ -174,6 +174,8 @@ export class ShixuView extends ItemView {
   // @tg: implements:: [[openspec:main-view#Day rollover]]
   private onDayChange(prevDay: string, cur: string) {
     if (this.ctx.monthSelectedDate === prevDay) this.ctx.monthSelectedDate = cur;
+    // Relative dates of the search ("date:today") follow the new day
+    this.ctx.queryDay = cur;
     this.render();
   }
 

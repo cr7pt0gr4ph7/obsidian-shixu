@@ -20,7 +20,7 @@
 
   const sections = $derived.by(() => {
     void ctx.rev;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     return ctx.store.lists
       .map((l) => {
         const rows = ctx.sortRows(

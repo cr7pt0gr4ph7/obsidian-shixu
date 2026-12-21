@@ -32,7 +32,7 @@
   const matched = $derived.by(() => {
     void ctx.rev;
     if (!filtered) return 0;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     let n = 0;
     for (const l of ctx.store.lists) {
       if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;

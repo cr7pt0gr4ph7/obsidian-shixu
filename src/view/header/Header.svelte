@@ -9,6 +9,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
+  import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
@@ -132,6 +133,9 @@
     ctx.query = v;
     ctx.render();
   }
+
+  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial}
+  const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
 
   function setMemoQuery(v: string) {
     ctx.memoQuery = v;
@@ -263,7 +267,7 @@
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query operators />
       {#if ctx.section === "month"}
         <label class="sx-toggle sx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
@@ -313,7 +317,7 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N"))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memo"}
-      <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} />
+      <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
     {/if}
   </div>
 </div>

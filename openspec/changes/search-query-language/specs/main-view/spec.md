@@ -174,7 +174,7 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 - **THEN** the task menu opens, without "Move to shelf"
 
 #### Scenario: Query with operators
-- **GIVEN** today is 2026-12-19, "My day" is shown, and the list `Work` holds the important task `Plan` dated 2026-12-24 and the task `Call` without a date
+- **GIVEN** today is Wednesday, 2026-12-16, "My day" is shown, and the list `Work` holds the important task `Plan` dated Sunday, 2026-12-20, and the task `Call` without a date
 - **WHEN** the user types `is:important date:this-week`
 - **THEN** "Matches in other views (1)" lists `Plan`
 

@@ -1,8 +1,11 @@
 <script lang="ts">
-  // Search input with a clear button (header search and the sidebar's list / tag filters)
+  // Search input with a clear button (header search and the sidebar's list / tag filters). As the header's search
+  // box it reads its text as a query: it marks a term that cannot be read and names it in a line below, and while it
+  // is empty and focused it lists the query operators
   import { untrack } from "svelte";
   import { tr } from "../../i18n";
   import { icon, tooltip } from "../attach";
+  import { OPERATOR_LIST, SEARCH_SYNTAX_URL, operatorDescription, problemMessage, shownProblem } from "./searchQuery";
 
   // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:2c41decec04a"}
   let {
@@ -14,6 +17,9 @@
     class: cls = "",
     railSearch,
     onkeydown,
+    query = false,
+    operators = false,
+    note = "",
   }: {
     value: string;
     onChange: (v: string) => void;
@@ -24,10 +30,25 @@
     class?: string;
     railSearch?: string;
     onkeydown?: (ev: KeyboardEvent) => void;
+    /** The text is a search query: mark the first term that cannot be read and name it below the box */
+    query?: boolean;
+    /** List the query operators while the box is focused and empty */
+    operators?: boolean;
+    /** A note shown below the box while there is no problem to show */
+    note?: string;
   } = $props();
 
   let text = $state(untrack(() => value));
   let input: HTMLInputElement;
+  let focused = $state(false);
+  /** Where the cursor is, for a missing value that is still being typed */
+  let cursor: number | null = $state(null);
+  /** An input method editor is composing a character: the text is not read until it is done */
+  let composing = false;
+  /** The operator list was closed with Escape; it opens again on the next focus or edit */
+  let opsClosed = $state(false);
+  /** The highlighted entry of the operator list (OPERATOR_LIST's index, its length for "Syntax help"), -1: none */
+  let highlighted = $state(-1);
 
   // Follow changes from outside (e.g. Escape clears the search)
   $effect.pre(() => {
@@ -37,7 +58,29 @@
     });
   });
 
-  function onInput() {
+  const problem = $derived(query ? shownProblem(text, focused ? cursor : null) : null);
+  const opsShown = $derived(operators && focused && !opsClosed && text === "");
+  const below = $derived(problem ? problemMessage(problem) : note);
+
+  function trackCursor() {
+    cursor = input.selectionStart === input.selectionEnd ? input.selectionStart : null;
+  }
+
+  // @tg: implements:: [[openspec:main-view#Search problems]]
+  function onInput(ev: Event) {
+    trackCursor();
+    opsClosed = false;
+    highlighted = -1;
+    // Nothing is read while a character is being composed (the text is still the input method's)
+    if (composing || (ev as InputEvent).isComposing) return;
+    onChange(text.trim());
+  }
+
+  function onCompositionEnd() {
+    composing = false;
+    // The composed text, whether or not an input event follows
+    text = input.value;
+    trackCursor();
     onChange(text.trim());
   }
 
@@ -53,11 +96,123 @@
       input.focus();
     }
   }
+
+  // @tg: implements:: [[openspec:main-view#Search operator list]]
+  function chooseOperator(name: string) {
+    text = name + ":";
+    onChange(text);
+    input.focus();
+    input.setSelectionRange(text.length, text.length);
+    trackCursor();
+  }
+
+  function openSyntaxHelp() {
+    window.open(SEARCH_SYNTAX_URL);
+  }
+
+  function choose(index: number) {
+    if (index === OPERATOR_LIST.length) openSyntaxHelp();
+    else chooseOperator(OPERATOR_LIST[index]);
+  }
+
+  // @tg: implements:: [[openspec:main-view#Search operator list]]
+  // @tg: implements:: [[openspec:main-view#Escape key]] {confidence: partial}
+  function onKey(ev: KeyboardEvent) {
+    // While an input method editor is composing, Enter and the arrow keys pick its candidates
+    if (!ev.isComposing && ev.key !== "Process" && opsShown) {
+      const count = OPERATOR_LIST.length + 1;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        highlighted = ev.key === "ArrowDown" ? (highlighted + 1) % count : highlighted <= 0 ? count - 1 : highlighted - 1;
+        return;
+      }
+      if (ev.key === "Enter" && highlighted >= 0) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        choose(highlighted);
+        return;
+      }
+      if (ev.key === "Escape") {
+        // Escape closes the list first; the next one leaves the box
+        ev.preventDefault();
+        ev.stopPropagation();
+        opsClosed = true;
+        highlighted = -1;
+        return;
+      }
+    }
+    onkeydown?.(ev);
+  }
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-search-wrap {cls}" class:is-mobile-open={mobileOpen || !!value} data-rail-search={railSearch} onmousedown={onMouseDown}>
+<div
+  class="sx-search-wrap {cls}"
+  class:is-mobile-open={mobileOpen || !!value}
+  class:is-invalid={!!problem}
+  data-rail-search={railSearch}
+  onmousedown={onMouseDown}
+>
   <span class="sx-search-ic" {@attach icon("search")}></span>
-  <input class="sx-search" type="text" {placeholder} {@attach tooltip(title)} bind:value={text} bind:this={input} oninput={onInput} {onkeydown} />
+  <input
+    class="sx-search"
+    class:is-suggesting={opsShown}
+    type="text"
+    {placeholder}
+    {@attach tooltip(title)}
+    aria-invalid={!!problem}
+    bind:value={text}
+    bind:this={input}
+    oninput={onInput}
+    onkeydown={onKey}
+    onkeyup={trackCursor}
+    onclick={trackCursor}
+    onfocus={() => {
+      focused = true;
+      opsClosed = false;
+      trackCursor();
+    }}
+    onblur={() => {
+      focused = false;
+      highlighted = -1;
+    }}
+    oncompositionstart={() => (composing = true)}
+    oncompositionend={onCompositionEnd}
+  />
   <button class="sx-search-clear" class:sx-hidden={!text.trim()} {@attach tooltip(tr("view.clear"))} onclick={clear}>×</button>
+  {#if opsShown}
+    <div class="sx-search-ops" role="listbox" aria-label={tr("query.operatorList")}>
+      {#each OPERATOR_LIST as name, i (name)}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div
+          class="sx-search-op"
+          class:is-selected={highlighted === i}
+          role="option"
+          tabindex="-1"
+          aria-selected={highlighted === i}
+          data-op={name}
+          onmousedown={(ev) => ev.preventDefault()}
+          onclick={() => chooseOperator(name)}
+        >
+          <span class="sx-search-op-name">{name}:</span>
+          <span class="sx-search-op-desc">{operatorDescription(name)}</span>
+        </div>
+      {/each}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div
+        class="sx-search-op sx-search-help"
+        class:is-selected={highlighted === OPERATOR_LIST.length}
+        role="option"
+        tabindex="-1"
+        aria-selected={highlighted === OPERATOR_LIST.length}
+        onmousedown={(ev) => ev.preventDefault()}
+        onclick={openSyntaxHelp}
+      >
+        {tr("query.syntaxHelp")}
+      </div>
+    </div>
+  {:else if below}
+    <div class="sx-search-below" class:is-problem={!!problem} role="status">{below}</div>
+  {/if}
 </div>

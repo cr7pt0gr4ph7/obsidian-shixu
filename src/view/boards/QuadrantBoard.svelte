@@ -31,7 +31,7 @@
 
   const quads = $derived.by(() => {
     void ctx.rev;
-    const hideDone = !ctx.query && ctx.hideDone();
+    const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
       const rows: { list: ListInfo; task: TaskNode }[] = [];
       for (const l of ctx.store.lists) {
