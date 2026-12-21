@@ -86,6 +86,20 @@ jobs:
         if: env.HAS_CLAUDE == 'true'
         run: npm install -g @anthropic-ai/claude-code
 
+      # Claude Code runs its Bash commands in a sandbox, which on Linux needs bubblewrap and socat; without them
+      # its Bash tool does not start, so it cannot even stage a resolved file. Ubuntu 24.04 lets AppArmor forbid
+      # the unprivileged user namespaces bubblewrap uses, so allow them, then check that the sandbox starts.
+      - name: Set up the sandbox for Claude Code
+        if: env.HAS_CLAUDE == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap socat
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+          echo "bubblewrap works"
+
       - name: Rebuild v2-staging
         id: rebuild
         env:

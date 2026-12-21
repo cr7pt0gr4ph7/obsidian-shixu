@@ -173,7 +173,7 @@ EOF
   log "Asking Claude Code to resolve the conflicts of #$num: ${files[*]}"
   claude -p "$prompt" --max-turns 60 \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*)' \
-    >&2 || log "Claude Code exited with an error."
+    </dev/null >&2 || log "Claude Code exited with an error."
   [[ -z "$(unresolved_files)" && -z "$(has_markers "${files[@]}")" ]]
 }
 
@@ -270,7 +270,7 @@ EOP
   claude -p "$prompt" --max-turns 80 \
     --add-dir "$notes_dir" \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*),Bash(npm run build),Bash(npm run check)' \
-    >&2 || log "Claude Code exited with an error."
+    </dev/null >&2 || log "Claude Code exited with an error."
   # Stage changes to tracked files Claude may have left unstaged, so the commit is what was built.
   git add -u
   local ok=0
@@ -321,7 +321,9 @@ git checkout --quiet --force -B "$STAGING_BRANCH" "$base_sha"
 merged=() skipped=() rerere_used=() claude_used=() build_fixed=() build_failing_before=()
 fixups_applied=() fixups_dropped=() build_fixed_now=0 build_note=
 rr_backup="$git_dir/v2-staging-rr-backup"
-while IFS=$'\t' read -r num sha ref title; do
+# The list comes in on fd 3, not stdin: a command in the loop that reads stdin (claude -p appends piped input to
+# its prompt) would otherwise swallow the remaining pull requests and end the loop.
+while IFS=$'\t' read -r -u 3 num sha ref title; do
   [[ -n "$num" ]] || continue
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
   # If the PR moved since it was listed, its synchronize event queues another build; merge what is there now.
@@ -420,7 +422,7 @@ while IFS=$'\t' read -r num sha ref title; do
     rerere) rerere_used+=("$num") ;;
   esac
   merged+=("$num")
-done <<<"$prs"
+done 3<<<"$prs"
 
 staging_sha=$(git rev-parse HEAD)
 
