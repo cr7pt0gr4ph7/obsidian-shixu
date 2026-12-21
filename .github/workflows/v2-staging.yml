@@ -98,6 +98,21 @@ jobs:
       pull-requests: read
       actions: write
     steps:
+      # The inputs as given (empty for runs not started by hand) and the values the rebuild uses. Passed through
+      # the environment, never interpolated into the script.
+      - name: Print the workflow parameters
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUTS: ${{ toJSON(inputs) }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+        run: |
+          echo "Event: $EVENT"
+          echo "Inputs: $INPUTS"
+          echo "Effective values:"
+          for name in FORCE CLAUDE_RESOLVE CLAUDE_FIX AGENT_TRANSCRIPTS BUILD_CONFLICTS BUILD_ALL HAS_CLAUDE; do
+            printf '  %s=%s\n' "$name" "${!name}"
+          done
+
       - uses: actions/checkout@v4
         with:
           ref: v2
