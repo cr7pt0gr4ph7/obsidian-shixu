@@ -1,0 +1,156 @@
+---
+type: Constraint
+---
+# Constraints
+
+Rules Shixu has to live with because they come from Obsidian, other plugins, browsers or file systems. Each names its source and what it binds.
+
+## Vault files change outside the plugin
+
+The list and memo files belong to the user's vault: the Markdown editor, other plugins, sync tools and other devices can change, rename or delete them at any time. Source: Obsidian vault model.
+
+The plugin can never assume its in-memory lists are the latest state, and cannot store hidden ids in the files without cluttering them.
+
+- constrains:: [[openspec:task-lists#Sync with external changes]] {strength: must, source: "Obsidian vault events"}
+- constrains:: [[openspec:task-lists#Stable task identity across reloads]] {strength: must}
+- constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
+- constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
+<<<<<<<
+- constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
+=======
+- constrains:: [[openspec:planning-boards#Timetable preview]] {strength: must, note: "an open preview is computed again from the re-read lists"}
+>>>>>>>
+
+## Obsidian tag syntax
+
+Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Shixu's tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.
+
+- constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
+- constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+
+## Tasks plugin task format
+
+The Obsidian Tasks plugin defines the common emoji format for task lines: `📅` due, `⏳` scheduled, `🛫` start, `➕` created, `✅` done, `❌` cancelled, `🔁` recurrence, `⏫`/`🔺` priority. Source: Tasks plugin documentation.
+
+Shixu should stay readable by the Tasks plugin and by users who know it.
+
+- constrains:: [[openspec:task-file-format#Date attributes in a task line]] {strength: should, source: "Obsidian Tasks plugin"}
+- constrains:: [[openspec:task-file-format#Selectable date emoji]] {strength: should}
+- constrains:: [[openspec:task-file-format#Emoji shorthands for priority]] {strength: should}
+- constrains:: [[decisions#Tasks plugin emoji syntax with inline fields]] {strength: should}
+
+## Inline field syntax
+
+Dataview's inline fields are written `[key::value]`, so a field name cannot contain `[`, `]`, `::` or a line break. Source: Dataview inline field syntax.
+
+- constrains:: [[openspec:task-file-format#Status and field attributes]] {strength: must, source: "Dataview inline fields"}
+- constrains:: [[openspec:settings#Validating field names]] {strength: must}
+
+## Obsidian keymap runs first
+
+Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs, and Ctrl/Cmd+Enter and Alt+Enter are bound to commands. The view must claim those keys through its own scope. Source: Obsidian app.
+
+- constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
+- constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
+- constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Adding a task]] {strength: must, note: "Ctrl/Cmd+Enter is claimed through the view's Scope"}
+- constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
+
+## Input method editors
+
+Chinese and other input methods send key events while a character is being composed. Those keys must not trigger shortcuts or submit forms. Source: browser composition events.
+
+The view's key handler checks this before any shortcut, Escape included, so leaving batch mode or closing the drawer with Escape never cancels a composition by accident.
+
+- constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
+- constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
+
+## Obsidian language is read at load
+
+Obsidian exposes its interface language to plugins when they load; a change only reaches the plugin after a restart. Source: Obsidian app behavior.
+
+- constrains:: [[openspec:localization#Interface language]] {strength: must}
+
+## Touch devices and small screens
+
+Obsidian runs on phones and tablets, where HTML drag and drop does not work with touch and the window can be under 400 pixels wide. Source: Obsidian mobile app.
+
+- constrains:: [[openspec:mobile#Phone layout]] {strength: must, source: "Obsidian mobile"}
+- constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
+- constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
+- constrains:: [[openspec:planning-boards#Adjusting the timetable preview]] {strength: must, note: "every adjustment is also a menu item; the bar fits 360 pixels"}
+
+## Writes to the vault can be slow
+
+Saving a file can take seconds: large files, vaults in synced or network folders, phones with slow storage and other plugins reacting to the change. The plugin cannot speed it up. Source: Obsidian vault API, user reports.
+
+- constrains:: [[openspec:main-view#Progress indicator for slow saves]] {strength: must, source: "Obsidian vault.modify"}
+
+## Trash follows Obsidian
+
+Deleted files go to the trash chosen in Obsidian's "Files and links" settings (system trash, vault `.trash` or permanent). Source: Obsidian file manager.
+
+- constrains:: [[openspec:task-lists#Deleting lists]] {strength: must, source: "Obsidian fileManager.trashFile"}
+- constrains:: [[openspec:memos#Moving, opening and deleting memos]] {strength: must}
+
+## On-screen keyboard scrolls clipped containers
+
+When the on-screen keyboard opens on Android, the WebView scrolls every ancestor of the focused input to reveal it, including boxes with `overflow: hidden`. Source: Chromium on Android.
+
+A box with `overflow: hidden` is still a scroll container that code and the browser can scroll; only `overflow: clip` cannot be scrolled at all. So on phones the view's root, `.sx-main`, `.sx-body` and the detail drawer clip instead of hiding: otherwise focusing the drawer's title (and its other fields) emptied the view on a Galaxy A50 until the keyboard closed, the board and drawer having been scrolled out of sight. A clipped flex item also needs `min-height: 0`, which a scroll container gets implicitly.
+
+- constrains:: [[openspec:mobile#Detail drawer on phones]] {strength: must, source: "Chromium on Android"}
+- constrains:: [[openspec:mobile#Phone layout]] {strength: must}
+
+## Portable file names
+
+The characters `\ / : * ? " < > |` are not allowed in file names on every system a vault may sync to. Names typed by the user or imported must be cleaned. Source: Windows, macOS and mobile file systems.
+
+- constrains:: [[openspec:task-lists#Creating lists]] {strength: must, source: "file system rules"}
+- constrains:: [[openspec:memos#Creating memos and categories]] {strength: must}
+- constrains:: [[openspec:import#Lists]] {strength: must}
+- constrains:: [[openspec:import#Memos]] {strength: must}
+
+## Shiguangxu export format
+
+The import tool reads whatever JSON the Shiguangxu app exports; its file names and fields are defined by that app and can change without notice. Source: Shiguangxu (时光序) app.
+
+- constrains:: [[openspec:import#Invocation]] {strength: must, source: "Shiguangxu export"}
+- constrains:: [[openspec:import#Task conversion]] {strength: must}
+
+## Settings tab rendering by Obsidian version
+
+Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
+
+Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
+
+- constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}
+
+## Obsidian's icon set varies by version
+
+Obsidian ships its own copy of Lucide and renames or drops icons between versions, so an icon name that `setIcon()` draws in one release can draw nothing in another. Shixu supports 1.7.2 and later. Source: Obsidian API (`setIcon`, `getIcon`).
+
+Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
+
+- constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}
+
+## Hotkeys are stored per command id
+
+Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
+
+The plugin's `data.json` is also synced between devices that may run different plugin versions, so a value written by one version must stay readable for the others.
+
+- constrains:: [[decisions#Readable section names]] {strength: must, source: "Obsidian API"}
+
+## Obsidian notices are short-lived
+
+An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the window and has no buttons of its own. Source: Obsidian API (`Notice`).
+
+A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
+
+- constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
