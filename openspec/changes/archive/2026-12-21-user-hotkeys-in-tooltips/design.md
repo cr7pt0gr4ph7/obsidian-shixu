@@ -41,6 +41,10 @@ private `app.setting` to open its settings tab.
    | layout switch ("Board" / "List") | none | `view-switch-layout` |
    | "Report" button of "My day" | none | `copy-daily-report` |
 
+   The "Hide completed" toggle names its hotkey in both states ("Show completed" and "Hide
+   completed"). The "Batch" button keeps having no tooltip while its label is shown, unless a hotkey
+   is bound.
+
    The "Report" button of "My month" copies the shown month, the command the current month, so it
    names no hotkey.
 3. **Only the first hotkey of a command is named.** Obsidian allows several per command; a tooltip
@@ -49,9 +53,12 @@ private `app.setting` to open its settings tab.
    `Mod` is written Cmd there, `Meta` is written Cmd on macOS and Win elsewhere), then the key:
    letters in upper case, named keys by their name ("Enter", "Space", "F2", "↑"). Joined with "+",
    as `shortcutKeys()` does.
-5. **Looked up when the view draws, refreshed when the view becomes active.** Hotkeys change only in
-   Obsidian's settings window; when it closes, the view gets the focus back and redraws its header.
-   No listener on the hotkey manager is needed.
+5. **Looked up when the view draws, refreshed when the view becomes active or the pointer or focus
+   enters the header.** Hotkeys change only in Obsidian's settings window. In Obsidian 1.15.1 the
+   settings are a separate window, and closing it fires no `active-leaf-change`: the view's tab never
+   stopped being active. So the header also looks the hotkeys up again on `pointerenter` and `focusin`
+   (before a tooltip can show) and redraws its tooltips only when one changed. `active-leaf-change`
+   covers settings changed while another tab was active. No listener on the hotkey manager is needed.
    - *Alternative:* patching the hotkey manager's save function to get an event. More private API for
      no visible gain. Rejected.
 6. **Private API behind one function with a fallback.** `commandHotkey(app, id)` is the only place

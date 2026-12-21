@@ -108,6 +108,8 @@ The context also tells the commands whether the sidebar is a drawer (`railDrawer
 
 The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
 
+The header's tooltips name the hotkeys users bound to the view's commands. The context keeps a separate revision for them (`hotkeysRev`), bumped by [[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]] only when one changed, so a hotkey check when the tab becomes active or the pointer enters the header redraws no task rows; see [[view#Keyboard#Shortcut tooltips]].
+
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.
 
 Code: [[src/view/view.ts#ShixuView]], [[src/view/context.svelte.ts#ShixuViewContext]]; the root component is `src/view/ShixuApp.svelte`.
