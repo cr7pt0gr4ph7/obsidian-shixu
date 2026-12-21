@@ -119,7 +119,11 @@ Constraints that bind the design:
    - *Alternative:* fall back to searching the raw text as one phrase. The board would jump between
      unrelated result sets. Rejected.
 
-7. **Exact tags, with a trailing slash for nested ones.** `tag:#work` matches only `#work`, like a
+7. **Exact tags, with a trailing slash for nested ones; subtasks as in the tag filter.** `tag:` and
+   `context:` look at the task and the tasks below it, but under `-` at the task itself, as the tag
+   filter does; `tag-any:` / `tag-self:` (and the same for `context`) fix one of the two. Decided by
+   the user.
+   Exact tags: `tag:#work` matches only `#work`, like a
    click on the tag; `tag:#work/` matches the tags below it. Decided by the user, so that click and
    query agree.
    - -contradicts: the new constraint "Obsidian search syntax", where `tag:#work` includes nested

@@ -89,13 +89,24 @@ quotes (`list:"Side projects"`). A value in parentheses is a query of its own
 | `list:` | `list:Work` | Tasks in the list with exactly this name (ignoring case) |
 | `file:` | `file:work` | Tasks in lists whose file name contains the text |
 | `path:` | `path:Projects/` | Tasks in lists whose file path contains the text |
-| `tag:` | `tag:#work` | Tasks with exactly this tag |
+| `tag:` | `tag:#work` | Tasks with exactly this tag, or with a subtask that has it |
 | `tag:` with a trailing `/` | `tag:#work/` | Tasks with a tag nested below it, such as `#work/client` |
-| `context:` | `context:Work` | Tasks in the context with this name (ignoring case), as when you choose it under "My contexts" |
+| `tag-any:`, `tag-self:` | `tag-self:#work` | Like `tag:`, see below |
+| `context:` | `context:Work` | Tasks in the context with this name (ignoring case), or with a subtask in it |
+| `context-any:`, `context-self:` | `context-self:Work` | Like `context:`, see below |
 
-`context:` looks at the context's tags, so a task belongs to it when the task or one of its subtasks
-has one of them. `-context:Work` finds the tasks outside "Work"; a name that is no context finds
-nothing. A name with spaces needs quotes: `context:"Deep work"`.
+`context:` looks at the context's tags: a task is in "Work" when it has one of them. A name that is
+no context finds nothing, and a name with spaces needs quotes: `context:"Deep work"`.
+
+`tag:` and `context:` work like the tag filter: they also find a task whose subtask has the tag or
+is in the context, but with `-` they look at the task itself, so `-tag:#work` hides only the tasks
+tagged `#work` themselves. Two variants say it explicitly:
+
+| Operator | Looks at |
+| --- | --- |
+| `tag:`, `context:` | The task and its subtasks; with `-` the task itself |
+| `tag-any:`, `context-any:` | The task and its subtasks, also with `-`: `-context-any:Work` hides a task with a subtask in "Work" |
+| `tag-self:`, `context-self:` | The task itself, also without `-`: `title:call tag-self:#x` needs both on the same task |
 
 `tag:#work` does not include nested tags; this differs from Obsidian. Write
 `tag:#work OR tag:#work/` for the tag together with everything below it. The `#` is optional.
@@ -203,8 +214,10 @@ A query is tested against every task and every subtask on its own. A task is sho
 or when one of its subtasks does; it then appears with its subtasks as usual.
 
 - `tag:#x` shows a task tagged `#x`, and a task whose subtask is tagged `#x`.
-- `-tag:#x` hides a task tagged `#x`, but not a task that only has a subtask tagged `#x`.
-- `call status:open` needs "call" and the open status on the same task or the same subtask. A
+- `-tag:#x` hides a task tagged `#x`, but not a task that only has a subtask tagged `#x`;
+  `-tag-any:#x` hides that one too.
+- `call status:open` needs "call" and the open status on the same task or the same subtask. Only
+  `tag:` and `context:` also look at the subtasks of the task they test. A
   completed task titled "Call bank" with an open subtask "Write letter" is not shown.
 - `-is:subtask` limits a query to top-level tasks, `is:subtask` to subtasks.
 

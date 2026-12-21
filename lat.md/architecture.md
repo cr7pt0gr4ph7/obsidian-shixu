@@ -70,7 +70,7 @@ The search query module (`src/query/`) reads a query into a plain-data tree, wri
 
 It has no view or Obsidian imports, so the search box, other plugins and later features share it.
 
-A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
+A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. `tag` and `context` nodes carry a reach; compiling tracks whether a node stands under an odd number of `not` nodes, where `auto` looks at the task alone. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
 
 Code: [[src/query/parse.ts#parseQuery]], [[src/query/serialize.ts#serializeQuery]], [[src/query/match.ts#compileQuery]], [[src/query/match.ts#matchesDeep]], [[src/query/dateValue.ts#resolveDateValue]], [[src/query/api.ts#queryTasks]].
 

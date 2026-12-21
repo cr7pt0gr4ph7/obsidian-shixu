@@ -1,8 +1,8 @@
 // Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
 // resolved, regular expressions built) and testing it against each task and subtask on its own
-import { inContext, type ContextTags } from "../contextTags";
+import { hasContextTag, type ContextTags } from "../contextTags";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
-import type { DateField, QueryNode, TextField, TextTerm } from "./types";
+import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";
 
 /** What a query reads of a task (a `TaskNode` of the store has all of it) */
 export interface QueryTask {
@@ -148,6 +148,18 @@ function dateTest(field: DateField, r: ResolvedDates): Test {
 interface Compile {
   now: string;
   contexts: readonly QueryContext[];
+  /** Under an odd number of `not`: `auto` reach then looks at the task itself only */
+  negated: boolean;
+}
+
+/** Whether a reach looks at the tasks below a task too, where it stands */
+const reachesDown = (reach: Reach, cx: Compile) => reach === "any" || (reach === "auto" && !cx.negated);
+
+/** A test of the task itself, or of the task and every task below it */
+function withSubtasks(self: (t: QueryTask) => boolean, deep: boolean): Test {
+  if (!deep) return (t) => self(t);
+  const any = (t: QueryTask): boolean => self(t) || t.children.some(any);
+  return (t) => any(t);
 }
 
 function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
@@ -166,7 +178,7 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
       return (t, env) => terms.some((f) => f(t, env));
     }
     case "not": {
-      const f = compile(n.term, sensitive, cx);
+      const f = compile(n.term, sensitive, { ...cx, negated: !cx.negated });
       return (t, env) => !f(t, env);
     }
     case "word":
@@ -198,17 +210,19 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
       return (_t, env) => test((env.list.path.split("/").pop() ?? "").replace(/\.md$/i, ""));
     }
     case "context": {
-      // The context's tags on the task or a task below it, as when the context is chosen in the sidebar; an unknown
-      // name matches nothing
+      // One of the context's tags on the task (or a task below it, see `Reach`); an unknown name matches nothing
       const name = n.term.value.toLowerCase();
       const c = cx.contexts.find((x) => x.name.toLowerCase() === name);
       if (!c) return () => false;
-      return (t) => inContext(t, c);
+      return withSubtasks((t) => hasContextTag(t, c), reachesDown(n.reach, cx));
     }
     case "tag": {
+      // The tag on the task (or a task below it, see `Reach`)
       const tag = n.tag.toLowerCase();
-      if (n.nested) return (t) => (t.tags || []).some((x) => x.toLowerCase().startsWith(tag + "/"));
-      return (t) => (t.tags || []).some((x) => x.toLowerCase() === tag);
+      const has = n.nested
+        ? (t: QueryTask) => (t.tags || []).some((x) => x.toLowerCase().startsWith(tag + "/"))
+        : (t: QueryTask) => (t.tags || []).some((x) => x.toLowerCase() === tag);
+      return withSubtasks(has, reachesDown(n.reach, cx));
     }
     case "status":
       switch (n.value) {
@@ -284,15 +298,16 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
 }
 
 /** Prepare a tree without `error` nodes for matching: dates resolved against `now` (`YYYY-MM-DD`), regular expressions built */
-// @tg: implements:: [[openspec:search-query#Text operators]] {reviewed: "fp:76e3ccde7633"}
-// @tg: implements:: [[openspec:search-query#List and tag operators]] {reviewed: "fp:76e3ccde7633"}
-// @tg: implements:: [[openspec:search-query#Status and flag operators]] {reviewed: "fp:76e3ccde7633"}
-// @tg: implements:: [[openspec:search-query#Number operators]] {reviewed: "fp:76e3ccde7633"}
-// @tg: implements:: [[openspec:search-query#Date operators]] {reviewed: "fp:76e3ccde7633"}
-// @tg: implements:: [[openspec:search-query#Obsidian task operators]] {reviewed: "fp:76e3ccde7633"}
+// @tg: implements:: [[openspec:search-query#Text operators]] {reviewed: "fp:9d86352cf7e9"}
+// @tg: implements:: [[openspec:search-query#List and tag operators]] {reviewed: "fp:9d86352cf7e9"}
+// @tg: implements:: [[openspec:search-query#Status and flag operators]] {reviewed: "fp:9d86352cf7e9"}
+// @tg: implements:: [[openspec:search-query#Number operators]] {reviewed: "fp:9d86352cf7e9"}
+// @tg: implements:: [[openspec:search-query#Date operators]] {reviewed: "fp:9d86352cf7e9"}
+// @tg: implements:: [[openspec:search-query#Obsidian task operators]] {reviewed: "fp:9d86352cf7e9"}
 // @tg: implements:: [[openspec:search-query#Context operator]]
+// @tg: implements:: [[openspec:search-query#Reach of tag and context operators]]
 export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
-  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [] }) };
+  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], negated: false }) };
 }
 
 /** Whether one task or subtask matches, on its own: its own title, note, tags, flags and dates, and the list it is in */

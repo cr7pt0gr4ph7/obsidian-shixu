@@ -13,6 +13,7 @@ import {
   NumberValue,
   ProblemCode,
   QueryNode,
+  Reach,
   STATUS_VALUES,
   StatusValue,
 } from "./types";
@@ -31,7 +32,11 @@ export const OPERATOR_NAMES = new Set([
   "file",
   "path",
   "context",
+  "context-any",
+  "context-self",
   "tag",
+  "tag-any",
+  "tag-self",
   "status",
   "is",
   "has",
@@ -305,7 +310,7 @@ class Parser {
         return { type: "repeat", term: value };
     }
     if (value.type === "regex") return bad();
-    if (name === "context") return { type: "context", term: value };
+    if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
     return interpretValue(name, value.value) ?? bad();
   }
 
@@ -358,6 +363,11 @@ class Parser {
   }
 }
 
+/** The reach of `tag:` / `context:` (`auto`), and of their `-any` and `-self` variants */
+function reachOf(name: string): Reach {
+  return name.endsWith("-any") ? "any" : name.endsWith("-self") ? "self" : "auto";
+}
+
 /** Read a number value: `3`, `<3`, `<=3`, `>3`, `>=3` or `2..5` */
 export function readNumberValue(text: string): NumberValue | null {
   const s = text.trim();
@@ -373,11 +383,13 @@ export function readNumberValue(text: string): NumberValue | null {
 /** The node of an operator that takes a fixed kind of value, or null when the value is not one */
 function interpretValue(name: string, v: string): QueryNode | null {
   switch (name) {
-    case "tag": {
+    case "tag":
+    case "tag-any":
+    case "tag-self": {
       let tag = v.startsWith("#") ? v.slice(1) : v;
       const nested = tag.endsWith("/");
       if (nested) tag = tag.slice(0, -1);
-      return isValidTag(tag) ? { type: "tag", tag, nested } : null;
+      return isValidTag(tag) ? { type: "tag", tag, nested, reach: reachOf(name) } : null;
     }
     case "status":
     case "is": {

@@ -11,6 +11,11 @@ export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postpon
 export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time";
 export type NumberField = "postponed" | "subtasks";
 export type DateField = "date" | "start" | "completed" | "created";
+/**
+ * Which tasks `tag:` and `context:` look at: `auto` the task and the tasks below it, but only the task itself under an
+ * odd number of `-` (as the tag filter does); `any` always the task and the tasks below it; `self` always the task itself
+ */
+export type Reach = "auto" | "any" | "self";
 
 export const STATUS_VALUES: StatusValue[] = ["open", "done", "failed", "closed"];
 export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "subtask"];
@@ -19,6 +24,7 @@ export const TEXT_FIELDS: TextField[] = ["title", "note", "content", "line"];
 export const LIST_BY: ListBy[] = ["name", "file", "path"];
 export const NUMBER_FIELDS: NumberField[] = ["postponed", "subtasks"];
 export const DATE_FIELDS: DateField[] = ["date", "start", "completed", "created"];
+export const REACHES: Reach[] = ["auto", "any", "self"];
 
 /** A whole, non-negative number, a comparison with one, or a range of two (both included) */
 export type NumberValue =
@@ -75,8 +81,8 @@ export type QueryNode =
   | { type: "case"; sensitive: boolean; term: QueryNode }
   | { type: "list"; by: ListBy; term: TextTerm }
   /** The tasks of a context ("Work"), by its name (a word or phrase), case ignored */
-  | { type: "context"; term: WordNode | PhraseNode }
-  | { type: "tag"; tag: string; nested: boolean }
+  | { type: "context"; term: WordNode | PhraseNode; reach: Reach }
+  | { type: "tag"; tag: string; nested: boolean; reach: Reach }
   | { type: "status"; value: StatusValue }
   | { type: "is"; flag: IsFlag }
   | { type: "has"; what: HasWhat }

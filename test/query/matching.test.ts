@@ -192,15 +192,17 @@ describe("context operator", () => {
   const files = { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work/client\n- [ ] d #home" };
 
   // @tg: verifies:: [[openspec:search-query#Context operator#Tasks of a context]]
-  it("matches the tasks of a context, by name and ignoring case, as when it is chosen", () => {
+  it("matches the tasks of a context, by name and ignoring case, and a task with a subtask in it", () => {
     expect(shown("context:work", files, NOW, [work])).toEqual(["a", "b"]);
     expect(shown("CONTEXT:WORK", files, NOW, [work])).toEqual(["a", "b"]);
     expect(matching("context:Work", files, NOW, [work])).toEqual(["a", "b", "c"]);
+    expect(matching("title:b context:Work", files, NOW, [work])).toEqual(["b"]);
   });
 
   // @tg: verifies:: [[openspec:search-query#Context operator#Not in a context]]
-  it("matches the tasks outside a context with -context:", () => {
-    expect(shown("-context:Work", files, NOW, [work])).toEqual(["d"]);
+  it("hides only the tasks that are themselves in the context with -context:", () => {
+    expect(matching("-context:Work", files, NOW, [work])).toEqual(["b", "d"]);
+    expect(shown("-context:Work", files, NOW, [work])).toEqual(["b", "d"]);
   });
 
   // @tg: verifies:: [[openspec:search-query#Context operator#Name with spaces and unknown names]]
@@ -213,11 +215,58 @@ describe("context operator", () => {
 
   // @tg: verifies:: [[openspec:search-query#Context operator]]
   it("keeps the name as typed in the tree, and reports a regular expression or group as a bad value", () => {
-    expect(parseQuery('context:"Deep work"')).toEqual({ type: "context", term: { type: "phrase", value: "Deep work" } });
+    expect(parseQuery('context:"Deep work"')).toEqual({ type: "context", term: { type: "phrase", value: "Deep work" }, reach: "auto" });
+    expect(parseQuery("Context-Self:Work")).toEqual({ type: "context", term: { type: "word", value: "Work" }, reach: "self" });
+    expect(serializeQuery(parseQuery("CONTEXT-ANY:Work"))).toBe("context-any:Work");
     expect(serializeQuery(parseQuery("Context:Work"))).toBe("context:Work");
     expect(parseQuery("context:/w/")).toMatchObject({ type: "error", code: "bad-value" });
     expect(parseQuery("context:(a b)")).toMatchObject({ type: "error", code: "bad-value" });
     expect(parseQuery("context:")).toMatchObject({ type: "error", code: "missing-value" });
+  });
+});
+
+describe("reach of tag and context operators", () => {
+  const work = { name: "Work", tags: [{ tag: "work", includeSubtags: false }] };
+  const tagged = { Home: "- [ ] a #x\n- [ ] b\n  - [ ] c #x\n- [ ] d" };
+  const inWork = { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work\n- [ ] d" };
+
+  // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Tag on a subtask]]
+  it("matches tag: on a task with a tagged subtask, and -tag: on a task without the tag itself", () => {
+    expect(matching("tag:#x", tagged)).toEqual(["a", "b", "c"]);
+    expect(matching("title:b tag:#x", tagged)).toEqual(["b"]);
+    expect(matching("-tag:#x", tagged)).toEqual(["b", "d"]);
+    expect(shown("-tag:#x", tagged)).toEqual(["b", "d"]);
+    // Under two minus signs the task and its subtasks count again
+    expect(matching("-(-tag:#x)", tagged)).toEqual(["a", "b", "c"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Always with subtasks]]
+  it("looks at the task and its subtasks with tag-any: and context-any:, also negated", () => {
+    expect(matching("tag-any:#x", tagged)).toEqual(["a", "b", "c"]);
+    expect(matching("-tag-any:#x", tagged)).toEqual(["d"]);
+    expect(matching("context-any:Work", inWork, NOW, [work])).toEqual(["a", "b", "c"]);
+    expect(matching("-context-any:Work", inWork, NOW, [work])).toEqual(["d"]);
+    expect(shown("-context-any:Work", inWork, NOW, [work])).toEqual(["d"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Only the task itself]]
+  it("looks at the task itself with tag-self: and context-self:, also not negated", () => {
+    expect(matching("tag-self:#x", tagged)).toEqual(["a", "c"]);
+    expect(matching("title:b tag-self:#x", tagged)).toEqual([]);
+    expect(matching("-tag-self:#x", tagged)).toEqual(["b", "d"]);
+    expect(matching("context-self:Work", inWork, NOW, [work])).toEqual(["a", "c"]);
+    expect(matching("-context-self:Work", inWork, NOW, [work])).toEqual(["b", "d"]);
+    // A parent is still shown for a subtask that matches the whole query
+    expect(shown("context-self:Work", inWork, NOW, [work])).toEqual(["a", "b"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators]]
+  it("reads and writes the reach in the operator name", () => {
+    expect(parseQuery("tag:#x")).toEqual({ type: "tag", tag: "x", nested: false, reach: "auto" });
+    expect(parseQuery("Tag-Any:x/")).toEqual({ type: "tag", tag: "x", nested: true, reach: "any" });
+    expect(serializeQuery(parseQuery("TAG-SELF:x"))).toBe("tag-self:#x");
+    expect(parseQuery("tag-self:")).toMatchObject({ type: "error", code: "missing-value" });
+    expect(parseQuery("tag-any:#12")).toMatchObject({ type: "error", code: "bad-value" });
   });
 });
 

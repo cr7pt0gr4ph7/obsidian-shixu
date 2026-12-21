@@ -1394,7 +1394,7 @@ Writing filters into the query would mean editing free text that may hold `OR` a
 
 A query is tested against each task and subtask on its own; a top-level task is shown when it or a task below it matches. This is what search and the tag filter did before, so `-#x` still hides only tasks tagged directly.
 
-`call status:open` thus needs both on the same task, instead of a done task whose subtask happens to be open.
+`call status:open` thus needs both on the same task, instead of a done task whose subtask happens to be open. The tag and context operators are the exception, see [[decisions#Tag and context operators reach subtasks like the tag filter]].
 
 ## Query tree with a canonical text
 
@@ -1448,8 +1448,28 @@ Inside square brackets a field name is looked up like in a task line, and the tr
 
 `context:Work` holds the context's name, not its tags; the contexts are looked up when the query is compiled, case ignored, and a name that is no context matches nothing. Asked for by the user, case-insensitive.
 
-A stored query thus keeps its meaning when a context's tags change, in line with [[decisions#English operator names]]. Membership follows the context's rule (the task or a task below it has a tag), so `-context:Work` is "outside Work", as "Unassigned" is outside every context.
+A stored query thus keeps its meaning when a context's tags change, in line with [[decisions#English operator names]]. Whether subtasks count follows [[decisions#Tag and context operators reach subtasks like the tag filter]].
 
-- motivated_by:: [[decisions#Queries test one task at a time]] {weight: secondary, note: "membership already includes subtasks"}
 - motivated_by:: [[decisions#Contexts stored in the settings]] {weight: primary}
+
+## Tag and context operators reach subtasks like the tag filter
+
+`tag:` and `context:` match a task when it or a task below it has the tag (or is in the context), and under an odd number of `-` only the task itself, as the positive and negative tag filters do. Decided by the user.
+
+`tag-any:` / `context-any:` always include the tasks below, `tag-self:` / `context-self:` never; the tree holds this as the node's `reach`. The display rule (a parent is shown for a matching subtask) stays separate.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary, note: "typed tag: and a tag click agree"}
+- supersedes:: [[decisions#Context operator looks up contexts by name]] {reason: "the context operator first always included subtasks, also under -"}
+
+<option id="always-deep" outcome="rejected">
+
+Subtasks always count (as `context:` first did): `-context:Work` then hides a project for one tagged step, unlike the negative tag filter.
+
+</option>
+
+<option id="always-self" outcome="rejected">
+
+Only the task itself (as `tag:` first did): `title:call tag:#x` then misses a task whose subtask carries the tag, unlike the positive tag filter.
+
+</option>
 

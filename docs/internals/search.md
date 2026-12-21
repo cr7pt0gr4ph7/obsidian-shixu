@@ -138,8 +138,8 @@ Details:
 | `in` | `field`: `title`, `note`, `content` or `line`; `term` | `title:bank`, `line:(ask invoice)` |
 | `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
 | `list` | `by`: `name`, `file` or `path`; `term` (a `word`, `phrase` or `regex`) | `list:Work`, `path:Projects/` |
-| `context` | `term` (a `word` or `phrase`: the context's name as typed) | `context:Work`, `context:"Deep work"` |
-| `tag` | `tag` (a valid tag, without `#`); `nested` | `tag:#work`, `tag:#work/` |
+| `context` | `term` (a `word` or `phrase`: the context's name as typed); `reach`: `auto`, `any` or `self` | `context:Work`, `context-any:"Deep work"`, `context-self:Work` |
+| `tag` | `tag` (a valid tag, without `#`); `nested`; `reach`: `auto`, `any` or `self` | `tag:#work`, `tag-any:#work/`, `tag-self:#work` |
 | `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
 | `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue` or `subtask` | `is:important` |
 | `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start` or `time` | `has:note` |
@@ -235,8 +235,8 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | `regex` | It finds a match in one of the same places |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
 | `list` | `name`: the list's name equals a `word` or `phrase` (ignoring case), or matches a `regex`. `file` and `path`: the file name without extension, or the vault path, contains the text |
-| `context` | The context of that name (ignoring case) has one of its tags on the task or a task below it, as for the chosen context of the sidebar. A name that is no context matches nothing |
-| `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/` |
+| `context` | One of the tags of the context of that name (ignoring case) is on the task, or on a task below it as the reach says. A name that is no context matches nothing |
+| `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/`; or a task below it does, as the reach says |
 | `status` | The task's status. `closed` is `done` or `failed` |
 | `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date is before today. `subtask`: the task has a parent |
 | `has` | `subtasks`: at least one direct subtask. `date`: the task has its date, whether or not it has a start date |
@@ -246,19 +246,30 @@ when it or any task below it matches; this is the same rule the tag filter follo
 
 Consequences worth knowing:
 
-- **A subtask inherits nothing from its parent** except the list. `tag:#x title:call` needs both on
-  the same task.
+- **The reach of `tag` and `context`.** These two look below the task: `auto` (`tag:`, `context:`)
+  matches when the task or a task below it has the tag, but under an odd number of `not` nodes it
+  looks at the task itself only, like the tag filter (positive: with subtasks, negative: the task's
+  own tags). `any` (`tag-any:`) always looks at the task and the tasks below it, `self`
+  (`tag-self:`) always at the task alone. So `title:call tag:#x` matches a task "Call bank" whose
+  subtask is tagged `#x`, `title:call tag-self:#x` does not, and `-tag:#x` keeps a parent whose
+  only `#x` is on a subtask while `-tag-any:#x` drops it.
+- **Otherwise a subtask inherits nothing from its parent** except the list, and a task nothing from
+  its subtasks: `title:call status:open` needs both on the same task.
 - **The list name matches subtasks too**, so the word `work` shows every task of the list "Work",
   as before the query language existed. As before, the planning boards, "My month", "Schedule",
   "Recurring", "Matrix" and the shelf do not match words against the list's name
   (`listText: false`); `list:` works everywhere.
-- **Exclusion looks at one task.** `-tag:#x` is true for a parent without the tag, even when a
-  subtask has it; the parent is shown with all its subtasks. This is what the negative tag filter
-  does.
+- **Exclusion looks at one task.** `-tag:#x` and `-context:Work` are true for a parent without the
+  tag itself, even when a subtask has it; the parent is shown with all its subtasks. This is what the
+  negative tag filter does.
+- **The display rule is separate from the reach.** A top-level task is shown when it or any task
+  below it matches the whole query, whatever the reach: `-context-any:Work` drops `b` with the
+  subtask `c #work`, but a second subtask of `b` without the tag matches on its own and brings `b`
+  back.
 - **`context:` holds a name, not tags.** The contexts are looked up when the query is compiled, so a
   stored query keeps working when a context's tags change, and the view compiles its query again
-  when they do. Unlike `tag:`, `-context:Work` hides a task whose subtask is in "Work": being in a
-  context already includes the subtasks, as in the sidebar.
+  when they do. A task is in a context when it has one of the context's tags; the reach decides
+  whether its subtasks count, as for `tag:`.
 - **`line:` with several words** needs them in the same line: `line:(ask invoice)` does not match
   a title with "ask" and a note line with "invoice".
 - **`case` reaches everything below it**, regular expressions included, and an inner `case` wins.

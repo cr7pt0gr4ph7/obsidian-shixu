@@ -155,8 +155,9 @@ regular expression or a group.
 regular expression. `file:` SHALL match when the list's file name without extension contains the
 value, `path:` when the list file's vault path does. `tag:` SHALL match a task that has exactly the
 named tag, ignoring case, with or without `#` in the value; with a `/` at the end of the value it
-SHALL instead match a task with a tag nested below the named one. The value of `tag:` SHALL be a tag
-as Obsidian defines it.
+SHALL instead match a task with a tag nested below the named one. Which tasks `tag:` looks at besides
+the task itself is set by "Reach of tag and context operators". The value of `tag:` SHALL be a tag as
+Obsidian defines it.
 
 #### Scenario: List by name
 - **GIVEN** the lists `Work` and `Homework`
@@ -178,8 +179,9 @@ as Obsidian defines it.
 ### Requirement: Context operator
 
 `context:` SHALL match the tasks of the context ("My contexts") whose name equals its value, ignoring
-case: a task or subtask matches when it or a task below it has one of the context's tags, as when the
-context is chosen in the sidebar. A name that is no context SHALL match no task. The value SHALL be a
+case: a task that has one of the context's tags is in it. Which tasks `context:` looks at besides the
+task itself is set by "Reach of tag and context operators". A name that is no context SHALL match no
+task. The value SHALL be a
 word or a phrase, and the tree SHALL hold the name as typed, so that a stored query does not depend
 on the contexts that exist.
 
@@ -191,7 +193,7 @@ on the contexts that exist.
 #### Scenario: Not in a context
 - **GIVEN** the same context and tasks
 - **WHEN** the query is `-context:Work`
-- **THEN** only `d` is shown
+- **THEN** `b` and `d` are shown, and `a` is not
 
 #### Scenario: Name with spaces and unknown names
 - **GIVEN** the context `Deep work` with the tag `#focus` and the task `a #focus`
@@ -353,10 +355,31 @@ for "yes" SHALL mean the flag is set, and `null` or `no` that it is not.
 - **GIVEN** the tasks `- [ ] Call bank`, `- [x] Call tax office` and `- [ ] Email bank`
 - **THEN** `task:call` matches the first two, `task-todo:call` the first, and `task-done:(call OR email)` the second
 
+### Requirement: Reach of tag and context operators
+
+`tag:` and `context:` SHALL match a task when the task or a task below it has the tag or is in the
+context, and under an odd number of `-` SHALL look at the task itself only, as the tag filter does:
+`tag:#x` finds a task with a tagged subtask, and `-tag:#x` hides only the tasks tagged themselves.
+`tag-any:` and `context-any:` SHALL always look at the task and the tasks below it, `tag-self:` and
+`context-self:` always at the task itself only. They take the same values as `tag:` and `context:`.
+
+#### Scenario: Tag on a subtask
+- **GIVEN** the tasks `a #x`, `b` with the subtask `c #x`, and `d`
+- **THEN** `tag:#x` matches `a`, `b` and `c`, `title:b tag:#x` matches `b`, and `-tag:#x` matches `b` and `d`
+
+#### Scenario: Always with subtasks
+- **GIVEN** the same tasks, and the context `Work` with the tag `#x`
+- **THEN** `tag-any:#x` and `context-any:Work` match `a`, `b` and `c`, and `-tag-any:#x` and `-context-any:Work` match only `d`
+
+#### Scenario: Only the task itself
+- **GIVEN** the same tasks and context
+- **THEN** `tag-self:#x` and `context-self:Work` match `a` and `c`, `title:b tag-self:#x` matches no task, and `-tag-self:#x` and `-context-self:Work` match `b` and `d`
+
 ### Requirement: Subtasks in queries
 
 A query SHALL be tested against a task or subtask on its own, with its own title, note, tags, flags
-and dates and the list it is in. The view and the query function SHALL show a top-level task when it
+and dates and the list it is in; only the tag and context operators also look at the tasks below it
+(see "Reach of tag and context operators"). The view and the query function SHALL show a top-level task when it
 or any task below it matches the whole query.
 
 #### Scenario: Subtask matches
@@ -461,8 +484,8 @@ The plugin SHALL read every text into a tree of these nodes:
 | `in` | `title`, `note`, `content` or `line`, and a term |
 | `case` | Whether case matters, and a term |
 | `list` | `name`, `file` or `path`, and a word, phrase or regex |
-| `context` | A word or phrase: the context's name |
-| `tag` | The tag, and whether nested tags are meant |
+| `context` | A word or phrase: the context's name; the reach (`auto`, `any`, `self`) |
+| `tag` | The tag, whether nested tags are meant, and the reach (`auto`, `any`, `self`) |
 | `status`, `is`, `has` | The value |
 | `number` | `postponed` or `subtasks`, and a number value |
 | `repeat` | A word, phrase or regex |
@@ -516,6 +539,7 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 | `phrase` | In straight double quotes, with `\"`, `\\` and a backslash before `“`, `”` and `„` |
 | `regex` | Between slashes, with `\/` for a slash |
 | `tag` | With `#`, and a `/` at the end when nested tags are meant |
+| The reach of `tag` and `context` | In the name: `tag:`, `tag-any:`, `tag-self:` |
 | `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
 | `error` | Its text, unchanged, in its place among the other terms |
 | The value of an operator that takes a query | Directly after the colon for a `word`, `phrase` or `regex`, otherwise in parentheses |

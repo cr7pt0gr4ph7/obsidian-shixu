@@ -1,6 +1,6 @@
 // Writing a search query tree as its canonical text: one spelling per tree, which reads back as the same tree
 import { writeDateValue } from "./dateValue";
-import type { NumberValue, QueryNode } from "./types";
+import type { NumberValue, QueryNode, Reach } from "./types";
 
 /** A word, bare, with a backslash before every character that would end or change it */
 export function escapeWord(value: string): string {
@@ -36,6 +36,9 @@ function writeNumber(v: NumberValue): string {
   return `${v.from}..${v.to}`;
 }
 
+/** The name suffix of a reach: `tag:`, `tag-any:`, `tag-self:` */
+const reachSuffix = (r: Reach) => (r === "auto" ? "" : "-" + r);
+
 /** Where a node stands: at the top, directly in an `and` or `or`, or anywhere else (a `not`, an operator value) */
 type Place = "top" | "and" | "or" | "other";
 
@@ -68,9 +71,9 @@ function write(n: QueryNode, place: Place): string {
     case "list":
       return `${n.by === "name" ? "list" : n.by}:${write(n.term, "other")}`;
     case "context":
-      return `context:${write(n.term, "other")}`;
+      return `context${reachSuffix(n.reach)}:${write(n.term, "other")}`;
     case "tag":
-      return `tag:#${n.tag}${n.nested ? "/" : ""}`;
+      return `tag${reachSuffix(n.reach)}:#${n.tag}${n.nested ? "/" : ""}`;
     case "status":
       return `status:${n.value}`;
     case "is":

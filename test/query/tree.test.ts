@@ -6,6 +6,7 @@ import {
   HAS_WHAT,
   IS_FLAGS,
   LIST_BY,
+  REACHES,
   STATUS_VALUES,
   TEXT_FIELDS,
   compileQuery,
@@ -303,12 +304,12 @@ function generate(rand: () => number, depth: number): QueryNode {
       case 5: {
         if (rand() < 0.3) {
           const term = textTerm();
-          return { type: "context", term: term.type === "regex" ? { type: "word", value: text() } : term };
+          return { type: "context", term: term.type === "regex" ? { type: "word", value: text() } : term, reach: pick(REACHES) };
         }
         return { type: "list", by: pick(LIST_BY), term: textTerm() };
       }
       case 6:
-        return { type: "tag", tag: pick(["work", "工作", "a/b", "x_y-z"]), nested: rand() < 0.5 };
+        return { type: "tag", tag: pick(["work", "工作", "a/b", "x_y-z"]), nested: rand() < 0.5, reach: pick(REACHES) };
       case 7:
         return { type: "status", value: pick(STATUS_VALUES) };
       case 8:

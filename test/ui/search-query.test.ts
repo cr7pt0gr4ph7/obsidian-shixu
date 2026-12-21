@@ -73,7 +73,29 @@ describe("search query", () => {
       await h.type(search(h), "context:work");
       expect(h.titles().filter((t) => t !== "c")).toEqual(["a", "b"]);
       await h.type(search(h), "-context:WORK");
-      expect(h.titles()).toEqual(["d"]);
+      expect(h.titles().filter((t) => t !== "c")).toEqual(["b", "d"]);
+      expect(problemLine(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Always with subtasks]]
+    // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Only the task itself]]
+    // @tg: verifies:: [[openspec:search-query#Reach of tag and context operators#Tag on a subtask]]
+    it("offers -any and -self variants of tag: and context:", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work\n- [ ] d #home" },
+        settings: { defaultSection: "list", contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" }] },
+      });
+      const shownTop = () => h.titles().filter((t) => t !== "c");
+      await h.type(search(h), "-context-any:Work");
+      expect(shownTop()).toEqual(["d"]);
+      await h.type(search(h), "title:b context-self:Work");
+      expect(shownTop()).toEqual([]);
+      await h.type(search(h), "title:b tag:#work");
+      expect(shownTop()).toEqual(["b"]);
+      await h.type(search(h), "-tag:#work");
+      expect(shownTop()).toEqual(["b", "d"]);
+      await h.type(search(h), "-tag-any:#work");
+      expect(shownTop()).toEqual(["d"]);
       expect(problemLine(h)).toBeNull();
     });
 
@@ -254,7 +276,7 @@ describe("search query", () => {
       h.root.focus();
       await h.press("/");
       expect(operatorNames(h)).toEqual(expect.arrayContaining(["tag:", "list:", "status:", "is:", "has:", "date:", "title:", "repeat:"]));
-      expect(operatorNames(h).slice(0, 7)).toEqual(["tag:", "list:", "context:", "status:", "is:", "has:", "date:"]);
+      expect(operatorNames(h).slice(0, 7)).toEqual(["tag:", "list:", "context:", "tag-any:", "tag-self:", "context-any:", "context-self:"]);
       for (const desc of h.$$(".sx-header .sx-search-op-desc")) expect(text(desc)).not.toBe("");
       const entries = h.$$(".sx-header .sx-search-op");
       expect(text(entries[entries.length - 1])).toBe("Syntax help");
