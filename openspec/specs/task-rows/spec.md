@@ -568,7 +568,8 @@ NOT select it in another view that shows it too. Switching to another view and b
 keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
 every view, so turning it on again starts with nothing selected anywhere.
 
-The bar's "n selected" and the batch actions, from the bar or from the task menu of a selected row, SHALL cover
+The bar's "n selected" and the batch actions, from the bar, from the task menu of a selected row or by dragging the
+selection (see "Dragging a batch selection"), SHALL cover
 only the selected tasks that are rows of the current board's cards, collapsed cards and collapsed groups of completed
 tasks included, and the selected subtasks of such rows at any depth, also under a collapsed task. A selected task
 that the board no longer shows (because it was rescheduled with the usual task menu, or a filter or search hides it)
@@ -594,6 +595,11 @@ usual task menu SHALL leave the selection of every view.
 - **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected
 - **WHEN** the user searches for "apple"
 - **THEN** the bar shows "1 selected", and "Complete" completes only `apple`
+
+#### Scenario: Dragging skips tasks the board no longer shows
+- **GIVEN** batch mode is on in "All" with the tasks `apple pie`, `apple tart` and `bread` of `Home` selected, and a search for "apple"
+- **WHEN** the user drags `apple pie` onto the list `Work` in the sidebar
+- **THEN** `apple pie` and `apple tart` move to `Work` and `bread` stays in `Home`
 
 #### Scenario: Hidden tasks count again once shown
 - **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected, and a search for "apple"

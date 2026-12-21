@@ -1046,6 +1046,17 @@ describe("task rows", () => {
       expect(h.notices).toContain("Completed 1 task");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Dragging skips tasks the board no longer shows]]
+    it("drags only the selected tasks the board shows", async () => {
+      const h = await setup(opts({ Home: "- [ ] apple pie\n- [ ] apple tart\n- [ ] bread", Work: "" }));
+      await h.click(h.button("Batch"));
+      for (const t of ["apple pie", "apple tart", "bread"]) await h.click(line(h.row(t)));
+      await h.type(h.$(".sx-search") as HTMLInputElement, "apple");
+      await h.drag(h.row("apple pie"), h.railItem("Work"));
+      expect(h.lines("Work")).toEqual(["- [ ] apple pie", "- [ ] apple tart"]);
+      expect(h.lines("Home")).toEqual(["- [ ] bread"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Batch selection per view#Hidden tasks count again once shown]]
     it("counts a hidden selected task again once the board shows it", async () => {
       const h = await setup(opts({ Home: "- [ ] apple\n- [ ] bread" }));
