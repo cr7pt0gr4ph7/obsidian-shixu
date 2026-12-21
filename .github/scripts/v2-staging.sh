@@ -54,17 +54,38 @@ git config user.email >/dev/null || git config user.email '41898282+github-actio
 git fetch --quiet origin "+refs/heads/$BASE_BRANCH:refs/remotes/origin/$BASE_BRANCH"
 base_sha=$(git rev-parse "refs/remotes/origin/$BASE_BRANCH")
 
+log "Base: $BASE_BRANCH at $base_sha"
+
 # Open PRs against the base branch, not drafts, and only from branches of this repository: the conflict
 # resolver reads their code, and fork branches are not trusted with the workflow's write token.
-prs=$(gh api "repos/$REPO/pulls?state=open&base=$BASE_BRANCH&per_page=100" --jq \
-  "[.[] | select(.draft | not) | select(.head.repo.full_name == \"$REPO\")] | sort_by(.number) | .[]
-   | [.number, .head.sha, .head.ref, .title] | @tsv")
+pulls_endpoint="repos/$REPO/pulls?state=open&base=$BASE_BRANCH&per_page=100"
+log "::group::Retrieving open pull requests against $BASE_BRANCH"
+log "GET $pulls_endpoint"
+pulls_json=$(gh api "$pulls_endpoint")
+log "The API returned $(jq length <<<"$pulls_json") open pull request(s) against $BASE_BRANCH (at most 100 are read)."
+# Every PR the API returned, with whether it is taken and why not.
+jq -r --arg repo "$REPO" 'sort_by(.number) | .[]
+  | "#\(.number) \(.head.ref) @ \(.head.sha[0:8]) from \(.head.repo.full_name // "<deleted repository>")"
+    + " (draft: \(.draft), base: \(.base.ref)): "
+    + (if .draft then "skipped, draft"
+       elif (.head.repo.full_name // "") != $repo then "skipped, not a branch of \($repo)"
+       else "taken" end)
+    + " - \(.title)"' <<<"$pulls_json" >&2
+log "::endgroup::"
+prs=$(jq -r --arg repo "$REPO" \
+  '[.[] | select(.draft | not) | select(.head.repo.full_name == $repo)] | sort_by(.number) | .[]
+   | [.number, .head.sha, .head.ref, .title] | @tsv' <<<"$pulls_json")
 
 manifest="base $base_sha"$'\n'
+pr_count=0
+log "Pull requests that will be attempted to be merged into $STAGING_BRANCH, in this order:"
 while IFS=$'\t' read -r num sha ref title; do
   [[ -n "$num" ]] || continue
   manifest+="pr $num $sha"$'\n'
+  pr_count=$((pr_count + 1))
+  log "  #$num $ref @ ${sha:0:8} - $title"
 done <<<"$prs"
+(( pr_count > 0 )) || log "  (none)"
 
 # --- Restore the rerere cache ----------------------------------------------------------------------------------
 
