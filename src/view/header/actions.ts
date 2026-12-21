@@ -189,7 +189,7 @@ export function focusSearch(ctx: ShixuViewContext) {
 }
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
-// @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
+// @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
 

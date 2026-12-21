@@ -104,6 +104,8 @@ It also answers whether task rows show tags and list names (the header's tags an
 
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
 
+The context also tells the commands whether the sidebar is a drawer (`railDrawer`, set by the header's layout fit) and saves the drawer's pending edits before a task command acts, leaving the drawer open ([[src/view/context.svelte.ts#ShixuViewContext#savePendingEdits]]); see [[view#Commands]].
+
 The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
 
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `src/styles/` and is not part of the components.

@@ -151,7 +151,7 @@ function singleTaskMenu(ctx: ShixuViewContext, t: TaskNode, list: ListInfo, shel
  * Task menu of a row that is part of the batch selection: every action applies to all selected tasks, like the batch
  * bar's buttons, and ends batch mode. Actions for a single task ("Edit details", "Open file") are left out.
  */
-// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:66661459829f"}
 function batchTaskMenu(ctx: ShixuViewContext): Menu {
   const menu = new Menu();
   const tasks = batchTasks(ctx);
