@@ -186,6 +186,30 @@ export class ShixuSettingTab extends PluginSettingTab {
 
   private cleanups: (() => void)[] = [];
 
+  /** "Show usage hints" with the "Reset hints" button next to its toggle, which asks before resetting */
+  // @tg: implements:: [[openspec:settings#Usage hint settings]]
+  // @tg: implements:: [[decisions#Setting row with a toggle and a reset button]]
+  private hintDefinition(): SettingDefinition {
+    return {
+      id: "hints",
+      name: tr("settings.usageHints"),
+      desc: tr("settings.usageHintsDesc"),
+      render: (setting) => {
+        setting.addButton((button) =>
+          button.setButtonText(tr("settings.resetHints")).onClick(() => {
+            new ConfirmModal(this.app, {
+              title: tr("settings.resetHintsTitle"),
+              message: tr("settings.resetHintsConfirm"),
+              confirmText: tr("view.reset"),
+              onConfirm: () => this.plugin.hints.reset(),
+            }).open();
+          })
+        );
+        setting.addToggle((toggle) => toggle.setValue(this.plugin.settings.hints.enabled).onChange((on) => this.plugin.hints.setEnabled(on)));
+      },
+    };
+  }
+
   /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
   private compatPath: string[] = [];
 
@@ -260,6 +284,7 @@ export class ShixuSettingTab extends PluginSettingTab {
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
           },
+          this.hintDefinition(),
         ],
       },
       this.customizationDefinitions(),

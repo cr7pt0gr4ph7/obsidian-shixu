@@ -2,6 +2,7 @@
 // (starting while the circle still pops) and the rows below move up into its place. The task is completed and saved
 // at the click, but the store shows it as open until the animation has played, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
+import { reportToggle } from "../hints/report";
 import { Platform } from "obsidian";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
@@ -84,6 +85,7 @@ const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.s
 // @tg: implements:: [[openspec:task-rows#Checking animation]]
 export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: HTMLElement) {
   if (popping.has(id)) return;
+  reportToggle(ctx.store, id, "circle");
   if (!isOpen(ctx, id) || reducedMotion() || !platformChoiceApplies(ctx.store.getSettings().checkingAnimation, Platform.isMobile)) {
     void ctx.store.toggle(id);
     return;

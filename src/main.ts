@@ -30,6 +30,10 @@ import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type ShixuQueryApi } from "./query";
+import { HintManager } from "./hints/manager";
+import { HINTS } from "./hints/definitions";
+import { activeHints, setActiveHints } from "./hints/index";
+import { normalizeHintSettings } from "./hints/state";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
@@ -52,12 +56,17 @@ export default class ShixuPlugin extends Plugin {
   /** The ids of the commands `addCommands` added */
   private commandIds: string[] = [];
   private settingTab: ShixuSettingTab | null = null;
+  /** Usage hints: feature code reports events with `hints.events.trigger(name, data)` */
+  hints!: HintManager;
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
+    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
+    setActiveHints(this.hints);
+    this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
@@ -304,6 +313,7 @@ export default class ShixuPlugin extends Plugin {
     // Names saved by earlier versions are read as their new names; written with the next save of the settings
     settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
+    settings.hints = normalizeHintSettings(loaded.hints);
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
@@ -389,6 +399,8 @@ export default class ShixuPlugin extends Plugin {
   }
 
   onunload() {
+    this.hints?.dispose();
+    if (activeHints() === this.hints) setActiveHints(null);
     unregisterIcons(this.addedIcons);
     this.addedIcons = [];
     this.store?.writes.dispose();

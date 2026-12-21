@@ -209,6 +209,18 @@
       }
     ]
   },
+  "hints": {
+    "batchActions": "to apply “{{change}}” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once.",
+    "batchActionsMenu": "to apply “{{change}}” to several tasks at once, choose “Batch edit” in the ⋯ menu, select the tasks and choose the action once.",
+    "close": "Close",
+    "dontShowAgain": "Don't show again",
+    "gotIt": "Got it",
+    "keepOpen": "turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.",
+    "moveTo": "Move to {{list}}",
+    "pinFavorites": "you often switch between {{names}}. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar.",
+    "showMe": "Show me",
+    "tip": "Tip: {{text}}"
+  },
   "icon": {
     "award": "Achievements",
     "bookOpen": "Study",
@@ -443,7 +455,12 @@
     "listFiguresRemove": "Remove from all lists",
     "listFiguresDashboard": "Create list dashboard",
     "taskFolder": "Task folder",
-    "taskFolderDesc": "Folder for list Markdown files; each list is one <code>.md</code> file (use <code>/</code> for the vault root)"
+    "taskFolderDesc": "Folder for list Markdown files; each list is one <code>.md</code> file (use <code>/</code> for the vault root)",
+    "resetHints": "Reset hints",
+    "resetHintsConfirm": "Hints you dismissed or turned off will be shown again when they apply.",
+    "resetHintsTitle": "Reset hints?",
+    "usageHints": "Show usage hints",
+    "usageHintsDesc": "Now and then, point to a faster way of doing what you just did"
   },
   "stats": {
     "completedThisWeek": "Completed this week",

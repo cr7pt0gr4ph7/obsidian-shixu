@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts]
+openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints]
 ---
 # The Shixu view
 
@@ -374,6 +374,26 @@ An Obsidian notice "Saving changes to tasks…" with a spinner, shown while writ
 The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The plugin turns the store's `"writing"` event into the notice with [[src/savingNotice.ts#savingNotice]]: created with no timeout and closed when the writes are done, as a status region. See [[decisions#Saving indicator after one second]] and [[decisions#Saving indicator as an Obsidian notice]].
 
 - defines:: [[openspec:main-view#Progress indicator for slow saves]]
+
+## Usage hints
+
+Small cards that point to a faster way of doing what the user just did the slow way: batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites". Each shows only when its pattern happens, and most never to users who know the feature.
+
+Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[src/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[src/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key or its circle, with the change and its target; reported by [[src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[src/view/task/batchSelect.ts#setBatchMode]], [[src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[src/view/hints/report.ts#reportNav]]), and `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load). See [[decisions#Features report events, hints interpret them]].
+
+A hint ([[src/hints/definitions.ts#HintDefinition]]) names a detector for its trigger and, except for the batch actions hint (see [[decisions#The batch hint doesn't retire when batch mode is used]]), one for "known", built from [[src/hints/detectors.ts#once]], [[src/hints/detectors.ts#streak]], [[src/hints/detectors.ts#sequence]] and [[src/hints/detectors.ts#frequentSet]]; the first three hints are in [[src/hints/definitions.ts#HINTS]]. The [[src/hints/manager.ts#HintManager]] feeds every event to them, keeps the statuses and decides when a triggered hint shows: one card at a time, each hint once per session, three minutes after the last card closed, not while "Show usage hints" is off, and only in an open place of its kind (a host). See [[decisions#The manager decides when a match becomes a card]] and [[decisions#Hint statuses from two saved facts and one session fact]].
+
+The hosts are `HintHost.svelte`, mounted at the bottom of the view's main column (above the batch bar) and at the top of the "New task" dialog, above the title; they render `HintCard.svelte` and highlight the elements with the hint's `data-hint-target` for "Show me": the "Batch" button and the `⋯` button, or the "Keep open" toggle. A card in the view floats over the board from a host row of zero height, so it takes no space. The view's host shows nothing while a dialog covers the view. The batch hint names "Batch edit" in the `⋯` menu when the header has collapsed far enough to move "Batch" there.
+
+The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "提示：{{text}}") and shows the part before the text in bold; the hint texts themselves stay plain, since locale strings outside settings carry no markup.
+
+- defines:: [[openspec:usage-hints#Hint card]]
+- defines:: [[openspec:usage-hints#Hint statuses]]
+- defines:: [[openspec:usage-hints#Hint pacing]]
+- defines:: [[openspec:usage-hints#Known features retire hints]]
+- defines:: [[openspec:usage-hints#Batch actions hint]]
+- defines:: [[openspec:usage-hints#Keep open hint]]
+- defines:: [[openspec:usage-hints#Pin to favorites hint]]
 
 ## Phone layout
 

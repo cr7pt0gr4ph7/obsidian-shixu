@@ -138,6 +138,14 @@ Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte
 
 Realizes: [[view#Report]].
 
+## Usage hints
+
+A module apart from the view and the store, in `src/hints/`, that reads the events feature code reports and decides when to show a hint about a faster way of doing things. The plugin creates it on load as `plugin.hints`.
+
+The events are typed in [[src/hints/events.ts#HintEventMap]] and reach [[src/hints/manager.ts#HintManager]] through `plugin.hints.events`, or [[src/hints/index.ts#hintEvents]] from code without the plugin (the view, the store), which does nothing while no plugin is loaded. Hints are defined in [[src/hints/definitions.ts#HINTS]] with detectors from `src/hints/detectors.ts`; their saved statuses are in the `hints` setting ([[src/hints/state.ts#HintSettings]]). The view's part is `src/view/hints/`: the card and its hosts, and the helpers that report task changes and choices of lists and tags.
+
+Realizes: [[view#Usage hints]].
+
 ## Localization
 
 i18next with English and Chinese resources in `src/locales/`; the language is resolved once from Obsidian's locale. Code: [[src/i18n.ts#resolveLang]].

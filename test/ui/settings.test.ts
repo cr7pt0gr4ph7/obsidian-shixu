@@ -98,7 +98,7 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers Language, Default view, both folders, Default sort order and Auto-postpone under General", async () => {
+    it("offers Language, Default view, both folders, Default sort order, Auto-postpone and usage hints under General", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
@@ -109,6 +109,7 @@ describe("settings", () => {
         "Memo folder",
         "Default sort order",
         "Auto-postpone overdue tasks",
+        "Show usage hints",
       ]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
     });
