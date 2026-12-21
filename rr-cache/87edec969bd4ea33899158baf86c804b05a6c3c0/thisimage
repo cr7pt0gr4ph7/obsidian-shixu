@@ -10,7 +10,7 @@
   import { icon, tooltip } from "../attach";
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./dragDrop";
-  import { batchClick, batchMods, enterBatchWith, inCheckboxArea } from "./batchSelect";
+  import { batchClick, batchMods, enterBatchWith } from "./batchSelect";
   import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import { isPopping, toggleFromCircle } from "./checkPop";
@@ -99,13 +99,9 @@
     batchClick(ctx, t.id, rowEl, batchMods(ev, checkbox));
   }
 
-  // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
-  // toggles, even with the "Click selects only one task in batch mode" setting
   function onLineClick(ev: MouseEvent) {
     if (batchRow) {
-      const lineEl = rowEl.querySelector<HTMLElement>(":scope > .sx-task-line");
-      const box = lineEl?.querySelector<HTMLElement>(":scope > .sx-batch-chk");
-      toggleBatch(ev, !!lineEl && !!box && inCheckboxArea(lineEl, box, ev.clientX, ev.clientY));
+      toggleBatch(ev);
       return;
     }
     if (ev.shiftKey && !ctx.batchMode) {

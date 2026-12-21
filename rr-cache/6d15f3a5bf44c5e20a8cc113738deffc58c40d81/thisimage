@@ -505,6 +505,8 @@ have a border in its task's list color, as the circle it replaces has.
 - **GIVEN** a task in a list whose color is teal
 - **WHEN** the user turns batch mode on
 - **THEN** the task's row shows an unchecked checkbox with a teal border
+- **WHEN** the user checks it
+- **THEN** the checkbox is filled teal (unless "Fill checked batch checkboxes in the list color" is off on this device, see settings, "Customizations")
 
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
