@@ -968,7 +968,14 @@
     "blockNotToday": "今天不做",
     "blockMenu": "在建议中移动",
     "blockRemove": "从建议中移除",
-    "proposedTime": "建议时间"
+    "proposedTime": "建议时间",
+    "timeTooltip": "已用时间 / 预计时长",
+    "timeRow": "时间",
+    "estimate": "预计",
+    "spent": "已用",
+    "timeTotal": "含子事项共 {{time}}",
+    "invalidDuration": "请输入时长，例如 45m、1h30m 或 3 个番茄",
+    "plannedTime": "计划 {{time}}"
   },
   "history": {
     "deletedTasksHeading": "已删除的事项",
@@ -1049,14 +1056,7 @@
       "open": "未完成",
       "done": "已完成",
       "failed": "已失败"
-    },
-    "timeTooltip": "已用时间 / 预计时长",
-    "timeRow": "时间",
-    "estimate": "预计",
-    "spent": "已用",
-    "timeTotal": "含子事项共 {{time}}",
-    "invalidDuration": "请输入时长，例如 45m、1h30m 或 3 个番茄",
-    "plannedTime": "计划 {{time}}"
+    }
   },
   "focus": {
     "logHeading": "专注记录",
