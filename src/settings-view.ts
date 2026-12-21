@@ -503,6 +503,11 @@ export class ShixuSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
+        {
+          name: tr("settings.confirmSubtasksToTopLevel"),
+          desc: tr("settings.confirmSubtasksToTopLevelDesc"),
+          control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
+        },
       ],
     };
   }

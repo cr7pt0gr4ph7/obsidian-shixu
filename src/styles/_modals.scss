@@ -492,6 +492,41 @@
   }
 }
 
+// Subtasks a dragged batch selection would turn into top-level tasks
+.sx-subtask-list {
+  margin: 4px 0 10px;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sx-subtask-list-parent {
+  color: var(--text-faint);
+}
+
+.modal .sx-modal button.sx-subtask-list-more {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  height: auto;
+  color: var(--text-accent);
+  cursor: pointer;
+  font-size: inherit;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sx-modal-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
 .sx-modal button.sx-add-pill.is-on {
   background-color: rgba(0, 113, 227, 0.11) !important;
   color: #0071e3 !important;

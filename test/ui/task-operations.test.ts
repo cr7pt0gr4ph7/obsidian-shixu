@@ -1234,6 +1234,80 @@ describe("task operations", () => {
     });
   });
 
+  describe("dragging a batch selection", () => {
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
+    const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reorder the selection within a list]]
+    it("places the selected tasks together before the row they are dropped on, in display order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "list" } });
+      await select(h, "c", "a");
+      await h.drag(h.row("c"), line(h.row("d")));
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "- [ ] c", "- [ ] d"]);
+      expect(h.saved.sortMode).toBe("manual");
+      expect(h.ctx.batchMode).toBe(true);
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("places the selection before the first unselected task when dropped on a selected row, and at the end on the end zone", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("b")));
+      // Already in place: nothing changes
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Work'] .sx-task-drop-end")!);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reschedule the selection onto a day]]
+    it("reschedules the selection and places it in the day's order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06\n- [ ] y 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("y", tomorrow())));
+      expect(h.titles(tomorrow())).toEqual(["x", "a", "b", "y"]);
+      expect(h.lines("Home")).toEqual([
+        "- [ ] a 📅 2026-12-06 [postponed::1] [order::2]",
+        "- [ ] b 📅 2026-12-06 [postponed::1] [order::3]",
+        "- [ ] x 📅 2026-12-06 [order::1]",
+        "- [ ] y 📅 2026-12-06 [order::4]",
+      ]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("only reschedules a selection dropped on another day's card as a whole", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), tomorrow().querySelector(".sx-day-card-head")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-06 [postponed::1]", "- [ ] x 📅 2026-12-06"]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Selection onto a quadrant]]
+    it("gives every selected task the quadrant's priority in one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "quadrant" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), h.$(".sx-quad-card.q1")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes] [urgent::yes]", "- [ ] b [important::yes] [urgent::yes]", "- [ ] c"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Important & urgent"');
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    });
+  });
+
   describe("undo", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo#Batch undo]]
     it("restores both list files of a batch delete in one step", async () => {

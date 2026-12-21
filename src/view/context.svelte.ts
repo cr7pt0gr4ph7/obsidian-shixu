@@ -27,6 +27,8 @@ export class ShixuViewContext {
   readonly store: TaskStore;
   section: Section = $state("day");
   draggingTaskId: string | null = null;
+  /** While a batch selection is dragged (see dragDrop.ts): the tasks it moves, outermost only, in display order */
+  draggingGroup: string[] | null = null;
   /** The list being dragged by its sidebar entry or kanban column header (to reorder the lists) */
   draggingListName: string | null = null;
   activeListName: string | null = $state(null);

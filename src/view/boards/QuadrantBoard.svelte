@@ -17,6 +17,7 @@
   import { matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
   import { taskDropZone } from "../task/dragDrop";
+  import { runBatchOn } from "../task/batchSelect";
 
   // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:e4445e1a64de"}
   // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:e4445e1a64de"}
@@ -46,7 +47,11 @@
   });
 
   // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
-  async function ondrop(taskId: string, q: (typeof QUADS)[number]) {
+  async function ondrop(taskId: string, group: string[] | null, q: (typeof QUADS)[number]) {
+    if (group) {
+      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }), { keepBatch: true });
+      return;
+    }
     await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
     new Notice(tr("view.movedToQuadrant", { title: q.title }));
   }
@@ -62,7 +67,7 @@
 
 <div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
-    <div class="sx-quad-card {q.cls}" {@attach taskDropZone(ctx, (taskId) => void ondrop(taskId, q))}>
+    <div class="sx-quad-card {q.cls}" {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="sx-quad-head" oncontextmenu={(ev) => openSectionMenu(ev, () => add(q))}>
         {#if ctx.batchMode}
