@@ -1,0 +1,1106 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/sidebar/spec.md
+import { describe, expect, it } from "vitest";
+import { Harness, settle, setup, text } from "./harness";
+<<<<<<<
+import { DEFAULT_DELETED, deletedFile, flush } from "./history";
+=======
+import { setViewWidth } from "./dom";
+>>>>>>>
+
+/** Text of an entry's count badge, or null */
+const badge = (el: HTMLElement) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
+/** List selector of the open "New task" dialog */
+const listField = (h: Harness) => h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement;
+/** Label of a sidebar entry */
+const label = (el: Element) => el.querySelector(".sx-rail-label")?.textContent ?? "";
+/** Labels of the entries in "My lists" and in "Tags" */
+const lists = (h: Harness) => h.$$(".sx-rail-lists .sx-rail-item").map(label);
+const tags = (h: Harness) => h.$$(".sx-rail-tags .sx-rail-item").map(label);
+/** Entry of a list in "My lists" (not its copy in "My favorites") */
+const listItem = (h: Harness, name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
+/** Search button and filter box of a group ("My lists" or "Tags") */
+const searchToggle = (h: Harness, group: string) => h.byText(".sx-rail-group-row", group).querySelector(".sx-rail-search-toggle")!;
+const searchInput = (h: Harness, key: "lists" | "tags") => h.$(`.sx-rail-search[data-rail-search='${key}'] input`) as HTMLInputElement | null;
+
+describe("sidebar", () => {
+  describe("header", () => {
+    // @tg: verifies:: [[openspec:sidebar#Sidebar header#Quick add from the sidebar]]
+    it("opens the New task dialog from the + next to the plugin's name", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" } });
+      expect(text(h.$(".sx-logo"))).toBe("Shixu");
+      await h.click(h.$(".sx-logo-add")!);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar header]]
+    it("presets the shown list", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" } });
+      await h.click(h.railItem("Work"));
+      await h.click(h.$(".sx-logo-add")!);
+      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar header#Preset with the shown list]]
+    it("opens the New task dialog with the shown list Home", async () => {
+      const h = await setup({ files: { Inbox: "", Home: "- [ ] a" } });
+      await h.click(h.railItem("Home"));
+      await h.click(h.$(".sx-logo-add")!);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(listField(h).value).toBe("Home");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar header#Preset with the last list]]
+    it("opens the New task dialog with the list of the previous new task when no list is shown", async () => {
+      const h = await setup({ files: { Inbox: "", Errands: "" }, settings: { listOrder: ["Inbox", "Errands"] } });
+      await h.click(h.railItem("Matrix"));
+      await h.click(h.$(".sx-logo-add")!);
+      expect(listField(h).value).toBe("Inbox");
+      await h.change(listField(h), "Errands");
+      await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, "milk");
+      await h.click(h.button("Create task", h.modal.contentEl));
+      expect(h.lines("Errands")).toEqual(["- [ ] milk"]);
+      expect(h.modals).toHaveLength(0);
+
+      await h.click(h.$(".sx-logo-add")!);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(listField(h).value).toBe("Errands");
+    });
+  });
+
+  describe("section entries", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Switch section]]
+    it("shows the clicked section and marks its entry active", async () => {
+      const h = await setup();
+      expect(h.railItem("My day").classList).toContain("is-active");
+      await h.click(h.railItem("Matrix"));
+      expect(h.$(".sx-quad-grid")).not.toBeNull();
+      expect(h.railItem("Matrix").classList).toContain("is-active");
+      expect(h.$$(".sx-rail .sx-rail-item.is-active")).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Group headings]]
+    it("lists the sections under the headings Tasks, Notes, Planning and Insights", async () => {
+      const h = await setup();
+      const groups: Record<string, string[]> = {};
+      let group = "";
+      for (const el of h.$$(".sx-rail > *")) {
+        if (el.classList.contains("sx-rail-group-row")) break; // "My favorites" and the groups below it
+        if (el.classList.contains("sx-rail-group")) groups[(group = text(el))] = [];
+        else if (el.classList.contains("sx-rail-item")) groups[group].push(label(el));
+      }
+      expect(groups).toEqual({
+<<<<<<<
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Recently deleted"],
+        Notes: ["Memos"],
+        Planning: ["My day", "My week", "My month"],
+        Insights: ["Statistics", "Activity"],
+=======
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
+        Notes: ["Memos"],
+        Planning: ["My day", "My week", "My month", "Goals"],
+        Insights: ["Statistics"],
+>>>>>>>
+      });
+    });
+  });
+
+  describe("section counts", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Count of My day]]
+    it("counts open tasks on today and overdue ones in My day", async () => {
+      const h = await setup({
+        files: {
+          Home: [
+            "- [ ] one 📅 2026-12-05",
+            "- [ ] two 📅 2026-12-05",
+            "- [ ] overdue 📅 2026-12-01",
+            "- [x] done 📅 2026-12-05 ✅ 2026-12-05",
+            "- [ ] tomorrow 📅 2026-12-06",
+          ].join("\n"),
+        },
+        settings: { autoPostpone: false },
+      });
+      expect(badge(h.railItem("My day"))).toBe("3");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts]]
+    it("counts open top-level tasks per section and hides zero counts", async () => {
+      const h = await setup({
+        files: {
+          Home: [
+            "- [ ] undated",
+            "  - [ ] subtask",
+            "- [ ] important 📅 2026-12-09 [important::yes]",
+            "- [ ] urgent timed today 📅 2026-12-05 ⏰ 09:00 [urgent::yes]",
+            "- [ ] daily 📅 2026-12-07 🔁 every day",
+            "- [ ] starts later 🛫 2026-12-20",
+            "- [x] done 📅 2026-12-05 ✅ 2026-12-05 [important::yes]",
+          ].join("\n"),
+          "Shixu/Memos/a.md": "memo",
+          "Shixu/Memos/Ideas/b.md": "memo",
+        },
+      });
+      expect(badge(h.railItem("All"))).toBe("5");
+      expect(badge(h.railItem("Matrix"))).toBe("2");
+      expect(badge(h.railItem("Schedule"))).toBe("1");
+      expect(badge(h.railItem("Unscheduled"))).toBe("1");
+      expect(badge(h.railItem("My day"))).toBe("1");
+      expect(badge(h.railItem("Recurring"))).toBe("1");
+      expect(badge(h.railItem("Memos"))).toBe("2");
+      for (const s of ["My week", "My month", "Statistics"]) expect(badge(h.railItem(s)), s).toBeNull();
+
+      const empty = await setup({ files: { Home: "- [x] done ✅ 2026-12-01" } });
+      expect(badge(empty.railItem("All"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Counts of the task sections]]
+    it("counts the open top-level tasks of All, Matrix, Schedule, Unscheduled and Recurring", async () => {
+      const h = await setup({
+        now: "2026-12-18T10:00",
+        files: {
+          Home: [
+            "- [ ] A [important::yes]",
+            "- [ ] B 📅 2026-12-18 ⏰ 09:00",
+            "- [ ] C 📅 2026-12-20 🔁 every week",
+            "- [ ] D 🛫 2026-12-22",
+            "- [x] E ✅ 2026-12-17",
+          ].join("\n"),
+        },
+      });
+      const counts = Object.fromEntries(["All", "Matrix", "Schedule", "Unscheduled", "Recurring"].map((s) => [s, badge(h.railItem(s))]));
+      expect(counts).toEqual({ All: "4", Matrix: "1", Schedule: "1", Unscheduled: "1", Recurring: "1" });
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Subtasks are not counted]]
+    it("counts a task with two open subtasks once in All", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub 1\n  - [ ] sub 2" } });
+      expect(badge(h.railItem("All"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Memo count]]
+    it("counts the memos of the memo folder", async () => {
+      const h = await setup({ files: Object.fromEntries(["a", "b", "c", "Ideas/d", "Ideas/e"].map((n) => [`Shixu/Memos/${n}.md`, "memo"])) });
+      expect(badge(h.railItem("Memos"))).toBe("5");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Zero hidden]]
+    it("shows no badge on Recurring when no open task repeats", async () => {
+      const h = await setup({ files: { Home: "- [ ] once 📅 2026-12-07\n- [x] done 📅 2026-12-01 🔁 every day ✅ 2026-12-01" } });
+      expect(badge(h.railItem("All"))).toBe("1");
+      expect(h.railItem("Recurring").querySelector(".sx-rail-badge")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Sections without a count]]
+    it("never shows a badge on My week, My month, Statistics and Activity", async () => {
+      const h = await setup({
+        files: { Home: ["- [ ] today 📅 2026-12-05", "- [ ] this week 📅 2026-12-06", "- [ ] this month 📅 2026-12-20", "- [x] done 📅 2026-12-05 ✅ 2026-12-05"].join("\n") },
+      });
+      expect(badge(h.railItem("My day"))).toBe("1");
+      for (const s of ["My week", "My month", "Statistics", "Activity"]) expect(h.railItem(s).querySelector(".sx-rail-badge"), s).toBeNull();
+    });
+  });
+
+  describe("my lists", () => {
+    // @tg: verifies:: [[openspec:sidebar#My lists#Open a list]]
+    it("shows the clicked list and marks its entry active", async () => {
+      const h = await setup({ files: { Home: "- [ ] dishes", Work: "- [ ] report" } });
+      await h.click(h.railItem("Home"));
+      expect(h.titles()).toEqual(["dishes"]);
+      expect(h.railItem("Home").classList).toContain("is-active");
+      expect(h.railItem("Work").classList).not.toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists]]
+    it("shows icon in the list's color, name, open count, pin and ⋯ buttons; icon, right-click and ⋯ open dialogs and menus", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [x] c ✅ 2026-12-01", Work: "" }, settings: { listColors: { Home: "teal" } } });
+      const home = h.railItem("Home");
+      const ic = home.querySelector(".sx-list-ic")!;
+      expect(ic.classList).toContain("c-teal");
+      expect(ic.getAttribute("data-icon")).toBe("home");
+      expect(badge(home)).toBe("2");
+      expect(badge(h.railItem("Work"))).toBeNull();
+      expect(home.querySelector(".sx-rail-pin")).not.toBeNull();
+      expect(home.querySelector(".sx-rail-more")).not.toBeNull();
+
+      await h.click(ic);
+      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      h.modal.close();
+      expect(h.$(".sx-title")?.textContent).toBe("My day"); // the icon click doesn't open the list
+
+      await h.contextmenu(home);
+      expect(h.menu.titles()).toContain("Rename list");
+      await h.click(h.railItem("Home").querySelector(".sx-rail-more")!);
+      expect(h.menu.titles()).toContain("Delete list");
+
+      // The group header has buttons for search, tree display and "New list"
+      const head = h.byText(".sx-rail-group-row", "My lists");
+      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Collapse", "Search", "View as tree", "New list"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists]]
+    it("reorders lists by dragging and moves tasks dropped on a list", async () => {
+      const h = await setup({ files: { A: "- [ ] a1", B: "- [ ] b1", C: "- [ ] c1" } });
+      await h.drag(h.railItem("C"), h.railItem("A"));
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["C", "A", "B"]);
+
+      await h.click(h.railItem("All"));
+      await h.drag(h.row("a1"), h.railItem("B"));
+      expect(h.lines("B")).toEqual(["- [ ] b1", "- [ ] a1"]);
+      expect(h.lines("A")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists]]
+    it("highlights a list while a task is dragged over it", async () => {
+      const h = await setup({ files: { A: "- [ ] a1", B: "" } });
+      await h.click(h.railItem("A"));
+      const finish = await h.dragOver(h.row("a1"), h.railItem("B"));
+      expect(h.railItem("B").classList).toContain("is-drag-over");
+      await finish();
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#List entry]]
+    it("shows the list's icon in its color, its name and its open count; pin and ⋯ appear on hover", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] a\n- [ ] b\n- [ ] c\n  - [ ] sub\n- [x] done ✅ 2026-12-01" },
+        settings: { listColors: { Work: "red" }, listIcons: { Work: "briefcase" } },
+        width: 1200,
+      });
+      const work = listItem(h, "Work");
+      const ic = work.querySelector(".sx-list-ic")!;
+      expect(ic.classList).toContain("c-red");
+      expect(ic.getAttribute("data-icon")).toBe("briefcase");
+      expect(label(work)).toBe("Work");
+      expect(badge(work)).toBe("3");
+      // jsdom has no :hover; the buttons are hidden until the entry is hovered or has the focus
+      const pin = work.querySelector<HTMLElement>(".sx-rail-pin")!;
+      const more = work.querySelector<HTMLElement>(".sx-rail-more")!;
+      expect(getComputedStyle(pin).display).toBe("none");
+      expect(getComputedStyle(more).visibility).toBe("hidden");
+      more.focus();
+      expect(getComputedStyle(pin).display).not.toBe("none");
+      expect(getComputedStyle(more).visibility).toBe("visible");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#Pinned entry shows its pin]]
+    it("shows the pin of a pinned list without hovering", async () => {
+      const h = await setup({ files: { Work: "", Home: "" }, settings: { pinnedLists: ["Work"] }, width: 1200 });
+      const work = listItem(h, "Work");
+      expect(work.classList).toContain("is-pinned");
+      expect(getComputedStyle(work.querySelector(".sx-rail-pin")!).display).not.toBe("none");
+      expect(getComputedStyle(listItem(h, "Home").querySelector(".sx-rail-pin")!).display).toBe("none");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List appearance]]
+    it("opens List appearance for Work when its icon is clicked", async () => {
+      const h = await setup({ files: { Home: "", Work: "" } });
+      await h.click(listItem(h, "Work").querySelector(".sx-list-ic")!);
+      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.contentEl.textContent).toContain("Work");
+      expect(h.ctx.section).not.toBe("single-list");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#List menu]]
+    it("opens the list menu of Work on right-click and from its ⋯ button", async () => {
+      const h = await setup({ files: { Home: "", Work: "" } });
+      await h.contextmenu(listItem(h, "Work"));
+      const items = h.menu.titles();
+      expect(items).toEqual(expect.arrayContaining(["New task", "Rename list", "Delete list"]));
+      await h.click(listItem(h, "Work").querySelector(".sx-rail-more")!);
+      expect(h.menu.titles()).toEqual(items);
+      // the menu acts on Work
+      await h.chooseMenu("New task");
+      expect(listField(h).value).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#Reorder lists]]
+    it("moves Home before Inbox when dragged onto it, also in All", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w", Home: "- [ ] h" }, settings: { listOrder: ["Inbox", "Work", "Home"] } });
+      await h.drag(listItem(h, "Home"), listItem(h, "Inbox"));
+      expect(lists(h)).toEqual(["Home", "Inbox", "Work"]);
+      expect(h.saved.listOrder).toEqual(["Home", "Inbox", "Work"]);
+      await h.click(h.railItem("All"));
+      expect(h.$$(".sx-list-section").map((s) => s.dataset.list)).toEqual(["Home", "Inbox", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#Drop a task on a list]]
+    it("moves a task of Inbox dropped on Home in the sidebar to Home", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] call mum\n- [ ] stay", Home: "- [ ] dishes" } });
+      await h.click(h.railItem("Inbox"));
+      await h.drag(h.row("call mum"), listItem(h, "Home"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] stay"]);
+      expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] call mum"]);
+      expect(h.titles()).toEqual(["stay"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My lists#Group header buttons]]
+    it("has a search, a tree display and a New list button in the heading of My lists", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const head = h.byText(".sx-rail-group-row", "My lists");
+      const actions = h.$$(".sx-rail-group-actions button", head);
+      expect(actions.map((b) => b.getAttribute("aria-label"))).toEqual(["Search", "View as tree", "New list"]);
+      expect(actions[0].classList).toContain("sx-rail-search-toggle");
+      expect(actions[1].classList).toContain("sx-rail-tree-toggle");
+      await h.click(actions[2]);
+      expect(h.modal.titleEl.textContent).toBe("New list");
+    });
+  });
+
+  describe("list tree display", () => {
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Tree of nested lists]]
+    it("shows lists before folders, with nested lists indented below their folder", async () => {
+      const h = await setup({
+        files: { "Work/Projects": "- [ ] p", "Work/Admin": "- [ ] a\n- [ ] b", Inbox: "" },
+        settings: { listOrder: ["Work/Projects", "Inbox", "Work/Admin"], listTreeView: true },
+      });
+      const rows = h.$$(".sx-rail-lists .sx-rail-item");
+      expect(rows.map((r) => r.querySelector(".sx-rail-label")?.textContent)).toEqual(["Inbox", "Work", "Projects", "Admin"]);
+      expect(rows[1].classList).toContain("sx-rail-folder-item");
+      const depth = (r: HTMLElement) => r.querySelector<HTMLElement>(".sx-rail-left")!.style.getPropertyValue("--sx-depth");
+      expect(rows.map(depth)).toEqual(["0", "0", "1", "1"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display]]
+    it("counts a folder's open tasks, collapses it for the session and is saved as a setting", async () => {
+      const h = await setup({ files: { "Work/Projects": "- [ ] p", "Work/Admin": "- [ ] a\n- [ ] b", Inbox: "" } });
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox", "Work/Admin", "Work/Projects"]);
+      await h.click(h.$(".sx-rail-tree-toggle")!);
+      expect(h.saved.listTreeView).toBe(true);
+      const folder = h.$(".sx-rail-folder-item")!;
+      expect(badge(folder)).toBe("3");
+      await h.click(folder);
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox", "Work"]);
+      await h.closeView();
+      await h.openView();
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox", "Work", "Admin", "Projects"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Folder order]]
+    it("shows lists without a folder first, then the folders in the order of their first list", async () => {
+      const h = await setup({ files: { "B/x": "", "A/y": "", C: "" }, settings: { listOrder: ["B/x", "A/y", "C"], listTreeView: true } });
+      expect(lists(h)).toEqual(["C", "B", "x", "A", "y"]);
+      expect(h.$$(".sx-rail-lists .sx-rail-folder-item").map(label)).toEqual(["B", "A"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Folder count]]
+    it("shows the open tasks of all lists below a folder on its row", async () => {
+      const h = await setup({
+        files: { "Work/Projects": "- [ ] p1\n- [ ] p2\n- [x] p3 ✅ 2026-12-01", "Work/Admin/Tax": "- [ ] t" },
+        settings: { listTreeView: true },
+      });
+      const work = h.$$(".sx-rail-lists .sx-rail-folder-item").find((r) => label(r) === "Work")!;
+      expect(badge(work)).toBe("3");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Collapse a folder]]
+    it("hides and shows a folder's lists when its row is clicked", async () => {
+      const h = await setup({ files: { "Work/Projects": "", "Work/Admin": "", Inbox: "" }, settings: { listTreeView: true } });
+      expect(lists(h)).toEqual(["Inbox", "Work", "Admin", "Projects"]);
+      await h.click(h.$(".sx-rail-folder-item")!);
+      expect(lists(h)).toEqual(["Inbox", "Work"]);
+      expect(h.ctx.section).not.toBe("single-list");
+      await h.click(h.$(".sx-rail-folder-item")!);
+      expect(lists(h)).toEqual(["Inbox", "Work", "Admin", "Projects"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Flat display]]
+    it("shows the full list names in one flat list when tree display is off", async () => {
+      const h = await setup({ files: { Inbox: "", "Work/Projects": "" }, settings: { listTreeView: false } });
+      expect(lists(h)).toEqual(["Inbox", "Work/Projects"]);
+      expect(h.$(".sx-rail-lists .sx-rail-folder-item")).toBeNull();
+      const depth = (r: HTMLElement) => r.querySelector<HTMLElement>(".sx-rail-left")!.style.getPropertyValue("--sx-depth");
+      expect(h.$$(".sx-rail-lists .sx-rail-item").map(depth)).toEqual(["0", "0"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List tree display#Tree display is saved]]
+    it("still shows the lists as a tree after a restart", async () => {
+      const h = await setup({ files: { Inbox: "", "Work/Projects": "" } });
+      await h.click(h.$(".sx-rail-tree-toggle")!);
+      expect(lists(h)).toEqual(["Inbox", "Work", "Projects"]);
+      await h.restart();
+      expect(h.settings.listTreeView).toBe(true);
+      expect(lists(h)).toEqual(["Inbox", "Work", "Projects"]);
+    });
+  });
+
+  describe("tags", () => {
+    // @tg: verifies:: [[openspec:sidebar#Tags group#Tag counts]]
+    it("sorts tags by open count and hides a zero count", async () => {
+      const h = await setup({ files: { Home: "- [x] old #b ✅ 2026-12-01\n- [ ] one #a\n- [ ] two #a" } });
+      const tags = h.$$(".sx-rail-tags .sx-rail-item");
+      expect(tags.map((t) => t.querySelector(".sx-rail-label")?.textContent)).toEqual(["a", "b"]);
+      expect(tags.map(badge)).toEqual(["2", null]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags group]]
+    it("includes subtask tags, shows a hint without tags and offers pin and ⋯ menu", async () => {
+      const empty = await setup({ files: { Home: "- [ ] a" } });
+      expect(text(empty.$(".sx-rail-tags"))).toBe("No tags yet (type #tag in a task)");
+
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub #deep" } });
+      const tag = h.railItem("deep");
+      expect(badge(tag)).toBe("1");
+      expect(tag.querySelector(".sx-rail-pin")).not.toBeNull();
+      await h.click(tag.querySelector(".sx-rail-more")!);
+      expect(h.menu.titles()).toEqual(["Pin to favorites"]);
+      await h.chooseMenu("Pin to favorites");
+      await h.contextmenu(h.$(".sx-rail-tags .sx-rail-item")!);
+      expect(h.menu.titles()).toEqual(["Unpin from favorites"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags group#Tags of subtasks]]
+    it("lists a tag used only by an open subtask with 1", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child #deep" } });
+      expect(tags(h)).toEqual(["deep"]);
+      expect(badge(h.railItem("deep"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags group#Order by count and name]]
+    it("lists tags by open count, then by name", async () => {
+      const h = await setup({ files: { Home: "- [ ] one #b\n- [ ] two #a\n- [ ] three #c\n- [ ] four #c" } });
+      expect(tags(h)).toEqual(["c", "a", "b"]);
+      expect(h.$$(".sx-rail-tags .sx-rail-item").map(badge)).toEqual(["2", "1", "1"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags group#No tags]]
+    it("shows a hint when no task has a tag", async () => {
+      const h = await setup({ files: { Home: "- [ ] plain\n  - [ ] sub" } });
+      expect(h.$$(".sx-rail-tags .sx-rail-item")).toHaveLength(0);
+      expect(text(h.$(".sx-rail-tags"))).toBe("No tags yet (type #tag in a task)");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags group#Pin a tag]]
+    it("pins a tag with its pin button or its ⋯ menu and then offers Unpin from favorites", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work #home" } });
+      const tagItem = (name: string) => h.$(`.sx-rail-tags [data-rail-key="tags:tag:${name}"]`)!;
+
+      await h.click(tagItem("work").querySelector(".sx-rail-pin")!);
+      expect(favorites(h).map(label)).toEqual(["work"]);
+      expect(h.saved.pinnedTags).toEqual(["work"]);
+      await h.click(tagItem("work").querySelector(".sx-rail-more")!);
+      expect(h.menu.titles()).toEqual(["Unpin from favorites"]);
+
+      await h.click(tagItem("home").querySelector(".sx-rail-more")!);
+      await h.chooseMenu("Pin to favorites");
+      expect(favorites(h).map(label)).toEqual(["work", "home"]);
+      await h.contextmenu(tagItem("home"));
+      expect(h.menu.titles()).toEqual(["Unpin from favorites"]);
+    });
+  });
+
+  describe("tag tree display", () => {
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Nested tags]]
+    it("shows a group row for an unused parent path with its tags below", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #project/b" }, settings: { tagTreeView: true } });
+      const rows = h.$$(".sx-rail-tags .sx-rail-item");
+      expect(rows.map((r) => r.querySelector(".sx-rail-label")?.textContent)).toEqual(["project", "a", "b"]);
+      expect(rows[0].classList).toContain("sx-rail-tag-group");
+      expect(rows[0].dataset.railKey).toBeUndefined(); // not a tag itself
+      expect(rows[1].querySelector<HTMLElement>(".sx-rail-left")!.style.getPropertyValue("--sx-depth")).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display]]
+    it("puts tags without children before groups and collapses groups", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #area/x\n- [ ] b #solo\n- [ ] c #area/y" }, settings: { tagTreeView: true } });
+      const labels = () => h.$$(".sx-rail-tags .sx-rail-item").map((r) => r.querySelector(".sx-rail-label")?.textContent);
+      expect(labels()).toEqual(["solo", "area", "x", "y"]);
+      await h.click(h.$(".sx-rail-tag-chevron")!);
+      expect(labels()).toEqual(["solo", "area"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Tags before groups]]
+    it("shows tags without children before the groups", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #home\n- [ ] c #area/x" }, settings: { tagTreeView: true } });
+      expect(tags(h)[0]).toBe("home");
+      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label)).toEqual(["area", "project"]);
+      expect(tags(h)).toEqual(["home", "area", "x", "project", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Group order]]
+    it("places a group by the open count of its first tag", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #area/x\n- [ ] b #project/a\n- [ ] c #project/a" }, settings: { tagTreeView: true } });
+      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label)).toEqual(["project", "area"]);
+      expect(tags(h)).toEqual(["project", "a", "area", "x"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Collapse a tag group]]
+    it("hides and shows a group's tags when its row is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #project/b" }, settings: { tagTreeView: true } });
+      expect(tags(h)).toEqual(["project", "a", "b"]);
+      await h.click(h.$(".sx-rail-tags .sx-rail-tag-group")!);
+      expect(tags(h)).toEqual(["project"]);
+      expect(h.ctx.activeTag).toBeFalsy();
+      await h.click(h.$(".sx-rail-tags .sx-rail-tag-group")!);
+      expect(tags(h)).toEqual(["project", "a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Flat tags]]
+    it("lists nested tags by their full names without a group row when tree display is off", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #project/b" }, settings: { tagTreeView: false } });
+      expect(tags(h)).toEqual(["project/a", "project/b"]);
+      expect(h.$(".sx-rail-tags .sx-rail-tag-group")).toBeNull();
+    });
+  });
+
+  describe("my favorites", () => {
+    // @tg: verifies:: [[openspec:sidebar#My favorites#Pinned tag no longer in use]]
+    it("hides a pinned tag no task uses, but keeps it pinned", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #old" }, settings: { pinnedTags: ["old"] } });
+      const favLabels = () => favorites(h).map((r) => r.querySelector(".sx-rail-label")?.textContent);
+      expect(favLabels()).toEqual(["old"]);
+      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] a\n");
+      await h.store.load();
+      h.ctx.render();
+      expect(favLabels()).toEqual([]);
+      expect(h.settings.pinnedTags).toEqual(["old"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My favorites]]
+    it("shows pinned lists, then pinned tags, in pin order, and a hint when nothing is pinned", async () => {
+      const h = await setup({ files: { A: "- [ ] x #t1 #t2", B: "", C: "" } });
+      expect(text(h.byText(".sx-rail-empty-tag", /Nothing pinned yet/))).toMatch(/Nothing pinned yet/);
+      await h.click(h.railItem("t2").querySelector(".sx-rail-pin")!);
+      await h.click(h.railItem("C").querySelector(".sx-rail-pin")!);
+      await h.click(h.railItem("A").querySelector(".sx-rail-pin")!);
+      await h.click(h.railItem("t1").querySelector(".sx-rail-pin")!);
+      expect(favorites(h).map((r) => r.querySelector(".sx-rail-label")?.textContent)).toEqual(["C", "A", "t2", "t1"]);
+      expect(h.saved.pinnedLists).toEqual(["C", "A"]);
+      // favorites behave like the entries in My lists and Tags
+      await h.click(favorites(h)[0]);
+      expect(h.$(".sx-title")?.textContent).toBe("C");
+      await h.click(favorites(h)[2]);
+      expect(h.ctx.activeTag).toBe("t2");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My favorites#Lists before tags]]
+    it("shows the pinned lists before the pinned tags", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #urgent", Work: "" } });
+      await h.click(h.railItem("urgent").querySelector(".sx-rail-pin")!);
+      await h.click(listItem(h, "Home").querySelector(".sx-rail-pin")!);
+      await h.click(listItem(h, "Work").querySelector(".sx-rail-pin")!);
+      expect(favorites(h).map(label)).toEqual(["Home", "Work", "urgent"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My favorites#Favorite entries behave like the originals]]
+    it("shows the list Home when its entry in My favorites is clicked", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] in", Home: "- [ ] dishes" }, settings: { pinnedLists: ["Home"] } });
+      const fav = favorites(h)[0];
+      expect(label(fav)).toBe("Home");
+      await h.click(fav);
+      expect(h.$(".sx-title")?.textContent).toBe("Home");
+      expect(h.titles()).toEqual(["dishes"]);
+      expect(favorites(h)[0].classList).toContain("is-active");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My favorites#Deleted list]]
+    it("no longer shows a pinned list after it is deleted", async () => {
+      const h = await setup({ files: { Old: "- [ ] x", Home: "" }, settings: { pinnedLists: ["Old"] } });
+      expect(favorites(h).map(label)).toEqual(["Old"]);
+      await h.contextmenu(listItem(h, "Old"));
+      await h.chooseMenu("Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(lists(h)).toEqual(["Home"]);
+      expect(favorites(h)).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#My favorites#Nothing pinned]]
+    it("shows a hint when nothing is pinned", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" } });
+      expect(favorites(h)).toHaveLength(0);
+      expect(text(h.byText(".sx-rail-empty-tag", /Nothing pinned/))).toBe("Nothing pinned yet (right-click a list or tag → Pin to favorites)");
+    });
+  });
+
+  /** Entries of "My favorites" (between its heading and the "My lists" heading) */
+  function favorites(h: Harness): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    let el = h.byText(".sx-rail-group-row", "My favorites").nextElementSibling as HTMLElement | null;
+    while (el && !el.classList.contains("sx-rail-group-row")) {
+      if (el.classList.contains("sx-rail-item")) out.push(el);
+      el = el.nextElementSibling as HTMLElement | null;
+    }
+    return out;
+  }
+
+  describe("collapsible groups", () => {
+    // @tg: verifies:: [[openspec:sidebar#Collapsible groups#Collapse tags]]
+    it("hides the tags when the heading is clicked, also after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" } });
+      await h.click(h.byText(".sx-rail-group-toggle", "Tags"));
+      expect(h.$(".sx-rail-tags")).toBeNull();
+      expect(h.saved.collapsedRailGroups.tags).toBe(true);
+      await h.restart();
+      expect(h.$(".sx-rail-tags")).toBeNull();
+      await h.click(h.byText(".sx-rail-group-toggle", "Tags"));
+      expect(h.$(".sx-rail-tags")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Collapsible groups]]
+    it("collapses My favorites and My lists", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { pinnedLists: ["Home"] } });
+      expect(favorites(h)).toHaveLength(1);
+      await h.click(h.byText(".sx-rail-group-toggle", "My favorites"));
+      expect(favorites(h)).toHaveLength(0);
+      await h.click(h.byText(".sx-rail-group-toggle", "My lists"));
+      expect(h.$(".sx-rail-lists")).toBeNull();
+      expect(h.saved.collapsedRailGroups).toMatchObject({ favorites: true, lists: true });
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Collapsible groups#Expand again]]
+    it("shows the lists again when the heading of a collapsed My lists is clicked", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { collapsedRailGroups: { favorites: false, lists: true, tags: false } } });
+      expect(h.$(".sx-rail-lists")).toBeNull();
+      await h.click(h.byText(".sx-rail-group-toggle", "My lists"));
+      expect(lists(h)).toEqual(["Home", "Work"]);
+      expect(h.saved.collapsedRailGroups.lists).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Collapsible groups#Collapse favorites]]
+    it("hides the favorites when the heading of My favorites is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" }, settings: { pinnedLists: ["Home"], pinnedTags: ["x"] } });
+      expect(favorites(h).map(label)).toEqual(["Home", "x"]);
+      await h.click(h.byText(".sx-rail-group-toggle", "My favorites"));
+      expect(favorites(h)).toHaveLength(0);
+      expect(h.$(".sx-rail-empty-tag")).toBeNull();
+      expect(h.saved.collapsedRailGroups.favorites).toBe(true);
+      expect(lists(h)).toEqual(["Home"]); // the other groups stay open
+    });
+  });
+
+  describe("search", () => {
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search#Filter lists]]
+    it("filters lists by name, case-insensitively, keeping the focus in the box", async () => {
+      const h = await setup({ files: { Projects: "", "Side PROjects": "", Home: "" } });
+      await h.click(h.byText(".sx-rail-group-row", "My lists").querySelector(".sx-rail-search-toggle")!);
+      const input = h.$(".sx-rail-search[data-rail-search='lists'] input") as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+      await h.type(input, "pro");
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Projects", "Side PROjects"]);
+      expect(document.activeElement).toBe(input);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search]]
+    it("expands a collapsed group when its search opens and filters tags too", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #alpha #beta" }, settings: { collapsedRailGroups: { favorites: false, lists: false, tags: true } } });
+      await h.click(h.byText(".sx-rail-group-row", "Tags").querySelector(".sx-rail-search-toggle")!);
+      expect(h.saved.collapsedRailGroups.tags).toBe(false);
+      await h.type(h.$(".sx-rail-search[data-rail-search='tags'] input") as HTMLInputElement, "ALP");
+      expect(h.$$(".sx-rail-tags .sx-rail-item").map((r) => r.querySelector(".sx-rail-label")?.textContent)).toEqual(["alpha"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search#Search in a collapsed group]]
+    it("expands a collapsed Tags group and shows the filter box below its heading", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" }, settings: { collapsedRailGroups: { favorites: false, lists: false, tags: true } } });
+      expect(h.$(".sx-rail-tags")).toBeNull();
+      await h.click(searchToggle(h, "Tags"));
+      expect(h.$(".sx-rail-tags")).not.toBeNull();
+      expect(tags(h)).toEqual(["x"]);
+      const box = h.$(".sx-rail-search[data-rail-search='tags']")!;
+      expect(box.previousElementSibling).toBe(h.byText(".sx-rail-group-row", "Tags"));
+      expect(document.activeElement).toBe(searchInput(h, "tags"));
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search#Case-insensitive filter keeps focus]]
+    it("shows only tags containing wor for WOR and keeps the focus in the box", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work #homework #Worship #home" } });
+      await h.click(searchToggle(h, "Tags"));
+      const input = searchInput(h, "tags")!;
+      await h.type(input, "WOR");
+      expect(tags(h).sort()).toEqual(["Worship", "homework", "work"]);
+      expect(document.activeElement).toBe(searchInput(h, "tags"));
+      expect(searchInput(h, "tags")!.value).toBe("WOR");
+    });
+  });
+
+  describe("search results", () => {
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results#No match]]
+    it("shows a No matching lists row", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.click(h.byText(".sx-rail-group-row", "My lists").querySelector(".sx-rail-search-toggle")!);
+      await h.type(h.$(".sx-rail-search input") as HTMLInputElement, "zzz");
+      const row = h.$(".sx-rail-lists .sx-rail-no-match")!;
+      expect(text(row)).toBe("No matching lists");
+      expect(row.classList).toContain("sx-rail-item");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results]]
+    it("shows matches at their place in the tree with folders expanded; Escape closes the box and clears the filter", async () => {
+      const h = await setup({
+        files: { "Work/Projects": "", "Work/Admin": "", Inbox: "" },
+        settings: { listTreeView: true },
+      });
+      await h.click(h.$(".sx-rail-folder-item")!); // collapse Work
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox", "Work"]);
+      await h.click(h.byText(".sx-rail-group-row", "My lists").querySelector(".sx-rail-search-toggle")!);
+      const input = h.$(".sx-rail-search input") as HTMLInputElement;
+      await h.type(input, "proj");
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Work", "Projects"]);
+      await h.press("Escape", {}, input);
+      expect(h.$(".sx-rail-search")).toBeNull();
+      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox", "Work"]);
+
+      const tags = await setup({ files: { Home: "- [ ] a #x" } });
+      await tags.click(tags.byText(".sx-rail-group-row", "Tags").querySelector(".sx-rail-search-toggle")!);
+      await tags.type(tags.$(".sx-rail-search input") as HTMLInputElement, "nope");
+      expect(text(tags.$(".sx-rail-tags .sx-rail-no-match"))).toBe("No matching tags");
+      // the search button closes the box too
+      await tags.click(tags.byText(".sx-rail-group-row", "Tags").querySelector(".sx-rail-search-toggle")!);
+      expect(tags.$(".sx-rail-search")).toBeNull();
+      expect(tags.$$(".sx-rail-tags .sx-rail-item")).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results#Matches in the tree]]
+    it("shows a matching list below its folder, expanded although it was collapsed", async () => {
+      const h = await setup({ files: { "Work/Projects": "", "Work/Admin": "", Inbox: "" }, settings: { listTreeView: true } });
+      await h.click(h.$(".sx-rail-folder-item")!);
+      expect(lists(h)).toEqual(["Inbox", "Work"]);
+      await h.click(searchToggle(h, "My lists"));
+      await h.type(searchInput(h, "lists")!, "proj");
+      expect(lists(h)).toEqual(["Work", "Projects"]);
+      const rows = h.$$(".sx-rail-lists .sx-rail-item");
+      expect(rows[0].classList).toContain("sx-rail-folder-item");
+      expect(rows[1].querySelector<HTMLElement>(".sx-rail-left")!.style.getPropertyValue("--sx-depth")).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results#Matching tags in the tree]]
+    it("shows only the matching tag below its expanded group", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/alpha #project/beta" }, settings: { tagTreeView: true } });
+      await h.click(h.$(".sx-rail-tag-chevron")!); // collapse the group first
+      expect(tags(h)).toEqual(["project"]);
+      await h.click(searchToggle(h, "Tags"));
+      await h.type(searchInput(h, "tags")!, "alp");
+      expect(tags(h)).toEqual(["project", "alpha"]);
+      expect(h.$$(".sx-rail-tags .sx-rail-item")[0].classList).toContain("sx-rail-tag-group");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results#No matching tags]]
+    it("shows a No matching tags row styled like a tag entry", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x" }, width: 1200 });
+      // jsdom has no layout: compare the styles that make up the height
+      const box = (el: Element) => {
+        const cs = getComputedStyle(el);
+        return [cs.paddingTop, cs.paddingBottom, cs.fontSize, cs.lineHeight, cs.minHeight, cs.height];
+      };
+      const entryBox = box(h.$(".sx-rail-tags .sx-rail-item")!);
+      await h.click(searchToggle(h, "Tags"));
+      await h.type(searchInput(h, "tags")!, "nothing");
+      const row = h.$(".sx-rail-tags .sx-rail-no-match")!;
+      expect(text(row)).toBe("No matching tags");
+      expect(h.$$(".sx-rail-tags .sx-rail-item")).toEqual([row]);
+      expect(box(row)).toEqual(entryBox);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar search results#Close the search]]
+    it("closes the list search and shows all lists again on Escape or a click on the search button", async () => {
+      const h = await setup({ files: { Projects: "", Home: "", Work: "" } });
+      const all = lists(h);
+      for (const close of ["Escape", "button"]) {
+        await h.click(searchToggle(h, "My lists"));
+        await h.type(searchInput(h, "lists")!, "pro");
+        expect(lists(h), close).toEqual(["Projects"]);
+        if (close === "Escape") await h.press("Escape", {}, searchInput(h, "lists")!);
+        else await h.click(searchToggle(h, "My lists"));
+        expect(searchInput(h, "lists"), close).toBeNull();
+        expect(lists(h), close).toEqual(all);
+      }
+      // opening the search again starts with an empty box
+      await h.click(searchToggle(h, "My lists"));
+      expect(searchInput(h, "lists")!.value).toBe("");
+      expect(lists(h)).toEqual(all);
+    });
+  });
+
+  describe("stable position when favorites change", () => {
+    // @tg: verifies:: [[openspec:sidebar#Stable position when favorites change#Pin from far down the list]]
+    it("keeps the pinned entry at the same place on screen", async () => {
+      const h = await setup({
+        files: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`L${String(i).padStart(2, "0")}`, ""])),
+        settings: { pinnedLists: ["L00"] },
+      });
+      const restore = fakeRailLayout();
+      try {
+        const rail = h.$(".sx-rail")!;
+        rail.scrollTop = 600;
+        const entry = () => h.$(`[data-rail-key="lists:list:L25"]`)!;
+        const before = entry().getBoundingClientRect().top;
+        await h.click(entry().querySelector(".sx-rail-pin")!);
+        expect(favorites(h)).toHaveLength(2); // "My favorites" grew by one row
+        expect(entry().getBoundingClientRect().top).toBe(before);
+        expect(h.$(".sx-rail")!.scrollTop).toBe(630);
+      } finally {
+        restore();
+      }
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Stable position when favorites change#Unpin from far down the list]]
+    it("keeps the unpinned entry at the same place on screen", async () => {
+      const h = await setup({
+        files: Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`L${String(i).padStart(2, "0")}`, ""])),
+        settings: { pinnedLists: ["L00", "L25"] },
+      });
+      const restore = fakeRailLayout();
+      try {
+        const rail = h.$(".sx-rail")!;
+        rail.scrollTop = 600;
+        const entry = () => h.$(`.sx-rail-lists [data-rail-key="lists:list:L25"]`)!;
+        const before = entry().getBoundingClientRect().top;
+        await h.click(entry().querySelector(".sx-rail-pin")!);
+        expect(favorites(h).map(label)).toEqual(["L00"]); // "My favorites" shrank by one row
+        expect(entry().getBoundingClientRect().top).toBe(before);
+        expect(h.$(".sx-rail")!.scrollTop).toBe(570);
+      } finally {
+        restore();
+      }
+    });
+  });
+
+  /**
+   * jsdom has no layout: give every direct child of the sidebar a height of 30 px, stacked from the top, and make
+   * the sidebar 300 px high and scrollable.
+   */
+  function fakeRailLayout() {
+    const proto = Element.prototype;
+    const orig = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function (this: Element) {
+      const rail = this.closest(".sx-rail") as HTMLElement | null;
+      if (!rail || this === rail) return orig.call(this);
+      let child: Element | null = this;
+      while (child && child.parentElement !== rail) child = child.parentElement;
+      const idx = child ? [...rail.children].indexOf(child) : 0;
+      const top = idx * 30 - rail.scrollTop;
+      return { top, bottom: top + 30, left: 0, right: 196, width: 196, height: 30, x: 0, y: top, toJSON() {} } as DOMRect;
+    };
+    const sh = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    const ch = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("sx-rail") ? this.children.length * 30 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("sx-rail") ? 300 : 0;
+      },
+    });
+    return () => {
+      proto.getBoundingClientRect = orig;
+      if (sh) Object.defineProperty(HTMLElement.prototype, "scrollHeight", sh);
+      if (ch) Object.defineProperty(HTMLElement.prototype, "clientHeight", ch);
+    };
+  }
+
+  describe("resizable", () => {
+    // @tg: verifies:: [[openspec:sidebar#Resizable sidebar#Reset the width]]
+    it("restores the default width of 196 pixels on double-click", async () => {
+      const h = await setup({ settings: { railWidth: 300 } });
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("300px");
+      await h.dblclick(h.$(".sx-rail-resizer")!);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("196px");
+      expect(h.saved.railWidth).toBe(196);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Resizable sidebar]]
+    it("resizes between 150 and 480 pixels by dragging and saves the width", async () => {
+      const h = await setup();
+      const pointer = railBorder(h);
+      pointer("pointerdown", 196);
+      pointer("pointermove", 296);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("296px");
+      pointer("pointermove", 1000);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("480px");
+      pointer("pointermove", 0);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("150px");
+      pointer("pointermove", 246);
+      pointer("pointerup", 246);
+      await h.press("Shift", {}, h.root); // let pending saves run
+      expect(h.saved.railWidth).toBe(246);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Resizable sidebar#Resize within limits]]
+    it("stops at 150 pixels when dragged to 100 and at 480 pixels when dragged to 600", async () => {
+      const h = await setup();
+      const pointer = railBorder(h);
+      pointer("pointerdown", 196);
+      pointer("pointermove", 100);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("150px");
+      pointer("pointermove", 600);
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("480px");
+      pointer("pointerup", 600);
+      await settle();
+      expect(h.saved.railWidth).toBe(480);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Resizable sidebar#Width is saved]]
+    it("keeps a width of 260 pixels after a restart", async () => {
+      const h = await setup();
+      const pointer = railBorder(h);
+      pointer("pointerdown", 196);
+      pointer("pointermove", 260);
+      pointer("pointerup", 260);
+      await settle();
+      expect(h.saved.railWidth).toBe(260);
+      await h.restart();
+      expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+    });
+  });
+
+  /** Pointer events on the sidebar's right border, at a horizontal position (the sidebar starts at 0 and is 196 px wide) */
+  function railBorder(h: Harness) {
+    const rail = h.$(".sx-rail")!;
+    rail.getBoundingClientRect = () => ({ width: 196, height: 600, top: 0, left: 0, right: 196, bottom: 600, x: 0, y: 0, toJSON() {} }) as DOMRect;
+    const handle = h.$(".sx-rail-resizer")!;
+    return (type: string, clientX: number) => {
+      const ev = new MouseEvent(type, { clientX, button: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(ev, "pointerId", { value: 1 });
+      handle.dispatchEvent(ev);
+    };
+  }
+
+  describe("settings button", () => {
+    // @tg: verifies:: [[openspec:sidebar#Settings button#Open the settings]]
+    it("opens Obsidian's settings on the plugin's tab", async () => {
+      const h = await setup();
+      await h.click(h.$(".sx-rail-foot .sx-rail-settings")!);
+      expect(h.app.setting.opened).toBe(true);
+      expect(h.app.setting.tabId).toBe("shixu");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Settings button#Always visible]]
+    it("keeps the gear at the bottom of the sidebar below a long list of tags", async () => {
+      const many = Array.from({ length: 60 }, (_, i) => `#tag${i}`).join(" ");
+      const h = await setup({ files: { Home: `- [ ] a ${many}` }, width: 1200 });
+      expect(h.$$(".sx-rail-tags .sx-rail-item")).toHaveLength(60);
+      const rail = h.$(".sx-rail")!;
+      const foot = h.$(".sx-rail-foot")!;
+      expect(rail.lastElementChild).toBe(foot);
+      expect(foot.querySelector(".sx-rail-settings")).not.toBeNull();
+      // jsdom has no layout: the footer sticks to the bottom of the scrolling sidebar
+      const cs = getComputedStyle(foot);
+      expect(cs.position).toBe("sticky");
+      expect(cs.bottom).toBe("-12px");
+      expect(cs.zIndex).toBe("1");
+      rail.scrollTop = 10000;
+      await h.click(foot.querySelector(".sx-rail-settings")!);
+      expect(h.app.setting.opened).toBe(true);
+    });
+  });
+
+  describe("goals entry", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Open Goals]]
+    it("shows the goals and marks the entry Goals", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Ship v2.md": "" } });
+      await h.click(h.railItem("Goals"));
+      expect(h.$(".sx-goals")).not.toBeNull();
+      expect(h.railItem("Goals").classList.contains("is-active")).toBe(true);
+    });
+  });
+
+  describe("goal count", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Goal count]]
+    it("counts the active goals", async () => {
+      const g = (n: string, fm = "") => [`Shixu/Goals/${n}.md`, fm ? `---\n${fm}\n---\n` : ""];
+      const h = await setup({ files: Object.fromEntries([g("A"), g("B"), g("C"), g("D", "state: reached"), g("E", "state: dropped")]) });
+      expect(badge(h.railItem("Goals"))).toBe("3");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Section counts#No active goal]]
+    it("shows no badge without an active goal", async () => {
+      const h = await setup({ files: { "Shixu/Goals/D.md": "---\nstate: reached\n---\n" } });
+      expect(badge(h.railItem("Goals"))).toBeNull();
+    });
+  });
+});
+
+describe("sidebar: hiding", () => {
+  const shownRail = (h: Harness) => !!h.$(".sx-rail");
+  const handle = (h: Harness) => h.$(".sx-rail-handle");
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Hide and show on desktop]]
+  it("hides the sidebar on desktop and shows it again with its previous width", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { railWidth: 260 } });
+    expect(shownRail(h)).toBe(true);
+    await h.runCommand("Toggle sidebar");
+    expect(shownRail(h)).toBe(false);
+    expect(h.$(".sx-rail-resizer")).toBeNull();
+    expect(handle(h)).not.toBeNull();
+    // the board takes the rest of the width
+    expect(h.root.firstElementChild).toBe(handle(h));
+    expect(h.saved.sidebarHidden).toBe(true);
+    await h.runCommand("Toggle sidebar");
+    expect(shownRail(h)).toBe(true);
+    expect(handle(h)).toBeNull();
+    expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+    expect(h.saved.sidebarHidden).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Show from the edge handle]]
+  it("shows the sidebar again when the edge handle is clicked", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { sidebarHidden: true } });
+    expect(shownRail(h)).toBe(false);
+    expect(handle(h)!.getAttribute("aria-label")).toBe("Show sidebar");
+    await h.click(handle(h)!);
+    expect(shownRail(h)).toBe(true);
+    expect(h.saved.sidebarHidden).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Remembered]]
+  it("keeps the sidebar hidden after a restart", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.runCommand("Toggle sidebar");
+    await h.restart();
+    expect(shownRail(h)).toBe(false);
+    expect(handle(h)).not.toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Phone layout]]
+  it("opens and closes the drawer in the phone layout and saves nothing", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, coarse: true, width: 400 });
+    const saves = h.data.saves;
+    expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
+    await h.runCommand("Toggle sidebar");
+    expect(h.$(".sx-rail")!.classList).toContain("is-mobile-open");
+    await h.runCommand("Toggle sidebar");
+    expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
+    expect(h.data.saves).toBe(saves);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Hidden state does not affect the phone layout]]
+  it("ignores the hidden state in the phone layout", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { sidebarHidden: true } });
+    expect(handle(h)).not.toBeNull();
+    // the view becomes 400 pixels wide
+    setViewWidth(400);
+    h.ctx.refresh();
+    await settle();
+    expect(handle(h)).toBeNull();
+    expect(shownRail(h)).toBe(true);
+    await h.click(h.$(".sx-mobile-menu-btn")!);
+    expect(h.$(".sx-rail")!.classList).toContain("is-mobile-open");
+  });
+});
+
+describe("sidebar: Recently deleted", () => {
+  // @tg: verifies:: [[openspec:sidebar#Section counts#Count of Recently deleted]]
+  it("counts the kept tasks it shows", async () => {
+    const h = await setup({ open: false, now: "2026-12-20T10:00", settings: { keepDeletedTasks: "30" } });
+    h.vault.seedHidden(
+      DEFAULT_DELETED,
+      deletedFile([
+        ["2026-11-01 10:00", "Home", ["- [ ] old"]],
+        ["2026-12-19 10:00", "Home", ["- [x] a ✅ 2026-12-19"]],
+        ["2026-12-19 11:00", "Home", ["- [ ] b"]],
+      ])
+    );
+    await h.openView();
+    await flush(h);
+    expect(badge(h.railItem("Recently deleted"))).toBe("2");
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Section counts#Recently deleted without a badge]]
+  it("shows no badge while no task is kept", async () => {
+    const h = await setup();
+    await flush(h);
+    expect(badge(h.railItem("Recently deleted"))).toBeNull();
+  });
+});
