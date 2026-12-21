@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/sidebar/spec.md
 import { describe, expect, it } from "vitest";
 import { Harness, settle, setup, text } from "./harness";
+import { setViewWidth } from "./dom";
 
 /** Text of an entry's count badge, or null */
 const badge = (el: HTMLElement) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
@@ -972,5 +973,73 @@ describe("sidebar", () => {
       await h.click(foot.querySelector(".sx-rail-settings")!);
       expect(h.app.setting.opened).toBe(true);
     });
+  });
+});
+
+describe("sidebar: hiding", () => {
+  const shownRail = (h: Harness) => !!h.$(".sx-rail");
+  const handle = (h: Harness) => h.$(".sx-rail-handle");
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Hide and show on desktop]]
+  it("hides the sidebar on desktop and shows it again with its previous width", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { railWidth: 260 } });
+    expect(shownRail(h)).toBe(true);
+    await h.runCommand("Toggle sidebar");
+    expect(shownRail(h)).toBe(false);
+    expect(h.$(".sx-rail-resizer")).toBeNull();
+    expect(handle(h)).not.toBeNull();
+    // the board takes the rest of the width
+    expect(h.root.firstElementChild).toBe(handle(h));
+    expect(h.saved.sidebarHidden).toBe(true);
+    await h.runCommand("Toggle sidebar");
+    expect(shownRail(h)).toBe(true);
+    expect(handle(h)).toBeNull();
+    expect(h.$(".sx-rail")!.style.getPropertyValue("--sx-rail-width")).toBe("260px");
+    expect(h.saved.sidebarHidden).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Show from the edge handle]]
+  it("shows the sidebar again when the edge handle is clicked", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { sidebarHidden: true } });
+    expect(shownRail(h)).toBe(false);
+    expect(handle(h)!.getAttribute("aria-label")).toBe("Show sidebar");
+    await h.click(handle(h)!);
+    expect(shownRail(h)).toBe(true);
+    expect(h.saved.sidebarHidden).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Remembered]]
+  it("keeps the sidebar hidden after a restart", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.runCommand("Toggle sidebar");
+    await h.restart();
+    expect(shownRail(h)).toBe(false);
+    expect(handle(h)).not.toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Phone layout]]
+  it("opens and closes the drawer in the phone layout and saves nothing", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, coarse: true, width: 400 });
+    const saves = h.data.saves;
+    expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
+    await h.runCommand("Toggle sidebar");
+    expect(h.$(".sx-rail")!.classList).toContain("is-mobile-open");
+    await h.runCommand("Toggle sidebar");
+    expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
+    expect(h.data.saves).toBe(saves);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Hiding the sidebar#Hidden state does not affect the phone layout]]
+  it("ignores the hidden state in the phone layout", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { sidebarHidden: true } });
+    expect(handle(h)).not.toBeNull();
+    // the view becomes 400 pixels wide
+    setViewWidth(400);
+    h.ctx.refresh();
+    await settle();
+    expect(handle(h)).toBeNull();
+    expect(shownRail(h)).toBe(true);
+    await h.click(h.$(".sx-mobile-menu-btn")!);
+    expect(h.$(".sx-rail")!.classList).toContain("is-mobile-open");
   });
 });

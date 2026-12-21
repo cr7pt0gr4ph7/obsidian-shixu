@@ -112,6 +112,10 @@ export class Harness {
     return cmd;
   }
 
+  /**
+   * Run a command as the command palette or a hotkey does: a command with a check runs only if it is available, and
+   * `runCommand` throws if it is not (use `pressHotkey` for a hotkey that does nothing then)
+   */
   async runCommand(name: string) {
     const cmd = this.command(name);
     if (cmd.checkCallback) {
@@ -126,6 +130,28 @@ export class Harness {
     const cmd = this.app.__commands.find((c) => c.name === name || c.id === name);
     if (!cmd) return false;
     return cmd.checkCallback ? cmd.checkCallback(true) !== false : true;
+  }
+
+  /** A hotkey bound to a command: runs it if it is available, like Obsidian's keymap, and returns whether it ran */
+  async pressHotkey(name: string): Promise<boolean> {
+    const cmd = this.command(name);
+    let ran = true;
+    if (!cmd.checkCallback) await cmd.callback?.();
+    else if (cmd.checkCallback(true)) cmd.checkCallback(false);
+    else ran = false;
+    await settle();
+    return ran;
+  }
+
+  /** Whether a command is offered in the command palette now */
+  available(name: string): boolean {
+    const cmd = this.command(name);
+    return cmd.checkCallback ? !!cmd.checkCallback(true) : true;
+  }
+
+  /** The names of the plugin's commands the command palette offers now */
+  get palette(): string[] {
+    return this.app.__commands.filter((c) => (c.checkCallback ? !!c.checkCallback(true) : true)).map((c) => c.name);
   }
 
   async openView() {

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { css, MEMOS, setup, settle, text } from "./harness";
+import { css, MEMOS, setup, settle, text, type Harness } from "./harness";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
+
+/** Another tab (e.g. a note) becomes active: the Shixu view is now a background tab */
+const activateOther = (h: Harness) => h.app.workspace.setActiveLeaf(h.app.workspace.getLeaf("tab"));
 
 describe("main view", () => {
   describe("opening the view", () => {
@@ -40,6 +43,9 @@ describe("main view", () => {
           "Open My month",
           "Open schedule timeline",
           "Open statistics & review",
+          "Open Unscheduled",
+          "Open Recurring",
+          "Open Memos",
         ])
       );
       expect(h.leaf).toBeNull();
@@ -97,6 +103,20 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: section === "My day" ? "all" : "day" } });
       await h.runCommand(id);
       expect(h.$(".sx-rail-item.is-active .sx-rail-label")?.textContent).toBe(section);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Unscheduled, Recurring and Memos]]
+    it.each([
+      ["Open Unscheduled", "Unscheduled"],
+      ["Open Recurring", "Recurring"],
+      ["Open Memos", "Memos"],
+    ])("%s shows %s", async (command, section) => {
+      const h = await setup({ files: { Home: "- [ ] a" } });
+      activateOther(h);
+      await h.runCommand(command);
+      expect(h.app.workspace.activeLeaf).toBe(h.leaf);
+      expect(h.$(".sx-rail-item.is-active .sx-rail-label")?.textContent).toBe(section);
+      expect(h.$(".sx-title")?.textContent).toBe(section);
     });
 
     // @tg: verifies:: [[openspec:main-view#Opening the view#Only one view]]

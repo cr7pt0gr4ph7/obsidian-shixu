@@ -840,3 +840,26 @@
     bottom: -1px;
   }
 }
+
+// The handle at the view's left edge that shows the sidebar again while "Toggle sidebar" hides it (desktop layout only;
+// the phone layout always has the drawer)
+.sx-rail-handle {
+  flex: 0 0 12px;
+  width: 12px;
+  align-self: stretch;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-right: 1px solid var(--sx-border);
+  cursor: e-resize;
+  transition: background 0.14s ease;
+  &:hover {
+    background: var(--sx-primary-soft);
+  }
+  @include rail-drawer-desc {
+    display: none !important;
+  }
+}

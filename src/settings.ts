@@ -102,6 +102,8 @@ export interface ShixuSettings {
   tagTreeView: boolean;
   daySpan: 1 | 3 | 7;
   railWidth: number;
+  /** Whether the "Toggle sidebar" command hid the sidebar in the desktop layout (no effect in the phone layout) */
+  sidebarHidden: boolean;
   fieldNames: FieldNames;
   /** Frontmatter property that holds a list's icon */
   listIconField: string;
@@ -204,6 +206,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
+  sidebarHidden: false,
   collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
   batchSelectionScope: "view",

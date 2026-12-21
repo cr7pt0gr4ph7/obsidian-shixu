@@ -12,11 +12,11 @@
   import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
   import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
-  import { clampRailWidth } from "../rail/rail";
+  import { clampRailWidth, RAIL_HANDLE_WIDTH } from "../rail/rail";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
-    copyMonthlyReport,
+    copyShownMonthReport,
     cycleSortMode,
     moveMonth,
     movePlan,
@@ -26,6 +26,8 @@
     setHideDone,
     sortLabel,
     toggleBatchMode,
+    toggleBoardLayout,
+    hasBatchButton,
     hasTaskGroups,
     toggleGroupTasks,
     toggleRowTags,
@@ -76,12 +78,17 @@
     // A view that isn't laid out (a background tab) has nothing to measure: wait until it is shown
     if (ctx.contentEl.clientWidth === 0) {
       breakpoints = null;
+      // Phones get the drawer from the window's width alone
+      ctx.railDrawer = isPhoneWindow(el);
       return;
     }
     if (remeasure || !breakpoints) breakpoints = measureHeader(el);
     // The width the sidebar has now, not the saved one: while it is dragged, only the CSS variable follows
     const railWidth = currentRailWidth(ctx.contentEl.querySelector(".sx-rail"), clampRailWidth(ctx.store.getSettings().railWidth));
-    const { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
+    let { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
+    // A hidden sidebar leaves its width to the header, unless the sidebar is a drawer, where hiding it has no effect
+    if (!drawer && untrack(() => ctx.sidebarHidden())) ({ level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, RAIL_HANDLE_WIDTH, false));
+    ctx.railDrawer = drawer;
     compact = level;
     // A drawer left open would cover the board once the sidebar is shown beside it again
     if (!drawer && untrack(() => ctx.mobileNavOpen)) ctx.mobileNavOpen = false;
@@ -123,12 +130,8 @@
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:3300b303d052"}
-  async function toggleLayout() {
-    ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
-    await ctx.saveSettings();
-    ctx.render();
-  }
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:008d4d895398"}
+  const toggleLayout = () => toggleBoardLayout(ctx);
 
   // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:3300b303d052"}
   function toggleMobileSearch() {
@@ -196,7 +199,7 @@
       {@render navBtn("‹", () => moveMonth(ctx, -1))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
       {@render navBtn("›", () => moveMonth(ctx, 1))}
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyMonthlyReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
     {:else if ctx.section === "day"}
       {@render navBtn("‹", () => movePlan(ctx, -1))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
@@ -215,7 +218,7 @@
           </button>
         {/each}
       </div>
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx), tr("common.copyDailyReport"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), tr("common.copyDailyReport"))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
@@ -254,7 +257,7 @@
           withShortcut(tr("view.undo"), "Mod+Z")
         )}
       {/if}
-      {#if ctx.section !== "month" && ctx.section !== "schedule"}
+      {#if hasBatchButton(ctx)}
         {@render iconBtn(
           "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",

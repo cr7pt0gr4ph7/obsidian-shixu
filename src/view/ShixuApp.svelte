@@ -8,12 +8,19 @@
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
   import HintHost from "./hints/HintHost.svelte";
+  import RailHandle from "./rail/RailHandle.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
+  const sidebarShown = $derived.by(() => {
+    void ctx.rev;
+    return ctx.sidebarShown();
+  });
+
   $effect(() => {
     void ctx.rev;
+    void sidebarShown;
     setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
   });
 
@@ -27,8 +34,12 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
 {/if}
-<Rail {ctx} />
-<RailResizer {ctx} />
+{#if sidebarShown}
+  <Rail {ctx} />
+  <RailResizer {ctx} />
+{:else}
+  <RailHandle {ctx} />
+{/if}
 <div class="sx-main">
   <Header {ctx} />
   <Body {ctx} />

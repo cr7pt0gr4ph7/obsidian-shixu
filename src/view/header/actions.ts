@@ -3,8 +3,10 @@ import { Menu, Notice } from "obsidian";
 import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport } from "../../stats";
+import type { TaskStore } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
+import { isPhoneWindow } from "./fit";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -33,6 +35,16 @@ export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
   ctx.store.getSettings().daySpan = sp;
   await ctx.saveSettings();
   ctx.render();
+}
+
+/** Sections whose header has the "Hide completed" toggle */
+export function hasHideCompletedToggle(ctx: ShixuViewContext): boolean {
+  return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats";
+}
+
+/** Sections whose header has the "Batch" button */
+export function hasBatchButton(ctx: ShixuViewContext): boolean {
+  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "stats";
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
@@ -79,6 +91,14 @@ export async function toggleRowLists(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+/** Switch "All" between the list and the board (kanban) layout */
+// @tg: implements:: [[openspec:list-boards#Layout switch]]
+export async function toggleBoardLayout(ctx: ShixuViewContext) {
+  ctx.store.getSettings().boardLayout = ctx.boardLayout() === "list" ? "kanban" : "list";
+  await ctx.saveSettings();
+  ctx.render();
+}
+
 /** Sections whose task rows name their list, where the lists button has an effect */
 export function rowsShowLists(ctx: ShixuViewContext): boolean {
   return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
@@ -112,38 +132,60 @@ export function moveSchedule(ctx: ShixuViewContext, delta: number | null) {
 
 // @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
-export async function copyDailyReport(ctx: ShixuViewContext, done = tr("common.dailyReportCopiedToClipboard")) {
+export async function copyDailyReport(store: TaskStore, done = tr("common.dailyReportCopiedToClipboard")) {
   try {
-    await navigator.clipboard.writeText(buildDailyMarkdownReport(ctx.store));
+    await navigator.clipboard.writeText(buildDailyMarkdownReport(store));
     new Notice(done);
   } catch {
     new Notice(tr("common.dailyReportGenerated"));
   }
 }
 
+/** Copy this week's report */
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
-export async function copyWeeklyReport(ctx: ShixuViewContext) {
+export async function copyWeeklyReport(store: TaskStore) {
   try {
-    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(ctx.store));
+    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store));
     new Notice(tr("stats.weeklyReportCopiedToClipboard"));
   } catch {
     new Notice(tr("stats.weeklyReportGenerated"));
   }
 }
 
+/** Copy the report of the month `monthIndex` (0-based) of `year`; `done` replaces the notice "Report for <month> copied" */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]]
 // @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
-export async function copyMonthlyReport(ctx: ShixuViewContext, done?: string) {
-  const y = ctx.monthCursor.getFullYear();
-  const m = ctx.monthCursor.getMonth();
+export async function copyMonthlyReport(store: TaskStore, year: number, monthIndex: number, done?: string) {
   try {
-    await navigator.clipboard.writeText(buildMonthlyMarkdownReport(ctx.store, y, m));
-    new Notice(done ?? tr("view.reportForCopiedToClipboard", { month: fmtMonth(y, m) }));
+    await navigator.clipboard.writeText(buildMonthlyMarkdownReport(store, year, monthIndex));
+    new Notice(done ?? tr("view.reportForCopiedToClipboard", { month: fmtMonth(year, monthIndex) }));
   } catch {
     new Notice(tr("view.monthlyReportGenerated"));
   }
+}
+
+/** Copy the report of the month "My month" shows */
+export function copyShownMonthReport(ctx: ShixuViewContext, done?: string) {
+  return copyMonthlyReport(ctx.store, ctx.monthCursor.getFullYear(), ctx.monthCursor.getMonth(), done);
+}
+
+/**
+ * Put the focus in the header's search box with its text selected; the phone header shows the box first. Nothing in
+ * sections without a task search ("Memos", "Statistics").
+ */
+// @tg: implements:: [[openspec:commands#Search tasks command]]
+export function focusSearch(ctx: ShixuViewContext) {
+  ctx.render();
+  const header = ctx.contentEl.querySelector(".sx-header");
+  if (isPhoneWindow(ctx.contentEl) || header?.classList.contains("sx-cmp-phone")) {
+    ctx.mobileSearchOpen = true;
+    ctx.render();
+  }
+  const input = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
+  input?.focus();
+  input?.select();
 }
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
@@ -161,7 +203,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) => m.setTitle((ctx.daySpan() === sp ? "✓ " : "") + lbl).onClick(() => setDaySpan(ctx, sp)));
     }
     menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("common.copyDailyReport")).setIcon("copy").onClick(() => copyDailyReport(ctx, tr("view.dailyReportCopied"))));
+    menu.addItem((m) => m.setTitle(tr("common.copyDailyReport")).setIcon("copy").onClick(() => copyDailyReport(ctx.store, tr("view.dailyReportCopied"))));
   } else if (ctx.section === "week") {
     menu.addItem((m) => m.setTitle(tr("view.previousWeek")).setIcon("chevron-left").onClick(() => movePlan(ctx, -7)));
     menu.addItem((m) => m.setTitle(tr("view.backToThisWeek")).setIcon("calendar-days").onClick(() => movePlan(ctx, null)));
@@ -177,7 +219,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
         ctx.render();
       })
     );
-    menu.addItem((m) => m.setTitle(tr("view.copyMonthlyReport")).setIcon("copy").onClick(() => copyMonthlyReport(ctx, tr("view.monthlyReportCopied"))));
+    menu.addItem((m) => m.setTitle(tr("view.copyMonthlyReport")).setIcon("copy").onClick(() => copyShownMonthReport(ctx, tr("view.monthlyReportCopied"))));
   } else if (ctx.section === "schedule") {
     menu.addItem((m) => m.setTitle(tr("common.previousDay")).setIcon("chevron-left").onClick(() => moveSchedule(ctx, -1)));
     menu.addItem((m) => m.setTitle(tr("common.backToToday")).setIcon("clock").onClick(() => moveSchedule(ctx, null)));

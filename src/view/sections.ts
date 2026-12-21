@@ -41,3 +41,15 @@ export const SECTIONS = translatedTable<{ key: SectionName; label: string; group
   { key: "month", label: tr("common.myMonth"), group: tr("common.planning"), icon: "calendar" },
   { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
 ]);
+
+/**
+ * The section after (`delta` 1) or before (-1) `section` in the sidebar's order, wrapping around at the ends. A single
+ * list's section counts as standing before the first section: next is "All", previous "Statistics".
+ */
+// @tg: implements:: [[openspec:commands#Section cycling]]
+export function adjacentSection(section: Section, delta: 1 | -1): Section {
+  const keys: readonly Section[] = SECTIONS.map((s) => s.key);
+  const i = keys.indexOf(section);
+  if (i < 0) return delta > 0 ? keys[0] : keys[keys.length - 1];
+  return keys[(i + delta + keys.length) % keys.length];
+}

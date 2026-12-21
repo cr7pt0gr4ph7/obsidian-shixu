@@ -14,16 +14,41 @@
     "teal": "Teal"
   },
   "command": {
+    "copyMonthlyReport": "Copy monthly report",
+    "copyWeeklyReport": "Copy weekly report",
     "createListDashboard": "Create list dashboard",
+    "deleteTask": "Delete selected task",
+    "markFailed": "Mark selected task failed",
+    "moveToList": "Move selected task to list…",
+    "moveToToday": "Move selected task to today",
+    "moveToTomorrow": "Move selected task to tomorrow",
+    "newTaskInSection": "New task in current section",
+    "nextSection": "Next section",
     "openAllTasks": "Open All tasks",
+    "openInFile": "Open selected task in its file",
     "openMatrix": "Open Eisenhower matrix",
+    "openMemos": "Open Memos",
     "openMyDay": "Open My day",
     "openMyMonth": "Open My month",
     "openMyWeek": "Open My week",
+    "openRecurring": "Open Recurring",
     "openSchedule": "Open schedule timeline",
     "openStatistics": "Open statistics & review",
     "openTaskPanel": "Open task panel",
+    "openUnscheduled": "Open Unscheduled",
+    "postponeOneWeek": "Postpone selected task one week",
+    "previousSection": "Previous section",
     "quickAddTask": "Quick add task",
+    "searchTasks": "Search tasks",
+    "switchLayout": "Switch between list and board layout",
+    "toggleBatchMode": "Toggle batch mode",
+    "toggleComplete": "Complete or reopen selected task",
+    "toggleHideCompleted": "Toggle hide completed",
+    "toggleImportant": "Toggle important on selected task",
+    "toggleShelved": "Shelve or unshelve selected task",
+    "toggleSidebar": "Toggle sidebar",
+    "toggleUrgent": "Toggle urgent on selected task",
+    "undo": "Undo last change",
     "updateListFigures": "Update list figures"
   },
   "common": {
@@ -806,6 +831,9 @@
     "unassignedTip": "Tasks that belong to no context",
     "contextSortManual": "Order: manual. Click to sort by name",
     "contextSortName": "Order: by name. Click to sort by task count",
-    "contextSortCount": "Order: by task count. Click for the manual order"
+    "contextSortCount": "Order: by task count. Click for the manual order",
+    "showSidebar": "Show sidebar",
+    "chooseListPlaceholder": "Move to list…",
+    "noMatchingList": "No matching list"
   }
 }

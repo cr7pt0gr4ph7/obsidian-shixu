@@ -28,9 +28,9 @@
       <div class="sx-stats-sub">{s.subtitle}</div>
     </div>
     <div class="sx-stats-actions">
-      <button class="sx-btn" onclick={() => void copyDailyReport(ctx)}
+      <button class="sx-btn" onclick={() => void copyDailyReport(ctx.store)}
         ><span class="sx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyDailyReport")}</span></button
-      ><button class="sx-btn-primary" onclick={() => void copyWeeklyReport(ctx)}
+      ><button class="sx-btn-primary" onclick={() => void copyWeeklyReport(ctx.store)}
         ><span class="sx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyWeeklyReport")}</span></button
       >
     </div>

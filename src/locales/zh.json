@@ -14,16 +14,41 @@
     "teal": "青碧"
   },
   "command": {
+    "copyMonthlyReport": "复制本月月报",
+    "copyWeeklyReport": "复制周报",
     "createListDashboard": "创建清单仪表盘",
+    "deleteTask": "删除所选事项",
+    "markFailed": "将所选事项标记失败",
+    "moveToList": "将所选事项移动到清单…",
+    "moveToToday": "所选事项改期到今天",
+    "moveToTomorrow": "所选事项改期到明天",
+    "newTaskInSection": "在当前视图新建事项",
+    "nextSection": "下一个视图",
     "openAllTasks": "打开全部事项",
+    "openInFile": "在文件中打开所选事项",
     "openMatrix": "打开四象限",
+    "openMemos": "打开备忘录",
     "openMyDay": "打开我的一天",
     "openMyMonth": "打开我的一月",
     "openMyWeek": "打开我的一周",
+    "openRecurring": "打开重复",
     "openSchedule": "打开日程时间轴",
     "openStatistics": "打开统计复盘",
     "openTaskPanel": "打开任务面板",
+    "openUnscheduled": "打开待排期",
+    "postponeOneWeek": "所选事项顺延一周",
+    "previousSection": "上一个视图",
     "quickAddTask": "快速新建事项",
+    "searchTasks": "搜索事项",
+    "switchLayout": "切换列表 / 看板布局",
+    "toggleBatchMode": "切换批量模式",
+    "toggleComplete": "完成或重新打开所选事项",
+    "toggleHideCompleted": "切换隐藏已完成",
+    "toggleImportant": "切换所选事项的重要标记",
+    "toggleShelved": "搁置或取消搁置所选事项",
+    "toggleSidebar": "切换侧边栏",
+    "toggleUrgent": "切换所选事项的紧急标记",
+    "undo": "撤销上一步操作",
     "updateListFigures": "更新清单统计"
   },
   "common": {
@@ -764,6 +789,9 @@
     "unassignedTip": "不属于任何情境的任务",
     "contextSortManual": "排序：手动。点击按名称排序",
     "contextSortName": "排序：按名称。点击按任务数排序",
-    "contextSortCount": "排序：按任务数。点击恢复手动排序"
+    "contextSortCount": "排序：按任务数。点击恢复手动排序",
+    "showSidebar": "显示侧边栏",
+    "chooseListPlaceholder": "移动到清单…",
+    "noMatchingList": "没有匹配的清单"
   }
 }
