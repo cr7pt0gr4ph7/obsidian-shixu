@@ -385,8 +385,9 @@ On devices with a fine pointer, task rows SHALL be draggable; drop targets are l
 list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
 hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
 where it would become a top-level task. While a task is dragged over a
-target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled in batch mode and on
-touch devices.
+target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled on touch devices.
+In batch mode rows SHALL stay draggable; a selected row drags the whole selection (see "Dragging a batch
+selection").
 
 #### Scenario: Touch device
 - **GIVEN** a device with a coarse pointer
@@ -397,9 +398,9 @@ touch devices.
 - **WHEN** the user drags a task over the list `Home` in the sidebar
 - **THEN** the entry of `Home` is highlighted until the task leaves it or is dropped
 
-#### Scenario: No dragging in batch mode
+#### Scenario: Dragging in batch mode
 - **GIVEN** batch mode is on
-- **THEN** task rows are not draggable
+- **THEN** task rows are draggable
 
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
@@ -410,7 +411,8 @@ touch devices.
 While a task, a list or a memo is dragged, the place where it would land if released SHALL be
 marked, on every board and in the light and dark themes: a line where it would be inserted between
 rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
-subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
+subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
+"Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
 hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
@@ -472,6 +474,11 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 - **THEN** a line is shown above `y`, then below `y`, and `p` is never marked
 - **WHEN** the user drops it there
 - **THEN** `s` is the last subtask of `p`
+
+#### Scenario: Right half of a task's line
+- **GIVEN** the list `Home` shows the tasks `p` and `q`
+- **WHEN** the user drags `q` over the left half of the line of `p`, then over its right half
+- **THEN** a line is shown above `p`, then `p` is outlined, each time with no other mark
 
 #### Scenario: Top-level task among subtasks
 - **GIVEN** the expanded task `p` with the subtask `x`
@@ -606,7 +613,8 @@ NOT select it in another view that shows it too. Switching to another view and b
 keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
 every view, so turning it on again starts with nothing selected anywhere.
 
-The bar's "n selected" and the batch actions, from the bar or from the task menu of a selected row, SHALL cover
+The bar's "n selected" and the batch actions, from the bar, from the task menu of a selected row or by dragging the
+selection (see "Dragging a batch selection"), SHALL cover
 only the selected tasks that are rows of the current board's cards, collapsed cards and collapsed groups of completed
 tasks included, and the selected subtasks of such rows at any depth, also under a collapsed task. A selected task
 that the board no longer shows (because it was rescheduled with the usual task menu, or a filter or search hides it)
@@ -632,6 +640,11 @@ usual task menu SHALL leave the selection of every view.
 - **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected
 - **WHEN** the user searches for "apple"
 - **THEN** the bar shows "1 selected", and "Complete" completes only `apple`
+
+#### Scenario: Dragging skips tasks the board no longer shows
+- **GIVEN** batch mode is on in "All" with the tasks `apple pie`, `apple tart` and `bread` of `Home` selected, and a search for "apple"
+- **WHEN** the user drags `apple pie` onto the list `Work` in the sidebar
+- **THEN** `apple pie` and `apple tart` move to `Work` and `bread` stays in `Home`
 
 #### Scenario: Hidden tasks count again once shown
 - **GIVEN** batch mode is on in "All" with the tasks `apple` and `bread` selected, and a search for "apple"
@@ -721,6 +734,79 @@ is turned on from the header. The click SHALL NOT select the row's text.
 - **GIVEN** batch mode is off and an expanded task has a subtask
 - **WHEN** the user Shift+clicks the subtask
 - **THEN** batch mode is on, only the subtask is selected and it is the anchor of later ranges
+
+### Requirement: Dragging a batch selection
+
+In batch mode, a row SHALL be dragged as described in "Dragging tasks". When the row's task menu acts on the
+whole selection (see "Task menu of a batch selection": the row is selected, and so is at least one other row),
+the drag SHALL carry every selected task, and every selected row SHALL be shown as dragged. A selected subtask
+whose task (or a task above it) is selected too SHALL count as not selected: it moves with that task, under it.
+Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
+selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
+undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
+selection can be dragged on; after a drop on a list in the sidebar, batch mode SHALL end, as after a batch action.
+
+Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
+row, gap or end zone of a list board), selected subtasks become top-level tasks. Before that, a dialog SHALL ask
+"Turn subtasks into top-level tasks?", saying that the drag contains N subtasks that will be turned into
+top-level tasks, and list them, each with the title of its task. Up to 7 subtasks SHALL be listed in full; with
+more, the first 5 SHALL be listed and then "and N more", which shows the full list when clicked. The dialog SHALL
+offer "Turn subtasks into top-level tasks" (focused, so Enter chooses it) and "Cancel", and a checkbox "Do not ask
+in the future". "Cancel", Escape or closing the dialog SHALL change nothing and leave batch mode and the selection
+as they are. Going ahead with the checkbox checked SHALL turn off the setting "Ask before dragged subtasks become
+top-level tasks" (see settings, "Customizations"); while it is off the dialog SHALL NOT be shown. On a task row
+that takes subtasks (see "Dragging tasks"), a selection of nothing but subtasks SHALL be dropped as subtasks, as
+a single subtask is; a selection with a top-level task SHALL NOT be dropped there.
+
+#### Scenario: Drag the selection to another list
+- **GIVEN** batch mode in the list board with the tasks `a` and `c` of `Home` selected and `b` not
+- **WHEN** the user drags `a` onto the section of `Work`
+- **THEN** `a` and `c` are at the end of `Work` in this order, `b` stays in `Home`, a notice reports 2 tasks moved, and batch mode stays on with `a` and `c` selected
+
+#### Scenario: Drag the selection on
+- **GIVEN** the selection of the previous scenario, dropped on `Work`
+- **WHEN** the user drags `c` onto the section of `Errands`
+- **THEN** `a` and `c` move on to `Errands`
+
+#### Scenario: Drag the selection to a list in the sidebar
+- **GIVEN** batch mode with the tasks `a` and `c` of `Home` selected
+- **WHEN** the user drags `a` onto `Work` in the sidebar
+- **THEN** `a` and `c` are at the end of `Work`, and batch mode ends
+
+#### Scenario: Drag an unselected row in batch mode
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** only `b` moves, and batch mode stays on with `a` and `c` selected
+
+#### Scenario: Selected subtask with its selected task
+- **GIVEN** batch mode with the task `p`, its subtask `s` and the task `b` selected
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** no dialog is shown, and `p` (with `s` under it) and `b` are moved to `Work`
+
+#### Scenario: Confirm turning subtasks into top-level tasks
+- **GIVEN** batch mode with the task `b` and the subtask `s` of the unselected task `p` selected
+- **WHEN** the user drags `b` onto the section of `Work`
+- **THEN** a dialog lists `s` with `p`; after "Turn subtasks into top-level tasks", `b` and `s` are top-level tasks at the end of `Work`
+
+#### Scenario: Cancel turning subtasks into top-level tasks
+- **GIVEN** the dialog of the previous scenario
+- **WHEN** the user clicks "Cancel"
+- **THEN** nothing moves, and batch mode stays on with `b` and `s` selected
+
+#### Scenario: Long list of subtasks
+- **GIVEN** a dragged selection with 9 subtasks whose tasks are not selected
+- **WHEN** the dialog opens
+- **THEN** it lists the first 5 and "and 4 more"; clicking that lists all 9
+
+#### Scenario: Do not ask in the future
+- **GIVEN** the dialog is open
+- **WHEN** the user checks "Do not ask in the future" and clicks "Turn subtasks into top-level tasks"
+- **THEN** the subtasks are moved, the setting "Ask before dragged subtasks become top-level tasks" is off, and the next such drag moves them without asking
+
+#### Scenario: Selection of subtasks dropped on a task
+- **GIVEN** batch mode with the subtasks `s1` and `s2` of `p` selected
+- **WHEN** the user drags `s1` onto the line of the task `q`
+- **THEN** `s1` and `s2` are the last subtasks of `q`, without a dialog
 
 ### Requirement: Batch range selection
 

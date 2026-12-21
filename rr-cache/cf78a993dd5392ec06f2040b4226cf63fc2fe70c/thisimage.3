@@ -11,7 +11,7 @@
   import LinkedText from "../LinkedText.svelte";
   import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./dragDrop";
   import { batchClick, batchMods, enterBatchWith, inCheckboxArea } from "./batchSelect";
-  import { clickFilterFrom, filterTip, keepShiftClickFromSelecting, negateKey, type ViewFilter } from "../filters";
+  import { clickFilter, negateKey, type ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
@@ -91,8 +91,8 @@
   });
   const tags = $derived(showTags ? t.tags : []);
   // The lock of a blocked task with the titles of its open blockers, and the hourglass of a waiting task
-  // @tg: implements:: [[openspec:task-dependencies#Lock mark on blocked rows]]
-  // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]]
+  // @tg: implements:: [[openspec:task-dependencies#Lock mark on blocked rows]] {reviewed: "fp:14ddc8416d41"}
+  // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]] {reviewed: "fp:14ddc8416d41"}
   const lockTip = $derived.by(() => {
     void ctx.rev;
     if (task.status !== " " || !ctx.store.deps.isBlocked(task)) return null;
@@ -174,7 +174,6 @@
   }
 
   // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:13045faabf44"}
-  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
   function openMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
@@ -191,7 +190,12 @@
   // @tg: implements:: [[openspec:main-view#Filtering from a task row]] {reviewed: "fp:13045faabf44"}
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ev.stopPropagation();
-    clickFilterFrom(ctx, ev, kind, value);
+    clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
+  // Shift+click adds a filter: don't select text
+  function onFilterMouseDown(ev: MouseEvent) {
+    if (ev.shiftKey) ev.preventDefault();
   }
 
   // Ctrl may have been pressed while another window had the focus: take it from the pointer
@@ -312,10 +316,10 @@
   bind:this={rowEl}
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
-  {@attach !ctx.batchMode && expanded && subtaskArea(ctx, t.id)}
-  {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
-  {@attach !ctx.batchMode && depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
-  {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
+  {@attach expanded && subtaskArea(ctx, t.id)}
+  {@attach taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
+  {@attach subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
@@ -401,16 +405,16 @@
           >{/if}{#if parentTitle}<span class="sx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-negating={ctx.negateHeld}
-              {@attach tooltip(filterTip(ctx, "tag", tg))}
+              {@attach tooltip(tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg }))}
               onmouseenter={trackNegate}
-              onmousedown={keepShiftClickFromSelecting}
+              onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "tag", tg)}>#{tg}</span
             >{/each}{#if showList}<span
               class="sx-task-list"
               class:is-negating={ctx.negateHeld}
-              {@attach tooltip(filterTip(ctx, "list", list.name))}
+              {@attach tooltip(tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name }))}
               onmouseenter={trackNegate}
-              onmousedown={keepShiftClickFromSelecting}
+              onmousedown={onFilterMouseDown}
               onclick={(ev) => filterBy(ev, "list", list.name)}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
