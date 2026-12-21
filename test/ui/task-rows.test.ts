@@ -762,6 +762,19 @@ describe("task rows", () => {
       await drag.cancel();
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Right half of a task's line]]
+    it("shows a line on the left half of a task's line and an outline on its right half", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "list" } });
+      const p = line(h.row("p"));
+      // jsdom has no layout: the line is a box at 0 with no width, so x = 100 is its right half
+      const drag = await h.dragAcross(h.row("q"), [p, 0, 0], [p, 0, 100]);
+      expect(marks(h)).toEqual(["p:is-drop-into"]);
+      await drag.cancel();
+      const left = await h.dragAcross(h.row("q"), [p, 0, 100], [p, 0, 0]);
+      expect(marks(h)).toEqual(["p:is-drop-before"]);
+      await left.cancel();
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
     it.each([
       ["list", "- [ ] a\n- [ ] b"],

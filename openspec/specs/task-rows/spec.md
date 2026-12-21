@@ -388,7 +388,8 @@ selection").
 While a task, a list or a memo is dragged, the place where it would land if released SHALL be
 marked, on every board and in the light and dark themes: a line where it would be inserted between
 rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
-subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
+subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
+"Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
 hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
@@ -450,6 +451,11 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 - **THEN** a line is shown above `y`, then below `y`, and `p` is never marked
 - **WHEN** the user drops it there
 - **THEN** `s` is the last subtask of `p`
+
+#### Scenario: Right half of a task's line
+- **GIVEN** the list `Home` shows the tasks `p` and `q`
+- **WHEN** the user drags `q` over the left half of the line of `p`, then over its right half
+- **THEN** a line is shown above `p`, then `p` is outlined, each time with no other mark
 
 #### Scenario: Top-level task among subtasks
 - **GIVEN** the expanded task `p` with the subtask `x`

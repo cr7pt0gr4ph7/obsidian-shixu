@@ -253,6 +253,8 @@
     "batchCheckboxListColorDesc": "Where it is on, a task's checkbox in batch mode is filled with the color of the task's list when checked, like its completion circle. Elsewhere it is filled with the theme's accent color. An unchecked checkbox has a border in the list color either way.",
     "confirmSubtasksToTopLevel": "Ask before dragged subtasks become top-level tasks",
     "confirmSubtasksToTopLevelDesc": "When a batch selection dragged into a list contains subtasks whose task is not selected too, ask before turning them into top-level tasks. \"Do not ask in the future\" in that dialog turns this off.",
+    "dropRightHalfNests": "Drop on the right half of a task to make it a subtask",
+    "dropRightHalfNestsDesc": "Where it is on, a task dragged over the right half of another task's line outlines that task, and dropping it there makes it the last subtask of that task, with its own subtasks and note. The left half still reorders the task or moves it to another list or day. Elsewhere the whole line does that.",
     "customizations": "Customizations",
     "customizationsDesc": "Adjust how the view responds to your mouse and keyboard.",
     "dayEmoji": "Date emoji",

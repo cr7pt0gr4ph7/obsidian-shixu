@@ -293,12 +293,16 @@ checked batch checkbox is filled with its task's list color (gray for a failed t
 with the theme's accent color. After it, the section SHALL offer "Ask before dragged subtasks become top-level
 tasks", with a description, as a toggle (on by default). Where it is on, dropping a batch selection where its
 subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
-not ask in the future" turns it off. Changes SHALL be saved immediately and
+not ask in the future" turns it off. After it, the section SHALL offer "Drop on the right half of a task to
+make it a subtask", with a description, as a selector with the same four choices, saved the same way ("On" by
+default). Where it is on, a top-level task dropped on the right half of another top-level task's line becomes
+its last subtask (see task-operations, "Making a task a subtask by drag and drop"); elsewhere the whole line
+reorders or moves it. Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, and the toggle "Ask before dragged subtasks become top-level tasks", which is on
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
@@ -343,6 +347,11 @@ apply to an open view.
 - **THEN** its checkbox is filled with the list color
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** its checkbox is filled with the theme's accent color
+
+#### Scenario: Nesting by drop on some devices
+- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Mobile only"
+- **WHEN** the user drags a task onto the right half of another task's line in the desktop app
+- **THEN** it is placed before that task and stays a top-level task, and the setting is still "Mobile only" after a restart
 
 #### Scenario: Saved value of the former toggle
 - **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
