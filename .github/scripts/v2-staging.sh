@@ -21,6 +21,11 @@
 #   FORCE=1         rebuild even if nothing changed since the last build
 #   BUILD_CHECK=0   skip the build of merges with resolved conflicts (default 1; needs node and npm)
 #   ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN   enables conflict resolution with Claude Code
+#   CLAUDE_RESOLVE_TIMEOUT, CLAUDE_RESOLVE_MAX_TURNS, CLAUDE_RESOLVE_BUDGET_USD
+#                   limits of one conflict resolution by Claude Code (default 15m, 60 turns, 3 USD)
+#   CLAUDE_FIX_TIMEOUT, CLAUDE_FIX_MAX_TURNS, CLAUDE_FIX_BUDGET_USD
+#                   limits of one build fix by Claude Code (default 20m, 80 turns, 5 USD)
+#                   A PR whose resolution or fix hits a limit is left out, even if the result looks finished.
 set -euo pipefail
 
 BASE_BRANCH=${BASE_BRANCH:-v2}
@@ -30,6 +35,12 @@ REPO=${REPO:-${GITHUB_REPOSITORY:?set REPO or GITHUB_REPOSITORY}}
 DRY_RUN=${DRY_RUN:-0}
 FORCE=${FORCE:-0}
 BUILD_CHECK=${BUILD_CHECK:-1}
+CLAUDE_RESOLVE_TIMEOUT=${CLAUDE_RESOLVE_TIMEOUT:-15m}
+CLAUDE_RESOLVE_MAX_TURNS=${CLAUDE_RESOLVE_MAX_TURNS:-60}
+CLAUDE_RESOLVE_BUDGET_USD=${CLAUDE_RESOLVE_BUDGET_USD:-3}
+CLAUDE_FIX_TIMEOUT=${CLAUDE_FIX_TIMEOUT:-20m}
+CLAUDE_FIX_MAX_TURNS=${CLAUDE_FIX_MAX_TURNS:-80}
+CLAUDE_FIX_BUDGET_USD=${CLAUDE_FIX_BUDGET_USD:-5}
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stderr}
 # The builds run the pull requests' code: keep credentials out of their environment, and out of the environment
 # of the commands Claude Code runs.
@@ -133,6 +144,38 @@ has_markers() {
   return 0
 }
 
+# Runs Claude Code in print mode with prompt $4 and the remaining arguments, stopping it after $1 (a `timeout`
+# duration), $2 turns or $3 USD, whichever comes first. Logs its answer and what it used. Returns 0 when it
+# finished, 2 when it hit a limit (claude_limit then says which), 1 on another error. A run that hit a limit has
+# not finished its task, so the caller leaves the PR out rather than spend more on it.
+claude_limit=
+run_claude() {
+  local time_limit=$1 max_turns=$2 budget=$3 prompt=$4 out="$git_dir/v2-staging-claude.json" rc=0 subtype
+  shift 4
+  claude_limit=
+  # timeout signals Claude Code's whole process group, so builds it started stop too.
+  timeout --kill-after=30s "$time_limit" claude -p "$prompt" --output-format json \
+    --max-turns "$max_turns" --max-budget-usd "$budget" "$@" </dev/null >"$out" || rc=$?
+  jq -r '.result // empty' "$out" >&2 2>/dev/null || true
+  jq -r '"Claude Code: \(.subtype // "no result"), \(.num_turns // "?") turns, \((.duration_ms // 0) / 1000 | floor) s, \(.total_cost_usd // "?") USD"' \
+    "$out" >&2 2>/dev/null || true
+  subtype=$(jq -r '.subtype // empty' "$out" 2>/dev/null || true)
+  if [[ $rc == 124 || $rc == 137 ]]; then
+    claude_limit="Claude Code did not finish within $time_limit"
+  elif [[ $subtype == error_max_turns ]]; then
+    claude_limit="Claude Code hit its limit of $max_turns turns"
+  elif [[ $subtype == error_max_budget_usd ]]; then
+    claude_limit="Claude Code hit its budget of $budget USD"
+  elif [[ $rc == 0 && $subtype == success ]]; then
+    return 0
+  else
+    log "Claude Code exited with an error (exit $rc${subtype:+, $subtype})."
+    return 1
+  fi
+  log "$claude_limit; giving up on this pull request."
+  return 2
+}
+
 have_claude() {
   [[ -n "${ANTHROPIC_API_KEY:-}${CLAUDE_CODE_OAUTH_TOKEN:-}" ]] && command -v claude >/dev/null
 }
@@ -171,9 +214,11 @@ $(pr_instructions_section "$num")
 EOF
 )
   log "Asking Claude Code to resolve the conflicts of #$num: ${files[*]}"
-  claude -p "$prompt" --max-turns 60 \
+  local rc=0
+  run_claude "$CLAUDE_RESOLVE_TIMEOUT" "$CLAUDE_RESOLVE_MAX_TURNS" "$CLAUDE_RESOLVE_BUDGET_USD" "$prompt" \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*)' \
-    </dev/null >&2 || log "Claude Code exited with an error."
+    || rc=$?
+  [[ $rc != 2 ]] || return 1
   [[ -z "$(unresolved_files)" && -z "$(has_markers "${files[@]}")" ]]
 }
 
@@ -267,10 +312,15 @@ $(pr_instructions_section "$num")
 EOP
 )
   log "Asking Claude Code to fix the build after merging #$num"
-  claude -p "$prompt" --max-turns 80 \
+  local rc=0
+  run_claude "$CLAUDE_FIX_TIMEOUT" "$CLAUDE_FIX_MAX_TURNS" "$CLAUDE_FIX_BUDGET_USD" "$prompt" \
     --add-dir "$notes_dir" \
     --allowedTools 'Read,Edit,MultiEdit,Write,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git add:*),Bash(git ls-files:*),Bash(git merge-base:*),Bash(npm run build),Bash(npm run check)' \
-    </dev/null >&2 || log "Claude Code exited with an error."
+    || rc=$?
+  if [[ $rc == 2 ]]; then
+    rm -rf "$notes_dir"
+    return 1
+  fi
   # Stage changes to tracked files Claude may have left unstaged, so the commit is what was built.
   git add -u
   local ok=0
@@ -310,7 +360,11 @@ check_merge_build() {
     build_fixed+=("$num")
     return 0
   fi
-  log "Leaving #$num out: the build still fails after Claude Code's fix:"; tail -n 40 "$build_log" >&2
+  if [[ -n "$claude_limit" ]]; then
+    log "Leaving #$num out: $claude_limit while fixing the build."
+  else
+    log "Leaving #$num out: the build still fails after Claude Code's fix:"; tail -n 40 "$build_log" >&2
+  fi
   return 1
 }
 
@@ -372,6 +426,7 @@ pr_done() {
 # its prompt) would otherwise swallow the remaining pull requests and end the loop.
 while IFS=$'\t' read -r -u 3 num sha ref title; do
   [[ -n "$num" ]] || continue
+  claude_limit=
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
   # If the PR moved since it was listed, its synchronize event queues another build; merge what is there now.
   sha=$(git rev-parse "refs/pr/$num")
@@ -388,8 +443,13 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
         how=claude
       else
         git merge --abort
-        skipped+=("#$num ($(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
-        pr_done "Leaving #$num out: unresolved conflicts in ${files[*]}"
+        if [[ -n "$claude_limit" ]]; then
+          skipped+=("#$num ($claude_limit)")
+          pr_done "Leaving #$num out: $claude_limit while resolving conflicts in ${files[*]}"
+        else
+          skipped+=("#$num ($(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
+          pr_done "Leaving #$num out: unresolved conflicts in ${files[*]}"
+        fi
         continue
       fi
     fi
@@ -433,8 +493,13 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
       git reset --quiet --hard "$before"
       git clean -fdq   # files Claude Code created and left unstaged (ignored files such as node_modules stay)
       if [[ $how != clean ]]; then rm -rf "$rr_cache"; mv "$rr_backup" "$rr_cache"; fi
-      skipped+=("#$num (build fails after merging)")
-      pr_done "Leaving #$num out: the build fails after merging"
+      if [[ -n "$claude_limit" ]]; then
+        skipped+=("#$num ($claude_limit while fixing the build)")
+        pr_done "Leaving #$num out: $claude_limit while fixing the build"
+      else
+        skipped+=("#$num (build fails after merging)")
+        pr_done "Leaving #$num out: the build fails after merging"
+      fi
       continue
     fi
   else
