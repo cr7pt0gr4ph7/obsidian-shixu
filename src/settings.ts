@@ -54,6 +54,10 @@ export interface FieldNames {
   waiting: string;
   /** The day since when a task waits (`[since::2026-12-10]`) */
   since: string;
+  /** Planned length of a task (`[estimate::2h]`) */
+  estimate: string;
+  /** Time spent on a task (`[spent::1h30m]`) */
+  spent: string;
   yes: string;
 }
 
@@ -68,6 +72,8 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   blockedBy: "受阻于",
   waiting: "等待",
   since: "始于",
+  estimate: "预计",
+  spent: "耗时",
   yes: "是",
 };
 /** Built-in English field names */
@@ -83,10 +89,12 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   blockedBy: "blockedBy",
   waiting: "waiting",
   since: "since",
+  estimate: "estimate",
+  spent: "spent",
   yes: "yes",
 };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal", "blockedBy", "waiting", "since"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -270,10 +278,41 @@ export interface ShixuSettings {
   todayPanelDaySpan: 1 | 3 | 7;
   /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
   hints: HintSettings;
+  /** Mode of new focus sessions */
+  focusMode: FocusMode;
+  /** Length of a countdown, in minutes; also converts pomodoros typed in the drawer */
+  focusLength: number;
+  /** Short and long break, in minutes */
+  shortBreak: number;
+  longBreak: number;
+  /** A long break follows every this many completed countdowns of a day */
+  longBreakAfter: number;
+  /** Start the break when a countdown ends (off: "Start break" in the header chip) */
+  autoStartBreaks: boolean;
+  /** Play a short sound when a countdown or break ends */
+  focusSound: boolean;
+  /** On desktop, a system notification when a countdown ends while Obsidian's window doesn't have the focus */
+  focusNotification: boolean;
+  /** On desktop, show the running timer in the status bar */
+  focusStatusBar: boolean;
+  /** Vault path of the focus log, chosen on first launch */
+  focusLogFile: string;
 }
 
 export type StatusBarClick = "panel" | "day";
 export const STATUS_BAR_CLICKS: readonly StatusBarClick[] = ["panel", "day"];
+
+/** How a focus session runs: down from the focus length, or up until it is stopped */
+export type FocusMode = "countdown" | "stopwatch";
+
+/** The settings of the "Focus" group, with their ranges (minutes or sessions) */
+export const FOCUS_RANGES = {
+  focusLength: [1, 180],
+  shortBreak: [1, 60],
+  longBreak: [1, 120],
+  longBreakAfter: [2, 12],
+} as const;
+export type FocusNumberKey = keyof typeof FOCUS_RANGES;
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
@@ -320,6 +359,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       blockedBy: tr("defaults.fields.blockedBy"),
       waiting: tr("defaults.fields.waiting"),
       since: tr("defaults.fields.since"),
+      estimate: tr("defaults.fields.estimate"),
+      spent: tr("defaults.fields.spent"),
       yes: tr("defaults.fields.yes"),
     };
   },
@@ -375,6 +416,18 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   get hints() {
     return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
   },
+  focusMode: "countdown",
+  focusLength: 25,
+  shortBreak: 5,
+  longBreak: 15,
+  longBreakAfter: 4,
+  autoStartBreaks: true,
+  focusSound: true,
+  focusNotification: true,
+  focusStatusBar: true,
+  get focusLogFile() {
+    return tr("defaults.focusLogFile");
+  },
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
@@ -382,7 +435,10 @@ export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "�
 /** The Chinese default goal folder: chosen at first when it or the legacy Chinese task folder exists in the vault */
 export const CHINESE_GOAL_FOLDER = "时序/目标";
 
-type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages">;
+/** The focus log path that goes with the Chinese folders */
+export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
+
+type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile">;
 
 /**
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
@@ -397,6 +453,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder
 // @tg: implements:: [[openspec:settings#Completing partly saved field names]]
 // @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
 // @tg: implements:: [[openspec:settings#Initial goal settings]]
+// @tg: implements:: [[openspec:settings#Focus log file setting]] {confidence: partial}
 export async function resolveInitialSettings(
   saved: Partial<ShixuSettings>,
   exists: (path: string) => Promise<boolean>
@@ -458,6 +515,11 @@ export async function resolveInitialSettings(
     if (valid.length !== saved.quickAddLanguages.length) out.quickAddLanguages = valid;
   } else {
     out.quickAddLanguages = [...DEFAULT_SETTINGS.quickAddLanguages];
+  }
+  // The focus log: next to the Chinese folders where those are used, otherwise the interface language's path
+  if (typeof saved.focusLogFile !== "string" || !saved.focusLogFile.trim()) {
+    const folder = out.folder ?? saved.folder;
+    out.focusLogFile = folder === LEGACY_DEFAULT_FOLDERS.folder ? CHINESE_FOCUS_LOG_FILE : DEFAULT_SETTINGS.focusLogFile;
   }
   return out;
 }

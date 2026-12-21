@@ -204,8 +204,24 @@ export async function copyYearReview(ctx: ShixuViewContext, year: number) {
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
+// @tg: implements:: [[openspec:mobile#Focus timer on phones]] {confidence: partial}
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
+
+  // The focus session: pause or resume, and stop (skip during a break)
+  const focus = ctx.focus?.display();
+  if (ctx.focus && focus && (focus.phase === "focus" || focus.phase === "break")) {
+    const timer = ctx.focus;
+    if (focus.phase === "focus") {
+      menu.addItem((m) =>
+        m.setTitle(focus.paused ? tr("focus.resumeFocus") : tr("focus.pauseFocus")).setIcon(focus.paused ? "play" : "pause").onClick(() => timer.togglePause())
+      );
+      menu.addItem((m) => m.setTitle(tr("focus.stopFocus")).setIcon("square").onClick(() => void timer.stop()));
+    } else {
+      menu.addItem((m) => m.setTitle(tr("focus.skipBreak")).setIcon("skip-forward").onClick(() => timer.skipBreak()));
+    }
+    menu.addSeparator();
+  }
 
   if (ctx.section === "day") {
     menu.addItem((m) => m.setTitle(tr("common.previousDay")).setIcon("chevron-left").onClick(() => movePlan(ctx, -1)));

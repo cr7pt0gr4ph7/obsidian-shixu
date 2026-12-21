@@ -35,6 +35,7 @@ import { copyToClipboard, pasteFromClipboard } from "./clipboard";
 import { menuMoves, moveSelection } from "./keyMove";
 import { menuShortcut } from "../widgets";
 import { TextPromptModal } from "../modals/prompt";
+import { taskTime, timeLabel } from "../../duration";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;
@@ -48,13 +49,17 @@ export interface TaskMeta {
   postponed: number;
   /** For completed and failed tasks: "Completed <date>" */
   completed: string | null;
+  /** Spent time and estimate, with those of the subtasks (`1h30m / 2h`); `over` when more is spent than estimated */
+  time: { text: string; over: boolean } | null;
 }
 
 /** Secondary info of a task row; `contextDate` is the day the row is shown for (multi-day tasks show "day n of m") */
 // @tg: implements:: [[openspec:planning-boards#Multi-day progress badge]]
 // @tg: implements:: [[openspec:task-rows#Row meta information]]
 // @tg: implements:: [[openspec:task-rows#Meta of completed tasks]]
+// @tg: implements:: [[openspec:task-rows#Time on rows]] {confidence: partial}
 export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
+  const time = timeLabel(taskTime(t));
   if (t.status !== " ") {
     const d = parseDate(t.completedAt);
     const wd = d ? " " + weekdayShort(d.getDay()) : "";
@@ -63,9 +68,10 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
       date: null,
       postponed: 0,
       completed: (t.status === "x" ? tr("view.completedPrefix") : tr("view.failedPrefix")) + (t.completedAt ? `${t.completedAt}${wd}` : ""),
+      time,
     };
   }
-  const time = t.time ? ` ${t.time}` : "";
+  const clock = t.time ? ` ${t.time}` : "";
   const isOverdue = overdueDays(t.due) > 0;
   let date: TaskMeta["date"] = null;
   if (t.startDate && t.due && t.startDate < t.due) {
@@ -75,11 +81,11 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
     const rangeTxt = sObj && eObj ? `${sObj.getMonth() + 1}/${sObj.getDate()}~${eObj.getMonth() + 1}/${eObj.getDate()}` : `${t.startDate}~${t.due}`;
     const dayIdx = contextDate && contextDate >= t.startDate && contextDate <= t.due ? diffDays(t.startDate, contextDate) + 1 : 0;
     const spanTxt = dayIdx > 0 ? tr("view.spanDayOf", { rangeTxt, dayIdx, totalDays }) : tr("view.spanTotalDays", { rangeTxt, totalDays });
-    date = { cls: "sx-meta-span" + (isOverdue ? " is-overdue" : ""), text: spanTxt + time };
+    date = { cls: "sx-meta-span" + (isOverdue ? " is-overdue" : ""), text: spanTxt + clock };
   } else if (t.due) {
-    date = { cls: "sx-meta-due" + (isOverdue ? " is-overdue" : ""), text: humanDate(t.due) + time };
+    date = { cls: "sx-meta-due" + (isOverdue ? " is-overdue" : ""), text: humanDate(t.due) + clock };
   } else if (t.startDate) {
-    date = { cls: "sx-meta-span", text: tr("view.from", { date: humanDate(t.startDate) }) + time };
+    date = { cls: "sx-meta-span", text: tr("view.from", { date: humanDate(t.startDate) }) + clock };
   } else if (t.time) {
     date = { cls: "sx-meta-due", text: t.time };
   }
@@ -88,12 +94,14 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
     date,
     postponed: t.postponed || overdueDays(t.due),
     completed: null,
+    time,
   };
 }
 
 // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
 // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
  * "Matches in other views", which My day and My week don't show
@@ -115,6 +123,15 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => toggleComplete(ctx, t.id, "menu")));
   if (t.status === " ") {
     menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => markFailed(ctx, t.id, "menu")));
+  }
+  // "Start focus" on open tasks, "Stop focus" on the task of the running session
+  if (ctx.focus) {
+    const focus = ctx.focus;
+    if (focus.taskId === t.id && !focus.state.away) {
+      menu.addItem((m) => m.setTitle(tr("focus.stopFocus")).setIcon("square").onClick(() => void focus.stop()));
+    } else if (t.status === " ") {
+      menu.addItem((m) => m.setTitle(tr("focus.startFocus")).setIcon("timer").onClick(() => void focus.start(t.id)));
+    }
   }
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => moveToDate(ctx, t.id, today(), "menu")));

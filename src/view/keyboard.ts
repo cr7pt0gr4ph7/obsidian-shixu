@@ -109,6 +109,16 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
+  // F: start focus on the selected open task, or pause and resume its session if it is the focused one
+  // @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
+  if (ev.key.toLowerCase() === "f" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && ctx.selectedId && ctx.focus) {
+    const hit = ctx.store.find(ctx.selectedId);
+    if (!hit) return;
+    ev.preventDefault();
+    if (ctx.focus.taskId === hit.task.id || hit.task.status === " ") void ctx.focusTask(hit.task.id);
+    return;
+  }
+
   if (ev.key === " " && ctx.selectedId && target?.tagName !== "BUTTON") {
     ev.preventDefault();
     reportToggle(ctx.store, ctx.selectedId, "key");

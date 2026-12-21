@@ -5,6 +5,7 @@
   import RailResizer from "./rail/RailResizer.svelte";
   import { clampRailWidth, setRailWidth } from "./rail/rail";
   import Header from "./header/Header.svelte";
+  import FocusChip from "./header/FocusChip.svelte";
   import BatchBar from "./header/BatchBar.svelte";
   import Body from "./Body.svelte";
   import HintHost from "./hints/HintHost.svelte";
@@ -42,6 +43,7 @@
 {/if}
 <div class="sx-main">
   <Header {ctx} />
+  <FocusChip {ctx} />
   <Body {ctx} />
   <!-- Above the batch bar, so a card never covers it -->
   <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />

@@ -8,8 +8,10 @@ import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/sugg
 
 const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since" };
 const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于" };
-const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, yes: "yes" };
-const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, yes: "是" };
+const EN_TIME = { estimate: "estimate", spent: "spent" };
+const ZH_TIME = { estimate: "预计", spent: "耗时" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
+const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, yes: "是" };
 
 /** Open the plugin's settings tab, attached to the document; with `page`, on that page of it (e.g. "Field names") */
 function settingsTab(h: Harness, page?: string) {
@@ -437,7 +439,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Value for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toContain("General");
@@ -1362,9 +1364,10 @@ describe("settings", () => {
         folder: "Work/Tasks",
         memoFolder: "Work/Notes",
         goalFolder: "Work/Goals",
-        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", yes: "y" },
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
+        focusLogFile: "Work/Focus.md",
       };
       const h = await setup({ files: {}, folders: ["时序/事项"], rawData: saved, open: false });
       expect(h.data.saves).toBe(0);
@@ -1489,21 +1492,21 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
     it("adds order in an English interface when the word for yes is custom", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
     it("adds 排序 when order is already the important field name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
     it("uses the interface language for a custom yes word and the other set for a clashing name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "wichtig", yes: "ja" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, yes: "ja" });
+      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "ja" });
       const c = await setup({ files: {}, rawData: { fieldNames: { important: "order", yes: "yes" } } });
-      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, yes: "yes" });
+      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" });
     });
   });
 
@@ -1682,6 +1685,7 @@ describe("settings", () => {
         "list:",
         "group:Today panel and status bar",
         "group:Markdown settings",
+        "group:Focus",
         "group:Quick add parsing",
         "group:Quirks & workarounds",
         "group:Help & quick syntax",
@@ -1865,7 +1869,7 @@ describe("settings", () => {
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "Task fields").slice(-2)).toEqual(["Since field", "Value for yes"]);
+      expect(section(t.el, "Task fields").slice(-4)).toEqual(["Since field", "Estimate field", "Spent time field", "Value for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
         "Period property",

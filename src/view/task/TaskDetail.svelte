@@ -24,6 +24,8 @@
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { goalChips } from "../goalChips";
   import type { GoalSuggest } from "../suggest/goal";
+  import FocusControls from "./FocusControls.svelte";
+  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../duration";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -46,6 +48,11 @@
     return { color: ctx.store.colorOf(list.name), icon: ctx.store.iconOf(list.name) };
   });
   const titleText = $derived(t.title);
+  // With subtasks: the time of the task and its subtasks together, beside the "Time" heading
+  const timeTotal = $derived.by(() => {
+    void ctx.rev;
+    return task.children.length ? timeLabel(taskTime(task)) : null;
+  });
   const noteText = $derived(t.note.join("\n"));
   const openSubs = $derived(t.subs.filter((c) => !c.done));
   const doneSubs = $derived(t.subs.filter((c) => c.done));
@@ -211,6 +218,27 @@
     noteDirty = true;
     if (noteTimer !== null) window.clearTimeout(noteTimer);
     noteTimer = window.setTimeout(() => void flushNote(false), 600);
+  }
+
+  // ---------- Time ----------
+
+  /**
+   * "Estimate" and "Spent": saved when the input is left. A duration or a number of pomodoros (converted with the
+   * focus length of this moment) is written as time; an empty input removes the field; anything else is rejected
+   * with a notice and the previous value comes back.
+   */
+  // @tg: implements:: [[openspec:task-detail#Time in the drawer]] {confidence: partial}
+  function onTimeChange(ev: Event, key: "estimate" | "spent") {
+    const el = ev.currentTarget as HTMLInputElement;
+    const minutes = parseDurationInput(el.value, ctx.store.getSettings().focusLength);
+    const current = task[key] || 0;
+    if (minutes === null) {
+      new Notice(tr("view.invalidDuration"));
+      el.value = current ? formatDuration(current) : "";
+      return;
+    }
+    el.value = minutes ? formatDuration(minutes) : "";
+    if (minutes !== current) void ctx.store.update(task.id, { [key]: minutes });
   }
 
   // ---------- Dates ----------
@@ -641,6 +669,39 @@
           {/each}
         </div>
       {/if}
+    </div>
+
+    <!-- Time: the planned length, the time spent and the focus timer -->
+    <div class="sx-detail-sec sx-prop-group sx-prop-time">
+      <div class="sx-detail-date-head">
+        <span class="sx-detail-label">{tr("view.timeRow")}</span>
+        {#if timeTotal}<span class="sx-detail-time-total" class:is-over={timeTotal.over}>{tr("view.timeTotal", { time: timeTotal.text })}</span>{/if}
+      </div>
+      <div class="sx-detail-row sx-detail-pair">
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("view.estimate")}</span>
+          <input
+            class="sx-field-time sx-field-estimate"
+            type="text"
+            placeholder="2h"
+            value={t.estimate ? formatDuration(t.estimate) : ""}
+            data-focus-key="estimate"
+            onchange={(ev) => onTimeChange(ev, "estimate")}
+          />
+        </div>
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("view.spent")}</span>
+          <input
+            class="sx-field-time sx-field-spent"
+            type="text"
+            placeholder="0m"
+            value={t.spent ? formatDuration(t.spent) : ""}
+            data-focus-key="spent"
+            onchange={(ev) => onTimeChange(ev, "spent")}
+          />
+        </div>
+      </div>
+      <FocusControls {ctx} {task} open={t.status === " "} />
     </div>
 
     <!-- Priority: colored quadrant pills consistent with the "New task" modal -->

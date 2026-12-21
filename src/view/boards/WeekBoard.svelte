@@ -15,7 +15,8 @@
   import BatchChip from "../task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
+  import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
+  import { formatDuration } from "../../duration";
   import ShelfCard from "./ShelfCard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
@@ -41,6 +42,7 @@
         title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
         rows,
         open: rows.filter((r) => r.task.status === " ").length,
+        planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
       };
@@ -60,6 +62,7 @@
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
         <span class="sx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
+        {#if day.planned}<span class="sx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>

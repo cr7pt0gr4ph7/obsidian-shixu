@@ -18,6 +18,7 @@ import { clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
 import { addViewMenuItems, batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
+import type { FocusTimer } from "../focus/timer";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
@@ -180,6 +181,7 @@ export class ShixuViewContext extends TaskHost {
   hotkeysRev = $state(0);
   private hotkeysKey: string | null = null;
 
+
   /**
    * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
    * and the rest once that frame is painted, so the new board shows up without waiting for hundreds of rows
@@ -192,9 +194,10 @@ export class ShixuViewContext extends TaskHost {
     contentEl: HTMLElement,
     store: TaskStore,
     saveSettings: () => Promise<void>,
-    openSettings: () => void
+    openSettings: () => void,
+    focus: FocusTimer | null = null
   ) {
-    super(app, contentEl, store);
+    super(app, contentEl, store, focus);
     this.saveSettings = saveSettings;
     this.openSettings = openSettings;
     this.batchScope = store.getSettings().batchSelectionScope === "global" ? "global" : "view";
@@ -341,6 +344,7 @@ export class ShixuViewContext extends TaskHost {
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(done));
     else setTimeout(done);
   }
+
 
   /** Show changes to the store or the settings (state fields update the view by themselves) */
   refresh() {

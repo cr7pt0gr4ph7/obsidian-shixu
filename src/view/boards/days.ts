@@ -5,6 +5,15 @@ import type { TaskHost } from "../host.svelte";
 import type { ShixuViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 import { matchesQuery } from "../filters";
+import { taskTime } from "../../duration";
+
+/** The planned minutes of a day: the estimates of its open top-level tasks, each as its row shows it (with subtasks) */
+// @tg: implements:: [[openspec:planning-boards#Planned time of a day]]
+export function plannedMinutes(rows: { task: TaskNode }[]): number {
+  let sum = 0;
+  for (const r of rows) if (r.task.status === " " && !r.task.shelved) sum += taskTime(r.task).estimate;
+  return sum;
+}
 
 /** All top-level tasks covering a given day, see `rowsOnDay` */
 export function rowsForDay(ctx: { store: { lists: ListInfo[] } }, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {

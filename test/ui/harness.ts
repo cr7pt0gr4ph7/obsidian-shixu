@@ -57,6 +57,7 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   batchClickSelectsOnly: "off",
   // The expected list files indent subtasks by two spaces, the default before this setting existed
   subtaskIndent: "2-spaces",
+  focusLogFile: "Shixu/Focus log.md",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */
@@ -219,6 +220,8 @@ export class Harness {
     (app as { metadataCache: unknown }).metadataCache = this.app.metadataCache;
     // and the hotkeys the user bound
     app.hotkeyManager = this.app.hotkeyManager;
+    // Local storage stays on the device
+    app.__localStorage = this.app.__localStorage;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();

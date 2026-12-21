@@ -458,6 +458,16 @@ export class FakeApp {
   /** Obsidian's status bar, with the items plugins added */
   __statusBar: HTMLElement | null = typeof document !== "undefined" ? document.createElement("div") : null;
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
+  /** Obsidian's per-vault local storage on this device (kept across restarts, see the harness) */
+  __localStorage = new Map<string, unknown>();
+  loadLocalStorage(key: string): unknown {
+    const v = this.__localStorage.get(key);
+    return v === undefined ? null : JSON.parse(JSON.stringify(v));
+  }
+  saveLocalStorage(key: string, value: unknown) {
+    if (value === null || value === undefined) this.__localStorage.delete(key);
+    else this.__localStorage.set(key, JSON.parse(JSON.stringify(value)));
+  }
   __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };
 
   constructor(public data: { value: unknown; saves: number }) {

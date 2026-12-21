@@ -6,6 +6,7 @@ import type { TaskStore } from "../../store";
 import { isImeEvent } from "../ime";
 import { TodayPanelContext } from "./context.svelte";
 import TodayPanel from "./TodayPanel.svelte";
+import type { FocusTimer } from "../../focus/timer";
 
 export const VIEW_TYPE_TODAY = "shixu-today";
 
@@ -20,10 +21,11 @@ export class TodayPanelView extends ItemView {
     store: TaskStore,
     private loadTasks: () => Promise<void>,
     saveSettings: () => Promise<void>,
-    openMyDay: () => void
+    openMyDay: () => void,
+    focus: FocusTimer | null = null
   ) {
     super(leaf);
-    this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay);
+    this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay, focus);
     // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Shixu view): Ctrl/Cmd+Enter adds
     // the task (with Shift as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
     // Shixu view acts here.
@@ -58,6 +60,8 @@ export class TodayPanelView extends ItemView {
 
   async onOpen() {
     this.registerEvent(this.ctx.store.on("update", () => this.ctx.refresh()));
+    // Rows of the focused task are marked here too, and their menus offer "Start focus" and "Stop focus"
+    this.register(this.ctx.followFocus());
     this.registerEvent(this.ctx.store.on("day-change", () => this.ctx.refresh()));
     await this.loadTasks();
     this.contentEl.empty();

@@ -4,6 +4,21 @@
 import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "./parser/dates";
 import { tr } from "./i18n";
 import { TaskNode, TaskStore } from "./store";
+import { formatDuration, taskTime } from "./duration";
+import { focusedMinutes, type FocusEntry } from "./focus/log";
+
+/** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
+// @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]]
+function focusedSuffix(store: TaskStore, from: string, to: string): string {
+  const minutes = focusedMinutes(store.focusEntries, (d) => d >= from && d <= to);
+  return minutes ? tr("stats.focusedSuffix", { time: formatDuration(minutes) }) : "";
+}
+
+/** ` (45m)` after a completed task with spent time (its own and its subtasks'), empty without */
+function spentSuffix(t: TaskNode): string {
+  const spent = taskTime(t).spent;
+  return spent ? tr("stats.spentSuffix", { time: formatDuration(spent) }) : "";
+}
 
 // ---------- Completion day ----------
 
@@ -654,6 +669,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
 // ---------- Reports ----------
 
 // @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
 export function buildDailyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -673,12 +689,12 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   const lines: string[] = [
     tr("stats.dailyReport", { now, weekday: weekdayShort(nowDate.getDay()) }),
     "",
-    tr("stats.dailySummary", { done: doneToday.length, open: openToday.length }),
+    tr("stats.dailySummary", { done: doneToday.length, open: openToday.length }) + focusedSuffix(store, now, now),
     "",
     tr("stats.dailyDoneHeading"),
   ];
   if (!doneToday.length) lines.push(tr("stats.dailyNoneDone"));
-  else for (const x of doneToday) lines.push(`- [x] [${x.list}] ${x.t.title}`);
+  else for (const x of doneToday) lines.push(`- [x] [${x.list}] ${x.t.title}${spentSuffix(x.t)}`);
 
   lines.push("", tr("stats.dailyOpenHeading"));
   if (!openToday.length) lines.push(tr("stats.dailyAllCleared"));
@@ -697,6 +713,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
 }
 
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
 export function buildWeeklyMarkdownReport(store: TaskStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
@@ -725,7 +742,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
   const lines: string[] = [
     tr("stats.weeklyReport", { weekStart, weekEnd }),
     "",
-    tr("stats.weeklySummary", { totalDone, planned: nextWeekPlan.length }),
+    tr("stats.weeklySummary", { totalDone, planned: nextWeekPlan.length }) + focusedSuffix(store, weekStart, weekEnd),
     "",
     tr("stats.weeklyDoneHeading"),
   ];
@@ -734,7 +751,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
   } else {
     for (const [listName, items] of doneByList.entries()) {
       lines.push(tr("stats.reportListHeading", { listName, n: items.length }));
-      for (const x of items) lines.push(tr("stats.weeklyDoneItem", { title: x.t.title, completedAt: x.day }));
+      for (const x of items) lines.push(tr("stats.weeklyDoneItem", { title: x.t.title, completedAt: x.day }) + spentSuffix(x.t));
     }
   }
 
@@ -746,6 +763,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
 }
 
 // @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
+// @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
 export function buildMonthlyMarkdownReport(store: TaskStore, year: number, monthIndex: number): string {
   const prefix = `${year}-${pad(monthIndex + 1)}-`;
   const doneByList = new Map<string, { t: TaskNode; day: string }[]>();
@@ -767,7 +785,7 @@ export function buildMonthlyMarkdownReport(store: TaskStore, year: number, month
   const lines: string[] = [
     tr("stats.monthlyReport", { month: fmtMonth(year, monthIndex) }),
     "",
-    tr("stats.monthlySummary", { totalDone, size: activeDates.size }),
+    tr("stats.monthlySummary", { totalDone, size: activeDates.size }) + focusedSuffix(store, `${prefix}01`, `${prefix}31`),
     "",
     tr("stats.monthlyDoneHeading"),
   ];
@@ -778,10 +796,50 @@ export function buildMonthlyMarkdownReport(store: TaskStore, year: number, month
     for (const [listName, items] of doneByList.entries()) {
       items.sort((a, b) => a.day.localeCompare(b.day));
       lines.push(tr("stats.reportListHeading", { listName, n: items.length }));
-      for (const x of items) lines.push(tr("stats.monthlyDoneItem", { title: x.t.title, d: x.day }));
+      for (const x of items) lines.push(tr("stats.monthlyDoneItem", { title: x.t.title, d: x.day }) + spentSuffix(x.t));
     }
   }
   return lines.join("\n");
+}
+
+/** The "Focused time" card: today, this week against last week, and the last 30 days per list and per tag */
+export interface FocusStats {
+  today: string;
+  thisWeek: string;
+  lastWeek: string;
+  /** Lists, longest first */
+  lists: { name: string; time: string; minutes: number }[];
+  /** Tags, longest first; `tag` null for sessions without tags ("No tag") */
+  tags: { tag: string | null; time: string; minutes: number }[];
+}
+
+/** The figures of the "Focused time" card from the focus log, as of `now`; null while the log holds no session */
+// @tg: implements:: [[openspec:statistics-and-reports#Focused time in statistics]]
+export function computeFocusStats(entries: readonly FocusEntry[], now = today()): FocusStats | null {
+  if (!entries.length) return null;
+  const nowDate = parseDateOrToday(now);
+  const weekStartDate = addDays(nowDate, -((nowDate.getDay() + 6) % 7));
+  const weekStart = fmtDate(weekStartDate);
+  const lastWeekStart = fmtDate(addDays(weekStartDate, -7));
+  const lastWeekEnd = fmtDate(addDays(weekStartDate, -1));
+  const cutoff30 = fmtDate(addDays(nowDate, -29));
+  const byList = new Map<string, number>();
+  const byTag = new Map<string | null, number>();
+  for (const e of entries) {
+    if (e.date < cutoff30 || e.date > now) continue;
+    byList.set(e.list, (byList.get(e.list) || 0) + e.minutes);
+    for (const tag of e.tags.length ? e.tags : [null]) byTag.set(tag, (byTag.get(tag) || 0) + e.minutes);
+  }
+  const ranked = <K>(m: Map<K, number>) =>
+    [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0] ?? "").localeCompare(String(b[0] ?? ""), "zh"));
+  const fmt = (m: number) => formatDuration(m);
+  return {
+    today: fmt(focusedMinutes(entries, (d) => d === now)),
+    thisWeek: fmt(focusedMinutes(entries, (d) => d >= weekStart && d <= now)),
+    lastWeek: fmt(focusedMinutes(entries, (d) => d >= lastWeekStart && d <= lastWeekEnd)),
+    lists: ranked(byList).map(([name, minutes]) => ({ name, minutes, time: fmt(minutes) })),
+    tags: ranked(byTag).map(([tag, minutes]) => ({ tag, minutes, time: fmt(minutes) })),
+  };
 }
 
 /**

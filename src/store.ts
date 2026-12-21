@@ -11,6 +11,8 @@ import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
+import { formatDuration, parseDuration } from "./duration";
+import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -30,6 +32,10 @@ export interface TaskNode {
   postponed: number;
   /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
   order: number | null;
+  /** Planned length in minutes (`[estimate::2h]`); 0 for none */
+  estimate: number;
+  /** Time spent in minutes (`[spent::1h30m]`); 0 for none */
+  spent: number;
   tags: string[];
   note: string[];
   /** Links to the tasks this task is blocked by, as written without the brackets (`Work#^inv1`, `Lists/Work#^inv1|Send invoice`) */
@@ -139,13 +145,31 @@ interface HeldCompletion {
   timer: ReturnType<typeof setTimeout>;
 }
 
+/**
+ * What the focus timer knows of its task: the in-memory id while Obsidian runs, and what finds the task again after
+ * a restart or an outside edit (block id, else list, title, date and created date). The rest names it in the log.
+ */
+export interface TaskRef {
+  id: string | null;
+  list: string;
+  title: string;
+  due: string | null;
+  createdAt: string | null;
+  blockId?: string;
+  /** The task's tags and those of its top-level task */
+  tags: string[];
+  /** The title of the top-level task, for a subtask */
+  parentTitle: string | null;
+  status: TaskStatus;
+}
+
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/ };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -216,6 +240,8 @@ function buildFieldRegexes() {
     // Plain text and wikilinks (whose alias may hold `]`-free text), up to the field's closing bracket
     waiting: new RegExp(`\\s*\\[(?:${names("waiting")})::((?:[^\\[\\]]|${WIKILINK_SRC})*)\\]`, "iu"),
     since: new RegExp(`\\s*\\[(?:${names("since")})::\\s*(\\d{4}-\\d{1,2}-\\d{1,2})\\s*\\]`, "i"),
+    estimate: new RegExp(`\\[(?:${names("estimate")})::([^\\]\\n]*)\\]`, "gi"),
+    spent: new RegExp(`\\[(?:${names("spent")})::([^\\]\\n]*)\\]`, "gi"),
   };
 }
 buildFieldRegexes();
@@ -322,6 +348,8 @@ export function blankNode(): TaskNode {
     completedAt: null,
     postponed: 0,
     order: null,
+    estimate: 0,
+    spent: 0,
     tags: [],
     note: [],
     blockedBy: [],
@@ -505,6 +533,8 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 // @tg: implements:: [[decisions#Blockers as Obsidian block links]] {reviewed: "fp:0ed15f9d74aa"}
 // @tg: implements:: [[decisions#Two written forms of blockers]] {reviewed: "fp:0ed15f9d74aa"}
 // @tg: implements:: [[decisions#Waiting is a field, not a status]] {reviewed: "fp:0ed15f9d74aa"}
+// @tg: implements:: [[openspec:task-file-format#Time fields]] {confidence: partial}
+// @tg: implements:: [[decisions#Time fields as inline fields]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -548,6 +578,17 @@ export function parseTaskLine(line: string): TaskNode | null {
     const n = Number(om[1]);
     node.order = Number.isFinite(n) ? n : null;
     rest = rest.replace(om[0], "");
+  }
+
+  // Time fields: the first field whose value is a duration; a field with any other value stays in the title
+  for (const key of ["estimate", "spent"] as const) {
+    for (const m of rest.matchAll(fieldRe[key])) {
+      const minutes = parseDuration(m[1]);
+      if (minutes === null) continue;
+      node[key] = minutes;
+      rest = rest.slice(0, m.index) + rest.slice(m.index + m[0].length);
+      break;
+    }
   }
 
   const crm = /➕\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
@@ -758,6 +799,8 @@ export function serializeTask(t: TaskNode, indent = 0): string {
     s += ` [${fieldNames.waiting}::${t.waiting.join(", ")}]`;
     if (t.since) s += ` [${fieldNames.since}::${t.since}]`;
   }
+  if (t.estimate > 0) s += ` [${fieldNames.estimate}::${formatDuration(t.estimate)}]`;
+  if (t.spent > 0) s += ` [${fieldNames.spent}::${formatDuration(t.spent)}]`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
@@ -1158,6 +1201,13 @@ export function findTask(tasks: TaskNode[], id: string): TaskNode | null {
   return found;
 }
 
+/** Ids of the tasks and of all their subtasks */
+export function subtreeIdSet(tasks: TaskNode[]): Set<string> {
+  const ids = new Set<string>();
+  walkTasks(tasks, (t) => ids.add(t.id));
+  return ids;
+}
+
 export function removeTask(tasks: TaskNode[], id: string): boolean {
   for (let i = 0; i < tasks.length; i++) {
     if (tasks[i].id === id) {
@@ -1419,6 +1469,15 @@ export class TaskStore extends Events {
    * of `"update"` compare it to tell changes of the tasks from redraws (see the plugin API's change event)
    */
   revision = 0;
+  /** The sessions of the focus log, as last read or appended */
+  focusEntries: FocusEntry[] = [];
+  /**
+   * Called when an open task is completed or failed, before the list is saved: the minutes of a focus session on it,
+   * which are added to its spent time in the same step (the focus timer ends its session there)
+   */
+  onClose: ((task: TaskNode) => number) | null = null;
+  /** Called with the ids of the tasks about to be deleted (with their subtasks), before they are removed */
+  onRemove: ((ids: Set<string>) => void) | null = null;
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
@@ -1907,14 +1966,16 @@ export class TaskStore extends Events {
    * The list name is the path relative to the list folder (without .md), so lists in subfolders carry the path, e.g. "Work/Projects".
    */
   // @tg: implements:: [[openspec:task-lists#List discovery]]
+  // @tg: implements:: [[openspec:task-lists#Focus log file is not a list]]
   private listFiles(): ListFile[] {
     const folder = this.folder;
     const memo = this.memoFolder;
     const goal = this.goalFolder;
     const skipMemo = memo !== folder && isInFolder(memo, folder);
     const skipGoal = goal !== folder && isInFolder(goal, folder);
+    const focusLog = this.focusLogPath;
     const files = this.app.vault.getMarkdownFiles().filter((f) => {
-      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo)) && !(skipGoal && isInFolder(f.path, goal));
+      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo)) && !(skipGoal && isInFolder(f.path, goal)) && f.path !== focusLog;
     });
     const prefix = isRootFolder(folder) ? "" : folder + "/";
     return files.map((file) => ({ file, name: file.path.slice(prefix.length).replace(/\.md$/i, "") }));
@@ -2039,6 +2100,118 @@ export class TaskStore extends Events {
     // Queued saves first: reading before them would drop their changes from memory
     await this.whenSaved();
     await this.readLists();
+    await this.readFocusLog();
+  }
+
+  // ---------- Focus log and spent time ----------
+
+  /** Vault path of the focus log (the setting, with `.md`) */
+  get focusLogPath(): string {
+    return normalizePath(this.getSettings().focusLogFile || DEFAULT_SETTINGS.focusLogFile);
+  }
+
+  /** Read the sessions of the focus log; none if the file does not exist */
+  // @tg: implements:: [[openspec:focus-timer#Focus log]] {confidence: partial}
+  async readFocusLog() {
+    const file = this.app.vault.getAbstractFileByPath(this.focusLogPath);
+    let text = "";
+    if (file instanceof TFile) {
+      try {
+        text = await this.app.vault.read(file);
+      } catch {
+        text = "";
+      }
+    }
+    this.focusEntries = parseFocusLog(text);
+  }
+
+  /** Append the line of a session to the focus log, creating the file with its heading if needed */
+  // @tg: implements:: [[openspec:focus-timer#Focus log]] {confidence: partial}
+  async appendFocusLog(record: FocusLogRecord) {
+    const line = formatFocusLogLine(record);
+    const path = this.focusLogPath;
+    await this.writes.track(async () => {
+      this.markSelfWrite(path);
+      const file = this.app.vault.getAbstractFileByPath(path);
+      if (file instanceof TFile) {
+        await this.app.vault.process(file, (data) => appendFocusLogLine(data, line, tr("focus.logHeading")));
+      } else {
+        await this.createFile(path, appendFocusLogLine(null, line, tr("focus.logHeading")));
+      }
+    });
+    await this.readFocusLog();
+    this.trigger("update");
+  }
+
+  /** The top-level task of a task in a list (the task itself if it is one) */
+  topLevelOf(list: ListInfo, task: TaskNode): TaskNode {
+    return list.tasks.find((top) => top === task || !!findTask(top.children, task.id)) ?? task;
+  }
+
+  /** A reference to a task for the focus timer */
+  refOf(list: ListInfo, task: TaskNode): TaskRef {
+    const top = this.topLevelOf(list, task);
+    return {
+      id: task.id,
+      list: list.name,
+      title: task.title,
+      due: task.due,
+      createdAt: task.createdAt,
+      blockId: task.blockId,
+      tags: uniq([...(top.tags || []), ...(task.tags || [])]),
+      parentTitle: top === task ? null : top.title,
+      status: task.status,
+    };
+  }
+
+  /**
+   * Find the task of a reference: by its in-memory id, else by its block id, else by its list, title, date and
+   * created date. Null if none matches.
+   */
+  // @tg: implements:: [[openspec:focus-timer#Finding the focused task]]
+  // @tg: implements:: [[decisions#Timer finds its task by content]]
+  findByRef(ref: TaskRef): { list: ListInfo; task: TaskNode } | null {
+    if (ref.id) {
+      const hit = this.find(ref.id);
+      if (hit) return hit;
+    }
+    if (ref.blockId) {
+      for (const l of this.lists) {
+        let found: TaskNode | null = null;
+        walkTasks(l.tasks, (t) => {
+          if (!found && t.blockId === ref.blockId) found = t;
+        });
+        if (found) return { list: l, task: found };
+      }
+    }
+    const list = this.list(ref.list);
+    if (!list) return null;
+    let found: TaskNode | null = null;
+    walkTasks(list.tasks, (t) => {
+      if (!found && t.title === ref.title && (t.due || null) === ref.due && (t.createdAt || null) === ref.createdAt) found = t;
+    });
+    return found ? { list, task: found } : null;
+  }
+
+  /**
+   * Add focused minutes to a task's spent time: read the lists again first (another device may have changed the file
+   * since it was read), find the task and save, as one undo step. Returns the task, or null if it was not found.
+   */
+  // @tg: implements:: [[openspec:focus-timer#Recording spent time]]
+  // @tg: implements:: [[decisions#Spent time written once, after a fresh read]]
+  async addSpent(ref: TaskRef, minutes: number): Promise<{ list: ListInfo; task: TaskNode } | null> {
+    this.releaseHolds();
+    await this.whenSaved();
+    await this.readLists();
+    const hit = this.findByRef(ref);
+    if (!hit) {
+      this.trigger("update");
+      return null;
+    }
+    this.pushUndo(tr("undo.recordFocus", { title: hit.task.title }), [hit.list]);
+    hit.task.spent = (hit.task.spent || 0) + minutes;
+    await this.persist(hit.list);
+    return hit;
   }
 
   /** Read every list file into memory, keeping the ids of tasks that are still there */
@@ -2655,6 +2828,7 @@ export class TaskStore extends Events {
    * day than today. With `holdOpenMs`, a completed task is saved at once but shown as open until `releaseHold`.
    */
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
+  // @tg: implements:: [[openspec:focus-timer#Closing or deleting the focused task]] {confidence: partial}
   async toggle(id: string, fail = false, completedAt?: string, holdOpenMs?: number) {
     return this.reportUnblocked(() => this.toggleTask(id, fail, completedAt, holdOpenMs));
   }
@@ -2680,6 +2854,9 @@ export class TaskStore extends Events {
       t.status = " ";
       t.completedAt = null;
     } else {
+      // A focus session on the task ends here: its time is recorded with the status change
+      const focused = this.onClose?.(t) ?? 0;
+      if (focused > 0) t.spent = (t.spent || 0) + focused;
       t.status = fail ? "-" : "x";
       t.completedAt = completedAt || today();
       if (!fail && t.repeat) {
@@ -2707,6 +2884,7 @@ export class TaskStore extends Events {
     await this.reportUnblocked(async () => {
       const links = this.blockerLinksTo([hit.task], hit.list, null);
       this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list, ...links.lists]);
+      this.onRemove?.(subtreeIdSet([hit.task]));
       removeTask(hit.list.tasks, id);
       links.apply();
       for (const l of links.lists) if (l !== hit.list) await this.persist(l, false);
@@ -3234,6 +3412,7 @@ export class TaskStore extends Events {
   /** Generate the next instance of a completed repeating task (with a built-in duplicate check, so reopening and completing again doesn't create duplicates) */
   // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
   // @tg: implements:: [[openspec:task-operations#Next occurrence keeps goals]]
+  // @tg: implements:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
     if (!t.repeat) return;
     const baseDate = t.due || today();
@@ -3249,6 +3428,7 @@ export class TaskStore extends Events {
       ...blankNode(),
       createdAt,
       title: c.title,
+      estimate: c.estimate,
       tags: [...(c.tags || [])],
       note: [...c.note],
       goals: [...(c.goals || [])],
@@ -3265,6 +3445,8 @@ export class TaskStore extends Events {
       urgent: t.urgent,
       shelved: t.shelved,
       order: t.order,
+      // The estimate is planned for every occurrence; the time spent stays with the completed one
+      estimate: t.estimate,
       tags: [...(t.tags || [])],
       note: [...t.note],
       goals: [...(t.goals || [])],
@@ -3725,6 +3907,8 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.completeTasks", { count: hits.length }), affected);
     const now = today();
     for (const h of hits) {
+      const focused = this.onClose?.(h.task) ?? 0;
+      if (focused > 0) h.task.spent = (h.task.spent || 0) + focused;
       h.task.status = "x";
       h.task.completedAt = now;
       if (h.task.repeat) this.spawnNextRepeatIfNeeded(h.list, h.task);
@@ -3748,6 +3932,8 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
     const now = today();
     for (const h of hits) {
+      const focused = this.onClose?.(h.task) ?? 0;
+      if (focused > 0) h.task.spent = (h.task.spent || 0) + focused;
       h.task.status = "-";
       h.task.completedAt = now;
     }
@@ -4036,6 +4222,7 @@ export class TaskStore extends Events {
       const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, null));
       const affected = [...new Set([...hits.map((h) => h.list), ...links.flatMap((x) => x.lists)])];
       this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
+      this.onRemove?.(subtreeIdSet(hits.map((h) => h.task)));
       for (const h of hits) removeTask(h.list.tasks, h.task.id);
       for (const x of links) x.apply();
       for (const l of affected) await this.persist(l, false);

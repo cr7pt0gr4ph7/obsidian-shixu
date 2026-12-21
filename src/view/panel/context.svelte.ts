@@ -1,6 +1,7 @@
 // Row host of the Today panel: no batch mode, no dragging, tags and lists not clickable, and a click on a row (or
 // "Edit details") opens the task's details in a dialog instead of a drawer. The panel's own state: its expanded
 // done list and its collapsed cards; its day span is a setting of its own.
+import type { FocusTimer } from "../../focus/timer";
 import { App } from "obsidian";
 import { SvelteSet } from "svelte/reactivity";
 import type { TaskStore } from "../../store";
@@ -23,9 +24,10 @@ export class TodayPanelContext extends TaskHost {
     store: TaskStore,
     readonly saveSettings: () => Promise<void>,
     /** Open the Shixu view on "My day" */
-    readonly openMyDay: () => void
+    readonly openMyDay: () => void,
+    focus: FocusTimer | null = null
   ) {
-    super(app, contentEl, store);
+    super(app, contentEl, store, focus);
   }
 
   /** The number of day cards: "Today only" (1), "3 days" or "7 days" */
