@@ -1,7 +1,7 @@
 <script lang="ts">
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
   import { Notice } from "obsidian";
-  import { addDays, fmtDate, pad, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { AddTaskModal } from "../modals/addTask";
   import { taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
@@ -60,7 +60,7 @@
     }
     return {
       dStr,
-      title: `${dStr} ${WEEKDAYS[dateObj.getDay()]}${isToday ? tr("common.todaySuffix") : ""}`,
+      title: `${dStr} ${weekdayShort(dateObj.getDay())}${isToday ? tr("common.todaySuffix") : ""}`,
       allDay: ctx.sortRows(allDay),
       hours,
       nowTop: `${Math.round((now.getMinutes() / 60) * 100)}%`,
