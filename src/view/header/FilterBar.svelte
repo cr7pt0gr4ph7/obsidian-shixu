@@ -19,8 +19,8 @@
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   // The "Favorites" list filter only makes sense in the "All" view
-  const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "list"));
-  const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "list" ? "all" : ctx.quickFilter);
+  const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "all"));
+  const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "all" ? "all" : ctx.quickFilter);
   const tags = $derived.by(() => {
     void ctx.rev;
     return ctx.allTags().slice(0, 8);
@@ -28,7 +28,7 @@
   // "All" ends with the contexts, in the order of "My contexts", and "Unassigned"; one of them can be chosen
   const contexts = $derived.by(() => {
     void ctx.rev;
-    if (ctx.section !== "list") return [];
+    if (ctx.section !== "all") return [];
     const choice = ctx.activeChoice();
     const items = ctx.orderedContexts().map(({ context: c }) => ({
       key: `context:${c.name}`,
@@ -84,7 +84,7 @@
   }
 </script>
 
-{#if ctx.section === "list" || ctx.section === "single-list"}
+{#if ctx.section === "all" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="sx-filterbar">
     {@render clearAllButton()}
@@ -122,9 +122,9 @@
       {@render filterPills(extraFilters)}
     {/if}
   </div>
-{:else if ctx.section === "quadrant"}
+{:else if ctx.section === "matrix"}
   <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
-{:else if ctx.section !== "memo" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
+{:else if ctx.section !== "memos" && ctx.section !== "stats" && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
   <div class="sx-filterbar">
     {@render clearAllButton()}

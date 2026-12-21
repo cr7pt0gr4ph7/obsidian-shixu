@@ -57,7 +57,7 @@
   function showAll() {
     ctx.activeTag = null;
     ctx.quickFilter = "all";
-    ctx.setSection("list");
+    ctx.setSection("all");
   }
 </script>
 

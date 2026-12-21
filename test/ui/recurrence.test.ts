@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
-const ALL = { defaultSection: "list" as const };
+const ALL = { defaultSection: "all" as const };
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const REPEAT_VALUES = ["", "every day", "every weekday", "every week", "every month", "every year"];
 const REPEAT_LABELS = ["No repeat", "Daily", "Every weekday", "Weekly", "Monthly", "Yearly"];

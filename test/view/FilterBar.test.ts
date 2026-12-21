@@ -10,7 +10,7 @@ const pills = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".sx-filte
 describe("FilterBar", () => {
   it("shows the quick filters and the most used tags on the list boards", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a #work\n- [ ] b #work #home\n" });
-    ctx.section = "list";
+    ctx.section = "all";
     const { container } = render(FilterBar, { props: { ctx } });
     expect(pills(container).filter((p) => !p.classList.contains("sx-filter-tag"))).toHaveLength(7);
     expect(pills(container).filter((p) => p.classList.contains("sx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["#work", "#home"]);
@@ -26,7 +26,7 @@ describe("FilterBar", () => {
 
   it("switches quick filters and toggles a tag filter", async () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a #work\n" });
-    ctx.section = "list";
+    ctx.section = "all";
     const { container } = render(FilterBar, { props: { ctx } });
     await fireEvent.click(pills(container)[1]);
     expect(ctx.quickFilter).toBe("today");
@@ -57,7 +57,7 @@ describe("FilterBar", () => {
 
   it("is empty on the memo board", () => {
     const { ctx } = makeContext({});
-    ctx.section = "memo";
+    ctx.section = "memos";
     ctx.query = "x";
     const { container } = render(FilterBar, { props: { ctx } });
     expect(container.querySelector(".sx-filterbar")).toBeNull();

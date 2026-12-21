@@ -26,7 +26,7 @@
 <div class="sx-main">
   <Header {ctx} />
   <Body {ctx} />
-  {#if ctx.batchMode && ctx.section !== "memo" && ctx.section !== "stats"}
+  {#if ctx.batchMode && ctx.section !== "memos" && ctx.section !== "stats"}
     <BatchBar {ctx} />
   {/if}
 </div>

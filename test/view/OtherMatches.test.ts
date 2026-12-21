@@ -29,7 +29,7 @@ describe("Matches in other views", () => {
 
   it("is placed below boards without a stream of cards", () => {
     const { ctx } = makeContext({ Work: "- [ ] Send invoice" });
-    ctx.setSection("repeat");
+    ctx.setSection("recurring");
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
@@ -61,7 +61,7 @@ describe("Matches in other views", () => {
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with every match]]
   it("isn't shown while the board shows every match, or without a search", () => {
     const { ctx } = makeContext({ Work: "- [ ] Send invoice\n- [ ] Call bank" });
-    ctx.setSection("list");
+    ctx.setSection("all");
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(container.querySelector(".sx-other-matches")).toBeNull();
@@ -91,7 +91,7 @@ describe("Matches in other views", () => {
   it("ignores the tag filter and lists only the first matches", () => {
     const lines = Array.from({ length: OTHER_MATCHES_ALL_UP_TO + 5 }, (_, i) => `- [ ] Invoice ${i + 1}`).join("\n");
     const { ctx } = makeContext({ Work: lines });
-    ctx.setSection("list");
+    ctx.setSection("all");
     ctx.activeTag = "billing";
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
@@ -161,7 +161,7 @@ describe("Matches in other views", () => {
     flushSync();
     await fireEvent.click(container.querySelector(".sx-other-matches-head")!);
     flushSync();
-    expect(ctx.section).toBe("list");
+    expect(ctx.section).toBe("all");
     expect(ctx.query).toBe("invoice");
     expect(ctx.activeTag).toBeNull();
     expect(ctx.quickFilter).toBe("all");

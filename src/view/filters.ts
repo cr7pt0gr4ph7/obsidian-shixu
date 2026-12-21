@@ -67,8 +67,8 @@ export function removeFilter(ctx: ShixuViewContext, f: ViewFilter) {
 /** Whether the filter bar of the current board has anything to remove: search, tag and list filters, and the board's own filters */
 export function anyFilterActive(ctx: ShixuViewContext): boolean {
   if (ctx.query || ctx.filters.length) return true;
-  if (ctx.section === "list" || ctx.section === "single-list") return ctx.quickFilter !== "all";
-  if (ctx.section === "quadrant") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
+  if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
+  if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
   return false;
 }
 
@@ -77,8 +77,8 @@ export function anyFilterActive(ctx: ShixuViewContext): boolean {
 export function clearAllFilters(ctx: ShixuViewContext) {
   ctx.query = "";
   ctx.filters = [];
-  if (ctx.section === "list" || ctx.section === "single-list") ctx.quickFilter = "all";
-  if (ctx.section === "quadrant") {
+  if (ctx.section === "all" || ctx.section === "single-list") ctx.quickFilter = "all";
+  if (ctx.section === "matrix") {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";
@@ -131,7 +131,7 @@ export function matchesText(t: TaskNode, q: string, listName?: string): boolean 
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]
 export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
-  if ((ctx.section !== "list" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
+  if ((ctx.section !== "all" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
   switch (ctx.quickFilter) {
     case "important":

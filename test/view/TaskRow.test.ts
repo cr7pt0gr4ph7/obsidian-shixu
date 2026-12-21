@@ -94,7 +94,7 @@ describe("Move to new task", () => {
     const made = makeContext({ Inbox: "- [ ] Plan trip #travel\n  - [ ] Book flight\n  - [ ] Book hotel\n- [ ] Other\n" });
     const { ctx, store } = made;
     store.on("update", () => ctx.refresh());
-    ctx.setSection("list");
+    ctx.setSection("all");
     const r = render(ListBoard, { target: ctx.contentEl, props: { ctx } });
     flushSync();
     ctx.expanded.add("Inbox:0");

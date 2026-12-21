@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, setup, text } from "./harness";
 
-const MATRIX = { defaultSection: "quadrant" as const };
+const MATRIX = { defaultSection: "matrix" as const };
 const quad = (h: Harness, q: string) => h.$(`.sx-quad-card.${q}`)!;
 const quadTitles = (h: Harness) => Object.fromEntries(["q1", "q2", "q3", "q4"].map((q) => [q, h.$(`.sx-quad-card.${q}`) ? h.titles(quad(h, q)) : null]));
 const pill = (h: Harness, label: string) => h.byText(".sx-filter-pill", label);

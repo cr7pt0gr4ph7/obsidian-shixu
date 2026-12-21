@@ -43,7 +43,7 @@ export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo)
           await ctx.store.deleteList(l.name);
           if (ctx.activeListName === l.name) {
             ctx.activeListName = null;
-            ctx.section = "list";
+            ctx.section = "all";
           }
           new Notice(tr("view.deletedList", { name: l.name }));
         },
