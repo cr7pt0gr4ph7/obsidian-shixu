@@ -1,5 +1,5 @@
-base 08fd8f11b7761af9315c4ef51c12d63def28952c
-options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0
+base 744fd69dcf76d77a100af53103b7c2294cff9a09
+options build_conflicts=1 build_all=0 claude_resolve=1 claude_fix=0
 pr 69 d39ba4966bd8bd95fe53eadad065e25e54d700fe
 pr 84 bd84198448db98b69a9b9a3ab5f9a235b8306199
 pr 87 19d978ef526f7ee11b033dca5f3f7843d1d810fa
