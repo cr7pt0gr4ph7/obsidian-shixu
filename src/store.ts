@@ -251,7 +251,7 @@ export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
  * a missing property is appended before the closing `---`, and a missing block is created. Other lines stay byte for byte.
  * Values are written as given (quote them with `yamlScalar` where needed); an empty value leaves nothing after the colon.
  */
-// @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
+// @tg: implements:: [[openspec:task-lists#Writing the list appearance]] {reviewed: "fp:ea8d4f4da0c2"}
 export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string][]): string {
   const line = (name: string, value: string) => (value ? `${name}: ${value}` : `${name}:`);
   if (!frontmatter) return `---\n${props.map(([k, v]) => line(k, v)).join("\n")}\n---\n`;
@@ -1699,7 +1699,7 @@ export class TaskStore extends Events {
    * file changed since the store last read or wrote it, rolls the list back to the file (see `rollBack`).
    * Resolves as soon as the save is queued; `whenSaved()` waits for the writes.
    */
-  // @tg: implements:: [[openspec:task-lists#Saving in the background]]
+  // @tg: implements:: [[openspec:task-lists#Saving in the background]] {reviewed: "fp:119947c24387"}
   // @tg: implements:: [[openspec:list-figures#Writing the list figures]]
   private async persist(list: ListInfo, emit = true) {
     // A held task is completed in the file: never write it back as open
@@ -1874,7 +1874,7 @@ export class TaskStore extends Events {
   }
 
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:9727972a1153"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
