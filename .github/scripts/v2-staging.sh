@@ -89,7 +89,7 @@ done <<<"$prs"
 
 # --- Restore the rerere cache ----------------------------------------------------------------------------------
 
-rerere_parent=
+rerere_parent= last_manifest=
 mkdir -p "$rr_cache"
 rm -rf "$pr_notes"; mkdir -p "$pr_notes"
 if git fetch --quiet origin "+refs/heads/$RERERE_BRANCH:refs/remotes/origin/$RERERE_BRANCH" 2>/dev/null; then
@@ -321,6 +321,53 @@ git checkout --quiet --force -B "$STAGING_BRANCH" "$base_sha"
 merged=() skipped=() rerere_used=() claude_used=() build_fixed=() build_failing_before=()
 fixups_applied=() fixups_dropped=() build_fixed_now=0 build_note=
 rr_backup="$git_dir/v2-staging-rr-backup"
+# Commits the rerere cache, the per-PR files and manifest $1 onto the rerere branch as rerere_commit (with message
+# $2), unless the tree is the same as the branch's last commit.
+save_rerere() {
+  local manifest_text=$1 message=$2 tmp tree
+  tmp=$(mktemp -d)
+  cp -r "$rr_cache" "$tmp/rr-cache"
+  [[ -z "$(ls -A "$pr_notes")" ]] || cp -r "$pr_notes" "$tmp/prs"
+  [[ -z "$manifest_text" ]] || printf '%s' "$manifest_text" >"$tmp/manifest"
+  GIT_INDEX_FILE="$tmp.index" git -C "$tmp" --git-dir="$git_dir" --work-tree="$tmp" add -A -f .
+  tree=$(GIT_INDEX_FILE="$tmp.index" git write-tree)
+  rm -rf "$tmp" "$tmp.index"
+  if [[ -n "$rerere_parent" && "$(git rev-parse "$rerere_parent^{tree}")" == "$tree" ]]; then
+    rerere_commit=$rerere_parent
+  else
+    rerere_commit=$(git commit-tree "$tree" ${rerere_parent:+-p "$rerere_parent"} -m "$message")
+  fi
+}
+
+# Pushes rerere_commit to the rerere branch if it is new; it becomes the parent of the next save.
+push_rerere() {
+  [[ "$rerere_commit" != "$rerere_parent" ]] || return 0
+  if [[ "$DRY_RUN" == 1 ]]; then
+    log "DRY_RUN: would push $RERERE_BRANCH=$rerere_commit"
+  else
+    git push --quiet origin "$rerere_commit:refs/heads/$RERERE_BRANCH" || return 1
+  fi
+  rerere_parent=$rerere_commit
+}
+
+# Saves the resolutions and per-PR files recorded so far after each pull request, so a run that is cancelled
+# or times out keeps them. The manifest stays the last finished build's: the next run must not take a cancelled
+# build for an up-to-date one. A failed push here does not stop the rebuild; the final save pushes again.
+save_progress() {
+  save_rerere "${last_manifest:+$last_manifest$'\n'}" "Rerere cache after merging #$1 into $STAGING_BRANCH (build in progress)"
+  if [[ "$rerere_commit" != "$rerere_parent" ]]; then
+    log "Saving the recorded resolutions to $RERERE_BRANCH."
+    push_rerere || log "Pushing $RERERE_BRANCH failed; it is pushed again at the end."
+  fi
+}
+
+# Each pull request's output goes into a collapsible group of the Actions log; its outcome is logged after the
+# group, so it stays visible while the group is collapsed.
+pr_done() {
+  save_progress "$num"
+  log "::endgroup::"
+  log "$*"
+}
 # The list comes in on fd 3, not stdin: a command in the loop that reads stdin (claude -p appends piped input to
 # its prompt) would otherwise swallow the remaining pull requests and end the loop.
 while IFS=$'\t' read -r -u 3 num sha ref title; do
@@ -330,7 +377,7 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
   sha=$(git rev-parse "refs/pr/$num")
   before=$(git rev-parse HEAD)
   msg="Merge #$num: $title"$'\n\n'"Branch: $ref"$'\n'"Head: $sha"
-  log "Merging #$num ($ref @ ${sha:0:8})"
+  log "::group::Merging #$num ($ref @ ${sha:0:8})"
   how=clean
   if ! git merge --quiet --no-ff --no-edit -m "$msg" "$sha" >&2; then
     conflicted=$(git diff --name-only --diff-filter=U)
@@ -340,17 +387,17 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
       if resolve_with_claude "$num" "$ref" "$title" "${files[@]}"; then
         how=claude
       else
-        log "Leaving #$num out: unresolved conflicts in ${files[*]}"
         git merge --abort
         skipped+=("#$num ($(tr '\n' ' ' <<<"$conflicted"| sed 's/ $//'))")
+        pr_done "Leaving #$num out: unresolved conflicts in ${files[*]}"
         continue
       fi
     fi
     # rerere (and Claude) resolved everything; files rerere resolved are staged by rerere.autoupdate.
     if [[ -n "$(has_markers $(git diff --cached --name-only))" ]]; then
-      log "Leaving #$num out: conflict markers left after resolution"
       git merge --abort
       skipped+=("#$num (conflict markers left)")
+      pr_done "Leaving #$num out: conflict markers left after resolution"
       continue
     fi
     if [[ $how == claude ]]; then
@@ -387,6 +434,7 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
       git clean -fdq   # files Claude Code created and left unstaged (ignored files such as node_modules stay)
       if [[ $how != clean ]]; then rm -rf "$rr_cache"; mv "$rr_backup" "$rr_cache"; fi
       skipped+=("#$num (build fails after merging)")
+      pr_done "Leaving #$num out: the build fails after merging"
       continue
     fi
   else
@@ -422,6 +470,11 @@ while IFS=$'\t' read -r -u 3 num sha ref title; do
     rerere) rerere_used+=("$num") ;;
   esac
   merged+=("$num")
+  case $how in
+    clean) pr_done "Merged #$num" ;;
+    claude) pr_done "Merged #$num (conflicts resolved by Claude Code)" ;;
+    rerere) pr_done "Merged #$num (conflicts resolved from recorded resolutions)" ;;
+  esac
 done 3<<<"$prs"
 
 staging_sha=$(git rev-parse HEAD)
@@ -441,19 +494,7 @@ summary "- Merged: ${merged[*]/#/#}"
 
 # --- Save the rerere cache and the manifest ---------------------------------------------------------------------
 
-tmp=$(mktemp -d)
-cp -r "$rr_cache" "$tmp/rr-cache"
-[[ -z "$(ls -A "$pr_notes")" ]] || cp -r "$pr_notes" "$tmp/prs"
-printf '%s' "$manifest" >"$tmp/manifest"
-GIT_INDEX_FILE="$tmp.index" git -C "$tmp" --git-dir="$git_dir" --work-tree="$tmp" add -A -f .
-tree=$(GIT_INDEX_FILE="$tmp.index" git write-tree)
-rm -rf "$tmp" "$tmp.index"
-if [[ -n "$rerere_parent" && "$(git rev-parse "$rerere_parent^{tree}")" == "$tree" ]]; then
-  rerere_commit=$rerere_parent
-else
-  rerere_commit=$(git commit-tree "$tree" ${rerere_parent:+-p "$rerere_parent"} \
-    -m "Rerere cache after building $STAGING_BRANCH @ ${staging_sha:0:8}")
-fi
+save_rerere "$manifest" "Rerere cache after building $STAGING_BRANCH @ ${staging_sha:0:8}"
 
 if [[ "$DRY_RUN" == 1 ]]; then
   log "DRY_RUN: would push $STAGING_BRANCH=$staging_sha and $RERERE_BRANCH=$rerere_commit"
@@ -461,7 +502,5 @@ if [[ "$DRY_RUN" == 1 ]]; then
 fi
 
 git push --quiet --force origin "$staging_sha:refs/heads/$STAGING_BRANCH"
-if [[ "$rerere_commit" != "$rerere_parent" ]]; then
-  git push --quiet origin "$rerere_commit:refs/heads/$RERERE_BRANCH"
-fi
+push_rerere
 echo "pushed=true" >>"${GITHUB_OUTPUT:-/dev/null}"
