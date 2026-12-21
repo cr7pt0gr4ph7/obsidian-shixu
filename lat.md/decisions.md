@@ -2425,3 +2425,89 @@ A CSS size container on the view's root with container queries: size containment
 
 - motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
+
+## API as a facade of plain copies
+
+The plugin API is a separate object with the documented functions, returning plain copies of tasks with readable field names; the task store stays internal.
+
+The store mutates tasks in place, re-assigns ids when files are re-read and uses internal names (`due`, `" "`, `"x"`); a script that used it would break on any refactoring. Only what the README documents is promised, and `version` rises when a documented call changes.
+
+<option id="document-store" outcome="rejected">
+
+Documenting `plugin.store`: no new code, but it would freeze `TaskNode` and every public method of the store.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "the API keeps no state of its own"}
+
+## Task references by block id or title
+
+A script refers to a stored task by `<list>#^<block id>` when the task line has a block id and by `<list>#<title>` otherwise; ids are only valid until the next change event.
+
+Ids are assigned when the files are read and change after outside edits, so they cannot be stored. A title reference needs nothing written but breaks on renaming; the block id form survives it. Functions that change a task refuse an ambiguous title, because completing or deleting the wrong task is worse than an error.
+
+- motivated_by:: [[decisions#Task identity from content]] {weight: primary}
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Block ids only on request
+
+The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task; it never adds one on its own.
+
+The rejected option of [[decisions#Task identity from content]], an id in every task line, stays rejected: ids appear only on lines a script or the user asked for, short and last on the line. A pin is an undo step, because undo restores file snapshots and would otherwise drop it.
+
+<option id="title-only" outcome="rejected">
+
+Title references only: nothing is ever written, but a stored reference breaks on the first rename.
+
+</option>
+
+- motivated_by:: [[decisions#Task identity from content]] {weight: primary}
+
+## One coarse change event
+
+The API has one event, `change`, without a payload, fired after any change of the tasks or lists from any source, once per change step.
+
+After an outside edit the plugin re-reads whole files and cannot tell reliably which task changed, so per-task events would be wrong exactly when they matter. Scripts ask again for what they show.
+
+<option id="per-task-events" outcome="rejected">
+
+Events per task (added, changed, removed) with the task as payload: precise for changes made in the plugin, unreliable after outside edits.
+
+</option>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+## Every API function returns a promise
+
+Every function of the API except `on` returns a promise, also those that only read.
+
+Obsidian loads plugins in no fixed order and reads the lists asynchronously, so a script may run before they are loaded; each function reads them first. One rule is easier to remember than a list of the calls that need `await`.
+
+## One store for the view and the API
+
+The view, the commands and the API work on the plugin's one task store and settings object, also after the plugin was disabled and enabled with the view open.
+
+A view made by an earlier instance of the plugin would keep that instance's store, so changes through the API would not show and settings would differ. When the plugin loads, it rebuilds open Shixu views whose store is not its own ([[src/main.ts#ShixuPlugin#adoptOpenViews]]). The list the previous new task went to is kept by the store, so the API's default list follows the view's.
+
+- motivated_by:: [[decisions#API as a facade of plain copies]]
+
+## Plugin API and query functions as two objects
+
+Scripts reach the plugin API as `plugin.api` and the query language's functions as `plugin.queries`: two objects with their own rules, not one.
+
+The plugin API promises a stable set of functions that return promises of plain task copies ([[decisions#API as a facade of plain copies]]); `queryTasks` of the query language is synchronous and returns the store's own tasks. Keeping them apart lets each keep its rules. The user chose this.
+
+<option outcome="rejected">
+
+One object: the query functions added to the plugin API, with `queryTasks` returning copies and `tasks()` taking a query text. One place to look, but the query language's functions would have to follow the plugin API's promises and versioning.
+
+</option>
+
+<option outcome="rejected">
+
+The query functions under `plugin.api.query`: one entry point, but a second set of rules nested inside an object whose rules say otherwise.
+
+</option>
+
+- motivated_by:: [[decisions#API as a facade of plain copies]] {weight: primary}
+- motivated_by:: [[decisions#Every API function returns a promise]]

@@ -13,7 +13,7 @@ import { TaskNode, TaskStore } from "../store";
 import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
-import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "./task/batchSelect";
+import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
 import { addViewMenuItems, batchTaskMenu } from "./task/row";
@@ -204,6 +204,20 @@ export class ShixuViewContext extends TaskHost {
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
     this.refresh();
+  }
+
+  /** Show the section of a list */
+  showList(name: string) {
+    this.activeListName = name;
+    this.setSection("single-list");
+  }
+
+  /** Select a task and show it in the detail drawer, expanding its parent tasks (also if "Hide completed" hides it) */
+  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
+  showTask(id: string) {
+    if (this.batchMode) setBatchMode(this, false);
+    for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
+    this.selectedId = id;
   }
 
   /** Save the pending edits of the detail drawer and the memo editor, which stay open and keep saving later edits */

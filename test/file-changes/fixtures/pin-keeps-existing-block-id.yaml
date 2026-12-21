@@ -1,0 +1,22 @@
+# @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Existing block id is kept]]
+description: Pinning a task that has a block id leaves its line unchanged
+changes:
+  - type: pin
+    text: Review the plan
+files:
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Review the plan 📅 2026-12-05 ^review
+tasks:
+  before:
+    Work.md:
+      - title: Review the plan
+        due: 2026-12-05
+        blockId: review
+  after:
+    Work.md:
+      - title: Review the plan
+        due: 2026-12-05
+        blockId: review

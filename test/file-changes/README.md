@@ -127,6 +127,8 @@ A `text` that matches no task line or several task lines stops the test, and the
 | `reorder` | a task, and one of `before` or `after` | `reorderSibling(id, targetId, after)` |
 | `move-block` | `tasks` (a list of tasks), optional `before`, `after` or `to`, optional `keyboard` | `moveBlock(ids, list, ref)`; with `keyboard: true` inside `groupUndo`, as keyboard moves are |
 | `paste` | `cut` (a list of tasks) or `lines` (clipboard text), optional `after`, `to` and `data` | `pasteTasks(spec)` |
+| `pin` | a task, optional `random` | `pin(id)`: gives the task a block id. Its six characters come from `random` (default `k3m9q2`), repeated if the store draws more, e.g. after a clash with a block id in the file. |
+| `edit` | a task, `data`, optional `to` | `edit(id, data, list?)`: changes several fields and moves the task to the end of the list `to` names, as one undo step (the plugin API's `update`) |
 | `undo` | none | `undo()`. It takes back the newest change that is not undone yet; there must be one. |
 
 `data` holds task fields, as in `TaskNode`: `title`, `status`, `createdAt`, `startDate`, `due`, `time`, `repeat`,

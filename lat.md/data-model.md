@@ -105,6 +105,9 @@ The title is what remains of the line after the plugin has removed every attribu
 - defines:: [[openspec:task-file-format#Status and field attributes]]
 - defines:: [[openspec:task-file-format#Writing task lines]]
 - defines:: [[openspec:task-file-format#Block ids at the end of task lines]]
+- defines:: [[openspec:task-file-format#Block ids written on request]]
+
+The plugin writes a block id only when a script asks for one ([[api#Task reference]]); see [[decisions#Block ids only on request]].
 
 ### Top-level task
 

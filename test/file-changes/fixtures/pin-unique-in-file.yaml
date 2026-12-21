@@ -1,0 +1,36 @@
+# @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Unique in the file]]
+description: A block id that a block of the file already uses, inside or outside the tasks, is not written again
+changes:
+  - type: pin
+    text: Pay rent
+    random: k3m9q2a1b2c3
+  - type: pin
+    text: Call Anna
+    random: a1b2c3x7y8z9
+files:
+  Work.md:
+    before: |
+      # Work
+
+      A paragraph ^sx-k3m9q2
+
+      - [ ] Pay rent
+      - [ ] Call Anna
+    after: |
+      # Work
+
+      A paragraph ^sx-k3m9q2
+
+      - [ ] Pay rent ^sx-a1b2c3
+      - [ ] Call Anna ^sx-x7y8z9
+tasks:
+  before:
+    Work.md:
+      - title: Pay rent
+      - title: Call Anna
+  after:
+    Work.md:
+      - title: Pay rent
+        blockId: sx-a1b2c3
+      - title: Call Anna
+        blockId: sx-x7y8z9

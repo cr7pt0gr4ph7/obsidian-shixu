@@ -625,6 +625,7 @@
     "moveToNewTask": "move \"{{title}}\" to a new task",
     "moveTasks_one": "move {{count}} task to \"{{targetName}}\"",
     "moveTasks_other": "move {{count}} tasks to \"{{targetName}}\"",
+    "pin": "give \"{{title}}\" a block id",
     "postponeOverdue": "postpone all overdue tasks to today",
     "reopen": "reopen \"{{title}}\"",
     "reorder": "reorder \"{{title}}\"",

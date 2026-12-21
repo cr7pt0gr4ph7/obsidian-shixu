@@ -1,0 +1,52 @@
+# @tg: verifies:: [[openspec:plugin-api#Changing tasks#Update fields]]
+# @tg: verifies:: [[openspec:plugin-api#Changing tasks#Move to another list]]
+description: Changing several fields and the list in one edit is one undo step
+changes:
+  - type: edit
+    text: Call Anna
+    data: { due: 2026-12-08, time: "15:00", urgent: true, tags: [phone] }
+    to: { file: Work.md }
+  - type: edit
+    text: Report
+    data: { title: Write the report, note: [first line, second line] }
+  - type: undo
+files:
+  Inbox.md:
+    before: |
+      # Inbox
+
+      - [ ] Call Anna 📅 2026-12-05
+      - [ ] Pay rent
+    after: |
+      # Inbox
+
+      - [ ] Pay rent
+  Work.md:
+    before: |
+      # Work
+
+      - [ ] Report
+    after: |
+      # Work
+
+      - [ ] Report
+      - [ ] Call Anna #phone 📅 2026-12-08 ⏰ 15:00 [urgent::yes] [postponed::3]
+tasks:
+  before:
+    Inbox.md:
+      - title: Call Anna
+        due: 2026-12-05
+      - title: Pay rent
+    Work.md:
+      - title: Report
+  after:
+    Inbox.md:
+      - title: Pay rent
+    Work.md:
+      - title: Report
+      - title: Call Anna
+        due: 2026-12-08
+        time: "15:00"
+        urgent: true
+        postponed: 3
+        tags: [phone]

@@ -39,6 +39,8 @@ export type Change =
   | { type: "add"; file?: string; parent?: Locator; data: TaskData & { title: string } }
   | ({ type: "update"; data: TaskData } & Locator)
   | ({ type: "complete" | "fail" | "reopen" | "delete" } & Locator)
+  | ({ type: "pin"; random?: string } & Locator)
+  | ({ type: "edit"; data: TaskData; to?: { file: string } } & Locator)
   | ({ type: "move"; before?: Locator; after?: Locator; to?: { file: string } } & Locator)
   | ({ type: "reorder"; before?: Locator; after?: Locator } & Locator)
   | { type: "move-block"; tasks: Locator[]; to?: { file: string }; before?: Locator; after?: Locator; keyboard?: boolean }
@@ -106,6 +108,8 @@ const CHANGE_KEYS: Record<string, string[]> = {
   reorder: ["type", ...LOCATOR_KEYS, "before", "after"],
   "move-block": ["type", "tasks", "to", "before", "after", "keyboard"],
   paste: ["type", "cut", "lines", "after", "to", "data"],
+  pin: ["type", ...LOCATOR_KEYS, "random"],
+  edit: ["type", ...LOCATOR_KEYS, "data", "to"],
   undo: ["type"],
 };
 
@@ -177,7 +181,13 @@ export function parseFixture(name: string, source: string): Fixture {
       if (o.parent !== undefined) checkLocator(`${where}: parent`, o.parent);
     } else {
       checkLocator(`${where} (${type})`, o, CHANGE_KEYS[type].filter((k) => !LOCATOR_KEYS.includes(k)));
-      if (type === "update") checkKeys(`${where}: data`, o.data, TASK_FIELDS);
+      if (type === "update" || type === "edit") checkKeys(`${where}: data`, o.data, TASK_FIELDS);
+      if (type === "edit" && o.to !== undefined) {
+        const to = checkKeys(`${where}: to`, o.to, ["file"]);
+        if (typeof to.file !== "string") fail(`${where}: to`, "file: is required");
+      }
+      if (type === "pin" && o.random !== undefined && (typeof o.random !== "string" || !/^[a-z0-9]+$/.test(o.random)))
+        fail(where, "random: must be lower-case letters and digits");
       if (type === "move") {
         const targets = ["before", "after", "to"].filter((k) => o[k] !== undefined);
         if (targets.length !== 1) fail(where, "give exactly one of before:, after: or to:");
@@ -320,6 +330,25 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
       case "delete":
         await store.remove(locate(where, change).task.id);
         break;
+      case "pin": {
+        // The block id's characters come from `random` (default "k3m9q2"), repeated if the store draws more
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        const wanted = change.random ?? "k3m9q2";
+        let n = 0;
+        const realRandom = Math.random;
+        Math.random = () => (chars.indexOf(wanted[n++ % wanted.length]) + 0.5) / chars.length;
+        try {
+          await store.pin(locate(where, change).task.id);
+        } finally {
+          Math.random = realRandom;
+        }
+        break;
+      }
+      case "edit": {
+        const hit = locate(where, change);
+        await store.edit(hit.task.id, { ...change.data }, change.to ? listName(where, change.to.file) : undefined);
+        break;
+      }
       case "undo":
         if (!(await store.undo())) fail(where, "there is nothing to undo");
         break;

@@ -159,7 +159,7 @@ Constraints that bind the design:
     lowercases text and compiles regular expressions; `matches` is then a few string searches per
     text node, as before. The view compiles when the text changes and when the day changes.
 
-13. **A small public API.** `plugin.api` exposes `parseQuery`, `serializeQuery` and `queryTasks`.
+13. **A small public API.** `plugin.queries` exposes `parseQuery`, `serializeQuery` and `queryTasks`.
     Trees are plain JSON data without class instances, so they can be stored by saved filters and
     by other plugins.
 

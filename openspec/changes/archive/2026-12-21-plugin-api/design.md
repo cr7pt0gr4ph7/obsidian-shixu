@@ -70,8 +70,10 @@ settings object than the plugin instance.
    script should not create files.
 6. **Query.** One object; all given filters must match. `status` defaults to `"open"`; `"any"`
    lifts it. `date` is `"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or `{ from, to }`, and matches
-   tasks whose date range covers a day of it, like the planning boards. `tag` matches like the
-   view's tag filter, `text` like the view's search. Results are top-level tasks in sidebar list
+   tasks whose date range covers a day of it, like the planning boards. `tag` matches a tag of the
+   task itself, and `text` matches like the view's search but only in the task's own fields: the
+   view's filters also match a task through its subtasks, which would make nested results list a
+   task for its subtask's tag (see the scenario "Subtasks nested by default"). Results are top-level tasks in sidebar list
    order and file order, each with its `subtasks`; `subtasks: true` also returns matching subtasks
    as results of their own (with `parent`). The user chose nested results as the default.
    - motivated_by: [[decisions#Count top-level tasks in statistics]].

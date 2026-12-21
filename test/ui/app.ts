@@ -276,6 +276,10 @@ export class FakeLeaf {
   constructor(public app: FakeApp) {}
 
   async setViewState(state: { type: string; active?: boolean }) {
+    if (state.type === "empty") {
+      await this.detachView();
+      return;
+    }
     const factory = this.app.__viewFactories.get(state.type);
     if (!factory) throw new Error(`No view registered for ${state.type}`);
     if (this.view) await this.detachView();

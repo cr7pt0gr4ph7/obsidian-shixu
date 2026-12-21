@@ -174,11 +174,12 @@ error (`invalid`).
 ### Requirement: Querying tasks
 
 `tasks(query?)` SHALL return a promise of the tasks that match every filter given in `query`: `list`
-(a list name), `tag` (as the view's tag filter matches), `status` (`"open"`, `"done"`, `"failed"` or
+(a list name), `tag` (a tag of the task itself, with or without `#`), `status` (`"open"`, `"done"`, `"failed"` or
 `"any"`; `"open"` if not given), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
 `{ from, to }`: tasks whose date, or range from start date to date, covers a day of it),
 `unscheduled` (`true`: tasks with neither date nor start date), `important`, `urgent` and `shelved`
-(booleans), and `text` (as the view's search matches). The result SHALL hold top-level tasks only,
+(booleans), and `text` (as the view's search matches, in the task's own title, note, tags and list name,
+not in its subtasks). The result SHALL hold top-level tasks only,
 each with its subtasks, in the sidebar's list order and then the order in the file. With
 `subtasks: true`, subtasks SHALL be matched too and returned as results of their own. A list that
 does not exist SHALL be an error (`unknown-list`).
