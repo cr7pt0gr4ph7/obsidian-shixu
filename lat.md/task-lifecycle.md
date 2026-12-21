@@ -70,8 +70,11 @@ Date and time inputs save only when they are left, so a half-typed date is never
 
 Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
 
+Completing or failing the task of a running focus session ends the session and adds its time to the task in the same step; deleting it keeps the session in the focus log only.
+
 - defines:: [[openspec:task-operations#Completing, failing and reopening]]
 - defines:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+- defines:: [[openspec:focus-timer#Closing or deleting the focused task]]
 
 ## Rescheduling
 
@@ -249,7 +252,7 @@ The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting t
 
 Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.
 
-List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]].
+List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]]. Recording a focus session is one step that restores the list file; the focus log keeps the session.
 
 The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
 

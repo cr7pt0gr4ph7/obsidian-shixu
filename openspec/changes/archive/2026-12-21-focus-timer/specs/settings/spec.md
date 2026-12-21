@@ -2,7 +2,7 @@
 
 ### Requirement: Focus settings
 
-The settings tab SHALL have a group "Focus" with: "Default mode" ("Countdown" or "Stopwatch",
+The settings tab SHALL have a group "Focus", after "Markdown settings", with: "Default mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -54,17 +54,18 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Markdown field settings
 
-"Markdown fields" SHALL start with the entry "Field names", which opens a page of its own in place of
+"Markdown settings" SHALL start with the entry "Field names", which opens a page of its own in place of
 the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
 postponed, order, estimate and spent fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
-and the names of the list icon and list color frontmatter properties under "List properties" (see "List property names"),
+and the names of the list icon, list color, list default date and list default tags frontmatter
+properties under "List properties" (see "List property names"),
 with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
 - **WHEN** the user opens the plugin's settings tab on a new installation
-- **THEN** "Markdown fields" starts with "Field names", which shows "Default", and has no inputs for field names
+- **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
@@ -79,8 +80,8 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
-- **THEN** the field names of the interface language and the property names `icon` and `color` are
-  restored
+- **THEN** the field names of the interface language and the property names `icon`, `color`,
+  `default-date` and `default-tags` are restored
 
 #### Scenario: Field inputs
 - **WHEN** the user opens "Field names"
@@ -94,6 +95,12 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 - **GIVEN** the important field name is `prio`
 - **WHEN** the user clicks "Reset to defaults" and cancels the confirmation
 - **THEN** the important field name stays `prio`
+
+#### Scenario: List property inputs
+- **WHEN** the user opens "Field names"
+- **THEN** "List properties" has inputs for the list icon, list color, list default date and list
+  default tags property names, and the description of the default date property lists the values
+  `today`, `tomorrow`, `in N days` and the weekday names
 
 #### Scenario: Rename the spent field
 - **WHEN** the user sets the spent field name to `used` and leaves the input

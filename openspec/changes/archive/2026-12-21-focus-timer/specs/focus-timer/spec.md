@@ -4,8 +4,10 @@
 
 The plugin SHALL start a focus session on an open task or subtask from: "Start focus" in the task
 menu, the "Start focus" button of the detail drawer, the key `F` for the selected task, and the
-command "Start focus on selected task". A focus session always belongs to one task; the plugin SHALL
-NOT offer a session without a task. The session SHALL use the mode set in the settings.
+command "Start focus on selected task", which like the other `task-` commands is available only while
+the Shixu view is the active tab and an open task is selected (see commands "Command availability"). A
+focus session always belongs to one task; the plugin SHALL NOT offer a session without a task. The
+session SHALL use the mode set in the settings.
 
 #### Scenario: Start from the task menu
 - **GIVEN** the default mode is "Countdown" with a focus length of 25 minutes
@@ -23,8 +25,8 @@ NOT offer a session without a task. The session SHALL use the mode set in the se
 
 #### Scenario: Command without a selected task
 - **GIVEN** no task is selected, or the view is closed
-- **WHEN** the user runs "Start focus on selected task"
-- **THEN** the notice "Select a task first" is shown and no session starts
+- **WHEN** the user opens the command palette or presses the hotkey bound to "Start focus on selected task"
+- **THEN** the palette does not offer the command and no session starts
 
 ### Requirement: Timer modes
 
@@ -62,7 +64,8 @@ asking. Starting focus during a break SHALL end the break.
 
 The user SHALL be able to pause, resume and stop the running session from the status bar item, the
 header chip, the detail drawer of the focused task, the key `F` (pause and resume, while the focused
-task is selected) and the commands "Pause or resume focus" and "Stop focus". Paused time SHALL NOT
+task is selected) and the commands "Pause or resume focus" and "Stop focus", which are available
+everywhere in Obsidian while a session or break exists. Paused time SHALL NOT
 count. Stopping SHALL record the time focused so far; a session of less than one minute SHALL be
 recorded nowhere. Recorded time SHALL be rounded down to whole minutes.
 
@@ -83,8 +86,8 @@ recorded nowhere. Recorded time SHALL be rounded down to whole minutes.
 
 #### Scenario: Commands while idle
 - **GIVEN** no session is running
-- **WHEN** the user runs "Stop focus" or "Pause or resume focus"
-- **THEN** nothing happens
+- **WHEN** the user opens the command palette, or presses a hotkey bound to "Stop focus" or "Pause or resume focus"
+- **THEN** the palette offers neither command and nothing happens
 
 ### Requirement: End of a countdown
 
@@ -156,12 +159,13 @@ the previous session if that task is still open.
 
 ### Requirement: Status bar item
 
-On desktop, while a session or break exists and "Show timer in status bar" is on, the plugin SHALL
-show one status bar item with the remaining time (elapsed time for a stopwatch) and the task's
+On desktop, while a session or break exists and "Show timer in status bar" is on, the plugin's status
+bar item (see status-bar) SHALL show the timer in place of today's progress: the remaining time (elapsed time for a stopwatch) and the task's
 title, shortened to 30 characters: `18:42 · Write report`; a paused session SHALL be marked as
 paused and a break SHALL read `Break 04:12`. Clicking the item SHALL open the Shixu view with the
 focused task in the detail drawer. Its context menu SHALL offer "Pause" or "Resume", "Stop" and,
-during a break, "Skip break". With no session or break the timer SHALL show nothing in the status bar.
+during a break, "Skip break". With no session or break the timer SHALL show nothing in the status bar,
+and the item SHALL show today's progress again as status-bar describes.
 
 #### Scenario: Running countdown
 - **GIVEN** a countdown for `Write report` has 18 minutes and 42 seconds left
@@ -180,6 +184,11 @@ during a break, "Skip break". With no session or break the timer SHALL show noth
 - **GIVEN** "Show timer in status bar" is off
 - **WHEN** a session runs
 - **THEN** the status bar shows no timer and the header chip does
+
+#### Scenario: Today's progress comes back
+- **GIVEN** "Show today's progress in the status bar" is on and a session runs for `Write report`
+- **WHEN** the user stops the session
+- **THEN** the status bar item shows today's progress again
 
 #### Scenario: Times over an hour
 - **GIVEN** a stopwatch has run for 1 hour, 5 minutes and 9 seconds

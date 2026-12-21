@@ -23,6 +23,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Customizations]]
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
+- defines:: [[openspec:settings#Focus settings]]
 
 "General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
 
@@ -37,6 +38,8 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 "Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Batch selection" ("Per view" by default, or "All views"), chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view. The third, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once. The fourth, "Fill checked batch checkboxes in the list color" ("On" by default), chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Shixu view#Task row]]); a change redraws the open view. After the toggle "Ask before dragged subtasks become top-level tasks", the last entry, "Drop on the right half of a task to make it a subtask" ("On" by default), chooses where a drop on the right half of a top-level task's line nests the dragged task (see [[decisions#Nest a task on the right half of a row's line]]); it is read during the drag. The other four selectors are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only; the batch click and the checking animation are read at click time.
 
 It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
+
+"Focus", after "Markdown fields", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
 
 "Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 
@@ -124,7 +127,7 @@ When a sync service or another device changes `data.json`, Obsidian calls the pl
 
 ## Initial settings
 
-The values the plugin picks and saves on first launch for settings that have no saved value: task folder, memo folder, field names and quick-add languages.
+The values the plugin picks and saves on first launch for settings that have no saved value: task folder, memo folder, field names, quick-add languages and the focus log file.
 
 They are chosen so that an existing vault keeps reading its data and a new vault gets defaults in the interface language. Once saved they never change by themselves. See [[decisions#Freeze defaults on first launch]].
 
@@ -133,6 +136,7 @@ They are chosen so that an existing vault keeps reading its data and a new vault
 - defines:: [[openspec:settings#Initial field names]]
 - defines:: [[openspec:settings#Completing partly saved field names]]
 - defines:: [[openspec:settings#Initial and saved quick-add languages]]
+- defines:: [[openspec:settings#Focus log file setting]]
 
 ### Older installation
 
