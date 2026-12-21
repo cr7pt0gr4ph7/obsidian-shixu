@@ -1,0 +1,603 @@
+// Statistics & review dashboard: KPI cards, quadrant card, period bar, chart or year heatmap, "Completed by" card
+// and completed log.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.sx-stats {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  @include phone {
+    padding: 0 2px 92px !important;
+    // "Stats review" strictly locked to a single 100%-wide column, preventing bar charts from overflowing the
+    // right edge
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
+
+.sx-stats-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  @include phone {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+}
+
+.sx-stats-heading {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+}
+
+.sx-stats-sub {
+  font-size: 12.5px;
+  color: var(--sx-meta-ink);
+  margin-top: 2px;
+}
+
+.sx-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  @include phone {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sx-kpi-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sx-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sx-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-muted);
+}
+
+.sx-kpi-ic {
+  display: flex;
+  padding: 5px;
+  border-radius: 8px;
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.sx-kpi-card.is-green .sx-kpi-ic {
+  background: color-mix(in srgb, #22c55e 14%, transparent);
+  color: #16a34a;
+}
+
+.sx-kpi-card.is-orange .sx-kpi-ic {
+  background: color-mix(in srgb, #f59e0b 15%, transparent);
+  color: #d97706;
+}
+
+.sx-kpi-card.is-blue .sx-kpi-ic {
+  background: color-mix(in srgb, #3b82f6 14%, transparent);
+  color: #2563eb;
+}
+
+.sx-kpi-card.is-purple .sx-kpi-ic {
+  background: color-mix(in srgb, #8b5cf6 14%, transparent);
+  color: #7c3aed;
+}
+
+.sx-kpi-val {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--sx-title-ink);
+}
+
+.sx-kpi-sub {
+  font-size: 11.5px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-stats-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  @include phone {
+    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.sx-stats-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sx-stats-card,
+.sx-kpi-card {
+  @include card-surface;
+}
+
+.theme-dark .sx-stats-card,
+.theme-dark .sx-kpi-card {
+  @include card-surface-dark;
+}
+
+@include phone {
+  .sx-stats-card,
+  .sx-kpi-card {
+    border-radius: 14px !important;
+  }
+}
+
+.sx-stats-card {
+  @include phone {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 12px 12px !important;
+  }
+}
+
+.sx-stats-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+}
+
+.sx-stats-card-head .sx-stats-card-title {
+  margin-bottom: 0;
+}
+
+.sx-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 150px;
+  padding-top: 18px;
+  &.is-dense {
+    gap: 3px;
+  }
+  @include phone {
+    gap: 2px !important;
+    min-width: 0 !important;
+  }
+}
+
+.sx-bar-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  @include phone {
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+  }
+}
+
+.sx-bar-val {
+  font-size: 10px;
+  color: var(--sx-meta-ink);
+  height: 14px;
+  line-height: 14px;
+}
+
+.sx-bar-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sx-bar-fill {
+  width: 72%;
+  max-width: 24px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, var(--sx-primary), color-mix(in srgb, var(--sx-primary) 65%, #22c55e));
+  &.is-zero {
+    background: color-mix(in srgb, var(--sx-muted) 15%, transparent);
+  }
+}
+
+.sx-bar-col.is-today .sx-bar-fill {
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+}
+
+.sx-bar-lbl {
+  font-size: 10px;
+  color: var(--sx-meta-ink);
+  white-space: nowrap;
+}
+
+.sx-bar-col.is-today .sx-bar-lbl {
+  color: var(--sx-primary);
+  font-weight: 700;
+}
+
+.sx-bar-chart.is-dense .sx-bar-lbl {
+  font-size: 9.5px;
+}
+
+.sx-bar-lbl {
+  @include phone {
+    font-size: 8.5px !important;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+
+.sx-stats-actions,
+.sx-stats-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sx-stats-actions {
+}
+
+.sx-stats-card-head {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+// "Longest streak: N days · Best day: M" below the KPI cards
+.sx-stats-records {
+  margin: -4px 2px 14px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+// Bars, heatmap days and breakdown rows are buttons: no button chrome
+.sx-root {
+  button.sx-bar-col,
+  button.sx-yhm-cell,
+  button.sx-count-row,
+  button.sx-list-stat-row,
+  button.sx-done-log-row {
+    appearance: none;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--sx-primary);
+      outline-offset: 1px;
+    }
+  }
+  button.sx-bar-col {
+    height: 100%;
+  }
+  button.sx-yhm-cell {
+    border-radius: 3px;
+  }
+  // The heatmap cells keep the background of their level (`.hm-*`)
+  button.sx-bar-col,
+  button.sx-count-row,
+  button.sx-list-stat-row,
+  button.sx-done-log-row {
+    background: transparent;
+  }
+}
+
+.sx-bar-col > span {
+  display: flex;
+  justify-content: center;
+}
+
+.sx-bar-col.is-previous .sx-bar-fill {
+  background: color-mix(in srgb, var(--sx-muted) 35%, transparent);
+}
+
+.sx-bar-col.is-selected {
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  .sx-bar-lbl {
+    color: var(--sx-primary);
+    font-weight: 700;
+  }
+}
+
+// An empty slot of a day after today: only the label
+.sx-bar-col.is-empty .sx-bar-track {
+  border-bottom: 2px dotted color-mix(in srgb, var(--sx-muted) 25%, transparent);
+}
+
+.sx-chart-value {
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+// Period bar: kinds, navigation, custom range and switches; wraps on narrow screens
+.sx-period-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.sx-period-nav,
+.sx-period-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sx-root button.sx-period-step {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+}
+
+.sx-period-label {
+  min-width: 96px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--sx-title-ink);
+  white-space: nowrap;
+}
+
+.sx-period-date {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-period-toggle,
+.sx-stats-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+  cursor: pointer;
+  &.is-disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.sx-period-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: -6px;
+}
+
+.sx-period-done {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sx-title-ink);
+}
+
+.sx-period-active {
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+// Year heatmap: "Months" (a row per month) or "Weeks" (a column per week, scrolling sideways when narrow)
+.sx-yhm {
+  display: flex;
+  gap: 2px;
+}
+
+.sx-yhm-months {
+  flex-direction: column;
+}
+
+.sx-yhm-row {
+  display: grid;
+  grid-template-columns: 30px repeat(31, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+}
+
+.sx-yhm-label,
+.sx-yhm-daynum,
+.sx-yhm-month {
+  font-size: 9.5px;
+  color: var(--sx-meta-ink);
+  white-space: nowrap;
+}
+
+.sx-yhm-daynum {
+  text-align: center;
+  overflow: hidden;
+}
+
+.sx-yhm-cell {
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 3px;
+  &.is-today {
+    outline: 2px solid var(--sx-primary);
+    outline-offset: -1px;
+  }
+  &.is-future {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sx-muted) 30%, transparent);
+  }
+  &.is-outside {
+    visibility: hidden;
+  }
+  &.is-selected {
+    outline: 2px solid var(--sx-title-ink);
+    outline-offset: -1px;
+  }
+}
+
+.sx-yhm-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  @include contain-scroll;
+}
+
+.sx-yhm-weeks {
+  width: max-content;
+}
+
+.sx-yhm-col {
+  display: grid;
+  grid-template-rows: 12px repeat(7, 11px);
+  gap: 2px;
+  width: 11px;
+  .sx-yhm-cell {
+    width: 11px;
+    height: 11px;
+  }
+  .sx-yhm-month {
+    overflow: visible;
+  }
+}
+
+.sx-yhm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--sx-meta-ink);
+  .sx-yhm-cell {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+// "Completed by": tabs, list, tag and weekday rows
+.sx-stats-tabs {
+  flex-wrap: wrap;
+}
+
+.sx-root button.sx-list-stat-row {
+  display: flex;
+  width: 100%;
+  .sx-list-stat-fill {
+    display: block;
+  }
+}
+
+.sx-count-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sx-root button.sx-count-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 4px;
+  &.is-selected {
+    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  }
+}
+
+.sx-count-name {
+  flex: 0 0 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--sx-title-ink);
+}
+
+.sx-count-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-muted) 14%, transparent);
+  overflow: hidden;
+}
+
+.sx-count-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sx-primary);
+}
+
+.sx-count-val {
+  flex: 0 0 32px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-count-more {
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-stats-filter-row.is-negating:hover .sx-count-name,
+.sx-stats-filter-row.is-negating:hover .sx-list-stat-name {
+  text-decoration: line-through;
+}
+
+.sx-root button.sx-done-log-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  &:hover .sx-done-log-title {
+    text-decoration: underline;
+  }
+}
+
+.sx-root button.sx-log-more {
+  align-self: flex-start;
+}
+
+// On a phone the counts of a list row go on a line of their own below its name and bar
+.sx-root button.sx-list-stat-row {
+  @include phone {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    .sx-list-stat-left {
+      flex: 0 0 96px !important;
+      width: 96px !important;
+    }
+    .sx-list-stat-track {
+      flex: 1 1 0 !important;
+      min-width: 60px;
+    }
+    .sx-list-stat-meta {
+      flex: 1 0 100% !important;
+      text-align: left !important;
+    }
+  }
+}
