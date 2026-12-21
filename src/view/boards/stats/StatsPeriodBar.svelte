@@ -1,0 +1,66 @@
+<script lang="ts">
+  // Period bar of the statistics board: the kind of period, ‹ label › and "This …" (or "From" / "To" for a custom
+  // range), "Show previous period" and, for a year, "Copy year in review"
+  import { tr } from "../../../i18n";
+  import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "../../../stats";
+  import { today } from "../../../parser/dates";
+  import type { ShixuViewContext } from "../../context.svelte";
+  import { copyYearReview } from "../../header/actions";
+  import { icon } from "../../attach";
+
+  // @tg: implements:: [[openspec:statistics-and-reports#Statistics period]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Previous period in the chart]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Year in review]]
+  let { ctx, s }: { ctx: ShixuViewContext; s: StatsData } = $props();
+
+  const KINDS: PeriodKind[] = ["week", "month", "quarter", "year", "custom"];
+  const p = $derived(s.period);
+
+  function chooseKind(kind: PeriodKind) {
+    if (kind !== p.kind) ctx.setStatsPeriod(changePeriodKind(p, kind, today()));
+  }
+
+  function setDate(which: "start" | "end", value: string) {
+    if (!value) return;
+    ctx.setStatsPeriod(which === "start" ? customPeriod(value, p.end) : customPeriod(p.start, value));
+  }
+</script>
+
+<div class="sx-period-bar">
+  <div class="sx-seg-group sx-period-kinds">
+    {#each KINDS as k (k)}
+      <button class="sx-seg-btn" class:is-on={p.kind === k} aria-pressed={p.kind === k} onclick={() => chooseKind(k)}>{tr(`stats.periodKind.${k}`)}</button>
+    {/each}
+  </div>
+  {#if p.kind === "custom"}
+    <div class="sx-period-range">
+      <label class="sx-period-date"
+        ><span>{tr("stats.rangeFrom")}</span><input type="date" class="sx-period-from" value={p.start} onchange={(e) => setDate("start", e.currentTarget.value)} /></label
+      ><label class="sx-period-date"
+        ><span>{tr("stats.rangeTo")}</span><input type="date" class="sx-period-to" value={p.end} onchange={(e) => setDate("end", e.currentTarget.value)} /></label
+      >
+    </div>
+  {:else}
+    {@const kind = p.kind}
+    <div class="sx-period-nav">
+      <button class="sx-period-step sx-period-prev" aria-label={tr("stats.previousPeriod")} onclick={() => ctx.setStatsPeriod(shiftPeriod(p, -1))}>‹</button
+      ><span class="sx-period-label">{s.periodLabel}</span><button
+        class="sx-period-step sx-period-next"
+        aria-label={tr("stats.nextPeriod")}
+        disabled={s.current}
+        onclick={() => ctx.setStatsPeriod(shiftPeriod(p, 1))}>›</button
+      ><button class="sx-btn sx-period-this" onclick={() => ctx.setStatsPeriod(periodContaining(kind, today()))}>{tr(`stats.thisPeriod.${kind}`)}</button>
+    </div>
+  {/if}
+  <label class="sx-period-toggle" class:is-disabled={!s.canShowPrevious}
+    ><input type="checkbox" checked={ctx.statsShowPrevious} disabled={!s.canShowPrevious} onchange={(e) => (ctx.statsShowPrevious = e.currentTarget.checked)} /><span
+      >{tr("stats.showPreviousPeriod")}</span
+    ></label
+  >
+  {#if s.heatmap}
+    {@const year = s.heatmap.year}
+    <button class="sx-btn sx-year-review-btn" onclick={() => void copyYearReview(ctx, year)}
+      ><span class="sx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyYearReview")}</span></button
+    >
+  {/if}
+</div>

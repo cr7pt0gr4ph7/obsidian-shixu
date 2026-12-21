@@ -128,12 +128,13 @@
   </div>
 {:else if ctx.section === "matrix"}
   <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
-{:else if ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && (ctx.query || ctx.filters.length)}
-  <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar -->
+{:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && (ctx.query || ctx.filters.length)}
+  <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
+       ("Statistics" applies the tag, list and goal filters but not the search) -->
   <div class="sx-filterbar">
     {@render clearAllButton()}
     {@render filterPills(ctx.filters)}
-    {#if ctx.query}
+    {#if ctx.query && ctx.section !== "stats"}
       <button class="sx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
