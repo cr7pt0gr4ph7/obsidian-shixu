@@ -1,0 +1,496 @@
+---
+type: Concept
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints]
+---
+# The Shixu view
+
+The single Obsidian tab where the user works with tasks and memos: a sidebar, a header and one board at a time, with a detail drawer over it.
+
+The view only presents and edits what is in the list files; closing it loses nothing but session state such as collapsed sections. See [[architecture#View]].
+
+## Shixu view
+
+The plugin's one workspace tab, opened from the ribbon or a command ("Open task panel" or one per section, Unscheduled, Recurring and Memos included). There is never more than one: opening it again reveals the existing tab and focuses it.
+
+On opening it loads the lists and shows the default section. Sections are keyed by their readable names (`all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`, and `single-list` for one list), listed in [[src/view/sections.ts#SECTIONS]]; see [[decisions#Readable section names]]. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
+
+- defines:: [[openspec:main-view#Opening the view]]
+- defines:: [[openspec:main-view#Day rollover]]
+- defines:: [[openspec:main-view#Stable scroll and focus]]
+- defines:: [[openspec:main-view#Saving pending edits when leaving]]
+
+## Section
+
+One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos" and "Statistics" are not task boards and have no detail drawer.
+
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics"), plus one section per list.
+
+- defines:: [[openspec:main-view#Sections]]
+
+### Board
+
+A section that shows tasks as rows, grouped in a way of its own. Boards share the sort mode, search, tag filter, task rows and the detail drawer.
+
+- defines:: [[openspec:task-rows#Row content]]
+
+### List boards
+
+"All" (one section or kanban column per list) and the single-list section. They have quick filters, tag pills, a "Completed (n)" group per list and drop targets for manual order.
+
+In the list layout of "All", a list with no task left to show is hidden while a context or "Unassigned" is chosen, or a search, tag, list or quick filter other than "All" and "Favorites" is active (`src/view/boards/ListBoard.svelte`); otherwise its section stays, with only "Add task".
+
+- defines:: [[openspec:list-boards#Layout switch]]
+- defines:: [[openspec:list-boards#List layout]]
+- defines:: [[openspec:list-boards#Kanban layout]]
+- defines:: [[openspec:list-boards#Single list]]
+- defines:: [[openspec:list-boards#Quick filters]]
+- defines:: [[openspec:list-boards#Completed tasks in a group]]
+
+#### Group headers
+
+Headers shown between the task rows of a list board or a planning board's day card while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
+
+A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The toggle uses Lucide's `group` icon and is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[src/view/header/actions.ts#hasTaskGroups]] decides.
+
+- defines:: [[openspec:list-boards#Grouping rules]]
+- defines:: [[openspec:list-boards#Group headers in a task group]]
+- defines:: [[openspec:list-boards#Groups toggle]]
+- defines:: [[openspec:planning-boards#Group headers in a day card]]
+
+#### Timeline layout
+
+"My day" and "My week" each have a list layout (the day cards) and a board layout, the timeline: the same days as columns, an "All day" strip and one row per hour from 07:00 to 23:00.
+
+The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours, with [[src/view/boards/timeline.ts#placeInHours]] also used by "Schedule". Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute timer (`ctx.minuteTick`). Hour cells and strip days are drop targets ([[src/view/task/dragDrop.ts#timelineDropTarget]]) that call [[src/store.ts#TaskStore#dropInTimeline]]. The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
+
+- defines:: [[openspec:planning-boards#Planning board layouts]]
+- defines:: [[openspec:planning-boards#Timeline columns]]
+- defines:: [[openspec:planning-boards#All-day strip]]
+- defines:: [[openspec:planning-boards#Multi-day bars]]
+- defines:: [[openspec:planning-boards#Timeline hours]]
+- defines:: [[openspec:planning-boards#Current time in the timeline]]
+- defines:: [[openspec:planning-boards#Timeline clicks]]
+- defines:: [[openspec:planning-boards#Task menu in the timeline]]
+- defines:: [[openspec:planning-boards#Timeline drops]]
+- defines:: [[openspec:planning-boards#Dropping a multi-day task in the timeline]]
+- defines:: [[openspec:planning-boards#Shelf in the board layout]]
+- defines:: [[openspec:planning-boards#Timeline in narrow panes]]
+
+Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
+
+### Planning boards
+
+The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shelf]]), "My week" (Monday to Sunday, then the shelf), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
+
+Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
+
+- defines:: [[openspec:planning-boards#Tasks on a day]]
+- defines:: [[openspec:planning-boards#My day]]
+- defines:: [[openspec:planning-boards#Shelved tasks card]]
+- defines:: [[openspec:planning-boards#My week]]
+- defines:: [[openspec:planning-boards#Scrolling to today]]
+- defines:: [[openspec:planning-boards#My month heatmap]]
+- defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Group headers in a day card]]
+
+### Matrix
+
+The Eisenhower board: top-level tasks of all lists in four quadrants by their important and urgent flags, with its own filter bar (list, tag, date) and a zoom into one quadrant.
+
+- defines:: [[openspec:matrix-board#Quadrants]]
+- defines:: [[openspec:matrix-board#Matrix filters]]
+- defines:: [[openspec:matrix-board#Zooming a quadrant]]
+- defines:: [[openspec:matrix-board#Dated and undated filter]]
+
+Alt+↑ and Alt+↓ move the selected task to the next or previous quadrant here, one quadrant per key press ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). Each quadrant header has a `⋯` button whose menu offers "New task" and "Paste".
+
+Quadrant titles stay on one line and end in "…" when the header is too narrow, so the count and buttons stay visible. In batch mode the "select all" checkbox takes the place of the number Ⅰ–Ⅳ, grayed out and disabled in an empty quadrant.
+
+### Unscheduled
+
+The board for triage: top-level tasks with neither a date nor a start date, grouped by list.
+
+- defines:: [[openspec:unscheduled-board#Unscheduled board]]
+
+### Recurring
+
+The board of repeating tasks, in columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
+
+- defines:: [[openspec:recurring-board#Recurring board]]
+
+### Memos
+
+The section that edits memos: a category column, a memo list and an editor that saves 600 ms after typing stops, with a read-only preview.
+
+- defines:: [[openspec:memos#Memo list]]
+- defines:: [[openspec:memos#Editing memos]]
+- defines:: [[openspec:memos#Preview]]
+
+### Statistics
+
+A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open tasks per quadrant, progress per list and this week's log. All figures count top-level tasks only.
+
+- defines:: [[openspec:statistics-and-reports#KPI cards]]
+- defines:: [[openspec:statistics-and-reports#Trend chart]]
+
+## Sidebar
+
+The left column of the view: the sections with their open-task counts, then "My contexts", "My favorites", "My lists" and "Tags", each collapsible; lists and tags are searchable. Lists and tags can be shown as trees by `/`.
+
+In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
+
+Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
+
+In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
+
+Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
+
+- defines:: [[openspec:sidebar#Section entries and counts]]
+- defines:: [[openspec:sidebar#My lists]]
+- defines:: [[openspec:sidebar#List tree display]]
+- defines:: [[openspec:sidebar#Tag tree display]]
+- defines:: [[openspec:sidebar#Collapsible groups]]
+- defines:: [[openspec:sidebar#Hiding the sidebar]]
+
+## Contexts
+
+A context ("Work", "Home") is a named set of tags, listed under "My contexts" in the sidebar. Choosing one narrows every board, the sidebar counts and the statistics to the tasks in it.
+
+A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] and [[src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
+
+While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[src/contexts.ts#inNoContext]]). The choice is a [[src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
+
+The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
+
+An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
+
+A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Unassigned" stays last.
+
+Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
+
+Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+
+- defines:: [[openspec:contexts#My contexts group]]
+- defines:: [[openspec:contexts#Context dialog]]
+- defines:: [[openspec:contexts#Context color and icon]]
+- defines:: [[openspec:contexts#Tasks in a context]]
+- defines:: [[openspec:contexts#Choosing a context]]
+- defines:: [[openspec:contexts#Chosen context narrows every board]]
+- defines:: [[openspec:contexts#Counts in a chosen context]]
+- defines:: [[openspec:contexts#Context menu]]
+- defines:: [[openspec:contexts#Unassigned tasks]]
+- defines:: [[openspec:contexts#Context pills in All]]
+- defines:: [[openspec:contexts#Reorder contexts]]
+- defines:: [[openspec:contexts#Context sort order]]
+
+See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
+
+## Header
+
+The bar above the board: the section title and the controls that apply to it, such as date navigation, layout, reports, sort, batch, undo, search, the view toggles and `+` for a new task.
+
+- defines:: [[openspec:main-view#Header]]
+- defines:: [[openspec:main-view#Header search and toggles]]
+- defines:: [[openspec:main-view#Header stays on one line]]
+
+<<<<<<<
+The search box is `src/view/header/SearchBox.svelte`; its problem line and operator list hang below it, so the header keeps its height ([[src/view/header/searchQuery.ts#shownProblem]]).
+
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+=======
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+>>>>>>>
+
+### View toggles
+
+Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[src/view/header/actions.ts#rowsShowLists]]).
+
+"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
+
+- defines:: [[openspec:main-view#Header search and toggles]]
+- defines:: [[openspec:task-rows#Tag and list visibility]]
+
+### Collapsing to one line
+
+The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
+
+The steps, in order: "Report", sort, "Groups", "Undo" and "Batch" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+
+- defines:: [[openspec:main-view#Header stays on one line]]
+
+## Task row
+
+How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, postponed). Rows open the detail drawer, have a menu and can be dragged.
+
+On the planning boards the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
+
+The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
+
+Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
+
+A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
+
+On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
+
+A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
+
+- defines:: [[openspec:task-rows#Row content]]
+- defines:: [[openspec:task-rows#Row meta information]]
+- defines:: [[openspec:task-rows#Tag and list visibility]]
+- defines:: [[openspec:task-rows#Row actions]]
+- defines:: [[openspec:task-rows#Task menu]]
+- defines:: [[openspec:task-rows#Row frame]]
+
+### Move to new task
+
+The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
+
+Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[src/view/context.svelte.ts#ShixuViewContext#moveToNewTask]] and [[src/view/context.svelte.ts#ShixuViewContext#finishNewTaskDraft]]; the field is in `src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
+
+- defines:: [[openspec:task-rows#Moving a subtask to a new task]]
+
+A row's frame counts as the row: clicks on its border, on the space around its subtasks and on the glow of a selected row act like clicks on its line. The glow lies outside the row's box, so a hollow `::after` ring (`clip-path` with an `evenodd` polygon) in `src/styles/_tasks.scss` covers it for hit testing without covering the row's content.
+
+Clicking the circle of an open task completes and saves it at once, fills the circle with a ✓ and plays a short pop, then the row slides out to the right of its list section and the rows below move up; the view shows the task as open until then, so the row doesn't vanish unseen. See [[decisions#Completing at the start of the checking animation]].
+
+- defines:: [[openspec:task-rows#Checking animation]]
+
+In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. It is drawn in the list color the circle has (gray for a failed task): its border while unchecked, and its fill while checked where the "Fill checked batch checkboxes in the list color" setting is on (elsewhere the theme's accent color). The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
+
+## Add task line
+
+A muted "Add task" line after the open tasks of list sections, the single list, kanban list columns (pinned below the tasks) and the day cards of "My day" and "My week"; a click or Shift+`N` turns it into a field.
+
+Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `src/view/AddRow.svelte`; opening it goes through [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
+
+In a card without tasks the line takes the place of "No tasks"; `TaskGroup` and `DayRows` show "No tasks" only when no line is passed to them (or, in kanban columns, pinned below them). See [[decisions#Add task line instead of No tasks]].
+
+It is not shown in collapsed cards, in batch mode, in the kanban "All" column or on the other boards (see the open change `inline-add-row-more-boards`).
+
+- defines:: [[openspec:inline-add-row#Add task line]]
+- defines:: [[openspec:inline-add-row#Opening the field]]
+- defines:: [[openspec:inline-add-row#Adding a task]]
+- defines:: [[openspec:inline-add-row#Adding a task as done]]
+- defines:: [[openspec:inline-add-row#Defaults from the card]]
+- defines:: [[openspec:inline-add-row#List chip]]
+- defines:: [[openspec:inline-add-row#Live preview in the field]]
+- defines:: [[openspec:inline-add-row#Handing over to the dialog]]
+- defines:: [[openspec:inline-add-row#Leaving the field]]
+- defines:: [[openspec:inline-add-row#Focus and scroll after adding]]
+- defines:: [[openspec:inline-add-row#Input method editors in the field]]
+- defines:: [[openspec:inline-add-row#Add task line on phones]]
+
+## Menu button
+
+The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
+
+Anything with a right-click menu gets one unless every entry of that menu is already a visible button next to it; see [[decisions#Menu button for every context menu]].
+
+- defines:: [[openspec:main-view#Menu buttons for context menus]]
+
+## Detail drawer
+
+The panel that edits one selected task: list, title, note, subtasks, dates, time, repeat, priority and tags, with "Complete", "Failed", "Open file" and "Delete" in its footer.
+
+It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
+
+The "Subtasks" heading collapses its section from a chevron after the label, and the `done/total` count stays beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
+
+Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
+
+Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
+
+- defines:: [[openspec:task-detail#Opening and closing]]
+- defines:: [[openspec:task-detail#Drawer footer]]
+- defines:: [[openspec:task-detail#Completing on another day]]
+- defines:: [[openspec:task-detail#Reordering subtasks]]
+- defines:: [[openspec:task-detail#Collapsible subtasks section]]
+- defines:: [[openspec:mobile#Detail drawer on phones]]
+
+## List input
+
+A task's list is typed, in the "New task" dialog, the detail drawer's list pill and the chip of an "Add task" field. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
+
+The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those matching the text word by word, ranked by [[src/view/suggest/match.ts#rankByWords]] (see [[decisions#Word-by-word ranking of list suggestions]]). Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[src/view/suggest/list.ts#ListSuggest]].
+
+The list chip of an "Add task" field on a day card is the same input; after any pick, the current list included, the focus goes back to the field.
+
+- defines:: [[openspec:task-detail#List selector]]
+- defines:: [[openspec:new-task-dialog#List input]]
+- defines:: [[openspec:task-lists#Word-by-word list matching]]
+
+## Suggestion popups
+
+The suggestions of the list, tag and folder inputs open in Obsidian's popup, below the input if they fit, else above, else on the side with more room.
+
+While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off on all or some devices. Code: [[src/view/suggest/placement.ts#StableInputSuggest]], [[src/view/suggest/placement.ts#layoutSuggest]].
+
+- defines:: [[openspec:main-view#Stable suggestion popups]]
+
+## Filters
+
+Ways to narrow the shown tasks. The chosen context (see [[view#Contexts]]), search and the tag and list filters apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.
+
+The search box takes a query (see [[architecture#Parsers#Query language]]): several words must all match, and operators such as `tag:`, `context:`, `status:`, `is:` or `date:` combine with the filter controls, which stay separate (see [[decisions#Query and filter controls stay separate]]). The view context keeps the query's tree, the tree without its problems and the compiled query, compiled again when the text or the day changes; [[src/view/filters.ts#matchesQuery]] tests it.
+
+A term that cannot be read marks the box and is named in a line below it, while the rest of the query still filters; a missing value at the end with the cursor behind it is not shown yet. The empty focused box lists the operators with a description each and "Syntax help"; Escape closes that list before it leaves the box. In "Memos" only the name-related terms filter, and a note says operators do not apply.
+
+A search for text also reaches completed tasks, so the full history stays findable; a query of operators only follows "Hide completed" unless it asks for closed tasks ([[src/query/match.ts#queryShowsClosed]]). Terms inside `is:(…)` and `has:(…)` count for this like any other. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away; a long list ends in a link that lists more of them, 5 at a time while 10 or more are left, and the list's header runs the search in "All". These matches have the same task menu as rows, minus shelving, since My day and My week don't show them.
+
+Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[src/view/filters.ts#matchesFilters]].
+
+The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
+
+- defines:: [[openspec:main-view#Search]]
+- defines:: [[openspec:main-view#Search problems]]
+- defines:: [[openspec:main-view#Search operator list]]
+- defines:: [[openspec:main-view#Matches in other views]]
+- defines:: [[openspec:main-view#Tag filter]]
+- defines:: [[openspec:main-view#List filter]]
+- defines:: [[openspec:main-view#Filtering from a task row]]
+- defines:: [[openspec:main-view#Filter pills]]
+- defines:: [[openspec:main-view#Removing all filters]]
+- defines:: [[openspec:main-view#Filter bar overlay]]
+- defines:: [[openspec:main-view#Hide completed tasks]]
+- defines:: [[openspec:main-view#Completed only in My month]]
+
+## Sort mode
+
+The order of tasks on every board: "Priority first", "Date first" or "Manual". Open tasks always come first. The mode is shared by all boards and saved.
+
+- defines:: [[openspec:main-view#Sort mode]]
+
+## Keyboard
+
+The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Alt+`↑`/`↓` move, Space complete, Ctrl/Cmd+X, C and V cut, copy and paste, Ctrl/Cmd+Z undo, and a layered Escape.
+
+Escape cancels a pending cut before it leaves batch mode. Cut, copy and paste come as clipboard events, not keys ([[decisions#Clipboard events instead of key handlers]]).
+
+When no element has the focus (after opening the view by a command, or when the focused checkbox of a task that completing it hid goes away), keys reach only the document; while the view is the active tab, a document listener hands them to the same shortcuts.
+
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
+
+Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
+
+These fixed keys stay next to the [[view#Commands]], to which users bind their own hotkeys: a bound hotkey reaches Obsidian's keymap first and runs the command instead, so no action runs twice. See [[decisions#Fixed keys stay next to commands]].
+
+- defines:: [[openspec:main-view#Keyboard shortcuts]]
+- defines:: [[openspec:main-view#Escape key]]
+
+### Shortcut tooltips
+
+A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)", "Add task (Shift+N)", "Cut (Ctrl+X)".
+
+The batch bar's "Cut" and "Copy" buttons name their keys, and so do the menu entries "Move up (Alt+↑)", "Move down (Alt+↓)", "Cut", "Copy" and "Paste" in the desktop app ([[src/view/widgets.ts#menuShortcut]]); on phones and tablets the entries have no key names.
+
+The key names come from `withShortcut()` in [[src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
+
+Header controls whose action is also one of the [[view#Commands]] name the first hotkey the user bound to it after the fixed key, or alone: "New task (N, Alt+N)", "Batch (Alt+B)". See [[decisions#User hotkeys named after the fixed key]].
+
+| Control | Fixed key | Command |
+| --- | --- | --- |
+| `+` button | `N` | `view-new-task` |
+| search box, phone search button | `/` | `search-tasks` |
+| "Undo" | Ctrl+Z | `view-undo` |
+| "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
+| "Hide completed" toggle | – | `view-toggle-hide-completed` |
+| layout switch | – | `view-switch-layout` |
+| "Report" of "My day" | – | `copy-daily-report` |
+
+[[src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
+
+- defines:: [[openspec:main-view#Shortcuts in tooltips]]
+- defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
+- defines:: [[openspec:task-detail#Shortcuts in tooltips]]
+
+## Tooltips
+
+Tooltips and accessible names of the view's controls come from `aria-label`, never from `title`: Obsidian shows its own styled tooltip for any element with an `aria-label`.
+
+The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `{@attach tooltip(text, options)}` ([[src/view/attach.ts#tooltip]]); the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
+
+Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
+
+- **Right** of the sidebar's sections, lists, tags, folders and contexts (including "Unassigned"), of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
+- **Top** of the buttons in the sidebar's group heads, of the icon and pin button inside a sidebar row, of the settings button at the foot of the sidebar, of the buttons at the bottom of dialogs and the detail drawer, of subtask rows' grips and delete buttons, of the inline add row and its buttons, of list fields with suggestions, of the tag fields of the context dialog and of date and time inputs, whose popups open below, and of the bars of the statistics trend chart.
+- **Bottom** (Obsidian's default) everywhere else, such as the header, the filter bars and the controls of task rows.
+
+See [[decisions#Tooltip placement by position]].
+
+## Saving indicator
+
+An Obsidian notice "Saving changes to tasks…" with a spinner, shown while writes to list or memo files have been running for over a second, also when the view is closed.
+
+The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The plugin turns the store's `"writing"` event into the notice with [[src/savingNotice.ts#savingNotice]]: created with no timeout and closed when the writes are done, as a status region. See [[decisions#Saving indicator after one second]] and [[decisions#Saving indicator as an Obsidian notice]].
+
+- defines:: [[openspec:main-view#Progress indicator for slow saves]]
+
+## Usage hints
+
+Small cards that point to a faster way of doing what the user just did the slow way: batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites". Each shows only when its pattern happens, and most never to users who know the feature.
+
+Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[src/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[src/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key or its circle, with the change and its target; reported by [[src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[src/view/task/batchSelect.ts#setBatchMode]], [[src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[src/view/hints/report.ts#reportNav]]), and `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load). See [[decisions#Features report events, hints interpret them]].
+
+A hint ([[src/hints/definitions.ts#HintDefinition]]) names a detector for its trigger and, except for the batch actions hint (see [[decisions#The batch hint doesn't retire when batch mode is used]]), one for "known", built from [[src/hints/detectors.ts#once]], [[src/hints/detectors.ts#streak]], [[src/hints/detectors.ts#sequence]] and [[src/hints/detectors.ts#frequentSet]]; the first three hints are in [[src/hints/definitions.ts#HINTS]]. The [[src/hints/manager.ts#HintManager]] feeds every event to them, keeps the statuses and decides when a triggered hint shows: one card at a time, each hint once per session, three minutes after the last card closed, not while "Show usage hints" is off, and only in an open place of its kind (a host). See [[decisions#The manager decides when a match becomes a card]] and [[decisions#Hint statuses from two saved facts and one session fact]].
+
+The hosts are `HintHost.svelte`, mounted at the bottom of the view's main column (above the batch bar) and at the top of the "New task" dialog, above the title; they render `HintCard.svelte` and highlight the elements with the hint's `data-hint-target` for "Show me": the "Batch" button and the `⋯` button, or the "Keep open" toggle. A card in the view floats over the board from a host row of zero height, so it takes no space. The view's host shows nothing while a dialog covers the view. The batch hint names "Batch edit" in the `⋯` menu when the header has collapsed far enough to move "Batch" there.
+
+The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "提示：{{text}}") and shows the part before the text in bold; the hint texts themselves stay plain, since locale strings outside settings carry no markup.
+
+- defines:: [[openspec:usage-hints#Hint card]]
+- defines:: [[openspec:usage-hints#Hint statuses]]
+- defines:: [[openspec:usage-hints#Hint pacing]]
+- defines:: [[openspec:usage-hints#Known features retire hints]]
+- defines:: [[openspec:usage-hints#Batch actions hint]]
+- defines:: [[openspec:usage-hints#Keep open hint]]
+- defines:: [[openspec:usage-hints#Pin to favorites hint]]
+
+## Phone layout
+
+Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
+
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). Everything else on phones follows the window width only.
+
+The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap.
+
+On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
+
+In "My day" and "My week" the `⋯` menu offers "Board layout" or "List layout"; in the board layout it offers neither batch mode nor groups. The timeline keeps its layout on phones and scrolls sideways with the hour labels in place.
+
+The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
+
+- defines:: [[openspec:mobile#Phone layout]]
+- defines:: [[openspec:mobile#Mobile overflow menu]]
+- defines:: [[openspec:mobile#Touch gestures]]
+
+## Report
+
+A Markdown summary of completed and planned tasks, copied to the clipboard: daily, weekly or monthly. Reports are meant to be pasted into a note.
+
+The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
+
+- defines:: [[openspec:statistics-and-reports#Daily report]]
+- defines:: [[openspec:statistics-and-reports#Weekly report]]
+- defines:: [[openspec:statistics-and-reports#Monthly report]]
+- defines:: [[openspec:statistics-and-reports#Clipboard failure]]
+
+## Commands
+
+The plugin's entries in Obsidian's command palette, to which users bind hotkeys. Each has a stable id with a prefix: `open-*`, `view-*`, `task-*`, `report-*`.
+
+Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Shixu view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
+
+The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[src/view/task/keyMove.ts#moveSelection]], [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
+
+Code: the table [[src/commands.ts#COMMANDS]], its availability check [[src/commands.ts#commandAvailable]] and the target of the task commands [[src/commands.ts#taskTarget]].
+
+- defines:: [[openspec:commands#Commands and their ids]]
+- defines:: [[openspec:commands#Command availability]]
+- defines:: [[openspec:commands#Search tasks command]]
+- defines:: [[openspec:commands#Report commands]]
+- defines:: [[openspec:commands#View commands]]
+- defines:: [[openspec:commands#Section cycling]]
+- defines:: [[openspec:commands#Selected task commands]]
+- defines:: [[openspec:commands#Task commands in batch mode]]
+- defines:: [[openspec:commands#List picker]]
+- defines:: [[openspec:commands#Clipboard and keyboard move commands]]
