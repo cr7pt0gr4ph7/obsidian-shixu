@@ -1041,7 +1041,29 @@ The notice tells the user that files were changed while they were not looking at
 
 The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
 
-The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`.
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`.
+
+A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `npm run build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
+
+Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment.
+
+<option id="build-resolved-merges" outcome="chosen">
+
+Build each merge whose conflicts were resolved and let Claude Code fix a failing build once, leaving the pull request out if that fails.
+
+</option>
+
+<option id="fixups-patch" outcome="chosen">
+
+Keep the repairs beyond the conflicted lines as a per-PR patch, amended into the merge commit until it stops applying.
+
+</option>
+
+<option id="keep-failing-builds" outcome="rejected">
+
+Keep a merge whose build still fails and only flag it: `v2-staging` would stop building, which makes it useless for trying the open work together.
+
+</option>
 
 <option id="rebuild-from-scratch" outcome="chosen">
 
