@@ -2191,3 +2191,69 @@ Date properties (`reached: 2027-03-28`) instead of state words, and fixed Englis
 "New goal" in a goal input creates the goal note at once, also in the "New task" dialog, which may be cancelled afterwards, like "New list" in the list input.
 
 - motivated_by:: [[decisions#New lists from the list input right away]]
+
+## Goals and projects are different things in the interface
+
+A project is one list the user finishes by emptying it; a goal is an outcome across lists with a period, shown only in "Goals" and as chips. A goal has no tasks of its own, and a project has no period.
+
+- motivated_by:: [[goals#Goal]]
+
+## Linked subtasks count toward goals
+
+A subtask that names a goal itself is a work item of that goal; a subtask without a goal link stays a step of its parent and is not counted. If a task and its subtask name the same goal, both count.
+
+<option outcome="rejected">
+
+Ignoring the goal field on subtasks, or counting the parent once for a subtask's goal.
+
+</option>
+
+<consequence kind="bad">
+
+"N of M tasks" counts a subtask and its parent as two items when both name the goal.
+
+</consequence>
+
+- -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "an exception for goal progress only; sidebar counts, statistics and list progress still count top-level tasks"}
+
+## Open repeating tasks stay out of the bar
+
+Each completed occurrence of a repeating task counts as done, but the open next copy is not counted as open, which would keep the bar below 100% forever. The card lists it as a `↻` line.
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]]
+
+## The target counts completed tasks
+
+A goal with a target shows the number of completed work items against it; no number is stored in the note. A number updated by hand is proposed separately in the deferred change `2026-12-19-goal-measure-by-hand`.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Nothing is written when a period ends
+
+The plugin never changes a goal note on its own: an ended goal stays active until the user marks it reached or dropped, or extends it.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+- motivated_by:: [[decisions#Settings never rewrite list files]] {note: "the same caution: no file changes without a user action"}
+
+## Goal properties are edited in place and undone by snapshots
+
+A changed goal property replaces its line in the note's frontmatter and a missing one is appended; other lines stay byte for byte. The undo step holds the note as it was.
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]]
+- motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Rename goal makes sure the links follow
+
+"Rename goal" renames the note through Obsidian, which updates links when the user allows it. Links in list files that still point at the old name afterwards get their goal fields rewritten by the plugin. Rename and delete are not undo steps.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Neglect is measured from the last completion
+
+A goal is neglected without an open work item, or when its last completed work item is older than the configured number of days. Without any completion, the days count from the start of its period, else from the note's creation time.
+
+<consequence kind="risk">
+
+A note's creation time can change when a vault is synced or copied; it is only the last fallback.
+
+</consequence>

@@ -159,7 +159,7 @@ describe("main view", () => {
     it("lists the sections grouped in the sidebar, plus one entry per list, and opens on My day by default", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { defaultSection: undefined } });
       expect(h.$$(".sx-rail > .sx-rail-group:not(.sx-rail-group-row)").map((g) => g.textContent)).toEqual(["Tasks", "Notes", "Planning", "Insights"]);
-      expect(h.railLabels(".sx-rail-item").slice(0, 10)).toEqual([
+      expect(h.railLabels(".sx-rail-item").slice(0, 11)).toEqual([
         "All",
         "Matrix",
         "Schedule",
@@ -169,6 +169,7 @@ describe("main view", () => {
         "My day",
         "My week",
         "My month",
+        "Goals",
         "Statistics",
       ]);
       expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Home", "Work"]);
@@ -188,7 +189,7 @@ describe("main view", () => {
       expect(groups).toEqual({
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring"],
         Notes: ["Memos"],
-        Planning: ["My day", "My week", "My month"],
+        Planning: ["My day", "My week", "My month", "Goals"],
         Insights: ["Statistics"],
       });
     });
@@ -2156,6 +2157,15 @@ describe("main view", () => {
       expect(tip(h, "Batch")).toBeNull();
       await h.click(h.button("Batch"));
       expect(tip(h, "Exit batch")).toBe("Exit batch (Esc)");
+    });
+  });
+
+  describe("goals section", () => {
+    // @tg: verifies:: [[openspec:main-view#Sections#Goals as the default view]]
+    it("opens on the goals when Goals is the default view", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Ship v2.md": "" }, settings: { defaultSection: "goals" } });
+      expect(h.$(".sx-title")?.textContent).toBe("Goals");
+      expect(h.$$(".sx-goal-card").map((c) => c.dataset.goal)).toEqual(["Ship v2"]);
     });
   });
 });

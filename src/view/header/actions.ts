@@ -40,12 +40,12 @@ export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
 
 /** Sections whose header has the "Hide completed" toggle */
 export function hasHideCompletedToggle(ctx: ShixuViewContext): boolean {
-  return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats";
+  return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats";
 }
 
 /** Sections whose header has the "Batch" button */
 export function hasBatchButton(ctx: ShixuViewContext): boolean {
-  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "stats";
+  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats";
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}

@@ -6,6 +6,7 @@
   import { withShortcut, type CommandShortcut, type HeaderCommand } from "../shortcuts";
   import { ListAppearanceModal } from "../modals/appearance";
   import { SECTIONS } from "../sections";
+  import { GoalDialogModal } from "../goals/goalDialog";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
@@ -66,7 +67,7 @@
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
     return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.shixu");
   });
-  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats");
+  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals");
 
   // How many collapse steps fitLayout() applied; only used for tooltips, the layout follows the classes it sets
   let headerEl = $state<HTMLElement>();
@@ -361,6 +362,21 @@
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
+    {:else if ctx.section === "goals"}
+      <!-- Goals: search by name, undo of goal changes and "New goal" -->
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-search-btn"
+        class:is-on={ctx.mobileSearchOpen || !!ctx.query}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        onclick={toggleMobileSearch}
+        {@attach icon("search")}
+      ></button>
+      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      {#if info.canUndo}
+        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+      {/if}
+      {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
     {/if}
   </div>
 </div>

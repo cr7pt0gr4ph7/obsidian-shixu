@@ -13,6 +13,7 @@
   import ScheduleBoard from "./boards/ScheduleBoard.svelte";
   import SingleListBoard from "./boards/SingleListBoard.svelte";
   import StatsBoard from "./boards/StatsBoard.svelte";
+  import GoalBoard from "./goals/GoalBoard.svelte";
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
@@ -46,6 +47,8 @@
         return "sx-month-board";
       case "stats":
         return "sx-stats-board";
+      case "goals":
+        return "sx-single-col-board sx-goals-board";
       default:
         return "";
     }
@@ -154,6 +157,8 @@
       <MemoBoard {ctx} />
     {:else if ctx.section === "stats"}
       <StatsBoard {ctx} />
+    {:else if ctx.section === "goals"}
+      <GoalBoard {ctx} />
     {/if}
   </div>
   {#if belowBoard}<OtherMatches {ctx} />{/if}

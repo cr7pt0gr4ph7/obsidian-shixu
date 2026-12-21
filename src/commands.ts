@@ -133,8 +133,8 @@ export const COMMANDS: readonly CommandDef[] = [
     async run(host) {
       const view = await host.activate();
       if (!view) return;
-      // "Memos" and "Statistics" have no task search
-      if (view.ctx.section === "memos" || view.ctx.section === "stats") view.ctx.setSection("all");
+      // "Memos", "Goals" and "Statistics" have no task search
+      if (view.ctx.section === "memos" || view.ctx.section === "goals" || view.ctx.section === "stats") view.ctx.setSection("all");
       focusSearch(view.ctx);
     },
   },

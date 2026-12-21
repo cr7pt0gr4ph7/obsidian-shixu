@@ -199,6 +199,7 @@ describe("Matches in other views", () => {
       tr("view.moveToTomorrow"),
       tr("view.postponeOneWeek"),
       tr("view.moveToList"),
+      tr("goals.goals"),
       `${tr("view.cut")} (Ctrl+X)`,
       `${tr("view.copy")} (Ctrl+C)`,
       `${tr("view.paste")} (Ctrl+V)`,

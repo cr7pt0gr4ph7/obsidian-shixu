@@ -1667,4 +1667,28 @@ describe("task operations", () => {
       expect(lines[copy + 1]).toBe("  - [ ] Update roadmap [goal::[[Ship v2]]]");
     });
   });
+
+  describe("undo of goal changes", () => {
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Reached"]]
+    it("restores the goal note after Reached", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Reached", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.store.goals[0].state).toBe("reached");
+      await h.click(h.$(".sx-header .sx-undo-btn")!);
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+      expect(h.store.goals[0].state).toBe("active");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Extend"]]
+    it("restores the period after Extend", async () => {
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      await h.click(h.railItem("Goals"));
+      await h.click(h.button("Extend", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q2\n---\n");
+      await h.ctx.doUndo();
+      await settle();
+      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+    });
+  });
 });

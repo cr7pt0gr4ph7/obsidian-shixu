@@ -19,9 +19,12 @@ export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }
   { key: "favorites", label: tr("common.favorites") },
 ]);
 
-/** A tag or list filter of the view: `negated` keeps only the tasks without the tag, or outside the list */
+/**
+ * A tag, list or goal filter of the view (a goal by its name): `negated` keeps only the tasks without the tag, outside
+ * the list, or not naming the goal themselves
+ */
 export interface ViewFilter {
-  kind: "tag" | "list";
+  kind: "tag" | "list" | "goal";
   value: string;
   negated: boolean;
 }
@@ -30,9 +33,9 @@ export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
   return a.kind === b.kind && a.value === b.value && a.negated === b.negated;
 }
 
-/** Label of a filter as shown in the filter bar: `#tag`, `List`, `-#tag` or `-List` */
+/** Label of a filter as shown in the filter bar: `#tag`, `List`, `◎ Goal`, `-#tag`, `-List` or `-◎ Goal` */
 export function filterLabel(f: ViewFilter): string {
-  return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : "") + f.value;
+  return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : f.kind === "goal" ? "◎ " : "") + f.value;
 }
 
 /** Whether a click or key event has the modifier that negates a filter: Ctrl, or Cmd on macOS (where Ctrl+click opens the context menu) */
@@ -93,13 +96,16 @@ export function clearAllFilters(ctx: ShixuViewContext) {
  */
 // @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
+// @tg: implements:: [[openspec:main-view#Goal filter]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
   if (!ctx.inActiveContext(t)) return false;
   let lists = 0;
   let inList = false;
   for (const f of ctx.filters) {
-    if (f.kind === "tag") {
+    if (f.kind === "goal") {
+      if (f.negated ? namesGoal(ctx, t, listName, f.value) : !hasGoalDeep(ctx, t, listName, f.value)) return false;
+    } else if (f.kind === "tag") {
       if (f.negated ? (t.tags || []).includes(f.value) : !hasTagDeep(t, f.value)) return false;
     } else if (f.negated) {
       if (listName === f.value) return false;
@@ -146,6 +152,25 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
     default:
       return true;
   }
+}
+
+/** Whether the task's own line names the goal called `name` */
+function namesGoal(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+  if (!t.goals?.length) return false;
+  const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
+  if (!list) return false;
+  const n = name.toLowerCase();
+  return ctx.store.goalsOf(t, list).some((g) => g.name.toLowerCase() === n);
+}
+
+/** Whether a task counts for the goal called `name`: it or a subtask names it, or its list is linked to it */
+// @tg: implements:: [[openspec:goals#Tasks of linked lists]]
+function hasGoalDeep(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+  const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
+  const n = name.toLowerCase();
+  if (list && list.tasks.includes(t) && ctx.store.listGoals(list.name).some((g) => g.name.toLowerCase() === n)) return true;
+  const walk = (x: TaskNode): boolean => namesGoal(ctx, x, list?.name, name) || x.children.some(walk);
+  return walk(t);
 }
 
 function hasTagDeep(t: TaskNode, tag: string): boolean {

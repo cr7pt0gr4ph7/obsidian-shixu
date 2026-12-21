@@ -396,6 +396,7 @@ describe("task rows", () => {
         "Move to tomorrow",
         "Postpone one week",
         "Move to list",
+        "Goals",
         "Move up (Alt+↑)",
         "Move down (Alt+↓)",
         "Cut (Ctrl+X)",

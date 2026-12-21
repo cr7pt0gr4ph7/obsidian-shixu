@@ -163,6 +163,12 @@
     clickFilter(ctx, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
   }
 
+  // @tg: implements:: [[openspec:main-view#Goal filter]]
+  function filterByGoal(ev: MouseEvent, name: string | undefined) {
+    ev.stopPropagation();
+    if (name) clickFilter(ctx, { kind: "goal", value: name, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
   // Shift+click adds a filter: don't select text
   function onFilterMouseDown(ev: MouseEvent) {
     if (ev.shiftKey) ev.preventDefault();
@@ -276,7 +282,17 @@
   }
 </script>
 
-{#snippet goalChipList()}{#each goals as g (g.key)}<span class="sx-task-goal" class:is-dim={g.dim} {@attach tooltip(g.tip)}>◎ {g.name}</span>{/each}{/snippet}
+<!-- A goal chip filters the boards to its goal like a tag chip; a chip of an unknown goal doesn't -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+{#snippet goalChipList()}{#each goals as g (g.key)}<span
+      class="sx-task-goal"
+      class:is-dim={g.dim}
+      class:is-negating={ctx.negateHeld && !!g.goal}
+      {@attach tooltip(g.tip ?? tr(ctx.negateHeld ? "goals.filterNotTip" : "goals.filterTip", { goal: g.name }))}
+      onmouseenter={trackNegate}
+      onmousedown={onFilterMouseDown}
+      onclick={(ev) => filterByGoal(ev, g.goal?.name)}>◎ {g.name}</span
+    >{/each}{/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div

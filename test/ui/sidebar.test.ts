@@ -88,7 +88,7 @@ describe("sidebar", () => {
       expect(groups).toEqual({
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring"],
         Notes: ["Memos"],
-        Planning: ["My day", "My week", "My month"],
+        Planning: ["My day", "My week", "My month", "Goals"],
         Insights: ["Statistics"],
       });
     });
@@ -972,6 +972,16 @@ describe("sidebar", () => {
       rail.scrollTop = 10000;
       await h.click(foot.querySelector(".sx-rail-settings")!);
       expect(h.app.setting.opened).toBe(true);
+    });
+  });
+
+  describe("goals entry", () => {
+    // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Open Goals]]
+    it("shows the goals and marks the entry Goals", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Ship v2.md": "" } });
+      await h.click(h.railItem("Goals"));
+      expect(h.$(".sx-goals")).not.toBeNull();
+      expect(h.railItem("Goals").classList.contains("is-active")).toBe(true);
     });
   });
 });

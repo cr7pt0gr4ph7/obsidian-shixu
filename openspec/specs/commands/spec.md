@@ -119,7 +119,7 @@ bound hotkeys to commands.
 
 "Search tasks" SHALL open the Shixu view as the section commands do and focus the header's search
 box with its text selected; in the phone layout it SHALL open the search first. The shown section
-SHALL stay, except in "Memos" and "Statistics", which have no task search: there the view SHALL
+SHALL stay, except in "Memos", "Goals" and "Statistics", which have no task search: there the view SHALL
 switch to "All".
 
 #### Scenario: Search from a note
@@ -165,8 +165,8 @@ While the Shixu view is the active tab, these commands SHALL act like the contro
 completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch between list and board
 layout" like the layout switch of "All"; "Undo last change" like the "Undo" button; "Toggle
 sidebar" as sidebar "Hiding the sidebar" describes. A command whose control the shown section does
-not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos" and "Statistics",
-"Toggle batch mode" in "My month", "Schedule", "Memos" and "Statistics", "Switch between list and
+not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals" and "Statistics",
+"Toggle batch mode" in "My month", "Schedule", "Memos", "Goals" and "Statistics", "Switch between list and
 board layout" outside "All", and "Undo last change" while there is nothing to undo.
 
 #### Scenario: New task with section defaults
@@ -205,7 +205,7 @@ board layout" outside "All", and "Undo last change" while there is nothing to un
 
 "Next section" and "Previous section" SHALL show the section after or before the shown one in the
 sidebar's order ("All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Memos", "My day", "My
-week", "My month", "Statistics"), wrapping around at the ends. From a single list's section, "Next
+week", "My month", "Goals", "Statistics"), wrapping around at the ends. From a single list's section, "Next
 section" SHALL show "All" and "Previous section" SHALL show "Statistics". Pending edits SHALL be
 saved as when a section is chosen in the sidebar.
 

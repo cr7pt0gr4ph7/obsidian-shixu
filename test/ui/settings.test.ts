@@ -180,6 +180,7 @@ describe("settings", () => {
         "unscheduled",
         "recurring",
         "memos",
+        "goals",
         "stats",
       ]);
       expect([...t.select("Default view").options].map((o) => o.text)).toEqual([
@@ -192,6 +193,7 @@ describe("settings", () => {
         "Unscheduled",
         "Recurring",
         "Memos",
+        "Goals",
         "Statistics",
       ]);
       await h.change(t.select("Default view"), "matrix");
@@ -1938,6 +1940,47 @@ describe("settings", () => {
         expect(h.settings.fieldNames.goal).toBe("aim");
         expect(h.settings.goalFolder).toBe("Planning/Goals");
       });
+    });
+  });
+
+  describe("neglected goals setting", () => {
+    const neglected = (h: Harness) => h.$(".sx-goal-card .sx-goal-neglected");
+
+    // @tg: verifies:: [[openspec:settings#Neglected goals setting#Default]]
+    it("is 14 in a new installation", async () => {
+      const h = await setup({ files: {}, rawData: undefined, open: false });
+      const t = settingsTab(h);
+      expect(t.input("Mark goals as neglected after").value).toBe("14");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Neglected goals setting#Change the number]]
+    it("marks a goal at once after lowering the number", async () => {
+      const h = await setup({ now: "2026-12-15T10:00", files: { Home: "- [x] a [goal::[[G]]] ✅ 2026-12-05\n- [ ] b [goal::[[G]]]", "Shixu/Goals/G.md": "" } });
+      await h.click(h.railItem("Goals"));
+      expect(neglected(h)).toBeNull();
+      const t = settingsTab(h);
+      await h.change(t.input("Mark goals as neglected after"), "7");
+      expect(h.saved.goalNeglectDays).toBe(7);
+      expect(text(neglected(h))).toBe("Nothing completed for 10 days");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Neglected goals setting#Turn off]]
+    it("marks no goal at 0", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/G.md": "" } });
+      await h.click(h.railItem("Goals"));
+      expect(text(neglected(h))).toBe("No open task");
+      const t = settingsTab(h);
+      await h.change(t.input("Mark goals as neglected after"), "0");
+      expect(neglected(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:settings#Neglected goals setting#Invalid value]]
+    it("rejects a value that is not a whole number of days", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Mark goals as neglected after"), "-3");
+      expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 365");
+      expect(t.input("Mark goals as neglected after").value).toBe("14");
     });
   });
 });

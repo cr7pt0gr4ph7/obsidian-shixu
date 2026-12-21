@@ -2,7 +2,7 @@
 import { tr, translatedTable } from "../i18n";
 
 /** The names of the sections that can be chosen as "Default view" and opened by name (all but a single list's section) */
-export const SECTION_NAMES = ["all", "matrix", "schedule", "unscheduled", "recurring", "memos", "day", "week", "month", "stats"] as const;
+export const SECTION_NAMES = ["all", "matrix", "schedule", "unscheduled", "recurring", "memos", "day", "week", "month", "goals", "stats"] as const;
 
 export type SectionName = (typeof SECTION_NAMES)[number];
 
@@ -39,6 +39,7 @@ export const SECTIONS = translatedTable<{ key: SectionName; label: string; group
   { key: "day", label: tr("common.myDay"), group: tr("common.planning"), icon: "sun" },
   { key: "week", label: tr("common.myWeek"), group: tr("common.planning"), icon: "calendar-days" },
   { key: "month", label: tr("common.myMonth"), group: tr("common.planning"), icon: "calendar" },
+  { key: "goals", label: tr("goals.goals"), group: tr("common.planning"), icon: "target" },
   { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
 ]);
 

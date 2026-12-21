@@ -72,3 +72,58 @@ The "Goals" pills and input of the detail drawer and the "New task" dialog (`src
 - defines:: [[openspec:goals#Goals in the drawer]]
 - defines:: [[openspec:goals#Goal suggestions]]
 - defines:: [[openspec:goals#Goals in the new task dialog]]
+
+## Goals section
+
+The "Goals" section under "Planning" shows every active goal as a card, ordered by the end of its period, and the reached and dropped goals in a collapsed "Past goals" group.
+
+The board is `src/view/goals/GoalBoard.svelte`, each card `src/view/goals/GoalCard.svelte`; the header offers a search by name, undo and "New goal". The figures come from [[src/goalStats.ts]], unit-free of the view.
+
+- defines:: [[openspec:goals#Goals section]]
+- defines:: [[openspec:goals#Goal card]]
+- defines:: [[openspec:goals#Past goals]]
+- defines:: [[openspec:goals#Goals section on phones]]
+- defines:: [[openspec:main-view#Sections]]
+- defines:: [[openspec:sidebar#Section entries and counts]]
+
+### Work item
+
+A task or subtask that counts toward a goal: a task that names it, a subtask that names it itself, or a top-level task of a list linked to it. Failed tasks never count.
+
+[[src/goalStats.ts#goalWorkItems]] collects them for every goal in one pass over the lists. Subtasks are an exception to [[decisions#Count top-level tasks in statistics]], see [[decisions#Linked subtasks count toward goals]].
+
+- defines:: [[openspec:goals#Work items of a goal]]
+
+### Goal progress
+
+A card's bar shows completed work items against completed and open ones ("14 of 22 tasks"), or, for a goal with a target, against the target ("5 / 12 books"). Open repeating tasks are listed with their rule instead.
+
+[[src/goalStats.ts#goalFigures]] computes the figures and the next tasks; the card lists the next three open tasks by date as rows that complete the task or open the drawer.
+
+- defines:: [[openspec:goals#Goal progress]]
+- defines:: [[openspec:goals#Goal target]]
+- defines:: [[openspec:goals#Next tasks of a goal]]
+
+### Time left and neglect
+
+The card shows the time to the end of the period in days, weeks or months ([[src/goals.ts#timeLeft]]), and marks an active goal as neglected without an open task or without a recent completion.
+
+The number of days before the neglected mark is the setting "Mark goals as neglected after" (14 by default, 0 turns it off); see [[decisions#Neglect is measured from the last completion]].
+
+- defines:: [[openspec:goals#Time left]]
+- defines:: [[openspec:goals#Neglected goals]]
+- defines:: [[openspec:settings#Neglected goals setting]]
+
+### Changing a goal
+
+"New goal" and "Edit goal" open the same dialog for the name, the period and a target; the goal menu also renames, closes, reopens and deletes goals, and an ended goal's card offers "Reached", "Dropped" and "Extend".
+
+[[src/store.ts#TaskStore#setGoalProps]] writes changed properties line by line into the note's frontmatter as one undo step ([[decisions#Goal properties are edited in place and undone by snapshots]]); [[src/store.ts#TaskStore#renameGoal]] makes the goal links follow a rename. The dialog is `src/view/goals/GoalDialog.svelte`, the menu [[src/view/goals/actions.ts#openGoalMenu]].
+
+- defines:: [[openspec:goals#End of a goal's period]]
+- defines:: [[openspec:goals#New goal dialog]]
+- defines:: [[openspec:goals#Goal menu]]
+- defines:: [[openspec:goals#Writing goal properties]]
+- defines:: [[openspec:goals#Renaming a goal]]
+- defines:: [[openspec:goals#Deleting a goal]]
+- defines:: [[openspec:task-operations#Undo of goal changes]]

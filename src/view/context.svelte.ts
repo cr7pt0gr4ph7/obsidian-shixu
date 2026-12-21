@@ -18,6 +18,7 @@ import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import type { BatchRange } from "./task/batchSelect";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
+import type { Goal } from "../goals";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
@@ -279,6 +280,8 @@ export class ShixuViewContext {
     urgent?: boolean;
     defaultList?: string | null;
     title?: string;
+    /** Goals chosen at first (the goal card's `+`) */
+    goals?: Goal[];
   }) {
     let defaultDate = overrides?.dateStr;
     if (defaultDate === undefined) {
@@ -304,8 +307,18 @@ export class ShixuViewContext {
       defaultList,
       defaultTag: this.activeTag,
       title: overrides?.title,
+      goals: overrides?.goals ?? this.filteredGoals(),
       onDone: (l) => (this.lastAddList = l),
     }).open();
+  }
+
+  /** The goals of the positive goal filters, chosen at first in "New task" */
+  // @tg: implements:: [[openspec:main-view#Goal filter presets new tasks]]
+  filteredGoals(): Goal[] {
+    return this.filters
+      .filter((f) => f.kind === "goal" && !f.negated)
+      .map((f) => this.store.goalByName(f.value))
+      .filter((g): g is Goal => !!g);
   }
 
   /** The list of an active list filter, otherwise the list of the previous new task: the default list of a new task without a list from its card */

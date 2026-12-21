@@ -1,0 +1,141 @@
+<script lang="ts">
+  // Content of the "New goal" / "Edit goal" dialog: name, period (none, year, quarter, month or a custom range), target and unit
+  import { Notice } from "obsidian";
+  import { tr } from "../../i18n";
+  import { today } from "../../parser/dates";
+  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "../../goals";
+  import type { TaskStore } from "../../store";
+  import PillGroup from "../controls/PillGroup.svelte";
+  import { isImeEvent } from "../ime";
+
+  // @tg: implements:: [[openspec:goals#New goal dialog]]
+  let { store, goal, onCreated, close }: { store: TaskStore; goal: Goal | null; onCreated?: (goal: Goal) => void; close: () => void } = $props();
+
+  type Kind = "none" | PeriodKind | "custom";
+  const KINDS: { key: Kind; label: string }[] = [
+    { key: "none", label: tr("goals.periodNone") },
+    { key: "year", label: tr("goals.periodYear") },
+    { key: "quarter", label: tr("goals.periodQuarter") },
+    { key: "month", label: tr("goals.periodMonth") },
+    { key: "custom", label: tr("goals.periodCustom") },
+  ];
+
+  // The goal only gives the initial values; a new goal starts with the current quarter
+  // svelte-ignore state_referenced_locally
+  const initial = goal;
+  const now = today();
+  const base = initial?.period ?? (initial ? null : periodOf("quarter", now));
+  let kind: Kind = $state(initial ? (initial.customRange ? "custom" : (initial.period?.kind ?? "none")) : "quarter");
+  const [baseYear, baseSub] = (base?.key ?? now.slice(0, 7)).split(/-Q?/).map(Number);
+  let year = $state(baseYear || Number(now.slice(0, 4)));
+  let quarter = $state(base?.kind === "quarter" ? baseSub : Math.floor((Number(now.slice(5, 7)) - 1) / 3) + 1);
+  let month = $state(base?.kind === "month" ? baseSub : Number(now.slice(5, 7)));
+  let start = $state(initial?.customRange ? (initial.start ?? "") : "");
+  let end = $state(initial?.customRange ? (initial.end ?? "") : "");
+  let name = $state("");
+  let target = $state(initial?.target ? String(initial.target) : "");
+  let unit = $state(initial?.unit ?? "");
+
+  const thisYear = Number(now.slice(0, 4));
+  const years = $derived([...new Set([thisYear - 1, thisYear, thisYear + 1, thisYear + 2, thisYear + 3, year])].sort());
+
+  function formProps(): GoalProps | null {
+    const t = target.trim();
+    if (t && !(/^\d+(?:\.\d+)?$/.test(t) && Number(t) > 0)) {
+      new Notice(tr("goals.invalidTarget"));
+      return null;
+    }
+    const period = kind === "year" ? makePeriod("year", year) : kind === "quarter" ? makePeriod("quarter", year, quarter) : kind === "month" ? makePeriod("month", year, month) : null;
+    return {
+      period: period?.key ?? null,
+      start: kind === "custom" ? start || null : null,
+      end: kind === "custom" ? end || null : null,
+      target: t ? Number(t) : null,
+      unit: t && unit.trim() ? unit.trim() : null,
+    };
+  }
+
+  let busy = false;
+  async function submit() {
+    if (busy) return;
+    const p = formProps();
+    if (!p) return;
+    busy = true;
+    try {
+      if (initial) {
+        await store.setGoalProps(initial, p);
+        close();
+        return;
+      }
+      if (!name.trim()) {
+        new Notice(tr("goals.invalidName"));
+        return;
+      }
+      const created = await store.createGoal(name, p);
+      if (created) {
+        close();
+        onCreated?.(created);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  function onKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Enter" || !(ev.target instanceof HTMLInputElement)) return;
+    ev.preventDefault();
+    void submit();
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="sx-goal-form" onkeydown={onKey}>
+  {#if !initial}
+    <input class="sx-modal-input sx-goal-name-input" type="text" placeholder={tr("goals.namePlaceholder")} bind:value={name} />
+  {/if}
+
+  <div class="sx-add-sec">
+    <div class="sx-add-sec-lbl">{tr("goals.period")}</div>
+    <PillGroup class="sx-add-pills sx-goal-kinds" pills={KINDS.map((k) => ({ label: k.label }))} selected={KINDS.findIndex((k) => k.key === kind)} onSelect={(i) => (kind = KINDS[i].key)} />
+    {#if kind === "year" || kind === "quarter" || kind === "month"}
+      <div class="sx-add-row sx-goal-period-row">
+        <select class="sx-add-field sx-goal-year" bind:value={year}>
+          {#each years as y (y)}<option value={y}>{y}</option>{/each}
+        </select>
+        {#if kind === "quarter"}
+          <select class="sx-add-field sx-goal-quarter" bind:value={quarter}>
+            {#each [1, 2, 3, 4] as q (q)}<option value={q}>Q{q}</option>{/each}
+          </select>
+        {:else if kind === "month"}
+          <select class="sx-add-field sx-goal-month" bind:value={month}>
+            {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as m (m)}<option value={m}>{String(m).padStart(2, "0")}</option>{/each}
+          </select>
+        {/if}
+      </div>
+    {:else if kind === "custom"}
+      <div class="sx-add-row sx-goal-period-row">
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("goals.startDate")}</span>
+          <input class="sx-add-field sx-field-date sx-goal-start" type="date" bind:value={start} />
+        </div>
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("goals.endDate")}</span>
+          <input class="sx-add-field sx-field-date sx-goal-end" type="date" bind:value={end} />
+        </div>
+      </div>
+    {/if}
+  </div>
+
+  <div class="sx-add-sec">
+    <div class="sx-add-sec-lbl">{tr("goals.targetOptional")}</div>
+    <div class="sx-add-row">
+      <input class="sx-add-field sx-goal-target" type="text" inputmode="decimal" placeholder={tr("goals.targetPlaceholder")} bind:value={target} />
+      <input class="sx-add-field sx-goal-unit" type="text" placeholder={tr("goals.unitPlaceholder")} bind:value={unit} />
+    </div>
+  </div>
+
+  <div class="sx-modal-btns">
+    <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
+    <button class="sx-btn-primary sx-goal-submit" onclick={() => void submit()}>{initial ? tr("goals.save") : tr("goals.create")}</button>
+  </div>
+</div>

@@ -78,3 +78,206 @@
 .sx-goal-suggestion-name {
   color: var(--text-muted);
 }
+
+// ---------- "Goals" section ----------
+
+.sx-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sx-goals-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--text-muted);
+}
+
+.sx-goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--background-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  &.is-past {
+    opacity: 0.8;
+  }
+}
+
+.sx-goal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sx-goal-name {
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sx-goal-state {
+  font-size: 11.5px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.sx-goal-when {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sx-goal-left.is-ended {
+  color: var(--text-error);
+  font-weight: 600;
+}
+
+// The card's buttons are always shown, so touch devices reach them without hover
+.sx-goal-add,
+.sx-goal-more {
+  flex: none;
+}
+
+.sx-goal-neglected {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-warning, #b45309);
+}
+
+.sx-goal-neglected-ic {
+  display: inline-flex;
+  --icon-size: 14px;
+}
+
+.sx-goal-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sx-goal-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.sx-goal-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sx-primary);
+}
+
+.sx-goal-figures {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  cursor: pointer;
+  &:hover {
+    color: var(--sx-primary);
+  }
+}
+
+.sx-goal-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sx-goal-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 8px !important;
+  height: auto !important;
+  border-radius: 999px;
+}
+
+.sx-goal-end-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sx-goal-tasks {
+  display: flex;
+  flex-direction: column;
+}
+
+.sx-goal-more-tasks {
+  align-self: flex-start;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  cursor: pointer;
+}
+
+.sx-goal-repeat {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.sx-goals-past-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.sx-goals-past {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sx-goal-period-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@include phone {
+  .sx-goals {
+    max-width: none;
+  }
+  .sx-goal-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .sx-goal-modal .sx-goal-period-row {
+    flex-direction: column;
+  }
+}

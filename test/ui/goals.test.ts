@@ -440,4 +440,634 @@ describe("goals", () => {
       expect(chips(h, "a")[0].getAttribute("aria-label")).toBe("No goal note 'Ship v2'");
     });
   });
+
+  // ---------- The "Goals" section ----------
+
+  describe("goals section", () => {
+    // @tg: verifies:: [[openspec:goals#Goals section#Order of the cards]]
+    it("orders the cards by the end of their period, goals without one last", async () => {
+      const h = await boot({ Home: "", ...goals({ "Read 12 books": "period: 2027", "Ship v2": "period: 2027-Q1", "Learn piano": "" }) });
+      await openGoals(h);
+      expect(cardNames(h)).toEqual(["Ship v2", "Read 12 books", "Learn piano"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goals section#No goals]]
+    it("shows No goals yet and a New goal button without goals", async () => {
+      const h = await boot({ Home: "" });
+      await openGoals(h);
+      expect(text(h.$(".sx-goals-empty-text"))).toBe("No goals yet");
+      await h.click(h.$(".sx-goals-empty .sx-goals-new")!);
+      expect(h.modal.titleEl.textContent).toBe("New goal");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goals section#Search]]
+    it("narrows the cards with the search", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "", "Read 12 books": "" }) });
+      await openGoals(h);
+      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "ship");
+      expect(cardNames(h)).toEqual(["Ship v2"]);
+    });
+  });
+
+  describe("goal card", () => {
+    // @tg: verifies:: [[openspec:goals#Goal card#Card of a goal]]
+    it("shows the name, period, time left, bar, figures and open task", async () => {
+      const h = await boot(
+        { Home: "- [x] a [goal::[[Ship v2]]] ✅ 2026-12-18\n- [x] b [goal::[[Ship v2]]] ✅ 2026-12-17\n- [ ] c [goal::[[Ship v2]]]", ...goals({ "Ship v2": "period: 2027-Q1" }) },
+        { now: "2026-12-19T10:00" }
+      );
+      await openGoals(h);
+      const c = card(h, "Ship v2");
+      expect(text(c.querySelector(".sx-goal-name"))).toBe("Ship v2");
+      expect(text(c.querySelector(".sx-goal-period"))).toBe("Q1 2027");
+      expect(text(c.querySelector(".sx-goal-left"))).toBe("Starts in 13 days");
+      expect(bar(c)).toBe("67%");
+      expect(figures(c)).toBe("2 of 3 tasks");
+      expect(h.titles(c)).toEqual(["c"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal card#Open the note]]
+    it("opens the goal note from its name", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      await h.click(card(h, "Ship v2").querySelector(".sx-goal-name")!);
+      expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain(g("Ship v2"));
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal card#New task for a goal]]
+    it("opens New task with the goal chosen from +", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      await h.click(card(h, "Ship v2").querySelector(".sx-goal-add")!);
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(pills(h.modal.contentEl)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal card#Period labels]]
+    it("labels months, ranges and end dates", async () => {
+      const h = await boot({ Home: "", ...goals({ A: "period: 2027-03", B: "start: 2027-01-15\nend: 2027-04-10", C: "end: 2027-04-10" }) });
+      await openGoals(h);
+      expect(["A", "B", "C"].map((n) => text(card(h, n).querySelector(".sx-goal-period")))).toEqual(["Mar 2027", "2027-01-15 – 2027-04-10", "Until 2027-04-10"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal card#Goal without a period]]
+    it("shows neither a period nor a time left without a period", async () => {
+      const h = await boot({ Home: "", ...goals({ "Learn piano": "" }) });
+      await openGoals(h);
+      const c = card(h, "Learn piano");
+      expect(c.querySelector(".sx-goal-period")).toBeNull();
+      expect(c.querySelector(".sx-goal-left")).toBeNull();
+    });
+  });
+
+  describe("work items of a goal", () => {
+    const SHIP = goals({ "Ship v2": "", "Learn Rust": "" });
+    async function figuresOf(files: Record<string, string>, name = "Ship v2") {
+      const h = await boot({ ...files, ...SHIP });
+      await openGoals(h);
+      return figures(card(h, name));
+    }
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Tasks from several lists]]
+    it("counts tasks from all lists", async () => {
+      expect(await figuresOf({ Work: "- [ ] a [goal::[[Ship v2]]]", Plugin: "- [x] b [goal::[[Ship v2]]] ✅ 2026-12-04" })).toBe("1 of 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Subtask with its own link]]
+    it("counts a subtask that names the goal, not its parent", async () => {
+      const h = await boot({ Home: "- [ ] Release\n  - [ ] Write changelog [goal::[[Ship v2]]]", ...SHIP });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("0 of 1 task");
+      expect(h.titles(card(h, "Ship v2"))).toEqual(["Write changelog"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Subtasks of a linked task]]
+    it("does not count the subtasks of a linked task", async () => {
+      expect(await figuresOf({ Home: "- [ ] Release [goal::[[Ship v2]]]\n  - [ ] Tag\n  - [ ] Publish" })).toBe("0 of 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Task and subtask both linked]]
+    it("counts a task and its subtask that both name the goal", async () => {
+      expect(await figuresOf({ Home: "- [ ] Release [goal::[[Ship v2]]]\n  - [ ] Write changelog [goal::[[Ship v2]]]" })).toBe("0 of 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Failed task]]
+    it("does not count failed tasks", async () => {
+      expect(await figuresOf({ Home: "- [-] a [goal::[[Ship v2]]] ❌ 2026-12-04\n- [ ] b [goal::[[Ship v2]]]" })).toBe("0 of 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Work items of a goal#Task with two goals]]
+    it("counts a task for both goals it names", async () => {
+      const files = { Home: "- [x] Port the parser [goal::[[Ship v2]]] [goal::[[Learn Rust]]] ✅ 2026-12-04" };
+      expect(await figuresOf(files, "Ship v2")).toBe("1 of 1 task");
+      expect(await figuresOf(files, "Learn Rust")).toBe("1 of 1 task");
+    });
+  });
+
+  describe("goal progress", () => {
+    const lines = (n: number, status: string, extra = "") => Array.from({ length: n }, (_, i) => `- [${status}] ${status === "x" ? "d" : "o"}${i} [goal::[[Ship v2]]]${extra}`).join("\n");
+
+    // @tg: verifies:: [[openspec:goals#Goal progress#Done and open]]
+    it("shows completed of completed and open work items", async () => {
+      const h = await boot({ Home: `${lines(14, "x", " ✅ 2026-12-04")}\n${lines(8, " ")}`, ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      expect(bar(card(h, "Ship v2"))).toBe("64%");
+      expect(figures(card(h, "Ship v2"))).toBe("14 of 22 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal progress#Repeating task]]
+    it("leaves open repeating tasks out of the bar and lists them with their rule", async () => {
+      const h = await boot({
+        Home: "- [x] Long run 📅 2026-12-12 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-12\n- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]\n- [ ] Register [goal::[[Half marathon]]]",
+        ...goals({ "Half marathon": "" }),
+      });
+      await openGoals(h);
+      const c = card(h, "Half marathon");
+      expect(bar(c)).toBe("50%");
+      expect(figures(c)).toBe("1 of 2 tasks");
+      expect(text(c.querySelector(".sx-goal-repeat"))).toBe("↻ Long run (Weekly)");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal progress#All done]]
+    it("is full when every work item is completed", async () => {
+      const h = await boot({ Home: lines(3, "x", " ✅ 2026-12-04"), ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      expect(bar(card(h, "Ship v2"))).toBe("100%");
+      expect(figures(card(h, "Ship v2"))).toBe("3 of 3 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal progress#No work items]]
+    it("is empty without work items", async () => {
+      const h = await boot({ Home: "", ...goals({ "Learn piano": "" }) });
+      await openGoals(h);
+      expect(bar(card(h, "Learn piano"))).toBe("0%");
+      expect(figures(card(h, "Learn piano"))).toBe("No tasks yet");
+    });
+  });
+
+  describe("goal target", () => {
+    const done = (n: number, goalName: string) => Array.from({ length: n }, (_, i) => `- [x] t${i} [goal::[[${goalName}]]] ✅ 2026-12-04`).join("\n");
+
+    // @tg: verifies:: [[openspec:goals#Goal target#Books read]]
+    it("shows completed work items against the target", async () => {
+      const h = await boot({ Home: `${done(5, "Read 12 books")}\n- [ ] a [goal::[[Read 12 books]]]\n- [ ] b [goal::[[Read 12 books]]]`, ...goals({ "Read 12 books": "target: 12\nunit: books" }) });
+      await openGoals(h);
+      expect(bar(card(h, "Read 12 books"))).toBe("42%");
+      expect(figures(card(h, "Read 12 books"))).toBe("5 / 12 books");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal target#Without a unit]]
+    it("leaves out a missing unit", async () => {
+      const h = await boot({ Home: done(1, "G"), ...goals({ G: "target: 4" }) });
+      await openGoals(h);
+      expect(bar(card(h, "G"))).toBe("25%");
+      expect(figures(card(h, "G"))).toBe("1 / 4");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal target#Above the target]]
+    it("stops the bar at 100% above the target", async () => {
+      const h = await boot({ Home: done(13, "G"), ...goals({ G: "target: 12\nunit: books" }) });
+      await openGoals(h);
+      expect(bar(card(h, "G"))).toBe("100%");
+      expect(figures(card(h, "G"))).toBe("13 / 12 books");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal target#Repeating task counts every time]]
+    it("counts every completed occurrence of a repeating task", async () => {
+      const runs = [1, 2, 3].map((d) => `- [x] Run 📅 2026-12-0${d} 🔁 every day [goal::[[Run 20 times]]] ✅ 2026-12-0${d}`).join("\n");
+      const h = await boot({ Home: `${runs}\n- [ ] Run 📅 2026-12-04 🔁 every day [goal::[[Run 20 times]]]`, ...goals({ "Run 20 times": "target: 20\nunit: runs" }) });
+      await openGoals(h);
+      expect(bar(card(h, "Run 20 times"))).toBe("15%");
+      expect(figures(card(h, "Run 20 times"))).toBe("3 / 20 runs");
+    });
+  });
+
+  describe("time left", () => {
+    const cases: [string, string, string, string][] = [
+      ["Weeks left", "2027-02-17", "period: 2027-Q1", "6 weeks left"],
+      ["Days left", "2027-03-28", "period: 2027-Q1", "3 days left"],
+      ["Months left", "2027-01-20", "period: 2027", "11 months left"],
+      ["Last day", "2027-03-31", "period: 2027-Q1", "Ends today"],
+      ["Ended", "2027-04-03", "period: 2027-Q1", "Ended 3 days ago"],
+      ["Not started", "2026-12-19", "period: 2027-Q1", "Starts in 13 days"],
+    ];
+    // @tg: verifies:: [[openspec:goals#Time left#Weeks left]]
+    // @tg: verifies:: [[openspec:goals#Time left#Days left]]
+    // @tg: verifies:: [[openspec:goals#Time left#Months left]]
+    // @tg: verifies:: [[openspec:goals#Time left#Last day]]
+    // @tg: verifies:: [[openspec:goals#Time left#Ended]]
+    // @tg: verifies:: [[openspec:goals#Time left#Not started]]
+    it.each(cases)("%s", async (name, now, fm, expected) => {
+      const h = await boot({ Home: "", ...goals({ G: fm }) }, { now: `${now}T10:00` });
+      await openGoals(h);
+      const left = card(h, "G").querySelector(".sx-goal-left")!;
+      expect(text(left)).toBe(expected);
+      expect(left.classList.contains("is-ended")).toBe(name === "Ended");
+    });
+  });
+
+  describe("next tasks of a goal", () => {
+    const FIVE = "- [ ] a 📅 2026-12-22 [goal::[[Ship v2]]]\n- [ ] b 📅 2026-12-20 [goal::[[Ship v2]]]\n- [ ] c [goal::[[Ship v2]]]\n- [ ] d 📅 2026-12-21 [goal::[[Ship v2]]]\n- [ ] e 📅 2027-01-05 [goal::[[Ship v2]]]";
+
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Next three]]
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Show more]]
+    it("lists the next three open tasks by date, and the rest after Show more", async () => {
+      const h = await boot({ Home: FIVE, ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      const c = () => card(h, "Ship v2");
+      expect(h.titles(c())).toEqual(["b", "d", "a"]);
+      expect(text(c().querySelector(".sx-goal-more-tasks"))).toBe("Show 2 more");
+      await h.click(c().querySelector(".sx-goal-more-tasks")!);
+      expect(h.titles(c())).toEqual(["b", "d", "a", "e", "c"]);
+      expect(text(c().querySelector(".sx-goal-more-tasks"))).toBe("Show fewer");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Complete from the card]]
+    it("completes a task from its circle on the card", async () => {
+      const h = await boot({ Home: "- [x] a [goal::[[Ship v2]]] ✅ 2026-12-04\n- [ ] b [goal::[[Ship v2]]]\n- [ ] c [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      expect(figures(card(h, "Ship v2"))).toBe("1 of 3 tasks");
+      await h.click(h.$(".sx-circle", h.row("b", card(h, "Ship v2")))!);
+      expect(h.lines("Home")[1]).toBe("- [x] b [goal::[[Ship v2]]] ✅ 2026-12-05");
+      expect(figures(card(h, "Ship v2"))).toBe("2 of 3 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Subtask as a work item]]
+    it("opens the drawer of the parent task for a subtask", async () => {
+      const h = await boot({ Home: "- [ ] Release\n  - [ ] Write changelog [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      await h.click(line(h.row("Write changelog", card(h, "Ship v2"))));
+      expect(h.detail).not.toBeNull();
+      expect((h.$("textarea.sx-detail-title", h.detail!) as HTMLTextAreaElement).value).toBe("Release");
+    });
+  });
+
+  describe("neglected goals", () => {
+    // @tg: verifies:: [[openspec:goals#Neglected goals#Nothing completed]]
+    it("marks a goal whose last completion is older than N days", async () => {
+      const h = await boot({ Home: "- [x] a [goal::[[Half marathon]]] ✅ 2027-02-01\n- [ ] b [goal::[[Half marathon]]]", ...goals({ "Half marathon": "" }) }, { now: "2027-02-22T10:00" });
+      await openGoals(h);
+      expect(text(card(h, "Half marathon").querySelector(".sx-goal-neglected"))).toBe("Nothing completed for 3 weeks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Neglected goals#Recent completion]]
+    it("does not mark a goal with a recent completion and open work", async () => {
+      const h = await boot({ Home: "- [x] a [goal::[[Ship v2]]] ✅ 2027-02-10\n- [ ] b [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) }, { now: "2027-02-22T10:00" });
+      await openGoals(h);
+      expect(card(h, "Ship v2").querySelector(".sx-goal-neglected")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:goals#Neglected goals#No open task]]
+    it("marks a goal without an open work item", async () => {
+      const h = await boot({ Home: "- [x] a [goal::[[Ship v2]]] ✅ 2026-12-04\n- [x] b [goal::[[Ship v2]]] ✅ 2026-12-04\n- [x] c [goal::[[Ship v2]]] ✅ 2026-12-04", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      expect(text(card(h, "Ship v2").querySelector(".sx-goal-neglected"))).toBe("No open task");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Neglected goals#Never worked on]]
+    it("counts from the start of the period without a completion", async () => {
+      const h = await boot({ Home: "- [ ] a [goal::[[Learn Rust]]]\n- [ ] b [goal::[[Learn Rust]]]", ...goals({ "Learn Rust": "period: 2027-Q1" }) }, { now: "2027-02-01T10:00" });
+      await openGoals(h);
+      expect(text(card(h, "Learn Rust").querySelector(".sx-goal-neglected"))).toBe("Nothing completed for 4 weeks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Neglected goals#Not started yet]]
+    it("does not mark a goal whose period has not started", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "period: 2027-Q1" }) }, { now: "2026-12-19T10:00" });
+      await openGoals(h);
+      expect(card(h, "Ship v2").querySelector(".sx-goal-neglected")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:goals#Neglected goals#Turned off]]
+    it("marks nothing with N at 0", async () => {
+      const h = await boot({ Home: "", ...goals({ G: "" }) }, { settings: { goalNeglectDays: 0 } });
+      await openGoals(h);
+      expect(card(h, "G").querySelector(".sx-goal-neglected")).toBeNull();
+    });
+  });
+
+  describe("end of a goal's period", () => {
+    const ENDED = { now: "2027-04-03T10:00" };
+
+    // @tg: verifies:: [[openspec:goals#End of a goal's period#Ended goal stays active]]
+    it("keeps an ended goal active and offers Reached, Dropped and Extend", async () => {
+      const note = "---\nperiod: 2027-Q1\n---\n";
+      const h = await boot({ Home: "", [g("Ship v2")]: note }, ENDED);
+      await openGoals(h);
+      expect(h.vault.text(g("Ship v2"))).toBe(note);
+      expect([...card(h, "Ship v2").querySelectorAll(".sx-goal-end-actions button")].map((b) => text(b))).toEqual(["Reached", "Dropped", "Extend"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#End of a goal's period#Mark reached]]
+    it("sets the state with Reached and moves the goal to Past goals", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "period: 2027-Q1" }) }, ENDED);
+      await openGoals(h);
+      await h.click(h.button("Reached", card(h, "Ship v2")));
+      expect(h.vault.text(g("Ship v2"))).toBe("---\nperiod: 2027-Q1\nstate: reached\n---\n");
+      expect(cardNames(h)).toEqual([]);
+      expect(text(h.$(".sx-goals-past-toggle"))).toBe("Past goals (1)");
+    });
+
+    // @tg: verifies:: [[openspec:goals#End of a goal's period#Extend a quarter]]
+    it("extends a quarter to the quarter of today", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "period: 2027-Q1" }) }, ENDED);
+      await openGoals(h);
+      await h.click(h.button("Extend", card(h, "Ship v2")));
+      expect(h.vault.text(g("Ship v2"))).toBe("---\nperiod: 2027-Q2\n---\n");
+      expect(text(card(h, "Ship v2").querySelector(".sx-goal-period"))).toBe("Q2 2027");
+    });
+
+    // @tg: verifies:: [[openspec:goals#End of a goal's period#Extend long after the end]]
+    it("extends a month long after its end to the month of today", async () => {
+      const h = await boot({ Home: "", ...goals({ G: "period: 2027-03" }) }, { now: "2027-08-10T10:00" });
+      await openGoals(h);
+      await h.click(h.button("Extend", card(h, "G")));
+      expect(h.vault.text(g("G"))).toBe("---\nperiod: 2027-08\n---\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#End of a goal's period#Extend an end date]]
+    it("asks for a new end date for a goal with an end date", async () => {
+      const h = await boot({ Home: "", ...goals({ G: "end: 2027-04-10" }) }, { now: "2027-04-12T10:00" });
+      await openGoals(h);
+      await h.click(h.button("Extend", card(h, "G")));
+      const input = h.modal.contentEl.querySelector<HTMLInputElement>("input")!;
+      expect(input.type).toBe("date");
+      input.value = "2027-05-15";
+      await h.press("Enter", {}, input);
+      expect(h.vault.text(g("G"))).toBe("---\nend: 2027-05-15\n---\n");
+    });
+  });
+
+  describe("past goals", () => {
+    const FILES = {
+      Home: [...Array.from({ length: 9 }, (_, i) => `- [x] s${i} [goal::[[Ship v1]]] ✅ 2026-09-01`), "- [x] p0 [goal::[[Learn piano]]] ✅ 2026-06-01", "- [x] p1 [goal::[[Learn piano]]] ✅ 2026-06-01", ...Array.from({ length: 8 }, (_, i) => `- [ ] q${i} [goal::[[Learn piano]]]`)].join("\n"),
+      ...goals({ "Ship v1": "period: 2026-Q3\nstate: reached", "Learn piano": "period: 2026\nstate: dropped" }),
+    };
+
+    // @tg: verifies:: [[openspec:goals#Past goals#Past goals group]]
+    // @tg: verifies:: [[openspec:goals#Past goals#Collapsed at first]]
+    it("lists the reached and dropped goals in a collapsed group, latest end first", async () => {
+      const h = await boot(FILES);
+      await openGoals(h);
+      const toggle = h.$(".sx-goals-past-toggle")!;
+      expect(text(toggle)).toBe("Past goals (2)");
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(h.$$(".sx-goal-card.is-past")).toEqual([]);
+      await h.click(toggle);
+      const past = h.$$(".sx-goal-card.is-past");
+      expect(past.map((c) => [text(c.querySelector(".sx-goal-name")), text(c.querySelector(".sx-goal-state")), text(c.querySelector(".sx-goal-period")), figures(c)])).toEqual([
+        ["Learn piano", "Dropped", "2026", "2 of 10 tasks"],
+        ["Ship v1", "Reached", "Q3 2026", "9 of 9 tasks"],
+      ]);
+      expect(past[0].querySelector(".sx-task, .sx-goal-neglected")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:goals#Past goals#No past goals]]
+    it("hides the group when every goal is active", async () => {
+      const h = await boot({ Home: "", ...goals({ A: "" }) });
+      await openGoals(h);
+      expect(h.$(".sx-goals-past-toggle")).toBeNull();
+    });
+  });
+
+  describe("new goal dialog", () => {
+    const NOW = { now: "2026-12-19T10:00" };
+    const dlg = (h: Harness) => h.modal.contentEl;
+    async function openNewGoal(h: Harness) {
+      await openGoals(h);
+      await h.click(h.$(".sx-header .sx-goals-new")!);
+      return dlg(h);
+    }
+    const kinds = (m: HTMLElement) => [...m.querySelectorAll<HTMLElement>(".sx-goal-kinds .sx-add-pill")];
+    const kind = (m: HTMLElement, label: string) => kinds(m).find((p) => text(p.querySelector(".sx-pill-label")) === label)!;
+    const chosenKind = (m: HTMLElement) => kinds(m).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Quarterly goal]]
+    it("creates a goal for a quarter", async () => {
+      const h = await boot({ Home: "" }, NOW);
+      const m = await openNewGoal(h);
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-name-input")!, "Ship v2");
+      await h.change(m.querySelector<HTMLSelectElement>(".sx-goal-year")!, "2027");
+      await h.change(m.querySelector<HTMLSelectElement>(".sx-goal-quarter")!, "1");
+      await h.click(h.button("Create", m));
+      expect(h.vault.text(g("Ship v2"))).toBe("---\nperiod: 2027-Q1\n---\n");
+      expect(cardNames(h)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Current quarter preset]]
+    it("starts with the current quarter", async () => {
+      const h = await boot({ Home: "" }, NOW);
+      const m = await openNewGoal(h);
+      expect(chosenKind(m)).toEqual(["Quarter"]);
+      expect(m.querySelector<HTMLSelectElement>(".sx-goal-year")!.value).toBe("2026");
+      expect(m.querySelector<HTMLSelectElement>(".sx-goal-quarter")!.value).toBe("4");
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Custom range with a target]]
+    it("writes the start and end dates, the target and the unit for a custom range", async () => {
+      const h = await boot({ Home: "" }, NOW);
+      const m = await openNewGoal(h);
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-name-input")!, "Read 12 books");
+      await h.click(kind(m, "Custom range"));
+      await h.change(m.querySelector<HTMLInputElement>(".sx-goal-start")!, "2027-01-15");
+      await h.change(m.querySelector<HTMLInputElement>(".sx-goal-end")!, "2027-10-31");
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-target")!, "12");
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-unit")!, "books");
+      await h.click(h.button("Create", m));
+      expect(h.vault.text(g("Read 12 books"))).toBe("---\nstart: 2027-01-15\nend: 2027-10-31\ntarget: 12\nunit: books\n---\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#No period]]
+    it("creates a note without frontmatter for no period and no target", async () => {
+      const h = await boot({ Home: "" }, NOW);
+      const m = await openNewGoal(h);
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-name-input")!, "Learn piano");
+      await h.click(kind(m, "None"));
+      await h.click(h.button("Create", m));
+      expect(h.vault.text(g("Learn piano"))).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Invalid target]]
+    it("keeps the dialog open for a target that is not above zero", async () => {
+      const h = await boot({ Home: "" }, NOW);
+      const m = await openNewGoal(h);
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-name-input")!, "G");
+      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-target")!, "0");
+      await h.click(h.button("Create", m));
+      expect(h.notices.at(-1)).toBe("The target must be a number above zero");
+      expect(h.modals.length).toBe(1);
+      expect(h.store.goals).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Edit a goal]]
+    it("edits the period of a goal from its menu", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "period: 2027-Q1" }) }, NOW);
+      await openGoals(h);
+      await h.contextmenu(card(h, "Ship v2"));
+      await h.chooseMenu("Edit goal");
+      const m = dlg(h);
+      expect(h.modal.titleEl.textContent).toBe("Edit goal");
+      expect(m.querySelector(".sx-goal-name-input")).toBeNull();
+      await h.click(kind(m, "Custom range"));
+      await h.change(m.querySelector<HTMLInputElement>(".sx-goal-end")!, "2027-04-10");
+      await h.click(h.button("Save", m));
+      expect(h.vault.text(g("Ship v2"))).toBe("---\nend: 2027-04-10\n---\n");
+    });
+  });
+
+  describe("goal menu", () => {
+    // @tg: verifies:: [[openspec:goals#Goal menu#Menu of an active goal]]
+    it("offers the goal actions for an active goal, also from ⋯", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      const ITEMS = ["Open note", "New task", "Edit goal", "Rename goal", "Mark reached", "Mark dropped", "Delete goal"];
+      await h.contextmenu(card(h, "Ship v2"));
+      expect(h.menu.titles()).toEqual(ITEMS);
+      await h.click(card(h, "Ship v2").querySelector(".sx-goal-more")!);
+      expect(h.menu.titles()).toEqual(ITEMS);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goal menu#Reactivate]]
+    it("reactivates a past goal", async () => {
+      const h = await boot({ Home: "", ...goals({ "Learn piano": "state: dropped" }) });
+      await openGoals(h);
+      await h.click(h.$(".sx-goals-past-toggle")!);
+      await h.contextmenu(h.$(".sx-goal-card.is-past")!);
+      await h.chooseMenu("Reactivate");
+      expect(h.vault.text(g("Learn piano"))).toBe("---\nstate: active\n---\n");
+      expect(cardNames(h)).toEqual(["Learn piano"]);
+    });
+  });
+
+  describe("writing goal properties", () => {
+    async function markVia(h: Harness, name: string, item: string) {
+      await openGoals(h);
+      await h.contextmenu(card(h, name));
+      await h.chooseMenu(item);
+    }
+
+    // @tg: verifies:: [[openspec:goals#Writing goal properties#Other lines are kept]]
+    it("changes only the line of the changed property", async () => {
+      const h = await boot({ Home: "", [g("Ship v2")]: "---\nowner: Ana  # lead\nperiod: 2027-Q1\ntags: [goal]\n---\nWhy: ...\n" });
+      await markVia(h, "Ship v2", "Mark reached");
+      expect(h.vault.text(g("Ship v2"))).toBe("---\nowner: Ana  # lead\nperiod: 2027-Q1\ntags: [goal]\nstate: reached\n---\nWhy: ...\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Writing goal properties#Note without frontmatter]]
+    it("creates a frontmatter block in a note without one", async () => {
+      const h = await boot({ Home: "", [g("Learn piano")]: "Practice daily." });
+      await markVia(h, "Learn piano", "Mark dropped");
+      expect(h.vault.text(g("Learn piano"))).toBe("---\nstate: dropped\n---\nPractice daily.");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Writing goal properties#Configured names and words]]
+    it("writes the configured property name and state word", async () => {
+      const h = await boot({ Home: "", [g("G")]: "" }, { settings: { goalNames: { period: "period", start: "start", end: "end", state: "状态", target: "target", unit: "unit", active: "active", reached: "已达成", dropped: "dropped" } } });
+      await markVia(h, "G", "Mark reached");
+      expect(h.vault.text(g("G"))).toBe("---\n状态: 已达成\n---\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Writing goal properties#Built-in name is replaced]]
+    it("replaces a property under a built-in name with the configured name", async () => {
+      const h = await boot({ Home: "", [g("G")]: "---\n状态: 进行中\n---\n" });
+      await markVia(h, "G", "Mark reached");
+      expect(h.vault.text(g("G"))).toBe("---\nstate: reached\n---\n");
+    });
+  });
+
+  describe("renaming a goal", () => {
+    async function rename(h: Harness, from: string, to: string) {
+      await openGoals(h);
+      await h.contextmenu(card(h, from));
+      await h.chooseMenu("Rename goal");
+      const input = h.modal.contentEl.querySelector<HTMLInputElement>("input")!;
+      input.value = to;
+      await h.press("Enter", {}, input);
+    }
+    const FILES = { Work: "- [ ] a [goal::[[Ship v2]]]", Plugin: "- [ ] b [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) };
+
+    // @tg: verifies:: [[openspec:goals#Renaming a goal#Rename]]
+    it("renames the note and the links follow", async () => {
+      const h = await boot(FILES);
+      h.app.fileManager.updateLinks = true;
+      await rename(h, "Ship v2", "Ship 2.0");
+      expect(h.vault.has(g("Ship 2.0"))).toBe(true);
+      expect(h.lines("Work")).toEqual(["- [ ] a [goal::[[Ship 2.0]]]"]);
+      expect(h.lines("Plugin")).toEqual(["- [ ] b [goal::[[Ship 2.0]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Renaming a goal#Link updates turned off]]
+    it("rewrites the links itself when Obsidian does not update them", async () => {
+      const h = await boot(FILES);
+      await rename(h, "Ship v2", "Ship 2.0");
+      expect(h.lines("Work")).toEqual(["- [ ] a [goal::[[Ship 2.0]]]"]);
+      expect(h.lines("Plugin")).toEqual(["- [ ] b [goal::[[Ship 2.0]]]"]);
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Renaming a goal#Invalid new name]]
+    it("rejects an invalid new name", async () => {
+      const h = await boot(FILES);
+      await rename(h, "Ship v2", "Ship #2");
+      expect(h.notices.at(-1)).toMatch(/must not contain/);
+      expect(h.vault.has(g("Ship v2"))).toBe(true);
+    });
+  });
+
+  describe("deleting a goal", () => {
+    // @tg: verifies:: [[openspec:goals#Deleting a goal#Delete a goal]]
+    it("moves the note to the trash after confirmation and keeps the links", async () => {
+      const h = await boot({ Home: "- [ ] a [goal::[[Old goal]]]", ...goals({ "Old goal": "" }) });
+      await openGoals(h);
+      await h.contextmenu(card(h, "Old goal"));
+      await h.chooseMenu("Delete goal");
+      expect(h.modal.contentEl.textContent).toContain("1 task is linked");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.app.fileManager.trashed).toEqual([g("Old goal")]);
+      expect(cardNames(h)).toEqual([]);
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Old goal]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:goals#Deleting a goal#Cancel]]
+    it("keeps the goal when the confirmation is cancelled", async () => {
+      const h = await boot({ Home: "", ...goals({ "Old goal": "" }) });
+      await openGoals(h);
+      await h.contextmenu(card(h, "Old goal"));
+      await h.chooseMenu("Delete goal");
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.vault.has(g("Old goal"))).toBe(true);
+    });
+  });
+
+  describe("goals section on phones", () => {
+    // @tg: verifies:: [[openspec:goals#Goals section on phones#Cards on a phone]]
+    it("shows the cards one below the other with their buttons", async () => {
+      const h = await boot({ Home: "", ...goals({ A: "", B: "" }) }, { width: 400, coarse: true });
+      h.ctx.mobileNavOpen = true;
+      await settle();
+      await h.click(h.railItem("Goals"));
+      expect(h.ctx.mobileNavOpen).toBe(false);
+      expect(getComputedStyle(h.$(".sx-goals")!).flexDirection).toBe("column");
+      for (const c of h.$$(".sx-goal-card")) {
+        expect(getComputedStyle(c).width).toBe("100%");
+        for (const sel of [".sx-goal-add", ".sx-goal-more"]) expect(getComputedStyle(c.querySelector(sel)!).display).not.toBe("none");
+      }
+    });
+
+    // @tg: verifies:: [[openspec:goals#Goals section on phones#Goal menu by long press]]
+    it("opens the goal menu on a long press", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "" }) }, { coarse: true });
+      await openGoals(h);
+      await h.touch(card(h, "Ship v2"), { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toContain("Rename goal");
+    });
+  });
 });
+
+async function openGoals(h: Harness) {
+  await h.click(h.railItem("Goals"));
+}
+const card = (h: Harness, name: string) => h.$(`.sx-goal-card[data-goal="${name}"]`)!;
+const cardNames = (h: Harness) => h.$$(".sx-goal-card:not(.is-past)").map((c) => c.dataset.goal);
+const figures = (c: Element) => text(c.querySelector(".sx-goal-figures"));
+const bar = (c: Element) => (c.querySelector(".sx-goal-fill") as HTMLElement).style.width;
