@@ -74,6 +74,8 @@ export class ShixuViewContext {
   statsTrendDays: 14 | 30 = $state(14);
   pendingDetailFlush: (() => Promise<void>) | null = null;
   mobileNavOpen = $state(false);
+  /** Whether the sidebar is a drawer (the phone layout), as the header's layout fit last found */
+  railDrawer = $state(false);
   mobileSearchOpen = $state(false);
   expandedQuad: string | null = $state(null);
   quadListFilter: string = $state(""); // "" = 全部清单
@@ -225,6 +227,12 @@ export class ShixuViewContext {
     void this.flushPendingEdits().then(() => {
       this.selectedId = null;
     });
+  }
+
+  /** Save the pending edits of the detail drawer and the memo editor, which stay open and keep saving later edits */
+  async savePendingEdits() {
+    await this.pendingDetailFlush?.();
+    await this.pendingMemoFlush?.();
   }
 
   // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]
@@ -415,6 +423,25 @@ export class ShixuViewContext {
   /** Whether the "Groups" toggle in the header is on */
   groupTasks(): boolean {
     return this.store.getSettings().groupTasks === true;
+  }
+
+  /** Whether the sidebar is hidden in the desktop layout (see `sidebarShown`) */
+  sidebarHidden(): boolean {
+    return this.store.getSettings().sidebarHidden === true;
+  }
+
+  /** Whether the sidebar is shown: always in the phone layout, where it is a drawer, otherwise unless it is hidden */
+  // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]
+  sidebarShown(): boolean {
+    return this.railDrawer || !this.sidebarHidden();
+  }
+
+  /** Hide the sidebar in the desktop layout, or show it again; the choice is saved */
+  // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]
+  async setSidebarHidden(hidden: boolean) {
+    this.store.getSettings().sidebarHidden = hidden;
+    await this.saveSettings();
+    this.refresh();
   }
 
   showRowTags(): boolean {

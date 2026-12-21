@@ -12,11 +12,11 @@
   import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
   import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
-  import { clampRailWidth } from "../rail/rail";
+  import { clampRailWidth, RAIL_HANDLE_WIDTH } from "../rail/rail";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
-    copyMonthlyReport,
+    copyShownMonthReport,
     cycleSortMode,
     moveMonth,
     movePlan,
@@ -26,6 +26,8 @@
     setHideDone,
     sortLabel,
     toggleBatchMode,
+    toggleBoardLayout,
+    hasBatchButton,
     hasTaskGroups,
     toggleGroupTasks,
     toggleRowTags,
@@ -33,11 +35,11 @@
     rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:3300b303d052"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:74d0be8de81f"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   // Global batch selection: the number of selected tasks in all views, for the chip next to the batch button
-  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]] {reviewed: "fp:bebc87932d00"}
   const globalSelected = $derived.by(() => {
     void ctx.rev;
     return ctx.batchMode && ctx.globalBatchSelection ? batchSelection(ctx).length : 0;
@@ -76,12 +78,17 @@
     // A view that isn't laid out (a background tab) has nothing to measure: wait until it is shown
     if (ctx.contentEl.clientWidth === 0) {
       breakpoints = null;
+      // Phones get the drawer from the window's width alone
+      ctx.railDrawer = isPhoneWindow(el);
       return;
     }
     if (remeasure || !breakpoints) breakpoints = measureHeader(el);
     // The width the sidebar has now, not the saved one: while it is dragged, only the CSS variable follows
     const railWidth = currentRailWidth(ctx.contentEl.querySelector(".sx-rail"), clampRailWidth(ctx.store.getSettings().railWidth));
-    const { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
+    let { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
+    // A hidden sidebar leaves its width to the header, unless the sidebar is a drawer, where hiding it has no effect
+    if (!drawer && untrack(() => ctx.sidebarHidden())) ({ level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, RAIL_HANDLE_WIDTH, false));
+    ctx.railDrawer = drawer;
     compact = level;
     // A drawer left open would cover the board once the sidebar is shown beside it again
     if (!drawer && untrack(() => ctx.mobileNavOpen)) ctx.mobileNavOpen = false;
@@ -118,19 +125,15 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:3300b303d052"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:74d0be8de81f"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
-  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:3300b303d052"}
-  async function toggleLayout() {
-    ctx.store.getSettings().boardLayout = info.layout === "list" ? "kanban" : "list";
-    await ctx.saveSettings();
-    ctx.render();
-  }
+  // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:5ce503199c95"}
+  const toggleLayout = () => toggleBoardLayout(ctx);
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:3300b303d052"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:74d0be8de81f"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
@@ -143,7 +146,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:3300b303d052"}
+  // @tg: implements:: [[openspec:memos#Memo list]] {confidence: partial, reviewed: "fp:74d0be8de81f"}
   const memoNote = $derived(hasTaskOperators(withoutErrors(parseQuery(ctx.memoQuery))) ? tr("query.memoNote") : "");
 
   function setMemoQuery(v: string) {
@@ -151,7 +154,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:3300b303d052"}
+  // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:74d0be8de81f"}
   function setMonthOnlyDone(ev: Event) {
     ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
     ctx.render();
@@ -196,7 +199,7 @@
       {@render navBtn("‹", () => moveMonth(ctx, -1))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
       {@render navBtn("›", () => moveMonth(ctx, 1))}
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyMonthlyReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
     {:else if ctx.section === "day"}
       {@render navBtn("‹", () => movePlan(ctx, -1))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
@@ -215,7 +218,7 @@
           </button>
         {/each}
       </div>
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx), tr("common.copyDailyReport"))}
+      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), tr("common.copyDailyReport"))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
@@ -254,7 +257,7 @@
           withShortcut(tr("view.undo"), "Mod+Z")
         )}
       {/if}
-      {#if ctx.section !== "month" && ctx.section !== "schedule"}
+      {#if hasBatchButton(ctx)}
         {@render iconBtn(
           "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",

@@ -1512,6 +1512,16 @@ A top-level task dropped on the right half of another top-level task's line beco
 
 Split the line in halves left and right: reordering is about the vertical position, so the horizontal one is free, and the right half matches the indent a subtask gets.
 
+## Commands are available only where they act
+
+Commands that act on the view or its selected task check, through `checkCallback`, that the Shixu view is the active tab (and that there is a task to act on); elsewhere Obsidian hides them from the palette and ignores their hotkeys.
+
+A hotkey such as Alt+T can then mean something else in a note, and a key pressed in a note never changes a task the user is not looking at. Commands that open the view, search and copy reports work everywhere, since they make sense from a note. "Undo last change" is a view command: undoing from a note would change a file the user cannot see.
+
+<option outcome="rejected">
+
+Commands that are always available and show a notice ("Open the Shixu view first"): they clutter the palette in every note.
+
 </option>
 
 <option outcome="rejected">
@@ -1729,3 +1739,65 @@ Retiring it after one batch action on two or more tasks, like the other hints: u
 Two controls don't justify a heading of their own, and a button right next to a toggle is easy to hit by mistake. The row is a setting definition with a `render` function, so Obsidian 1.13 renders and searches it and older versions get it from the compatibility rendering.
 
 - motivated_by:: [[decisions#Settings tab from setting definitions]]
+
+Acting on the open but inactive view: a hotkey pressed in a note would change a task in a background tab.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {note: "the palette asks checkCallback"}
+
+## Fixed keys stay next to commands
+
+The view keeps its own keys (`N`, `/`, arrows, Space, Ctrl/Cmd+Z, Escape) in its key handler; the commands repeat their actions for users who want other keys, and add no default hotkeys.
+
+Obsidian runs a bound hotkey on the window and stops the key before the view sees it, so an action never runs twice. Obsidian's guidelines ask plugins not to set default hotkeys, and the good keys are taken.
+
+<option outcome="rejected">
+
+Removing the fixed keys and shipping them as default hotkeys: bare keys as global hotkeys would need the "no text field focused" and input method checks that Obsidian's keymap does not make.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Input method editors]]
+
+## Task commands act on the batch selection
+
+In batch mode with tasks ticked, the task commands with a batch form act on all ticked tasks like the batch bar; those without one ("Mark failed", the flags, "Open in file") are unavailable then.
+
+The batch forms are "Complete or reopen", the date moves, "Shelve or unshelve", "Move to list…" and "Delete": one undo step, a notice with the count, and batch mode ends.
+
+The user chose this over disabling task commands in batch mode: a hotkey for "move to tomorrow" is most useful on many tasks at once. "Postpone one week" uses the batch form the batch menu already has. While batch mode is on, the task in the detail drawer is not a target, so a command never acts on a task the user did not tick.
+
+<option outcome="rejected">
+
+Disabling every task command in batch mode.
+
+</option>
+
+- motivated_by:: [[view#Commands]]
+
+## Stable command ids with prefixes
+
+Command ids never change once released. New ids take a prefix: `open-*` opens a section or panel, `view-*` acts on the view, `task-*` on the selected task, `report-*` copies a report.
+
+The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names.
+
+Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-list` (`task-move-to-list`). Later features add their commands under the same prefixes. A test compares the registered ids with a fixture, so renaming one fails it.
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: primary}
+
+## Sidebar hidden only by command
+
+The desktop sidebar can be hidden only by the command "Toggle sidebar"; no button is added. While it is hidden, a narrow handle at the view's left edge shows it again, and the choice is saved.
+
+The command needs a hidden state to be worth binding, but the header has no room for another button. The handle keeps a user who hid the sidebar by accident from losing it. In the phone layout the sidebar is already a drawer, so the command opens and closes the drawer and the saved state is ignored.
+
+<option outcome="rejected">
+
+A header button to hide the sidebar: the header already collapses its controls to fit.
+
+</option>
+
+- motivated_by:: [[view#Sidebar]]

@@ -14,6 +14,8 @@ The plugin class loads and resolves the settings, creates the task store, regist
 
 It also runs the flows of the list figures: the confirmations to write them to or remove them from all lists, and the prompt that creates the list dashboard ([[src/dashboard.ts#createListDashboard]]); see [[decisions#Computed list figures in the frontmatter]].
 
+Most commands come from the table in [[src/commands.ts#COMMANDS]]; see [[view#Commands]].
+
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
 Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
@@ -101,6 +103,8 @@ It also holds the search: the query's tree, the tree without its problems and th
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[src/view/context.svelte.ts#ShixuViewContext#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
+
+The context also tells the commands whether the sidebar is a drawer (`railDrawer`, set by the header's layout fit) and saves the drawer's pending edits before a task command acts, leaving the drawer open ([[src/view/context.svelte.ts#ShixuViewContext#savePendingEdits]]); see [[view#Commands]].
 
 The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[src/view/context.svelte.ts#ShixuViewContext#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
 

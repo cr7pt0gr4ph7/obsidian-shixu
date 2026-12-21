@@ -333,7 +333,7 @@ export class FakeApp {
 
   // Plugin registrations (see the Plugin stand-in in test/obsidian-stub.ts)
   __viewFactories = new Map<string, (leaf: unknown) => View>();
-  __commands: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void }[] = [];
+  __commands: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void; hotkeys?: unknown[] }[] = [];
   __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown }[] = [];
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
   __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };

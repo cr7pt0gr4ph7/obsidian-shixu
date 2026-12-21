@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints]
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints]
 ---
 # The Shixu view
 
@@ -10,7 +10,7 @@ The view only presents and edits what is in the list files; closing it loses not
 
 ## Shixu view
 
-The plugin's one workspace tab, opened from the ribbon or a command. There is never more than one: opening it again reveals the existing tab and focuses it.
+The plugin's one workspace tab, opened from the ribbon or a command ("Open task panel" or one per section, Unscheduled, Recurring and Memos included). There is never more than one: opening it again reveals the existing tab and focuses it.
 
 On opening it loads the lists and shows the default section. Sections are keyed by their readable names (`all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`, and `single-list` for one list), listed in [[src/view/sections.ts#SECTIONS]]; see [[decisions#Readable section names]]. It redraws after every change and on the plugin's day change, keeping scroll positions and focus; auto-postpone runs in the plugin. See [[architecture#Plugin entry]].
 
@@ -120,6 +120,8 @@ In tree display a parent path that no task uses as a tag is a group row: a click
 
 Lists in the sidebar are drop targets for tasks and can be dragged to reorder. On phones the sidebar becomes a drawer.
 
+In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
+
 Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
@@ -127,6 +129,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List tree display]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
+- defines:: [[openspec:sidebar#Hiding the sidebar]]
 
 ## Contexts
 
@@ -340,6 +343,8 @@ Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidi
 
 Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
 
+These fixed keys stay next to the [[view#Commands]], to which users bind their own hotkeys: a bound hotkey reaches Obsidian's keymap first and runs the command instead, so no action runs twice. See [[decisions#Fixed keys stay next to commands]].
+
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
 - defines:: [[openspec:main-view#Escape key]]
 
@@ -415,7 +420,29 @@ The "Add task" line is shown on phones too; its field gets a send button, since 
 
 A Markdown summary of completed and planned tasks, copied to the clipboard: daily, weekly or monthly. Reports are meant to be pasted into a note.
 
+The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
+
 - defines:: [[openspec:statistics-and-reports#Daily report]]
 - defines:: [[openspec:statistics-and-reports#Weekly report]]
 - defines:: [[openspec:statistics-and-reports#Monthly report]]
 - defines:: [[openspec:statistics-and-reports#Clipboard failure]]
+
+## Commands
+
+The plugin's entries in Obsidian's command palette, to which users bind hotkeys. Each has a stable id with a prefix: `open-*`, `view-*`, `task-*`, `report-*`.
+
+Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Shixu view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
+
+The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
+
+Code: the table [[src/commands.ts#COMMANDS]], its availability check [[src/commands.ts#commandAvailable]] and the target of the task commands [[src/commands.ts#taskTarget]].
+
+- defines:: [[openspec:commands#Commands and their ids]]
+- defines:: [[openspec:commands#Command availability]]
+- defines:: [[openspec:commands#Search tasks command]]
+- defines:: [[openspec:commands#Report commands]]
+- defines:: [[openspec:commands#View commands]]
+- defines:: [[openspec:commands#Section cycling]]
+- defines:: [[openspec:commands#Selected task commands]]
+- defines:: [[openspec:commands#Task commands in batch mode]]
+- defines:: [[openspec:commands#List picker]]

@@ -9,7 +9,8 @@ import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
 import { TextPromptModal } from "./view/modals/prompt";
 import { createListDashboard, dashboardPath } from "./dashboard";
-import { buildDailyMarkdownReport } from "./stats";
+import { copyDailyReport } from "./view/header/actions";
+import { obsidianCommands, type CommandHost } from "./commands";
 import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
 import {
   DAY_EMOJIS,
@@ -35,7 +36,7 @@ import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
 
-export default class ShixuPlugin extends Plugin {
+export default class ShixuPlugin extends Plugin implements CommandHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   /** Query functions for other plugins: `app.plugins.plugins.shixu.api` (see docs/internals/search.md) */
@@ -75,7 +76,7 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:b551aacf960c"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:60732a542a97"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
@@ -164,15 +165,12 @@ export default class ShixuPlugin extends Plugin {
       callback: () => {
         void (async () => {
           await this.ensureTasksLoaded();
-          try {
-            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
-            new Notice(tr("common.dailyReportCopiedToClipboard"));
-          } catch {
-            new Notice(tr("common.dailyReportGenerated"));
-          }
+          await copyDailyReport(this.store);
         })();
       },
     });
+    // The commands added later: section, search and report commands, and those for the view and its selected task
+    for (const command of obsidianCommands(this)) add(command);
   }
 
   /**
@@ -303,6 +301,7 @@ export default class ShixuPlugin extends Plugin {
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     settings.emojiShorthands = loaded.emojiShorthands === true;
+    settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = loaded.groupTasks === true;
     settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
@@ -429,8 +428,9 @@ export default class ShixuPlugin extends Plugin {
     setting.openTabById(this.manifest.id);
   }
 
+  /** Open the Shixu view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */
   // @tg: implements:: [[openspec:main-view#Opening the view]]
-  private async activate(section?: Section) {
+  async activate(section?: Section): Promise<ShixuView | null> {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = null;
     const leaves = workspace.getLeavesOfType(VIEW_TYPE_SHIXU);
@@ -444,9 +444,9 @@ export default class ShixuPlugin extends Plugin {
     // revealLeaf only brings the tab to the front; the active tab is still the previous one (e.g. a note):
     // pressing Escape then makes Obsidian switch back to that tab. Make this view active and focus it
     workspace.setActiveLeaf(leaf, { focus: true });
-    if (section && leaf.view instanceof ShixuView) {
-      leaf.view.setSection(section);
-    }
+    if (!(leaf.view instanceof ShixuView)) return null;
+    if (section) leaf.view.setSection(section);
+    return leaf.view;
   }
 
   async saveSettings() {
