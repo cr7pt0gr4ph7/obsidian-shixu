@@ -1643,4 +1643,28 @@ describe("task operations", () => {
       expect(view.editor.cursor).toBeNull();
     });
   });
+
+  describe("next occurrence keeps goals", () => {
+    const NOW19 = "2026-12-19T10:00";
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps the goal]]
+    it("keeps the task's goal links on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Long run"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19",
+        "- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps a subtask's goal]]
+    it("keeps the goal links of the subtasks on the copy", async () => {
+      const h = await setup({ now: NOW19, files: { Home: "- [ ] Weekly review 📅 2026-12-19 🔁 every week\n  - [ ] Update roadmap [goal::[[Ship v2]]]" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-circle", h.row("Weekly review"))!);
+      const lines = h.lines("Home");
+      const copy = lines.indexOf("- [ ] Weekly review 📅 2026-12-26 🔁 every week");
+      expect(copy).toBeGreaterThan(0);
+      expect(lines[copy + 1]).toBe("  - [ ] Update roadmap [goal::[[Ship v2]]]");
+    });
+  });
 });

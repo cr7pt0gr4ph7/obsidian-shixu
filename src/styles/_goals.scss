@@ -1,0 +1,80 @@
+// Goals: goal chips on task rows, goal pills of the goal inputs, and the "Goals" section with its cards
+@use "breakpoints" as *;
+
+// ---------- Chips on task rows ----------
+
+.sx-task-goal {
+  cursor: pointer;
+  white-space: nowrap;
+  &:hover {
+    color: var(--sx-primary);
+  }
+  &.is-dim {
+    opacity: 0.55;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    cursor: default;
+    &:hover {
+      color: inherit;
+    }
+  }
+  &.is-negating:not(.is-dim):hover {
+    text-decoration: line-through;
+  }
+}
+
+// ---------- Pills of the goal inputs ----------
+
+.sx-goal-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sx-goal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--sx-primary);
+  &.is-dim {
+    opacity: 0.6;
+  }
+}
+
+.sx-goal-pill-name.is-link {
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sx-goal-rm {
+  cursor: pointer;
+  opacity: 0.7;
+  &:hover {
+    opacity: 1;
+  }
+}
+
+.sx-goal-input {
+  flex: 1 1 120px;
+  min-width: 100px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.sx-goal-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sx-goal-suggestion-name {
+  color: var(--text-muted);
+}

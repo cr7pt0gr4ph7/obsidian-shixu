@@ -107,6 +107,8 @@ describe("settings", () => {
         "Default view",
         "Task folder",
         "Memo folder",
+        "Goal folder",
+        "Mark goals as neglected after",
         "Default sort order",
         "Auto-postpone overdue tasks",
         "Show usage hints",
@@ -384,7 +386,7 @@ describe("settings", () => {
     it("has inputs for the list icon and color properties, each describing its default", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property"]);
+      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property", "List goal property"]);
       expect(t.input("List icon property").value).toBe("icon");
       expect(t.input("List color property").value).toBe("color");
       expect(text(t.setting("List icon property").querySelector(".setting-item-description"))).toContain("Default: icon.");
@@ -421,7 +423,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       await h.click(t.setting("Field names"));
-      expect(t.headings()).toEqual(["Field names", "Task fields", "List properties"]);
+      expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
       expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Postponed days field", "Order field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
@@ -473,7 +475,7 @@ describe("settings", () => {
     it("lists the English and Chinese defaults in each description", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(t.headings()).toEqual(["Field names", "Task fields", "List properties"]);
+      expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("urgent");
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
       expect(t.input("Order field").value).toBe("order");
@@ -1758,6 +1760,184 @@ describe("settings", () => {
       error.mockRestore();
       expect(h.settings.sortMode).toBe("time");
       expect(h.data.saves).toBe(saves);
+    });
+  });
+
+  describe("goal settings", () => {
+    const GOAL_EN = { period: "period", start: "start", end: "end", state: "state", target: "target", unit: "unit", active: "active", reached: "reached", dropped: "dropped" };
+    const GOAL_ZH = { period: "周期", start: "开始", end: "结束", state: "状态", target: "目标值", unit: "单位", active: "进行中", reached: "已达成", dropped: "已放弃" };
+    const goalNames = (h: Harness) => h.store.goals.map((g) => g.name);
+
+    // @tg: verifies:: [[openspec:settings#Goal folder setting#Move the goal folder]]
+    it("reads the goals from a new goal folder without creating it", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Old.md": "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Goal folder"), "Planning/Goals");
+      expect(h.saved.goalFolder).toBe("Planning/Goals");
+      expect(goalNames(h)).toEqual([]);
+      expect(h.vault.has("Planning/Goals")).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal folder setting#Empty means the default]]
+    it("reads the goals from Shixu/Goals after clearing the goal folder", async () => {
+      const h = await setup({ files: { Home: "", "Shixu/Goals/Ship v2.md": "", "Planning/Other.md": "" }, settings: { goalFolder: "Planning" } });
+      expect(goalNames(h)).toEqual(["Other"]);
+      const t = settingsTab(h);
+      await h.change(t.input("Goal folder"), "");
+      expect(h.saved.goalFolder).toBe("Shixu/Goals");
+      expect(goalNames(h)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal folder setting#Same folder as the tasks]]
+    it("rejects the task folder as the goal folder", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Goal folder"), TASKS);
+      expect(h.notices.at(-1)).toBe("The goal folder must differ from the task and memo folders");
+      expect(h.saved.goalFolder).toBe("Shixu/Goals");
+      expect(t.input("Goal folder").value).toBe("Shixu/Goals");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal folder setting#Links after moving the folder]]
+    it("keeps the list file and shows the link as an unknown goal after moving the folder", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]", "Shixu/Goals/Ship v2.md": "" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      const t = settingsTab(h);
+      await h.change(t.input("Goal folder"), "Planning/Goals");
+      expect(h.file("Home")).toBe(before);
+      expect(h.$(".sx-task-goal", h.row("a"))!.getAttribute("aria-label")).toBe("No goal note 'Ship v2'");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Inputs]]
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#State words under the state property]]
+    it("offers the goal field, the property names and the state words, with their defaults", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      expect(section(t.el, "Task fields").slice(-2)).toEqual(["Order field", "Value for yes"]);
+      expect(section(t.el, "Goals")).toEqual([
+        "Goal field",
+        "Period property",
+        "Start date property",
+        "End date property",
+        "State property",
+        "Word for active",
+        "Word for reached",
+        "Word for dropped",
+        "Target property",
+        "Unit property",
+      ]);
+      expect(text(t.setting("Goal field").querySelector(".setting-item-description"))).toContain("Default: goal (English), 目标 (Chinese).");
+      expect(t.input("Word for reached").value).toBe("reached");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Rename the goal field]]
+    it("renames the goal field without rewriting files", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]\n- [ ] zz", "Shixu/Goals/Ship v2.md": "" }, settings: { defaultSection: "list" } });
+      const before = h.file("Home");
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("Goal field"), "aim");
+      expect(h.file("Home")).toBe(before);
+      const list = h.store.list("Home")!;
+      expect(h.store.goalsOf(list.tasks[0], list).map((g) => g.name)).toEqual(["Ship v2"]);
+      await h.click(h.$(".sx-circle", h.row("zz"))!);
+      expect(h.lines("Home")[0]).toBe("- [ ] a [aim::[[Ship v2]]]");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Goal field name taken]]
+    it("rejects a goal field name used by another field", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("Goal field"), "Important");
+      expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
+      expect(t.input("Goal field").value).toBe("goal");
+      expect(h.saved.fieldNames.goal).toBe("goal");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Duplicate property name]]
+    it("rejects a property name used by another goal property", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("End date property"), "Start");
+      expect(h.notices.at(-1)).toMatch(/^Goal property names must not be empty/);
+      expect(t.input("End date property").value).toBe("end");
+      expect(h.saved.goalNames.end).toBe("end");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Rename a property]]
+    it("reads the period under a renamed property without changing the note", async () => {
+      const note = "---\nowner-period: 2027-Q1\nperiod: 2027-Q2\n---\n";
+      const h = await setup({ files: { Home: "", "Shixu/Goals/G.md": note } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("Period property"), "owner-period");
+      expect(h.store.goals[0].period?.key).toBe("2027-Q1");
+      expect(h.vault.text("Shixu/Goals/G.md")).toBe(note);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Duplicate state word]]
+    it("rejects a state word used for another state", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("Word for dropped"), "Reached");
+      expect(h.notices.at(-1)).toMatch(/^The words for active, reached and dropped/);
+      expect(t.input("Word for dropped").value).toBe("dropped");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Reset]]
+    it("restores the goal field and the state words with Reset to defaults", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, goal: "aim" }, goalNames: { ...GOAL_EN, reached: "done" } } });
+      const t = settingsTab(h, "Field names");
+      await h.click(t.button("Reset field names to defaults"));
+      await h.click(h.button("Reset to defaults", h.modal.contentEl));
+      expect(h.saved.fieldNames.goal).toBe("goal");
+      expect(h.saved.goalNames.reached).toBe("reached");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial goal settings#New English vault]]
+    it("saves the English goal settings in a new English vault", async () => {
+      const h = await setup({ files: {}, rawData: undefined, open: false });
+      expect(h.saved.goalFolder).toBe("Shixu/Goals");
+      expect(h.saved.fieldNames.goal).toBe("goal");
+      expect(h.saved.goalNames).toEqual(GOAL_EN);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial goal settings#New Chinese vault]]
+    it("saves the Chinese goal settings in a new Chinese vault", async () => {
+      await withChinese({ files: {}, rawData: undefined }, (h) => {
+        expect(h.saved.goalFolder).toBe("时序/目标");
+        expect(h.saved.fieldNames.goal).toBe("目标");
+        expect(h.saved.goalNames).toEqual(GOAL_ZH);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial goal settings#Existing vault with Chinese field names]]
+    it("saves the Chinese goal settings after an update with Chinese field names", async () => {
+      const h = await setup({
+        files: {},
+        folders: ["时序/事项"],
+        rawData: { fieldNames: { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" } },
+        open: false,
+      });
+      expect(h.saved.goalFolder).toBe("时序/目标");
+      expect(h.saved.fieldNames.goal).toBe("目标");
+      expect(h.saved.goalNames).toEqual(GOAL_ZH);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial goal settings#Existing vault with English field names]]
+    it("saves the English goal settings after an update with English field names", async () => {
+      await withChinese({ files: {}, rawData: { folder: "Shixu/Tasks", fieldNames: { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" } } }, (h) => {
+        expect(h.saved.fieldNames.goal).toBe("goal");
+        expect(h.saved.goalNames).toEqual(GOAL_EN);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Initial goal settings#Saved values are kept]]
+    it("keeps the saved goal field and goal folder when the language changes", async () => {
+      const en = await setup({ files: {}, rawData: { fieldNames: { ...EN_FIELDS, goal: "aim" }, goalFolder: "Planning/Goals" }, open: false });
+      const saved = en.saved;
+      await withChinese({ rawData: saved }, (h) => {
+        expect(h.settings.fieldNames.goal).toBe("aim");
+        expect(h.settings.goalFolder).toBe("Planning/Goals");
+      });
     });
   });
 });

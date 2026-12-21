@@ -1,0 +1,74 @@
+---
+type: Concept
+openspec: [goals]
+---
+# Goals
+
+Outcomes the user works toward across lists, such as "Ship version 2" or "Read 12 books": notes in the goal folder that tasks link to.
+
+A goal is not a list: it has no tasks of its own, only tasks and subtasks from any list that name it. See [[decisions#A goal is a note in a goal folder]].
+
+## Goal
+
+A Markdown file in the goal folder, named like the file. Its frontmatter may hold a period, a state, a target and a unit; the rest of the note is the user's.
+
+The store reads every goal note into `TaskStore.goals` with [[src/store.ts#TaskStore#readGoals]] whenever it reads the lists, and again when a file in the goal folder changes. [[src/goals.ts#readGoalProperties]] reads the properties under their configured names and the built-in English and Chinese ones.
+
+- defines:: [[openspec:goals#Goal notes]]
+- defines:: [[openspec:goals#Goal properties]]
+- defines:: [[openspec:goals#Goal notes change outside the plugin]]
+
+### Goal folder
+
+The folder whose Markdown files are goals: `Shixu/Goals` by default, `时序/目标` in Chinese. It is only created with the first goal.
+
+Nested folders are kept apart: goal notes are neither lists nor memos, and a task or memo folder inside the goal folder holds no goals.
+
+- defines:: [[openspec:settings#Goal folder setting]]
+- defines:: [[openspec:memos#Goal notes are not memos]]
+- defines:: [[openspec:task-lists#Goal notes are not lists]]
+
+### Goal period
+
+The time a goal runs: a year, a quarter or a month in the period property (`2027-Q1`), or a custom range from the start and end dates, which win over the period.
+
+[[src/goals.ts#parsePeriod]] reads the period leniently (`2027q1`); a goal without either has no period.
+
+- defines:: [[openspec:goals#Goal period]]
+
+### Goal state
+
+Whether a goal is active, reached or dropped, written as one of three configurable state words. A goal without a state, or with another word, is active.
+
+- defines:: [[openspec:goals#Goal state]]
+
+### Goal name
+
+The file name of the goal note. New goals are created directly in the goal folder by [[src/store.ts#TaskStore#createGoal]]; names that break file names or wikilinks, and names of existing goals, are rejected.
+
+- defines:: [[openspec:goals#Goal names]]
+
+## Goal link
+
+A wikilink in a goal field of a task or subtask line, `[goal::[[Ship v2]]]`, or its emoji shorthand `🎯[[Ship v2]]`. A line may name several goals; the link belongs to the goal note Obsidian resolves it to.
+
+[[src/store.ts#parseTaskLine]] takes the links out of the line before any other attribute, so a custom repeat rule never takes them in and text inside a link is never a tag. The store keeps the link text as read in `TaskNode.goals` and [[src/store.ts#TaskStore#resolveGoal]] resolves it through Obsidian's link resolution; a link to no goal note is an unknown goal, kept in the file and shown dimmed. See [[decisions#Goal links are wikilinks in an inline field]].
+
+- defines:: [[openspec:goals#Goal links of a task]]
+- defines:: [[openspec:task-file-format#Goal field]]
+- defines:: [[openspec:task-file-format#Goal emoji shorthand]]
+- defines:: [[openspec:task-operations#Next occurrence keeps goals]]
+
+### Goal chips
+
+Task rows show one chip per goal link after their tags, `◎ Ship v2`, dimmed for a reached, dropped or unknown goal with the reason in the tooltip. [[src/view/goalChips.ts#goalChips]] computes them.
+
+- defines:: [[openspec:goals#Goal chips on task rows]]
+
+### Goal input
+
+The "Goals" pills and input of the detail drawer and the "New task" dialog (`src/view/controls/GoalPicker.svelte`). While it has focus, [[src/view/suggest/goal.ts#GoalSuggest]] suggests the active goals not chosen yet, then "New goal", which creates the goal note at once ([[decisions#New goal creates the note right away]]).
+
+- defines:: [[openspec:goals#Goals in the drawer]]
+- defines:: [[openspec:goals#Goal suggestions]]
+- defines:: [[openspec:goals#Goals in the new task dialog]]

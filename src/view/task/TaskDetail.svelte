@@ -20,6 +20,9 @@
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import GoalPicker from "../controls/GoalPicker.svelte";
+  import { goalChips } from "../goalChips";
+  import type { GoalSuggest } from "../suggest/goal";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:fd429814e830"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -33,6 +36,7 @@
     return {
       ...task,
       tags: [...(task.tags || [])],
+      goals: goalChips(ctx.store, task, list),
       subs: task.children.map((c) => ({ id: c.id, title: c.title, done: c.status !== " " })),
     };
   });
@@ -119,7 +123,7 @@
       if (!target.matches(".sx-detail-title")) {
         if (!(target instanceof HTMLInputElement)) return;
         if (!["text", "date", "time"].includes(target.type)) return;
-        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-detail-list-input")) return;
+        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-goal-input, .sx-detail-list-input")) return;
       }
       ev.preventDefault();
       saveAndClose(false);
@@ -379,7 +383,7 @@
   }
 
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
-  function registerModEnter(s: ListSuggest | TagSuggest) {
+  function registerModEnter(s: ListSuggest | TagSuggest | GoalSuggest) {
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close();
@@ -418,6 +422,12 @@
       addTag(el.value);
       el.value = "";
     }
+  }
+
+  // Goals: pills of the task's goal links, an input that adds one; saved at once
+  // @tg: implements:: [[openspec:goals#Goals in the drawer]]
+  function openGoal(link: string) {
+    void ctx.app.workspace.openLinkText(link, list.path);
   }
 
   // @tg: implements:: [[openspec:task-detail#Drawer footer]] {reviewed: "fp:fd429814e830"}
@@ -658,6 +668,20 @@
         </span>
       {/each}
       <input class="sx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
+    </div>
+
+    <div class="sx-detail-label">{tr("goals.goals")}</div>
+    <div class="sx-detail-goals">
+      <GoalPicker
+        app={ctx.app}
+        store={ctx.store}
+        pills={t.goals}
+        chosen={() => ctx.store.goalsOf(task, list)}
+        onAdd={(g) => void ctx.store.setTaskGoal(task.id, g, true)}
+        onRemove={(link) => void ctx.store.removeGoalLink(task.id, link)}
+        onOpen={openGoal}
+        onSuggest={registerModEnter}
+      />
     </div>
   </div>
 

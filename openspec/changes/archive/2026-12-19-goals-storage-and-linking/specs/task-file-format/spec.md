@@ -133,8 +133,8 @@ reading.
 - **THEN** the task has no goal link and the title `Hit the 🎯 in May`
 
 #### Scenario: After a custom repeat rule
-- **WHEN** the plugin reads `- [ ] Long run 🔁 every 2 weeks on Sunday 🎯[[Half marathon]]`
-- **THEN** the task has the repeat rule `every 2 weeks on Sunday` and a goal link to `Half marathon`
+- **WHEN** the plugin reads `- [ ] Long run 🔁 every Sunday 🎯[[Half marathon]]`
+- **THEN** the task has the repeat rule `every Sunday` and a goal link to `Half marathon`
 
 #### Scenario: Shorthand on a subtask
 - **GIVEN** emoji shorthands are on

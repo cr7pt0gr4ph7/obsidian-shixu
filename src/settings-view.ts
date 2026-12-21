@@ -15,6 +15,10 @@ import {
   PLATFORM_CHOICES,
   PlatformChoice,
   SubtaskIndent,
+  GOAL_PROPERTY_KEYS,
+  GOAL_STATE_KEYS,
+  GoalNames,
+  isValidStateWord,
 } from "./settings";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
@@ -56,10 +60,23 @@ export class ShixuSettingTab extends PluginSettingTab {
    * to avoid creating half-typed folders by saving on every keystroke.
    */
   // @tg: implements:: [[openspec:settings#Folder settings]]
-  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder") {
+  // @tg: implements:: [[openspec:settings#Goal folder setting]]
+  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder" | "goalFolder") {
     const save = () => {
       const value = search.getValue().trim() || DEFAULT_SETTINGS[key];
       if (value === this.plugin.settings[key]) return;
+      // The goal folder must differ from the task and memo folders
+      const s = this.plugin.settings;
+      const norm = (f: string) => f.replace(/^\/+|\/+$/g, "") || "/";
+      const clash =
+        key === "goalFolder"
+          ? [s.folder || DEFAULT_SETTINGS.folder, s.memoFolder || DEFAULT_SETTINGS.memoFolder].some((f) => norm(f) === norm(value))
+          : norm(value) === norm(s.goalFolder || DEFAULT_SETTINGS.goalFolder);
+      if (clash) {
+        new Notice(tr("settings.goalFolderClash"));
+        search.setValue(s[key]);
+        return;
+      }
       this.plugin.settings[key] = value;
       void (async () => {
         await this.plugin.saveSettings();
@@ -253,6 +270,7 @@ export class ShixuSettingTab extends PluginSettingTab {
                 unscheduled: tr("common.unscheduled"),
                 recurring: tr("common.recurring"),
                 memos: tr("common.memos"),
+                goals: tr("goals.goals"),
                 stats: tr("common.statistics"),
               },
             },
@@ -268,6 +286,26 @@ export class ShixuSettingTab extends PluginSettingTab {
             name: tr("settings.memoFolder"),
             desc: trHtml("settings.memoFolderDesc"),
             render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
+          },
+          {
+            id: "goalFolder",
+            name: tr("settings.goalFolder"),
+            desc: trHtml("settings.goalFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
+          },
+          {
+            id: "goalNeglectDays",
+            name: tr("settings.goalNeglectDays"),
+            desc: tr("settings.goalNeglectDaysDesc"),
+            render: (setting) =>
+              void setting.addText((text) => {
+                text.inputEl.type = "number";
+                text.inputEl.min = "0";
+                text.inputEl.max = "365";
+                text.inputEl.addClass("sx-neglect-days");
+                text.setValue(String(this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays));
+                text.inputEl.addEventListener("change", () => void this.commitNeglectDays(text.inputEl));
+              }),
           },
           {
             name: tr("settings.defaultSortOrder"),
@@ -422,7 +460,21 @@ export class ShixuSettingTab extends PluginSettingTab {
     const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
       { key: "listIconField", name: tr("settings.listIconField"), desc: trHtml("settings.listIconFieldDesc") },
       { key: "listColorField", name: tr("settings.listColorField"), desc: trHtml("settings.listColorFieldDesc") },
+      { key: "listGoalField", name: tr("settings.listGoalField"), desc: trHtml("settings.listGoalFieldDesc") },
     ];
+    // The state words follow the state property directly
+    const goalRows: { key: keyof GoalNames; name: string; desc: DocumentFragment }[] = [
+      { key: "period", name: tr("settings.goalPeriod"), desc: trHtml("settings.goalPeriodDesc") },
+      { key: "start", name: tr("settings.goalStart"), desc: trHtml("settings.goalStartDesc") },
+      { key: "end", name: tr("settings.goalEnd"), desc: trHtml("settings.goalEndDesc") },
+      { key: "state", name: tr("settings.goalState"), desc: trHtml("settings.goalStateDesc") },
+      { key: "active", name: tr("settings.goalActive"), desc: trHtml("settings.goalActiveDesc") },
+      { key: "reached", name: tr("settings.goalReached"), desc: trHtml("settings.goalReachedDesc") },
+      { key: "dropped", name: tr("settings.goalDropped"), desc: trHtml("settings.goalDroppedDesc") },
+      { key: "target", name: tr("settings.goalTarget"), desc: trHtml("settings.goalTargetDesc") },
+      { key: "unit", name: tr("settings.goalUnit"), desc: trHtml("settings.goalUnitDesc") },
+    ];
+    const defaultsDesc = (desc: DocumentFragment, en: string, zh: string) => html`${html.fragment(desc)} ${html.fragment(trHtml("settings.fieldDefaults", { en, zh }))}`;
     return {
       type: "page",
       id: "field-names",
@@ -484,6 +536,34 @@ export class ShixuSettingTab extends PluginSettingTab {
         },
         {
           type: "group",
+          heading: tr("settings.fieldNamesGoal"),
+          items: [
+            {
+              id: "field-goal",
+              name: tr("settings.fieldGoal"),
+              desc: defaultsDesc(trHtml("settings.fieldGoalDesc"), resources.en.translation.defaults.fields.goal, resources.zh.translation.defaults.fields.goal),
+              render: (setting) =>
+                void setting.addText((text) => {
+                  text.setPlaceholder(DEFAULT_SETTINGS.fieldNames.goal).setValue(getFieldNames().goal);
+                  text.inputEl.addEventListener("change", () => void this.commitFieldName("goal", text.inputEl));
+                }),
+            },
+            ...goalRows.map(
+              (row): SettingDefinition => ({
+                id: `goal-${row.key}`,
+                name: row.name,
+                desc: defaultsDesc(row.desc, resources.en.translation.defaults.goal[row.key], resources.zh.translation.defaults.goal[row.key]),
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS.goalNames[row.key]).setValue(this.plugin.store.goalNames()[row.key]);
+                    text.inputEl.addEventListener("change", () => void this.commitGoalName(row.key, text.inputEl));
+                  }),
+              })
+            ),
+          ],
+        },
+        {
+          type: "group",
           heading: tr("settings.fieldNamesList"),
           items: [
             ...props.map(
@@ -511,7 +591,9 @@ export class ShixuSettingTab extends PluginSettingTab {
     const names = getFieldNames();
     const fields = (Object.keys(DEFAULT_SETTINGS.fieldNames) as (keyof FieldNames)[]).filter((k) => names[k] !== DEFAULT_SETTINGS.fieldNames[k]);
     const props = LIST_PROPERTY_KEYS.filter((k) => (this.plugin.settings[k] || DEFAULT_SETTINGS[k]) !== DEFAULT_SETTINGS[k]);
-    return fields.length + props.length;
+    const goalNames = this.plugin.store.goalNames();
+    const goal = (Object.keys(DEFAULT_SETTINGS.goalNames) as (keyof GoalNames)[]).filter((k) => goalNames[k] !== DEFAULT_SETTINGS.goalNames[k]);
+    return fields.length + props.length + goal.length;
   }
 
   /** Restore the default field and list property names, then show them in the inputs */
@@ -527,9 +609,13 @@ export class ShixuSettingTab extends PluginSettingTab {
     const current = getFieldNames();
     const namesChanged = !(Object.keys(next) as (keyof FieldNames)[]).every((k) => next[k] === current[k]);
     if (namesChanged) this.plugin.settings.fieldNames = next;
+    const goalNames = this.plugin.store.goalNames();
+    const goalChanged = !(Object.keys(DEFAULT_SETTINGS.goalNames) as (keyof GoalNames)[]).every((k) => goalNames[k] === DEFAULT_SETTINGS.goalNames[k]);
+    if (goalChanged) this.plugin.settings.goalNames = { ...DEFAULT_SETTINGS.goalNames };
     this.refresh();
-    if (propsChanged || namesChanged) await this.plugin.saveSettings();
+    if (propsChanged || namesChanged || goalChanged) await this.plugin.saveSettings();
     if (propsChanged) this.plugin.store.trigger("update");
+    if (goalChanged && !namesChanged) await this.plugin.store.reloadGoals();
     if (namesChanged) await this.plugin.store.applyFieldFormat({ names: next });
   }
 
@@ -552,6 +638,50 @@ export class ShixuSettingTab extends PluginSettingTab {
     this.plugin.settings.fieldNames = next;
     await this.plugin.saveSettings();
     await this.plugin.store.applyFieldFormat({ names: next });
+  }
+
+  /**
+   * A goal property name or state word: committed on leaving its input; empty means the default. Rejected with a notice
+   * when it is invalid or equal to another property name (or state word). No file is rewritten; the goals are re-read.
+   */
+  // @tg: implements:: [[openspec:settings#Goal field and property name settings]]
+  private async commitGoalName(key: keyof GoalNames, input: HTMLInputElement) {
+    const current = this.plugin.store.goalNames();
+    const value = input.value.trim() || DEFAULT_SETTINGS.goalNames[key];
+    if (value === current[key]) {
+      input.value = value;
+      return;
+    }
+    const isWord = (GOAL_STATE_KEYS as readonly string[]).includes(key);
+    const group: readonly (keyof GoalNames)[] = isWord ? GOAL_STATE_KEYS : GOAL_PROPERTY_KEYS;
+    const taken = group.filter((k) => k !== key).map((k) => current[k].toLowerCase());
+    const valid = isWord ? isValidStateWord(value) : isValidPropertyName(value);
+    if (!valid || taken.includes(value.toLowerCase())) {
+      new Notice(tr(isWord ? "settings.goalWordInvalid" : "settings.goalPropertyInvalid"));
+      input.value = current[key];
+      return;
+    }
+    input.value = value;
+    this.plugin.settings.goalNames = { ...current, [key]: value };
+    await this.plugin.saveSettings();
+    await this.plugin.store.reloadGoals();
+  }
+
+  /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
+  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
+  private async commitNeglectDays(input: HTMLInputElement) {
+    const raw = input.value.trim();
+    const n = Number(raw);
+    const current = this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays;
+    if (!/^\d+$/.test(raw) || n > 365) {
+      new Notice(tr("settings.goalNeglectDaysInvalid"));
+      input.value = String(current);
+      return;
+    }
+    if (n === current) return;
+    this.plugin.settings.goalNeglectDays = n;
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
   }
 
   /** Optional changes to how the view reacts to input */
@@ -631,8 +761,8 @@ export class ShixuSettingTab extends PluginSettingTab {
       input.value = value;
       return;
     }
-    const other = LIST_PROPERTY_KEYS.find((k) => k !== key)!;
-    if (!isValidPropertyName(value) || value.toLowerCase() === (s[other] || DEFAULT_SETTINGS[other]).toLowerCase()) {
+    const others = LIST_PROPERTY_KEYS.filter((k) => k !== key).map((k) => (s[k] || DEFAULT_SETTINGS[k]).toLowerCase());
+    if (!isValidPropertyName(value) || others.includes(value.toLowerCase())) {
       new Notice(tr("settings.propertyInvalid"));
       input.value = current;
       return;

@@ -256,9 +256,13 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields for important, urgent, shelved, postponed and order, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+The keys of the inline fields for important, urgent, shelved, postponed, order and goal, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+
+The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
 - defines:: [[openspec:task-file-format#Configurable field names]]
+- defines:: [[openspec:settings#Goal field and property name settings]]
+- defines:: [[openspec:settings#Initial goal settings]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]
 - defines:: [[openspec:settings#Markdown field settings]]
 

@@ -539,4 +539,16 @@ describe("memos", () => {
       expect(items(h)).toEqual(["b"]);
     });
   });
+
+  describe("goal notes are not memos", () => {
+    // @tg: verifies:: [[openspec:memos#Goal notes are not memos#Goal folder inside the memo folder]]
+    it("leaves out the goal notes when the goal folder lies inside the memo folder", async () => {
+      const h = await setup({
+        files: { Home: "", "Notes/idea.md": "", "Notes/Goals/Ship v2.md": "" },
+        settings: { ...MEMO, memoFolder: "Notes", goalFolder: "Notes/Goals" },
+      });
+      expect(h.$$(".sx-memo-item .sx-memo-title").map(text)).toEqual(["idea"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
+    });
+  });
 });

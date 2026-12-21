@@ -2098,3 +2098,96 @@ After a cut or copy the next thing the user does is choose where to paste, and i
 on a row selects it for the batch instead. A move is repeated until the block is in place.
 
 - motivated_by:: [[task-lifecycle#Batch actions]]
+
+## A goal is a note in a goal folder
+
+Every Markdown file in the goal folder is a goal; the file name is its name, and the period, state, target and unit are frontmatter properties. The rest of the note is the user's.
+
+<option outcome="chosen">
+
+A note per goal: it has room to write, Obsidian lists the tasks linked to it under "Backlinks", and renaming it can update the links.
+
+</option>
+
+<option outcome="rejected">
+
+A tag convention (`#goal/ship-v2`): nowhere to keep the period and target, it mixes with the "Tags" group, and a rename means editing every task.
+
+</option>
+
+<option outcome="rejected">
+
+One "Goals" file with a line per goal: no backlinks, no room to write, and renaming a goal breaks its links.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[data-model#Memo]] {weight: secondary}
+
+## Goal links are wikilinks in an inline field
+
+A task names a goal as `[goal::[[Ship v2]]]`. Obsidian sees a normal link, so backlinks, the graph and link updates on rename work without the plugin.
+
+A plain-text value (`[goal::Ship v2]`) is still read and written back as a wikilink. One field may hold several comma-separated links, a Dataview list value; the plugin writes one field per goal. A line may name several goals, and subtasks can name goals of their own.
+
+<option outcome="rejected">
+
+A plain-text value only: shorter, but it is no link, so a rename would need the plugin to rewrite list files.
+
+</option>
+
+<option outcome="rejected">
+
+One goal per task: simpler counting, but a task often serves two goals.
+
+</option>
+
+<consequence kind="bad">
+
+Lines get longer, and a task counts once for every goal it names.
+
+</consequence>
+
+- motivated_by:: [[constraints#Inline field syntax]]
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Goal emoji shorthand 🎯
+
+With "Use emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
+
+<option outcome="rejected">
+
+`🏁`, the first choice: the Tasks plugin uses it for its "on completion" action (`🏁 delete`), so the same emoji would mean two things in one line.
+
+</option>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[constraints#Tasks plugin task format]]
+
+## Goal link text is kept as read
+
+The plugin writes a goal link as it read it, with a path or alias, and only generates link text, the text Obsidian generates for the note, for links it adds. Saving a list never rewrites links the user or Obsidian wrote.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Every name in a goal note is a setting
+
+The goal field, the six goal property names and the three state words (`active`, `reached`, `dropped`) are settings, with English and Chinese built-ins that are always read.
+
+They work like the task field names and the word for "yes": their initial values follow the saved field names and are saved at once.
+
+<option outcome="rejected">
+
+Date properties (`reached: 2027-03-28`) instead of state words, and fixed English words.
+
+</option>
+
+- motivated_by:: [[decisions#Configurable field names]] {weight: primary}
+- motivated_by:: [[decisions#Freeze defaults on first launch]]
+
+## New goal creates the note right away
+
+"New goal" in a goal input creates the goal note at once, also in the "New task" dialog, which may be cancelled afterwards, like "New list" in the list input.
+
+- motivated_by:: [[decisions#New lists from the list input right away]]

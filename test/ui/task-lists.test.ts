@@ -737,4 +737,20 @@ describe("task lists", () => {
       expect(h.queryRow("child")).not.toBeNull();
     });
   });
+
+  describe("goal notes are not lists", () => {
+    // @tg: verifies:: [[openspec:task-lists#Goal notes are not lists#Goal folder inside the task folder]]
+    it("leaves out the goal notes when the goal folder lies inside the task folder", async () => {
+      const h = await setup({ files: { "Shixu/Work.md": "# Work\n", "Shixu/Goals/Ship v2.md": "" }, settings: { ...ALL, folder: "Shixu", goalFolder: "Shixu/Goals" } });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Goal notes are not lists#Task folder inside the goal folder]]
+    it("leaves out the lists when the task folder lies inside the goal folder", async () => {
+      const h = await setup({ files: { "Planning/Tasks/Work.md": "# Work\n", "Planning/Ship v2.md": "" }, settings: { ...ALL, folder: "Planning/Tasks", goalFolder: "Planning" } });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
+      expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
+    });
+  });
 });
