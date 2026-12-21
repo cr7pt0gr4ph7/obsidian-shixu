@@ -183,7 +183,17 @@ A view is a section, or a list opened on its own; [[src/view/context.svelte.ts#S
 
 The bar's count, the batch bar's actions, the batch task menu and a dragged selection use [[src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
 
-The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out. The alternative of one selection shared by all views is recorded in the deferred change `batch-selection-shared-across-views`.
+The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out.
+
+### Global selection
+
+With "Batch selection" set to "All views", all views share one batch selection, and batch actions change every selected task, shown or not. The header counts them next to the batch button.
+
+- defines:: [[openspec:task-rows#Global batch selection]]
+
+[[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.sx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
+
+The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting triggers a store update; `ctx.refresh()` then sees the new scope, clears every selection and anchor and switches over, so a change made in the settings tab, or in `data.json` outside the plugin, reaches an open view without mixing selections of both scopes. A control for the scope in the view itself is the deferred change `batch-selection-scope-control`.
 
 ## Undo
 

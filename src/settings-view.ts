@@ -82,6 +82,8 @@ export class ShixuSettingTab extends PluginSettingTab {
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
     batchCheckboxListColor: () => this.plugin.store.trigger("update"),
+    // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
+    batchSelectionScope: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -499,6 +501,16 @@ export class ShixuSettingTab extends PluginSettingTab {
             key: "batchClickSelectsOnly",
             defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
             options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchSelectionScope"),
+          desc: tr("settings.batchSelectionScopeDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchSelectionScope",
+            defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
+            options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
           },
         },
         {

@@ -324,7 +324,10 @@ with a description, as a selector with the choices "On", "Desktop only", "Mobile
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
 selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
 removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
-(`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
+(`true`) or "Off" (`false`). After it, the section SHALL offer "Batch selection", with a description, as a
+selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether
+each view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and
+"Global batch selection"). After it, the section SHALL offer "Animate checking a task", with a description,
 as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
 checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
@@ -342,7 +345,7 @@ apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected

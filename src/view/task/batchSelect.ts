@@ -150,19 +150,21 @@ export function selectedInTrees(ctx: ShixuViewContext, tasks: readonly TaskNode[
 }
 
 /**
- * The selected tasks batch actions apply to: those of the current view's selection that are rows of the board's
- * cards (collapsed cards and collapsed completed groups included), or subtasks of such rows at any depth. Tasks the
- * board no longer shows, e.g. moved to another day with the usual task menu or hidden by a filter, stay selected but
- * are left out until the board shows them again.
+ * The selected tasks batch actions apply to. Per view: those of the current view's selection that are rows of the
+ * board's cards (collapsed cards and collapsed completed groups included), or subtasks of such rows at any depth.
+ * Tasks the board no longer shows, e.g. moved to another day with the usual task menu or hidden by a filter, stay
+ * selected but are left out until the board shows them again. Global scope: every selected task that still exists,
+ * whatever the board shows.
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
+// @tg: implements:: [[openspec:task-rows#Global batch selection]]
 export function batchSelection(ctx: ShixuViewContext): string[] {
   const sel = ctx.batchIds;
-  const board = ctx.boardTaskIds;
-  if (!board || !sel.size) return [];
+  const board = ctx.globalBatchSelection ? null : ctx.boardTaskIds;
+  if ((!board && !ctx.globalBatchSelection) || !sel.size) return [];
   const out: string[] = [];
   const walk = (t: TaskNode, shown: boolean) => {
-    shown ||= board.has(t.id);
+    shown ||= !board || board.has(t.id);
     if (shown && sel.has(t.id)) out.push(t.id);
     for (const c of t.children) walk(c, shown);
   };

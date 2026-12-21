@@ -9,7 +9,7 @@ import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
-import type { BoardLayout, SortMode } from "../settings";
+import type { BatchSelectionScope, BoardLayout, SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
 import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
 import { findContext, inContext, matchesChoice, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
@@ -98,8 +98,18 @@ export class ShixuViewContext {
   /** Anchor of Shift+click ranges of each view (see `task/batchSelect.ts`) */
   readonly batchRanges = new Map<string, BatchRange>();
 
-  /** The view a batch selection belongs to: the section, and for a single list the list */
+  /** Batch selection scope the view last saw in the settings; a change clears the selection (see `refresh`) */
+  batchScope: BatchSelectionScope = $state("view");
+
+  /** Whether all views share one batch selection (setting "Batch selection": "All views") */
+  get globalBatchSelection(): boolean {
+    return this.batchScope === "global";
+  }
+
+  /** The view a batch selection belongs to: the section, and for a single list the list; one key for all views in global scope */
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
   batchViewKey(): string {
+    if (this.batchScope === "global") return "global";
     return this.section === "single-list" ? `single-list:${this.activeListName ?? ""}` : this.section;
   }
 
@@ -168,6 +178,7 @@ export class ShixuViewContext {
     this.store = store;
     this.saveSettings = saveSettings;
     this.openSettings = openSettings;
+    this.batchScope = store.getSettings().batchSelectionScope === "global" ? "global" : "view";
   }
 
   /** The first tag filtered for, if any; setting it replaces all tag and list filters with that tag (or none) */
@@ -340,7 +351,19 @@ export class ShixuViewContext {
 
   /** Show changes to the store or the settings (state fields update the view by themselves) */
   refresh() {
+    this.syncBatchScope();
     this.rev++;
+  }
+
+  /** Take over a changed "Batch selection" setting: the selections made under the old scope are cleared */
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
+  private syncBatchScope() {
+    const scope = this.store.getSettings().batchSelectionScope === "global" ? "global" : "view";
+    if (scope === this.batchScope) return;
+    for (const set of this.batchSelections.values()) set.clear();
+    this.batchSelections.clear();
+    this.batchRanges.clear();
+    this.batchScope = scope;
   }
 
   /** refresh() and update the DOM right away, for the parts not yet converted to Svelte */
