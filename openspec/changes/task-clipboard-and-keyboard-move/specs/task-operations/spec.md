@@ -8,9 +8,10 @@ SHALL be that of dropping the task there with the mouse: in list boards the orde
 changes (see "Manual order within lists"), in the day cards of "My day" and "My week" the day's
 `[order::n]` numbers (see "Manual order within a day"), and the sort mode switches to "Manual". When
 the move switches the sort mode, the notice "Sort mode: Manual" SHALL be shown. The task SHALL stay
-selected and be scrolled into view. On boards without a manual order ("Matrix", "Recurring",
-"My month" and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this
-board" SHALL be shown. A completed or failed task SHALL NOT be moved. Keys typed with an input method
+selected and be scrolled into view. On boards without a manual order ("Recurring", "My month"
+and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
+be shown; in "Matrix" the keys change the quadrant instead (see matrix-board "Changing priority with
+the keyboard"). A completed or failed task SHALL NOT be moved. Keys typed with an input method
 editor SHALL be ignored. The task menu's "Move up" and "Move down" (see task-rows "Task menu") SHALL
 do the same.
 
@@ -35,7 +36,7 @@ do the same.
 - **THEN** the day is shown as a, c, b, the sort mode is "Manual" and the notice "Sort mode: Manual" is shown
 
 #### Scenario: Board without manual order
-- **GIVEN** a task is selected in "Matrix"
+- **GIVEN** a task is selected in "Recurring"
 - **WHEN** the user presses Alt+↓
 - **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
 
@@ -152,7 +153,7 @@ undo step.
 ### Requirement: Undo of keyboard moves
 
 Keyboard moves of the same task, or of the same batch selection, that follow each other without
-another task change in between SHALL be one undo step, moves to another card included. Undoing it
+another task change in between SHALL be one undo step, moves to another card or quadrant included. Undoing it
 SHALL restore the list files as they were before the first of these moves. The sort mode SHALL NOT be
 restored (see "Undo access and scope").
 

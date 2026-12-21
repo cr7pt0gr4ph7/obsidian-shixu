@@ -14,11 +14,14 @@ take task lines from a note onto a board.
   neighbouring row does, so it switches the sort mode to "Manual". At the edge of a card a fresh key
   press moves the task to the neighbouring day or list. Subtasks move among their siblings. In batch
   mode the selected tasks move as one block and batch mode stays on. Boards without a manual order
-  ("Matrix", "Recurring", "My month", "Schedule") show a notice instead.
+  ("Recurring", "My month", "Schedule") show a notice instead.
+- **In "Matrix" the same keys set the priority.** Alt+↓ moves the selected task to the next
+  quadrant (Ⅰ, Ⅱ, Ⅲ, Ⅳ) and Alt+↑ to the previous one, one quadrant per key press.
 - **A run of keyboard moves is one undo step**, so holding the key does not use up the history.
 - **Cut, copy and paste.** Ctrl/Cmd+C copies and Ctrl/Cmd+X cuts the selected task or the batch
   selection; Ctrl/Cmd+V pastes after the selected task, in that task's card. Pasting into a day card
   sets the date, into a matrix quadrant the priority, into a list the list, as a drop there does.
+  In "Schedule" a paste sets the shown day and, after a task in an hour slot, that hour.
 - **A cut changes nothing until it is pasted.** The cut rows are dimmed; the paste moves the tasks
   with everything they have. Escape or a new copy cancels the cut.
 - **A copy is a new task.** It keeps the title, tags, dates, time, repeat rule, priority, note,
@@ -28,8 +31,9 @@ take task lines from a note onto a board.
   real task lines. Task lines with a checkbox copied from a note are added to a board as they are.
   Other text is not turned into tasks by this change.
 - **Menu entries and buttons** for users who do not know the keys: "Move up", "Move down", "Cut",
-  "Copy" and "Paste" in the task menu, "Cut" and "Copy" in the batch bar, "Paste" in the list menus
-  and the phone's `⋯` menu. In the desktop app the menu entries name their keys. On phones these
+  "Copy" and "Paste" in the task menu, "Cut" and "Copy" in the batch bar, "Paste" in the menus of lists, day cards, the days of "My month" and matrix
+  quadrants and in the phone's `⋯` menu. Day cards, the days of "My month" and quadrants get a `⋯`
+  button for their menu, which they did not have. In the desktop app the menu entries name their keys. On phones these
   entries are the only way to use the feature, and "Move up" / "Move down" are the first way to
   reorder tasks there.
 - **Escape** gets one more layer: it cancels a pending cut before it leaves batch mode.
@@ -52,9 +56,12 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
 
 - `task-operations`: new requirements for moving tasks with the keyboard (within a card, across
   cards, subtasks, batch selection, undo of a run of moves).
-- `task-rows`: "Task menu" gains "Move up", "Move down", "Cut", "Copy" and "Paste".
+- `task-rows`: "Task menu" gains "Move up", "Move down", "Cut", "Copy" and "Paste"; "Task menu of a
+  batch selection" gains "Cut" and "Copy".
 - `main-view`: "Keyboard shortcuts" names the new keys and limits `↑`/`↓` to presses without Alt;
-  "Escape key" gains the pending cut.
+  "Escape key" gains the pending cut; "Menu buttons for context menus" gives day cards, the days of
+  "My month" and quadrants a `⋯` button.
+- `matrix-board`: a new requirement for changing the priority with Alt+↑/↓.
 
 ## Impact
 
@@ -69,9 +76,12 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
   [[openspec:task-operations#Keyboard moves across cards]],
   [[openspec:task-operations#Keyboard moves of subtasks]],
   [[openspec:task-operations#Keyboard moves of a batch selection]],
-  [[openspec:task-operations#Undo of keyboard moves]].
+  [[openspec:task-operations#Undo of keyboard moves]],
+  [[openspec:matrix-board#Changing priority with the keyboard]].
 - Requirements modified: [[openspec:task-rows#Task menu]],
-  [[openspec:main-view#Keyboard shortcuts]], [[openspec:main-view#Escape key]].
+  [[openspec:task-rows#Task menu of a batch selection]],
+  [[openspec:main-view#Keyboard shortcuts]], [[openspec:main-view#Escape key]],
+  [[openspec:main-view#Menu buttons for context menus]].
 - Requirements that stay as they are and that this change relies on:
   [[openspec:task-operations#Manual order within lists]],
   [[openspec:task-operations#Manual order within a day]],
@@ -80,12 +90,14 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
   [[openspec:task-operations#Postponed counter on rescheduling]],
   [[openspec:task-operations#Batch actions]] (cut and copy end batch mode as its actions do),
   [[openspec:task-operations#Undo]], [[openspec:matrix-board#Changing priority by drag and drop]],
+  [[openspec:planning-boards#Schedule interactions]] (a paste sets the hour as a drop on a slot does),
   [[openspec:main-view#Context defaults for new tasks]] (where a paste goes with nothing selected),
   [[openspec:task-file-format#Writing task lines]] and
   [[openspec:task-file-format#Block ids at the end of task lines]].
 - lat.md sections touched: [[task-lifecycle#Moving and reordering]],
   [[task-lifecycle#Batch actions]], [[task-lifecycle#Undo]], [[view#Keyboard]],
-  [[view#Keyboard#Shortcut tooltips]], [[view#Task row]], [[view#Phone layout]], and a new section
+  [[view#Keyboard#Shortcut tooltips]], [[view#Task row]], [[view#Menu button]],
+  [[view#Section#Matrix]], [[view#Phone layout]], and a new section
   for the clipboard in `task-lifecycle.md`.
 - Decisions and constraints that bind the area:
   - [[constraints#Obsidian keymap runs first]]: Alt+↑/↓ may be bound to a command by the user, so
@@ -100,7 +112,8 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
   - [[decisions#Plain Markdown as the only data store]] and [[decisions#Next occurrence as a new copy]]:
     the clipboard holds task lines; a copy, like a next occurrence, gets no block id.
   - [[decisions#Shortcuts named in tooltips]] and [[decisions#Menu button for every context menu]]:
-    the batch bar buttons name their keys; "Paste" is only added to menus that have a `⋯` button.
+    the batch bar buttons name their keys; day cards, the days of "My month" and quadrants get a `⋯`
+    button because their menu gains "Paste".
 - Code: `src/view/keyboard.ts` and the view's scope in `src/view/view.ts`; clipboard event listeners
   on the view; a new module for the clipboard next to `src/view/task/batchSelect.ts`; the task menu
   in `src/view/task/row.ts`, `BatchBar.svelte`, the list menus and the mobile `⋯` menu; `TaskStore`

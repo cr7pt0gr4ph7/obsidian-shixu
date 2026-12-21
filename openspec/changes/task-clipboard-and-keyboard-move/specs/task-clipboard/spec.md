@@ -172,17 +172,21 @@ be scrolled into view; a paste in batch mode SHALL end batch mode.
 
 A paste SHALL go to the card of the selected task, or, with no task selected or shown, to the place
 "New task" would add to (see main-view "Context defaults for new tasks"). "Paste" in a task's menu
-SHALL use that task as the selected task, and "Paste" in a list's menu that list. The target SHALL
+SHALL use that task as the selected task; "Paste" in the menu of a list, a day card, a day of
+"My month" or a quadrant SHALL paste into that list, day or quadrant, after its last open task. The target SHALL
 set on the pasted tasks what a drop there sets:
 
 - a day card or a day of "My month": the date, with the postponed counter and the shelved marker
   treated as for a drop on that day (see task-operations "Postponed counter on rescheduling");
 - a list section, a single list, a kanban list column or a list group of "Unscheduled": the list;
-- a matrix quadrant: the important and urgent flags.
+- a matrix quadrant: the important and urgent flags;
+- "Schedule": the shown day, and, when the selected task is in an hour slot, that slot's full hour
+  as the time, as a drop on the slot sets it (see planning-boards "Schedule interactions"); after a
+  task of "All day / no time", or with no task selected, the time stays as it is.
 
 Everything else SHALL stay as it is. A new task that the target gives no list SHALL go to the list
 of the task it was copied from, while that is known, and otherwise to the list "New task" would
-preset. In "Recurring", "Schedule", "Statistics" and "Memos" tasks SHALL NOT be pasted: the notice
+preset. In "Recurring", "Statistics" and "Memos" tasks SHALL NOT be pasted: the notice
 "Tasks can't be pasted here" SHALL be shown.
 
 #### Scenario: Paste into a day
@@ -215,6 +219,26 @@ preset. In "Recurring", "Schedule", "Statistics" and "Memos" tasks SHALL NOT be 
 - **WHEN** the user chooses "Paste" in the menu of the list `Home` in the sidebar
 - **THEN** the copy is added to `Home.md`
 
+#### Scenario: Paste into an hour slot
+- **GIVEN** "Schedule" shows 2026-12-19 with the task b at `⏰ 14:30` selected, and the user cut the task a dated 2026-12-18 with `⏰ 09:20`
+- **WHEN** the user pastes
+- **THEN** a is dated 2026-12-19 with `⏰ 14:00`
+
+#### Scenario: Paste into the all-day area
+- **GIVEN** "Schedule" shows 2026-12-19 with an untimed task selected, and the user copied the task `- [ ] a ⏰ 09:20` of `Work`
+- **WHEN** the user pastes
+- **THEN** `Work.md` gets a second a dated 2026-12-19 with `⏰ 09:20`
+
+#### Scenario: Paste from a day card's menu
+- **GIVEN** "My week" shows an empty Saturday, 2026-12-26, and the user cut a task dated 2026-12-21
+- **WHEN** the user chooses "Paste" in the `⋯` menu of Saturday's card
+- **THEN** the task is dated 2026-12-26
+
+#### Scenario: Paste from a quadrant's menu
+- **GIVEN** the user copied the task `- [ ] a` of `Work`
+- **WHEN** the user chooses "Paste" in the `⋯` menu of quadrant Ⅲ
+- **THEN** `Work.md` gets the line `- [ ] a [urgent::yes]`
+
 #### Scenario: Board without a target
 - **GIVEN** "Recurring" is shown and the user copied a task
 - **WHEN** the user presses Ctrl+V
@@ -226,7 +250,8 @@ Pasted tasks SHALL be placed, in the order of the clipboard's lines, right after
 in a list target after it in the list file, also when the list file already holds them; in a day
 card under the sort mode "Manual" by renumbering the day's open tasks with `[order::n]`. When the
 selected task is a subtask, the pasted tasks SHALL become subtasks of its parent, right after it.
-With no selected task they SHALL be appended to the end of the list's top-level tasks. A paste SHALL
+With no selected task, or from the menu of a card, they SHALL be appended to the end of the list's
+top-level tasks, and in a day card under "Manual" numbered after the day's last open task. A paste SHALL
 NOT change the sort mode; in the other sort modes the board shows the pasted tasks where the sort
 mode puts them.
 
@@ -323,11 +348,13 @@ an input method editor SHALL be ignored. Alt+↑ and Alt+↓ SHALL be left to a 
 ### Requirement: Clipboard controls
 
 The task menu SHALL offer "Cut", "Copy" and "Paste" (see task-rows "Task menu"); "Cut" and "Copy"
-act on that task, or in batch mode, when the task is selected, on the batch selection. In batch mode
+act on that task, or on the whole batch selection where the menu of a selected row does (see
+task-rows "Task menu of a batch selection"). In batch mode
 the batch bar SHALL show "Cut" and "Copy" buttons, enabled while tasks are selected, whose tooltips
 name the keys: "Cut (Ctrl+X)" and "Copy (Ctrl+C)". The menus of lists (sidebar, list sections of
-"All" and "Unscheduled", kanban column headers) SHALL offer "Paste", and so SHALL the phone layout's
-`⋯` menu on boards where tasks can be pasted. In the desktop app the menu entries SHALL name their
+"All" and "Unscheduled", kanban column headers), of day cards, of the days of "My month" and of
+matrix quadrants SHALL offer "Paste" (for their `⋯` buttons see main-view "Menu buttons for context
+menus"), and so SHALL the phone layout's `⋯` menu on boards where tasks can be pasted. In the desktop app the menu entries SHALL name their
 keys after the text, e.g. "Copy (Ctrl+C)", with Cmd for Ctrl on macOS; on phones and tablets they
 SHALL NOT.
 
@@ -356,7 +383,7 @@ SHALL NOT.
 #### Scenario: Menu on a selected batch row
 - **GIVEN** batch mode is on with a and b selected
 - **WHEN** the user chooses "Copy" in the menu of a
-- **THEN** the clipboard holds the lines of a and b
+- **THEN** the clipboard holds the lines of a and b and batch mode ends
 
 #### Scenario: Paste from the phone menu
 - **GIVEN** a phone showing the list `Home`, and the user copied a task

@@ -43,6 +43,7 @@ Constraints the design must respect:
   such text creates nothing.
 - Tab and Shift+Tab for subtask depth, and a "Duplicate" menu entry.
 - A manual order in "Matrix", "Recurring", "My month" and "Schedule".
+- A "Paste" entry for the column headers of "Recurring".
 
 ## Decisions
 
@@ -50,7 +51,8 @@ Constraints the design must respect:
 
 Alt+↑ and Alt+↓ give the result of dropping the task on the neighbouring row: the file order or the
 day's `[order::n]` numbers change and the sort mode switches to "Manual", with a notice the first
-time. Boards without a manual order answer with a notice.
+time. Boards without a manual order answer with a notice, except "Matrix" (see "Alt+↑/↓ change the
+quadrant in the matrix").
 
 One rule for the mouse and the keyboard means one set of store operations, one set of specs
 ([[openspec:task-operations#Manual order within lists]],
@@ -63,15 +65,34 @@ the sort button first, and a drop does not ask for that either.
 
 </option>
 
-<option id="keyboard-move-between-quadrants" outcome="deferred">
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+- motivated_by:: [[decisions#Group headers follow the row order]]
 
-Let Alt+↑/↓ in "Matrix" move a task to the neighbouring quadrant: a keyboard way to set the
-priority, but then the same key reorders on one board and changes an attribute on another.
+### Alt+↑/↓ change the quadrant in the matrix
+
+In "Matrix" Alt+↓ moves the selected task to the next quadrant in the order Ⅰ, Ⅱ, Ⅲ, Ⅳ and Alt+↑ to
+the previous one, one quadrant per key press, as a drop on that quadrant would. The user decided
+this on 2026-12-21.
+
+The quadrants are the cards of this board, and moving a task to the neighbouring card is what the
+keys do at a card's edge elsewhere. It gives the matrix a keyboard way to set the priority, which so
+far needs the drawer or the mouse.
+
+<option outcome="rejected">
+
+A notice that tasks cannot be reordered here: the key would mean the same on every board, but do
+nothing on this one.
 
 </option>
 
-- motivated_by:: [[data-model#Manual order]] {weight: primary}
-- motivated_by:: [[decisions#Group headers follow the row order]]
+<consequence kind="bad">
+
+The same keys reorder on most boards and change an attribute on this one; the task menu therefore
+offers no "Move up" and "Move down" in "Matrix".
+
+</consequence>
+
+- motivated_by:: [[view#Section#Matrix]] {weight: primary}
 
 ### Card edges are crossed on a fresh key press
 
@@ -228,6 +249,40 @@ Paste into the card under the pointer: no selection needed, but useless from a m
 
 - motivated_by:: [[constraints#Touch devices and small screens]]
 
+### Paste entries get menu buttons on day cards and quadrants
+
+Day cards, the days of "My month" and matrix quadrants get "Paste" in their header menu and, with
+it, a `⋯` button. "Schedule" takes a paste too: the shown day, and the hour of the slot the selected
+task is in. The user decided both on 2026-12-21.
+
+Without the entry an empty day or quadrant could only be pasted into from the keyboard, and not at
+all on a phone. With "Paste" the menu holds an entry that is no visible button, so the rule of
+[[decisions#Menu button for every context menu]] asks for the `⋯` button; the column headers of
+"Recurring" keep going without one.
+
+<option outcome="rejected">
+
+"Paste" in the right-click menu only: no new button, but against the rule that a menu must be
+visible.
+
+</option>
+
+<option outcome="rejected">
+
+No "Paste" on these headers: nothing new in the headers, but no way to paste into an empty card
+without the keyboard.
+
+</option>
+
+<consequence kind="bad">
+
+Every day card and quadrant header gets one more button.
+
+</consequence>
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
 ### Checkbox lines are pasted without a preview
 
 Clipboard text in which every top-level line is a task line with a checkbox is added as it is. Any
@@ -262,15 +317,13 @@ on a row selects it for the batch instead. A move is repeated until the block is
 - A cut subtask pasted at the top level becomes a top-level task, which drag and drop refuses
   ([[openspec:task-operations#Manual order of subtasks]]) → the same result as "Move to list" from
   the menu, and it needs two deliberate steps.
+- One more button in every day card and quadrant header takes width in narrow columns of "My week"
+  → check the header at the narrowest column width; the title already shortens with "…".
 - Dimmed rows add a class per cut row only; no listener per row, in line with
   [[decisions#Cheap setup per task row]].
 
 ## Open Questions
 
-- Day cards and matrix quadrants have no `⋯` button ([[decisions#Menu button for every context menu]]),
-  so they get no "Paste" entry here; a paste into an empty day needs the keyboard, or "Paste" in the
-  menu of a task of that day. Should these headers get a `⋯` button?
-- Should "Schedule" accept a paste, setting the date and the hour slot?
-- Should pasted lines from a note keep a `➕` created date they carry (now: yes), or always get
-  today's?
-- Should Alt+↑/↓ in "Matrix" move between quadrants (the deferred option above)?
+None. Decided by the user on 2026-12-21: day cards and quadrants get a `⋯` button with "Paste";
+"Schedule" takes a paste with the date and the hour; pasted lines keep a `➕` created date they
+carry; Alt+↑/↓ move between quadrants in "Matrix".
