@@ -2,12 +2,15 @@
 # Rebuilds the staging branch: the base branch with every open, non-draft pull request against it merged on top,
 # in ascending PR number order. Conflict resolutions are replayed with git rerere from a cache kept on an orphan
 # branch; conflicts rerere cannot resolve are handed to Claude Code, and a PR whose conflicts stay unresolved is
-# left out. Used by .github/workflows/v2-staging.yml; can also be run by hand with DRY_RUN=1.
+# left out. Repairs of merges that git or rerere got wrong without a conflict (found by v2-staging-bisect.sh and
+# made by v2-staging-fix.sh) are kept as fixups/<PR>.patch on the same branch and applied on top of the merge of
+# that pull request. Used by .github/workflows/v2-staging.yml; can also be run by hand with DRY_RUN=1.
 #
 # Environment:
 #   BASE_BRANCH     branch the PRs target (default v2)
 #   STAGING_BRANCH  branch to (re)create (default v2-staging)
-#   RERERE_BRANCH   orphan branch holding the rerere cache and the last build's manifest (default v2-staging-rerere)
+#   RERERE_BRANCH   orphan branch holding the rerere cache, the fixups and the last build's manifest
+#                   (default v2-staging-rerere)
 #   REPO            owner/name, for the GitHub API (default: $GITHUB_REPOSITORY)
 #   DRY_RUN=1       build locally, push nothing
 #   FORCE=1         rebuild even if nothing changed since the last build
@@ -27,6 +30,7 @@ summary() { printf '%s\n' "$*" >>"$SUMMARY"; }
 
 git_dir=$(git rev-parse --absolute-git-dir)
 rr_cache="$git_dir/rr-cache"
+fixups="$git_dir/v2-staging-fixups"
 
 git config rerere.enabled true
 git config rerere.autoupdate true
@@ -53,10 +57,12 @@ done <<<"$prs"
 # --- Restore the rerere cache ----------------------------------------------------------------------------------
 
 rerere_parent=
-mkdir -p "$rr_cache"
+rm -rf "$fixups"
+mkdir -p "$rr_cache" "$fixups"
 if git fetch --quiet origin "+refs/heads/$RERERE_BRANCH:refs/remotes/origin/$RERERE_BRANCH" 2>/dev/null; then
   rerere_parent=$(git rev-parse "refs/remotes/origin/$RERERE_BRANCH")
   git archive "$rerere_parent" rr-cache 2>/dev/null | tar -x -C "$git_dir" || true
+  git archive "$rerere_parent" fixups 2>/dev/null | tar -x -C "$fixups" --strip-components=1 2>/dev/null || true
   last_manifest=$(git show "$rerere_parent:manifest" 2>/dev/null || true)
   staging_exists=$(git ls-remote --heads origin "$STAGING_BRANCH")
   if [[ "$FORCE" != 1 && -n "$staging_exists" && "$last_manifest"$'\n' == "$manifest" ]]; then
@@ -122,20 +128,20 @@ EOF
 
 git checkout --quiet --force -B "$STAGING_BRANCH" "$base_sha"
 
-merged=() skipped=() rerere_used=() claude_used=()
+merged=() skipped=() rerere_used=() claude_used=() fixed_up=() fixups_dropped=() open_prs=()
 while IFS=$'\t' read -r num sha ref title; do
   [[ -n "$num" ]] || continue
+  open_prs+=("$num")
   git fetch --quiet origin "+refs/pull/$num/head:refs/pr/$num"
   # If the PR moved since it was listed, its synchronize event queues another build; merge what is there now.
   sha=$(git rev-parse "refs/pr/$num")
   msg="Merge #$num: $title"$'\n\n'"Branch: $ref"$'\n'"Head: $sha"
   log "Merging #$num ($ref @ ${sha:0:8})"
-  if git merge --quiet --no-ff --no-edit -m "$msg" "$sha" >&2; then
-    merged+=("$num")
-    continue
+  how=clean
+  if ! git merge --quiet --no-ff --no-commit "$sha" >&2; then
+    how=rerere
   fi
   conflicted=$(git diff --name-only --diff-filter=U)
-  how=rerere
   if [[ -n "$conflicted" ]]; then
     mapfile -t files <<<"$conflicted"
     if resolve_with_claude "$num" "$ref" "$title" "${files[@]}"; then
@@ -157,9 +163,21 @@ while IFS=$'\t' read -r num sha ref title; do
   if [[ $how == claude ]]; then
     msg+=$'\n\n'"Conflicts resolved by Claude Code."
     claude_used+=("$num")
-  else
+  elif [[ $how == rerere ]]; then
     msg+=$'\n\n'"Conflicts resolved from recorded resolutions (git rerere)."
     rerere_used+=("$num")
+  fi
+  # A recorded repair of this merge applies only to the exact lines it was made for; otherwise it is dropped,
+  # and a failing build of the new staging branch has the merge repaired again.
+  if [[ -f "$fixups/$num.patch" ]]; then
+    if git apply --index "$fixups/$num.patch" >&2; then
+      msg+=$'\n\n'"Merge repaired with a recorded fixup (fixups/$num.patch)."
+      fixed_up+=("$num")
+    else
+      log "The recorded fixup of #$num no longer applies; dropping it."
+      rm -f "$fixups/$num.patch"
+      fixups_dropped+=("$num")
+    fi
   fi
   git commit --quiet --no-edit -m "$msg"   # records the resolution in rr-cache
   merged+=("$num")
@@ -174,12 +192,21 @@ summary ""
 summary "- Merged: ${merged[*]/#/#}"
 [[ ${#rerere_used[@]} -gt 0 ]] && summary "- Conflicts replayed from recorded resolutions: ${rerere_used[*]/#/#}"
 [[ ${#claude_used[@]} -gt 0 ]] && summary "- Conflicts resolved by Claude Code: ${claude_used[*]/#/#}"
+[[ ${#fixed_up[@]} -gt 0 ]] && summary "- Merges repaired with recorded fixups: ${fixed_up[*]/#/#}"
+[[ ${#fixups_dropped[@]} -gt 0 ]] && summary "- Recorded fixups that no longer apply (dropped): ${fixups_dropped[*]/#/#}"
 [[ ${#skipped[@]} -gt 0 ]] && summary "- **Left out (unresolved conflicts):** ${skipped[*]}"
 
 # --- Save the rerere cache and the manifest ---------------------------------------------------------------------
 
 tmp=$(mktemp -d)
 cp -r "$rr_cache" "$tmp/rr-cache"
+# Keep the fixups of pull requests that are still open.
+for num in "${open_prs[@]}"; do
+  if [[ -f "$fixups/$num.patch" ]]; then
+    mkdir -p "$tmp/fixups"
+    cp "$fixups/$num.patch" "$tmp/fixups/"
+  fi
+done
 printf '%s' "$manifest" >"$tmp/manifest"
 GIT_INDEX_FILE="$tmp.index" git -C "$tmp" --git-dir="$git_dir" --work-tree="$tmp" add -A -f .
 tree=$(GIT_INDEX_FILE="$tmp.index" git write-tree)
@@ -200,4 +227,8 @@ git push --quiet --force origin "$staging_sha:refs/heads/$STAGING_BRANCH"
 if [[ "$rerere_commit" != "$rerere_parent" ]]; then
   git push --quiet origin "$rerere_commit:refs/heads/$RERERE_BRANCH"
 fi
-echo "pushed=true" >>"${GITHUB_OUTPUT:-/dev/null}"
+{
+  echo "pushed=true"
+  echo "staging_sha=$staging_sha"
+  echo "base_sha=$base_sha"
+} >>"${GITHUB_OUTPUT:-/dev/null}"

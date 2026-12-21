@@ -1055,6 +1055,28 @@ Merge only new commits into the existing branch: a rebased pull request would be
 
 </option>
 
+### Repairing merges that break the build
+
+After every rebuild, a separate job builds and tests `v2-staging`. If that fails, the workflow bisects to the failing merge and has Claude Code repair it, then rebuilds.
+
+A merge can go wrong without a conflict: git may put a key added on both sides under the wrong parent object of a JSON file, or lines into the wrong function, and a recorded or Claude-made resolution can be wrong too. The bisect job runs `git bisect --first-parent` between `v2` and the failing staging commit, with `npm ci`, `npm run build` and `npm test` as the test, then checks the commit before the culprit again and merges the pull request alone onto `v2`. Only when the commit before passes and the pull request alone does not fail is the merge to blame; then Claude Code repairs the redone merge, paying attention to misplaced keys and statements, and the repair is built and tested (two attempts).
+
+A repaired conflicted file replaces its rerere resolution; every other change is kept as `fixups/<PR>.patch` on `v2-staging-rerere` and applied on top of that merge by later rebuilds, as long as it still applies. The repair is pushed to `v2-staging-rerere` and starts another run, at most five in a row. Claude Code cannot build or run tests itself: its credentials are kept out of every step that runs the pull requests' code. The scripts are `.github/scripts/v2-staging-check.sh`, `v2-staging-bisect.sh` and `v2-staging-fix.sh`.
+
+- motivated_by:: [[decisions#Staging branch of open pull requests]] {weight: primary, note: "the staging branch is only useful to try if it builds"}
+
+<option id="fixup-patches" outcome="chosen">
+
+Keep repairs outside conflicts as patches per pull request: rerere only records resolutions of conflicted hunks, so it cannot replay a repair of a clean merge.
+
+</option>
+
+<option id="fix-in-pull-requests" outcome="rejected">
+
+Ask the authors to rebase their pull requests instead: the failure only exists in the combination, which none of the pull requests holds alone.
+
+</option>
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.

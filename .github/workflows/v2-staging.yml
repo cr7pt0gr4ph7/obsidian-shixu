@@ -3,7 +3,12 @@
 # pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and
 # new conflicts are resolved by Claude Code when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the
 # `claude` environment is set.
-# The logic is in .github/scripts/v2-staging.sh.
+# After a rebuild, the verify job builds and tests v2-staging. If that fails, the bisect job finds the first merge
+# commit that fails (git bisect --first-parent) and checks the commit before it, and the fix job has Claude Code
+# repair that merge (e.g. keys that git put under the wrong parent object), records the repair on the
+# v2-staging-rerere branch and starts another run of this workflow, which rebuilds v2-staging with it. At most
+# MAX_FIX_ROUNDS such runs follow each other.
+# The logic is in .github/scripts/v2-staging*.sh.
 name: v2-staging
 
 on:
@@ -22,6 +27,13 @@ on:
         description: Rebuild even if v2 and the pull requests did not change
         type: boolean
         default: false
+      fix_round:
+        description: Number of runs before this one that repaired a merge (set by the fix job)
+        type: number
+        default: 0
+
+env:
+  MAX_FIX_ROUNDS: 5
 
 permissions:
   contents: read
@@ -56,6 +68,10 @@ jobs:
       contents: write
       pull-requests: read
       actions: write
+    outputs:
+      pushed: ${{ steps.rebuild.outputs.pushed }}
+      staging_sha: ${{ steps.rebuild.outputs.staging_sha }}
+      base_sha: ${{ steps.rebuild.outputs.base_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -89,3 +105,192 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run build.yml --repo "${{ github.repository }}" --ref v2-staging
+
+  # Build and test the new v2-staging the way the Build workflow does; a failure starts the bisect job.
+  verify:
+    needs: rebuild
+    if: needs.rebuild.outputs.pushed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.rebuild.outputs.staging_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+  # Find the first merge commit of v2-staging that fails, check the commit before it, and check the pull request
+  # merged alone onto v2. Runs the pull requests' code, so it gets no secrets and a read-only token.
+  bisect:
+    needs: [rebuild, verify]
+    if: always() && needs.rebuild.outputs.pushed == 'true' && needs.verify.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      culprit: ${{ steps.bisect.outputs.culprit }}
+      pr: ${{ steps.bisect.outputs.pr }}
+      parent_ok: ${{ steps.bisect.outputs.parent_ok }}
+      pr_alone: ${{ steps.bisect.outputs.pr_alone }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # Run the scripts from outside the working tree: bisecting checks out other commits.
+      - name: Copy the scripts
+        run: cp .github/scripts/v2-staging-*.sh "$RUNNER_TEMP/"
+
+      - name: Bisect
+        id: bisect
+        env:
+          STAGING_SHA: ${{ needs.rebuild.outputs.staging_sha }}
+          BASE_SHA: ${{ needs.rebuild.outputs.base_sha }}
+          CHECK_LOG_DIR: ${{ runner.temp }}/v2-staging-logs
+        run: bash "$RUNNER_TEMP/v2-staging-bisect.sh"
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-staging-bisect-logs
+          path: ${{ runner.temp }}/v2-staging-logs
+          if-no-files-found: ignore
+
+  # Have Claude Code repair the failing merge, check the repair, record it on v2-staging-rerere and start another
+  # run. Only when the merge is to blame: the commit before it passes and the pull request alone does not fail.
+  fix:
+    needs: [rebuild, bisect]
+    if: >-
+      always() && needs.bisect.result == 'success' && needs.bisect.outputs.culprit != '' &&
+      needs.bisect.outputs.pr != '' && needs.bisect.outputs.parent_ok == 'true' &&
+      needs.bisect.outputs.pr_alone != 'fail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: claude
+    concurrency:
+      group: v2-staging-fix
+      cancel-in-progress: false
+    env:
+      HAS_CLAUDE: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      FIX_ROUND: ${{ inputs.fix_round || 0 }}
+      CULPRIT: ${{ needs.bisect.outputs.culprit }}
+      PR: ${{ needs.bisect.outputs.pr }}
+      FIX_DIR: ${{ runner.temp }}/v2-staging-fix
+      CHECK: ${{ runner.temp }}/v2-staging-check.sh
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Check the number of repair rounds
+        id: gate
+        run: |
+          if [[ "$HAS_CLAUDE" != true ]]; then
+            echo "No Claude credentials in the \`claude\` environment: the merge of #$PR is not repaired." >>"$GITHUB_STEP_SUMMARY"
+            echo "go=false" >>"$GITHUB_OUTPUT"
+          elif (( FIX_ROUND >= MAX_FIX_ROUNDS )); then
+            echo "$FIX_ROUND runs in a row repaired merges; leaving the merge of #$PR as it is." >>"$GITHUB_STEP_SUMMARY"
+            echo "go=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "go=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      # No credentials are kept in the repository's git config: only the publish step gets the token.
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          ref: v2
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Copy the scripts
+        if: steps.gate.outputs.go == 'true'
+        run: cp .github/scripts/v2-staging-*.sh "$RUNNER_TEMP/"
+
+      - name: Download the logs
+        if: steps.gate.outputs.go == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-staging-bisect-logs
+          path: ${{ runner.temp }}/v2-staging-logs
+
+      - name: Install Claude Code
+        if: steps.gate.outputs.go == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Redo the merge
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash "$RUNNER_TEMP/v2-staging-fix.sh" prepare
+
+      # The credentials are only in the environment of the Claude steps, never in that of the steps that run
+      # the pull requests' code.
+      - name: Repair the merge with Claude Code
+        if: steps.gate.outputs.go == 'true'
+        env:
+          FAIL_LOG: ${{ runner.temp }}/v2-staging-logs/${{ needs.bisect.outputs.culprit }}.log
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" claude 1
+
+      - name: Build and test the repair
+        id: check1
+        if: steps.gate.outputs.go == 'true'
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" check 1
+
+      - name: Repair the merge with Claude Code (second attempt)
+        if: steps.gate.outputs.go == 'true' && steps.check1.outputs.ok != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" claude 2
+
+      - name: Build and test the repair (second attempt)
+        id: check2
+        if: steps.gate.outputs.go == 'true' && steps.check1.outputs.ok != 'true'
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" check 2
+
+      - name: Record the repair
+        id: record
+        if: steps.check1.outputs.ok == 'true' || steps.check2.outputs.ok == 'true'
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" record
+
+      - name: Push the repair and rebuild v2-staging
+        if: steps.record.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: bash "$RUNNER_TEMP/v2-staging-fix.sh" publish
+
+      - name: Report a failed repair
+        if: steps.gate.outputs.go == 'true' && steps.check1.outputs.ok != 'true' && steps.check2.outputs.ok != 'true'
+        run: |
+          echo "**Claude Code could not repair the merge of #$PR**; v2-staging stays as it is." >>"$GITHUB_STEP_SUMMARY"
+          exit 1
