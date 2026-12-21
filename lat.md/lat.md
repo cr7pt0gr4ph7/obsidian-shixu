@@ -10,6 +10,7 @@ The detailed, testable behavior lives in the OpenSpec specifications under `open
 - [[goals]] — goals: notes in the goal folder that tasks and lists link to, their progress and the "Goals" section
 - [[settings]] — settings, first-launch defaults and the interface language
 - [[import]] — the Shiguangxu import tool
+- [[api]] — the API for other plugins and scripts: task objects, task references and the change event
 - [[decisions]] — design choices and the alternatives they rule out
 - [[constraints]] — rules from Obsidian, other plugins and file systems that bind the design
 - [[architecture]] — the parts of the code and where each concept is realized

@@ -37,12 +37,16 @@ import { HintManager } from "./hints/manager";
 import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
+import { createApi, type ApiHandle, type ShixuApi } from "./api";
 
 export default class ShixuPlugin extends Plugin implements CommandHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
-  /** Query functions for other plugins: `app.plugins.plugins.shixu.api` (see docs/internals/search.md) */
-  readonly api: ShixuQueryApi<TaskNode> = createQueryApi(
+  /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
+  api!: ShixuApi;
+  private apiHandle: ApiHandle | null = null;
+  /** Query functions for other plugins: `app.plugins.plugins.shixu.queries` (see docs/internals/search.md) */
+  readonly queries: ShixuQueryApi<TaskNode> = createQueryApi(
     () => this.store?.lists ?? [],
     () => today(),
     () => this.settings.contexts || []
@@ -84,6 +88,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
+
+    this.apiHandle = createApi(this);
+    this.api = this.apiHandle.api;
 
     this.registerView(
       VIEW_TYPE_SHIXU,
@@ -136,6 +143,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     // and check for a new day every minute
     this.app.workspace.onLayoutReady(() => {
       void this.ensureTasksLoaded().then(() => this.updateStatusBar());
+      void this.adoptOpenViews();
     });
     this.currentDay = today();
     // Every minute: a new day, and the next timed task of the status bar item whose time may have passed
@@ -168,7 +176,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       callback: () => {
         void (async () => {
           await this.ensureTasksLoaded();
-          new AddTaskModal(this.app, this.store, {}).open();
+          new AddTaskModal(this.app, this.store, { defaultList: this.store.lastAddList, onDone: (l) => (this.store.lastAddList = l) }).open();
         })();
       },
     });
@@ -445,9 +453,26 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     await this.autoPostpone();
   }
 
+  /**
+   * Rebuild open Shixu views that were made by an earlier instance of the plugin (a view that outlived disabling and
+   * enabling the plugin), so that the view, the commands and the API work on one store and one settings object
+   */
+  // @tg: implements:: [[openspec:plugin-api#Shared state with the view]]
+  private async adoptOpenViews() {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
+      const view = leaf.view as { ctx?: { store?: unknown } } | null;
+      if (view instanceof ShixuView && view.ctx.store === this.store) continue;
+      const active = this.app.workspace.activeLeaf === leaf;
+      await leaf.setViewState({ type: "empty" });
+      await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active });
+    }
+  }
+
   onunload() {
     this.hints?.dispose();
     if (activeHints() === this.hints) setActiveHints(null);
+    this.apiHandle?.dispose();
+    this.apiHandle = null;
     unregisterIcons(this.addedIcons);
     this.addedIcons = [];
     this.store?.writes.dispose();
@@ -474,6 +499,19 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     if (!setting) return;
     setting.open();
     setting.openTabById(this.manifest.id);
+  }
+
+  /**
+   * Open the view (see `activate`) and show a section, the section of a list, or a task: its list's section with the
+   * task selected in the detail drawer and its parent tasks expanded. Resolves once the view shows it
+   */
+  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
+  async showInView(target: { section?: Section; list?: string; taskId?: string }) {
+    const view = await this.activate(target.section);
+    if (!view) return;
+    if (target.list !== undefined) view.ctx.showList(target.list);
+    if (target.taskId !== undefined) view.ctx.showTask(target.taskId);
+    view.ctx.render();
   }
 
   /** Open the Shixu view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */
