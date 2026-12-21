@@ -5,6 +5,7 @@ import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
+import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
 const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link" };
 const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于", link: "链接" };
@@ -1779,6 +1780,7 @@ describe("settings", () => {
         "group:Focus",
         "group:Quick add parsing",
         "group:Quirks & workarounds",
+        "group:History",
         "group:Help & quick syntax",
       ]);
       for (const group of defs) {
@@ -2377,5 +2379,100 @@ describe("settings: motivation", () => {
         expect(options.at(-1)).toBe("每天完成 10 项");
       });
     });
+  });
+});
+
+describe("history settings", () => {
+  const RETENTION = ["7 days", "30 days", "90 days", "∞", "Off"];
+  const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+  async function deleteTask(h: Harness, title: string) {
+    await h.contextmenu(line(h.row(title)));
+    await h.chooseMenu("Delete");
+    await flush(h);
+  }
+
+  // @tg: verifies:: [[openspec:settings#History settings#History section]]
+  it("offers both retention dropdowns and both files under History", async () => {
+    const h = await setup();
+    const t = settingsTab(h);
+    expect(section(t.el, "History")).toEqual(["Keep deleted tasks", "Deleted tasks file", "Keep activity log", "Activity log file"]);
+    expect([...t.select("Keep deleted tasks").options].map((o) => o.text)).toEqual(RETENTION);
+    expect([...t.select("Keep activity log").options].map((o) => o.text)).toEqual(RETENTION);
+    expect(text(t.setting("Deleted tasks file").querySelector(".setting-item-description"))).toMatch(/not part of the vault's notes.*removed when the plugin is uninstalled.*not synced by every sync tool/);
+    expect(text(t.setting("Activity log file").querySelector(".setting-item-description"))).toMatch(/not part of the vault's notes.*removed when the plugin is uninstalled.*not synced by every sync tool/);
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Defaults]]
+  it("keeps 30 days with empty paths and the default paths as placeholders in a new installation", async () => {
+    const h = await setup({ rawData: undefined });
+    const t = settingsTab(h);
+    expect(t.select("Keep deleted tasks").value).toBe("30");
+    expect(t.select("Keep activity log").value).toBe("30");
+    expect(t.input("Deleted tasks file").value).toBe("");
+    expect(t.input("Deleted tasks file").placeholder).toBe(DEFAULT_DELETED);
+    expect(t.input("Activity log file").value).toBe("");
+    expect(t.input("Activity log file").placeholder).toBe(DEFAULT_LOG);
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Chinese label for forever]]
+  it("shows 永久 for ∞ in a Chinese interface", async () => {
+    await withChinese({}, (h) => {
+      const tab = h.app.__settingTabs[0];
+      document.body.appendChild(tab.containerEl);
+      tab.display();
+      const selects = [...tab.containerEl.querySelectorAll("select")].filter((s) => [...s.options].some((o) => o.value === "forever"));
+      expect(selects).toHaveLength(2);
+      for (const s of selects) expect([...s.options].find((o) => o.value === "forever")!.text).toBe("永久");
+    });
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Path without extension]]
+  it("appends .md to a path without it", async () => {
+    const h = await setup();
+    const t = settingsTab(h);
+    await h.change(t.input("Deleted tasks file"), "Shixu/Deleted");
+    expect(h.saved.deletedTasksFile).toBe("Shixu/Deleted.md");
+    expect(t.input("Deleted tasks file").value).toBe("Shixu/Deleted.md");
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Half-typed path is not used]]
+  it("keeps using the previous file while a path is being typed", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+    const t = settingsTab(h);
+    await h.type(t.input("Deleted tasks file"), "Shixu/Del");
+    await deleteTask(h, "a");
+    expect(h.settings.deletedTasksFile).toBe("");
+    expect(historyFile(h, DEFAULT_DELETED)).toContain("- [ ] a");
+    expect(h.vault.has("Shixu/Del.md")).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Empty means the default]]
+  it("uses the default file again after clearing the path", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", deletedTasksFile: "Shixu/Deleted.md" } });
+    const t = settingsTab(h);
+    await h.change(t.input("Deleted tasks file"), "");
+    expect(h.saved.deletedTasksFile).toBe("");
+    await deleteTask(h, "a");
+    expect(h.vault.hiddenText(DEFAULT_DELETED)).toContain("- [ ] a");
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Older installation]]
+  it("keeps 30 days with empty paths for settings saved without them", async () => {
+    const h = await setup({ rawData: { ...BASE_SETTINGS } });
+    expect(h.settings.keepDeletedTasks).toBe("30");
+    expect(h.settings.deletedTasksFile).toBe("");
+    expect(h.settings.keepActivityLog).toBe("30");
+    expect(h.settings.activityLogFile).toBe("");
+  });
+
+  // @tg: verifies:: [[openspec:settings#History settings#Log file in the vault]]
+  it("saves Shixu/Log as Shixu/Log.md and logs there", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+    const t = settingsTab(h);
+    await h.change(t.input("Activity log file"), "Shixu/Log");
+    expect(h.saved.activityLogFile).toBe("Shixu/Log.md");
+    await h.store.toggle(h.store.lists[0].tasks[0].id);
+    await flush(h);
+    expect(h.vault.text("Shixu/Log.md")).toContain('complete "a"');
   });
 });

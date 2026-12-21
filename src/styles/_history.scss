@@ -1,0 +1,145 @@
+// "Recently deleted" and "Activity": rows by day, read-only, with their buttons always visible (touch devices)
+@use "mixins" as *;
+
+.sx-history {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sx-history-day {
+  @include card-surface;
+  padding: 6px 0;
+}
+
+.theme-dark .sx-history-day {
+  @include card-surface-dark;
+}
+
+.sx-history-day-head {
+  padding: 6px 14px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-muted);
+}
+
+.sx-history-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--sx-border);
+  &:first-of-type {
+    border-top: none;
+  }
+}
+
+.sx-history-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.sx-history-title {
+  flex-basis: 100%;
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+}
+
+.sx-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-history-list {
+  font-size: 12px;
+  color: var(--sx-c, var(--sx-muted));
+  &.is-gone {
+    color: var(--sx-muted);
+  }
+}
+
+.sx-history-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.sx-log-time {
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+.sx-log-text {
+  color: var(--text-normal);
+  overflow-wrap: anywhere;
+}
+
+button.sx-log-text,
+button.sx-log-open {
+  all: unset;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sx-primary);
+    border-radius: 4px;
+  }
+}
+
+.sx-log-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sx-log-caret {
+  display: inline-flex;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.sx-log-change {
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}
+
+.sx-log-tasks {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sx-log-task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+@media (max-width: 560px) {
+  .sx-history-row {
+    flex-wrap: wrap;
+  }
+  .sx-history-actions .sx-btn-label {
+    display: none;
+  }
+}

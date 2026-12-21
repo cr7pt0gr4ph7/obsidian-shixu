@@ -1,0 +1,153 @@
+// Translating activity log entries: the sentence the "Activity" section shows, the short phrase of an undo label
+// ("complete "a""), and which entries "Revert" can set back
+import { tr } from "../i18n";
+import { logRecords, type LogEntry } from "./log";
+
+/** What "Revert" sets back for an entry, or null if it cannot revert it */
+export type RevertKind = "date" | "status" | "list";
+
+const DATE_KINDS = new Set(["reschedule", "postpone-overdue", "autopostpone"]);
+const STATUS_KINDS = new Set(["complete", "fail", "reopen"]);
+
+// @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
+export function revertKind(e: LogEntry): RevertKind | null {
+  const records = logRecords(e);
+  if (!records.length || !records.every((r) => r.fields.from !== undefined && r.fields.to !== undefined)) return null;
+  if (DATE_KINDS.has(e.kind)) return "date";
+  // A repeating task that got its next occurrence cannot be reopened by "Revert"
+  if (STATUS_KINDS.has(e.kind)) return records.some((r) => !r.fields.next) ? "status" : null;
+  if (e.kind === "move") return "list";
+  return null;
+}
+
+/** The number of tasks an entry is about */
+export function entryCount(e: LogEntry): number {
+  return e.count ?? (e.tasks.length || 1);
+}
+
+const t = tr as (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * The phrase of an undo label for a change of the kind `kind` (`complete "a"`, `move 3 tasks to "Work"`), from the
+ * entry's title or number and fields
+ */
+export function phraseOf(kind: string, title: string | null, count: number | null, fields: Record<string, string>): string {
+  const n = count ?? 1;
+  const one = title !== null;
+  switch (kind) {
+    case "add":
+      return t("undo.add", { title });
+    case "edit":
+      return t("undo.edit", { title });
+    case "complete":
+      return one ? t("undo.complete", { title }) : t("undo.completeTasks", { count: n });
+    case "fail":
+      return one ? t("undo.markFailed", { title }) : t("undo.failTasks", { count: n });
+    case "reopen":
+      return one ? t("undo.reopen", { title }) : t("undo.reopenTasks", { count: n });
+    case "reschedule":
+      return one ? t("undo.reschedule", { title }) : t("undo.rescheduleTasks", { count: n });
+    case "move":
+      return one ? t("undo.move", { title, targetName: fields.to }) : t("undo.moveTasks", { count: n, targetName: fields.to });
+    case "reorder":
+      return t("undo.reorder", { title });
+    case "reset-order":
+      return t("undo.resetOrder", { count: n });
+    case "shelve":
+      return one ? t("undo.shelve", { title }) : t("undo.shelveTasks", { count: n });
+    case "unshelve":
+      return one ? t("undo.unshelve", { title }) : t("undo.unshelveTasks", { count: n });
+    case "delete":
+      return one ? t("undo.delete", { title }) : t("undo.deleteTasks", { count: n });
+    case "move-subtask":
+      return t("undo.moveSubtask", { title, parent: fields.parent });
+    case "move-to-new-task":
+      return t("undo.moveToNewTask", { title });
+    case "postpone-overdue":
+      return t("undo.postponeOverdue");
+    case "autopostpone":
+      return t("undo.autoPostpone", { count: n });
+    case "restore":
+      return t("undo.restore", { title });
+    default:
+      return one ? `${kind} "${title}"` : `${kind} ${n}`;
+  }
+}
+
+/** The sentence the "Activity" section shows for an entry, in the interface language */
+// @tg: implements:: [[openspec:activity-log#Activity section]]
+export function describeEntry(e: LogEntry): string {
+  const title = e.title;
+  const count = entryCount(e);
+  const one = title !== null && !e.tasks.length;
+  const f = e.fields;
+  switch (e.kind) {
+    case "undo":
+      return t("activity.undone", { label: phraseOf(f.of ?? "", title, e.count, f) });
+    case "revert":
+      return t("activity.reverted", { label: phraseOf(f.of ?? "", title, e.count, f) });
+    case "autopostpone":
+      return t("activity.autopostpone", { count });
+    case "postpone-overdue":
+      return t("activity.postponeOverdue", { count });
+    case "purge":
+      return t("activity.purge", { count });
+    case "add-list":
+      return t("activity.addList", { title });
+    case "rename-list":
+      return t("activity.renameList", { title, from: f.from });
+    case "delete-list":
+      return t("activity.deleteList", { title, count: Number(f.tasks ?? 0) });
+    case "restore":
+      return t("activity.restore", { title, list: f.list });
+    case "move":
+      return one ? t("activity.move", { title, to: f.to }) : t("activity.moveTasks", { count, to: f.to });
+    case "reschedule":
+      return one ? t("activity.reschedule", { title }) : t("activity.rescheduleTasks", { count, to: f.to });
+    case "move-subtask":
+      return t("activity.moveSubtask", { title, parent: f.parent });
+    case "reset-order":
+      return t("activity.resetOrder", { count });
+    case "add":
+    case "edit":
+    case "complete":
+    case "fail":
+    case "reopen":
+    case "reorder":
+    case "shelve":
+    case "unshelve":
+    case "delete":
+    case "move-to-new-task": {
+      const key = e.kind.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+      return one ? t(`activity.${key}`, { title }) : t(`activity.${key}Tasks`, { count });
+    }
+    default:
+      return one ? `${e.kind} "${title}"` : `${e.kind} (${count})`;
+  }
+}
+
+/** The status word the log uses for a task status */
+export function statusWord(s: string): string {
+  return s === "x" ? "done" : s === "-" ? "failed" : "open";
+}
+
+/** The task status of a status word of the log */
+export function statusOfWord(w: string): " " | "x" | "-" {
+  return w === "done" ? "x" : w === "failed" ? "-" : " ";
+}
+
+/** How a task's values before and after a change read in an expanded entry, e.g. `2026-12-18 → 2026-12-20` */
+export function changeText(kind: string, fields: Record<string, string>): string {
+  if (!DATE_KINDS.has(kind) && !STATUS_KINDS.has(kind) && kind !== "move") return "";
+  const from = fields.from;
+  const to = fields.to;
+  if (from === undefined && to === undefined) return "";
+  const word = (v: string | undefined) => {
+    if (v === undefined) return "";
+    if (STATUS_KINDS.has(kind)) return t(`activity.status.${v}`);
+    if (v === "none") return t("activity.noDate");
+    return v;
+  };
+  if (kind === "move" && from !== undefined && to === undefined) return t("activity.fromList", { list: from });
+  return `${word(from)} → ${word(to)}`;
+}

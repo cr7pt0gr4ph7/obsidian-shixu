@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { css, MEMOS, setup, text } from "./harness";
+import { deletedFile } from "./history";
 
 const M = (p: string) => `${MEMOS}/${p}`;
 const MEMO = { defaultSection: "memos" as const };
@@ -550,5 +551,16 @@ describe("memos", () => {
       expect(h.$$(".sx-memo-item .sx-memo-title").map(text)).toEqual(["idea"]);
       expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
     });
+  });
+});
+
+describe("memos and the history files", () => {
+  // @tg: verifies:: [[openspec:memos#Memo files and categories#Deleted tasks file in the memo folder]]
+  it("does not show the deleted tasks file in the memo folder as a memo", async () => {
+    const h = await setup({
+      settings: { memoFolder: "Notes", deletedTasksFile: "Notes/Deleted.md" },
+      files: { "Notes/idea.md": "an idea", "Notes/Deleted.md": deletedFile([["2026-12-04 10:00", "Home", ["- [ ] gone"]]]) },
+    });
+    expect(h.store.memoFiles().map((f) => f.path)).toEqual(["Notes/idea.md"]);
   });
 });

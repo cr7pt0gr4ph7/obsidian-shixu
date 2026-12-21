@@ -1,0 +1,484 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/activity-log/spec.md (change activity-log)
+import { describe, expect, it } from "vitest";
+import { Harness, setup, text } from "./harness";
+import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";
+
+const LIST = { defaultSection: "list", autoPostpone: false };
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const log = (h: Harness, path = DEFAULT_LOG) => historyFile(h, path) ?? "";
+
+const openActivity = (h: Harness) => openSection(h, "Activity");
+const entries = (h: Harness) => h.$$(".sx-log-entry");
+/** "HH:MM sentence" of each entry shown, in order */
+const entryTexts = (h: Harness) => entries(h).map((e) => `${text(e.querySelector(".sx-log-time"))} ${text(e.querySelector(".sx-log-text"))}`);
+function entry(h: Harness, sentence: string | RegExp): HTMLElement {
+  const hit = entries(h).find((e) => {
+    const t = text(e.querySelector(".sx-log-text"));
+    return typeof sentence === "string" ? t === sentence : sentence.test(t);
+  });
+  if (!hit) throw new Error(`No entry ${sentence} (have: ${entryTexts(h).join(" | ")})`);
+  return hit;
+}
+
+/** Boot with an activity log in the plugin's folder */
+async function withLog(opts: Parameters<typeof setup>[0], content: string) {
+  const h = await setup({ ...opts, open: false });
+  h.vault.seedHidden(DEFAULT_LOG, content);
+  await h.openView();
+  await flush(h);
+  return h;
+}
+
+/** Find a task by title and run a store operation on it, as the view does */
+const id = (h: Harness, title: string) => {
+  for (const l of h.store.lists) {
+    const stack = [...l.tasks];
+    while (stack.length) {
+      const t = stack.shift()!;
+      if (t.title === title) return t.id;
+      stack.push(...t.children);
+    }
+  }
+  throw new Error(`No task ${title}`);
+};
+
+async function complete(h: Harness, title: string) {
+  await h.click(line(h.row(title)).querySelector(".sx-circle")!);
+  await flush(h);
+}
+
+async function batch(h: Harness, titles: string[], action: () => Promise<void>) {
+  await h.click(h.button(/^(Batch|Exit batch)$/));
+  for (const t of titles) await h.click(line(h.row(t)));
+  await action();
+  await flush(h);
+}
+
+describe("activity log", () => {
+  describe("logging changes", () => {
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Completing a task]]
+    it("shows the completion under its day with its time and list", async () => {
+      const h = await setup({ files: { Work: "- [ ] Send invoice" }, settings: LIST, now: "2026-12-20T14:02" });
+      await complete(h, "Send invoice");
+      await openActivity(h);
+      const day = h.$(".sx-history-day")!;
+      expect(day.dataset.day).toBe("2026-12-20");
+      expect(entryTexts(h)).toEqual(['14:02 Completed "Send invoice"']);
+      expect(text(entry(h, 'Completed "Send invoice"').querySelector(".sx-history-list"))).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Batch action]]
+    it("logs a batch move of twelve tasks as one entry that expands to them", async () => {
+      const titles = Array.from({ length: 12 }, (_, i) => `t${i + 1}`);
+      const h = await setup({ files: { Home: titles.map((t) => `- [ ] ${t}`).join("\n"), Work: "" }, settings: LIST });
+      await batch(h, titles, () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      await openActivity(h);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(["Moved 12 tasks to Work"]);
+      await h.click(entry(h, "Moved 12 tasks to Work").querySelector(".sx-log-toggle")!);
+      expect(h.$$(".sx-log-task .sx-log-open").map(text)).toEqual(titles);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Automatic postponing]]
+    it("logs one entry for automatic postponing, with each task's dates", async () => {
+      const h = await setup({
+        files: { Home: ["a", "b", "c", "d"].map((t) => `- [ ] ${t} 📅 2026-12-18`).join("\n") },
+        settings: { defaultSection: "list" },
+        now: "2026-12-20T09:00",
+      });
+      await flush(h);
+      await openActivity(h);
+      expect(entryTexts(h)).toEqual(["09:00 Auto-postponed 4 tasks to today"]);
+      await h.click(h.$(".sx-log-toggle")!);
+      expect(h.$$(".sx-log-task .sx-log-change").map(text)).toEqual(Array(4).fill("2026-12-18 → 2026-12-20"));
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Deleting a list]]
+    it("logs deleting a list with its number of tasks", async () => {
+      const h = await setup({ files: { Old: "- [ ] a\n- [ ] b\n- [ ] c", Home: "" }, settings: LIST });
+      await h.contextmenu(h.railItem("Old"));
+      await h.chooseMenu("Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      await flush(h);
+      await openActivity(h);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Deleted list "Old" (3 tasks)']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Undo is logged]]
+    it("logs undo above the change it undid", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
+      await complete(h, "a");
+      await h.click(h.$(".sx-undo-btn")!);
+      await flush(h);
+      await openActivity(h);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Undone: complete "a"', 'Completed "a"']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Emptying Recently deleted]]
+    it("logs emptying Recently deleted with the number of tasks only", async () => {
+      const h = await setup({ open: false });
+      h.vault.seedHidden(DEFAULT_DELETED, deletedFile(["a", "b", "c", "d", "e"].map((t, i): [string, string, string[]] => [`2026-12-04 1${i}:00`, "Home", [`- [ ] ${t}`]])));
+      await h.openView();
+      await openSection(h, "Recently deleted");
+      await h.click(h.button("Empty", h.header));
+      await h.click(h.button("Empty", h.modal.contentEl));
+      await flush(h);
+      await openActivity(h);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(["Removed 5 deleted tasks for good"]);
+      expect(log(h)).toContain("purge 5 tasks");
+      expect(log(h)).not.toMatch(/"a"|"b"/);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Edit in the editor]]
+    it("logs nothing for a change made in the editor", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: LIST });
+      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] a 📅 2026-12-09\n");
+      await h.advance(500);
+      await openActivity(h);
+      expect(entries(h)).toHaveLength(0);
+      expect(log(h)).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Logging is off]]
+    it("logs nothing with Keep activity log off", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { ...LIST, keepActivityLog: "off" } });
+      await complete(h, "a");
+      expect(log(h)).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Log cannot be written]]
+    it("completes the task even if the log cannot be written", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
+      h.vault.unwritable.add(DEFAULT_LOG);
+      await complete(h, "a");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+      expect(h.notices).toContain("The activity log could not be written");
+    });
+  });
+
+  describe("activity log file", () => {
+    // @tg: verifies:: [[openspec:activity-log#Activity log file#Default location]]
+    it("writes to activity-log.md in the plugin's folder", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
+      await complete(h, "a");
+      expect(h.vault.hiddenText(DEFAULT_LOG)).toContain('complete "a"');
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity log file#Line of a rescheduled task]]
+    it("writes the line of a rescheduled task with its dates and postponed counts", async () => {
+      const h = await setup({ files: { Work: "- [ ] Send invoice 📅 2026-12-18" }, settings: LIST, now: "2026-12-20T14:02" });
+      await h.store.postpone(id(h, "Send invoice"), "2026-12-21");
+      await flush(h);
+      expect(log(h)).toBe(
+        '# Activity log\n\n## 2026-12-20\n\n- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]\n'
+      );
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity log file#Lines of a batch action]]
+    it("writes a batch move as an entry with nested task lines", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: LIST, now: "2026-12-05T09:15" });
+      await batch(h, ["a", "b"], () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      expect(log(h)).toContain('- 09:15 move 2 tasks [to:: Work]\n  - "a" [from:: Home]\n  - "b" [from:: Home]\n');
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity log file#Same file in another language]]
+    it("writes the same words in a Chinese interface and shows them in English on another device", async () => {
+      const zh = await setup({ files: { Home: "- [ ] a" }, settings: LIST, lang: "zh" });
+      await zh.store.toggle(id(zh, "a"));
+      await flush(zh);
+      const written = log(zh);
+      expect(written).toMatch(/- \d\d:\d\d complete "a" \[list:: Home\]/);
+      const en = await withLog({}, written);
+      await openActivity(en);
+      expect(entryTexts(en).map((t) => t.slice(6))).toEqual(['Completed "a"']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity log file#Other text is kept]]
+    it("keeps a paragraph under a day and does not show it", async () => {
+      const h = await withLog(
+        { files: { Home: "- [ ] a" }, settings: LIST },
+        '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n\nMy own note.\n'
+      );
+      await complete(h, "a");
+      expect(log(h)).toContain("My own note.");
+      await openActivity(h);
+      expect(text(h.board)).not.toContain("My own note.");
+      expect(entries(h)).toHaveLength(2);
+    });
+  });
+
+  describe("log retention", () => {
+    // @tg: verifies:: [[openspec:activity-log#Log retention#Old day expires]]
+    it("does not show the entries of a day older than 30 days", async () => {
+      const h = await withLog(
+        { now: "2026-12-20T10:00", settings: { keepActivityLog: "30" } },
+        '# Activity log\n\n## 2026-11-19\n\n- 09:00 add "old" [list:: Home]\n\n## 2026-12-19\n\n- 09:00 add "new" [list:: Home]\n'
+      );
+      await openActivity(h);
+      expect(entryTexts(h)).toEqual(['09:00 Added "new"']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Log retention#Removed with the next entry]]
+    it("removes expired days with the next write", async () => {
+      const h = await withLog(
+        { now: "2026-12-20T10:00", files: { Home: "- [ ] a" }, settings: { ...LIST, keepActivityLog: "7" } },
+        '# Activity log\n\n## 2026-12-01\n\n- 09:00 add "old" [list:: Home]\n'
+      );
+      await complete(h, "a");
+      expect(log(h)).not.toContain("## 2026-12-01");
+      expect(log(h)).toContain("## 2026-12-20");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Log retention#Kept forever]]
+    it("keeps old days with ∞", async () => {
+      const h = await withLog(
+        { now: "2026-12-20T10:00", settings: { keepActivityLog: "forever" } },
+        '# Activity log\n\n## 2025-01-10\n\n- 09:00 add "old" [list:: Home]\n'
+      );
+      await openActivity(h);
+      expect(h.$$(".sx-history-day").map((d) => d.dataset.day)).toEqual(["2025-01-10"]);
+    });
+  });
+
+  describe("activity section", () => {
+    // @tg: verifies:: [[openspec:activity-log#Activity section#Newest first]]
+    it("shows days and entries newest first", async () => {
+      const h = await withLog(
+        {},
+        '# Activity log\n\n## 2026-12-19\n\n- 09:00 complete "c" [list:: Home]\n\n## 2026-12-20\n\n- 09:00 complete "a" [list:: Home]\n- 10:00 complete "b" [list:: Home]\n'
+      );
+      await openActivity(h);
+      expect(h.$$(".sx-history-day").map((d) => d.dataset.day)).toEqual(["2026-12-20", "2026-12-19"]);
+      expect(entryTexts(h)).toEqual(['10:00 Completed "b"', '09:00 Completed "a"', '09:00 Completed "c"']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity section#Expand a batch entry]]
+    it("expands a batch entry to its tasks with the list each came from", async () => {
+      const tasks = Array.from({ length: 12 }, (_, i) => `  - "t${i}" [from:: ${i % 2 ? "Home" : "Inbox"}]`).join("\n");
+      const h = await withLog({}, `# Activity log\n\n## 2026-12-05\n\n- 09:00 move 12 tasks [to:: Work]\n${tasks}\n`);
+      await openActivity(h);
+      expect(h.$$(".sx-log-task")).toHaveLength(0);
+      await h.click(h.$(".sx-log-toggle")!);
+      expect(h.$$(".sx-log-task")).toHaveLength(12);
+      expect(text(h.$$(".sx-log-task")[0].querySelector(".sx-log-change"))).toBe("from Inbox");
+      expect(text(h.$$(".sx-log-task")[1].querySelector(".sx-log-change"))).toBe("from Home");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity section#Search]]
+    it("finds entries by their text and by the titles of their tasks", async () => {
+      const h = await withLog(
+        {},
+        '# Activity log\n\n## 2026-12-05\n\n- 08:00 add "Buy milk" [list:: Home]\n- 09:00 complete "Send invoice" [list:: Work]\n- 10:00 delete 2 tasks\n  - "Invoice Kim" [list:: Work]\n  - "x" [list:: Work]\n'
+      );
+      await openActivity(h);
+      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "invoice");
+      expect(entryTexts(h)).toEqual(["10:00 Deleted 2 tasks", '09:00 Completed "Send invoice"']);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity section#Empty log]]
+    it("says that changes made in the plugin appear here", async () => {
+      const h = await setup();
+      await openActivity(h);
+      expect(text(h.$(".sx-empty"))).toBe("Changes made in the plugin appear here.");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Activity section#Entry logged by another device]]
+    it("lists an entry a sync tool added while another section was shown", async () => {
+      const h = await setup({ settings: { activityLogFile: "Shixu/Log.md" }, files: { "Shixu/Log.md": "# Activity log\n" } });
+      h.vault.setSilently("Shixu/Log.md", '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "synced" [list:: Home]\n');
+      await openActivity(h);
+      expect(entryTexts(h)).toEqual(['09:00 Added "synced"']);
+    });
+  });
+
+  describe("opening a task from the log", () => {
+    // @tg: verifies:: [[openspec:activity-log#Opening a task from the log#Open a task]]
+    it("opens the task in the detail drawer", async () => {
+      const h = await withLog(
+        { files: { Work: "- [ ] Send invoice 📅 2026-12-21" }, settings: { autoPostpone: false } },
+        '# Activity log\n\n## 2026-12-05\n\n- 09:00 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]\n'
+      );
+      await openActivity(h);
+      await h.click(entry(h, 'Rescheduled "Send invoice"').querySelector(".sx-log-open")!);
+      expect(h.detail).not.toBeNull();
+      expect((h.detail!.querySelector("[data-focus-key=title]") as HTMLInputElement | HTMLTextAreaElement)?.value ?? text(h.detail)).toContain("Send invoice");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Opening a task from the log#Task renamed since]]
+    it("says that a renamed task was not found", async () => {
+      const h = await withLog({ files: { Home: "- [x] b ✅ 2026-12-05" } }, '# Activity log\n\n## 2026-12-05\n\n- 09:00 complete "a" [list:: Home] [from:: open] [to:: done]\n');
+      await openActivity(h);
+      await h.click(entry(h, 'Completed "a"').querySelector(".sx-log-open")!);
+      expect(h.detail).toBeNull();
+      expect(h.notices.at(-1)).toBe('Task not found: "a"');
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Opening a task from the log#Deleted task]]
+    it("shows Recently deleted for a deleted task", async () => {
+      const h = await withLog({}, '# Activity log\n\n## 2026-12-05\n\n- 09:00 delete "a" [list:: Home]\n');
+      await openActivity(h);
+      await h.click(entry(h, 'Deleted "a"').querySelector(".sx-log-open")!);
+      expect(text(h.$(".sx-title"))).toBe("Recently deleted");
+    });
+  });
+
+  describe("reverting a logged change", () => {
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a reschedule after a restart]]
+    it("sets the date and postponed count back after a restart", async () => {
+      const h = await setup({ files: { Work: "- [ ] Send invoice 📅 2026-12-18 [postponed::2]" }, settings: LIST, now: "2026-12-17T10:00" });
+      await h.store.postpone(id(h, "Send invoice"), "2026-12-21");
+      await flush(h);
+      expect(h.lines("Work")).toEqual(["- [ ] Send invoice 📅 2026-12-21 [postponed::5]"]);
+      await h.restart();
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, 'Rescheduled "Send invoice"')));
+      await flush(h);
+      expect(h.lines("Work")).toEqual(["- [ ] Send invoice 📅 2026-12-18 [postponed::2]"]);
+      expect(h.notices.at(-1)).toBe("Reverted 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a batch move]]
+    it("moves each task back to the list it came from", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Inbox: "- [ ] c", Work: "- [ ] w" }, settings: LIST });
+      await batch(h, ["a", "c"], () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, "Moved 2 tasks to Work")));
+      await flush(h);
+      expect(h.lines("Work")).toEqual(["- [ ] w"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+      expect(h.lines("Inbox")).toEqual(["- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Task changed since]]
+    it("leaves a task that was changed since and says so", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, settings: LIST, now: "2026-12-10T10:00" });
+      await h.store.postpone(id(h, "a"), "2026-12-21");
+      await h.store.postpone(id(h, "a"), "2026-12-24");
+      await flush(h);
+      await openActivity(h);
+      const first = entries(h).at(-1)!;
+      await h.click(h.byText("button", "Revert", first));
+      await flush(h);
+      expect(h.lines("Home")[0]).toContain("📅 2026-12-24");
+      expect(h.notices.at(-1)).toBe("Nothing reverted: 1 task not found or changed since");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Some tasks of a batch are gone]]
+    it("reverts the tasks that are left and counts the rest", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [ ] d 📅 2026-12-05" }, settings: LIST });
+      await h.store.batchPostpone(["a", "b", "c", "d"].map((t) => id(h, t)), "2026-12-06");
+      await h.store.remove(id(h, "d"));
+      await flush(h);
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, "Rescheduled 4 tasks to 2026-12-06")));
+      await flush(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-05"]);
+      expect(h.notices.at(-1)).toBe("Reverted 3 tasks, 1 not found or changed since");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a completion]]
+    it("reopens a completed task without a completion date", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
+      await complete(h, "a");
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, 'Completed "a"')));
+      await flush(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Completed repeating task]]
+    it("offers no Revert for a repeating task that got its next occurrence", async () => {
+      const h = await setup({ files: { Home: "- [ ] r 📅 2026-12-05 🔁 every day" }, settings: LIST });
+      await h.store.toggle(id(h, "r"));
+      await flush(h);
+      await openActivity(h);
+      expect(h.queryByText("button", "Revert", entry(h, 'Completed "r"'))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert is undoable and logged]]
+    it("logs the revert and makes it undoable", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, settings: LIST, now: "2026-12-10T10:00" });
+      await h.store.postpone(id(h, "a"), "2026-12-21");
+      await flush(h);
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, 'Rescheduled "a"')));
+      await flush(h);
+      expect(entryTexts(h)[0].slice(6)).toBe('Reverted: reschedule "a"');
+      expect(h.$(".sx-header .sx-undo-btn")).not.toBeNull();
+      await h.click(h.$(".sx-header .sx-undo-btn")!);
+      await flush(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Entries without Revert]]
+    it("offers no Revert for additions, edits, deletions and deleted lists", async () => {
+      const h = await withLog(
+        {},
+        '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n- 09:01 edit "a" [list:: Home]\n- 09:02 delete "a" [list:: Home]\n- 09:03 delete-list "Old" [tasks:: 3]\n'
+      );
+      await openActivity(h);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Deleted list "Old" (3 tasks)', 'Deleted "a"', 'Edited "a"', 'Added "a"']);
+      expect(h.$$(".sx-revert-btn")).toHaveLength(0);
+    });
+  });
+
+  describe("reverting automatic postponing", () => {
+    const FOUR = { Home: ["a", "b", "c", "d"].map((t) => `- [ ] ${t} 📅 2026-12-18`).join("\n") };
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting automatic postponing#Confirm]]
+    it("turns the setting off and sets the old dates and counts back after confirming", async () => {
+      const h = await setup({ files: FOUR, settings: { defaultSection: "list" }, now: "2026-12-20T09:00" });
+      await flush(h);
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-20 [postponed::2]");
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, "Auto-postponed 4 tasks to today")));
+      expect(text(h.modal.contentEl)).toContain("Auto-postpone overdue tasks");
+      await h.click(h.button("Turn off and revert", h.modal.contentEl));
+      await flush(h);
+      expect(h.settings.autoPostpone).toBe(false);
+      expect(h.saved.autoPostpone).toBe(false);
+      expect(h.lines("Home")).toEqual(["a", "b", "c", "d"].map((t) => `- [ ] ${t} 📅 2026-12-18`));
+      await h.closeView();
+      await h.openView();
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-18");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting automatic postponing#Cancel]]
+    it("changes nothing after cancelling", async () => {
+      const h = await setup({ files: FOUR, settings: { defaultSection: "list" }, now: "2026-12-20T09:00" });
+      await flush(h);
+      const before = h.file("Home");
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, "Auto-postponed 4 tasks to today")));
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      await flush(h);
+      expect(h.settings.autoPostpone).toBe(true);
+      expect(h.file("Home")).toBe(before);
+    });
+  });
+
+  describe("clearing the log", () => {
+    // @tg: verifies:: [[openspec:activity-log#Clearing the log#Clear]]
+    it("removes every entry after confirming", async () => {
+      const h = await withLog({}, '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n');
+      await openActivity(h);
+      await h.click(h.button("Clear log", h.header));
+      await h.click(h.button("Clear log", h.modal.contentEl));
+      await flush(h);
+      expect(entries(h)).toHaveLength(0);
+      expect(log(h)).not.toMatch(/^- /m);
+      expect(h.queryByText(".sx-header button", "Clear log")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Clearing the log#Cancel]]
+    it("keeps the entries after cancelling", async () => {
+      const h = await withLog({}, '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n');
+      await openActivity(h);
+      await h.click(h.button("Clear log", h.header));
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      await flush(h);
+      expect(entries(h)).toHaveLength(1);
+    });
+  });
+});
