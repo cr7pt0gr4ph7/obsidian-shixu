@@ -90,6 +90,8 @@ The settings also keep automatic list colors, and colors and icons saved by earl
 
 The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards.
 
+The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
+
 - defines:: [[openspec:settings#View preferences]]
 
 ### Today panel and status bar

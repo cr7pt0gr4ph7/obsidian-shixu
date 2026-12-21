@@ -1337,6 +1337,29 @@ export class TaskStore extends Events {
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "zh"));
   }
 
+  /**
+   * The open tasks and subtasks that have each tag, for counts that must not count a task twice (a tag group of the
+   * tree in "Tags"). `counted` as for `allTags`
+   */
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  openTasksByTag(counted?: (t: TaskNode) => boolean): Map<string, TaskNode[]> {
+    const byTag = new Map<string, TaskNode[]>();
+    for (const l of this.lists) {
+      for (const top of l.tasks) {
+        if (counted && !counted(top)) continue;
+        walkTasks([top], (t) => {
+          if (t.status !== " ") return;
+          for (const tag of new Set(t.tags || [])) {
+            const tasks = byTag.get(tag);
+            if (tasks) tasks.push(t);
+            else byTag.set(tag, [t]);
+          }
+        });
+      }
+    }
+    return byTag;
+  }
+
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]]
   isSelfWrite(path: string): boolean {
     const ts = this.selfWriteTimestamps.get(normalizePath(path));

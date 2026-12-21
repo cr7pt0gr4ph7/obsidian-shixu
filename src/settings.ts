@@ -4,6 +4,7 @@ import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
+import type { RailSort } from "./sidebarSort";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -221,6 +222,10 @@ export interface ShixuSettings {
   contexts: TaskContext[];
   /** How "My contexts" and the context pills of "All" are ordered: manually, by name or by open task count */
   contextSort: ContextSort;
+  /** How "My lists" is ordered: manually (as dragged), by name or by open task count */
+  listSort: RailSort;
+  /** How "Tags" is ordered: by name or by open task count */
+  tagSort: RailSort;
   /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
   activeContext: ContextChoice | null;
   /** Show today's progress in Obsidian's status bar (desktop) */
@@ -322,6 +327,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   groupingRules: [],
   contexts: [],
   contextSort: "manual",
+  listSort: "manual",
+  tagSort: "count",
   activeContext: null,
   statusBarProgress: true,
   statusBarClick: "panel",

@@ -8,12 +8,14 @@
   import { icon, swipeClose, tooltip } from "../attach";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
   import { promptNewList } from "./menus";
+  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "../../sidebarSort";
   import RailContexts from "./RailContexts.svelte";
   import RailFavorites from "./RailFavorites.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";
   import RailLists from "./RailLists.svelte";
   import RailSearchBox from "./RailSearchBox.svelte";
   import RailSearchToggle from "./RailSearchToggle.svelte";
+  import RailSortButton from "./RailSortButton.svelte";
   import RailTags from "./RailTags.svelte";
 
   // @tg: implements:: [[openspec:sidebar#Sidebar header]] {reviewed: "fp:26bd1b2a137f"}
@@ -34,6 +36,8 @@
       counts: new Map(SECTIONS.map((s) => [s.key, sectionCount(ctx, s.key)])),
       listTree: st.listTreeView === true,
       tagTree: st.tagTreeView === true,
+      listSort: st.listSort ?? "manual",
+      tagSort: st.tagSort ?? "count",
       listsCollapsed: isRailGroupCollapsed(ctx, "lists"),
       tagsCollapsed: isRailGroupCollapsed(ctx, "tags"),
     };
@@ -65,6 +69,13 @@
   async function toggleTree(kind: "listTreeView" | "tagTreeView") {
     const st = ctx.store.getSettings();
     st[kind] = !st[kind];
+    await ctx.saveSettings();
+    ctx.refresh();
+  }
+
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  async function setSort(kind: "listSort" | "tagSort", sort: RailSort) {
+    ctx.store.getSettings()[kind] = sort;
     await ctx.saveSettings();
     ctx.refresh();
   }
@@ -115,7 +126,7 @@
   <!-- My favorites: pinned lists (first) and pinned tags (after) -->
   <RailFavorites {ctx} />
 
-  <!-- My lists (freely reorderable by dragging up and down) -->
+  <!-- My lists (reorderable by dragging up and down in the manual order) -->
   <RailGroupHead {ctx} key="lists" label={tr("view.myLists")}>
     <div class="sx-rail-group-actions">
       <RailSearchToggle {ctx} key="lists" />
@@ -128,6 +139,7 @@
         onclick={() => toggleTree("listTreeView")}
         {@attach icon("folder-tree")}
       ></button>
+      <RailSortButton sort={info.listSort} sorts={MANUAL_SORTS} cls="sx-rail-list-sort" onchange={(s) => setSort("listSort", s)} />
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-rail-plus" {@attach tooltip(tr("common.newList"), { placement: "top" })} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
     </div>
@@ -150,6 +162,7 @@
         onclick={() => toggleTree("tagTreeView")}
         {@attach icon("folder-tree")}
       ></button>
+      <RailSortButton sort={info.tagSort} sorts={TAG_SORTS} cls="sx-rail-tag-sort" onchange={(s) => setSort("tagSort", s)} />
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
       <!-- svelte-ignore a11y_consider_explicit_label -->

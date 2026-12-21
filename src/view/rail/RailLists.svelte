@@ -4,6 +4,7 @@
   import type { ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
+  import { sortItems } from "../../sidebarSort";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
@@ -26,6 +27,14 @@
     void ctx.rev;
     return !!ctx.store.getSettings().listTreeView;
   });
+  const sort = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.getSettings().listSort ?? "manual";
+  });
+  // Open top-level tasks of a list, inside the chosen context (the number its entry shows)
+  const listOpen = (l: ListInfo) => l.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length;
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  const sortedLists = $derived(sortItems(lists, sort, (l) => l.name, listOpen));
 
   // Build the tree in list order; within one level lists come before folders, and folders are ordered by their first list
   const root = $derived.by(() => {
@@ -47,9 +56,15 @@
   });
 
   const isFolder = (c: FolderNode | ListInfo): c is FolderNode => "folders" in c;
-  const ordered = (node: FolderNode) => [...node.children.filter((c) => !isFolder(c)), ...node.children.filter(isFolder)];
-  const openCount = (node: FolderNode): number =>
-    node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : c.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length), 0);
+  // A folder counts the open tasks of every list below it; a task is in one list only, so the counts add up
+  const openCount = (node: FolderNode): number => node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : listOpen(c)), 0);
+  const leafName = (l: ListInfo) => l.name.slice(l.name.lastIndexOf("/") + 1);
+  // Lists before folders; each part in the chosen order (the manual one keeps the list order, folders by their first list)
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  const ordered = (node: FolderNode) => [
+    ...sortItems(node.children.filter((c) => !isFolder(c)), sort, leafName, listOpen),
+    ...sortItems(node.children.filter(isFolder), sort, (f) => f.name, openCount),
+  ];
   const isCollapsed = (path: string) => !ctx.railSearch.lists.query && ctx.collapsedListFolders.has(path);
 
   // @tg: implements:: [[openspec:sidebar#List tree display]] {reviewed: "fp:55f2fb35e97d"}
@@ -74,7 +89,7 @@
       </div>
       {#if !collapsed}{@render folder(child, depth + 1)}{/if}
     {:else}
-      <RailListItem {ctx} list={child} label={child.name.slice(child.name.lastIndexOf("/") + 1)} {depth} />
+      <RailListItem {ctx} list={child} label={leafName(child)} {depth} reorderable={sort === "manual"} />
     {/if}
   {/each}
 {/snippet}
@@ -82,8 +97,8 @@
 {#if !lists.length && ctx.railSearch.lists.query}
   <RailNoMatch text={tr("view.noMatchingLists")} />
 {:else if !treeOn}
-  {#each lists as l (l.name)}
-    <RailListItem {ctx} list={l} label={l.name} depth={0} />
+  {#each sortedLists as l (l.name)}
+    <RailListItem {ctx} list={l} label={l.name} depth={0} reorderable={sort === "manual"} />
   {/each}
 {:else}
   {@render folder(root, 0)}

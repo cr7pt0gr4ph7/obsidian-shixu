@@ -3,6 +3,7 @@
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
 import { tr } from "./i18n";
 import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "./store";
+import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "./sidebarSort";
 import { isValidTag } from "./tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 
@@ -139,17 +140,17 @@ export function saveContext(s: ContextSettings, c: TaskContext, original: string
 }
 
 /** How "My contexts" is ordered: the manual order, by name, or by open task count (most first) */
-export type ContextSort = "manual" | "name" | "count";
-export const CONTEXT_SORTS: readonly ContextSort[] = ["manual", "name", "count"];
+export type ContextSort = RailSort;
+export const CONTEXT_SORTS: readonly ContextSort[] = MANUAL_SORTS;
 
 /** The sort after `sort` for the toggle in the heading of "My contexts": manual → name → count → manual */
 export function nextContextSort(sort: ContextSort): ContextSort {
-  return CONTEXT_SORTS[(CONTEXT_SORTS.indexOf(sort) + 1) % CONTEXT_SORTS.length];
+  return nextSort(CONTEXT_SORTS, sort);
 }
 
 /** A saved sort, or "manual" for anything else */
 export function validContextSort(raw: unknown): ContextSort {
-  return CONTEXT_SORTS.includes(raw as ContextSort) ? (raw as ContextSort) : "manual";
+  return validSort(CONTEXT_SORTS, raw, "manual");
 }
 
 /**
@@ -158,13 +159,7 @@ export function validContextSort(raw: unknown): ContextSort {
  */
 // @tg: implements:: [[openspec:contexts#Context sort order]]
 export function sortContexts(contexts: readonly TaskContext[], sort: ContextSort, count: (c: TaskContext) => number): TaskContext[] {
-  const list = [...contexts];
-  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }));
-  else if (sort === "count") {
-    const n = new Map(list.map((c) => [c, count(c)]));
-    list.sort((a, b) => n.get(b)! - n.get(a)!);
-  }
-  return list;
+  return sortItems(contexts, sort, (c) => c.name, count);
 }
 
 /**

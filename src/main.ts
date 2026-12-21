@@ -1,6 +1,7 @@
 import { Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
+import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
@@ -349,6 +350,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     settings.contextSort = validContextSort(loaded.contextSort);
     // Names saved by earlier versions are read as their new names; written with the next save of the settings
     settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
+    settings.listSort = validSort(MANUAL_SORTS, loaded.listSort, DEFAULT_SETTINGS.listSort);
+    settings.tagSort = validSort(TAG_SORTS, loaded.tagSort, DEFAULT_SETTINGS.tagSort);
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
     settings.statusBarProgress = loaded.statusBarProgress !== false;
     settings.statusBarClick = STATUS_BAR_CLICKS.includes(loaded.statusBarClick as StatusBarClick) ? loaded.statusBarClick! : DEFAULT_SETTINGS.statusBarClick;
