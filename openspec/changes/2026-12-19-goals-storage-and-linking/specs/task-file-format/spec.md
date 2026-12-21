@@ -86,62 +86,62 @@ adds SHALL use the link text Obsidian generates for the goal note.
 
 ### Requirement: Goal emoji shorthand
 
-A goal link MAY also be written as the emoji `🏁` followed by a wikilink, `🏁[[Ship v2]]`, once per
+A goal link MAY also be written as the emoji `🎯` followed by a wikilink, `🎯[[Ship v2]]`, once per
 goal. The plugin SHALL always read this form, with or without a space after the emoji and with or
 without the variation selector U+FE0F, and remove it from the title; it SHALL read it before tags
-and before a custom repeat rule takes in the rest of the line. A `🏁` that is not followed by a
+and before a custom repeat rule takes in the rest of the line. A `🎯` that is not followed by a
 wikilink SHALL stay part of the title. With the setting "Use emoji shorthands" on, the plugin SHALL
-write every goal link as `🏁[[link]]` without a space, in the place and order of the goal fields; with
+write every goal link as `🎯[[link]]` without a space, in the place and order of the goal fields; with
 it off (the default) it SHALL write the goal fields. The two forms MAY be mixed in one line when
 reading.
 
 #### Scenario: Shorthand is read
-- **WHEN** the plugin reads `- [ ] Port the parser 🏁[[Ship v2]] 🏁[[Learn Rust]] 📅 2026-12-20`
+- **WHEN** the plugin reads `- [ ] Port the parser 🎯[[Ship v2]] 🎯[[Learn Rust]] 📅 2026-12-20`
 - **THEN** the task has the title `Port the parser`, the date 2026-12-20 and goal links to `Ship v2` and `Learn Rust`
 
 #### Scenario: Written as shorthands
 - **GIVEN** emoji shorthands are on
 - **WHEN** the plugin reads and writes `- [ ] a [goal::[[Ship v2]], [[Learn Rust]]] [important::yes]`
-- **THEN** the written line is `- [ ] a ⏫ 🏁[[Ship v2]] 🏁[[Learn Rust]]`
+- **THEN** the written line is `- [ ] a ⏫ 🎯[[Ship v2]] 🎯[[Learn Rust]]`
 
 #### Scenario: Written as fields
 - **GIVEN** emoji shorthands are off and the goal field name is `goal`
-- **WHEN** the plugin reads and writes `- [ ] a 🏁[[Ship v2]] 🏁[[Learn Rust]]`
+- **WHEN** the plugin reads and writes `- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]`
 - **THEN** the written line is `- [ ] a [goal::[[Ship v2]]] [goal::[[Learn Rust]]]`
 
 #### Scenario: Space and variation selector
-- **WHEN** the plugin reads `- [ ] a 🏁 [[Ship v2]] 🏁️[[Learn Rust]]` (with U+FE0F after the second emoji)
+- **WHEN** the plugin reads `- [ ] a 🎯 [[Ship v2]] 🎯️[[Learn Rust]]` (with U+FE0F after the second emoji)
 - **THEN** the task has goal links to `Ship v2` and `Learn Rust` and the title `a`
 
 #### Scenario: Mixed forms
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes `- [ ] a 🏁[[Ship v2]] [goal::[[Learn Rust]]]`
-- **THEN** the written line is `- [ ] a 🏁[[Ship v2]] 🏁[[Learn Rust]]`
+- **WHEN** the plugin reads and writes `- [ ] a 🎯[[Ship v2]] [goal::[[Learn Rust]]]`
+- **THEN** the written line is `- [ ] a 🎯[[Ship v2]] 🎯[[Learn Rust]]`
 
 #### Scenario: Path and alias are kept
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🏁[[Shixu/Goals/2027/Read 12 books|Books]]`
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]`
 - **THEN** the line is written unchanged
 
 #### Scenario: Before the completion date and the block id
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes `- [x] a 🏁[[Ship v2]] ✅ 2026-12-19 ^abc`
+- **WHEN** the plugin reads and writes `- [x] a 🎯[[Ship v2]] ✅ 2026-12-19 ^abc`
 - **THEN** the line is written unchanged
 
-#### Scenario: Flag without a link
-- **WHEN** the plugin reads `- [ ] Cross the finish line 🏁 in May`
-- **THEN** the task has no goal link and the title `Cross the finish line 🏁 in May`
+#### Scenario: Emoji without a link
+- **WHEN** the plugin reads `- [ ] Hit the 🎯 in May`
+- **THEN** the task has no goal link and the title `Hit the 🎯 in May`
 
 #### Scenario: After a custom repeat rule
-- **WHEN** the plugin reads `- [ ] Long run 🔁 every 2 weeks on Sunday 🏁[[Half marathon]]`
+- **WHEN** the plugin reads `- [ ] Long run 🔁 every 2 weeks on Sunday 🎯[[Half marathon]]`
 - **THEN** the task has the repeat rule `every 2 weeks on Sunday` and a goal link to `Half marathon`
 
 #### Scenario: Shorthand on a subtask
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes the task `- [ ] Release` with the subtask `  - [ ] Write changelog 🏁[[Ship v2]]`
+- **WHEN** the plugin reads and writes the task `- [ ] Release` with the subtask `  - [ ] Write changelog 🎯[[Ship v2]]`
 - **THEN** the subtask has a goal link to `Ship v2` and both lines are written unchanged
 
 #### Scenario: Setting does not rewrite files
 - **GIVEN** a list file contains `- [ ] a [goal::[[Ship v2]]]`
 - **WHEN** the user turns "Use emoji shorthands" on
-- **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🏁[[Ship v2]]`
+- **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🎯[[Ship v2]]`
