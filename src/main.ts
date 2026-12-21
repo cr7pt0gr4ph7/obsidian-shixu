@@ -62,7 +62,7 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:bac0aa53fcad"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:05f4a2260a9f"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );

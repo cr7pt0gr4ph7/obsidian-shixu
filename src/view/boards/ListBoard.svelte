@@ -19,7 +19,7 @@
   import { openListMenu } from "../rail/menus";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:7fe292e513d2"}
+  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:cb9857b6d5b0"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {

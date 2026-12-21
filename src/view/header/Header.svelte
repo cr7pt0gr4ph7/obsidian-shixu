@@ -32,7 +32,7 @@
     rowsShowLists,
   } from "./actions";
 
-  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:b0915378fc7f"}
+  // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:3300b303d052"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const info = $derived.by(() => {
@@ -109,7 +109,7 @@
     return () => ro.disconnect();
   });
 
-  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:b0915378fc7f"}
+  // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:3300b303d052"}
   function toggleMobileNav() {
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
@@ -121,7 +121,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:b0915378fc7f"}
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]] {reviewed: "fp:3300b303d052"}
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
