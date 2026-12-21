@@ -6,6 +6,7 @@ import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
 import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
 import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
+import { TodayPanelView, VIEW_TYPE_TODAY } from "../../src/view/panel/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
 
@@ -110,6 +111,37 @@ export class Harness {
   /** Root element of the view */
   get root(): HTMLElement {
     return this.view.contentEl;
+  }
+  /** The leaf of the Today panel, if one is open */
+  get panelLeaf(): FakeLeaf | null {
+    return this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)[0] ?? null;
+  }
+  get panel(): TodayPanelView {
+    const v = this.panelLeaf?.view;
+    if (!(v instanceof TodayPanelView)) throw new Error("The Today panel is not open");
+    return v;
+  }
+  /** Root element of the Today panel */
+  get panelRoot(): HTMLElement {
+    return this.panel.contentEl;
+  }
+  async openPanel() {
+    await this.runCommand("Open Today panel");
+  }
+  /** The plugin's status bar item, or null when there is none or it is hidden */
+  get statusBar(): HTMLElement | null {
+    const el = this.app.__statusBar?.querySelector<HTMLElement>(".sx-status-bar") ?? null;
+    return el && el.style.display !== "none" ? el : null;
+  }
+  /** The text of the status bar item ("" when there is no item) */
+  get statusText(): string {
+    return this.statusBar?.textContent ?? "";
+  }
+  /** The plugin's ribbon icon */
+  get ribbon(): HTMLElement {
+    const el = this.app.__ribbon[0]?.el;
+    if (!el) throw new Error("No ribbon icon");
+    return el;
   }
 
   // ---------- Commands and view lifecycle ----------
@@ -589,10 +621,15 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       "keydown",
       (ev) => {
         const hh = currentHarness;
+        // An open modal's scope sees the keys pressed inside it, and the views' scopes none
+        const top = Modal.openModals[Modal.openModals.length - 1];
+        if (top) {
+          if (top.containerEl.contains(ev.target as Node) && top.scope.handle(ev)) ev.stopImmediatePropagation();
+          return;
+        }
         const leaf = hh?.app.workspace.activeLeaf;
         const view = leaf?.view as unknown as { scope?: { handle(ev: KeyboardEvent): boolean }; containerEl?: HTMLElement } | null;
         if (!view?.scope || !view.containerEl?.contains(ev.target as Node)) return;
-        if (Modal.openModals.length) return;
         if (view.scope.handle(ev)) ev.stopImmediatePropagation();
       },
       true

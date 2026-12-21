@@ -613,8 +613,18 @@ export class Plugin extends Component {
     await this.app.__pluginData?.save(data);
   }
   addRibbonIcon(icon: string, title: string, cb: (ev: MouseEvent) => unknown) {
-    this.app.__ribbon?.push({ icon, title, cb });
-    return typeof document !== "undefined" ? document.createElement("div") : null;
+    const el = typeof document !== "undefined" ? document.createElement("div") : null;
+    if (el) el.setAttribute("aria-label", title);
+    this.app.__ribbon?.push({ icon, title, cb, el });
+    return el;
+  }
+  /** An item in the status bar: a div in `app.__statusBar`, removed again when the plugin unloads */
+  addStatusBarItem() {
+    const el = document.createElement("div");
+    el.className = "status-bar-item";
+    this.app.__statusBar?.appendChild(el);
+    this.register(() => el.remove());
+    return el;
   }
   addCommand(cmd: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void }) {
     this.app.__commands?.push(cmd);
@@ -705,6 +715,11 @@ export class DropdownComponent extends ValueComponent<string> {
     containerEl.appendChild(this.selectEl);
     this.selectEl.addEventListener("change", () => void this.changeCb?.(this.selectEl.value));
   }
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    this.selectEl.disabled = d;
+    return this;
+  }
   addOption(value: string, display: string) {
     const o = this.selectEl.ownerDocument.createElement("option");
     o.value = value;
@@ -730,6 +745,11 @@ export class ToggleComponent extends ValueComponent<boolean> {
     this.toggleEl.className = "checkbox-container";
     containerEl.appendChild(this.toggleEl);
     this.toggleEl.addEventListener("change", () => void this.changeCb?.(this.toggleEl.checked));
+  }
+  setDisabled(d: boolean) {
+    this.disabled = d;
+    this.toggleEl.disabled = d;
+    return this;
   }
   getValue() {
     return this.toggleEl.checked;

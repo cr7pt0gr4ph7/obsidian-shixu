@@ -269,6 +269,8 @@ export class FakeFileManager {
 /** A workspace leaf holding one view; `openFile` puts a fake Markdown view in it */
 export class FakeLeaf {
   view: View | null = null;
+  /** Where the leaf is: a tab in the main area, or the left or right sidebar */
+  side: "main" | "left" | "right" = "main";
   /** Files opened in this leaf with their open state */
   opened: { path: string; state?: unknown }[] = [];
   constructor(public app: FakeApp) {}
@@ -333,8 +335,21 @@ export class FakeWorkspace extends Events {
     }
     return this.activeLeaf;
   }
+  /** Whether the right and left sidebars are collapsed */
+  rightCollapsed = true;
+  leftCollapsed = true;
+  /** A new leaf in the right sidebar (`getRightLeaf(false)`) */
+  getRightLeaf(_split: boolean) {
+    const leaf = new FakeLeaf(this.app);
+    leaf.side = "right";
+    this.leaves.push(leaf);
+    return leaf;
+  }
+  /** Brings the leaf to the front and expands the sidebar it is in */
   async revealLeaf(leaf: FakeLeaf) {
     this.revealed.push(leaf);
+    if (leaf.side === "right") this.rightCollapsed = false;
+    if (leaf.side === "left") this.leftCollapsed = false;
   }
   setActiveLeaf(leaf: FakeLeaf, _opts?: { focus?: boolean }) {
     const changed = this.activeLeaf !== leaf;
@@ -408,7 +423,9 @@ export class FakeApp {
   // Plugin registrations (see the Plugin stand-in in test/obsidian-stub.ts)
   __viewFactories = new Map<string, (leaf: unknown) => View>();
   __commands: { id: string; name: string; callback?: () => unknown; checkCallback?: (checking: boolean) => boolean | void; hotkeys?: unknown[] }[] = [];
-  __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown }[] = [];
+  __ribbon: { icon: string; title: string; cb: (ev: MouseEvent) => unknown; el: HTMLElement | null }[] = [];
+  /** Obsidian's status bar, with the items plugins added */
+  __statusBar: HTMLElement | null = typeof document !== "undefined" ? document.createElement("div") : null;
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
   __pluginData: { load(): Promise<unknown>; save(d: unknown): Promise<void> };
 

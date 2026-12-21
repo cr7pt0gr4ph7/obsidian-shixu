@@ -164,6 +164,54 @@ describe("mobile", () => {
     });
   });
 
+  describe("narrow view in a wide window", () => {
+    /** What fitLayout() sets for a view 320 pixels wide (jsdom has no layout to measure) */
+    function narrow(h: Harness) {
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more", "sx-cmp-phone");
+      h.ctx.contentEl.classList.add("sx-rail-drawer");
+      h.ctx.contentEl.parentElement!.classList.add("sx-narrow-view");
+    }
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Boards in a narrow view]]
+    it("lays out the day cards as on a phone", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1400 });
+      const card = h.$(".sx-day-card")!;
+      const desktop = css(card.querySelector(".sx-day-card-head")!).padding;
+      narrow(h);
+      expect(css(card).borderRadius).toBe("14px");
+      expect(css(card.querySelector(".sx-day-card-head")!).padding).not.toBe(desktop);
+      expect(css(card.querySelector(".sx-day-card-head")!).padding).toBe("11px 12px 8px");
+      expect(css(h.$(".sx-rail")!).position).toBe("absolute");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Detail drawer in a narrow view]]
+    it("lets the detail drawer cover the view with a Back button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1400 });
+      narrow(h);
+      await h.click(taskLine(h, "a"));
+      const detail = h.detail!;
+      expect(css(detail).position).toBe("absolute");
+      expect(css(detail).width).toBe("100%");
+      expect(shown(detail.querySelector(".sx-mobile-back-btn"))).toBe(true);
+      expect(css(h.root).position).toBe("relative");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Dialogs follow the window]]
+    it("keeps the desktop layout of dialogs", async () => {
+      const h = await setup({ files: { Home: "" }, width: 1400 });
+      narrow(h);
+      await h.runCommand("quick-add");
+      const btns = h.modal.contentEl.querySelector(".sx-modal-btns");
+      if (btns) expect(css(btns).display).toBe("flex");
+      expect(h.modal.contentEl.closest(".sx-narrow-view")).toBeNull();
+    });
+
+    it("keeps the desktop layout without the class", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1400 });
+      expect(css(h.$(".sx-day-card-head")!).padding).toBe("13px 16px 10px");
+    });
+  });
+
   describe("overflow menu", () => {
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Daily report on a phone]]
     it("copies the daily report from ⋯ in My day", async () => {
