@@ -170,6 +170,17 @@ A task has up to four dates: created (`➕`), start (`🛫`), date (`📅` or `�
 - defines:: [[openspec:task-file-format#Selectable date emoji]]
 - defines:: [[openspec:task-file-format#Created date]]
 
+### Proposed time
+
+A time (`⏰`) that "Fit my day" chose, marked with `[proposed::yes]` after the shelved mark. It belongs to its day: the plugin may plan it again ("Re-fit") and removes it with its mark when the task's date changes.
+
+A time the user sets by hand, in the drawer or by a drop on an hour slot, drops the mark and is the user's from then on. Completing, failing and reopening keep both; the next occurrence of a repeating task gets no proposed time. Without a time the mark means nothing and is not written. See [[decisions#Proposed times are marked in the task line]] and [[decisions#A proposed time belongs to its day]].
+
+The rules live in [[src/store.ts#dropProposedTime]], called by every operation that changes a date, and in [[src/store.ts#applyPatch]], which drops the mark when a time is set (for a single task and for a batch), and in [[src/store.ts#TaskStore#edit]], which the plugin API uses.
+
+- defines:: [[openspec:task-file-format#Proposed time marker]]
+- defines:: [[openspec:task-operations#Proposed times belong to their day]]
+
 ### Multi-day task
 
 A task with a start date and an equal or later date. It appears on every day of its range and shows its position, e.g. `12/8~12/10 · day 2/3`.
@@ -307,7 +318,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields (important, urgent, shelved, postponed, order, goal, blocked-by, waiting, since, estimate, spent) and the word for "yes". Configurable.
+The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent) and the word for "yes". Configurable.
 
 The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
 

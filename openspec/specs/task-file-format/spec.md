@@ -175,6 +175,7 @@ The plugin SHALL also read and remove these attributes:
 | `[important::yes]` or `⏫` | important |
 | `[urgent::yes]` or `🔺` | urgent |
 | `[shelved::yes]` or `📑` | shelved (see "Shelved marker") |
+| `[proposed::yes]` | the time was proposed (see "Proposed time marker") |
 | `[postponed::N]` | number of days the task was postponed |
 | `[order::N]` | manual position within a day (may be negative or fractional) |
 | `#tag` | tag |
@@ -470,7 +471,7 @@ between two lines of an indented code block (lines indented by four or more spac
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
 date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
-shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
+shelved, the proposed time marker, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
 waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
 "Time fields"; each only when more than zero), and `✅` completion date (`❌` for failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
 SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
@@ -573,10 +574,10 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 
 ### Requirement: Configurable field names
 
-The names used for the important, urgent, shelved, postponed, order, estimate and spent fields and the word for "yes" SHALL
+The names used for the important, urgent, shelved, proposed, postponed, order, estimate and spent fields and the word for "yes" SHALL
 be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
-built-in English name (`important`, `urgent`, `shelved`, `postponed`, `order`, `estimate`, `spent`) and Chinese name
-(`重要`, `紧急`, `搁置`, `顺延`, `排序`, `预计`, `耗时`), case-insensitively, except built-in names that are configured for another field: a
+built-in English name (`important`, `urgent`, `shelved`, `proposed`, `postponed`, `order`, `estimate`, `spent`) and Chinese name
+(`重要`, `紧急`, `搁置`, `建议`, `顺延`, `排序`, `预计`, `耗时`), case-insensitively, except built-in names that are configured for another field: a
 configured name SHALL only be recognized for the field it is configured for.
 
 #### Scenario: Built-in names are always read
@@ -608,6 +609,11 @@ configured name SHALL only be recognized for the field it is configured for.
 - **GIVEN** the estimate field is named `plan` and the spent field is named `used`
 - **WHEN** the plugin reads and writes `- [ ] a [预计::2h] [spent::30m]`
 - **THEN** the task has an estimate of 2 hours and 30 minutes spent, and is written as `- [ ] a [plan::2h] [used::30m]`
+
+#### Scenario: Proposed field under a configured name
+- **GIVEN** the proposed field is named `auto` and the word for "yes" is `y`
+- **WHEN** the plugin reads and writes `- [ ] a ⏰ 10:10 [建议::是]`
+- **THEN** the task's time is proposed and the written line is `- [ ] a ⏰ 10:10 [auto::y]`
 
 ### Requirement: Field values and renaming
 
@@ -681,6 +687,30 @@ recognized when reading (the emoji with or without U+FE0F). It is written after 
 - **GIVEN** emoji shorthands are on
 - **WHEN** the plugin reads and writes `- [ ] a [shelved::yes] [urgent::yes]`
 - **THEN** the written line is `- [ ] a 🔺 📑`
+
+### Requirement: Proposed time marker
+
+A task whose time was proposed by "Fit my day" SHALL be written with the field `[proposed::yes]`
+(with the configured field name and word for "yes") after shelved and before the postponed count.
+The marker has no emoji form: it SHALL be written as a field also with "Use emoji shorthands" on.
+On a task without a time the marker SHALL be ignored when reading and SHALL NOT be written.
+
+#### Scenario: Round trip of a proposed time
+- **WHEN** the plugin reads and writes `- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]`
+- **THEN** the task's time 10:10 is proposed, its title is `a` and the written line is identical
+
+#### Scenario: Marker with emoji shorthands
+- **GIVEN** emoji shorthands are on
+- **WHEN** the plugin reads and writes `- [ ] a ⏰ 10:10 [important::yes] [proposed::yes]`
+- **THEN** the written line is `- [ ] a ⏰ 10:10 ⏫ [proposed::yes]`
+
+#### Scenario: Marker without a time
+- **WHEN** the plugin reads and writes `- [ ] a 📅 2026-12-21 [proposed::yes]`
+- **THEN** the written line is `- [ ] a 📅 2026-12-21`
+
+#### Scenario: Position of the marker
+- **WHEN** the plugin reads and writes `- [ ] a [order::3] [proposed::yes] [postponed::2] [shelved::yes] ⏰ 10:10`
+- **THEN** the written line is `- [ ] a ⏰ 10:10 [shelved::yes] [proposed::yes] [postponed::2] [order::3]`
 
 ### Requirement: Selectable date emoji
 

@@ -35,6 +35,16 @@ import { TagSuggest } from "./view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./settings-compat";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { html } from "./utilities/html-fragments";
+import {
+  BREAK_MINUTES_RANGE,
+  DEFAULT_BREAK_MINUTES,
+  DEFAULT_TASK_MINUTES,
+  DEFAULT_WORKING_HOURS,
+  TASK_MINUTES_RANGE,
+  normalizeWorkingHours,
+  parseMinutes,
+  planningOptions,
+} from "./planning";
 import type ShixuPlugin from "./main";
 
 /** Locale keys of the choices of "Subtask indentation" */
@@ -341,6 +351,7 @@ export class ShixuSettingTab extends PluginSettingTab {
           this.hintDefinition(),
         ],
       },
+      this.dayPlanningDefinitions(),
       this.customizationDefinitions(),
       this.motivationDefinitions(),
       ...this.groupingDefinitions(),
@@ -465,13 +476,14 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.estimate, defaults.spent, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.proposed, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.estimate, defaults.spent, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
       tr("common.listSeparator")
     );
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
       { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
       { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
       { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
+      { key: "proposed", name: tr("settings.fieldProposed"), desc: trHtml("settings.fieldProposedDesc") },
       { key: "postponed", name: tr("settings.fieldPostponed"), desc: trHtml("settings.fieldPostponedDesc") },
       { key: "order", name: tr("settings.fieldOrder"), desc: trHtml("settings.fieldOrderDesc") },
       { key: "blockedBy", name: tr("settings.fieldBlockedBy"), desc: trHtml("settings.fieldBlockedByDesc") },
@@ -735,6 +747,77 @@ export class ShixuSettingTab extends PluginSettingTab {
             disabled: mobile,
           },
         },
+      ],
+    };
+  }
+
+  /**
+   * "Day planning": the working hours, the default task length and the break of "Fit my day". A value is committed on
+   * leaving its input; an invalid one is rejected with a notice and the previous value restored, empty means the
+   * default. List files are not touched.
+   */
+  // @tg: implements:: [[openspec:settings#Day planning settings]]
+  private dayPlanningDefinitions(): SettingDefinitionGroup {
+    const s = this.plugin.settings;
+    const commit = async (input: HTMLInputElement, current: () => string, parse: (v: string) => string | null, invalid: string, save: (v: string) => void) => {
+      const value = parse(input.value);
+      if (value === null) {
+        new Notice(invalid);
+        input.value = current();
+        return;
+      }
+      input.value = value;
+      if (value === current()) return;
+      save(value);
+      await this.plugin.saveSettings();
+      this.plugin.store.trigger("update");
+    };
+    const minutes = (key: "defaultTaskMinutes" | "breakMinutes", range: { min: number; max: number }, def: number): SettingDefinition => ({
+      id: key,
+      name: tr(`settings.${key}`),
+      desc: tr(`settings.${key}Desc`),
+      render: (setting) =>
+        void setting.addText((text) => {
+          const current = () => String(planningOptions(s)[key === "defaultTaskMinutes" ? "length" : "breakMinutes"]);
+          text.setPlaceholder(String(def)).setValue(current());
+          text.inputEl.type = "number";
+          text.inputEl.min = String(range.min);
+          text.inputEl.max = String(range.max);
+          text.inputEl.addEventListener("change", () => {
+            void commit(
+              text.inputEl,
+              current,
+              (v) => {
+                if (!v.trim()) return String(def);
+                const n = parseMinutes(v, range);
+                return n === null ? null : String(n);
+              },
+              tr("settings.minutesInvalid", range),
+              (v) => (s[key] = Number(v))
+            );
+          });
+        }),
+    });
+    return {
+      type: "group",
+      heading: tr("settings.dayPlanning"),
+      items: [
+        groupDescription(tr("settings.dayPlanningDesc")),
+        {
+          id: "workingHours",
+          name: tr("settings.workingHours"),
+          desc: trHtml("settings.workingHoursDesc"),
+          render: (setting) =>
+            void setting.addText((text) => {
+              const current = () => normalizeWorkingHours(s.workingHours || "") ?? DEFAULT_WORKING_HOURS;
+              text.setPlaceholder(DEFAULT_WORKING_HOURS).setValue(current());
+              text.inputEl.addEventListener("change", () => {
+                void commit(text.inputEl, current, normalizeWorkingHours, tr("settings.workingHoursInvalid"), (v) => (s.workingHours = v));
+              });
+            }),
+        },
+        minutes("defaultTaskMinutes", TASK_MINUTES_RANGE, DEFAULT_TASK_MINUTES),
+        minutes("breakMinutes", BREAK_MINUTES_RANGE, DEFAULT_BREAK_MINUTES),
       ],
     };
   }

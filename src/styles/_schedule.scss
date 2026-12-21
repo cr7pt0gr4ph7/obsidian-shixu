@@ -176,3 +176,127 @@
     color: #f8fafc;
   }
 }
+
+// "Fit my day": the button in the head of "All day / no time", the preview's bar, "Did not fit", the proposed blocks
+// and events whose time is proposed
+
+// The head has no gap (its batch checkbox lines up with the rows by its margins): the label takes the free space
+.sx-timeline-allday-head > span:not(.sx-col-count) {
+  flex: 1;
+  min-width: 0;
+}
+
+.sx-root button.sx-fit-btn {
+  flex: none;
+  margin-left: 8px;
+  &.is-disabled {
+    opacity: 0.5;
+    cursor: default;
+    &:hover {
+      background: transparent;
+    }
+  }
+}
+
+.sx-fit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--sx-primary);
+  background: color-mix(in srgb, var(--sx-primary) 8%, var(--sx-card));
+  font-size: 13px;
+  color: var(--sx-title-ink);
+}
+
+.sx-fit-summary {
+  font-weight: 600;
+  min-width: 0;
+}
+
+.sx-fit-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  .sx-root & button.sx-btn-primary {
+    height: 24px;
+    min-height: 24px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    border-radius: 6px;
+  }
+}
+
+.sx-fit-notfit {
+  @include card-surface;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.theme-dark .sx-fit-notfit {
+  @include card-surface-dark;
+}
+
+.sx-fit-notfit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sx-meta-ink);
+}
+
+.sx-fit-notfit-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sx-fit-notfit-item {
+  padding: 3px 8px;
+  margin-top: 3px;
+  border-left: 3px solid var(--sx-c, var(--sx-primary));
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+// A block of the preview and an event whose time is proposed: dashed outline in the list's color
+.sx-tl-event.sx-tl-block,
+.sx-tl-event.is-proposed {
+  border: 1px dashed var(--sx-c, var(--sx-primary));
+  border-left-width: 3px;
+}
+
+.sx-tl-event.sx-tl-block {
+  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 5%, var(--sx-card));
+  &.is-dragging {
+    opacity: 0.5;
+  }
+  .sx-tl-time {
+    white-space: nowrap;
+  }
+}
+
+.sx-root .sx-tl-block button.clickable-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sx-meta-ink);
+  font-size: 12px;
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}

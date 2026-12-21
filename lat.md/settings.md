@@ -27,6 +27,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Motivation settings]]
 - defines:: [[openspec:settings#Streak settings]]
 - defines:: [[openspec:settings#Daily goal setting]]
+- defines:: [[openspec:settings#Day planning settings]]
 
 "General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
 
@@ -47,6 +48,14 @@ It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop on
 "Motivation", right after "Customizations", holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[src/settings.ts#toDailyGoal]]).
 
 "Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
+
+### Day planning
+
+The section "Day planning", right after "General", holds the settings of "Fit my day" ([[view#The Shixu view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length" (30 minutes) and "Break between tasks" (10 minutes).
+
+Each is a text input committed when it is left. [[src/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
+
+- defines:: [[openspec:settings#Day planning settings]]
 
 ### List property names
 

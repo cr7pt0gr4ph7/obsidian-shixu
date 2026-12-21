@@ -60,6 +60,7 @@ the form shown.
 | `#work` | – | Tag. `/` nests tags: `#work/review` |
 | `🔁 every 2 weeks` | – | Repeats: `every`, an optional number, then `day`, `weekday`, `week`, `month` or `year`. Any other text repeats daily |
 | `📑` | `shelved` | Set aside on the "Shelved tasks" card: `[shelved::yes]` |
+| `[proposed::yes]` | `proposed` | The `⏰` time was proposed by **Fit my day**. Removed when the task's date changes or you set the time yourself |
 | `[postponed::2]` | `postponed` | Number of days the task has been pushed back |
 | `[order::3]` | `order` | Position within its day when sorting manually |
 | `🎯[[Ship v2]]` | `goal` | Goal the task counts toward: `[goal::[[Ship v2]]]` |

@@ -318,6 +318,16 @@ describe("task operations", () => {
       await h.click(h.$(".sx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual(["- [x] Review 📅 2026-12-05 🔁 every week [postponed::2] ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"]);
     });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Proposed time not copied]]
+    it("writes the copy without a proposed time", async () => {
+      const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-21 ⏰ 10:10 🔁 every week [proposed::yes]" }, now: "2026-12-21T10:00", settings: { defaultSection: "all" } });
+      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      expect(h.lines("Home")).toEqual([
+        "- [x] Review 📅 2026-12-21 ⏰ 10:10 🔁 every week [proposed::yes] ✅ 2026-12-21",
+        "- [ ] Review 📅 2026-12-28 🔁 every week",
+      ]);
+    });
   });
 
   describe("postponed counter", () => {
@@ -459,6 +469,19 @@ describe("task operations", () => {
     it("leaves an overdue shelved task unchanged", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03 [shelved::yes]" } });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [shelved::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Proposed time is dropped]]
+    it("removes a proposed time when it moves the task to today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, now: "2026-12-22T08:00" });
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 [postponed::1]"]);
+      expect(h.$(".sx-undo-btn")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Chosen time is kept]]
+    it("keeps a chosen time when it moves the task to today", async () => {
+      const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-21 ⏰ 15:00" }, now: "2026-12-22T08:00" });
+      expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-22 ⏰ 15:00 [postponed::1]"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Overdue subtask]]
@@ -1877,6 +1900,154 @@ describe("task operations", () => {
       await settle();
       expect(h.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
       expect(h.lines("Home")).toEqual(["- [ ] x 📅 2026-12-05"]);
+    });
+  });
+});
+
+describe("fit my day: task operations", () => {
+  const DAY = "2026-12-21";
+  const fit = async (h: Harness) => {
+    await h.click(h.railItem("Schedule"));
+    await h.click(h.$(".sx-fit-btn")!);
+  };
+  const block = (h: Harness, title: string) => h.$$(".sx-tl-block").find((b) => text(b.querySelector(".sx-tl-title")) === title)!;
+
+  describe("applying a proposed timetable", () => {
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#Apply writes times and markers]]
+    it("writes each block's time with the marker and notices how many", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-21 [important::yes]\n- [ ] Standup 📅 2026-12-21 ⏰ 09:30\n- [ ] b 📅 2026-12-21" },
+        now: `${DAY}T08:40`,
+      });
+      await fit(h);
+      expect(h.$$(".sx-tl-block").map((b) => text(b.querySelector(".sx-tl-time")))).toEqual(["09:00–09:30", "10:10–10:40"]);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Home")).toEqual([
+        "- [ ] a 📅 2026-12-21 ⏰ 09:00 [important::yes] [proposed::yes]",
+        "- [ ] Standup 📅 2026-12-21 ⏰ 09:30",
+        "- [ ] b 📅 2026-12-21 ⏰ 10:10 [proposed::yes]",
+      ]);
+      expect(h.notices.at(-1)).toBe("Scheduled 2 tasks");
+      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(h.$$(".sx-tl-block")).toHaveLength(0);
+      expect(h.$$(".sx-tl-event.is-proposed")).toHaveLength(2);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#One undo step]]
+    it("undoes the whole timetable in one step", async () => {
+      const home = "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21";
+      const work = "- [ ] d 📅 2026-12-21 [order::2]\n- [ ] e 📅 2026-12-21 [postponed::1]";
+      const h = await setup({ files: { Home: home, Work: work }, now: `${DAY}T08:40` });
+      await fit(h);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Work")).toEqual(["- [ ] d 📅 2026-12-21 ⏰ 11:00 [proposed::yes] [order::2]", "- [ ] e 📅 2026-12-21 ⏰ 11:40 [proposed::yes] [postponed::1]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(home.split("\n"));
+      expect(h.lines("Work")).toEqual(work.split("\n"));
+      expect(h.notices.at(-1)).toBe("Undone: fit my day (5 tasks)");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#Overdue task keeps its date]]
+    it("keeps the date of an overdue task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, now: `${DAY}T08:40`, settings: { autoPostpone: false } });
+      await fit(h);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-18 ⏰ 09:00 [proposed::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#Re-fit removes a time that no longer fits]]
+    it("removes the proposed time of a task taken out of the proposal", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21" }, now: `${DAY}T08:40` });
+      await fit(h);
+      expect(text(h.$(".sx-fit-btn"))).toBe("Re-fit from now");
+      await h.click(block(h, "a").querySelector(".sx-tl-block-remove")!);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-21 ⏰ 09:00 [proposed::yes]"]);
+      expect(h.notices.at(-1)).toBe("Scheduled 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable]]
+    it("removes the proposed time of a task that no longer fits", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21" }, now: `${DAY}T17:20` });
+      await fit(h);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 17:20 [proposed::yes]", "- [ ] b 📅 2026-12-21"]);
+    });
+  });
+
+  describe("proposed times belong to their day", () => {
+    const PROPOSED = "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]";
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Tomorrow drops the proposed time]]
+    it("drops a proposed time when the task menu moves the task to tomorrow", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Chosen time survives a reschedule]]
+    it("keeps a chosen time when the task menu moves the task to tomorrow", async () => {
+      const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-21 ⏰ 15:00" }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-22 ⏰ 15:00 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day]]
+    it("drops a proposed time on a batch reschedule", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day]]
+    it("drops a proposed time when the date is changed in the drawer", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-24");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-24 [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Editing the time makes it the user's]]
+    it("removes the marker when the time is changed in the drawer", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=time]") as HTMLInputElement, "11:00");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 11:00"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Drop on an hour slot]]
+    it("keeps the time of a drop on an hour slot and removes the marker", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "schedule" } });
+      const dt = dragData();
+      fire(h.$(".sx-tl-event")!, "dragstart", dt);
+      await h.click(h.byText(".sx-header button", "›"));
+      const slot = h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === "14:00")!.querySelector(".sx-tl-slot")!;
+      fire(slot, "dragover", dt);
+      fire(slot, "drop", dt);
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 ⏰ 14:00 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Clearing the time]]
+    it("removes the marker with the time when the time is cleared", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
+      const drawer = await openDrawer(h, "a");
+      await h.change(drawer.querySelector("input[data-focus-key=time]") as HTMLInputElement, "");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Completing keeps the time]]
+    it("keeps the time and the marker when the task is completed and reopened", async () => {
+      const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes] ✅ 2026-12-21"]);
+      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")).toEqual([PROPOSED]);
     });
   });
 });

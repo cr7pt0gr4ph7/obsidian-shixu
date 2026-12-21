@@ -84,6 +84,21 @@ Which task shows on which day follows one rule for all of them, including multi-
 - defines:: [[openspec:planning-boards#Schedule timeline]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
 
+#### Fit my day
+
+The button in the head of "Schedule"'s "All day / no time" proposes times for the shown day's open tasks without a time (and those with a [[data-model#Task dates#Proposed time]], as "Re-fit") and opens a preview; nothing is written until "Apply".
+
+The placement is first fit in the board's sort order ([[decisions#The sort mode steers the timetable]], [[decisions#First fit for the timetable]]): [[src/planning.ts#placeTasks]] takes the tasks with their lengths, the busy time of the fixed tasks, the working periods, the break and the earliest start, and returns a start per task and the tasks that did not fit. It is pure, so lengths from an estimate field or events from a feed only change what is passed in. The settings come from [[src/planning.ts#planningOptions]] ([[settings#Settings#Day planning]]).
+
+The preview is view state (`ctx.timetable`: the day, the earliest start and the user's moves and removals), not a saved plan. `src/view/boards/timetable.ts` computes the proposal from the current lists every time they change, so a file edited meanwhile is planned again with the user's moves kept ([[constraints#Vault files change outside the plugin]]). Another day or section closes it. Blocks are dashed, in the row of their start hour, with their range as text; a menu on each block ("Earlier", "Later", "Morning", "Afternoon", "Not today") does everything dragging does, and a tap opens it on touch devices ([[constraints#Touch devices and small screens]]). Outside a preview, events with a proposed time get the same dashed outline.
+
+- defines:: [[openspec:planning-boards#Fit my day button]]
+- defines:: [[openspec:planning-boards#Timetable placement rule]]
+- defines:: [[openspec:planning-boards#Timetable preview]]
+- defines:: [[openspec:planning-boards#Adjusting the timetable preview]]
+- defines:: [[openspec:planning-boards#Tasks that did not fit]]
+- defines:: [[openspec:planning-boards#Events with a proposed time]]
+
 ### Matrix
 
 The Eisenhower board: top-level tasks of all lists in four quadrants by their important and urgent flags, with its own filter bar (list, tag, date) and a zoom into one quadrant.
@@ -504,6 +519,7 @@ The search box opens from the header's search button and spans the row below the
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
 
 The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
+In "Schedule" the `⋯` menu offers "Fit my day" (or "Re-fit", "Re-fit from now") with the board button's label and disabled state, both from `fitButtonState` in `src/view/boards/timetable.ts`.
 
 The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
 

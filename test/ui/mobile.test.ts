@@ -297,6 +297,32 @@ describe("mobile", () => {
       expect(h.$(".sx-batchbar")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day from the menu]]
+    it("opens the timetable preview from ⋯ in Schedule", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["Previous day", "Back to today", "Next day", "Fit my day"]);
+      await h.chooseMenu("Fit my day");
+      expect(h.$(".sx-fit-bar")).not.toBeNull();
+      expect(h.$$(".sx-tl-block").map((b) => text(b.querySelector(".sx-tl-time")))).toEqual(["09:00–09:30"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day unavailable]]
+    it("disables Fit my day in ⋯ on a day before today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule", autoPostpone: false } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Previous day");
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menuItem("Fit my day").disabled).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu]]
+    it("names Re-fit from now in ⋯ like the board's button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule" } });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Re-fit from now");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu]]
     it("offers navigation, day span, Completed only, report, Hide completed, sort, batch and undo per section", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });

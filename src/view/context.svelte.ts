@@ -23,6 +23,21 @@ import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type Compile
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "../stats";
+import type { BlockMove } from "../planning";
+
+/**
+ * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
+ * proposal itself is computed from the task lists each time they change (see `boards/timetable.ts`)
+ */
+export interface TimetablePreview {
+  date: string;
+  /** No block starts before this minute (the time the preview was opened on today, 0 on another day) */
+  earliest: number;
+  /** Blocks the user moved, by task id */
+  moves: Record<string, BlockMove>;
+  /** Tasks the user removed from the proposal */
+  removed: string[];
+}
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
@@ -100,6 +115,8 @@ export class ShixuViewContext extends TaskHost {
   needScrollScheduleToNow = $state(false);
   planOffset = $state(0);
   scheduleOffset = $state(0);
+  /** The open "Fit my day" preview of the Schedule board, or null */
+  timetable: TimetablePreview | null = $state(null);
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
@@ -235,6 +252,7 @@ export class ShixuViewContext extends TaskHost {
     // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
     if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
     this.section = sec;
+    this.timetable = null;
     this.addRowKey = null;
     this.addRowDrafts.clear();
     if (sec === "month") this.needScrollMonthToSelected = true;

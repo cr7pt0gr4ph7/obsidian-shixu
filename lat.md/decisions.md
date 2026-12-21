@@ -382,6 +382,12 @@ Leaving overdue tasks on their old date only: their date stays true, but they pi
 
 </option>
 
+<consequence kind="risk">
+
+A proposed time of a postponed task is removed with it, outside the undo history ([[decisions#A proposed time belongs to its day]]). Only times the plugin chose are lost; the notice stays as it is.
+
+</consequence>
+
 - motivated_by:: [[data-model#Postponed counter]] {weight: primary}
 - motivated_by:: [[data-model#Task dates#Overdue task]]
 
@@ -3188,3 +3194,90 @@ Store the goal with its start date, so past days keep the goal they had: stored 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {note: "why clearing the day cannot be a goal with a history"}
 - motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "subtasks earn nothing toward the goal"}
+
+## Proposed times are marked in the task line
+
+"Fit my day" writes `⏰ HH:MM [proposed::yes]`: the mark tells the plugin a time is a proposal it may move, while a time without it is the user's appointment. The field name is configurable like the other flags and has no emoji form.
+
+The mark lets "Re-fit" plan the time again, a date change remove it and the next occurrence of a repeating task leave it out ([[data-model#Task dates#Proposed time]]). Setting the time by hand removes it.
+
+<option id="no-marker" outcome="rejected">
+
+No mark: auto-postpone keeps times, so yesterday's unfinished 16:00 proposal would be a fixed 16:00 appointment today, and the plugin would fill the day with busy time it invented itself.
+
+</option>
+
+<option id="plan-in-settings" outcome="rejected">
+
+Keeping the plan in the plugin's settings: it would be state outside the vault and would not follow the file to another device.
+
+</option>
+
+<consequence kind="risk">
+
+Task lines gain a new field. It is written only on "Apply" and removed by the plugin when the time stops being a proposal; an older plugin version shows it as part of the title (see the README).
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]]
+- motivated_by:: [[decisions#Next occurrence as a new copy]]
+- motivated_by:: [[decisions#Configurable field names]] {weight: secondary}
+- motivated_by:: [[constraints#Inline field syntax]]
+- motivated_by:: [[constraints#Tasks plugin task format]]
+
+## A proposed time belongs to its day
+
+Whenever a task's date changes, a proposed time is removed with its mark. A drop on an hour slot sets a time of the user's choice, so it keeps that time and only drops the mark.
+
+One rule covers auto-postpone, "Today", "Tomorrow", the drawer, drops on a day and batch rescheduling, all through [[src/store.ts#dropProposedTime]].
+
+For auto-postpone this happens outside the undo history, which is accepted because the user did not choose the time.
+
+<option id="keep-time" outcome="rejected">
+
+Keeping the time and letting only the mark decide: the task would sit at a time computed for another day's free gaps until the user presses the button again.
+
+</option>
+
+- motivated_by:: [[decisions#Proposed times are marked in the task line]] {weight: primary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]]
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}
+
+## The sort mode steers the timetable
+
+"Fit my day" takes the tasks in the order "All day / no time" lists them: with "Priority first" important and urgent first, with "Manual" the day's `[order::n]` order from "My day".
+
+No new field or control says what comes first; the user already sets the manual order by dragging in "My day".
+
+So "All day / no time" itself follows the day's manual order in "Manual", as the day cards do.
+
+<option id="part-of-day-field" outcome="rejected">
+
+A saved preference per task (`[part::morning]`): it needs a field, a drawer control and quick-add words for a wish that the preview's "Morning" and "Afternoon" already serve per day.
+
+</option>
+
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+
+## First fit for the timetable
+
+Each task, in order, takes the earliest start on a 5-minute step at which its whole length lies in one working period and free time. A task that fits nowhere is reported, not squeezed in or split.
+
+The break is left after every block, fixed or proposed, before the next proposed block; a block may end exactly when a fixed task starts.
+
+Blocks the user moved are placed first and keep their place. "Morning" and "Afternoon" mean the working periods that start before or from noon, each as a whole, so `09:00-12:30` is morning. [[src/planning.ts#placeTasks]] implements the rule.
+
+<option id="best-fit" outcome="rejected">
+
+Packing the day as full as possible (best fit): a tighter day, but the user cannot predict where a task lands, and the rule no longer fits in a tooltip.
+
+</option>
+
+<consequence kind="bad">
+
+Without lengths per task every block, and every fixed task's busy time, has the default length: a two-hour meeting blocks only 30 minutes until task lengths exist. The user moves blocks in the preview.
+
+</consequence>
+
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary, note: "every move must also be a menu item, so the rule has to be predictable"}

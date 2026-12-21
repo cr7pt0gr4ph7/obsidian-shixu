@@ -167,8 +167,8 @@ hour after it), "Morning" (before 12:00), "Afternoon" (from 12:00) and "Not toda
 `✕`). Tapping a block on a touch device SHALL open this menu. With a mouse the user SHALL also be
 able to drag a block to an hour row. A block moved to an hour SHALL be placed at the earliest free
 start at or after that hour, also outside the working hours; a block sent to the morning or the
-afternoon SHALL be placed at the earliest free start within the working hours of that half of the
-day. Moved blocks SHALL keep their place while the other blocks are placed again around them by the
+afternoon SHALL be placed at the earliest free start within the working periods that start in that
+half of the day (before 12:00 or from 12:00), each taken as a whole. Moved blocks SHALL keep their place while the other blocks are placed again around them by the
 placement rule. A moved block for which no start is free SHALL be listed under "Did not fit". A
 removed task SHALL stay in "All day / no time" and SHALL NOT be listed under "Did not fit".
 
