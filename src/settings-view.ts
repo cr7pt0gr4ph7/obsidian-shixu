@@ -80,8 +80,15 @@ export class ShixuSettingTab extends PluginSettingTab {
     emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
+    // The buttons under the toggle follow it; switching asks before changing any file
+    listFiguresInFrontmatter: (on) => {
+      this.refresh();
+      return on ? this.plugin.confirmUpdateListFigures(true) : this.plugin.confirmRemoveListFigures(true);
+    },
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
     batchCheckboxListColor: () => this.plugin.store.trigger("update"),
+    // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
+    batchSelectionScope: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -96,6 +103,8 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.autoPostpone !== false;
       case "storeListAppearanceInFrontmatter":
         return s.storeListAppearanceInFrontmatter === true;
+      case "listFiguresInFrontmatter":
+        return s.listFiguresInFrontmatter === true;
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -321,12 +330,49 @@ export class ShixuSettingTab extends PluginSettingTab {
           desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
         },
+        this.listFiguresToggle(),
+        this.listFiguresActions(),
         {
           name: tr("settings.setCreatedDate"),
           desc: trHtml("settings.setCreatedDateDesc"),
           control: { type: "toggle", key: "setCreatedDate" },
         },
       ],
+    };
+  }
+
+  /** "Write list figures to frontmatter", right after "Store list appearance in frontmatter" */
+  // @tg: implements:: [[openspec:settings#List figures setting]]
+  private listFiguresToggle(): SettingDefinition {
+    return {
+      name: tr("settings.listFiguresInFrontmatter"),
+      desc: trHtml("settings.listFiguresInFrontmatterDesc"),
+      control: { type: "toggle", key: "listFiguresInFrontmatter" },
+    };
+  }
+
+  /** The buttons under "Write list figures to frontmatter": update and dashboard only while it is on, removing always */
+  // @tg: implements:: [[openspec:settings#List figures setting]]
+  private listFiguresActions(): SettingDefinition {
+    return {
+      name: tr("settings.listFiguresActions"),
+      desc: tr("settings.listFiguresActionsDesc"),
+      render: (setting) => {
+        const on = this.plugin.settings.listFiguresInFrontmatter === true;
+        setting.addButton((b) =>
+          b
+            .setButtonText(tr("settings.listFiguresUpdate"))
+            .setDisabled(!on)
+            .onClick(() => void this.plugin.confirmUpdateListFigures())
+        );
+        setting.addButton((b) =>
+          b
+            .setButtonText(tr("settings.listFiguresDashboard"))
+            .setDisabled(!on)
+            .onClick(() => this.plugin.promptListDashboard())
+        );
+        setting.addButton((b) => b.setButtonText(tr("settings.listFiguresRemove")).onClick(() => void this.plugin.confirmRemoveListFigures()));
+      },
     };
   }
 
@@ -499,6 +545,16 @@ export class ShixuSettingTab extends PluginSettingTab {
             key: "batchClickSelectsOnly",
             defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
             options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchSelectionScope"),
+          desc: tr("settings.batchSelectionScopeDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchSelectionScope",
+            defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
+            options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
           },
         },
         {

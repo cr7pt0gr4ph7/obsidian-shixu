@@ -10,6 +10,7 @@
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
+  import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
   import { clampRailWidth } from "../rail/rail";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
@@ -34,6 +35,13 @@
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:3300b303d052"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  // Global batch selection: the number of selected tasks in all views, for the chip next to the batch button
+  // @tg: implements:: [[openspec:task-rows#Global batch selection]]
+  const globalSelected = $derived.by(() => {
+    void ctx.rev;
+    return ctx.batchMode && ctx.globalBatchSelection ? batchSelection(ctx).length : 0;
+  });
 
   const info = $derived.by(() => {
     void ctx.rev;
@@ -85,6 +93,7 @@
     void title;
     void ctx.section;
     void ctx.batchMode;
+    void globalSelected;
     if (headerEl) fit(headerEl, true);
   });
 
@@ -254,6 +263,8 @@
           ctx.batchMode ? withShortcut(tr("view.exitBatch"), "Esc") : compact >= 1 ? tr("view.batch") : undefined
         )}
       {/if}
+      <!-- Global batch selection: how many tasks are selected in all views; it stays when the button collapses -->
+      {#if globalSelected > 0}<span class="sx-batch-chip sx-header-batch-chip">{tr("view.tasksSelected", { count: globalSelected })}</span>{/if}
     {/if}
   </div>
 

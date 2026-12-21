@@ -114,6 +114,26 @@ With **Settings → Markdown fields → Store list appearance in frontmatter** t
 
 Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown fields → Use emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
+### 📊 List figures for Bases and Dataview
+
+With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Shixu saves a list it also keeps five figures in the list file's frontmatter:
+
+```yaml
+shixu_open: 5             # open top-level tasks
+shixu_done: 12            # completed top-level tasks
+shixu_progress: 71        # done / (open + done), in percent
+shixu_next_due: 2026-12-22  # earliest date of an open task that is not shelved
+shixu_last_done: 2026-12-18 # latest completion date
+```
+
+Subtasks and failed tasks are not counted, and a missing date leaves the value empty. The progress counts all completed tasks of the list, so it differs from the list rows on the Statistics page, which count completions of the last 30 days. The figures depend only on the tasks, never on today's date: a Bases formula such as `shixu_next_due < today()` shows whether a list is overdue without any file being written.
+
+- The figures are updated only when you change a list in Shixu (including undo and automatic postponing), in the same write. After you edit a list file by hand, its figures stay as they were until the list's next change in Shixu, or until you run the command **Update list figures**. Values you change by hand are overwritten; Shixu never reads them.
+- Turning the setting on asks whether to write the figures to all lists now; turning it off asks whether to remove them from all lists. Both are also buttons under the setting (**Update all lists**, **Remove from all lists**), and both change only the figure lines of each file. While the setting is off, existing figure lines are left alone.
+- If two devices change the same list while offline, the sync tool may merge the figure lines into values that fit neither, or leave Git conflict markers in the frontmatter; the next change to the list in Shixu writes correct figures again.
+- **Create list dashboard** (a command and a button under the setting) writes a ready-made Bases file, `Lists.base` in the task folder by default, with a table of all lists and cards of the lists with open tasks. It needs Obsidian 1.9 or later with the Bases core plugin. An existing file is never overwritten.
+- With Dataview: `TABLE shixu_open, shixu_progress, shixu_next_due FROM "Shixu/Tasks"` (use your task folder).
+
 ## 💻 Desktop & Mobile Experience
 
 |  | Desktop | Mobile |

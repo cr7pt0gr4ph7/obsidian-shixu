@@ -584,7 +584,8 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 
 ### Requirement: Batch selection per view
 
-In batch mode each view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
+With the setting "Batch selection" on "Per view" (the default; see settings, "Customizations"), in batch mode each
+view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
 "Schedule", "Matrix", "Unscheduled", "Recurring") and each list opened on its own. Selecting a task in one view SHALL
 NOT select it in another view that shows it too. Switching to another view and back while batch mode stays on SHALL
 keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
@@ -632,6 +633,40 @@ usual task menu SHALL leave the selection of every view.
 - **GIVEN** batch mode is on in "All" with a task `p` and its subtask `s` selected
 - **WHEN** the user collapses `p` and then the section of its list
 - **THEN** the bar still shows "2 selected" and a batch action changes both
+
+### Requirement: Global batch selection
+
+With the setting "Batch selection" on "All views", batch mode SHALL keep one selection for all views: a task checked
+in one view SHALL be checked in every other view that shows it, and switching views SHALL keep the selection and the
+Shift+click anchor. The bar's "n selected" and the batch actions, from the bar, from the task menu of a selected row
+or by dragging the selection, SHALL cover every selected task, also those the current board doesn't show. While
+batch mode is on and a task is selected, the header SHALL show a chip "N tasks selected" ("1 task selected" for
+one) next to the batch button, also where the button is folded into the menu. Leaving batch mode SHALL clear the
+selection. Changing the setting SHALL clear the selection in both scopes; batch mode stays as it is.
+
+#### Scenario: One selection for all views
+- **GIVEN** the setting "Batch selection" is "All views", batch mode is on, and the task `a`, due today, is selected in "All"
+- **WHEN** the user switches to "My day"
+- **THEN** `a` is checked there and the bar shows "1 selected"
+
+#### Scenario: Actions change tasks of other views
+- **GIVEN** the setting "Batch selection" is "All views", and batch mode is on with the task `a`, due today, selected in "My day" and the undated task `b` selected in "All"
+- **WHEN** the user clicks "Complete" in "My day"
+- **THEN** both `a` and `b` are completed and the notice reads "Completed 2 tasks"
+
+#### Scenario: Count in the header
+- **GIVEN** the setting "Batch selection" is "All views" and batch mode is on
+- **WHEN** the user selects two tasks
+- **THEN** the header shows "2 tasks selected" next to the batch button, and no chip while nothing is selected
+
+#### Scenario: No header count per view
+- **GIVEN** the setting "Batch selection" is "Per view" and batch mode is on with two tasks selected
+- **THEN** the header shows no "tasks selected" chip
+
+#### Scenario: Changing the setting clears the selection
+- **GIVEN** batch mode is on with a task selected
+- **WHEN** the user changes "Batch selection" from "Per view" to "All views", or back
+- **THEN** batch mode stays on and no task is selected
 
 ### Requirement: Selection count chips
 

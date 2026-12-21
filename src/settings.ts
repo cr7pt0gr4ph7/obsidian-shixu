@@ -9,6 +9,9 @@ export type SortMode = "smart" | "time" | "manual";
 /** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
 export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
 
+/** Batch mode: whether each view keeps a selection of its own or all views share one */
+export type BatchSelectionScope = "view" | "global";
+
 export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
 
 /**
@@ -105,6 +108,8 @@ export interface ShixuSettings {
   listColorField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
+  /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
+  listFiguresInFrontmatter: boolean;
   emojiShorthands: boolean;
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
@@ -119,6 +124,8 @@ export interface ShixuSettings {
   pinnedTags: string[];
   /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: PlatformChoice;
+  /** Batch mode: each view keeps a selection of its own ("view"), or all views share one ("global") */
+  batchSelectionScope: BatchSelectionScope;
   /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
   checkingAnimation: PlatformChoice;
   /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
@@ -173,6 +180,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listIconField: "icon",
   listColorField: "color",
   storeListAppearanceInFrontmatter: false,
+  listFiguresInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
@@ -195,6 +203,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   railWidth: 196,
   collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   batchClickSelectsOnly: "desktop",
+  batchSelectionScope: "view",
   checkingAnimation: "on",
   batchCheckboxListColor: "on",
   confirmSubtasksToTopLevel: true,

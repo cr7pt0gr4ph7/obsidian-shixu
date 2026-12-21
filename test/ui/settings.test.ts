@@ -588,10 +588,10 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
-    it("comes right before the creation date under Markdown settings and describes both modes", async () => {
+    it("comes right before the list figures under Markdown settings and describes both modes", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Markdown settings").slice(-2)).toEqual([TOGGLE, "Set creation date on new tasks"]);
+      expect(section(t.el, "Markdown settings").slice(-4)).toEqual([TOGGLE, "Write list figures to frontmatter", "List figures in all lists", "Set creation date on new tasks"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("frontmatter");
       expect(desc).toContain("settings only");
@@ -611,6 +611,68 @@ describe("settings", () => {
       // Home's color was removed from the settings when it was written to the file, so it now gets an automatic one
       expect(ic(h, "Home").classList).not.toContain("c-teal");
       expect(ic(h, "Work").classList).not.toContain("c-teal");
+    });
+  });
+
+  describe("list figures setting", () => {
+    const TOGGLE = "Write list figures to frontmatter";
+    const buttons = (t: ReturnType<typeof settingsTab>) =>
+      Object.fromEntries([...t.setting("List figures in all lists").querySelectorAll("button")].map((b) => [text(b), b.disabled]));
+
+    // @tg: verifies:: [[openspec:settings#List figures setting#Off by default]]
+    it("is off in a new installation, so adding a task writes no shixu_ property", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: undefined });
+      expect(settingsTab(h).toggle(TOGGLE).checked).toBe(false);
+      await h.store.addTask("Home", "a");
+      await h.store.whenSaved();
+      expect(h.file("Home")).toContain("- [ ] a");
+      expect(h.file("Home")).not.toContain("shixu_");
+    });
+
+    // @tg: verifies:: [[openspec:settings#List figures setting#Buttons while off]]
+    it("disables Update all lists and Create list dashboard while off, but not Remove from all lists", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(buttons(t)).toEqual({ "Update all lists": true, "Create list dashboard": true, "Remove from all lists": false });
+      await h.toggle(t.toggle(TOGGLE));
+      await h.click(h.button("Later", h.modal.contentEl));
+      expect(buttons(settingsTab(h))).toEqual({ "Update all lists": false, "Create list dashboard": false, "Remove from all lists": false });
+    });
+
+    // @tg: verifies:: [[openspec:settings#List figures setting#Independent of the appearance toggle]]
+    it("writes the figures without icon or color while the appearance stays in the settings", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", listFiguresInFrontmatter: true, storeListAppearanceInFrontmatter: false } });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.advance(2000);
+      const content = h.file("Home")!;
+      expect(content).toMatch(/^---\nshixu_open: 1\nshixu_done: 1\nshixu_progress: 50\nshixu_next_due:\nshixu_last_done: 2026-12-05\n---\n# Home\n/);
+      expect(content).not.toMatch(/^(icon|color):/m);
+    });
+
+    // @tg: verifies:: [[openspec:settings#List figures setting#Turning on asks before writing]]
+    it("asks Write figures to all N lists now? and changes no file before the answer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "" } });
+      const writes = h.vault.writes.length;
+      const t = settingsTab(h);
+      await h.toggle(t.toggle(TOGGLE));
+      expect(h.modal.titleEl.textContent).toBe("Update list figures");
+      expect(text(h.modal.contentEl.querySelector(".sx-modal-msg"))).toBe("Write figures to all 2 lists now?");
+      expect([...h.modal.contentEl.querySelectorAll("button")].map(text)).toEqual(["Later", "Write now"]);
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:settings#List figures setting]]
+    it("comes right after the list appearance with its description, and Reset to defaults leaves it on", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { listFiguresInFrontmatter: true } });
+      const t = settingsTab(h);
+      const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
+      expect(desc).toContain("shixu_…");
+      expect(desc).toContain("not when you edit its file by hand");
+      const page = settingsTab(h, "Field names");
+      await h.click(page.button("Reset field names to defaults"));
+      await h.click(h.button("Reset to defaults", h.modal.contentEl));
+      await settle();
+      expect(h.saved.listFiguresInFrontmatter).toBe(true);
     });
   });
 
@@ -889,6 +951,7 @@ describe("settings", () => {
 
   describe("customizations", () => {
     const NAME = "Click selects only one task in batch mode";
+    const SCOPE = "Batch selection";
     const ANIMATION = "Animate checking a task";
     const FILL = "Fill checked batch checkboxes in the list color";
     const ASK = "Ask before dragged subtasks become top-level tasks";
@@ -902,7 +965,13 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL, ASK, NEST]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, SCOPE, ANIMATION, FILL, ASK, NEST]);
+      expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
+        ["view", "Per view"],
+        ["global", "All views"],
+      ]);
+      expect(t.select(SCOPE).value).toBe("view");
+      expect(text(t.setting(SCOPE).querySelector(".setting-item-description"))).not.toBe("");
       expect(t.toggle(ASK).checked).toBe(true);
       expect(t.select(NEST).value).toBe("on");
       expect([...t.select(NEST).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
@@ -921,6 +990,29 @@ describe("settings", () => {
       // between General and Markdown settings; help stays last
       expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Global batch selection#Changing the setting clears the selection]]
+    it("clears the batch selection when the selection scope changes, and keeps the choice after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+      await h.click(h.button("Batch"));
+      await h.click(line("a"));
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.change(settingsTab(h).select(SCOPE), "global");
+      expect(h.saved.batchSelectionScope).toBe("global");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+      await h.click(line("b"));
+      expect(text(h.$(".sx-header-batch-chip"))).toBe("1 task selected");
+      await h.change(settingsTab(h).select(SCOPE), "view");
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
+      expect((h.$(".sx-batch-chk", h.row("b")) as HTMLInputElement).checked).toBe(false);
+      expect(h.$(".sx-header-batch-chip")).toBeNull();
+      await h.change(settingsTab(h).select(SCOPE), "global");
+      await h.restart();
+      expect(settingsTab(h).select(SCOPE).value).toBe("global");
+      expect(h.ctx.globalBatchSelection).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:settings#Customizations#Nesting by drop on some devices]]

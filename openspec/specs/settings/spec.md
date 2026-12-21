@@ -324,7 +324,10 @@ with a description, as a selector with the choices "On", "Desktop only", "Mobile
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
 selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
 removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
-(`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
+(`true`) or "Off" (`false`). After it, the section SHALL offer "Batch selection", with a description, as a
+selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether
+each view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and
+"Global batch selection"). After it, the section SHALL offer "Animate checking a task", with a description,
 as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
 checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
@@ -342,7 +345,7 @@ apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
@@ -554,7 +557,7 @@ containing `:` or a line break, starting with `#` or `-`, or equal to the other 
 ### Requirement: Storing the list appearance
 
 "Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
-before "Set creation date on new tasks".
+before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
@@ -576,6 +579,37 @@ values between the files and the settings.
 - **GIVEN** `Work.md` has `color: teal` and the settings save green for `Work`
 - **WHEN** the user turns on "Store list appearance in frontmatter"
 - **THEN** `Work` is teal and no file is changed
+
+### Requirement: List figures setting
+
+"Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
+after "Store list appearance in frontmatter", with the description "Keeps the number of open and
+completed tasks, the progress, the next due date and the last completion date as `shixu_…`
+properties in each list file, for Bases and Dataview. They are updated when you change a list in
+Shixu, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
+"List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
+both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
+lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
+frontmatter". Switching it SHALL NOT change a file unless the user confirms the question it asks.
+"Reset to defaults" on the field names page SHALL NOT change the toggle.
+
+#### Scenario: Off by default
+- **GIVEN** a new installation
+- **WHEN** the user adds a task to the list `Home`
+- **THEN** `Home.md` has no property whose name starts with `shixu_`
+
+#### Scenario: Buttons while off
+- **GIVEN** the toggle is off
+- **THEN** "Update all lists" and "Create list dashboard" are disabled and "Remove from all lists" is enabled
+
+#### Scenario: Independent of the appearance toggle
+- **GIVEN** "Store list appearance in frontmatter" is off and "Write list figures to frontmatter" is on
+- **WHEN** the user completes a task of `Home`
+- **THEN** `Home.md` gets its figures and no `icon` or `color` property
+
+#### Scenario: Turning on asks before writing
+- **WHEN** the user turns the toggle on
+- **THEN** a dialog asks "Write figures to all N lists now?" and no file is changed before the user answers
 
 ### Requirement: Settings changed outside the plugin
 

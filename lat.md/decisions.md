@@ -200,6 +200,8 @@ Migrating every list file at once: consistent files immediately, but a large, su
 
 </option>
 
+One exception: turning "Write list figures to frontmatter" on or off asks whether to write the figures to all lists or remove them from all lists. The toggle itself rewrites nothing; only a confirmed answer does, and it changes only the figure lines (see [[decisions#Computed list figures in the frontmatter]]).
+
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[decisions#Read leniently, write canonically]]
 
@@ -419,7 +421,7 @@ A color and icon the user applies in "List appearance" are written into the list
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
-The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#setListAppearance]].
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#setListAppearance]].
 
 <option outcome="rejected">
 
@@ -1575,3 +1577,63 @@ A settings version number with one-time migrations: more machinery than one stri
 A device with an older plugin version that reads a synced `data.json` with a new name does not know it and shows "My day" until it is updated.
 
 </consequence>
+
+## Computed list figures in the frontmatter
+
+While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `shixu_…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
+
+The figures are a pure function of the list's top-level tasks ([[src/store.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[src/store.ts#setFrontmatterProps]] inside [[src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `shixu_next_due:` so the set of lines and the property types stay the same. The prefix `shixu_` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[src/store.ts#TaskStore#updateAllListFigures]], [[src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
+
+<option outcome="rejected">
+
+Store clock-dependent figures (overdue count, days left, completions in the last 30 days): they change at midnight without a task change, so every device would rewrite many files each day. Overdue is a formula in the dashboard instead (`shixu_next_due` before `today()`).
+
+</option>
+
+<option outcome="rejected">
+
+Recompute and write the figures after every re-read: a change arriving by sync would make the receiving device write, and a file open in the editor would be rewritten while the user types. Deferred to the open change `refresh-list-figures-after-edits`.
+
+</option>
+
+<option outcome="rejected">
+
+Remove the date lines when there is no date: the lines would come and go, move to the end when re-added, and Bases would lose the column type for files without them.
+
+</option>
+
+<option outcome="rejected">
+
+Configurable property names as for `icon` and `color`: the dashboard and users' own bases depend on the names, and a rename would leave the old lines in every file. Underscores, because Bases reads `shixu-open` as a subtraction.
+
+</option>
+
+<option outcome="rejected">
+
+Remove the figures on the next save of each list after the toggle is turned off: files would change as a side effect of a setting, at unpredictable times. With the toggle off the lines are ordinary frontmatter, written back unchanged.
+
+</option>
+
+<option outcome="rejected">
+
+No bulk actions, figures appear as lists are changed: the dashboard would stay half empty for lists that are rarely touched, and turning the feature off would leave lines only a search-and-replace removes.
+
+</option>
+
+<consequence kind="bad">
+
+Figures are outdated after hand edits in the Markdown editor until the list's next save in the plugin or "Update list figures"; the setting's description says so.
+
+</consequence>
+
+<consequence kind="risk">
+
+Two devices that change the same list offline both change the same frontmatter lines; a sync merge may leave a value that fits neither, or Git conflict markers, until the next save. Undoing a step from before a removal brings that file's figures back, correct for the restored tasks.
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "line-level edits; no file change without a user action"}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary, note: "bulk actions leave hand-written task lines alone"}
