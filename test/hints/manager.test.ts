@@ -144,6 +144,20 @@ describe("hint manager", () => {
     expect(t.m.status("b")).toMatchObject({ enabled: false, disabledBy: "system", shown: "never" });
   });
 
+  // @tg: verifies:: [[openspec:usage-hints#Known features retire hints]]
+  it("never retires a hint without a known detector, and ignores a saved known for it", () => {
+    const always: HintDefinition = { ...hint("a"), known: undefined };
+    const t = setup([always], { state: { a: { disabled: "known" } } });
+    const { h, api } = t.host();
+    t.m.registerHost("view", api);
+    expect(t.m.status("a")).toMatchObject({ enabled: true, disabledBy: null });
+    t.known();
+    t.trigger();
+    expect(h.card?.id).toBe("a");
+    t.known();
+    expect(h.card?.id).toBe("a");
+  });
+
   // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Known while hints are off]]
   it("notices known features while hints are off, but shows nothing", () => {
     const t = setup([hint("a")], { enabled: false });

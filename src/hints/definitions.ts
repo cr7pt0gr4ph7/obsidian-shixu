@@ -26,8 +26,8 @@ export interface HintDefinition {
   available?: () => boolean;
   /** A fresh detector for the pattern that triggers the hint */
   trigger: () => Detector;
-  /** A fresh detector for the actions that show the feature is known */
-  known: () => Detector;
+  /** A fresh detector for the actions that show the feature is known; none: the hint never retires that way */
+  known?: () => Detector;
 }
 
 /** Changes batch mode offers (the batch bar or the task menu of a selection), with the values it offers them for */
@@ -90,7 +90,8 @@ const batchActions: HintDefinition = {
         return { change: e.data.change, value: e.data.value ?? "" };
       },
     }),
-  known: () => once((ev) => (eventOf(ev, "batch.action")?.data.count ?? 0) >= 2),
+  // No "known" detector: the hint shows also to users who used batch mode before, since they may not think of it
+  // for the change at hand (a "known" saved by earlier versions is ignored)
 };
 
 /** The "New task" dialog creating a task with "Keep open" off */

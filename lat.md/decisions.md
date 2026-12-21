@@ -1582,6 +1582,20 @@ Ignoring everything while hints are off: hints for features used in the meantime
 
 - motivated_by:: [[constraints#Obsidian notices are short-lived]]
 
+## The batch hint doesn't retire when batch mode is used
+
+The batch actions hint has no "known" detector: it shows also to users who used batch mode before, and a `known` saved for it by an earlier version is ignored.
+
+Having used batch mode once doesn't mean the user thinks of it when deleting or rescheduling tasks one by one, which is exactly when the hint helps. "Don't show again", once per session, the pause between hints and the limit of three showings still keep it from nagging.
+
+- motivated_by:: [[decisions#The manager decides when a match becomes a card]]
+
+<option outcome="rejected">
+
+Retiring it after one batch action on two or more tasks, like the other hints: users who tried batch mode once never heard of it again.
+
+</option>
+
 ## Setting row with a toggle and a reset button
 
 "Show usage hints" is the last row of "General", with the toggle and a "Reset hints" button in the same row; resetting asks first in the shared confirmation dialog.

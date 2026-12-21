@@ -52,7 +52,7 @@ interface Showing {
 export class HintManager {
   /** Feature code reports what happened here: `events.trigger(name, data)` */
   readonly events: HintEvents;
-  private detectors = new Map<string, { trigger: Detector; known: Detector }>();
+  private detectors = new Map<string, { trigger: Detector; known?: Detector }>();
   /** Hints shown since the plugin loaded */
   private shownThisSession = new Set<string>();
   /** Hints whose pattern happened and that wait for a host and the pacing, with their text's values */
@@ -81,7 +81,8 @@ export class HintManager {
   status(id: string): HintStatus {
     const def = this.defs.find((d) => d.id === id);
     const saved = this.saved(id);
-    const disabledBy = saved?.disabled === "user" ? "user" : saved?.disabled || (def && def.available?.() === false) ? "system" : null;
+    const disabled = this.disabled(id);
+    const disabledBy = disabled === "user" ? "user" : disabled || (def && def.available?.() === false) ? "system" : null;
     const shown = this.shownThisSession.has(id) ? "current" : saved?.shownCount ? "past" : "never";
     return { enabled: !disabledBy, disabledBy, shown };
   }
@@ -146,10 +147,10 @@ export class HintManager {
   private handle(ev: HintEvent) {
     const enabled = this.settings().enabled;
     for (const def of this.defs) {
-      if (this.saved(def.id)?.disabled) continue;
+      if (this.disabled(def.id)) continue;
       const d = this.detectors.get(def.id)!;
       // Known features are noticed while hints are off too
-      if (d.known.feed(ev)) {
+      if (d.known?.feed(ev)) {
         this.entry(def.id).disabled = "known";
         this.due.delete(def.id);
         if (this.current?.def.id === def.id) this.close(def.id, "known");
@@ -202,11 +203,17 @@ export class HintManager {
 
   private resetDetectors() {
     this.detectors.clear();
-    for (const def of this.defs) this.detectors.set(def.id, { trigger: def.trigger(), known: def.known() });
+    for (const def of this.defs) this.detectors.set(def.id, { trigger: def.trigger(), known: def.known?.() });
   }
 
   private saved(id: string): SavedHintState | undefined {
     return this.settings().state[id];
+  }
+
+  /** Why a hint is disabled; "known" only counts for hints that still retire when their feature is known */
+  private disabled(id: string): SavedHintState["disabled"] {
+    const disabled = this.saved(id)?.disabled;
+    return disabled === "known" && !this.defs.find((d) => d.id === id)?.known ? undefined : disabled;
   }
 
   private entry(id: string): SavedHintState {

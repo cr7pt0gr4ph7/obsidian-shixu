@@ -52,16 +52,31 @@ describe("usage hints", () => {
       expect([...card(h)!.querySelectorAll("button")].map(text)).toEqual(["Show me", "Don't show again", "Got it", ""]);
     });
 
-    // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Batch user never sees the batch hint]]
-    it("never shows the batch hint to a user who completed two tasks at once in batch mode", async () => {
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Batch users see it too]]
+    it("shows the batch hint also to a user who completed two tasks at once in batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] x\n- [ ] y\n- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("x")));
       await h.click(line(h.row("y")));
       await h.click(h.button("Complete", h.$(".sx-batchbar")!));
       await threeTomorrows(h);
-      expect(card(h)).toBeNull();
-      expect(h.plugin.hints.status("batch-actions")).toMatchObject({ enabled: false, disabledBy: "system", shown: "never" });
+      expect(card(h)?.dataset.hintId).toBe("batch-actions");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Batch users see it too]]
+    it("ignores a batch hint retired as known by an earlier version", async () => {
+      const h = await setup({ files: THREE, settings: { ...ALL, hints: { enabled: true, state: { "batch-actions": { disabled: "known" } } } } });
+      await threeTomorrows(h);
+      expect(card(h)?.dataset.hintId).toBe("batch-actions");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Deletes from the context menu]]
+    it("names Delete after three tasks were deleted from their menus", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      for (const t of ["a", "b", "c"]) await menu(h, t, "Delete");
+      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(
+        "Tip: to apply “Delete” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once."
+      );
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Moves by dragging]]
@@ -119,12 +134,36 @@ describe("usage hints", () => {
       expect(card(h)).not.toBeNull();
     });
 
-    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint]]
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Batch in the ⋯ menu]]
     it("names the ⋯ menu when the header has moved Batch there", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       h.$(".sx-header")!.classList.add("sx-cmp-more");
       await threeTomorrows(h);
       expect(text(card(h))).toContain("choose “Batch edit” in the ⋯ menu");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Other batch changes]]
+    it("names Mark failed after three tasks were marked failed one by one", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      for (const t of ["a", "b", "c"]) await menu(h, t, "Mark failed");
+      expect(text(card(h)!.querySelector(".sx-hint-text"))).toContain("to apply “Mark failed” to several tasks");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Changes batch mode doesn't offer]]
+    it("doesn't count changes batch mode doesn't offer", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      for (const t of ["a", "b", "c"]) await menu(h, t, "Postpone one week");
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Entering batch mode breaks the series]]
+    it("starts over when batch mode is turned on in between", async () => {
+      const h = await setup({ files: THREE, settings: ALL });
+      await threeTomorrows(h, ["a", "b"]);
+      await h.click(h.button("Batch"));
+      await h.click(h.button("Exit batch"));
+      await menu(h, "c", "Move to tomorrow");
+      expect(card(h)).toBeNull();
     });
   });
 
@@ -165,18 +204,6 @@ describe("usage hints", () => {
       expect(card(h)).toBeNull();
     });
 
-    // @tg: verifies:: [[openspec:usage-hints#Hint card#Using the feature closes the card]]
-    it("closes when the user moves two tasks at once in batch mode", async () => {
-      const h = await setup({ files: THREE, settings: ALL });
-      await threeTomorrows(h);
-      await h.click(h.button("Batch"));
-      await h.click(line(h.row("a")));
-      await h.click(line(h.row("d")));
-      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
-      expect(card(h)).toBeNull();
-      expect(h.saved.hints.state["batch-actions"].disabled).toBe("known");
-    });
-
     // @tg: verifies:: [[openspec:usage-hints#Hint card#Card doesn't block the view]]
     it("leaves the view usable while it is shown", async () => {
       const h = await setup({ files: THREE, settings: ALL });
@@ -204,6 +231,7 @@ describe("usage hints", () => {
       expect(tip!.nextSibling!.textContent!.startsWith("要把")).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Close button]]
     it("closes with its close button like Got it", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       await threeTomorrows(h);
@@ -266,6 +294,19 @@ describe("usage hints", () => {
       expect(card(h)).toBeNull();
       await h.advance(3 * 60_000);
       expect(card(h)?.dataset.hintId).toBe("pin-favorites");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Hint pacing#Waiting hint forgotten at the end of the session]]
+    it("forgets a waiting hint when the session ends", async () => {
+      const lists = Object.fromEntries(["Work", "Home", "L3", "L4", "L5", "L6", "L7", "L8"].map((n) => [n, n === "Home" ? "- [ ] a\n- [ ] b\n- [ ] c" : ""]));
+      const h = await setup({ files: lists, settings: ALL });
+      await h.click(h.railItem("Home"));
+      await threeTomorrows(h);
+      for (const n of ["Work", "Home", "Work", "Home", "Work", "Home"]) await h.click(h.railItem(n));
+      await h.click(h.button("Got it", card(h)!));
+      await h.restart();
+      await h.advance(3 * 60_000);
+      expect(card(h)).toBeNull();
     });
   });
 
@@ -333,6 +374,51 @@ describe("usage hints", () => {
       expect(dialogCard(h)).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Keep open hint#Changing a task in between]]
+    it("starts over when a task is changed outside the dialog in between", async () => {
+      const h = await setup({ files: { Home: "- [ ] x" }, settings: ALL });
+      await createInDialog(h, "one");
+      await createInDialog(h, "two");
+      await menu(h, "x", "Move to tomorrow");
+      await h.click(h.$(".sx-header-add")!);
+      expect(dialogCard(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Keep open hint#Opened with the key N]]
+    it("appears also when the dialog is opened with the key N", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await createInDialog(h, "one");
+      await createInDialog(h, "two");
+      await h.press("n", {}, h.root);
+      expect(dialogCard(h)?.dataset.hintId).toBe("new-task-keep-open");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Card closes with its dialog]]
+    it("goes away with its dialog", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await createInDialog(h, "one");
+      await createInDialog(h, "two");
+      await h.click(h.$(".sx-header-add")!);
+      expect(dialogCard(h)).not.toBeNull();
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(document.querySelector(".sx-hint-card")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Keep open user never sees the keep-open hint]]
+    it("never appears again for a user who turned Keep open on, also after a restart", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.modal.contentEl.querySelector(".sx-add-keep-open")!);
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      await h.restart();
+      await createInDialog(h, "one");
+      await createInDialog(h, "two");
+      await h.click(h.$(".sx-header-add")!);
+      expect(dialogCard(h)).toBeNull();
+      expect(h.plugin.hints.status("new-task-keep-open")).toMatchObject({ enabled: false, disabledBy: "system", shown: "never" });
+    });
+
     // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Known while hints are off]]
     it("is retired by Keep open turned on while hints are off", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...ALL, hints: { enabled: false, state: {} } } });
@@ -391,6 +477,7 @@ describe("usage hints", () => {
       expect(h.saved.hints.state["pin-favorites"].disabled).toBe("known");
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Pin to favorites hint#Tags in the hint]]
     it("counts tags chosen in the sidebar, with # in the hint", async () => {
       const h = await setup({ files: { Home: `- [ ] a #work #home ${TAGS}` } });
       for (let i = 0; i < 3; i++) {
@@ -398,6 +485,26 @@ describe("usage hints", () => {
         await h.click(h.railItem("home"));
       }
       expect(text(card(h))).toContain("“#work” and “#home”");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Hint card#Using the feature closes the card]]
+    it("closes for good when a list is pinned", async () => {
+      const h = await setup({ files: Object.fromEntries(LISTS.map((n) => [n, n === "L4" ? `- [ ] tags ${TAGS}` : ""])) });
+      for (const n of ["Work", "Home", "Work", "Home", "Work", "Home"]) await h.click(h.railItem(n));
+      expect(card(h)?.dataset.hintId).toBe("pin-favorites");
+      await h.contextmenu(h.railItem("Work"));
+      await h.chooseMenu("Pin to favorites");
+      expect(card(h)).toBeNull();
+      expect(h.saved.hints.state["pin-favorites"].disabled).toBe("known");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Pin to favorites hint#Old choices expire]]
+    it("forgets choices older than 20 minutes", async () => {
+      const h = await setup({ files: Object.fromEntries(LISTS.map((n) => [n, n === "L4" ? `- [ ] tags ${TAGS}` : ""])) });
+      for (const n of ["Work", "Home", "Work", "Home"]) await h.click(h.railItem(n));
+      await h.advance(21 * 60_000);
+      for (const n of ["Work", "Home", "Work", "Home"]) await h.click(h.railItem(n));
+      expect(card(h)).toBeNull();
     });
   });
 

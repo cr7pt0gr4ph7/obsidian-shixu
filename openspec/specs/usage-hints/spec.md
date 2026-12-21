@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Short, dismissible tips that point users to faster ways of doing what they already do, shown when their recent actions suggest a feature would help and retired once they use it.
+Short, dismissible tips that point users to faster ways of doing what they already do, shown when their recent actions suggest a feature would help and, except for the batch actions hint, retired once they use it.
 
 ## Requirements
 
@@ -34,9 +34,9 @@ top.
 - **THEN** the "Batch" button is highlighted for a moment and the card stays open
 
 #### Scenario: Using the feature closes the card
-- **GIVEN** the batch actions hint is shown
-- **WHEN** the user turns batch mode on and moves two tasks to tomorrow at once
-- **THEN** the card closes
+- **GIVEN** the favorites hint is shown about `Work` and `Home`
+- **WHEN** the user pins `Work` to "My favorites"
+- **THEN** the card closes and the hint is not shown again
 
 #### Scenario: Card doesn't block the view
 - **GIVEN** a hint is shown in the view
@@ -47,6 +47,16 @@ top.
 - **GIVEN** the interface is in English or Chinese
 - **WHEN** a hint is shown
 - **THEN** its text starts with "Tip:" or "提示：" in bold, followed by the hint
+
+#### Scenario: Close button
+- **GIVEN** the batch actions hint is shown
+- **WHEN** the user clicks the card's close button
+- **THEN** the card closes as with "Got it", and the hint stays enabled
+
+#### Scenario: Card closes with its dialog
+- **GIVEN** the keep-open hint is shown in the "New task" dialog
+- **WHEN** the user cancels the dialog
+- **THEN** the card is gone with the dialog, and the view shows no hint
 
 ### Requirement: Hint statuses
 
@@ -97,16 +107,21 @@ SHALL be forgotten when the session ends. While "Show usage hints" is off, no hi
 - **WHEN** the user changes three tasks to "Tomorrow" one after the other
 - **THEN** no hint is shown
 
+#### Scenario: Waiting hint forgotten at the end of the session
+- **GIVEN** the batch actions hint is shown, and the pattern of the favorites hint happened while it was shown
+- **WHEN** the user closes the card, Obsidian restarts and three minutes pass
+- **THEN** no hint is shown
+
 ### Requirement: Known features retire hints
 
-Each hint SHALL name the actions that show its feature is known. When the user does one of them,
+Each hint except the batch actions hint SHALL name the actions that show its feature is known. When the user does one of them,
 the hint SHALL be disabled by the system for good (until "Reset hints"), whether it was shown or not,
 also while "Show usage hints" is off, and an open card of that hint SHALL close.
 
-#### Scenario: Batch user never sees the batch hint
-- **GIVEN** the user once completed two tasks at once in batch mode
-- **WHEN** the user later changes three tasks to "Tomorrow" one after the other
-- **THEN** the batch actions hint is not shown
+#### Scenario: Keep open user never sees the keep-open hint
+- **GIVEN** the user once turned on "Keep open" in the "New task" dialog
+- **WHEN** Obsidian restarts and the user creates tasks in the dialog, reopening it each time
+- **THEN** the keep-open hint is not shown
 
 #### Scenario: Known while hints are off
 - **GIVEN** "Show usage hints" is off and the user turns on "Keep open" in the "New task" dialog
@@ -122,13 +137,23 @@ rescheduling to "Today" or "Tomorrow", moving to a list (from the menu or by dra
 shelving and unshelving; it is the same change when the action and its target (the list, the day)
 are equal. Other actions in between, such as opening tasks or switching lists, SHALL NOT interrupt
 the series; a different change, or entering batch mode, SHALL. The hint SHALL name the change and say how to apply
-it to several tasks at once ("Batch" in the header; on phones "Batch edit" in the `⋯` menu). Using a
-batch action on two or more tasks SHALL count as knowing the feature.
+it to several tasks at once ("Batch" in the header; on phones "Batch edit" in the `⋯` menu). The hint
+SHALL also be shown to users who used batch mode before, since they may not think of it for the change
+at hand; only "Don't show again", the pacing and the limit of three showings keep it away.
 
 #### Scenario: Three reschedules in a row
 - **GIVEN** the user never used a batch action
 - **WHEN** the user chooses "Tomorrow" in the menus of three different tasks, one after the other
 - **THEN** a hint says that "Tomorrow" can be applied to several tasks at once with "Batch"
+
+#### Scenario: Batch users see it too
+- **GIVEN** the user once completed two tasks at once in batch mode
+- **WHEN** the user later changes three tasks to "Tomorrow" one after the other
+- **THEN** the batch actions hint is shown
+
+#### Scenario: Deletes from the context menu
+- **WHEN** the user chooses "Delete" in the context menus of three different tasks, one after the other
+- **THEN** the batch actions hint is shown, naming "Delete"
 
 #### Scenario: Moves by dragging
 - **WHEN** the user drags three tasks onto the list `Work` in the sidebar, one after the other
@@ -153,6 +178,23 @@ batch action on two or more tasks SHALL count as knowing the feature.
 #### Scenario: Unrelated actions in between
 - **WHEN** the user changes a task to "Tomorrow", opens another list, changes a second task to "Tomorrow", opens a task in the drawer and closes it, and changes a third task to "Tomorrow"
 - **THEN** the batch actions hint is shown
+
+#### Scenario: Other batch changes
+- **WHEN** the user chooses "Mark failed" in the menus of three different tasks, one after the other
+- **THEN** the batch actions hint is shown, naming "Mark failed"
+
+#### Scenario: Changes batch mode doesn't offer
+- **WHEN** the user chooses "Postpone one week" in the menus of three different tasks, one after the other
+- **THEN** no hint is shown
+
+#### Scenario: Entering batch mode breaks the series
+- **WHEN** the user changes two tasks to "Tomorrow", turns batch mode on and off again, and changes a third task to "Tomorrow"
+- **THEN** no hint is shown
+
+#### Scenario: Batch in the ⋯ menu
+- **GIVEN** the header is too narrow for "Batch" and shows it in the `⋯` menu
+- **WHEN** the user changes three tasks to "Tomorrow" one after the other
+- **THEN** the hint says to choose "Batch edit" in the `⋯` menu
 
 ### Requirement: Keep open hint
 
@@ -186,6 +228,14 @@ or creating two tasks in one opening of the dialog, SHALL count as knowing the f
 - **WHEN** the user creates a task in the dialog, opens it again and closes it without creating one, and opens it a third time
 - **THEN** no hint is shown
 
+#### Scenario: Changing a task in between
+- **WHEN** the user creates two tasks in the dialog, reopening it in between, then changes a task to "Tomorrow" from its menu and opens the dialog a third time
+- **THEN** no hint is shown
+
+#### Scenario: Opened with the key N
+- **WHEN** the user creates two tasks in the dialog, reopening it in between, and opens it a third time with the key `N`
+- **THEN** the dialog shows the keep-open hint
+
 ### Requirement: Pin to favorites hint
 
 The plugin SHALL show a hint about "My favorites" when, among the user's last 12 choices of a list or tag
@@ -215,4 +265,14 @@ count as knowing the feature.
 #### Scenario: Already pinned
 - **GIVEN** the list `Archive` is pinned
 - **WHEN** the user switches between `Work` and `Home` many times
+- **THEN** no hint is shown
+
+#### Scenario: Tags in the hint
+- **GIVEN** a long sidebar
+- **WHEN** the user switches between the tags `#work` and `#home` in the sidebar three times
+- **THEN** the hint names “#work” and “#home”
+
+#### Scenario: Old choices expire
+- **GIVEN** a long sidebar
+- **WHEN** the user chooses `Work`, `Home`, `Work`, `Home`, waits 21 minutes, and chooses `Work`, `Home`, `Work`, `Home` again
 - **THEN** no hint is shown

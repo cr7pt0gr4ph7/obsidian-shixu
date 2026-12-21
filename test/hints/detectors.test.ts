@@ -138,9 +138,8 @@ describe("batch actions hint", () => {
     expect(feed(t(), [changed("a", "delete"), ev("batch.entered", {}), changed("c", "delete"), changed("d", "delete")])).toEqual([]);
   });
 
-  it("is known after a batch action on two or more tasks", () => {
-    const k = def("batch-actions").known();
-    expect(feed(k, [ev("batch.action", { action: "delete", count: 1 }), ev("batch.action", { action: "delete", count: 2 })])).toEqual([1]);
+  it("is never retired by using batch mode", () => {
+    expect(def("batch-actions").known).toBeUndefined();
   });
 });
 
