@@ -260,6 +260,73 @@ or when one of its subtasks does; it then appears with its subtasks as usual.
 - While an input method is composing a character, nothing is searched and no key picks a
   suggestion.
 
+## Queries as data
+
+Every query that can be read has a tree form, and every tree has a text form that reads back as
+exactly the same tree. Saved filters, links, commands and other plugins work with the tree; the
+text is how a tree is stored and shown.
+
+- `parseQuery(text)` returns the tree, or the list of problems if the text cannot be read. There
+  is no tree for a query with a mistake in it.
+- `serializeQuery(tree)` returns the canonical text of a tree.
+- `parseQuery(serializeQuery(tree))` equals `tree`, for every valid tree.
+
+The other direction normalizes: different spellings of one query read as the same tree, and
+writing that tree back gives one spelling. `是:重要 [postponed::>2] is:done` becomes
+`is:important postponed:>2 status:done`. Normalizing a canonical text changes nothing.
+
+### Nodes
+
+| Node | Fields | Canonical text |
+| --- | --- | --- |
+| `all` | | The empty query |
+| `and` | `terms` (two or more) | `a b` |
+| `or` | `terms` (two or more) | `a OR b` |
+| `not` | `term` | `-a` |
+| `text` | `value` (not empty, one line) | `invoice`, `"pay invoice"` |
+| `regex` | `source` (a valid regular expression) | `/v\d+/` |
+| `in` | `field`: `title`, `note`, `content` or `line`; `term` | `title:bank`, `line:(ask invoice)` |
+| `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
+| `list` | `by`: `name`, `file` or `path`; `term` (a `text` or `regex`) | `list:Work`, `path:Projects/` |
+| `tag` | `tag`; `nested` | `tag:#work`, `tag:#work/` |
+| `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
+| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue` or `subtask` | `is:important` |
+| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start` or `time` | `has:note` |
+| `number` | `field`: `postponed` or `subtasks`; `value` | `postponed:>2` |
+| `repeat` | `term` (a `text` or `regex`) | `repeat:week` |
+| `date` | `field`: `date`, `start`, `completed` or `created`; `value` | `date:this-week` |
+
+A number value is an exact number, a comparison (`<`, `<=`, `>`, `>=` with a number) or a range.
+
+A date value is a day, a period, a comparison with a day, a range of two days, `none` or `any`. A
+day is a calendar date (`2026-12-31`), an offset from today (`+3d`), a month and day without a year
+(`12/24`) or a named day (`today`, `friday`, `next-friday`, `end-of-month`). Relative values stay
+relative in the tree: `date:this-week` is stored as "this week", not as the dates of the week it
+was typed in, so a saved filter keeps its meaning.
+
+The tree keeps its shape. Parentheses that group terms of the same kind give a nested node:
+`(a b) c` is an `and` holding an `and`, and is written back with its parentheses. Nothing is
+simplified or reordered, and `--a` is a `not` inside a `not`.
+
+### Canonical text
+
+- **Names and values are English.** Chinese names, configured field names, the square-bracket form
+  and `::` are read, but never written.
+- **One spelling per meaning.** `is:done` is written `status:done`, `has:tags` is `has:tag`,
+  `has:subtask` is `has:subtasks`, `date:"next friday"` is `date:next-friday`. `task-todo:call`
+  is `call status:open`, and `task:call` is `call`; when they stand among other terms they are
+  written as a group, `(call status:open)`.
+- **Text is quoted unless it is plain.** A `text` value made only of letters and digits of any
+  script, `_` and `#` is written bare, unless it is the word `OR`. Everything else is written in
+  double quotes, with `\"` and `\\` inside: `"10:30"`, `"-1"`, `"pay invoice"`, `"OR"`. Text
+  with a colon is always quoted, so a stored query cannot change its meaning when an operator is
+  added later.
+- **A phrase is not a node of its own.** `"invoice"` and `invoice` are the same `text`.
+- **Regular expressions** are written between slashes, with `/` inside as `\/`.
+- **Groups.** An `and` or `or` inside another node is written in parentheses, except an `and`
+  directly inside an `or`, which needs none: `a b OR c`. A `not` of a group is `-(a b)`.
+- **Spacing.** Terms are separated by one space, with none at the start or end.
+
 ## Differences from Obsidian
 
 | Obsidian | In Shixu |
