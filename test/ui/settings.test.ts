@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, setup, text } from "./harness";
+import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
 const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" };
@@ -723,6 +724,72 @@ describe("settings", () => {
     });
   });
 
+  describe("quirks and workarounds", () => {
+    const NAME = "Keep suggestion popups in place";
+
+    // @tg: verifies:: [[openspec:settings#Quirks and workarounds#Quirks section]]
+    it("has a described Quirks & workarounds section after Quick add parsing, with stable popups on everywhere", async () => {
+      const { stableSuggestPopups: _, ...settings } = BASE_SETTINGS;
+      const h = await setup({ files: { Home: "" }, rawData: settings });
+      const t = settingsTab(h);
+      const headings = t.headings();
+      const i = headings.indexOf("Quick add parsing");
+      expect(headings.slice(i, i + 2)).toEqual(["Quick add parsing", "Quirks & workarounds"]);
+      expect(headings.at(-1)).toBe("Help & quick syntax");
+      const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Quirks & workarounds")!;
+      expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
+      expect(section(t.el, "Quirks & workarounds")).toEqual([NAME]);
+      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("suggestions");
+      const select = t.select(NAME);
+      expect([...select.options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
+      expect(select.value).toBe("on");
+      expect(h.settings.stableSuggestPopups).toBe("on");
+      expect(stableSuggestPopups()).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quirks and workarounds#Turning off stable suggestion popups]]
+    it("turns the stable popup placement off at once and keeps it off after a restart", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.change(settingsTab(h).select(NAME), "off");
+      expect(h.saved.stableSuggestPopups).toBe("off");
+      expect(stableSuggestPopups()).toBe(false);
+      setStableSuggestPopups("on");
+      await h.restart();
+      expect(stableSuggestPopups()).toBe(false);
+      expect(settingsTab(h).select(NAME).value).toBe("off");
+      await h.change(settingsTab(h).select(NAME), "on");
+      expect(stableSuggestPopups()).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quirks and workarounds#Stable suggestion popups per device]]
+    it.each([
+      ["desktop", false, true],
+      ["desktop", true, false],
+      ["mobile", false, false],
+      ["mobile", true, true],
+      ["on", true, true],
+      ["off", false, false],
+    ] as const)("with %s, on a mobile device: %s, popups keep their place: %s", async (choice, mobile, stable) => {
+      const was = Platform.isMobile;
+      Platform.isMobile = mobile;
+      try {
+        await setup({ files: { Home: "" }, settings: { stableSuggestPopups: choice } });
+        expect(stableSuggestPopups()).toBe(stable);
+      } finally {
+        Platform.isMobile = was;
+      }
+    });
+
+    it.each([
+      [true, "on"],
+      [false, "off"],
+      ["sometimes", "on"],
+    ] as const)("reads a saved %s as %s", async (saved, choice) => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, stableSuggestPopups: saved } });
+      expect(h.settings.stableSuggestPopups).toBe(choice);
+    });
+  });
+
   describe("customizations", () => {
     const NAME = "Click selects only one task in batch mode";
     const ANIMATION = "Animate checking a task";
@@ -1283,6 +1350,7 @@ describe("settings", () => {
         "list:",
         "group:Markdown fields",
         "group:Quick add parsing",
+        "group:Quirks & workarounds",
         "group:Help & quick syntax",
       ]);
       for (const group of defs) {

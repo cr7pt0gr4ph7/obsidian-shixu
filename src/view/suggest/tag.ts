@@ -1,10 +1,11 @@
-import { AbstractInputSuggest, App } from "obsidian";
+import { App } from "obsidian";
+import { StableInputSuggest } from "./placement";
 import { TaskStore } from "../../store";
 
 const TAG_SEPARATOR = /[\s,，]/;
 
 // @tg: implements:: [[openspec:task-detail#Tag suggestions]] {reviewed: "fp:47b7703e3080"}
-export class TagSuggest extends AbstractInputSuggest<string> {
+export class TagSuggest extends StableInputSuggest<string> {
   private isOpen = false;
   private lastSelectEvent: Event | null = null;
 

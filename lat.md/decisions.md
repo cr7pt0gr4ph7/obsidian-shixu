@@ -1220,3 +1220,29 @@ Setting `width` and `flex-basis` on the sidebar inline: the drawer's stylesheet 
 </option>
 
 - motivated_by:: [[view#Sidebar]] {weight: primary}
+
+## Suggestion popups keep their place
+
+An open suggestion popup keeps the side of its input and the horizontal position it opened with, and moves only when it no longer fits there.
+
+Obsidian places the popup anew for every change of the suggestions. A long list opened above an input low in the window jumped below it once typing filtered it short enough to fit there, and a popup pushed left by the window edge shifted back as it got narrower. `StableInputSuggest` overrides Obsidian's internal `reposition(rect)`, which `open()` and scrolling call, with the same rule for the first placement and a remembered side and offset afterwards; the remembered placement is cleared when the popup closes. Without the internal members, or for right-to-left text, Obsidian's own placement is used. Because it depends on Obsidian internals, a setting under "Quirks & workarounds" turns it off, on all devices or only on desktop or mobile.
+
+<option outcome="chosen">
+
+Keep the first placement while it fits: the popup's anchored edge (the top below the input, the bottom above it) stays put, so only its far edge moves while typing.
+
+</option>
+
+<option outcome="rejected">
+
+Correcting the popup after `open()` returns: scrolling calls `reposition()` directly, so the popup would still jump while the drawer scrolls.
+
+</option>
+
+<option outcome="rejected">
+
+A fixed height for the popup: short lists would leave an empty box, and it would still flip when the list does not fit below.
+
+</option>
+
+- motivated_by:: [[view#Suggestion popups]] {weight: primary}

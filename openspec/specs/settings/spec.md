@@ -232,6 +232,27 @@ search, mouse/touch actions and keyboard shortcuts.
 - **WHEN** the user scrolls to the end of the settings tab
 - **THEN** a "Help & quick syntax" section explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
 
+### Requirement: Quirks and workarounds
+
+After "Quick add parsing" and before "Help & quick syntax", the settings SHALL have a "Quirks & workarounds"
+section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
+suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
+"Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
+"Click selects only one task in batch mode", taking effect for the next popup without reopening the view.
+
+#### Scenario: Quirks section
+- **WHEN** the user opens the settings tab
+- **THEN** a described "Quirks & workarounds" section follows "Quick add parsing", with "Keep suggestion popups in place" set to "On"
+
+#### Scenario: Turning off stable suggestion popups
+- **WHEN** the user sets "Keep suggestion popups in place" to "Off"
+- **THEN** suggestion popups are placed by Obsidian again for every change of their suggestions
+- **AND** the setting is still "Off" after Obsidian restarts
+
+#### Scenario: Stable suggestion popups per device
+- **GIVEN** "Keep suggestion popups in place" is "Desktop only"
+- **THEN** suggestion popups keep their place in Obsidian for desktop, and are placed by Obsidian in its mobile app
+
 ### Requirement: View preferences
 
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section

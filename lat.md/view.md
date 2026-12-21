@@ -250,6 +250,14 @@ The list chip of an "Add task" field on a day card is the same input; after any 
 - defines:: [[openspec:new-task-dialog#List input]]
 - defines:: [[openspec:task-lists#Word-by-word list matching]]
 
+## Suggestion popups
+
+The suggestions of the list, tag and folder inputs open in Obsidian's popup, below the input if they fit, else above, else on the side with more room.
+
+While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off on all or some devices. Code: [[src/view/suggest/placement.ts#StableInputSuggest]], [[src/view/suggest/placement.ts#layoutSuggest]].
+
+- defines:: [[openspec:main-view#Stable suggestion popups]]
+
 ## Filters
 
 Ways to narrow the shown tasks. Search and the tag and list filters apply to every board; the list boards add quick filters, the matrix its own filter bar; "Hide completed" hides closed tasks.

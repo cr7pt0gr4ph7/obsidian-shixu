@@ -322,9 +322,13 @@
       "zh": "Chinese (中文)"
     },
     "quickAddLine": "{{label}}: {{items}}",
+    "quirksDesc": "Workarounds for Obsidian behavior that gets in the way. Turn one off if it causes problems with your Obsidian version or theme.",
+    "quirksHeading": "Quirks & workarounds",
     "setCreatedDate": "Set creation date on new tasks",
     "setCreatedDateDesc": "When enabled, newly created tasks get the creation date, written before the other dates, e.g. <code>➕ 2026-02-08</code>. This also applies to the next occurrence of a repeating task. Existing tasks are not changed.",
     "sortOrderDesc": "Priority first: importance/urgency, then due date. Date first: due date, then importance/urgency. Manual: drag-and-drop order.",
+    "stableSuggestPopups": "Keep suggestion popups in place",
+    "stableSuggestPopupsDesc": "Where it is on, the popup of a field with suggestions (lists, tags, folders) stays above or below the field where it opened while you type, and keeps its horizontal position; it only moves when it no longer fits there. Elsewhere Obsidian places the popup anew for every key, so it can jump from above the field to below it.",
     "storeListAppearanceInFrontmatter": "Store list appearance in frontmatter",
     "storeListAppearanceInFrontmatterDesc": "Write the color and icon chosen under \"Icon & color\" into the list file's frontmatter (using the property names above), so they stay with the file when it is copied, synced or renamed, and read them from there. When off, they are kept in the plugin's settings only, list files are never changed for them, and the icon and color properties in list files are ignored. Switching does not rewrite or move existing values.",
     "taskFolder": "Task folder",
