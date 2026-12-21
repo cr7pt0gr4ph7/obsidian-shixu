@@ -7,17 +7,18 @@
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { groupRowIds } from "../task/group";
-  import { listDropTarget } from "../task/dragDrop";
+  import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:3bf88d8d1845"}
+  // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:b67fbcf174b7"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {
@@ -95,8 +96,9 @@
         ></span>
       </div>
       {#if !collapsed}
-        <div class="sx-list-sec-body">
-          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
+        <div class="sx-list-sec-body" {@attach !ctx.batchMode && orderedBody(ctx, listBodyDrop(ctx, l.name))}>
+          {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
+          <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} addRow={ctx.batchMode ? undefined : addRow} />
         </div>
       {/if}
     </div>

@@ -183,24 +183,66 @@ describe("main view", () => {
   });
 
   describe("header", () => {
+    // @tg: verifies:: [[openspec:main-view#Header stays on one line#Menu button before the phone header]]
+    it("shows ⋯ and keeps search, date navigation and day spans in the collapse step before the phone header", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      // what fitLayout() sets when the header's third breakpoint doesn't fit but its fourth does (jsdom has no layout)
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more");
+      const shown = (el: Element | null) => !!el && css(el).display !== "none";
+      const navTexts = h.$$(".sx-nav > button", h.header).filter(shown).map((b) => text(b));
+      expect(navTexts).toEqual(["‹", "Today", "›"]);
+      expect(shown(h.$(".sx-seg-group", h.header))).toBe(true);
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
+      expect(shown(h.$(".sx-mobile-more-btn", h.header))).toBe(true);
+      expect(shown(h.$(".sx-header-add", h.header))).toBe(true);
+      for (const sel of [".sx-collapsible", ".sx-undo-btn", ".sx-view-toggles", ".sx-mobile-search-btn", ".sx-mobile-menu-btn"])
+        for (const el of h.$$(sel, h.header)) expect(shown(el), sel).toBe(false);
+      expect(h.$(".sx-undo-btn", h.header)).not.toBeNull();
+      // the full menu, as on a phone
+      await h.click(h.$(".sx-mobile-more-btn", h.header)!);
+      const titles = h.menu.titles().filter(Boolean);
+      for (const t of ["Previous day", "Back to today", "Next day", "Today only", "Copy daily report", "Batch edit"]) expect(titles).toContain(t);
+      expect(titles.some((t) => t.startsWith("Undo"))).toBe(true);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Header#Header of My day]]
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       const nav = h.$$(".sx-header .sx-nav > button, .sx-header .sx-nav .sx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Batch", "Groups"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Report", "Priority first", "Groups", "Batch"]);
       expect(h.$(".sx-header .sx-search")).not.toBeNull();
-      expect(text(h.$(".sx-header .sx-toggle"))).toBe("Hide completed");
+      expect(h.$(".sx-header .sx-hide-done-btn")?.getAttribute("aria-label")).toBe("Show completed");
       expect(h.$(".sx-header .sx-header-add")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Undo button]]
-    it("shows Undo with the step's label as tooltip after completing a task", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+    it("shows Undo with its icon and label after completing a task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       expect(h.$(".sx-undo-btn")).toBeNull();
       await h.click(h.$(".sx-circle", h.row("a"))!);
       const undo = h.$(".sx-undo-btn")!;
+      // icon and label, between Groups and Batch
       expect(text(undo)).toBe("Undo");
-      expect(undo.title).toBe('complete "a" (Ctrl+Z)');
+      expect(h.$(".sx-btn-ic", undo)).not.toBeNull();
+      expect(css(h.$(".sx-btn-label", undo)!).display).not.toBe("none");
+      expect(undo.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
+      const nav = h.$$(".sx-header .sx-nav > button").map((b) => text(b));
+      expect(nav.slice(-3)).toEqual(["Groups", "Undo", "Batch"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header stays on one line#Narrow pane]]
+    it("collapses Undo to its icon together with Groups and Batch", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      // what fitLayout() sets when only the header's second breakpoint fits (jsdom has no layout)
+      h.header.classList.add("sx-cmp-btns");
+      for (const sel of [".sx-undo-btn", ".sx-groups-btn"]) {
+        const btn = h.$(sel, h.header)!;
+        expect(css(btn).display, sel).not.toBe("none");
+        expect(css(h.$(".sx-btn-label", btn)!).display, sel).toBe("none");
+      }
+      expect(h.$(".sx-undo-btn", h.header)!.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
     });
 
     // @tg: verifies:: [[openspec:main-view#Header]]
@@ -209,7 +251,7 @@ describe("main view", () => {
       const navTexts = () => h.$$(".sx-header .sx-nav > button").map((b) => text(b));
 
       await h.click(h.railItem("All"));
-      expect(navTexts()).toEqual(["Board", "Priority first", "Batch", "Groups"]);
+      expect(navTexts()).toEqual(["Board", "Priority first", "Groups", "Batch"]);
 
       await h.click(h.railItem("My month"));
       expect(h.$(".sx-title")?.textContent).toBe("Dec 2026");
@@ -249,9 +291,9 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of All]]
-    it("shows the layout switch, sort, Batch and Groups, but no date navigation or report buttons, in All", async () => {
+    it("shows the layout switch, sort, Groups and Batch, but no date navigation or report buttons, in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Batch", "Groups"]);
+      expect(h.$$(".sx-header .sx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Groups", "Batch"]);
       expect(h.queryByText(".sx-header button", "‹")).toBeNull();
       expect(h.queryByText(".sx-header button", "Report")).toBeNull();
     });
@@ -288,7 +330,8 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       await h.click(h.railItem("All"));
       expect(h.$(".sx-header-right .sx-search")).not.toBeNull();
-      expect(text(h.$(".sx-header-right .sx-toggle"))).toBe("Hide completed");
+      expect(h.$(".sx-header-right .sx-hide-done-btn")).not.toBeNull();
+      expect(h.$(".sx-header-right .sx-row-tags-btn")).not.toBeNull();
       await h.click(h.$(".sx-header-add")!);
       expect(h.modal.titleEl.textContent).toBe("New task");
       h.modal.close();
@@ -299,7 +342,14 @@ describe("main view", () => {
       await h.click(h.railItem("Memos"));
       expect(h.$$(".sx-header-right .sx-search")).toHaveLength(1);
       expect(h.$(".sx-header-right .sx-toggle")).toBeNull();
+      expect(h.$(".sx-header-right .sx-view-toggles")).toBeNull();
       expect(h.$(".sx-header-right .sx-header-add")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header search and toggles#No lists button where rows name no list]]
+    it("shows the Hide completed and tags buttons but no lists button in All", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      expect(h.$$(".sx-header .sx-view-toggles button").map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#Plus opens New task]]
@@ -313,6 +363,7 @@ describe("main view", () => {
     it("shows Completed only instead of Hide completed in My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "month" } });
       expect(h.$$(".sx-header .sx-toggle").map((t) => text(t))).toEqual(["Completed only"]);
+      expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#Memos header]]
@@ -457,13 +508,13 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] open 📅 2026-12-05\n- [x] closed 📅 2026-12-05 ✅ 2026-12-05" } });
       await h.click(h.railItem("All"));
       expect(h.titles()).toEqual(["open"]);
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       expect(h.saved.hideDoneByView).toMatchObject({ tasks: false, plan: true });
       await h.click(h.$(".sx-done-head")!);
       expect(h.titles()).toEqual(["open", "closed"]);
 
       await h.click(h.railItem("My day"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["open"]);
     });
 
@@ -510,7 +561,7 @@ describe("main view", () => {
         files: { Home: "- [ ] Open\n- [x] Done ✅ 2026-12-04\n- [-] Call back ❌ 2026-12-04" },
         settings: { defaultSection: "list" },
       });
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["Open"]);
       expect(h.$(".sx-done-head")).toBeNull();
     });
@@ -520,22 +571,22 @@ describe("main view", () => {
       const h = await setup({ rawData: { folder: "Shixu/Tasks" }, files: { Home: "- [ ] a" } });
       for (const section of ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "My day", "My week"]) {
         await h.click(h.railItem(section));
-        expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked, section).toBe(true);
+        expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed"), section).toBe("false");
       }
     });
 
     // @tg: verifies:: [[openspec:main-view#Hide completed tasks#Shared within a group]]
     it("shares the toggle between My day and My week, but not with All", async () => {
       const h = await setup({ files: { Home: "- [ ] open 📅 2026-12-05\n- [x] closed 📅 2026-12-05 ✅ 2026-12-05" } });
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       expect(h.titles(h.$(".sx-day-card-body")!)).toContain("closed");
 
       await h.click(h.railItem("My week"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(false);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
       expect(h.titles()).toContain("closed");
 
       await h.click(h.railItem("All"));
-      expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(true);
+      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("false");
       expect(h.titles()).toEqual(["open"]);
     });
 
@@ -976,15 +1027,15 @@ describe("main view", () => {
       const h = await setup({ files: FILES });
       const tag = h.$(".sx-task-tag", h.row("a"))!;
       const list = h.$(".sx-task-list", h.row("a"))!;
-      expect(tag.title).toBe("Show only tasks tagged with #x");
-      expect(list.title).toBe("Show only tasks from Home");
+      expect(tag.getAttribute("aria-label")).toBe("Show only tasks tagged with #x");
+      expect(list.getAttribute("aria-label")).toBe("Show only tasks from Home");
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", ctrlKey: true }));
       await settle();
-      expect(tag.title).toBe("Show only tasks not tagged with #x");
-      expect(list.title).toBe("Show only tasks not from Home");
+      expect(tag.getAttribute("aria-label")).toBe("Show only tasks not tagged with #x");
+      expect(list.getAttribute("aria-label")).toBe("Show only tasks not from Home");
       window.dispatchEvent(new KeyboardEvent("keyup", { key: "Control" }));
       await settle();
-      expect(tag.title).toBe("Show only tasks tagged with #x");
+      expect(tag.getAttribute("aria-label")).toBe("Show only tasks tagged with #x");
     });
 
     // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Cmd on macOS]]
@@ -1064,7 +1115,7 @@ describe("main view", () => {
       ];
       h.ctx.query = "report";
       await settle();
-      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => [text(el), el.title])).toEqual([
+      expect(h.$$(".sx-filterbar .sx-filter-pill").map((el) => [text(el), el.getAttribute("aria-label")])).toEqual([
         ["-#x ×", "Remove '-#x' filter"],
         ["Work ×", "Remove 'Work' filter"],
         ['"report" ×', "Remove 'report' filter"],
@@ -1075,8 +1126,8 @@ describe("main view", () => {
     it("gives the active tag pill of the list boards a tooltip", async () => {
       const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b #y" }, settings: { defaultSection: "list" } });
       await h.click(h.byText(".sx-filter-pill", "#x"));
-      expect(h.byText(".sx-filter-pill", "#x").title).toBe("Remove '#x' filter");
-      expect(h.byText(".sx-filter-pill", "#y").title).toBe("");
+      expect(h.byText(".sx-filter-pill", "#x").getAttribute("aria-label")).toBe("Remove '#x' filter");
+      expect(h.byText(".sx-filter-pill", "#y").getAttribute("aria-label")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Filter pills#List pill in the list boards]]
@@ -1108,7 +1159,7 @@ describe("main view", () => {
       const btn = clearAll(h);
       expect(btn.previousElementSibling).toBeNull();
       expect(btn.disabled).toBe(false);
-      expect(btn.title).toBe("Remove all filters");
+      expect(btn.getAttribute("aria-label")).toBe("Remove all filters");
       expect(h.$(".sx-filter-clear-idle", btn)!.dataset.icon).toBe("filter");
       expect(h.$(".sx-filter-clear-hover", btn)!.dataset.icon).toBe("filter-x");
       await h.click(btn);
@@ -1157,7 +1208,7 @@ describe("main view", () => {
       expect([idle.visibility, hover.visibility]).toEqual(["visible", "hidden"]);
       expect([idle.display, hover.display]).toEqual(["flex", "flex"]);
       expect([idle.gridArea, hover.gridArea]).toEqual([idle.gridArea, idle.gridArea]);
-      expect(clearAll(h).title).toBe("");
+      expect(clearAll(h).getAttribute("aria-label")).toBeNull();
       await h.click(h.byText(".sx-filter-pill", "#x"));
       expect(clearAll(h).disabled).toBe(false);
     });
@@ -1341,6 +1392,21 @@ describe("main view", () => {
       await h.press("z", mods, h.root);
       expect(h.lines("Home")).toEqual(["- [ ] keep 📅 2026-12-05", "- [ ] gone 📅 2026-12-05"]);
       expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["keep", "gone"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Undo right after completing from the checkbox]]
+    it("undoes completing a task from its checkbox with Ctrl+Z while nothing has the focus", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, open: false });
+      await h.runCommand("Open My day");
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home")[0]).toBe("- [x] a 📅 2026-12-05 ✅ 2026-12-05");
+      // the completed row and its checkbox are gone: the focus is on the page's body, outside the view
+      (document.activeElement as HTMLElement | null)?.blur();
+      const ev = new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(ev);
+      await settle();
+      expect(ev.defaultPrevented).toBe(true);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Keys in a text field]]
@@ -1800,7 +1866,7 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09 [order::1]" }, settings: { defaultSection: "week" }, now: "2026-12-07T10:00" });
       const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"))!;
       const head = h.$(".sx-day-card-head", card)!;
-      expect(h.$$("button", head).map((b) => b.title)).toEqual(["Reset manual order", expect.stringContaining("New task")]);
+      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Reset manual order", expect.stringContaining("New task")]);
       expect(h.$(".sx-col-more", head)).toBeNull();
       await h.contextmenu(head);
       expect(h.menu.titles()).toEqual(["New task", "Reset manual order"]);
@@ -1811,38 +1877,38 @@ describe("main view", () => {
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Header plus names N]]
     it("names N in the tooltip of the header's plus button", async () => {
       const h = await setup({ files: { Home: "" } });
-      expect((h.$(".sx-header-add") as HTMLButtonElement).title).toBe("New task (N)");
+      expect((h.$(".sx-header-add") as HTMLButtonElement).getAttribute("aria-label")).toBe("New task (N)");
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Header and board controls]]
     it("names the shortcuts of Undo, search, Exit batch, Back to 2×2 and the memo preview", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b !!" }, settings: { defaultSection: "list" } });
       await h.click(h.$(".sx-circle", h.row("a"))!);
-      expect((h.$(".sx-undo-btn") as HTMLButtonElement).title).toBe('complete "a" (Ctrl+Z)');
-      expect((h.$(".sx-header .sx-search") as HTMLInputElement).title).toBe("Search (/)");
-      expect((h.$(".sx-mobile-search-btn") as HTMLButtonElement).title).toBe("Search (/)");
-      expect(h.$$(".sx-header button").map((b) => b.title)).toContain("New task (N)");
+      expect((h.$(".sx-undo-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
+      expect((h.$(".sx-header .sx-search") as HTMLInputElement).getAttribute("aria-label")).toBe("Search (/)");
+      expect((h.$(".sx-mobile-search-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Search (/)");
+      expect(h.$$(".sx-header button").map((b) => b.getAttribute("aria-label"))).toContain("New task (N)");
 
       await h.click(h.button("Batch"));
-      expect(h.button("Exit batch").title).toBe("Exit batch (Esc)");
+      expect(h.button("Exit batch").getAttribute("aria-label")).toBe("Exit batch (Esc)");
 
       await h.click(h.railItem("Matrix"));
       await h.click(h.$(".sx-quad-zoom")!);
-      expect(h.$(".sx-quad-zoom")!.title).toBe("Back to 2×2 (Esc)");
+      expect(h.$(".sx-quad-zoom")!.getAttribute("aria-label")).toBe("Back to 2×2 (Esc)");
 
       const m = await setup({ files: { Home: "", [`${MEMOS}/a.md`]: "hello" }, settings: { defaultSection: "memo" } });
       await m.click(m.$$(".sx-memo-item")[0]);
       const preview = m.$$(".sx-memo-head button")[0];
-      expect(preview.title).toBe("Preview (Ctrl+E)");
+      expect(preview.getAttribute("aria-label")).toBe("Preview (Ctrl+E)");
       await m.click(preview);
-      expect(m.$$(".sx-memo-head button")[0].title).toBe("Edit (Ctrl+E)");
+      expect(m.$$(".sx-memo-head button")[0].getAttribute("aria-label")).toBe("Edit (Ctrl+E)");
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Dialog buttons]]
     it("names Escape on Cancel and Enter on the confirming button of dialogs", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
       const entry = (name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
-      const titles = () => [...h.modal.contentEl.querySelectorAll<HTMLButtonElement>(".sx-modal-btns button")].map((b) => b.title);
+      const titles = () => [...h.modal.contentEl.querySelectorAll<HTMLButtonElement>(".sx-modal-btns button")].map((b) => b.getAttribute("aria-label"));
 
       await h.contextmenu(entry("Work"));
       await h.chooseMenu("Rename list");
@@ -1856,7 +1922,7 @@ describe("main view", () => {
 
       await h.click(h.$(".sx-list-ic", h.$$(".sx-list-section > .sx-list-sec-head").find((e) => text(e).includes("Work")))!);
       expect(h.modal.titleEl.textContent).toBe("List appearance");
-      expect(titles()).toEqual(["Cancel (Esc)", ""]);
+      expect(titles()).toEqual(["Cancel (Esc)", null]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Cmd on macOS]]
@@ -1867,7 +1933,7 @@ describe("main view", () => {
       try {
         await h.click(h.$(".sx-header-add")!);
         await h.advance(30);
-        expect(h.button("Create task", h.modal.contentEl).title).toBe("Create task (Cmd+Enter)");
+        expect(h.button("Create task", h.modal.contentEl).getAttribute("aria-label")).toBe("Create task (Cmd+Enter)");
       } finally {
         platform.isMacOS = false;
       }

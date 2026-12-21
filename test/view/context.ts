@@ -1,4 +1,5 @@
 // A view context over an in-memory task store, for component tests
+import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, type ShixuSettings } from "../../src/settings";
 import { parseMarkdown, TaskStore, type ListInfo } from "../../src/store";
 import { ShixuViewContext } from "../../src/view/context.svelte";
@@ -9,12 +10,14 @@ export function makeContext(lists: Record<string, string>, settings: Partial<Shi
   const written = new Map<string, string>();
   const app = {
     vault: {
-      getAbstractFileByPath: () => null,
+      // Files the store has written exist from then on, so its next saves find them
+      getAbstractFileByPath: (p: string) => (written.has(p) ? Object.assign(new TFile(), { path: p }) : null),
+      read: async (f: { path: string }) => written.get(f.path) ?? "",
       getMarkdownFiles: () => [],
       createFolder: async () => {},
       create: async (p: string, t: string) => void written.set(p, t),
       modify: async (f: { path: string }, t: string) => void written.set(f.path, t),
-      process: async (f: { path: string }, fn: (t: string) => string) => void written.set(f.path, fn("")),
+      process: async (f: { path: string }, fn: (t: string) => string) => void written.set(f.path, fn(written.get(f.path) ?? "")),
     },
     workspace: { openLinkText: async () => {}, getLeaf: () => ({ openFile: async () => {} }) },
     metadataCache: { getFirstLinkpathDest: () => null },

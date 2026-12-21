@@ -1,0 +1,221 @@
+description: The quick-add scenarios that mix English and Chinese keywords, one group per scenario
+languages: [zh, en]
+
+groups:
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Relative dates]]
+  - name: Relative dates
+    cases:
+      - input: [today, 今天]
+        expect: { due: 2026-12-05 }
+      - input: [tomorrow, tmr, 明天]
+        expect: { due: 2026-12-06 }
+      - input: [day after tomorrow, 后天]
+        expect: { due: 2026-12-07 }
+      - input: [in 3 days, 大后天]
+        expect: { due: 2026-12-08 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Weekend on a Saturday]]
+  - name: Weekend on a Saturday
+    cases:
+      - input: [weekend, this weekend, 周末, 本周末, 这周末]
+        expect: { due: 2026-12-05 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#This weekend on a Sunday]]
+  - name: This weekend on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [this weekend, 本周末, 这周末]
+        expect: { due: 2026-12-06 }
+      - input: [weekend, 周末]
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#This weekend on a weekday]]
+  - name: This weekend on a weekday
+    today: 2026-12-09
+    cases:
+      - input: [this weekend, 本周末, 这周末, weekend]
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Weekend on a weekday]]
+  - name: Weekend on a weekday
+    today: 2026-12-09
+    cases:
+      - input: weekend
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Saturday]]
+  - name: Next and coming weekend on a Saturday
+    cases:
+      - input: [next weekend, 下周末, 下个周末, coming weekend, next saturday]
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a weekday]]
+  - name: Next and coming weekend on a weekday
+    today: 2026-12-09
+    cases:
+      - input: [next weekend, 下周末, 下个周末, next saturday]
+        expect: { due: 2026-12-19 }
+      - input: coming weekend
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Next and coming weekend on a Sunday]]
+  - name: Next and coming weekend on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [next weekend, 下周末, coming weekend, weekend]
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#End of month in Chinese]]
+  - name: End of month in Chinese
+    cases:
+      - input: [end of month, 月底]
+        expect: { due: 2026-12-31 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Weekdays]]
+  - name: Weekdays
+    cases:
+      - input: 周五
+        expect: { due: 2026-12-11 }
+      - input: 下周一
+        expect: { due: 2026-12-07 }
+      - input: monday
+        expect: { due: 2026-12-07 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Today's weekday]]
+  - name: Today's weekday
+    cases:
+      - input: [saturday, 周六]
+        expect: { due: 2026-12-05 }
+      - input: [next saturday, 下周六, coming saturday]
+        expect: { due: 2026-12-12 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#This and Chinese variants]]
+  - name: This and Chinese variants
+    cases:
+      - input: [this friday, friday, 本周五]
+        expect: { due: 2026-12-11 }
+      - input: [星期天, 周天, 周日]
+        expect: { due: 2026-12-06 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday in the middle of the week]]
+  - name: Next weekday in the middle of the week
+    today: 2026-12-09
+    cases:
+      - input: [next friday, 下周五]
+        expect: { due: 2026-12-18 }
+      - input: [next monday, 下周一]
+        expect: { due: 2026-12-14 }
+      - input: [friday, this friday, coming friday]
+        expect: { due: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Next weekday on a Sunday]]
+  - name: Next weekday on a Sunday
+    today: 2026-12-06
+    cases:
+      - input: [next monday, 下周一]
+        expect: { due: 2026-12-07 }
+      - input: next sunday
+        expect: { due: 2026-12-13 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates#Coming weekday on that weekday]]
+  - name: Coming weekday on that weekday
+    today: 2026-12-11
+    cases:
+      - input: coming friday
+        expect: { due: 2026-12-18 }
+      - input: [friday, this friday]
+        expect: { due: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Numeric dates#Numeric forms]]
+  - name: Numeric forms
+    cases:
+      - input: ["2026-12-09", 12/9, 12月9日, 12月9号]
+        expect: { due: 2026-12-09 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Times#Noon and midnight in English]]
+  - name: Noon and midnight in English
+    cases:
+      - input: 12 pm
+        expect: { time: "12:00" }
+      - input: 12am
+        expect: { time: "00:00" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Times#English times]]
+  - name: English times
+    cases:
+      - input: "9:30am"
+        expect: { time: "09:30" }
+      - input: [3 p.m., 3pm]
+        expect: { time: "15:00" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Times#Chinese times]]
+  - name: Chinese times
+    cases:
+      - input: 9点
+        expect: { time: "09:00" }
+      - input: 9点半
+        expect: { time: "09:30" }
+      - input: 9点15分
+        expect: { time: "09:15" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Times#Period words]]
+  - name: Period words
+    cases:
+      - input: 下午3点
+        expect: { time: "15:00" }
+      - input: 傍晚6点
+        expect: { time: "18:00" }
+      - input: 中午1点
+        expect: { time: "13:00" }
+      - input: 中午12点
+        expect: { time: "12:00" }
+      - input: 中午6点
+        expect: { time: "06:00" }
+      - input: 凌晨2点
+        expect: { time: "02:00" }
+      - input: 上午9点
+        expect: { time: "09:00" }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Repeat rules#Single-period keywords]]
+  - name: Single-period keywords
+    cases:
+      - input: [daily, every day]
+        expect: { repeat: every day }
+      - input: [weekdays, every weekday, 工作日, 每个工作日]
+        expect: { repeat: every weekday }
+      - input: weekly
+        expect: { repeat: every week }
+      - input: monthly
+        expect: { repeat: every month }
+      - input: [yearly, 每年]
+        expect: { repeat: every year }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Repeat rules#English intervals]]
+  - name: English intervals
+    cases:
+      - input: every 3 days
+        expect: { repeat: every 3 days }
+      - input: every 2 years
+        expect: { repeat: every 2 years }
+      - input: 每3个月
+        expect: { repeat: every 3 months }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Repeat rules#Interval of one]]
+  - name: Interval of one
+    cases:
+      - input: [x every 1 week, x 每1周]
+        expect: { title: x, repeat: every week }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Priority#Single flags]]
+  - name: Single flags
+    cases:
+      - input: [important, 重要]
+        expect: { important: true }
+      - input: [urgent, 紧急]
+        expect: { urgent: true }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Priority#Combined keywords]]
+  - name: Combined keywords
+    cases:
+      - input: [important and urgent, urgent and important, 重要且紧急, 紧急且重要]
+        expect: { important: true, urgent: true }

@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; they are the only state outside the v
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (default view, folders, sort order, auto-postpone, created dates), Markdown fields and format, quick-add languages and customizations of input handling.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown fields and format, quick-add languages, input customizations and workarounds of Obsidian quirks.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
@@ -22,12 +22,21 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Quick add settings and help]]
 - defines:: [[openspec:settings#Customizations]]
 - defines:: [[openspec:settings#Markdown field settings]]
+- defines:: [[openspec:settings#Quirks and workarounds]]
 
-"Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view.
+"Markdown fields" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options stay on the main page, followed by "Store list appearance in frontmatter" and, last, "Set creation date on new tasks".
+
+Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`, which only settings descriptions may contain, and the tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
+
+"Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once. The third, "Fill checked batch checkboxes in the list color" ("On" by default), chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Shixu view#Task row]]); a change redraws the open view. All three are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only; the first two are read at click time.
+
+It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
+
+"Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 
 ### List property names
 
-The names of the frontmatter properties that hold a list's icon and color, under "Markdown fields". They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
+The names of the frontmatter properties that hold a list's icon and color, on the "Field names" page. They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
 
 A name must not contain `:` or a line break, start with `#` or `-`, or equal the other one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
 
@@ -35,7 +44,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal the
 
 ### Storing the list appearance
 
-The toggle "Store list appearance in frontmatter" at the end of "Markdown fields", off by default. It decides whether list colors and icons live in the list files or in the settings only.
+The toggle "Store list appearance in frontmatter" near the end of "Markdown fields", off by default. It decides whether list colors and icons live in the list files or in the settings only.
 
 Switching it rewrites no file and moves no value. See [[decisions#List appearance in the frontmatter]].
 
@@ -49,15 +58,31 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
+### Contexts
+
+The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
+
+How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[src/contexts.ts#validContextSort]]).
+
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[src/contexts.ts#normalizeContexts]]), and reads the choice with [[src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+
 ### View preferences
 
 Layout choices made in the view itself and saved as settings so they survive restarts: sort mode, "Hide completed", the "All" layout, the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
 
 The settings also keep automatic list colors, and colors and icons saved by earlier versions as a fallback (see [[data-model#List#List appearance]]).
 
-The "Groups" toggle of the list boards is saved the same way.
+The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards.
 
 - defines:: [[openspec:settings#View preferences]]
+
+### Settings changed outside the plugin
+
+When a sync service or another device changes `data.json`, Obsidian calls the plugin's `onExternalSettingsChange` hook and the plugin loads the file again without a restart.
+
+[[src/main.ts#ShixuPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[src/settings-view.ts#ShixuSettingTab#refreshIfShown]] redraws the settings tab while it is open.
+
+- defines:: [[openspec:settings#Settings changed outside the plugin]]
 
 ## Initial settings
 
@@ -80,7 +105,7 @@ A vault that used Shixu before its English defaults existed: the settings file h
 
 ## Interface language
 
-Chinese when Obsidian's language starts with `zh`, English otherwise, decided once when the plugin loads. It sets all texts, date formats and the defaults for folders, field names and the "Inbox" list.
+By default Chinese when Obsidian's language starts with `zh`, English otherwise, decided once when the plugin loads. It sets all texts, date formats and the defaults for folders, field names and the "Inbox" list.
 
 The quick-add languages are a separate setting: a user with an English interface can still type Chinese keywords.
 
@@ -89,3 +114,16 @@ The quick-add languages are a separate setting: a user with an English interface
 - defines:: [[openspec:localization#Language-dependent defaults]]
 - defines:: [[openspec:localization#Language-aware text measures]]
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
+
+### Language setting
+
+"Language", the first entry under "General", overrides Obsidian's language: "Same as Obsidian (English)" (the default, naming the language it stands for), "English" or "中文", each language named in itself.
+
+It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[src/main.ts#ShixuPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
+
+Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
+
+Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[src/i18n.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
+
+- defines:: [[openspec:localization#Language setting]]
+- defines:: [[openspec:settings#General settings]]

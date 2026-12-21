@@ -216,6 +216,26 @@ Deriving defaults from the interface language on every start: switching Obsidian
 - motivated_by:: [[settings#Initial settings#Older installation]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian language is read at load]]
 
+## Plugin language applies at once
+
+The "Language" setting changes the plugin's texts as soon as it is chosen, without a restart: commands are re-registered, open views rebuilt and the settings tab rendered again.
+
+Unlike Obsidian's own language, which the plugin only reads at load, its own setting is under the plugin's control, so nothing forces a restart.
+
+<option outcome="rejected">
+
+Applying the choice at the next start, like Obsidian's language: simpler, as texts translated once at load could stay, but the user would have to restart Obsidian to see the effect of a dropdown.
+
+</option>
+
+<consequence kind="risk">
+
+Texts that a module translates once when it loads stay in the old language. Such tables go through `translatedTable`, and defaults are translated when read; a new one must too.
+
+</consequence>
+
+- motivated_by:: [[constraints#Obsidian language is read at load]] {weight: secondary}
+
 ## Task identity from content
 
 Tasks get in-memory ids when lists are read. After a re-read, a task keeps its old id if a task with the same list, title, date and status existed before.
@@ -251,6 +271,38 @@ Cancelling the "New task" dialog after creating a list there keeps the new, empt
 
 - motivated_by:: [[view#List input]] {weight: primary}
 
+## Word-by-word ranking of list suggestions
+
+The list suggestions match the typed text word by word and rank the matches in tiers: the exact name, all words in the typed order, some in order, then all words in another order.
+
+Each typed word has to be found in a different word of the name, preferably at the start of that word. Within a tier, names come first where fewer words are only found inside a word, where the first word matches the first typed word, and with fewer untyped words; then alphabetically, with numbers compared by value. The pairing of typed and name words that keeps the most words in order is used.
+
+<option outcome="rejected">
+
+Prefix matches first, then names that contain the whole text: typing words in another order, or skipping a word of the name, finds nothing.
+
+</option>
+
+<option outcome="rejected">
+
+Showing names that contain only some of the typed words: each extra word would widen the suggestions instead of narrowing them.
+
+</option>
+
+<option outcome="rejected">
+
+Fuzzy matching of single letters (as in Obsidian's quick switcher): finds more, but ranks less predictably for short list names.
+
+</option>
+
+<consequence kind="good">
+
+A typed word found inside a word (`work` in `Homework`) still matches, as before, so CJK names without spaces keep working.
+
+</consequence>
+
+- motivated_by:: [[view#List input]] {weight: primary}
+
 ## Ignore own writes when syncing
 
 Vault events for files in the task and memo folders trigger a re-read, batched over 250 ms. Events for files the plugin wrote itself within the last 1.2 seconds are ignored.
@@ -258,6 +310,41 @@ Vault events for files in the task and memo folders trigger a re-read, batched o
 The view picks up outside edits within moments without re-reading after each of its own saves.
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+## Optimistic saves with rollback
+
+A task change shows in the view at once; the store writes the list files in the background and, if a write fails or the file changed meanwhile, reads the list back from its file and says so.
+
+The store's in-memory lists are the cache between the files and the view. An operation changes them, queues the new text of each changed list and triggers `"update"` right away, so the view follows the click without waiting for the vault. One writer per file writes the newest queued text, so changes made during a write go out together in the next one. [[src/store.ts#TaskStore#persist]] queues, [[src/store.ts#TaskStore#whenSaved]] waits for the queue; re-reading the lists, undo, list renames and deletions wait for it first.
+
+Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written.
+
+<option outcome="chosen">
+
+Roll back the whole list to its file: simple and always matches the disk, at the cost of also undoing other unsaved changes to that list.
+
+</option>
+
+<option outcome="rejected">
+
+Replay the unsaved changes on top of the changed file: every operation would need to be re-applicable to a different task tree, the same problem as inverse operations in [[decisions#Undo by file snapshots]].
+
+</option>
+
+<option outcome="rejected">
+
+Keep writing first and updating the view afterwards: correct, but every click waits for the vault, which can take seconds with sync tools.
+
+</option>
+
+<consequence kind="risk">
+
+A change shows before it is on disk. If Obsidian quits within the moment the write takes, the change is lost, as an editor's unsaved text would be.
+
+</consequence>
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "undo steps are file snapshots, so dropping a list's unsaved steps is enough"}
 
 ## Next occurrence as a new copy
 
@@ -497,6 +584,36 @@ Virtualize the lists (mount only visible rows while scrolling): less work in tot
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the same per-row cost, avoided for rows below the first screen"}
 
+## Saving indicator after one second
+
+The saving indicator appears only when writes have been running for one second, and stays at least half a second once shown.
+
+One second is where users stop feeling that the program reacts directly and start wondering whether it got their input (Nielsen's response-time limits); before that, a spinner only adds flicker. The boards change only once the files are written, so without it a slow save looks like a click that was lost. The minimum time keeps an indicator that appears at 1.0 s and would vanish at 1.1 s from flashing. Writes of one action to several files are one stretch: the count must stay at zero until the next macrotask before it ends.
+
+<option outcome="rejected">
+
+Showing it at once: most saves take a few milliseconds, so it would flash on every click.
+
+</option>
+
+- motivated_by:: [[constraints#Writes to the vault can be slow]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary, note: "every action is a file write"}
+
+## Saving indicator as an Obsidian notice
+
+The saving indicator is an Obsidian notice, shown by the plugin, not an element of the Shixu view.
+
+Notices are where Obsidian and other plugins report background work, so the indicator looks native and shows up wherever the write came from: the view, the "New task" dialog, a command or auto-postpone while the view is closed. A notice normally closes after a few seconds and a new one appears per call; this one is created with no timeout, closed by the plugin as soon as the writes are done, and only one is open at a time. Notices from every plugin share one corner, so the text names what is being saved, "Saving changes to tasks…", which tells the user that Shixu is at work.
+
+<option outcome="rejected">
+
+A pill floating in the view, first at the bottom of the board, then right below the header: it is invisible when the write starts outside the view, and it lies over the board's filter bar.
+
+</option>
+
+- motivated_by:: [[decisions#Saving indicator after one second]] {weight: primary}
+- motivated_by:: [[constraints#Writes to the vault can be slow]] {weight: secondary}
+
 ## Menu button for every context menu
 
 An item that has a context menu also shows a `⋯` button that opens the same menu, unless every entry of the menu is already a visible button next to it.
@@ -506,7 +623,7 @@ A right-click menu cannot be seen, so without a button users don't know it exist
 Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
-- Task rows: an overlay over the row's right end on hover or focus, left of the subtask chevron, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 Day card, day, quadrant and recurring column headers have no `⋯`: their menu holds only "New task" and "Reset manual order", which are the `+` and reset buttons in the header itself (the reset button is shown while there is an order to reset).
@@ -579,9 +696,9 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
 
-[[src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list.
+[[src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[src/settings-compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
 <option outcome="rejected">
 
@@ -603,7 +720,7 @@ Every setting is described once. Obsidian's settings search finds Shixu's settin
 
 <consequence kind="bad">
 
-The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: pages are shown inline, and group search, `cls` and `extraButtons` are ignored.
+The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
 
 </consequence>
 
@@ -680,3 +797,567 @@ Reordering works the same on desktop and phones, and from the keyboard.
 </consequence>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: primary}
+
+## Inline add row after the open tasks
+
+The "Add task" line sits after the open tasks and above the completed ones; in kanban list columns it is pinned below the scrolling tasks.
+
+A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` and `DayRows.svelte` render the line between the blocks of the open and the completed rows, so adding a task, even the first one of an empty card, does not remount the field and it keeps the focus.
+
+<option outcome="rejected">
+
+At the top of each card: always in view, but the new task appears at the other end of a long list, and the first thing under every header would be an input.
+
+</option>
+
+- motivated_by:: [[data-model#Manual order]] {weight: primary}
+- motivated_by:: [[decisions#Group headers follow the row order]] {weight: secondary, note: "the line sits after the last row, whatever group that row is in"}
+
+## Add task line always shown, muted
+
+At rest the line is muted text with a plus icon in every expanded card, on the desktop and on phones. It becomes a field only when used, and only one field is open at a time.
+
+A line that is always there can be found without knowing about it, and behaves the same with a mouse, a keyboard and a finger. At rest it is one button per card whose click Svelte delegates to the view's root, in line with [[decisions#Cheap setup per task row]] and [[decisions#First paint before all rows]].
+
+<option id="add-line-on-hover" outcome="deferred">
+
+Show the line only while the card is hovered or has the focus: calmer boards, but the line cannot be found without moving the pointer over a card, and phones would need a different rule. Left to a later decision.
+
+</option>
+
+<option id="add-line-in-focused-card" outcome="deferred">
+
+Show the line only in the card of the selected task and in empty cards: the fewest lines, but which card has it changes as the selection moves, and the other cards fall back to `+`. Left to a later decision.
+
+</option>
+
+<option outcome="rejected">
+
+A text field in every card: ten cards show ten inputs.
+
+</option>
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary}
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary}
+
+## Add task line instead of No tasks
+
+A card without tasks shows only its "Add task" line, without "No tasks" above it. Where the card has no line (batch mode, the other boards), "No tasks" is still shown.
+
+A card that holds nothing but the line already tells that it has no tasks; two muted lines saying the same thing made empty cards look busier than full ones.
+
+<option outcome="rejected">
+
+Keep both: "No tasks" and the line in every empty card, as first shipped.
+
+</option>
+
+It narrows [[decisions#Add task line always shown, muted]] for empty cards; the line itself stays as decided there.
+
+## Plus buttons and N keep opening the dialog
+
+The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.
+
+The dialog stays one key away for tasks that need its other fields, existing habits and scenarios keep working, and collapsed cards and the boards without a line still have a way to add. Day cards keep relying on `+` as the visible "New task" of their menu. Shift+`N` opens the field of the selected task's card, otherwise of the first card with a line ([[src/view/keyboard.ts#openAddRowForSelection]]).
+
+<option outcome="rejected">
+
+`+` opens the field and the dialog is reached from the field's expand button: one way to add per card, but collapsed cards would have to expand first and about ten scenarios change.
+
+</option>
+
+<option outcome="rejected">
+
+`N` opens the field and Shift+`N` the dialog: gives the faster way the known key, but changes what a learned key does. A separate letter (`A`) was also considered; Shift+`N` keeps both ways on one key.
+
+</option>
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: secondary}
+- motivated_by:: [[decisions#Shortcuts named in tooltips]] {weight: secondary, note: "the line's tooltip names Shift+N"}
+
+## Keys of the add field
+
+Enter and Ctrl/Cmd+Enter add the task; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
+
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+
+<consequence kind="bad">
+
+Shift+Enter differs from the dialog's title input, where it does nothing. The dialog can be aligned in a later change.
+
+</consequence>
+
+<option outcome="rejected">
+
+No "add as done" in the field, dialog only: simpler, but logging finished work is a typical use of a quick line.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[constraints#Input method editors]] {weight: primary}
+
+## Text is never added without a key
+
+When the focus leaves a field with text, the text stays in the field as a draft; it is dropped when the board is left.
+
+A click elsewhere is often a slip or a look at another task. Adding on blur would create tasks the user did not confirm, each a file change and an undo step; discarding on blur would lose typed text. Drafts are kept per card in `ctx.addRowDrafts`, so a field closed by opening another one shows its text again when reopened; switching boards clears them.
+
+<option outcome="rejected">
+
+Add the task when the focus leaves the field.
+
+</option>
+
+## Changeable list chip on day cards
+
+On day cards the field shows the target list as a chip that opens the list suggestions.
+
+A day card gives a date but no list, and the task must go to one. Showing the list before Enter avoids tasks in the wrong file; changing it in place avoids a trip to the dialog. The chip is a list input with the suggestions of the dialog's list input, including "New list"; the picked list becomes the remembered list for the next new task.
+
+<option outcome="rejected">
+
+A read-only chip, or no chip with the last used list taken silently: the user learns the list only from the notice, after the file was changed.
+
+</option>
+
+<option outcome="rejected">
+
+The upstream `List: text` prefix: not part of quick-add parsing, invisible, and a title with a colon could be taken for a list.
+
+</option>
+
+- motivated_by:: [[decisions#New lists from the list input right away]] {weight: secondary}
+
+## Header and sidebar switch separately
+
+The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
+
+A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
+
+The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+
+<option outcome="rejected">
+
+A drawer whenever the view is narrow, with a menu button added to the desktop header: the sidebar would hide in narrow panes even when the header fits beside it.
+
+</option>
+
+<option outcome="rejected">
+
+Deciding by the widest task board's header in every section: all sections would switch together, but it means measuring a header that isn't shown.
+
+</option>
+
+- motivated_by:: [[view#Phone layout]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+## Header steps at measured breakpoints
+
+The header's collapse step is chosen by comparing the width it has with breakpoints: the width it needs on one line with each step, measured with wrapping turned off whenever its content changes.
+
+Resizing only compares numbers, so the result depends on the widths alone: refitting after a refit, or after the sidebar has become a drawer, can't give a different answer. The breakpoints are measured again when the header's content changes (section, title, buttons shown, language) and when web fonts have loaded, since labels change width then.
+
+The sidebar's width in that comparison is the one it has now, read from the `--sx-rail-width` variable on the sidebar, not the saved setting: while the border is dragged only the variable follows the pointer, and the setting is saved on release, so the saved width would lag one drag behind.
+
+<option outcome="rejected">
+
+Detecting the wrap after each step (collapse while the header's children sit on more than one line): the answer depended on the layout of the moment, so the drawer had to measure the header at a width estimated from the view, which switched back and forth whenever the estimate was off (the view's padding in Obsidian). It also missed some two-line headers.
+
+</option>
+
+<option outcome="rejected">
+
+Fixed breakpoints in CSS: the header's width depends on the section, the list's name, the language and the buttons shown.
+
+</option>
+
+- motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
+- motivated_by:: [[view#Phone layout]]
+
+## Row visibility toggles as icon buttons
+
+"Hide completed" is an icon button next to two more, for tags and lists, instead of a labelled switch; the tags and lists buttons are one setting each for all boards, not remembered per section group like "Hide completed".
+
+Three labelled switches would take more of the header than all its other controls, so the compact icon form that used to be a collapse step is now the only form, and that step is gone. Tags and lists are about how dense rows look, not which tasks a board shows, so a single choice fits every board.
+
+<option outcome="rejected">
+
+Switches with labels that collapse to icons: one more collapse step, and the header would collapse in panes where it fits today.
+
+</option>
+
+<option outcome="rejected">
+
+Remembering tags and lists per section group, as "Hide completed" is: the user would have to hide them again on each kind of board.
+
+</option>
+
+- motivated_by:: [[view#Header#Collapsing to one line]]
+
+## Move to new task writes at once
+
+"Move to new task" writes the new task and the moved subtask to the file right away, before the title is typed; Escape undoes that write instead of discarding an unsaved draft.
+
+The new task is then an ordinary task on every board: it is sorted, filtered and expanded like any other row, and only its title is shown as a field. Cancelling restores the file through the move's own undo step, so it reads exactly as before when nothing else wrote to it in between ([[src/store.ts#TaskStore#cancelMoveToNewTask]]); otherwise the subtask is put back by hand. A typed title is a second undo step.
+
+<option outcome="rejected">
+
+Keep the move in the view until it is confirmed, with a placeholder row and the subtask hidden from its parent: every board would need to draw the virtual row and hide the subtask, and the file and the view would disagree until then.
+
+</option>
+
+The new task copies the subtask's direct parent but is inserted after the top-level task, because a top-level task cannot sit below a nested one. Its created date is the day of the move, as for any new task.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+
+## Day rollover in the plugin
+
+The plugin class, not the view, loads the lists at startup, checks for a new day every minute and runs auto-postpone, then shows a notice with the number of tasks moved.
+
+Overdue tasks are then moved even when the view was never opened or is closed overnight, so lists read in notes, the quick-add dialog and the daily report see today's dates. The view only listens for the store's `day-change` event to redraw and move "My month"'s selection; it still keeps its own minute timer for the schedule's current-time line. Opening the view reloads the lists from disk but does not postpone again.
+
+<option outcome="rejected">
+
+Keeping the timer and auto-postpone in the view: dates stayed overdue until the view was opened, and every open view would have to run it.
+
+</option>
+
+<consequence kind="bad">
+
+The lists are read once when Obsidian starts, even if the view is never opened.
+
+</consequence>
+
+<consequence kind="good">
+
+The notice tells the user that files were changed while they were not looking at the view.
+
+</consequence>
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "overdue tasks should move whether or not the view is open"}
+- motivated_by:: [[data-model#Task dates#Overdue task]]
+
+## Staging branch of open pull requests
+
+The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
+
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`.
+
+<option id="rebuild-from-scratch" outcome="chosen">
+
+Reset `v2-staging` to `v2` and merge every pull request again, replaying recorded resolutions.
+
+</option>
+
+<option id="incremental-merges" outcome="rejected">
+
+Merge only new commits into the existing branch: a rebased pull request would be merged twice, and a closed one could not be taken out.
+
+</option>
+
+## Tooltips from aria-label
+
+Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.
+
+Obsidian draws a tooltip for every element with an `aria-label`, in its own style and with its delay, as its core views and `setTooltip()` do; a `title` shows the browser's plain tooltip instead, which looks foreign in the app and can appear next to Obsidian's when an element has both. One attribute also keeps the accessible name and the tooltip the same text.
+
+Where a button has visible text, such as "Cancel", its `aria-label` ("Cancel (Esc)") becomes its accessible name, which adds the shortcut to what screen readers say.
+
+<option outcome="rejected">
+
+Keeping `title` beside `aria-label` on icon buttons: two tooltips can show at once, and the two texts drift apart.
+
+</option>
+
+- motivated_by:: [[view#Tooltips]] {weight: primary}
+
+## Tooltip placement by position
+
+Each tooltip in the view gets a placement chosen from where its control sits, instead of Obsidian's default below the element.
+
+A tooltip covers what lies on its side of the control. In a row of controls (a toolbar, the header, a filter bar, a task row) the neighbours sit left and right, so the tooltip goes above or below; in a column (the sidebar's items, a menu) they sit above and below, so it goes to the right. Inside that rule, the top is chosen where something opens below the control (suggestions, date pickers) or where the control sits at the bottom of a dialog, the drawer or the sidebar's foot. The list is in [[view#Tooltips]].
+
+The options go through the `tooltip()` attachment, which writes the same `aria-label` and `data-tooltip-*` attributes as Obsidian's `setTooltip()`, and removes them again when its text or options change, which `setTooltip()` does not.
+
+<option outcome="rejected">
+
+Calling Obsidian's `setTooltip()` from the attachment: it never removes a `data-tooltip-*` attribute, so a tooltip whose options change keeps stale ones, and the test stub would need it too.
+
+</option>
+
+- motivated_by:: [[view#Tooltips]] {weight: primary}
+- motivated_by:: [[decisions#Tooltips from aria-label]]
+
+## Explicit-label warning ignored on tooltip buttons
+
+Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- svelte-ignore a11y_consider_explicit_label -->`, since the compiler can't see the `aria-label` that the attachment sets at runtime.
+
+`npm run build` fails on every warning, and the warning would otherwise fire on each icon-only button. The ignore comments are temporary: the deferred change `openspec/changes/explicit-tooltip-attributes` proposes writing `aria-label` and the `data-tooltip-*` attributes out in the markup again, which the compiler can check.
+
+- motivated_by:: [[decisions#Tooltip placement by position]]
+
+## Subtasks collapsed until needed
+
+The "Subtasks" section of the detail drawer and the "New task" dialog collapses from a chevron after its label, and opens collapsed when there are no subtasks yet.
+
+Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`src/view/controls/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
+
+<option outcome="chosen">
+
+Collapse on open when empty, expand when the task has subtasks: the section shows what is there and stays out of the way otherwise.
+
+</option>
+
+<option outcome="rejected">
+
+Remember the last state across tasks or in the settings: a task with subtasks could then open with them hidden, and a new setting for this is more than the gain.
+
+</option>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]]
+
+## Typing on the subtasks heading
+
+A character typed while the "Subtasks" heading has the focus expands the section and goes to the subtask input, which takes the focus.
+
+A user who tabs to the heading and starts typing wants a subtask. Keys that act on the heading itself keep their meaning: Enter and Space toggle it, Tab and Shift+Tab move on, and Ctrl/Cmd+Enter saves the drawer or creates the task. [[src/view/controls/typedText.ts#typedText]] decides what counts as typing: one printable character without Ctrl/Cmd, or with AltGr for keyboards that type characters with it. The keydown is cancelled and the character inserted by hand at the end of the input's text, because the input does not exist yet while the section is collapsed.
+
+<option outcome="rejected">
+
+Moving the focus during keydown and letting the browser deliver the character to the new input: it avoids inserting by hand, but whether the character follows the focus is up to the browser.
+
+</option>
+
+- motivated_by:: [[decisions#Subtasks collapsed until needed]] {weight: primary, note: "a collapsed section hides the input the text belongs in"}
+
+## Bundled Lucide icons
+
+Every icon the plugin draws is bundled from the `lucide` package; on load, the plugin adds the ones Obsidian doesn't know with `addIcon()` and removes exactly those again on unload.
+
+Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. The one icon Lucide lacks, `arrow-down-m` ("manual order" next to `arrow-down-a-z` and `arrow-down-1-0`), is drawn in `src/icons.ts` in Lucide's style and always added. A test scans `src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used. List icons from the frontmatter are limited to the curated set, which is bundled too.
+
+<option id="register-missing" outcome="chosen">
+
+Add only the icons `getIcon()` doesn't find, under their plain names, and remove those on unload.
+
+</option>
+
+<option id="register-all-prefixed" outcome="rejected">
+
+Add every bundled icon under a plugin prefix (`shixu-check`) and draw only those: the icons would stop following Obsidian's own Lucide version, and every call site would need the prefix.
+
+</option>
+
+<option id="rely-on-obsidian" outcome="rejected">
+
+Use Obsidian's icon set alone: an icon renamed in a newer Lucide (or not yet present in an older Obsidian) leaves an empty button.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian's icon set varies by version]] {weight: primary}
+
+## Completion date from the Complete button's menu
+
+A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" at once, "Completed on…" through a date popover.
+
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The completion date (`✅`) could otherwise only be changed in the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+
+The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
+
+<option outcome="chosen">
+
+Right-click menu on "Complete", with a popover for any date.
+
+</option>
+
+<option outcome="rejected">
+
+A completion date field in the drawer body: it would take a row from every open task for something rarely needed.
+
+</option>
+
+<option outcome="rejected">
+
+A `⋯` or chevron next to "Complete" that opens the same menu: no room in the phone footer, and a smaller primary button.
+
+</option>
+
+- motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
+- -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}
+
+## Subtask chevron next to the title
+
+A task row's subtask count and chevron are one button right after the title (`0/2 ›`), highlighted as a whole on hover.
+
+At the row's right end, after the meta information, the chevron was far from the title it belongs to and its place moved with the length of the meta information. Next to the title it reads as part of it. The count comes first and the chevron last, so the chevron points away from the title at what it opens; as one button, the count is part of the click target and the hover highlight shows that both do the same. The button is as tall as the row's `⋯` button (22 pixels), with negative vertical margins so rows with subtasks keep the height of rows without. The `⋯` overlay no longer needs to leave room for a chevron at the right end.
+
+<option outcome="rejected">
+
+Chevron between the title and the count, with the count as a separate click target: two targets for one action, highlighted apart.
+
+</option>
+
+<option outcome="rejected">
+
+Chevron at the row's right end, after the meta information: the `⋯` overlay had to be shifted left of it, and in two-row rows it took a grid column of its own.
+
+</option>
+
+
+## Completing at the start of the checking animation
+
+Clicking the circle of an open task completes and saves it at once, then plays the animation: the circle fills with a ✓ and pops, the row slides out to the right and the rows below move up. Until it has played, the view shows the task as open.
+
+The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
+
+[[src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.sx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
+
+<option outcome="chosen">
+
+Save at the click and hold the completion back from the view in the store: the write runs during the animation instead of after it, and the boards need no change.
+
+</option>
+
+<option outcome="rejected">
+
+Delay the toggle until the animation has played (about 510 ms), as at first: the write started only after the animation, so a slow vault made the click feel slower still, and closing the view during the animation lost the completion.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and let the boards treat a completing task as open: the boards read a task's status in about 90 places (hiding, sorting, sections, counts), and each would need the check.
+
+</option>
+
+<option outcome="rejected">
+
+Start the slide only after the pop has ended (280 ms): the row then stands still for a moment between the two steps, which reads as two separate animations.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and animate the circle only where the row stays (Month board, "Show completed"): with the default settings nobody would see it.
+
+</option>
+
+<option outcome="rejected">
+
+Complete at once and keep the hidden row around until the animation ends: the board's rows are derived from the store, so a row that should be gone would need a separate "leaving" list in every board.
+
+</option>
+
+<option outcome="rejected">
+
+Svelte `out:` and `animate:flip` transitions on the rows: they would have to be added to the keyed blocks of every board, and they run when rows leave for any reason, such as a filter or switching boards.
+
+</option>
+
+- motivated_by:: [[constraints#Constraints#Touch devices and small screens]] {weight: secondary, note: "a thumb tap needs visible feedback before the row goes"}
+
+## Sidebar width only on the sidebar
+
+The sidebar's width is the custom property `--sx-rail-width`, set on the sidebar element and registered as not inherited, so dragging its border restyles the sidebar alone.
+
+While the border is dragged the width changes on every pointer move. Set on the view, the inherited property made the browser recalculate the style of every element in it for each move (about 1,400 on "My day" with 3 days shown, 7 ms of the 13 ms a move took in Obsidian). On the sidebar, and not inherited, a move restyles only about 60 elements (0.6 ms), and the whole move takes about 5 ms. [[src/view/rail/rail.ts#setRailWidth]] sets it; the header reads it there too, see [[decisions#Header steps at measured breakpoints]].
+
+<option outcome="rejected">
+
+Setting `width` and `flex-basis` on the sidebar inline: the drawer's stylesheet width (`!important`) would have to be kept in step with inline styles, while the variable leaves the stylesheet in charge.
+
+</option>
+
+- motivated_by:: [[view#Sidebar]] {weight: primary}
+
+## Suggestion popups keep their place
+
+An open suggestion popup keeps the side of its input and the horizontal position it opened with, and moves only when it no longer fits there.
+
+Obsidian places the popup anew for every change of the suggestions. A long list opened above an input low in the window jumped below it once typing filtered it short enough to fit there, and a popup pushed left by the window edge shifted back as it got narrower. `StableInputSuggest` overrides Obsidian's internal `reposition(rect)`, which `open()` and scrolling call, with the same rule for the first placement and a remembered side and offset afterwards; the remembered placement is cleared when the popup closes. Without the internal members, or for right-to-left text, Obsidian's own placement is used. Because it depends on Obsidian internals, a setting under "Quirks & workarounds" turns it off, on all devices or only on desktop or mobile.
+
+<option outcome="chosen">
+
+Keep the first placement while it fits: the popup's anchored edge (the top below the input, the bottom above it) stays put, so only its far edge moves while typing.
+
+## Chosen context as a saved filter
+
+The chosen context is kept in the settings by name and checked before the tag and list filters; it is not one of the per-session filters in `ctx.filters`.
+
+A context is a mode the user works in for hours or days ("at work"), so it survives restarts and is not dropped by "Remove all filters" or by the next click on a tag in a task row, which replaces the filters. Only one context is chosen at a time, so choosing one is a single click with nothing to combine.
+
+<option outcome="rejected">
+
+Adding the context's tags as tag filters: tag filters need every tag, a context needs one of them, and the first click on a tag in a row would silently drop the context.
+
+</option>
+
+<option outcome="rejected">
+
+Correcting the popup after `open()` returns: scrolling calls `reposition()` directly, so the popup would still jump while the drawer scrolls.
+
+</option>
+
+<option outcome="rejected">
+
+A fixed height for the popup: short lists would leave an empty box, and it would still flip when the list does not fit below.
+
+</option>
+
+- motivated_by:: [[view#Suggestion popups]] {weight: primary}
+
+Keeping the choice for the session only: reopening Obsidian at work should still show work.
+
+</option>
+
+- motivated_by:: [[view#Contexts]] {weight: primary}
+- motivated_by:: [[view#Filters]] {note: "the tag filter is per session and replaced by row clicks"}
+
+## Counts follow the chosen context
+
+While a context is chosen, the sidebar badges, list and tag counts and the statistics count only its tasks; the context entries always count their own tasks.
+
+A badge that counts tasks the board then hides would send the user looking for them. The context entries stay independent so the user sees where the work is before switching. The memo count stays, since memos have no tags in the plugin. The Markdown reports are not narrowed: they are written to a file for later reading, not shown in the view.
+
+- motivated_by:: [[decisions#Chosen context as a saved filter]]
+- motivated_by:: [[view#Contexts]]
+
+## Contexts stored in the settings
+
+Contexts live in `data.json` next to the grouping rules, not in the vault, and are edited in a dialog opened from the sidebar.
+
+They describe how the user wants to look at tasks, not the tasks, like grouping rules and pins; deleting a context changes no task. Names are unique without case, so a context can be found by name; renaming keeps the chosen context chosen.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "data.json holds view preferences, the vault holds tasks"}
+- motivated_by:: [[decisions#Settings never rewrite list files]]
+- motivated_by:: [[settings#Settings#Contexts]]
+
+## One drop mark, on the innermost target
+
+While a task, list or memo is dragged, exactly one place is marked: the innermost drop target under the pointer. Cards and columns show it as an inset outline in the accent color.
+
+Drop targets nest: subtask rows in task rows, rows and end zones in day cards and list sections, which take drops themselves. Each attachment in `src/view/task/dragDrop.ts` marks its element through [[src/view/task/dragDrop.ts#markDrop]], which first clears every other mark, and unmarks it only when the pointer leaves it for something outside it ([[src/view/task/dragDrop.ts#unmarkOnLeave]]). Whole-target drops (day cards, calendar days, quadrants, hour slots) share [[src/view/task/dragDrop.ts#taskDropZone]]. Over its own row a dragged task shows the line above that row, as "it stays here", and the drop does nothing. In the body of a card with a manual order (day cards, list sections, kanban columns) every place outside a row also resolves to a position between two open rows ([[src/view/task/dragDrop.ts#orderedBody]]), so the card as a whole is a target only from its header: in the body, a whole-card highlight would hide where in the order the task lands. The same holds one level down: in a task row that shows its subtasks, everything outside the row's own line is the subtask area ([[src/view/task/dragDrop.ts#subtaskArea]]), where a subtask lands between two subtasks or after the last one and a top-level task is refused (making it a subtask there is the deferred change `drop-task-among-subtasks`); the row's other targets ignore events from outside its line ([[src/view/task/dragDrop.ts#onOwnLine]]), so the order in which the attachments added their listeners does not matter. Sidebar entries keep their marks in Svelte state, because they are sidebar components; the attachments leave their classes alone.
+
+<option outcome="rejected">
+
+Mark every target the pointer is in (the card and the row in it): two marks promise two different results, such as "end of the day" and "before this task".
+
+</option>
+
+<option outcome="chosen">
+
+An outline (`drop-highlight` in `_mixins.scss`): cards have no border and set their shadow per state (today's card, the selected day, the dark theme), which hid the earlier border color and shadow on exactly those cards. Nothing else draws an outline on them.
+
+</option>
+
+<option outcome="rejected">
+
+Svelte state per board for the marked target, as the matrix and the schedule had: clearing the marks from an attachment removed the class but left the state, so a quadrant stayed unmarked after a subtask had been over one of its rows.
+
+</option>
+
+<consequence kind="good">
+
+Every board marks drops the same way, so a change to the look or to the rules applies everywhere.
+
+</consequence>

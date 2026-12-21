@@ -1,10 +1,9 @@
 <script lang="ts">
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
-  import { Notice } from "obsidian";
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { setBatchMode } from "../task/batchSelect";
+  import { runBatch } from "../task/batchSelect";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -14,22 +13,16 @@
     return ctx.store.lists.map((l) => l.name);
   });
 
-  async function run(fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
-    const ids = [...ctx.batchIds];
-    if (!ids.length) return;
-    const n = await fn(ids);
-    setBatchMode(ctx, false);
-    ctx.render();
-    if (n > 0) new Notice(msg(n));
-  }
+  const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) => runBatch(ctx, fn, msg);
 
-  // In My day and My week, the selection can be put on the shelf, or taken off it when every selected task is shelved
+  // In My day and My week, the selection can be put on the shelf, or taken off it when every selected top-level task is
+  // shelved; subtasks are never shelved and don't count
   // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]]
-  const allShelved = $derived.by(() => {
+  const topLevel = $derived.by(() => {
     void ctx.rev;
-    const ids = [...ctx.batchIds];
-    return ids.length > 0 && ids.every((id) => ctx.store.find(id)?.task.shelved);
+    return [...ctx.batchIds].map((id) => ctx.store.find(id)).filter((h) => !!h && h.list.tasks.includes(h.task));
   });
+  const allShelved = $derived(topLevel.length > 0 && topLevel.every((h) => h!.task.shelved));
 
   const tomorrow = () => fmtDate(addDays(parseDateOrToday(today()), 1));
 
@@ -55,7 +48,7 @@
     >
       {tr("common.tomorrow")}
     </button>
-    {#if ctx.section === "day" || ctx.section === "week"}
+    {#if (ctx.section === "day" || ctx.section === "week") && topLevel.length}
       <button
         class="sx-btn sx-btn-xs"
         onclick={() => {

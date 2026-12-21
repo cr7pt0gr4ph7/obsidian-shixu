@@ -64,9 +64,10 @@ An empty title SHALL be ignored and the old title kept.
 
 ### Requirement: Completing, failing and reopening
 
-Completing an open task SHALL set its status to `[x]` and its completion date to today. Marking an
-open task as failed SHALL set its status to `[-]` and its failure date to today. Toggling a
-completed or failed task SHALL reopen it and remove the completion date.
+Completing an open task SHALL set its status to `[x]` and its completion date to today, or to the
+date the user chose when completing it on another day (see task-detail "Completing on another
+day"). Marking an open task as failed SHALL set its status to `[-]` and its failure date to today.
+Toggling a completed or failed task SHALL reopen it and remove the completion date.
 
 #### Scenario: Complete a task
 - **GIVEN** today is 2026-12-05
@@ -187,10 +188,11 @@ whenever the new date is not later than the old one or the task had no date.
 
 ### Requirement: Automatic postponing of overdue tasks
 
-With the setting "Auto-postpone overdue tasks" on (the default), when the Shixu view opens and when
-the date changes while it is open, every open task (including subtasks) whose date is before today,
-except shelved tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
-This SHALL NOT be added to the undo history.
+With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
+lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
+Shixu view is open, every open task (including subtasks) whose date is before today, except shelved
+tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+When at least one task was moved, a notice SHALL say how many. This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
 - **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03`
@@ -220,6 +222,26 @@ This SHALL NOT be added to the undo history.
 - **GIVEN** the view is open on 2026-12-05 and the task `- [ ] a 📅 2026-12-05`
 - **WHEN** the date changes to 2026-12-06
 - **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Without the view
+- **GIVEN** today is 2026-12-05, the open task `- [ ] a 📅 2026-12-03` and the Shixu view is not open
+- **WHEN** Obsidian starts
+- **THEN** the line becomes `- [ ] a 📅 2026-12-05 [postponed::2]`
+
+#### Scenario: Date change without the view
+- **GIVEN** Obsidian runs on 2026-12-05 with the task `- [ ] a 📅 2026-12-05` and the Shixu view is not open
+- **WHEN** the date changes to 2026-12-06
+- **THEN** within a minute the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
+
+#### Scenario: Notice
+- **GIVEN** today is 2026-12-05 and the open tasks `- [ ] a 📅 2026-12-03` and `- [ ] b 📅 2026-12-04`
+- **WHEN** Obsidian starts
+- **THEN** a notice says "Moved 2 overdue tasks to today"
+
+#### Scenario: No notice without overdue tasks
+- **GIVEN** no open task is overdue
+- **WHEN** Obsidian starts or the date changes
+- **THEN** no notice is shown
 
 #### Scenario: Not undoable
 - **GIVEN** overdue tasks were postponed when the view opened and nothing else was changed
@@ -259,8 +281,8 @@ at the end of the target list's top-level tasks unless it is dropped onto a task
 
 ### Requirement: Manual order within lists
 
-In the list boards, dropping a task onto a task row SHALL move it right before that task (in the
-same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
+In the list boards, dropping a top-level task onto a task row SHALL move it right before that task
+(in the same or another list), and dropping it on the end zone below a list's open tasks SHALL move it to
 the end of that list. Both SHALL switch the sort mode to "Manual". A task SHALL NOT be dropped onto
 itself or one of its own subtasks.
 
@@ -286,9 +308,12 @@ itself or one of its own subtasks.
 ### Requirement: Manual order within a day
 
 In "My day" and "My week", dropping a task onto another open task of the same day SHALL place it
-before that task, and dropping it onto the day card SHALL place it at the end of that day. The
-day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks whose
-number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
+before that task, and dropping it onto the day card SHALL place it at the end of that day. An open
+task of another day, or a shelved task, dropped onto an open task of a day card SHALL be rescheduled
+to that day as a drop on the card does (with its notice) and placed before that task, undoable in one
+step. A task dropped elsewhere in a day card's body is placed between two of its open tasks in the same
+way (see task-rows "Drop indicators"). The day's open tasks SHALL then be numbered 1..n in the new order with `[order::n]`, only tasks
+whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 
 #### Scenario: Reorder a day
 - **GIVEN** today's open tasks are shown as a, b, c
@@ -309,6 +334,97 @@ number changed SHALL be rewritten, and the sort mode SHALL switch to "Manual".
 - **GIVEN** Wednesday's open tasks are shown as a, b in "My week"
 - **WHEN** the user drags b onto a
 - **THEN** b gets `[order::1]`, a `[order::2]` and the sort mode is "Manual"
+
+#### Scenario: Drop on a task of another day
+- **GIVEN** today's open tasks are shown as a, b and tomorrow's as c
+- **WHEN** the user drags c onto b
+- **THEN** c is due today, a gets `[order::1]`, c `[order::2]`, b `[order::3]`, the day is shown as a, c, b and the notice says it was rescheduled to today
+
+#### Scenario: Undo a drop on a task of another day
+- **GIVEN** tomorrow's task c was dropped onto today's task b
+- **WHEN** the user undoes once
+- **THEN** c is due tomorrow again and no task of today has a changed `[order::n]`
+
+### Requirement: Manual order of subtasks
+
+On every board, a dragged subtask dropped onto another subtask SHALL be placed before it (on the upper
+half of its line) or after it (on the lower half), under that subtask's parent, and a subtask dropped onto
+a task row's line SHALL become the last subtask of that task. Dropped elsewhere among a task's shown
+subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
+The parent can be the same task, another task or a task in another list; the subtask keeps its own
+subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
+also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
+move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
+behavior. A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
+sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
+drawer's list selector still move it to a list).
+
+#### Scenario: Reorder subtasks of a task
+- **GIVEN** today's task p with the subtasks a, b, c
+- **WHEN** the user drags c onto a
+- **THEN** p's subtasks are written and shown as c, a, b
+
+#### Scenario: Move a subtask to another task
+- **GIVEN** today's tasks p with the subtasks a, b and q with the subtask x, both expanded
+- **WHEN** the user drags a onto x
+- **THEN** p keeps the subtask b and q has the subtasks a, x
+
+#### Scenario: Drop a subtask on a task
+- **GIVEN** today's tasks p with the subtask a and q in another list, without subtasks
+- **WHEN** the user drags a onto q
+- **THEN** a is written under q in q's list, removed from p's list, and q is expanded
+
+#### Scenario: Drop a completed subtask on a task
+- **GIVEN** today's tasks p with the completed subtask a, shown, and q with the open subtask x, collapsed
+- **WHEN** the user drags a onto q
+- **THEN** q's subtasks and its completed subtasks are expanded, showing x and a
+
+#### Scenario: Not into its own subtasks
+- **GIVEN** today's task p with the subtask a, which has the subtask a1
+- **WHEN** the user drags a onto a1
+- **THEN** nothing changes
+
+#### Scenario: In a list board
+- **GIVEN** the list `Home` shows p with the subtasks a, b, and q
+- **WHEN** the user drags b onto a, then a onto q
+- **THEN** `Home.md` lists p with the subtask b, then q with the subtask a
+
+#### Scenario: Not to the top level
+- **GIVEN** the list `Home` shows p with the subtask a, and the list `Work` in the sidebar
+- **WHEN** the user drags a onto the end zone of `Home`, the section of `Home` or the list `Work`
+- **THEN** no target is highlighted and nothing changes
+
+#### Scenario: Undo a subtask move
+- **GIVEN** a subtask was moved to another task by drag and drop
+- **WHEN** the user undoes the last action
+- **THEN** both tasks have their previous subtasks again
+
+### Requirement: Moving a subtask to a new task
+
+"Move to new task" SHALL move a subtask into a new top-level task, inserted in the same list right
+after the top-level task the subtask belongs to. The new task SHALL copy the title and all other
+attributes of the subtask's parent (status, dates, time, repeat rule, priority, shelf, postponed
+count, order, tags and note), except its id, block id, created date (set as for a new task) and
+subtasks; the moved subtask SHALL be its only subtask and keep its own subtasks and note. The move
+SHALL be one undo step. Until the user keeps the new task, cancelling SHALL put the subtask back
+under its parent at its old position and remove the new task; the file SHALL then read as before
+the move when nothing else changed it in between.
+
+#### Scenario: Move a subtask to a new task
+- **GIVEN** the tasks p (important, dated 2026-12-05, tagged `#work`) with the subtasks a, b, and q
+- **WHEN** the user moves b to a new task
+- **THEN** the list reads p with the subtask a, a new task p (important, dated 2026-12-05, tagged
+  `#work`) with the subtask b, and q
+
+#### Scenario: Move a nested subtask
+- **GIVEN** the task p with the subtask a, which has the subtask a1, and the task q
+- **WHEN** the user moves a1 to a new task
+- **THEN** a new task a with the subtask a1 is inserted between p and q
+
+#### Scenario: Cancel moving a subtask to a new task
+- **GIVEN** the user moved b, the second of the subtasks a, b, c of p, to a new task
+- **WHEN** the user cancels it
+- **THEN** p has the subtasks a, b, c again and the new task is gone
 
 ### Requirement: Shared day order and reset
 
@@ -389,8 +505,8 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 ### Requirement: Batch actions
 
-In batch mode the user SHALL be able to select several top-level tasks and apply one action to all
-of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
+In batch mode the user SHALL be able to select several tasks, top-level tasks and subtasks (see
+"Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
 "Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". After the
 action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
@@ -419,9 +535,39 @@ action SHALL be one undo step.
 - **WHEN** the user undoes once
 - **THEN** all three tasks have their previous dates again
 
-#### Scenario: Top-level tasks only
-- **GIVEN** batch mode is on
-- **THEN** only top-level tasks can be selected
+### Requirement: Batch actions on subtasks
+
+Batch actions SHALL apply to selected subtasks as the task menu applies them to a single subtask:
+completing, failing, reopening and rescheduling SHALL change the subtask only, and "Move to" a list SHALL
+take the subtask out of its parent and add it to the end of that list as a top-level task. A selected subtask
+of a task that is selected too SHALL travel with that task when the selection is moved or deleted: it SHALL stay
+under its parent and SHALL be counted once, as part of the parent. Shelving SHALL apply to the selected top-level
+tasks only; when only subtasks are selected, "Shelve" and "Unshelve" SHALL NOT be offered, and "Unshelve" SHALL be
+offered when every selected top-level task is shelved.
+
+#### Scenario: Complete a selected subtask
+- **GIVEN** batch mode with an open task `p`, its open subtask `s` and the open task `b`, and `s` and `b` selected
+- **WHEN** the user clicks "Complete"
+- **THEN** `s` and `b` are completed, `p` stays open and the notice reads "Completed 2 tasks"
+
+#### Scenario: Move a subtask to another list
+- **GIVEN** the task `p` in `Home` with the subtask `s`, and only `s` selected
+- **WHEN** the user picks `Work` in "Move to"
+- **THEN** `s` is the last top-level task of `Work`, and `p` stays in `Home` without it
+
+#### Scenario: Selected subtask travels with its parent
+- **GIVEN** the task `p` in `Home` with the subtask `s`, and both selected
+- **WHEN** the user picks `Work` in "Move to"
+- **THEN** `p` is in `Work` with `s` still under it, and the notice reports 1 task moved
+
+#### Scenario: Delete a task with its selected subtask
+- **GIVEN** the task `p` with the subtask `s`, the task `b`, and `p`, `s` and `b` selected
+- **WHEN** the user clicks "Delete"
+- **THEN** `p`, `s` and `b` are removed and the notice reads "Deleted 2 tasks"
+
+#### Scenario: No shelving for subtasks
+- **GIVEN** batch mode in "My day" with only a subtask selected
+- **THEN** the bar offers neither "Shelve" nor "Unshelve"
 
 ### Requirement: Undo
 
@@ -451,7 +597,7 @@ Each step SHALL restore the affected list files to their content before the chan
 ### Requirement: Undo access and scope
 
 Undo SHALL be
-available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: the step's label) and
+available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
 the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
 deletion, settings and automatic postponing SHALL NOT be undoable.
 

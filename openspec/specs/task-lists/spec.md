@@ -115,6 +115,38 @@ segments SHALL be dropped.
 - **WHEN** the user creates the list `  Work//./../Admin  `
 - **THEN** the file `<task folder>/Work/Admin.md` is created
 
+### Requirement: Word-by-word list matching
+
+The list suggestions of the "New task" dialog and the detail drawer SHALL match the typed text word
+by word. Words SHALL be runs of letters and digits, compared ignoring case. A list SHALL match when
+each typed word is found in a different word of its name, at the start of that word or, failing
+that, inside it. Matches SHALL be ordered by tier: first the list whose name equals the text, then
+lists with all typed words in the typed order, then lists with some of them in the typed order, then
+lists with all words in another order. Within a tier, lists SHALL come first where fewer typed words
+are only found inside a word, then where the name's first word matches the first typed word, then
+where fewer words of the name were not typed; remaining ties SHALL be ordered alphabetically,
+ignoring case and comparing numbers by value.
+
+#### Scenario: Order of the tiers
+- **GIVEN** the lists `Home office desk`, `Home desk office`, `Office desk home` and `Desk office home` exist
+- **WHEN** the user types `home office desk` in a list input
+- **THEN** they are suggested in the order `Home office desk`, `Home desk office`, `Office desk home`, `Desk office home`
+
+#### Scenario: Words at their start first
+- **GIVEN** the lists `Homework`, `Wishlist` and `Work` exist
+- **WHEN** the user types `w` in a list input
+- **THEN** `Wishlist`, `Work` and `Homework` are suggested in this order
+
+#### Scenario: Name starting with the typed word first
+- **GIVEN** the lists `Old home`, `Home office` and `Home` exist
+- **WHEN** the user types `ho` in a list input
+- **THEN** `Home`, `Home office` and `Old home` are suggested in this order
+
+#### Scenario: Alphabetical tie-breaker
+- **GIVEN** the lists `work 10`, `Work 9`, `work b` and `Work a` exist
+- **WHEN** the user types `work` in a list input
+- **THEN** `Work 9`, `work 10`, `Work a` and `work b` are suggested in this order
+
 ### Requirement: Duplicate and new list files
 
 If a list with that name already exists, the plugin SHALL show a notice
@@ -353,6 +385,47 @@ trigger a re-read.
 #### Scenario: Own writes are ignored
 - **WHEN** the user completes a task in the view
 - **THEN** the plugin's own write of the list file does not cause a re-read
+
+### Requirement: Saving in the background
+
+A change to tasks SHALL show in the view at once, before its list files are written. The plugin SHALL
+then write each changed list file in the background, one write per file at a time; changes made while
+a file is being written SHALL be written together afterwards, and each SHALL stay its own undo step.
+Re-reading the lists SHALL wait until the queued writes are done, so it doesn't drop changes not yet
+written.
+
+#### Scenario: The view changes before the file
+- **WHEN** the user completes a task and writing its list file takes a second
+- **THEN** the view shows the task completed right away, and the file has it completed once the write is done
+
+#### Scenario: Changes in quick succession
+- **WHEN** the user completes three tasks of one list while the first write is still running
+- **THEN** the file is written twice, ends up with all three completed, and Undo takes them back one by one
+
+#### Scenario: Reloading waits for saves
+- **WHEN** the lists are re-read while a write is still queued
+- **THEN** the re-read happens after the write, and the change stays
+
+### Requirement: Failed saves
+
+A write SHALL replace a list file only if the file still holds the text the plugin last read or wrote.
+When a write fails, or the file was changed (or deleted) outside the plugin in the meantime, the plugin
+SHALL read the list back from its file, which undoes the list's changes not yet written, remove those
+changes from the undo history and show a notice naming the list and the cause. Other lists of the same
+change that were written SHALL stay as they are.
+
+#### Scenario: Write error
+- **WHEN** the user completes a task and writing its list file fails
+- **THEN** the task shows as open again, Undo has no step for it, and a notice says the changes to the list couldn't be saved and were undone
+
+#### Scenario: Changed outside the plugin
+- **GIVEN** the user completed a task and its list file is not written yet
+- **WHEN** another app adds a line to the file before the write
+- **THEN** the file keeps the other app's text, the view shows the file as it is (the task open), and a notice says the list was changed outside Shixu
+
+#### Scenario: Only the failed list
+- **WHEN** a batch action changes the lists A and B and only the write of B fails
+- **THEN** A keeps the change, B is read back from its file, and Undo takes back the change to A
 
 ### Requirement: Stable task identity across reloads
 

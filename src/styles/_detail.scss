@@ -78,7 +78,8 @@
   box-shadow: -1px 0 0 rgba(15, 23, 42, 0.04), -12px 0 36px -6px rgba(15, 23, 42, 0.12), -24px 0 60px -12px rgba(15, 23, 42, 0.14) !important;
   display: flex !important;
   flex-direction: column !important;
-  overflow: hidden !important;
+  // Only its body scrolls; `clip` keeps the on-screen keyboard from scrolling the drawer itself (see `.sx-main`)
+  overflow: clip !important;
   padding: 0 !important;
   gap: 0 !important;
   // New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns ·
@@ -403,13 +404,15 @@
 }
 
 .sx-detail .sx-detail-btns button:not(.clickable-icon):focus,
+.sx-completed-on button.sx-btn:not(.clickable-icon):focus,
 .sx-detail .sx-detail-quick button.sx-btn-xs:not(.clickable-icon):focus,
 .sx-detail .sx-detail-head button:not(.clickable-icon):focus,
 .sx-detail .sx-subtask button:not(.clickable-icon):focus {
   @include focus-glow;
 }
 
-.sx-detail button.sx-btn {
+.sx-detail button.sx-btn,
+.sx-completed-on button.sx-btn {
   height: 32px;
   padding: 0 14px;
   border-radius: 9px;
@@ -429,7 +432,8 @@
   }
 }
 
-.sx-detail button.sx-btn-primary {
+.sx-detail button.sx-btn-primary,
+.sx-completed-on button.sx-btn-primary {
   height: 32px;
   padding: 0 16px;
   border-radius: 9px;
@@ -445,7 +449,8 @@
   }
 }
 
-.sx-detail .sx-detail-btns button.sx-btn-primary:not(.clickable-icon):focus {
+.sx-detail .sx-detail-btns button.sx-btn-primary:not(.clickable-icon):focus,
+.sx-completed-on button.sx-btn-primary:not(.clickable-icon):focus {
   box-shadow: var(--sx-focus-glow-filled) !important;
 }
 
@@ -647,4 +652,44 @@
 
 .theme-dark .sx-detail select.sx-field-repeat option {
   color: #a78bfa;
+}
+
+// "Completed on..." popover of the footer's "Complete" button: floats above the button, outside the drawer
+// (whose backdrop filter would clip a fixed position), so it is positioned absolutely in the drawer's parent
+.sx-completed-on {
+  position: absolute;
+  z-index: 490;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.08);
+  .theme-dark & {
+    background: #23262e;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  }
+  .sx-popover-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  input.sx-field-date {
+    height: 32px;
+    padding: 0 8px;
+  }
+  .sx-popover-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  button.sx-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
 }

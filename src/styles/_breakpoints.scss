@@ -12,3 +12,76 @@ $phone-max: 760px;
     @content;
   }
 }
+
+// Layout switches of the header and the sidebar. Phones (window ≤ 760px) always get the phone header and the
+// sidebar drawer through the media query; wider windows get them through classes set by fitLayout()
+// (src/view/header/fit.ts): `.sx-cmp-phone` on `.sx-header` when the header's breakpoints don't fit even fully collapsed,
+// `.sx-rail-drawer` on `.sx-root` when, in addition, the view is at most 760px wide.
+
+// Rules for elements anywhere in the view, written relative to `.sx-root`.
+@mixin phone-or($when) {
+  @include phone {
+    .sx-root {
+      @content;
+    }
+  }
+  .sx-root#{$when} {
+    @content;
+  }
+}
+
+@mixin phone-header {
+  @include phone-or(" .sx-header.sx-cmp-phone") {
+    @content;
+  }
+}
+
+@mixin rail-drawer {
+  @include phone-or(".sx-rail-drawer") {
+    @content;
+  }
+}
+
+// The `⋯` button shows from the "more" collapse step on, which the phone header includes.
+@mixin header-more {
+  @include phone-or(" .sx-header.sx-cmp-more") {
+    @content;
+  }
+}
+
+// The menu button opens the drawer, so it shows only with both the drawer and the phone header.
+@mixin rail-drawer-header {
+  @include phone-or(".sx-rail-drawer .sx-header.sx-cmp-phone") {
+    @content;
+  }
+}
+
+// Nested in the rule of `.sx-header` itself.
+@mixin phone-header-self {
+  @include phone {
+    @content;
+  }
+  &.sx-cmp-phone {
+    @content;
+  }
+}
+
+// Nested in the rule of a single class inside the header.
+@mixin phone-header-desc {
+  @include phone {
+    @content;
+  }
+  .sx-header.sx-cmp-phone & {
+    @content;
+  }
+}
+
+// Nested in the rule of a single class inside the view (the sidebar, its backdrop and resizer).
+@mixin rail-drawer-desc {
+  @include phone {
+    @content;
+  }
+  .sx-root.sx-rail-drawer & {
+    @content;
+  }
+}

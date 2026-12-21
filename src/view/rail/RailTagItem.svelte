@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { RailGroupKey } from "../../settings";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openTagMenu } from "./menus";
 
@@ -75,7 +75,7 @@
   class:sx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
-  title={label !== tag ? `#${tag}` : undefined}
+  {@attach tooltip(label !== tag ? `#${tag}` : undefined, { placement: "right" })}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
 >
@@ -93,7 +93,8 @@
       <PinButton {ctx} {pinned} row={() => row} toggle={() => ctx.store.setTagPinned(tag, !pinned)} />
       <span class="sx-rail-slot">
         {#if count > 0}<span class="sx-rail-badge">{count}</span>{/if}
-        <button class="sx-rail-more clickable-icon" aria-label={tr("view.moreOptions")} onclick={openMenu} {@attach icon("ellipsis")}></button>
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
       </span>
     </span>
   {:else if count > 0}

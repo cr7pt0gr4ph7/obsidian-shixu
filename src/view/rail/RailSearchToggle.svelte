@@ -2,7 +2,7 @@
   // Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter)
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
   let { ctx, key }: { ctx: ShixuViewContext; key: "lists" | "tags" } = $props();
@@ -28,10 +28,11 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_consider_explicit_label -->
 <button
   class="sx-rail-plus sx-rail-search-toggle"
   class:is-active={shown}
-  title={tr("view.search")}
+  {@attach tooltip(tr("view.search"), { placement: "top" })}
   aria-pressed={shown}
   onclick={toggle}
   {@attach icon("search")}

@@ -15,6 +15,11 @@ async function open(h: Harness, title: string) {
   return h.detail!;
 }
 const d = (h: Harness) => h.detail!;
+/** Expand the "Subtasks" section, which starts collapsed for a task without subtasks */
+async function expandSubs(h: Harness) {
+  const toggle = h.$(".sx-collapse-toggle", d(h))!;
+  if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
+}
 const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
 const field = <T extends HTMLElement = HTMLInputElement>(h: Harness, key: string) => h.$(`[data-focus-key="${key}"]`, d(h)) as unknown as T;
 
@@ -174,6 +179,17 @@ describe("task detail", () => {
       expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBe(h.store.iconOf("Work"));
       expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBeTruthy();
       expect((h.$("input", pill) as HTMLInputElement).value).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#List selector#Lists matched word by word]]
+    it("matches the lists word by word, exact and in-order matches first", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] report", "Home office": "", "Office at home": "", "Home garden office": "", Garden: "" },
+        settings: ALL,
+      });
+      await open(h, "report");
+      await h.type(field(h, "list"), "home office");
+      expect(suggestions()).toEqual(["Home office", "Home garden office", "Office at home", "New list"]);
     });
 
     // @tg: verifies:: [[openspec:task-detail#List selector#Suggest matching lists]]
@@ -361,6 +377,7 @@ describe("task detail", () => {
     it("adds subtasks on Enter and keeps the focus in the input", async () => {
       const h = await setup({ files: { Home: "- [ ] Paint room" }, settings: ALL });
       await open(h, "Paint room");
+      await expandSubs(h);
       let inp = field(h, "sub-add");
       await h.type(inp, "Buy paint");
       await h.press("Enter", {}, inp);
@@ -458,6 +475,7 @@ describe("task detail", () => {
     it("parses dates in a new subtask like quick add", async () => {
       const h = await setup({ files: { Home: "- [ ] p" }, settings: ALL });
       await open(h, "p");
+      await expandSubs(h);
       const inp = field(h, "sub-add");
       await h.type(inp, "Call shop tomorrow");
       await h.press("Enter", {}, inp);
@@ -528,7 +546,7 @@ describe("task detail", () => {
       dragRow(sub(h, "A"), sub(h, "C"), { after: true });
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] C", "  - [ ] A"]);
-      expect(h.$(".sx-undo-btn")!.title).toBe('reorder "A" (Ctrl+Z)');
+      expect(h.store.lastUndoLabel).toBe('reorder "A"');
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
     });
@@ -549,7 +567,7 @@ describe("task detail", () => {
       await open(h, "trip");
       // The caption reads "Start date (optional, multi-day)" rather than the spec's "(optional, for multi-day)"
       expect(text(d(h))).toContain("Start date (optional, multi-day)");
-      expect(field(h, "start").title).toBe("Start date (optional, for multi-day tasks)");
+      expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect(field(h, "start").value).toBe("2026-12-06");
       expect(field(h, "due").value).toBe("2026-12-08");
       expect(field(h, "time").value).toBe("07:30");
@@ -564,7 +582,7 @@ describe("task detail", () => {
       const card = h.$(".sx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
       expect(h.$$(".sx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Time", "Repeat"]);
-      expect(field(h, "start").title).toBe("Start date (optional, for multi-day tasks)");
+      expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
       expect(rep.tagName).toBe("SELECT");
@@ -1109,6 +1127,7 @@ describe("task detail", () => {
       expect(h.lines("Home")[2]).toBe("- [ ] c 📅 2026-12-09");
 
       await open(h, "c");
+      await expandSubs(h);
       await h.type(field(h, "sub-add"), "sub");
       await h.press("Enter", {}, field(h, "sub-add"));
       expect(h.detail).not.toBeNull();
@@ -1161,6 +1180,7 @@ describe("task detail", () => {
     it("adds the subtask and keeps the drawer open on Enter in the subtask input", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
+      await expandSubs(h);
       const inp = field(h, "sub-add");
       await h.type(inp, "sub");
       await h.press("Enter", {}, inp);
@@ -1306,13 +1326,102 @@ describe("task detail", () => {
     });
   });
 
+  describe("completing on another day", () => {
+    const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
+    const footer = (h: Harness) => h.$$(".sx-detail-btns button", d(h)).map(text);
+    const popover = () => document.querySelector<HTMLElement>(".sx-completed-on");
+    const openPopover = async (h: Harness) => {
+      await h.contextmenu(h.button("Complete", d(h)));
+      await h.chooseMenu("Completed on…");
+      expect(popover()).not.toBeNull();
+      return popover()!.querySelector<HTMLInputElement>("input[type=date]")!;
+    };
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed yesterday]]
+    it("completes the task with yesterday's date from the right-click menu of Complete", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      await h.contextmenu(h.button("Complete", d(h)));
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on…"]);
+      await h.chooseMenu("Completed yesterday");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
+      expect(footer(h)[0]).toBe("Reopen");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on a picked date]]
+    it("completes the task with the date entered in the popover, defaulting to yesterday", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      expect(input.value).toBe("2026-12-04");
+      expect(input.max).toBe("2026-12-05");
+      expect(document.activeElement).toBe(input);
+      await h.change(input, "2026-11-28");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-11-28"]);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
+    });
+
+    it("commits with the popover's Complete button and spawns the next occurrence of a repeating task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 🔁 every week" }, settings: SHOW_DONE });
+      await open(h, "a");
+      await openPopover(h);
+      await h.click(h.button("Complete", popover()!));
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 🔁 every week ✅ 2026-12-04", "- [ ] a 📅 2026-12-12 🔁 every week"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Cancel the popover]]
+    it("closes the popover without changes on Escape, Cancel and a click outside", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      await h.press("Escape", {}, input);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
+      expect(document.activeElement).toBe(h.button("Complete", d(h)));
+
+      await openPopover(h);
+      await h.click(h.button("Cancel", popover()!));
+      expect(popover()).toBeNull();
+
+      await openPopover(h);
+      const title = field<HTMLTextAreaElement>(h, "title");
+      title.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      await settle();
+      expect(popover()).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No future completion date]]
+    it("disables the popover's Complete for a date after today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      const input = await openPopover(h);
+      await h.change(input, "2026-12-06");
+      expect(h.button("Complete", popover()!).disabled).toBe(true);
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day]]
+    it("has no menu on Reopen", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: SHOW_DONE });
+      await h.click(h.$(".sx-done-head")!);
+      await open(h, "a");
+      await h.contextmenu(h.button("Reopen", d(h)));
+      expect(() => h.menu).toThrow();
+    });
+  });
+
   describe("shortcuts in tooltips", () => {
     // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#Close and Complete tooltips]]
     it("names Escape on the close button and Ctrl+Shift+Enter on Complete", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      expect(field(h, "close").title).toBe("Close (Esc)");
-      expect(field(h, "btn:done").title).toBe("Complete (Ctrl+Shift+Enter)");
+      expect(field(h, "close").getAttribute("aria-label")).toBe("Close (Esc)");
+      expect(field(h, "btn:done").getAttribute("aria-label")).toBe("Complete (Ctrl+Shift+Enter)");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#No shortcut for Reopen]]
@@ -1328,7 +1437,7 @@ describe("task detail", () => {
     it("names the number key of every priority pill", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.title)).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
   });
 });

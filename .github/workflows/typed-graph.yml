@@ -5,6 +5,7 @@ name: Typed Graph
 
 on:
   pull_request:
+  merge_group:
   # Approving the pull request reruns the check, so a decided_by that waited for that person passes.
   pull_request_review:
     types: [submitted]

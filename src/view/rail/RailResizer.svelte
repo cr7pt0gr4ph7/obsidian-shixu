@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Drag the sidebar's right border to resize; width is saved to settings, double-click restores the default
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
-  import { clampRailWidth, RAIL_DEFAULT_WIDTH } from "./rail";
+  import { clampRailWidth, RAIL_DEFAULT_WIDTH, setRailWidth } from "./rail";
 
   // @tg: implements:: [[openspec:sidebar#Resizable sidebar]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
   let dragging = $state(false);
 
-  const apply = (w: number) => ctx.contentEl.style.setProperty("--sx-rail-width", `${w}px`);
+  const apply = (w: number) => setRailWidth(ctx.contentEl, w);
   function commit(w: number) {
     const st = ctx.store.getSettings();
     if (st.railWidth === w) return;
@@ -52,4 +53,4 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-rail-resizer" class:is-dragging={dragging} title={tr("view.resizeSidebar")} {onpointerdown} {ondblclick}></div>
+<div class="sx-rail-resizer" class:is-dragging={dragging} {@attach tooltip(tr("view.resizeSidebar"), { placement: "right" })} {onpointerdown} {ondblclick}></div>

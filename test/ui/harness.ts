@@ -32,6 +32,8 @@ export interface SetupOptions {
   open?: boolean;
   /** Emulate a touch device */
   coarse?: boolean;
+  /** Play animations, as without "reduce motion" (default: reduced motion, so actions take effect at once) */
+  motion?: boolean;
   /** Emulate a view this many pixels wide and load the plugin's stylesheet (default: no stylesheet) */
   width?: number;
 }
@@ -42,11 +44,13 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   fieldNames: { ...ENGLISH_FIELD_NAMES },
   quickAddLanguages: ["zh", "en"],
   listOrder: [],
+  // The tests of batch mode expect a click to toggle a task, as before this setting existed
+  batchClickSelectsOnly: "off",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */
 export async function settle() {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     await vi.advanceTimersByTimeAsync(0);
   }
 }
@@ -351,6 +355,37 @@ export class Harness {
     };
   }
 
+  /**
+   * Start dragging `source` and move the pointer over each of `targets` in turn: dragleave on the previous target
+   * (with the next one as its relatedTarget), then dragenter and dragover on the next. `drop()` drops on the last
+   * target, `cancel()` ends the drag there without a drop (as Escape does); both end with dragend. As in a browser,
+   * there is no drop where the last dragover was not accepted (not cancelled). A target given as `[element, y]` gets the
+   * pointer's height `y` as clientY (jsdom has no layout: stub the boxes the code measures)
+   */
+  async dragAcross(source: Element, ...targets: (Element | [Element, number])[]) {
+    const dt = new FakeDataTransfer();
+    fireDrag(source, "dragstart", dt);
+    let prev: Element | null = null;
+    let y = 0;
+    let accepted = false;
+    for (const t of targets) {
+      const [target, ty] = Array.isArray(t) ? t : [t, 0];
+      if (prev) fireDrag(prev, "dragleave", dt, target);
+      fireDrag(target, "dragenter", dt, prev, ty);
+      accepted = fireDrag(target, "dragover", dt, null, ty).defaultPrevented;
+      prev = target;
+      y = ty;
+    }
+    await settle();
+    const end = async (drop: boolean) => {
+      if (prev) fireDrag(prev, drop && accepted ? "drop" : "dragleave", dt, null, y);
+      await settle();
+      fireDrag(source, "dragend", dt);
+      await settle();
+    };
+    return { drop: () => end(true), cancel: () => end(false) };
+  }
+
   // ---------- Touch ----------
 
   async touch(el: Element, from: { x: number; y: number }, to: { x: number; y: number } = from, holdMs = 0) {
@@ -381,10 +416,11 @@ class FakeDataTransfer {
   setDragImage() {}
 }
 
-function fireDrag(el: Element, type: string, dt: FakeDataTransfer) {
+function fireDrag(el: Element, type: string, dt: FakeDataTransfer, relatedTarget: Element | null = null, clientY = 0) {
   const ev = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "dataTransfer", { value: dt });
-  Object.defineProperty(ev, "relatedTarget", { value: null });
+  Object.defineProperty(ev, "relatedTarget", { value: relatedTarget });
+  Object.defineProperty(ev, "clientY", { value: clientY });
   el.dispatchEvent(ev);
   return ev;
 }
@@ -418,6 +454,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   vi.useFakeTimers({ now: new Date(`${opts.now ?? `${NOW}T10:00`}:00`), toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "requestAnimationFrame", "cancelAnimationFrame"] });
   setLang(opts.lang ?? "en");
   media.coarse = !!opts.coarse;
+  media.reducedMotion = !opts.motion;
   setViewWidth(opts.width ?? null);
   clipboard.text = null;
   clipboard.failing = false;

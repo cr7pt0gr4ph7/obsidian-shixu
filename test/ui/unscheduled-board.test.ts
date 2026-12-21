@@ -48,7 +48,7 @@ describe("unscheduled board", () => {
       },
       settings: { ...UNDATED, listIcons: { Inbox: "inbox", Work: "briefcase" } },
     });
-    await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+    await h.click(h.$(".sx-header .sx-hide-done-btn")!);
     expect(sections(h)).toEqual(["Inbox", "Work"]);
     const [inbox, work] = h.$$(".sx-list-section");
     expect(inbox.querySelector(".sx-list-ic")!.getAttribute("data-icon")).toBe("inbox");

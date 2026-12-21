@@ -5,6 +5,7 @@
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import DayRows from "../task/DayRows.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
   import { matchesQuery } from "../filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
 
@@ -34,6 +35,7 @@
   <div class="sx-day-card sx-shelf-card">
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="sx-day-card-head is-clickable" onclick={toggle}>
+      <SelectAll {ctx} ids={shelf.rows.map((r) => r.task.id)} />
       <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
       <span class="sx-day-card-title">{tr("view.shelvedTasks")}</span>
       <ColCount n={shelf.open} />

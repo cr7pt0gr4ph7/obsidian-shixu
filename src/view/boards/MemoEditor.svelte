@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
   import { normalizePath, Notice, type TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
@@ -9,7 +10,7 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, moveMemo } from "./memo";
 
-  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: ShixuViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
@@ -32,7 +33,7 @@
     });
   });
 
-  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:96ac6b536ae9"}
   const count = $derived.by(() => {
     const txt = content ?? "";
     // Count characters for Chinese, words for other languages
@@ -84,18 +85,18 @@
       return;
     }
     await flushSave();
-    await ctx.app.fileManager.renameFile(file, target);
+    await ctx.store.writes.track(() => ctx.app.fileManager.renameFile(file, target));
     ctx.selectedMemo = target;
     ctx.refresh();
   }
 
-  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:f016074c3d6b"}
+  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:96ac6b536ae9"}
   async function togglePreview() {
     await flushSave();
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:c7a3db917847"}
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:96ac6b536ae9"}
   async function move(ev: Event) {
     const sel = ev.currentTarget as HTMLSelectElement;
     if (!sel.value) return;
@@ -123,7 +124,7 @@
       onConfirm: async () => {
         dirty = false;
         if (saveTimer !== null) window.clearTimeout(saveTimer);
-        await ctx.app.fileManager.trashFile(file);
+        await ctx.store.writes.track(() => ctx.app.fileManager.trashFile(file));
         ctx.selectedMemo = null;
         ctx.refresh();
         new Notice(tr("common.deleted"));
@@ -135,7 +136,7 @@
 {#if content !== null}
   <div class="sx-memo-head">
     <input class="sx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
-    <button class="sx-btn sx-btn-xs" title={withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E")} onclick={() => void togglePreview()}>
+    <button class="sx-btn sx-btn-xs" {@attach tooltip(withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E"))} onclick={() => void togglePreview()}>
       {ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview")}
     </button>
   </div>

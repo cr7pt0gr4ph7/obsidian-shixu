@@ -43,11 +43,15 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 
 ## Obsidian keymap runs first
 
-Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs and Ctrl/Cmd+Enter is bound to a command. The view must claim those keys through its own scope. Source: Obsidian app behavior.
+Obsidian handles hotkeys on the window before a view sees them: Escape switches away from non-navigation tabs, and Ctrl/Cmd+Enter and Alt+Enter are bound to commands. The view must claim those keys through its own scope. Source: Obsidian app.
 
 - constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
 - constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Adding a task]] {strength: must, note: "Ctrl/Cmd+Enter is claimed through the view's Scope"}
+- constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
 
 ## Input method editors
 
@@ -57,6 +61,8 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
 - constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
+- constrains:: [[decisions#Keys of the add field]] {strength: must}
 
 ## Obsidian language is read at load
 
@@ -71,6 +77,13 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Phone layout]] {strength: must, source: "Obsidian mobile"}
 - constrains:: [[openspec:mobile#Touch gestures]] {strength: must}
 - constrains:: [[openspec:task-rows#Dragging tasks]] {strength: must}
+- constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
+
+## Writes to the vault can be slow
+
+Saving a file can take seconds: large files, vaults in synced or network folders, phones with slow storage and other plugins reacting to the change. The plugin cannot speed it up. Source: Obsidian vault API, user reports.
+
+- constrains:: [[openspec:main-view#Progress indicator for slow saves]] {strength: must, source: "Obsidian vault.modify"}
 
 ## Trash follows Obsidian
 
@@ -78,6 +91,15 @@ Deleted files go to the trash chosen in Obsidian's "Files and links" settings (s
 
 - constrains:: [[openspec:task-lists#Deleting lists]] {strength: must, source: "Obsidian fileManager.trashFile"}
 - constrains:: [[openspec:memos#Moving, opening and deleting memos]] {strength: must}
+
+## On-screen keyboard scrolls clipped containers
+
+When the on-screen keyboard opens on Android, the WebView scrolls every ancestor of the focused input to reveal it, including boxes with `overflow: hidden`. Source: Chromium on Android.
+
+A box with `overflow: hidden` is still a scroll container that code and the browser can scroll; only `overflow: clip` cannot be scrolled at all. So on phones the view's root, `.sx-main`, `.sx-body` and the detail drawer clip instead of hiding: otherwise focusing the drawer's title (and its other fields) emptied the view on a Galaxy A50 until the keyboard closed, the board and drawer having been scrolled out of sight. A clipped flex item also needs `min-height: 0`, which a scroll container gets implicitly.
+
+- constrains:: [[openspec:mobile#Detail drawer on phones]] {strength: must, source: "Chromium on Android"}
+- constrains:: [[openspec:mobile#Phone layout]] {strength: must}
 
 ## Portable file names
 
@@ -102,3 +124,11 @@ Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and
 Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
 
 - constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}
+
+## Obsidian's icon set varies by version
+
+Obsidian ships its own copy of Lucide and renames or drops icons between versions, so an icon name that `setIcon()` draws in one release can draw nothing in another. Shixu supports 1.7.2 and later. Source: Obsidian API (`setIcon`, `getIcon`).
+
+Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
+
+- constrains:: [[decisions#Bundled Lucide icons]] {strength: must, source: "Obsidian API"}

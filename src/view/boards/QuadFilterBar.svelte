@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
   import { tr } from "../../i18n";
   import { matchesQuery, type QuadDateFilter } from "../filters";
   import type { ShixuViewContext } from "../context.svelte";
   import { quadDateMatches } from "./quadrant";
 
-  // @tg: implements:: [[openspec:matrix-board#Matrix filters]]
+  // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:6adacd7f12d4"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const dateOpts: { key: QuadDateFilter; label: string }[] = [
@@ -22,7 +23,7 @@
     void ctx.rev;
     return {
       lists: ctx.store.lists.map((l) => l.name),
-      tags: ctx.store.allTags(),
+      tags: ctx.allTags(),
       listValue: ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "",
     };
   });
@@ -63,7 +64,7 @@
     ctx.render();
   }
 
-  // @tg: implements:: [[openspec:matrix-board#Resetting matrix filters]]
+  // @tg: implements:: [[openspec:matrix-board#Resetting matrix filters]] {reviewed: "fp:6adacd7f12d4"}
   function reset() {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
@@ -93,7 +94,7 @@
   class:is-active={ctx.quadDateFilter === "custom"}
   type="date"
   value={ctx.quadCustomDate}
-  title={tr("view.filterByDate")}
+  {@attach tooltip(tr("view.filterByDate"), { placement: "top" })}
   onchange={setCustomDate}
 />
 {#if filtered}

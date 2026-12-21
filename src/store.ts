@@ -2,9 +2,10 @@
 import { App, Events, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { diffDays, nextOccurrence, overdueDays, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
-import { tr } from "./i18n";
+import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, ShixuSettings, SortMode } from "./settings";
 import { extractTags, firstTagIndex } from "./tags";
+import { WriteActivity } from "./writeActivity";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -42,6 +43,16 @@ export interface ListInfo {
   texts?: TextBlock[];
   /** The file's text as the store last read or wrote it; undo snapshots restore exactly this */
   source?: string;
+  /** Text the store has queued for the file and not yet written (see `TaskStore#persist`) */
+  pending?: string;
+}
+
+/** A save found the list file changed since the store last read or wrote it */
+export class SaveConflictError extends Error {
+  constructor(path: string) {
+    super(`List file changed outside Shixu: ${path}`);
+    this.name = "SaveConflictError";
+  }
 }
 
 export interface AddTaskDefaults {
@@ -62,6 +73,14 @@ export interface AddTaskDefaults {
 interface UndoEntry {
   label: string;
   snapshots: { path: string; name: string; content: string }[];
+}
+
+/** A task completed in the file that the view still shows as open until its checking animation ends */
+interface HeldCompletion {
+  task: TaskNode;
+  status: TaskStatus;
+  completedAt: string | null;
+  timer: ReturnType<typeof setTimeout>;
 }
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
@@ -952,7 +971,7 @@ export function listColorVar(color: string): string | undefined {
 }
 
 /** 16 curated list icons (Shiguangxu-style category icons) */
-export const LIST_ICONS: { id: string; label: string }[] = [
+export const LIST_ICONS = translatedTable<{ id: string; label: string }>(() => [
   { id: "folder", label: tr("icon.folder") },
   { id: "briefcase", label: tr("icon.briefcase") },
   { id: "rocket", label: tr("icon.rocket") },
@@ -969,15 +988,42 @@ export const LIST_ICONS: { id: string; label: string }[] = [
   { id: "globe", label: tr("icon.globe") },
   { id: "award", label: tr("icon.award") },
   { id: "layers", label: tr("icon.layers") },
-];
+]);
 
 const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
+
+/**
+ * Give a task the date `dateStr` (a drop on a day, a quick date, "Today"/"Tomorrow"): later dates add to its postponed
+ * counter, today, an earlier date or a first date reset it, and a shelved task comes off the shelf
+ */
+function rescheduleTask(t: TaskNode, dateStr: string) {
+  const now = today();
+  if (t.shelved && t.due === dateStr) {
+    t.shelved = false;
+  } else if (t.due && dateStr > t.due) {
+    t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
+  } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
+    t.postponed = 0;
+  }
+  t.due = dateStr;
+  t.shelved = false;
+}
 
 export class TaskStore extends Events {
   lists: ListInfo[] = [];
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
   private selfWriteTimestamps = new Map<string, number>();
+  /** Writes to Markdown files in progress; triggers `"writing"` with `true` once they take long, `false` when done */
+  readonly writes = new WriteActivity((busy) => this.trigger("writing", busy));
+  /** The running background save of each list file, by path */
+  private writers = new Map<string, Promise<void>>();
+  /** The list whose text is queued to be written, by path */
+  private queued = new Map<string, ListInfo>();
+  /** Per list path, the undo steps whose change to that file is not saved yet */
+  private unsavedUndo = new Map<string, UndoEntry[]>();
+  /** Completed tasks still shown as open, by id */
+  private held = new Map<string, HeldCompletion>();
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
@@ -991,16 +1037,24 @@ export class TaskStore extends Events {
     return this.undoStack.length ? this.undoStack[this.undoStack.length - 1].label : "";
   }
 
-  allTags(): { tag: string; count: number }[] {
+  /**
+   * Every tag of every task, with the number of open tasks and subtasks that have it, most used first.
+   * `counted`: only count inside the top-level tasks it accepts (the chosen context); every tag is still listed
+   */
+  // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
+  allTags(counted?: (t: TaskNode) => boolean): { tag: string; count: number }[] {
     const openMap = new Map<string, number>();
     const allSet = new Set<string>();
     for (const l of this.lists) {
-      walkTasks(l.tasks, (t) => {
-        for (const tag of t.tags || []) {
-          allSet.add(tag);
-          if (t.status === " ") openMap.set(tag, (openMap.get(tag) || 0) + 1);
-        }
-      });
+      for (const top of l.tasks) {
+        const count = !counted || counted(top);
+        walkTasks([top], (t) => {
+          for (const tag of t.tags || []) {
+            allSet.add(tag);
+            if (count && t.status === " ") openMap.set(tag, (openMap.get(tag) || 0) + 1);
+          }
+        });
+      }
     }
     return [...allSet]
       .map((tag) => ({ tag, count: openMap.get(tag) || 0 }))
@@ -1031,24 +1085,32 @@ export class TaskStore extends Events {
     const snapshots = unique.map((l) => ({
       path: l.path,
       name: l.name,
-      // The file as it is, not as the plugin would write it, so text edited by hand comes back unchanged
-      content: l.source ?? this.formatListFile(l),
+      // The file as it is, not as the plugin would write it, so text edited by hand comes back unchanged;
+      // with a save still queued, the text that save writes
+      content: l.pending ?? l.source ?? this.formatListFile(l),
     }));
-    this.undoStack.push({ label, snapshots });
+    const entry = { label, snapshots };
+    this.undoStack.push(entry);
     if (this.undoStack.length > 30) this.undoStack.shift();
+    for (const l of unique) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), entry]);
   }
 
-  // @tg: implements:: [[openspec:task-operations#Undo]]
+  // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:56cf56eaf362"}
   async undo(): Promise<string | null> {
+    this.releaseHolds();
+    // A failed save may still take back steps
+    await this.whenSaved();
     const entry = this.undoStack.pop();
     if (!entry) return null;
-    for (const snap of entry.snapshots) {
-      this.markSelfWrite(snap.path);
-      const file = this.app.vault.getAbstractFileByPath(snap.path);
-      if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-      else await this.createFile(snap.path, snap.content);
-    }
-    await this.load(false);
+    await this.writes.track(async () => {
+      for (const snap of entry.snapshots) {
+        this.markSelfWrite(snap.path);
+        const file = this.app.vault.getAbstractFileByPath(snap.path);
+        if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
+        else await this.createFile(snap.path, snap.content);
+      }
+      await this.readLists();
+    });
     this.trigger("update");
     return entry.label;
   }
@@ -1122,6 +1184,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
   // @tg: implements:: [[openspec:settings#Storing the list appearance]]
   async setListAppearance(name: string, color: string, icon: string) {
+    this.releaseHolds();
     const list = this.list(name);
     if (!list) return;
     if (!this.appearanceInFrontmatter()) {
@@ -1250,7 +1313,7 @@ export class TaskStore extends Events {
     names.splice(target, 0, name);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1266,7 +1329,7 @@ export class TaskStore extends Events {
     names.splice(toIdx, 0, fromName);
     s.listOrder = names;
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1290,13 +1353,24 @@ export class TaskStore extends Events {
   }
 
   private async createFile(path: string, content: string): Promise<TFile> {
-    await this.ensureParentFolder(path);
-    return this.app.vault.create(path, content);
+    return this.writes.track(async () => {
+      await this.ensureParentFolder(path);
+      return this.app.vault.create(path, content);
+    });
   }
 
   // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:d905558d59df"}
   // @tg: implements:: [[openspec:task-lists#Placeholder inbox]] {reviewed: "fp:d905558d59df"}
-  async load(runAutoPostpone = true) {
+  async load() {
+    this.releaseHolds();
+    // Queued saves first: reading before them would drop their changes from memory
+    await this.whenSaved();
+    await this.readLists();
+  }
+
+  /** Read every list file into memory, keeping the ids of tasks that are still there */
+  private async readLists() {
+    this.releaseHolds();
     const files = this.sortLists(this.listFiles());
     const oldIdBySig = new Map<string, string>();
     for (const l of this.lists) {
@@ -1331,6 +1405,11 @@ export class TaskStore extends Events {
       const inboxName = tr("common.inbox");
       lists.push({ name: inboxName, path: normalizePath(`${this.folder}/${inboxName}.md`), frontmatter: "", preamble: "", tasks: [] });
     }
+    // A change saved while the files were read is not in what was read: read again once it is written
+    if (this.writers.size) {
+      await this.whenSaved();
+      return this.readLists();
+    }
     this.lists = lists;
 
     const realNames = new Set(lists.map((l) => l.name));
@@ -1346,13 +1425,11 @@ export class TaskStore extends Events {
       if (cleaned) void this.saveSettings();
     }
 
-    if (runAutoPostpone && this.getSettings().autoPostpone !== false) {
-      await this.applyAutoPostpone();
-    }
   }
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   async applyAutoPostpone(): Promise<number> {
+    this.releaseHolds();
     const now = today();
     let totalCount = 0;
     for (const l of this.lists) {
@@ -1374,6 +1451,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   async postponeAllOverdue(): Promise<number> {
+    this.releaseHolds();
     const now = today();
     const affected: ListInfo[] = [];
     for (const l of this.lists) {
@@ -1420,6 +1498,8 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
   async locateTask(id: string): Promise<{ path: string; line: number | null } | null> {
+    // The file has to hold the task where the store has it
+    await this.whenSaved();
     const hit = this.find(id);
     if (!hit) return null;
     const { list, task } = hit;
@@ -1454,7 +1534,7 @@ export class TaskStore extends Events {
   async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
     if (next.names) setFieldNames(next.names);
     if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
@@ -1462,22 +1542,190 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
   async applyDayEmoji(next: DayEmoji) {
     setDayEmoji(next);
-    await this.load(false);
+    await this.load();
     this.trigger("update");
   }
 
+  /**
+   * Save a changed list. The view is updated at once and the file is written in the background: the text is queued
+   * and the list's writer writes the newest queued text, one write at a time. A write that fails, or that finds the
+   * file changed since the store last read or wrote it, rolls the list back to the file (see `rollBack`).
+   * Resolves as soon as the save is queued; `whenSaved()` waits for the writes.
+   */
+  // @tg: implements:: [[openspec:task-lists#Saving in the background]]
   private async persist(list: ListInfo, emit = true) {
-    const text = this.formatListFile(list);
-    this.markSelfWrite(list.path);
-    const file = this.app.vault.getAbstractFileByPath(list.path);
-    if (file instanceof TFile) await this.app.vault.modify(file, text);
-    else await this.createFile(list.path, text);
-    list.source = text;
+    // A held task is completed in the file: never write it back as open
+    for (const [id, h] of this.held) if (findTask(list.tasks, id)) this.releaseHold(h.task.id);
+    list.pending = this.formatListFile(list);
+    this.queued.set(list.path, list);
+    if (!this.writers.has(list.path)) {
+      const path = list.path;
+      const run: Promise<void> = this.writeQueued(path).finally(() => {
+        if (this.writers.get(path) === run) this.writers.delete(path);
+      });
+      this.writers.set(path, run);
+    }
     if (emit) this.trigger("update");
   }
 
+  /** Write the queued text of the list at `path` until none is left; on failure, roll the list back */
+  private async writeQueued(path: string) {
+    // Let the operation that queued the save finish first, so its other lists are queued too
+    await Promise.resolve();
+    let list: ListInfo | undefined;
+    try {
+      await this.writes.track(async () => {
+        while ((list = this.queued.get(path)) && list.pending !== undefined) {
+          const text = list.pending;
+          // The undo steps recorded so far changed the list to `text` or earlier
+          const covered = this.unsavedUndo.get(path)?.length ?? 0;
+          if (text !== list.source) await this.writeListFile(list, text);
+          list.source = text;
+          if (list.pending === text) {
+            list.pending = undefined;
+            if (this.queued.get(path) === list) this.queued.delete(path);
+          }
+          const unsaved = this.unsavedUndo.get(path);
+          if (unsaved) {
+            unsaved.splice(0, covered);
+            if (!unsaved.length) this.unsavedUndo.delete(path);
+          }
+        }
+        // Done: a save queued from now on starts a writer of its own
+        this.queued.delete(path);
+        this.writers.delete(path);
+      });
+    } catch (err) {
+      this.queued.delete(path);
+      if (list) await this.rollBack(list, err);
+    }
+  }
+
+  /** Write `text` to the list's file, unless the file no longer holds the text the store last read or wrote */
+  private async writeListFile(list: ListInfo, text: string) {
+    const file = this.app.vault.getAbstractFileByPath(list.path);
+    this.markSelfWrite(list.path);
+    if (file instanceof TFile) {
+      let changed = false;
+      await this.app.vault.process(file, (data) => {
+        if (list.source !== undefined && data !== list.source) {
+          changed = true;
+          return data;
+        }
+        return text;
+      });
+      if (changed) throw new SaveConflictError(list.path);
+    } else if (list.source !== undefined) {
+      // Read or written before, and gone now
+      throw new SaveConflictError(list.path);
+    } else {
+      await this.createFile(list.path, text);
+    }
+  }
+
+  /**
+   * Undo the unsaved changes to a list after its save failed: read the list back from its file, drop those changes
+   * from the undo steps and tell the plugin (`"save-failed"` with the list's name and whether the file was changed
+   * outside the plugin)
+   */
+  // @tg: implements:: [[openspec:task-lists#Failed saves]]
+  private async rollBack(list: ListInfo, err: unknown) {
+    list.pending = undefined;
+    const unsaved = this.unsavedUndo.get(list.path) ?? [];
+    this.unsavedUndo.delete(list.path);
+    for (const entry of unsaved) {
+      entry.snapshots = entry.snapshots.filter((s) => s.path !== list.path);
+      if (!entry.snapshots.length) this.undoStack = this.undoStack.filter((e) => e !== entry);
+    }
+    for (const [id, h] of this.held) {
+      if (findTask(list.tasks, id)) {
+        clearTimeout(h.timer);
+        this.held.delete(id);
+      }
+    }
+    await this.rereadList(list);
+    this.trigger("update");
+    this.trigger("save-failed", list.name, err instanceof SaveConflictError);
+  }
+
+  /** Read one list back from its file, keeping the ids of its tasks (also of tasks whose status differs) */
+  private async rereadList(list: ListInfo) {
+    const file = this.app.vault.getAbstractFileByPath(list.path);
+    let text: string | null = null;
+    if (file instanceof TFile) {
+      try {
+        text = await this.app.vault.read(file);
+      } catch {
+        text = null;
+      }
+    }
+    if (text === null) {
+      if (list.source === undefined) {
+        // Never written (the placeholder inbox): back to empty
+        list.tasks = [];
+        list.texts = undefined;
+      } else {
+        this.lists = this.lists.filter((l) => l !== list);
+      }
+      return;
+    }
+    const { frontmatter, preamble, taskText } = splitListFile(text);
+    const { tasks, texts } = parseTaskSection(taskText);
+    const strict = new Map<string, string>();
+    const loose = new Map<string, string>();
+    walkTasks(list.tasks, (t) => {
+      const sig = `${t.title}|${t.due || ""}`;
+      if (!strict.has(`${sig}|${t.status}`)) strict.set(`${sig}|${t.status}`, t.id);
+      if (!loose.has(sig)) loose.set(sig, t.id);
+    });
+    const used = new Set<string>();
+    walkTasks(tasks, (t) => {
+      const sig = `${t.title}|${t.due || ""}`;
+      const prev = strict.get(`${sig}|${t.status}`) ?? loose.get(sig);
+      if (prev && !used.has(prev)) {
+        t.id = prev;
+        used.add(prev);
+      }
+    });
+    Object.assign(list, { frontmatter, preamble, tasks, texts, source: text, pending: undefined });
+  }
+
+  /** Resolves once every queued save has been written (or rolled back) */
+  async whenSaved(): Promise<void> {
+    while (this.writers.size) await Promise.all([...this.writers.values()]);
+  }
+
+  /** Whether the task was completed by `toggle` with `holdOpenMs` and is still shown as open */
+  isCompletionHeld(id: string): boolean {
+    return this.held.has(id);
+  }
+
+  /** Show a held completion: the task now appears completed in the view */
+  // @tg: implements:: [[openspec:task-rows#Checking animation]]
+  releaseHold(id: string) {
+    const h = this.held.get(id);
+    if (!h) return;
+    clearTimeout(h.timer);
+    this.held.delete(id);
+    h.task.status = h.status;
+    h.task.completedAt = h.completedAt;
+    this.trigger("update");
+  }
+
+  /** Show every held completion; every operation that reads or changes tasks starts with this */
+  private releaseHolds() {
+    if (!this.held.size) return;
+    for (const h of this.held.values()) {
+      clearTimeout(h.timer);
+      h.task.status = h.status;
+      h.task.completedAt = h.completedAt;
+    }
+    this.held.clear();
+    this.trigger("update");
+  }
+
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
-  // @tg: implements:: [[openspec:task-lists#Creating lists]]
+  // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:f06b6a119e12"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
   async addList(name: string): Promise<string | null> {
     const target = this.listTarget(name);
@@ -1490,33 +1738,41 @@ export class TaskStore extends Events {
     const s = this.getSettings();
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
     await this.saveSettings();
-    await this.load(false);
+    await this.load();
     this.trigger("update");
     return safe;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Deleting lists]]
+  // @tg: implements:: [[openspec:task-lists#Deleting lists]] {reviewed: "fp:a05e8457b407"}
   async deleteList(name: string): Promise<boolean> {
+    this.releaseHolds();
+    // A save queued under the old path would recreate the file
+    await this.whenSaved();
     const list = this.list(name);
     if (!list) return false;
     const file = this.app.vault.getAbstractFileByPath(list.path);
-    if (file) {
-      this.markSelfWrite(list.path);
-      await this.app.fileManager.trashFile(file);
-    }
-    const s = this.getSettings();
-    s.listOrder = (s.listOrder || []).filter((n) => n !== name);
-    s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
-    if (s.listColors?.[name]) delete s.listColors[name];
-    if (s.listIcons?.[name]) delete s.listIcons[name];
-    await this.saveSettings();
-    await this.load(false);
+    await this.writes.track(async () => {
+      if (file) {
+        this.markSelfWrite(list.path);
+        await this.app.fileManager.trashFile(file);
+      }
+      const s = this.getSettings();
+      s.listOrder = (s.listOrder || []).filter((n) => n !== name);
+      s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
+      if (s.listColors?.[name]) delete s.listColors[name];
+      if (s.listIcons?.[name]) delete s.listIcons[name];
+      await this.saveSettings();
+      await this.load();
+    });
     this.trigger("update");
     return true;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Renaming lists]]
+  // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:7e59fb9f00fe"}
   async renameList(oldName: string, newName: string): Promise<boolean> {
+    this.releaseHolds();
+    // A save queued under the old path would recreate the file
+    await this.whenSaved();
     const target = this.listTarget(newName);
     if (!target || target.name === oldName) return false;
     const { name: safe, path: targetPath } = target;
@@ -1536,23 +1792,26 @@ export class TaskStore extends Events {
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
-    await this.saveSettings();
-    this.markSelfWrite(list.path);
-    this.markSelfWrite(targetPath);
-    await this.ensureParentFolder(targetPath);
-    await this.app.fileManager.renameFile(file, targetPath);
-    const f = this.app.vault.getAbstractFileByPath(targetPath);
-    if (f instanceof TFile) {
-      const content = await this.app.vault.read(f);
-      await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
-    }
-    await this.load(false);
+    await this.writes.track(async () => {
+      await this.saveSettings();
+      this.markSelfWrite(list.path);
+      this.markSelfWrite(targetPath);
+      await this.ensureParentFolder(targetPath);
+      await this.app.fileManager.renameFile(file, targetPath);
+      const f = this.app.vault.getAbstractFileByPath(targetPath);
+      if (f instanceof TFile) {
+        const content = await this.app.vault.read(f);
+        await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
+      }
+      await this.load();
+    });
     this.trigger("update");
     return true;
   }
 
   // @tg: implements:: [[openspec:task-operations#Adding a task]]
   async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults): Promise<string | null> {
+    this.releaseHolds();
     const list = this.list(listName);
     if (!list || !input.trim()) return null;
     const p = parseSmartInput(input);
@@ -1609,6 +1868,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Editing a task]]
   // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
   async update(id: string, patch: Partial<TaskNode>, emit = true) {
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
@@ -1630,8 +1890,18 @@ export class TaskStore extends Events {
     await this.persist(hit.list, emit);
   }
 
+  /**
+   * Complete (or with `fail`, fail) an open task, or reopen a closed one; `completedAt` dates the completion on another
+   * day than today. With `holdOpenMs`, a completed task is saved at once but shown as open until `releaseHold`.
+   */
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
-  async toggle(id: string, fail = false) {
+  async toggle(id: string, fail = false, completedAt?: string, holdOpenMs?: number) {
+    // A held task is completed already, though shown as open: toggling it (e.g. from its menu) only shows that
+    if (this.held.has(id)) {
+      this.releaseHold(id);
+      return;
+    }
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
@@ -1647,16 +1917,26 @@ export class TaskStore extends Events {
       t.completedAt = null;
     } else {
       t.status = fail ? "-" : "x";
-      t.completedAt = today();
+      t.completedAt = completedAt || today();
       if (!fail && t.repeat) {
         this.spawnNextRepeatIfNeeded(hit.list, t);
       }
     }
-    await this.persist(hit.list);
+    const hold = holdOpenMs !== undefined && t.status !== " ";
+    const saved = this.persist(hit.list, !hold);
+    if (hold) {
+      // Saved as completed, shown as open until the view's animation ends (`releaseHold`), at the latest after `holdOpenMs`
+      this.held.set(id, { task: t, status: t.status, completedAt: t.completedAt ?? null, timer: setTimeout(() => this.releaseHold(id), holdOpenMs) });
+      t.status = " ";
+      t.completedAt = null;
+      this.trigger("update");
+    }
+    await saved;
   }
 
   // @tg: implements:: [[openspec:task-operations#Deleting tasks]]
   async remove(id: string) {
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
     this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list]);
@@ -1666,22 +1946,14 @@ export class TaskStore extends Events {
 
   /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
   // @tg: implements:: [[openspec:task-operations#Postponed counter]]
-  // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
+  // @tg: implements:: [[openspec:task-operations#Shelving tasks]] {reviewed: "fp:c7f913b780e5"}
   async postpone(id: string, dateStr: string) {
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
-    const now = today();
-    if (t.shelved && t.due === dateStr) {
-      t.shelved = false;
-    } else if (t.due && dateStr > t.due) {
-      t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-    } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
-      t.postponed = 0;
-    }
-    t.due = dateStr;
-    t.shelved = false;
+    rescheduleTask(t, dateStr);
     await this.persist(hit.list);
   }
 
@@ -1693,6 +1965,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Moving tasks between lists]]
   // @tg: implements:: [[openspec:task-operations#Manual order within lists]]
   async moveTask(id: string, targetName: string, beforeTaskId?: string | null, toEnd = false): Promise<string | null> {
+    this.releaseHolds();
     if (beforeTaskId === id) return id;
     const hit = this.find(id);
     if (hit && beforeTaskId && findTask(hit.task.children, beforeTaskId)) return id;
@@ -1727,12 +2000,143 @@ export class TaskStore extends Events {
     return detached.id;
   }
 
+  /** The parent task of a subtask, or null for a top-level task (or an unknown id) */
+  parentOf(id: string): TaskNode | null {
+    for (const l of this.lists) {
+      let parent: TaskNode | null = null;
+      walkTasks(l.tasks, (t, p) => {
+        if (t.id === id) parent = p;
+      });
+      if (parent) return parent;
+    }
+    return null;
+  }
+
+  /**
+   * Move the subtask `id` under the task `parentId`, before its subtask `beforeId` (at the end of its subtasks if
+   * `beforeId` is empty). The parent can be in the same task, another task or another list; the subtask keeps its
+   * own subtasks and note. Refused for top-level tasks and when the parent is the subtask itself or lies inside it.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+  async moveSubtask(id: string, parentId: string, beforeId: string | null): Promise<boolean> {
+    this.releaseHolds();
+    if (id === beforeId || id === parentId) return false;
+    const hit = this.find(id);
+    const target = this.find(parentId);
+    const from = this.parentOf(id);
+    if (!hit || !target || !from) return false;
+    if (findTask(hit.task.children, parentId)) return false;
+    const siblings = target.task.children;
+    if (beforeId && !siblings.some((c) => c.id === beforeId)) return false;
+    // Already in place: the same parent, and right before `beforeId` (or last)
+    if (from === target.task) {
+      const i = siblings.indexOf(hit.task);
+      const next = siblings[i + 1];
+      if (beforeId ? next?.id === beforeId : i === siblings.length - 1) return false;
+    }
+
+    this.pushUndo(
+      from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
+      [hit.list, target.list]
+    );
+    const detached = detachTask(hit.list.tasks, id);
+    if (!detached) return false;
+    const at = beforeId ? siblings.findIndex((c) => c.id === beforeId) : -1;
+    if (at >= 0) siblings.splice(at, 0, detached);
+    else siblings.push(detached);
+
+    if (hit.list !== target.list) await this.persist(hit.list, false);
+    await this.persist(target.list, true);
+    return true;
+  }
+
+  /** Undo entries of "Move to new task" operations that can still be cancelled, by the id of the new task */
+  private newTaskMoves = new Map<string, { entry: UndoEntry; subId: string; parentId: string; index: number }>();
+
+  /**
+   * "Move to new task": move the subtask `id` into a new top-level task, inserted right after the top-level task it
+   * belongs to. The new task copies its title and other fields from the subtask's parent (not its id, block id,
+   * created date or subtasks). Returns the new task's id, or null for a top-level task. Until
+   * `endMoveToNewTask(newId)`, `cancelMoveToNewTask(newId)` puts everything back.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]
+  async moveToNewTask(id: string): Promise<string | null> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    const parent = this.parentOf(id);
+    if (!hit || !parent) return null;
+    const top = hit.list.tasks.find((t) => t === parent || !!findTask(t.children, parent.id));
+    if (!top) return null;
+    const index = parent.children.indexOf(hit.task);
+    this.pushUndo(tr("undo.moveToNewTask", { title: hit.task.title }), [hit.list]);
+    const entry = this.undoStack[this.undoStack.length - 1];
+    const detached = detachTask(hit.list.tasks, id);
+    if (!detached) return null;
+    const node: TaskNode = {
+      ...blankNode(),
+      title: parent.title,
+      status: parent.status,
+      createdAt: this.createdDate(),
+      startDate: parent.startDate,
+      due: parent.due,
+      time: parent.time,
+      repeat: parent.repeat,
+      important: parent.important,
+      urgent: parent.urgent,
+      shelved: parent.shelved,
+      completedAt: parent.completedAt,
+      postponed: parent.postponed,
+      order: parent.order,
+      tags: [...parent.tags],
+      note: [...parent.note],
+      children: [detached],
+    };
+    hit.list.tasks.splice(hit.list.tasks.indexOf(top) + 1, 0, node);
+    this.newTaskMoves.set(node.id, { entry, subId: id, parentId: parent.id, index });
+    await this.persist(hit.list);
+    return node.id;
+  }
+
+  /** Keep the task created by `moveToNewTask`: it can no longer be cancelled (undo still works) */
+  endMoveToNewTask(newId: string) {
+    this.newTaskMoves.delete(newId);
+  }
+
+  /**
+   * Cancel `moveToNewTask`: the subtask goes back to its parent and position, and the new task is removed. Restores
+   * the file exactly as it was when nothing else changed it in between; otherwise puts the subtask back by hand.
+   */
+  // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]
+  async cancelMoveToNewTask(newId: string): Promise<boolean> {
+    this.releaseHolds();
+    const move = this.newTaskMoves.get(newId);
+    if (!move) return false;
+    this.newTaskMoves.delete(newId);
+    if (this.undoStack[this.undoStack.length - 1] === move.entry) {
+      await this.undo();
+      return true;
+    }
+    const hit = this.find(newId);
+    const parent = this.find(move.parentId);
+    const sub = this.find(move.subId);
+    if (!hit || !parent || !sub || parent.list !== hit.list || sub.list !== hit.list || findTask(sub.task.children, move.parentId)) return false;
+    this.pushUndo(tr("undo.moveSubtask", { title: sub.task.title, parent: parent.task.title }), [hit.list]);
+    const detached = detachTask(hit.list.tasks, move.subId);
+    if (!detached) return false;
+    parent.task.children.splice(Math.min(move.index, parent.task.children.length), 0, detached);
+    // The new task goes too, unless something else was added under it in the meantime
+    if (!hit.task.children.length) removeTask(hit.list.tasks, newId);
+    await this.persist(hit.list);
+    return true;
+  }
+
   /**
    * Move the task `id` right before or after its sibling `targetId` (e.g. a subtask among the other subtasks of its parent),
    * keeping its note and subtasks. Returns false if they aren't siblings or the order didn't change.
    */
   // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
   async reorderSibling(id: string, targetId: string, after: boolean): Promise<boolean> {
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit || id === targetId) return false;
     const siblings = findSiblingsOf(hit.list.tasks, hit.task);
@@ -1754,7 +2158,35 @@ export class TaskStore extends Events {
    * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
    */
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  /**
+   * Reschedule a task to `dateStr` as `postpone` does, and place it in that day's manual order before `beforeId`
+   * (`dayIds`: the day's open tasks in display order, without the task). Undoable in one step
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  async rescheduleIntoDay(id: string, dateStr: string, dayIds: string[], beforeId: string | null): Promise<boolean> {
+    const hit = this.find(id);
+    if (!hit || id === beforeId) return false;
+    const ids = dayIds.filter((x) => x !== id);
+    const at = beforeId ? ids.indexOf(beforeId) : -1;
+    if (at >= 0) ids.splice(at, 0, id);
+    else ids.push(id);
+
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    ids.forEach((tid, i) => {
+      const h = tid === id ? hit : this.find(tid);
+      if (h && h.task.order !== i + 1) changes.push({ ...h, order: i + 1 });
+    });
+    const affected = [...new Set([hit.list, ...changes.map((c) => c.list)])];
+    this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
+    rescheduleTask(hit.task, dateStr);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return true;
+  }
+
   async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
+    this.releaseHolds();
     if (id === beforeId || !dayIds.includes(id)) return false;
     const ids = dayIds.filter((x) => x !== id);
     const at = beforeId ? ids.indexOf(beforeId) : -1;
@@ -1779,6 +2211,7 @@ export class TaskStore extends Events {
   /** Remove the `[order::n]` field from these tasks (resetting the day view's manual sort); undoable in one step */
   // @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
   async clearOrder(ids: string[]): Promise<number> {
+    this.releaseHolds();
     const hits = ids
       .map((id) => this.find(id))
       .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.order !== null && x.task.order !== undefined);
@@ -1842,6 +2275,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchComplete(ids: string[]) {
+    this.releaseHolds();
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
@@ -1857,8 +2291,44 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /** Mark the open tasks among `ids` as failed (repeating tasks spawn no next occurrence, as with a single task) */
+  // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+  async batchFail(ids: string[]) {
+    this.releaseHolds();
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
+    const now = today();
+    for (const h of hits) {
+      h.task.status = "-";
+      h.task.completedAt = now;
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /** Reopen the completed and failed tasks among `ids` */
+  // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+  async batchReopen(ids: string[]) {
+    this.releaseHolds();
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status !== " ");
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
+    for (const h of hits) {
+      h.task.status = " ";
+      h.task.completedAt = null;
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchPostpone(ids: string[], dateStr: string) {
+    this.releaseHolds();
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
@@ -1883,6 +2353,7 @@ export class TaskStore extends Events {
   /** Put top-level tasks on the shelf of My day or take them off it; every other attribute, the date included, stays as it is */
   // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
   async setShelved(ids: string[], shelved: boolean) {
+    this.releaseHolds();
     const hits = ids
       .map((id) => this.find(id))
       .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
@@ -1899,11 +2370,30 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /**
+   * The tasks among `ids` that are not inside another task among `ids`: a selected subtask of a selected task travels
+   * with it when the selection is moved or deleted
+   */
+  // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
+  private outermostHits(ids: string[]): { list: ListInfo; task: TaskNode }[] {
+    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const inner = new Set<string>();
+    const walk = (t: TaskNode) => {
+      for (const c of t.children) {
+        inner.add(c.id);
+        walk(c);
+      }
+    };
+    for (const h of hits) walk(h.task);
+    return hits.filter((h, i) => !inner.has(h.task.id) && hits.findIndex((o) => o.task === h.task) === i);
+  }
+
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchMove(ids: string[], targetName: string) {
+    this.releaseHolds();
     const target = this.list(targetName);
     if (!target) return 0;
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list !== target);
+    const hits = this.outermostHits(ids).filter((x) => x.list !== target);
     if (!hits.length) return 0;
     const affected = [...new Set([...hits.map((h) => h.list), target])];
     this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
@@ -1918,7 +2408,8 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchDelete(ids: string[]) {
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    this.releaseHolds();
+    const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);

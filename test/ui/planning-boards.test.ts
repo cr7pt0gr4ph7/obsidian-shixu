@@ -121,7 +121,7 @@ describe("planning boards", () => {
     const FILE = "- [ ] Task 1 #one 📅 2026-12-05\n- [ ] Task 2 #two 📅 2026-12-05\n- [ ] Task 3 📅 2026-12-05";
     const EXPECTED = ["# Header 1", "Task 1", "# Header 2", "Task 2", "# Other", "Task 3"];
     const items = (body: Element | null) =>
-      [...(body?.children || [])].map((el) =>
+      [...(body?.children || [])].filter((el) => !el.classList.contains("sx-addrow")).map((el) =>
         el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))
       );
 
@@ -301,7 +301,7 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" } });
       const prog = h.$(".sx-day-progress")!;
       expect(text(h.$(".sx-day-progress-text"))).toBe("1/4 (25%)");
-      expect(prog.title).toContain("Today · Dec 5 Sat");
+      expect(prog.getAttribute("aria-label")).toContain("Today · Dec 5 Sat");
       expect(h.$(".sx-day-done-list")!.classList).toContain("is-hidden");
       await h.click(prog);
       expect(h.$(".sx-day-done-list")!.classList).not.toContain("is-hidden");
@@ -446,7 +446,7 @@ describe("planning boards", () => {
       await h.click(h.railItem("My month"));
       const cell = hmCell(h, 3);
       expect(cell.classList).toContain("hm-3");
-      expect(cell.title).toBe("2026-12-03: 3 done, 0 open");
+      expect(cell.getAttribute("aria-label")).toBe("2026-12-03: 3 done, 0 open");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month heatmap]]

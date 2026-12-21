@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
   collapseBlankLines,
@@ -31,6 +32,22 @@ const parse = (line: string) => {
   expect(t).not.toBeNull();
   return t!;
 };
+
+/** A vault that keeps the files the store writes in `written`, enough for the store's saves */
+function memoryVault(written: Map<string, string>) {
+  const file = (path: string) => Object.assign(new TFile(), { path });
+  return {
+    getAbstractFileByPath: (p: string) => (written.has(p) ? file(p) : null),
+    createFolder: async () => {},
+    create: async (p: string, t: string) => void written.set(p, t),
+    read: async (f: TFile) => written.get(f.path) ?? "",
+    process: async (f: TFile, fn: (data: string) => string) => {
+      const next = fn(written.get(f.path) ?? "");
+      written.set(f.path, next);
+      return next;
+    },
+  };
+}
 
 describe("parseMarkdown / serializeTasks", () => {
   const md = `- [ ] TTA溶解方案 📅 2026-12-03 ⏰ 09:30 🔁 every month [重要::是]
@@ -340,7 +357,7 @@ describe("TaskStore day ordering", () => {
   const setup = () => {
     const written = new Map<string, string>();
     const app = {
-      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+      vault: memoryVault(written),
     };
     const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
     const mk = (name: string, md: string) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") });
@@ -352,7 +369,9 @@ describe("TaskStore day ordering", () => {
     const { store, written } = setup();
     // Current display order a1, b1, a2: drag a2 before a1
     expect(await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0")).toBe(true);
+    await store.whenSaved();
     expect(written.get("T/A.md")).toBe("# A\n\n- [ ] a1 [排序::2]\n- [ ] a2 [排序::1]\n");
+    await store.whenSaved();
     expect(written.has("T/B.md")).toBe(false);
   });
 
@@ -378,10 +397,13 @@ describe("TaskStore day ordering", () => {
     await store.reorderDay(["A:0", "B:0", "A:1"], "A:1", "A:0");
     written.clear();
     expect(await store.clearOrder(["A:0", "A:1", "B:0"])).toBe(3);
+    await store.whenSaved();
     expect(written.get("T/A.md")).toBe("# A\n\n- [ ] a1\n- [ ] a2\n");
+    await store.whenSaved();
     expect(written.has("T/B.md")).toBe(true);
     written.clear();
     expect(await store.clearOrder(["A:0", "B:0"])).toBe(0);
+    await store.whenSaved();
     expect(written.size).toBe(0);
   });
 });
@@ -390,7 +412,7 @@ describe("TaskStore subtask ordering", () => {
   const setup = () => {
     const written = new Map<string, string>();
     const app = {
-      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+      vault: memoryVault(written),
     };
     const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
     const tasks = parseMarkdown("- [ ] p\n  - [ ] a\n    > note\n    - [ ] a1\n  - [ ] b\n  - [ ] c\n- [ ] q\n", "L:");
@@ -408,6 +430,7 @@ describe("TaskStore subtask ordering", () => {
   it("moves a subtask with its note and subtasks next to a sibling", async () => {
     const { store, written, id } = setup();
     expect(await store.reorderSibling(id("a"), id("c"), true)).toBe(true);
+    await store.whenSaved();
     expect(written.get("T/L.md")).toBe("# L\n\n- [ ] p\n  - [ ] b\n  - [ ] c\n  - [ ] a\n    > note\n    - [ ] a1\n- [ ] q\n");
     expect(await store.reorderSibling(id("a"), id("b"), false)).toBe(true);
     expect(store.find(id("p"))!.task.children.map((t) => t.title)).toEqual(["a", "b", "c"]);
@@ -420,8 +443,91 @@ describe("TaskStore subtask ordering", () => {
     expect(await store.reorderSibling(id("a"), id("a"), true)).toBe(false);
     expect(await store.reorderSibling(id("a"), id("q"), false)).toBe(false);
     expect(await store.reorderSibling(id("a1"), id("b"), false)).toBe(false);
+    await store.whenSaved();
     expect(written.size).toBe(0);
     expect(store.canUndo).toBe(false);
+  });
+});
+
+describe("TaskStore moveToNewTask", () => {
+  const setup = (md: string) => {
+    const written = new Map<string, string>();
+    const app = {
+      vault: memoryVault(written),
+    };
+    const store = new TaskStore(app as never, () => ({ ...DEFAULT_SETTINGS, setCreatedDate: false }));
+    const tasks = parseMarkdown(md, "L:");
+    store.lists = [{ name: "L", path: "T/L.md", frontmatter: "", preamble: "", tasks }] as never;
+    const id = (title: string) => {
+      let found = "";
+      const walk = (ts: typeof tasks) => ts.forEach((t) => (t.title === title ? (found = t.id) : walk(t.children)));
+      walk(store.lists[0].tasks);
+      return found;
+    };
+    return { store, written, id };
+  };
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a subtask to a new task]]
+  it("inserts a copy of the parent with the subtask right after its task", async () => {
+    const { store, written, id } = setup("- [ ] p #work [重要::是] 📅 2026-12-05 ^blk\n  > note\n  - [ ] a\n  - [ ] b\n    - [ ] b1\n- [ ] q\n");
+    const newId = await store.moveToNewTask(id("b"));
+    expect(newId).toBeTruthy();
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "p", "q"]);
+    const n = store.find(newId!)!.task;
+    expect(n).toMatchObject({ important: true, due: "2026-12-05", tags: ["work"], note: ["note"] });
+    expect(n.blockId).toBeUndefined();
+    expect(n.children.map((c) => c.title)).toEqual(["b"]);
+    expect(n.children[0].children.map((c) => c.title)).toEqual(["b1"]);
+    await store.whenSaved();
+    expect(written.get("T/L.md")).toContain("  - [ ] a\n- [ ] p");
+    expect(store.canUndo).toBe(true);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a nested subtask]]
+  it("copies the direct parent of a nested subtask and inserts after the top-level task", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n    - [ ] a1\n- [ ] q\n");
+    const a = id("a");
+    const newId = await store.moveToNewTask(id("a1"));
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "a", "q"]);
+    expect(store.find(newId!)!.task.children.map((c) => c.title)).toEqual(["a1"]);
+    expect(store.find(a)!.task.children).toEqual([]);
+  });
+
+  it("refuses top-level tasks", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n");
+    expect(await store.moveToNewTask(id("p"))).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Cancel moving a subtask to a new task]]
+  it("cancels through the undo step when nothing changed in between", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n");
+    const newId = (await store.moveToNewTask(id("b")))!;
+    let undone = 0;
+    store.undo = async () => {
+      undone++;
+      return null;
+    };
+    expect(await store.cancelMoveToNewTask(newId)).toBe(true);
+    expect(undone).toBe(1);
+  });
+
+  it("puts the subtask back by hand when something else changed in between", async () => {
+    const { store, written, id } = setup("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n- [ ] q\n");
+    const newId = (await store.moveToNewTask(id("b")))!;
+    await store.update(id("q"), { important: true });
+    expect(await store.cancelMoveToNewTask(newId)).toBe(true);
+    expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "q"]);
+    expect(store.find(id("p"))!.task.children.map((c) => c.title)).toEqual(["a", "b", "c"]);
+    await store.whenSaved();
+    expect(written.get("T/L.md")).toContain("- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c\n- [ ] q");
+  });
+
+  it("can no longer be cancelled once kept", async () => {
+    const { store, id } = setup("- [ ] p\n  - [ ] a\n");
+    const newId = (await store.moveToNewTask(id("a")))!;
+    store.endMoveToNewTask(newId);
+    expect(await store.cancelMoveToNewTask(newId)).toBe(false);
+    expect(store.lists[0].tasks).toHaveLength(2);
   });
 });
 
@@ -614,7 +720,7 @@ describe("TaskStore addTask with subtasks", () => {
   it("writes the subtasks with the task in one change, parsing each with quick add", async () => {
     const written = new Map<string, string>();
     const app = {
-      vault: { getAbstractFileByPath: () => null, createFolder: async () => {}, create: async (p: string, t: string) => void written.set(p, t) },
+      vault: memoryVault(written),
     };
     const store = new TaskStore(app as never, () => DEFAULT_SETTINGS);
     store.lists = [{ name: "A", path: "T/A.md", frontmatter: "", preamble: "", tasks: [] }] as never;
@@ -627,7 +733,9 @@ describe("TaskStore addTask with subtasks", () => {
       ["Tape edges", [], "x"],
     ]);
     expect(task.children[1].completedAt).not.toBeNull();
+    await store.whenSaved();
     expect(written.get("T/A.md")).toMatch(/^# A\n\n- \[ \] Paint room.*\n  - \[ \] Buy paint #shop.*\n  - \[x\] Tape edges.*\n$/);
+    await store.whenSaved();
     expect(written.size).toBe(1);
     expect((store as unknown as { undoStack: unknown[] }).undoStack).toHaveLength(1);
   });

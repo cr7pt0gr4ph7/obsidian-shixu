@@ -40,7 +40,7 @@ the title instead, so the title keeps the row's full width.
 
 For an
 open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, on "My day", "My
-week" and "My month" the name of its list, the repeat rule
+week" and "My month" the name of its list after a small folder icon, the repeat rule
 (`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
 or is overdue. Overdue dates SHALL be highlighted.
@@ -81,6 +81,28 @@ or is overdue. Overdue dates SHALL be highlighted.
 - **WHEN** the row of `- [ ] a 📅 2026-12-05 [postponed::3]` is shown
 - **THEN** it shows "Postponed 3 days" and its date is not highlighted
 
+### Requirement: Tag and list visibility
+
+The header's tags button SHALL hide or show the tag chips of all task rows, and its lists button
+the list names in the rows of "My day", "My week" and "My month". Both are shown by default, apply
+to every board and are remembered as settings. Hiding them changes only the rows, not filtering
+or search.
+
+#### Scenario: Hide tags
+- **GIVEN** the task `- [ ] a #work 📅 2026-12-05` is shown in "My day"
+- **WHEN** the user clicks the tags button ("Hide tags")
+- **THEN** its row shows no `#work` chip, the button's icon is no longer blue, its tooltip is "Show tags", and every other board shows no tag chips either
+
+#### Scenario: Hide lists
+- **GIVEN** the task `a` of the list `Home` is shown in "My day"
+- **WHEN** the user clicks the lists button ("Hide lists")
+- **THEN** its row no longer names `Home`, the button's icon is no longer blue, and its tooltip is "Show lists"
+
+#### Scenario: Remembered after a restart
+- **GIVEN** the user hid tags and lists
+- **WHEN** Obsidian restarts
+- **THEN** task rows still show no tags and no list names
+
 ### Requirement: Meta of completed tasks
 
 For a completed or failed task the meta SHALL be
@@ -106,7 +128,8 @@ marked by priority color.
 ### Requirement: Row actions
 
 Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL open it in the detail
-drawer. Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
+drawer, except on the subtask count and chevron, which toggle the subtasks instead (see
+"Subtasks in rows"). Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
 by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place: Enter or leaving the field saves a changed,
 non-empty title, Escape cancels.
 
@@ -142,6 +165,40 @@ non-empty title, Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: Checking animation
+
+Checking an open task with its circle, on a task row or a Schedule board event, SHALL first fill the
+circle in its color with a ✓ and play a short pop (about 280 ms). A task row SHALL start to slide out
+to the right while the circle still pops, just before its peak (about 70 ms after the click), until it is
+past the right edge of the list section, column or card it is in (about 240 ms), and the rows below
+it SHALL then move up into the space it leaves (about 200 ms). The task SHALL be completed and saved
+at the click, but the view SHALL show it as open until these steps are done, so rows that leave the
+open tasks when completed stay in place until the animation has played. Clicks on the circle while it
+plays SHALL be ignored, and completing the task in another way while it plays SHALL leave it completed.
+Reopening a task SHALL happen at once, and so SHALL checking when the system asks for reduced motion or
+the setting "Animate checking a task" is off on this device (see settings, "Customizations"). If the
+completion can't be saved, the task SHALL show as open again (see "Failed saves" in task-lists).
+
+#### Scenario: Pop before completing
+- **WHEN** the user clicks the circle of an open task on the Tasks board, which hides completed tasks
+- **THEN** the file has the task completed right away, the circle shows ✓ while the row stays, and after the animation its row hides
+
+#### Scenario: Slide out and close the gap
+- **WHEN** the user clicks the circle of an open task in a list section
+- **THEN** the row starts to slide right while the circle still pops, slides until it has left the section, then shrinks to nothing so the rows below move up, and the view shows the task completed after that
+
+#### Scenario: Double click while popping
+- **WHEN** the user clicks the circle of an open task twice in quick succession
+- **THEN** the task is completed once and not reopened
+
+#### Scenario: Reopen at once
+- **WHEN** the user clicks the circle of a completed task
+- **THEN** the task is reopened at once, without the pop
+
+#### Scenario: Reduced motion
+- **WHEN** the system asks for reduced motion and the user clicks the circle of an open task
+- **THEN** the task is completed at once
+
 ### Requirement: Row frame
 
 The frame of a row SHALL belong to the row: clicking the border drawn around a row, the glow around a
@@ -171,13 +228,25 @@ on the subtask, not on its parent.
 
 ### Requirement: Subtasks in rows
 
-A task with subtasks SHALL show a chevron that expands or collapses its subtasks for the session.
+A task with subtasks SHALL show its `done/total` subtask count and a chevron right after its title, as
+one button (`0/2 ›`) that is highlighted as a whole on hover and expands or collapses its subtasks for
+the session.
 Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
 "Completed subtasks (n)" toggle, which is open while a search is active.
 
 #### Scenario: Expand subtasks
 - **WHEN** the user clicks the chevron of a task with two open and one completed subtask
 - **THEN** the two open subtasks and a "Completed subtasks (1)" toggle are shown
+
+#### Scenario: Count and chevron after the title
+- **GIVEN** a task with one open subtask
+- **THEN** its row shows one button `0/1 ›` right after the title, with the count before the chevron
+
+#### Scenario: Click the subtask count
+- **WHEN** the user clicks the `done/total` count of a task whose subtasks are collapsed
+- **THEN** its subtasks are expanded and the drawer does not open
+- **WHEN** the user clicks the count again
+- **THEN** the subtasks are hidden
 
 #### Scenario: Collapse subtasks
 - **GIVEN** the subtasks of a task are expanded
@@ -209,7 +278,9 @@ Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pre
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week"; "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete".
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Edit details"; "Open file"; "Delete". In batch mode the menu
+of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
+selection").
 
 #### Scenario: Postpone a week
 - **GIVEN** today is 2026-12-05
@@ -240,7 +311,7 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 
 #### Scenario: Menu button on hover
 - **WHEN** the user hovers over a task row, or the focus is in it
-- **THEN** a `⋯` button is shown over the right end of the row, left of the subtask chevron, without moving the title or the meta information
+- **THEN** a `⋯` button is shown over the right end of the row without moving the title or the meta information
 - **WHEN** the user clicks it
 - **THEN** the task menu opens and the drawer does not open
 
@@ -258,12 +329,41 @@ tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My w
 - **WHEN** the user touches a task row and moves the finger 20 pixels within 500 ms
 - **THEN** no menu opens
 
+### Requirement: Moving a subtask to a new task
+
+"Move to new task" in a subtask's menu SHALL move it to a new task right below its task (see
+task-operations "Moving a subtask to a new task"), expand the new task's row and show its title as
+an empty, focused field whose placeholder is the parent's title, like the "Add task" field. Enter or
+moving the focus out of the field SHALL keep the new task, titled with the typed text, or with the
+parent's title if nothing was typed, and turn the field back into the title. Escape SHALL cancel the
+operation and return to the state before "Move to new task". The menu of a top-level task SHALL NOT
+offer it.
+
+#### Scenario: Menu item only for subtasks
+- **WHEN** the user opens the menu of a subtask
+- **THEN** "Move to new task" follows "Postpone one week"; the menu of a top-level task has no such item
+
+#### Scenario: Keep the parent's title
+- **GIVEN** the task "Plan trip" with the subtask "Book hotel"
+- **WHEN** the user chooses "Move to new task" on "Book hotel" and presses Enter without typing
+- **THEN** a new task "Plan trip" with the subtask "Book hotel" follows the first one
+
+#### Scenario: Type a title
+- **WHEN** the user chooses "Move to new task", types "Hotel" and presses Enter or clicks elsewhere
+- **THEN** the new task is titled "Hotel"
+
+#### Scenario: Escape cancels
+- **WHEN** the user chooses "Move to new task" and presses Escape in the field
+- **THEN** the subtask is back under its parent at its old position and the new task is gone
+
 ### Requirement: Dragging tasks
 
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
 list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
-hour slots and matrix quadrants. While a task is dragged over a target, the target SHALL be
-highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
+hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
+where it would become a top-level task. While a task is dragged over a
+target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled in batch mode and on
+touch devices.
 
 #### Scenario: Touch device
 - **GIVEN** a device with a coarse pointer
@@ -282,13 +382,95 @@ highlighted. Dragging SHALL be disabled in batch mode and on touch devices.
 - **GIVEN** a device with a fine pointer
 - **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, a day card, a calendar day, a schedule hour slot or a matrix quadrant
 
+### Requirement: Drop indicators
+
+While a task, a list or a memo is dragged, the place where it would land if released SHALL be
+marked, on every board and in the light and dark themes: a line where it would be inserted between
+rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
+subtask, and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
+hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
+under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
+drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
+task SHALL show the line above that row, and dropping it there SHALL change nothing. The mark SHALL go
+away when the pointer leaves the place, and when the item is dropped or the drag is cancelled.
+
+In the body of a card whose open tasks have a manual order (the day cards of "My day" and "My week",
+the list sections of "All" and of a single list, and kanban columns), a dragged task SHALL always land
+between two of the card's open tasks, never on the card as a whole: outside a row it goes before the
+first open task whose middle is below the pointer, after the last open task (the line below it, or on
+the list's end zone) when there is none, or at the top of a body without open tasks. The card's header
+still takes a drop on the card as a whole. A dragged subtask SHALL be refused in such a body outside
+the rows.
+
+In the same way, within a task row that shows its subtasks but outside the row's own line, a dragged
+subtask SHALL always land between two of the shown subtasks, never on the task itself: before the first
+subtask whose middle is below the pointer, or after the last one, at the end of the task's subtasks.
+On a subtask's own line, the upper half SHALL place a dragged subtask before it and the lower half
+after it. A dragged top-level task SHALL be refused there, and not taken by the row or card around.
+
+#### Scenario: Subtask over another day card
+- **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
+- **WHEN** the user drags `a` over the row of `c`, then over the row of `C`, then over an empty part of tomorrow's card
+- **THEN** a line is shown above `c`, then `C` is outlined, then tomorrow's card is highlighted, each time with no other mark
+
+#### Scenario: Today's card in the dark theme
+- **GIVEN** the dark theme and a task of tomorrow
+- **WHEN** the user drags it over today's card in "My day"
+- **THEN** today's card is outlined in the accent color
+
+#### Scenario: Calendar day
+- **WHEN** the user drags a task over December 21 in the calendar of "My month"
+- **THEN** that day is outlined until the task leaves it
+
+#### Scenario: One mark at a time
+- **GIVEN** the list `Home` in "All" with the open tasks `a` and `b`
+- **WHEN** the user drags `a` across the section of `Home` onto its end zone
+- **THEN** only the end zone shows a line, and the section of `Home` is not highlighted
+
+#### Scenario: Back from a row to a quadrant
+- **GIVEN** a subtask dragged in the matrix
+- **WHEN** the user drags it over a task row in quadrant Ⅳ and then over an empty part of quadrant Ⅳ
+- **THEN** the row is outlined, then quadrant Ⅳ is highlighted
+
+#### Scenario: Own row
+- **WHEN** the user drags the task `a` over its own row
+- **THEN** a line is shown above `a`, nothing else is marked, and dropping it there changes nothing
+
+#### Scenario: Between rows in a card body
+- **GIVEN** today's card in "My day" shows the open tasks `a` and `b`, and tomorrow's card the task `c`
+- **WHEN** the user drags `c` into today's card body above `a`, then into the gap between `a` and `b`, then below `b` onto the "Add task" line
+- **THEN** a line is shown above `a`, then above `b`, then below `b`, and today's card is never highlighted
+- **WHEN** the user drops it there
+- **THEN** `c` is due today as the last of today's tasks
+
+#### Scenario: Between subtasks
+- **GIVEN** the expanded task `p` with the subtasks `x` and `y`, and the subtask `s` of another task
+- **WHEN** the user drags `s` into `p` between `x` and `y`, then over the lower half of `y`
+- **THEN** a line is shown above `y`, then below `y`, and `p` is never marked
+- **WHEN** the user drops it there
+- **THEN** `s` is the last subtask of `p`
+
+#### Scenario: Top-level task among subtasks
+- **GIVEN** the expanded task `p` with the subtask `x`
+- **WHEN** the user drags the top-level task `q` over the subtasks of `p`
+- **THEN** nothing is marked, and dropping it there changes nothing
+
+#### Scenario: Refused place
+- **WHEN** the user drags a subtask over the list `Home` in the sidebar
+- **THEN** `Home` is not highlighted
+
+#### Scenario: Memo category
+- **WHEN** the user drags a memo over the category "Ideas"
+- **THEN** "Ideas" is highlighted until the memo leaves it
+
 ### Requirement: Batch mode
 
-The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode top-level rows
+The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed, and a bar SHALL show "n selected" with the batch actions (see
-task-operations). Leaving batch mode SHALL clear the selection. A checkbox SHALL take exactly the place
-of the circle, so turning batch mode on or off doesn't move the rest of the row.
+task-operations). Leaving batch mode SHALL clear the selection. Shown subtasks SHALL get checkboxes too
+(see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
+have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
 - **GIVEN** batch mode is on
@@ -298,7 +480,7 @@ of the circle, so turning batch mode on or off doesn't move the rest of the row.
 #### Scenario: Checkboxes and closed drawer
 - **GIVEN** a task is open in the detail drawer
 - **WHEN** the user clicks "Batch"
-- **THEN** the drawer closes and top-level rows show checkboxes instead of circles
+- **THEN** the drawer closes and the rows show checkboxes instead of circles
 
 #### Scenario: Deselect a row
 - **GIVEN** batch mode is on with two rows selected
@@ -314,17 +496,106 @@ of the circle, so turning batch mode on or off doesn't move the rest of the row.
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
 - **THEN** batch mode is on
 
+#### Scenario: Checkbox in the list color
+- **GIVEN** a task in a list whose color is teal
+- **WHEN** the user turns batch mode on
+- **THEN** the task's row shows an unchecked checkbox with a teal border
+- **WHEN** the user checks it
+- **THEN** the checkbox is filled teal (unless "Fill checked batch checkboxes in the list color" is off on this device, see settings, "Customizations")
+
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** each row's checkbox has the size and position its circle had, and the title and meta information stay where they were
 
+#### Scenario: Subtasks keep their layout
+- **GIVEN** an expanded task with a subtask
+- **WHEN** the user turns batch mode on, on a desktop or a phone
+- **THEN** the subtask's checkbox has the size and position of the subtask's smaller circle
+
+### Requirement: Batch selection of subtasks
+
+In batch mode a subtask's row SHALL be selected like a top-level row: clicking it, Ctrl+clicking it or
+clicking its checkbox SHALL toggle it and make it the anchor, as described in "Batch range selection",
+without toggling its parent. Which rows a Shift+click or Ctrl+Shift+click range takes in SHALL depend on
+its ends (the anchor and the clicked row): only the top-level rows between them when both are top-level
+rows, only the shown subtasks between them when both are subtasks, and every shown row between them, top-level
+rows and subtasks, when one is a top-level row and the other a subtask. Subtasks of a collapsed task are not shown and SHALL NOT be added to a range; a selected subtask
+SHALL stay selected when its parent is collapsed. The card header's checkbox (see "Select all tasks of a
+card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n selected".
+
+#### Scenario: Select a subtask
+- **GIVEN** batch mode is on and an expanded task `p` has the subtasks `s1` and `s2`
+- **WHEN** the user clicks `s1`
+- **THEN** `s1` is checked, `p` and `s2` are not, and the bar shows "1 selected"
+
+#### Scenario: Range between top-level rows skips subtasks
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtask `s`
+- **WHEN** the user clicks `a`, then Shift+clicks `b`
+- **THEN** `a`, `p` and `b` are checked and `s` is not
+
+#### Scenario: Range from a top-level row to a subtask includes both
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtasks `s1` and `s2`
+- **WHEN** the user clicks `a`, then Shift+clicks `s2`
+- **THEN** `a`, `p`, `s1` and `s2` are checked and `b` is not
+
+#### Scenario: Range between subtasks skips top-level rows
+- **GIVEN** batch mode is on with the rows `p` and `b`, `p` expanded with the subtasks `s1` and `s2`, and `b` expanded with the subtask `t`
+- **WHEN** the user clicks `s1`, then Shift+clicks `t`
+- **THEN** `s1`, `s2` and `t` are checked, and `p` and `b` are not
+
+#### Scenario: Range from a subtask to a top-level row includes both
+- **GIVEN** batch mode is on with the rows `a`, `p` and `b`, and `p` is expanded with the subtasks `s1` and `s2`
+- **WHEN** the user clicks `s2`, then Shift+clicks `a`
+- **THEN** `a`, `p`, `s1` and `s2` are checked and `b` is not
+
+#### Scenario: Select all leaves subtasks alone
+- **GIVEN** batch mode is on and a list section shows an expanded task with a subtask
+- **WHEN** the user clicks the section header's checkbox
+- **THEN** the task is checked and its subtask is not
+
+### Requirement: Task menu of a batch selection
+
+In batch mode, when more than one task is selected, the task menu (see "Task menu") of a selected row SHALL apply
+its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
+tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
+tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
+"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
+"Delete". "Edit details" and "Open file" SHALL be left out. As with the batch bar's actions, each action SHALL be one
+undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
+that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
+mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
+
+#### Scenario: Reschedule the selection from a row's menu
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user right-clicks `a` and chooses "Move to tomorrow"
+- **THEN** `a` and `c` get tomorrow's date, `b` keeps its date, a notice reports 2 tasks moved to tomorrow and batch mode ends
+
+#### Scenario: Menu items of a batch selection
+- **GIVEN** batch mode with an open and a completed task selected
+- **WHEN** the user right-clicks one of them
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list" and "Delete", and no "Edit details" or "Open file"
+
+#### Scenario: Mark the selection as failed in one undo step
+- **GIVEN** batch mode with two open tasks selected
+- **WHEN** the user chooses "Mark failed" in the menu of one of them, then undoes once
+- **THEN** both tasks were marked failed, and after the undo both are open again
+
+#### Scenario: Menu of a row outside the selection
+- **GIVEN** batch mode with the task `a` selected and `b` not
+- **WHEN** the user right-clicks `b` and chooses "Move to tomorrow"
+- **THEN** only `b` gets tomorrow's date, `a` stays selected and batch mode stays on
+
+#### Scenario: Menu of the only selected row
+- **GIVEN** batch mode with only the task `a` selected
+- **WHEN** the user right-clicks `a`
+- **THEN** the usual task menu opens, with "Edit details" and "Open file"; choosing "Move to tomorrow" gives `a` tomorrow's date, and `a` stays selected and batch mode stays on
+
 ### Requirement: Enter batch mode with Shift+click
 
-Outside batch mode, Shift+clicking a top-level row (or its frame) SHALL turn batch mode on and then act
+Outside batch mode, Shift+clicking a row (or its frame), a top-level task or a subtask, SHALL turn batch mode on and then act
 as a click on that row without Shift would in batch mode: by default the row is selected and becomes the
 anchor, so a later Shift+click selects a range from it. The detail drawer SHALL close as when batch mode
-is turned on from the header. Shift+clicking a subtask SHALL keep its usual behavior, and the click SHALL
-NOT select the row's text.
+is turned on from the header. The click SHALL NOT select the row's text.
 
 #### Scenario: Shift+click starts batch mode
 - **GIVEN** batch mode is off with rows a to e and a open in the detail drawer
@@ -339,13 +610,13 @@ NOT select the row's text.
 #### Scenario: Shift+click on a subtask
 - **GIVEN** batch mode is off and an expanded task has a subtask
 - **WHEN** the user Shift+clicks the subtask
-- **THEN** batch mode stays off and the subtask opens in the detail drawer
+- **THEN** batch mode is on, only the subtask is selected and it is the anchor of later ranges
 
 ### Requirement: Batch range selection
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
 its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same by
-default; with the setting "Click selects only one task in batch mode" (see settings) it SHALL instead
+default; where the setting "Click selects only one task in batch mode" (see settings) is on for the device it SHALL instead
 select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
@@ -407,9 +678,9 @@ select the rows' text.
 
 ### Requirement: Select all tasks of a card
 
-In batch mode the header of every card that shows task rows (a day card, a list section, a kanban or
+In batch mode the header of every card that shows task rows (a day card, the "Shelved tasks" card, a list section, a kanban or
 recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
-be checked when all top-level rows the card shows are selected, indeterminate when only some are, and
+be checked when all top-level rows the card shows are selected (subtasks don't count, see "Batch selection of subtasks"), indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
 were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
 and be lined up with them, with as much space after it as a row leaves between its checkbox and its title. A collapsed card SHALL keep its checkbox, which selects the rows the card
@@ -450,6 +721,11 @@ matrix-board). "My month" and the schedule offer no
 - **THEN** its header still shows the checkbox
 - **WHEN** the user clicks it
 - **THEN** the task is selected, the card stays collapsed, and the task's row is checked once the card is expanded
+
+#### Scenario: Select all shelved tasks
+- **GIVEN** batch mode is on in "My day" with two shelved tasks and one task due today
+- **WHEN** the user clicks the checkbox in the header of "Shelved tasks"
+- **THEN** both shelved rows are checked, today's row is not, and the card stays expanded
 
 #### Scenario: Not outside batch mode
 - **GIVEN** batch mode is off

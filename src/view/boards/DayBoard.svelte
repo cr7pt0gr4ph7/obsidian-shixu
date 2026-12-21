@@ -1,22 +1,23 @@
 <script lang="ts">
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
-  import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
-  import { dateDropTarget } from "../task/dragDrop";
+  import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:32acff938270"}
+  // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -33,7 +34,7 @@
       const done = all.filter((r) => r.task.status === "x").length;
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
-      const dayDate = `${fmtMonthDay(dateObj)} ${WEEKDAYS[dateObj.getDay()]}`;
+      const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
       out.push({
         i,
         d,
@@ -52,14 +53,14 @@
     return out;
   });
 
-  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:32acff938270"}
+  // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:c93bcee09629"}
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
     if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
     else ctx.collapsedGroups.add(key);
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:32acff938270"}
+  // @tg: implements:: [[openspec:planning-boards#Day progress]] {reviewed: "fp:c93bcee09629"}
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
   }
@@ -100,7 +101,7 @@
           role="button"
           tabindex="0"
           aria-expanded={ctx.dayProgressExpanded}
-          title="{day.title} · {tr('common.tasksCompleted', { done: day.done, count: day.total, pct: day.pct })}"
+          {@attach tooltip(`${day.title} · ${tr("common.tasksCompleted", { done: day.done, count: day.total, pct: day.pct })}`)}
           onclick={toggleProgress}
           onkeydown={onProgressKey}
         >
@@ -131,8 +132,9 @@
       {/if}
 
       {#if !collapsed}
-        <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
+        <div class="sx-day-card-body" {@attach !ctx.batchMode && orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+          {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
         </div>
       {/if}
     </div>

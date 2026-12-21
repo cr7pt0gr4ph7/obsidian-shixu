@@ -88,17 +88,22 @@ tag suggestions that completes the tag under the cursor.
 ### Requirement: List input
 
 The list input SHALL show the chosen list's name. While it has focus, the existing lists SHALL be
-suggested (all of them until the user types, then those matching the text, prefix matches first),
-followed by "New list" with a plus icon. Picking a list, or leaving the input with the name of an
-existing list typed (ignoring case), SHALL choose that list; any other text SHALL be reverted, also
-when the task is created. Picking "New list" SHALL create a list named like the typed text right
-away and choose it; without typed text it SHALL ask for the name first. After Escape closed the
-suggestions, Arrow down SHALL open them again.
+suggested (all of them until the user types, then those matching the text word by word, in the order
+of the task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon.
+Picking a list, or leaving the input with the name of an existing list typed (ignoring case), SHALL
+choose that list; any other text SHALL be reverted, also when the task is created. Picking "New
+list" SHALL create a list named like the typed text right away and choose it; without typed text it
+SHALL ask for the name first. After Escape closed the suggestions, Arrow down SHALL open them again.
 
 #### Scenario: All lists on focus
 - **GIVEN** the lists `Home` and `Work` exist
 - **WHEN** the user focuses the list input
 - **THEN** `Home`, `Work` and "New list" are suggested
+
+#### Scenario: Lists matched word by word
+- **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist
+- **WHEN** the user types `home office` in the list input
+- **THEN** `Home office`, `Home garden office` and `Office at home` are suggested in this order, followed by "New list"
 
 #### Scenario: Name typed
 - **GIVEN** the list `Work` exists and `Home` is chosen
@@ -152,6 +157,33 @@ or with Alt+↑ and Alt+↓ in a row; they SHALL be written in the order shown.
 #### Scenario: One undo step
 - **WHEN** the user creates a task with two subtasks and then undoes
 - **THEN** the task and both subtasks are removed together
+
+### Requirement: Collapsible subtasks section
+
+The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the section's subtask rows and input. The `done/total` count SHALL stay
+visible while the section is collapsed. The dialog SHALL open with the section collapsed, since a new
+task has no subtasks yet. Collapsing SHALL NOT discard the subtasks or the text in the subtask input
+that are kept until the task is created.
+
+While the heading has the focus, typing a character (any key that types text, Space excluded, without
+Ctrl/Cmd) SHALL expand the section, move the focus to the subtask input and put the character at the
+end of its text. Enter and Space SHALL still toggle the section, Tab and Shift+Tab SHALL move the
+focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the dialog.
+
+#### Scenario: Opens collapsed
+- **WHEN** the user opens the "New task" dialog
+- **THEN** the "Subtasks" section is collapsed and its chevron points right
+
+#### Scenario: Collapse with subtasks
+- **GIVEN** the user expanded the section and added the subtasks `A` and `B`
+- **WHEN** the user clicks the chevron after "Subtasks"
+- **THEN** the rows are hidden, the heading still shows `0/2`, and creating the task writes both subtasks
+
+#### Scenario: Type on the heading
+- **GIVEN** the "Subtasks" heading has the focus and the section is collapsed
+- **WHEN** the user types `Buy`
+- **THEN** the section is expanded and the subtask input has the focus and holds `Buy`
 
 ### Requirement: Date presets and inputs
 

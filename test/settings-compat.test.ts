@@ -2,7 +2,7 @@
 // The compatibility rendering of setting definitions for Obsidian before 1.13 (src/settings-compat.ts)
 import { describe, expect, it, vi } from "vitest";
 import type { SettingDefinitionItem } from "obsidian";
-import { groupDescription, renderSettingDefinitions } from "../src/settings-compat";
+import { groupDescription, renderSettingDefinitions, renderSettingPages } from "../src/settings-compat";
 
 const LABELS = { moveUp: "Move up", moveDown: "Move down", delete: "Delete" };
 
@@ -129,5 +129,103 @@ describe("renderSettingDefinitions", () => {
   it("shows pages inline under their name", () => {
     const { rows } = render([{ type: "page", name: "Advanced", desc: "More", items: [{ name: "Deep" }] }]);
     expect(rows().map((r) => r.querySelector(".setting-item-name")!.textContent)).toEqual(["Advanced", "Deep"]);
+  });
+});
+
+describe("renderSettingPages", () => {
+  const names = (el: HTMLElement) => [...el.querySelectorAll(".setting-item-name")].map((n) => n.textContent);
+
+  /** Renders `items` and renders again whenever a page is opened or left, like the settings tab does */
+  function pages(items: () => SettingDefinitionItem[], path: string[] = []) {
+    const el = document.createElement("div");
+    document.body.replaceChildren(el);
+    const state = { path };
+    const draw = () => {
+      el.replaceChildren();
+      renderSettingPages(store(), el, items(), state.path, {
+        labels: LABELS,
+        back: "Back",
+        navigate: (next) => {
+          state.path = next;
+          draw();
+        },
+      });
+    };
+    draw();
+    const row = (name: string) => [...el.querySelectorAll<HTMLElement>(".setting-item")].find((r) => r.querySelector(".setting-item-name")?.textContent === name)!;
+    const back = () => el.querySelector<HTMLButtonElement>("button[aria-label='Back']");
+    return { el, state, row, back };
+  }
+
+  const items = (value = "Default"): SettingDefinitionItem[] => [
+    { name: "Top" },
+    {
+      type: "group",
+      heading: "Format",
+      items: [
+        {
+          type: "page",
+          id: "names",
+          name: "Field names",
+          desc: "Names of the fields",
+          displayValue: () => value,
+          items: [{ type: "group", heading: "Task fields", items: [{ name: "Important field" }] }, { type: "page", name: "Deeper", items: [{ name: "Deep" }] }],
+        },
+        { name: "Emoji" },
+      ],
+    },
+  ];
+
+  // @tg: verifies:: [[openspec:settings#Markdown field settings#Field names link]]
+  it("shows a page as a link row with its description and value, not its items", () => {
+    const { el, row, back } = pages(items);
+    expect(names(el)).toEqual(["Top", "Format", "Field names", "Emoji"]);
+    expect(row("Field names").querySelector(".setting-item-description")!.textContent).toBe("Names of the fields");
+    expect(row("Field names").querySelector(".sx-settings-page-value")!.textContent).toBe("Default");
+    expect(row("Field names").querySelector("button")!.getAttribute("aria-label")).toBe("Field names");
+    expect(back()).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:settings#Markdown field settings#Open and leave the field names]]
+  it("opens the page in place of the other settings and goes back", () => {
+    const { el, state, row, back } = pages(items);
+    row("Field names").click();
+    expect(state.path).toEqual(["names"]);
+    expect(names(el)).toEqual(["Field names", "Task fields", "Important field", "Deeper"]);
+    expect(el.querySelector(".sx-settings-page-header .setting-item-name")!.textContent).toBe("Field names");
+    back()!.click();
+    expect(state.path).toEqual([]);
+    expect(names(el)).toEqual(["Top", "Format", "Field names", "Emoji"]);
+  });
+
+  it("opens the page from the row's button", () => {
+    const { state, row } = pages(items);
+    row("Field names").querySelector("button")!.click();
+    expect(state.path).toEqual(["names"]);
+  });
+
+  it("opens a page inside a page and goes back one page at a time", () => {
+    const { el, state, row, back } = pages(items, ["names"]);
+    row("Deeper").click();
+    expect(state.path).toEqual(["names", "Deeper"]);
+    expect(names(el)).toEqual(["Deeper", "Deep"]);
+    back()!.click();
+    expect(state.path).toEqual(["names"]);
+  });
+
+  it("reads the link's value again on every render", () => {
+    let value = "Default";
+    const { state, row, back } = pages(() => items(value), ["names"]);
+    value = "2 custom names";
+    back()!.click();
+    expect(state.path).toEqual([]);
+    expect(row("Field names").querySelector(".sx-settings-page-value")!.textContent).toBe("2 custom names");
+  });
+
+  it("shows the nearest page that exists when the path leads nowhere", () => {
+    const { el } = pages(items, ["names", "gone"]);
+    expect(names(el)[0]).toBe("Field names");
+    const top = pages(items, ["gone"]);
+    expect(names(top.el)).toEqual(["Top", "Format", "Field names", "Emoji"]);
   });
 });

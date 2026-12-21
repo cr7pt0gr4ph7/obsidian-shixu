@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/mobile/spec.md
 // The phone layout itself (single-row header, sidebar as a drawer, full-screen detail drawer) is CSS
-// (`@media (max-width: 760px)`); tests of it use the harness's `width` option, which loads the stylesheet for that
+// (`@media (max-width: 760px)`, and in wider windows the classes fitLayout() sets); tests of it use the harness's `width` option, which loads the stylesheet for that
 // width, and read computed styles.
 import { describe, expect, it } from "vitest";
 import { Menu } from "obsidian";
@@ -43,7 +43,7 @@ describe("mobile", () => {
       expect(pos).toEqual([...pos].sort((a, b) => a - b));
       // the desktop controls are tucked away
       expect(shown(h.$(".sx-search-wrap", h.header))).toBe(false);
-      expect(shown(h.$(".sx-toggle", h.header))).toBe(false);
+      expect(shown(h.$(".sx-view-toggles", h.header))).toBe(false);
       // the sidebar is a closed drawer, moved out of view
       expect(isOpen(h)).toBe(false);
       expect(css(h.$(".sx-rail")!).position).toBe("absolute");
@@ -109,9 +109,34 @@ describe("mobile", () => {
       expect(h.$(".sx-board", h.$(".sx-main")!)).not.toBeNull();
       // desktop controls: search box and "Hide completed"; no phone buttons
       expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
-      expect(shown(h.$(".sx-toggle", h.header))).toBe(true);
-      expect(text(h.$(".sx-toggle", h.header))).toBe("Hide completed");
+      expect(shown(h.$(".sx-view-toggles", h.header))).toBe(true);
+      expect(h.$$("button", h.$(".sx-view-toggles", h.header)!).map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags", "Hide lists"]);
       for (const sel of [".sx-mobile-menu-btn", ".sx-mobile-search-btn", ".sx-mobile-more-btn"]) expect(shown(h.$(sel))).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Narrow view in a wide window]]
+    it("shows the phone header and the drawer in a wide window when the header and sidebar are switched", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      // what fitLayout() sets for a narrow view (jsdom has no layout to measure)
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more", "sx-cmp-phone");
+      h.ctx.contentEl.classList.add("sx-rail-drawer");
+      expect(css(h.header).flexWrap).toBe("nowrap");
+      for (const sel of [".sx-mobile-menu-btn", ".sx-mobile-search-btn", ".sx-mobile-more-btn"]) expect(shown(h.$(sel, h.header))).toBe(true);
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(false);
+      expect(shown(h.$(".sx-nav", h.header))).toBe(false);
+      expect(css(h.$(".sx-rail")!).position).toBe("absolute");
+      expect(css(h.$(".sx-rail")!).transform).toBe("translateX(-105%)");
+      expect(shown(h.$(".sx-rail-resizer"))).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header beside the sidebar]]
+    it("keeps the sidebar and hides the menu button when only the header is switched", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      h.header.classList.add("sx-cmp-btns", "sx-cmp-span", "sx-cmp-more", "sx-cmp-phone");
+      expect(shown(h.$(".sx-mobile-search-btn", h.header))).toBe(true);
+      expect(shown(h.$(".sx-mobile-menu-btn", h.header))).toBe(false);
+      expect(css(h.$(".sx-rail")!).position).not.toBe("absolute");
+      expect(shown(h.$(".sx-rail-resizer"))).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:mobile#Phone layout]]
@@ -165,6 +190,8 @@ describe("mobile", () => {
         "Show completed",
         "Change sort (current: Priority first)",
         "Batch edit",
+        "Hide tags",
+        "Hide lists",
         "Show groups",
       ]);
       await h.chooseMenu("Show completed");
@@ -236,6 +263,8 @@ describe("mobile", () => {
         "Show completed",
         "Change sort (current: Priority first)",
         "Batch edit",
+        "Hide tags",
+        "Hide lists",
         "Show groups",
       ]);
       await h.chooseMenu("Next day");

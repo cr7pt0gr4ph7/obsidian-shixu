@@ -1,9 +1,31 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
-import { tr } from "./i18n";
-import { QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import { tr, type LanguageChoice } from "./i18n";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
 import type { GroupingRule } from "./grouping";
+import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 
 export type SortMode = "smart" | "time" | "manual";
+
+/** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
+export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
+
+export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
+
+/**
+ * A saved value as a `PlatformChoice`: a legacy boolean of a setting that used to be a toggle becomes "on" (`true`) or
+ * "off" (`false`), a valid choice stays as it is, and anything else becomes `fallback`
+ */
+// @tg: implements:: [[openspec:settings#Customizations]]
+export function toPlatformChoice(value: unknown, fallback: PlatformChoice): PlatformChoice {
+  if (value === true) return "on";
+  if (value === false) return "off";
+  return PLATFORM_CHOICES.includes(value as PlatformChoice) ? (value as PlatformChoice) : fallback;
+}
+
+/** Whether a `PlatformChoice` setting applies on this device (`mobile`: Obsidian runs as its mobile app) */
+export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): boolean {
+  return choice === "on" || choice === (mobile ? "mobile" : "desktop");
+}
 export type BoardLayout = "list" | "kanban";
 
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
@@ -45,6 +67,8 @@ export function isValidPropertyName(name: string): boolean {
 }
 
 export interface ShixuSettings {
+  /** The interface language: Obsidian's language or a chosen one */
+  language: LanguageChoice;
   folder: string;
   memoFolder: string;
   defaultSection: string;
@@ -71,33 +95,60 @@ export interface ShixuSettings {
   setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
+  /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
+  stableSuggestPopups: PlatformChoice;
   dayEmoji: DayEmoji;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
-  /** Batch mode: a plain click selects only the clicked task (as in file managers) instead of toggling it */
-  batchClickSelectsOnly: boolean;
+  /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
+  batchClickSelectsOnly: PlatformChoice;
+  /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
+  checkingAnimation: PlatformChoice;
+  /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
+  batchCheckboxListColor: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
+  /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
+  showRowTags: boolean;
+  /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
+  showRowLists: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
+  /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
+  contexts: TaskContext[];
+  /** How "My contexts" and the context pills of "All" are ordered: manually, by name or by open task count */
+  contextSort: ContextSort;
+  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
+  activeContext: ContextChoice | null;
 }
 
-export type RailGroupKey = "favorites" | "lists" | "tags";
+export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
-/** Default folders, field names and quick-add parsing languages are localized to the current UI language; written to settings and saved on first launch, and not changed by later language switches */
-// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:e4cedd1ef628"}
+/**
+ * Default folders, field names and quick-add parsing languages are localized to the current UI language; written to
+ * settings and saved on first launch, and not changed by later language switches. The localized ones are getters, so
+ * they follow the "Language" setting, which is applied after this module loads.
+ */
+// @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:1cd8270f1997"}
 export const DEFAULT_SETTINGS: ShixuSettings = {
-  folder: tr("defaults.taskFolder"),
-  memoFolder: tr("defaults.memoFolder"),
-  fieldNames: {
-    important: tr("defaults.fields.important"),
-    urgent: tr("defaults.fields.urgent"),
-    shelved: tr("defaults.fields.shelved"),
-    postponed: tr("defaults.fields.postponed"),
-    order: tr("defaults.fields.order"),
-    yes: tr("defaults.fields.yes"),
+  language: "obsidian",
+  get folder() {
+    return tr("defaults.taskFolder");
+  },
+  get memoFolder() {
+    return tr("defaults.memoFolder");
+  },
+  get fieldNames() {
+    return {
+      important: tr("defaults.fields.important"),
+      urgent: tr("defaults.fields.urgent"),
+      shelved: tr("defaults.fields.shelved"),
+      postponed: tr("defaults.fields.postponed"),
+      order: tr("defaults.fields.order"),
+      yes: tr("defaults.fields.yes"),
+    };
   },
   listIconField: "icon",
   listColorField: "color",
@@ -105,7 +156,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   emojiShorthands: false,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
-  quickAddLanguages: [...QUICK_ADD_LANGS],
+  quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
+  stableSuggestPopups: "on",
   dayEmoji: "📅",
   defaultSection: "day",
   hideDone: false,
@@ -120,12 +172,19 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   tagTreeView: false,
   daySpan: 3,
   railWidth: 196,
-  collapsedRailGroups: { favorites: false, lists: false, tags: false },
-  batchClickSelectsOnly: false,
+  collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
+  batchClickSelectsOnly: "desktop",
+  checkingAnimation: "on",
+  batchCheckboxListColor: "on",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,
+  showRowTags: true,
+  showRowLists: true,
   groupingRules: [],
+  contexts: [],
+  contextSort: "manual",
+  activeContext: null,
 };
 
 /** Chinese default folders hard-coded by older versions: existing users who never saved settings but already have these folders in their vault keep using them */
@@ -137,7 +196,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "fieldNames
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
  * - Folders: keep the legacy Chinese default folders if they exist in the vault, otherwise use the current language's default folders
  * - Field names: keep Chinese if legacy data exists (data.json or legacy folders), otherwise use the current language
- * - Quick-add parsing languages: Chinese and English both enabled by default
+ * - Quick-add parsing languages: Chinese and English enabled by default, German off
  * Returns the fields that need filling in (fields already fully saved are not returned).
  */
 // @tg: implements:: [[openspec:settings#Initial values of unsaved settings]]

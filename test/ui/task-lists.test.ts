@@ -99,7 +99,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Creating lists#New list in a subfolder]]
     it("creates Work/Q1_Plan.md with its heading", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Work/Q1:Plan");
       expect(h.vault.text(`${TASKS}/Work/Q1_Plan.md`)).toMatch(/^# Q1_Plan\n*$/);
       expect(h.store.list("Work/Q1_Plan")).toBeTruthy();
@@ -131,7 +131,7 @@ describe("task lists", () => {
     it("shows a notice and changes no file for an existing name", async () => {
       const h = await setup({ files: { Home: "- [ ] keep" }, settings: ALL });
       const writes = h.vault.writes.length;
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Home");
       expect(h.notices.at(-1)).toBe('A list named "Home" already exists');
       expect(h.vault.writes.length).toBe(writes);
@@ -141,7 +141,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
     it("gives a new list a color and appends it to the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Aardvark");
       expect(listLabels(h)).toEqual(["B", "A", "Aardvark"]);
       expect(h.saved.listOrder).toEqual(["B", "A", "Aardvark"]);
@@ -217,7 +217,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List color and icon#Default color]]
     it("gives a new list purple when blue and green are used", async () => {
       const h = await setup({ files: { A: "", B: "" }, settings: { ...ALL, listColors: { A: "blue", B: "green" } } });
-      await h.click(h.$(".sx-rail-plus[title='New list']")!);
+      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
       await prompt(h, "C");
       expect(h.saved.listColors.C).toBe("purple");
       expect(railEntry(h, "C").querySelector(".sx-list-ic")!.classList).toContain("c-purple");
@@ -296,7 +296,7 @@ describe("task lists", () => {
       expect((m.querySelector(".sx-appear-badge") as HTMLElement).style.getPropertyValue("--sx-c")).toBe("#2563eb");
       await h.click(h.button("Cancel", m));
       await listMenu(h, "Home", "Icon & color");
-      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("title")).not.toContain("Work");
+      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("aria-label")).not.toContain("Work");
     });
 
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
@@ -305,7 +305,7 @@ describe("task lists", () => {
       await listMenu(h, "Home", "Icon & color");
       const m = h.modal.contentEl;
       expect(text(m.querySelector(".sx-appear-name"))).toBe("Home");
-      expect(m.querySelector(".sx-appear-swatch.c-green")!.getAttribute("title")).toContain("Work");
+      expect(m.querySelector(".sx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
       await h.click(m.querySelector(".sx-appear-swatch.c-rose")!);
       expect(m.querySelector(".sx-appear-badge")!.classList).toContain("c-rose");
       await h.click(h.button("Cancel", m));
@@ -505,7 +505,7 @@ describe("task lists", () => {
       expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
       expect(text(customSwatch(h))).toBe("");
       expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
-      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color");
+      expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color");
       await h.click(customSwatch(h));
       await pick(h, "#a855f7");
       expect(customSwatch(h).classList).not.toContain("is-empty");
@@ -533,7 +533,6 @@ describe("task lists", () => {
       expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
       await h.click(customSwatch(h));
       expect(text(customSwatch(h))).toBe("✓");
-      expect(customSwatch(h).hasAttribute("aria-label")).toBe(false);
       expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]")).toBeNull();
     });
 
@@ -561,17 +560,17 @@ describe("task lists", () => {
       };
       const h = await setup({ files, settings: FM });
       await openDialog(h, "Work");
-      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#2563eb (used by Side)");
+      expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color\n#2563eb (used by Side)");
       await h.click(h.button("Cancel", m(h)));
       await openDialog(h, "Gray");
-      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc (used by Other)");
+      expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color\n#aabbcc (used by Other)");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
     it("shows a hex color from the file on the custom swatch and writes it back as it is when it is not changed", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#ABC"\n---\n# Work\n' }, settings: FM });
       await openDialog(h, "Work");
-      expect(customSwatch(h).getAttribute("title")).toBe("Choose a custom color\n#aabbcc");
+      expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color\n#aabbcc");
       await h.click(m(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith('---\ncolor: "#ABC"\nicon: star\n---\n')).toBe(true);
@@ -682,6 +681,38 @@ describe("task lists", () => {
       await h.advance(300);
       expect(load).not.toHaveBeenCalled();
       load.mockRestore();
+    });
+  });
+
+  describe("failed saves", () => {
+    // @tg: verifies:: [[openspec:task-lists#Failed saves#Write error]]
+    it("shows the task as open again and says so when its list can't be written", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+      vi.spyOn(h.vault, "process").mockRejectedValue(new Error("disk full"));
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.store.whenSaved();
+      await h.advance(0);
+      expect(h.queryRow("a")).not.toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe('Couldn\'t save the changes to the list "Home". They were undone.');
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Failed saves#Changed outside the plugin]]
+    it("keeps a line added outside the plugin before the write, and says so", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      const process = h.vault.process.bind(h.vault);
+      vi.spyOn(h.vault, "process").mockImplementationOnce(async (file, fn) => {
+        await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a\n- [ ] typed elsewhere\n");
+        return process(file, fn);
+      });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.store.whenSaved();
+      await h.advance(300);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] typed elsewhere"]);
+      expect(h.queryRow("typed elsewhere")).not.toBeNull();
+      expect(h.queryRow("a")).not.toBeNull();
+      expect(h.notices.at(-1)).toBe('The list "Home" was changed outside Shixu. Your unsaved changes to it were undone.');
     });
   });
 

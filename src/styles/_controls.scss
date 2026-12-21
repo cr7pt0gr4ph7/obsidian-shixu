@@ -193,9 +193,9 @@
   border-color: rgba(41, 151, 255, 0.45);
 }
 
-// On phones the search box is collapsed by default and expands gracefully to the full row only after tapping
-// 🔍
-@include phone {
+// In the phone header the search box is collapsed by default and expands gracefully to the full row only after
+// tapping 🔍
+@include phone-header {
   .sx-header-right .sx-search-wrap {
     display: none !important;
   }
@@ -209,9 +209,9 @@
     background: #ffffff !important;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
     height: 36px;
-  }
-  .theme-dark .sx-header-right .sx-search-wrap.is-mobile-open {
-    background: #23262e !important;
+    .theme-dark & {
+      background: #23262e !important;
+    }
   }
   .sx-header-right .sx-search-wrap.is-mobile-open {
     top: 52px !important;
@@ -289,7 +289,8 @@
   user-select: none;
 }
 
-.sx-root .sx-toggle input {
+.sx-root .sx-toggle input,
+.sx-modal .sx-toggle input {
   appearance: none;
   width: 32px;
   height: 18px;
@@ -313,6 +314,9 @@
     background: #fff;
     transition: transform 0.16s ease;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    // Obsidian's rule for checked checkboxes masks ::after into a check mark; the knob stays a circle
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   &:checked {
     background: var(--sx-primary);
@@ -322,8 +326,8 @@
   }
 }
 
-// On phones tighten the hide-completed toggle's text to save top bar space
-@include phone {
+// In the phone header tighten the hide-completed toggle's text to save top bar space
+@include phone-header {
   .sx-header-right .sx-toggle {
     font-size: 11px !important;
     gap: 4px !important;
@@ -506,16 +510,32 @@
   }
 }
 
-.sx-other-matches-head {
+// A button that runs the search in "All", styled as the list's header
+.sx-root .sx-other-matches-head {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
+  width: 100%;
+  height: auto;
   padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11px;
-  border-bottom: 1px solid var(--background-modifier-border);
+  text-align: left;
+  cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: var(--text-normal);
+    text-decoration: underline;
+  }
 }
 
 .sx-other-matches-count {
@@ -595,5 +615,45 @@
   &:focus-visible {
     background: var(--background-modifier-hover);
     text-decoration: underline;
+  }
+}
+
+// Section heading that collapses its section (CollapseToggle.svelte): the label and a small chevron, no button look.
+// The doubled class outweighs Obsidian's `button:not(.clickable-icon)` in the modal, which is outside `.sx-root`.
+// It grows to fill its heading row (up to the count beside it), so the whole row is the click target.
+button.sx-collapse-toggle.sx-collapse-toggle {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 2px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+  // Label and chevron darken together, only a little: a mix of their gray with the text color.
+  // !important outweighs the phone label colors in the dialog, which are themselves !important.
+  &:hover > * {
+    color: color-mix(in srgb, #9ca3af 65%, var(--text-normal)) !important;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--interactive-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.sx-collapse-chev {
+  display: flex;
+  color: #9ca3af;
+  svg {
+    width: 13px;
+    height: 13px;
   }
 }

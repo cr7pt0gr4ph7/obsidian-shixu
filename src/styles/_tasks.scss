@@ -26,6 +26,44 @@
   }
 }
 
+// After the last open row of a card body without an end zone (a day card): the task goes to the end
+.sx-task.is-drop-after {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -2px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+    z-index: 5;
+  }
+}
+
+// A card body without open tasks: the task goes to the top
+.sx-drop-body {
+  position: relative;
+  &.is-drop-before::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 4px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--sx-primary);
+    z-index: 5;
+  }
+}
+
+// A subtask dragged onto a task on a planning board becomes its last subtask
+.sx-task.is-drop-into > .sx-task-line {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--sx-primary);
+}
+
 .sx-task:hover > .sx-task-line {
   background: var(--sx-hover);
 }
@@ -94,8 +132,8 @@
 // Two-row task row: the title takes the full row width (never squeezed by the date into 5-character wraps),
 // the secondary info is placed neatly below it. Used on phones and wherever a row is too narrow for both
 // side by side (e.g. a Kanban column or a narrow sidebar pane)
-// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:8d641155fccd"}
-// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:8d641155fccd"}
+// @tg: implements:: [[decisions#Two-row task rows by row width]] {reviewed: "fp:b6b6eb5f4fb8"}
+// @tg: implements:: [[openspec:task-rows#Row content]] {confidence: partial, reviewed: "fp:b6b6eb5f4fb8"}
 @mixin task-two-rows {
   .sx-root .sx-task-line {
     display: grid;
@@ -109,13 +147,9 @@
     grid-row: 1;
   }
   .sx-root .sx-task-line > .sx-task-text {
-    grid-column: 2;
+    grid-column: 2 / 4;
     grid-row: 1;
     width: 100%;
-  }
-  .sx-root .sx-task-line > button.sx-chevron {
-    grid-column: 3;
-    grid-row: 1;
   }
   .sx-root .sx-task-line > .sx-task-meta {
     grid-column: 2 / 4;
@@ -165,9 +199,9 @@ $task-two-rows-max: 480px;
 
 // "More options" button of a task row: an overlay at the row's right end, shown while the row is hovered or has the
 // focus, so it doesn't take width from the title or the meta information. It has its own opaque background because the
-// row's backgrounds are translucent tints. Left of the chevron when there is one. Phones use long-press instead.
+// row's backgrounds are translucent tints. Phones use long-press instead.
 // Lucide's "ellipsis" drawn as a mask, so rows need no setIcon() call
-// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:8d641155fccd"}
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:b6b6eb5f4fb8"}
 .sx-root .sx-task-line {
   position: relative;
 }
@@ -206,10 +240,6 @@ $task-two-rows-max: 480px;
     color: var(--text-normal);
     background: var(--background-primary-alt);
   }
-}
-
-.sx-root .sx-task-line.has-chevron > button.sx-task-more {
-  right: 36px;
 }
 
 .sx-root .sx-task-line:hover > button.sx-task-more,
@@ -283,6 +313,27 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
+// Checking a task: the circle fills and pops, and the check mark grows in, before the task is completed (checkPop.ts)
+.sx-root button.sx-circle.is-popping:not(.clickable-icon) {
+  background-color: var(--sx-c, var(--sx-primary));
+  color: #ffffff;
+  animation: sx-check-pop 0.28s ease-out;
+}
+
+@keyframes sx-check-pop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sx-c, var(--sx-primary)) 45%, transparent);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
 .sx-root button.sx-circle {
   &:not(.clickable-icon) {
     margin-top: 0;
@@ -311,11 +362,28 @@ $task-two-rows-max: 480px;
   font-size: 9.5px;
 }
 
+// A subtask's batch checkbox takes the place of its smaller circle, so batch mode doesn't move the subtask's title
+.sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  flex-basis: 15px;
+}
+
 @include phone {
-  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle {
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle,
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
     width: 16px !important;
     height: 16px !important;
+  }
+
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > button.sx-circle {
     font-size: 10px !important;
+  }
+
+  .sx-root .sx-task.sx-is-subtask > .sx-task-line > input.sx-batch-chk {
+    min-width: 16px;
+    flex-basis: 16px;
   }
 }
 
@@ -361,6 +429,27 @@ $task-two-rows-max: 480px;
 
 .sx-task-meta {
   flex-wrap: wrap;
+}
+
+// The subtask count and its chevron form one button (`0/2 ›`): they share its hover highlight, and the count takes
+// the button's text color while it is hovered
+// As tall as the row's ⋯ button (22px: the 14px icon and 4px above and below it); the negative margins keep the
+// taller button from making rows with subtasks taller than rows without
+.sx-root .sx-task-title > button.sx-chevron:not(.clickable-icon) {
+  gap: 4px;
+  padding: 4px 6px;
+  margin-block: -2px;
+}
+
+.sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
+  // Slightly move the text down to make it look more in sync with
+  // the task title. Kind of a hack, might need adjustment later.
+  position: relative;
+  top: 1px;
+}
+
+.sx-root .sx-task-title > button.sx-chevron > .sx-chevron-icon {
+  display: inline-flex;
 }
 
 .sx-root .sx-task-meta {
@@ -453,6 +542,20 @@ $task-two-rows-max: 480px;
   align-self: stretch;
   display: inline-flex;
   align-items: center;
+}
+
+// A small folder icon before the list name: Lucide's "folder" drawn as a mask in the text color, so rows need no
+// setIcon() call
+// @tg: implements:: [[openspec:task-rows#Row meta information]] {reviewed: "fp:b6b6eb5f4fb8"}
+.sx-root .sx-task-meta > .sx-task-list::before {
+  content: "";
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  margin-right: 2px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 .sx-inline-edit {

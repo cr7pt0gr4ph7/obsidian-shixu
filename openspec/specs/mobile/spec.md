@@ -8,10 +8,16 @@ Defines the layout and interactions on phones (viewport width up to 760 pixels) 
 
 ### Requirement: Phone layout
 
-At widths up to 760 pixels the view SHALL use a single-row header with a menu button, a search
+In windows up to 760 pixels wide the view SHALL use a single-row header with a menu button, a search
 button and a `⋯` button; the sidebar SHALL become a drawer opened by the menu button, with a backdrop
-that closes it. Choosing a section, list or tag in the drawer SHALL close it. Wider windows SHALL keep
-the desktop layout.
+that closes it. Choosing a section, list or tag in the drawer SHALL close it.
+
+In wider windows the header SHALL switch to this phone header on its own, as the last step of
+main-view "Header stays on one line", judged at the width it has beside the sidebar. The sidebar
+SHALL become the drawer only when, in addition, the view is at most 760 pixels wide; otherwise it
+stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
+layout together once the header fits beside the sidebar again. The rest of the phone styles (task
+rows, detail drawer, dialogs, boards) SHALL keep following the window width.
 
 #### Scenario: Open a list on a phone
 - **WHEN** the user taps the menu button and then a list
@@ -40,11 +46,30 @@ the desktop layout.
 - **GIVEN** the view is 1000 pixels wide
 - **THEN** the sidebar is shown beside the board and the header shows its desktop controls
 
+#### Scenario: Narrow view in a wide window
+- **GIVEN** the window is 1400 pixels wide and the view 700 pixels wide, too narrow for the header of "My day" beside the sidebar
+- **THEN** the header is the phone header with the menu button, and the sidebar is a drawer
+
+#### Scenario: Phone header beside the sidebar
+- **GIVEN** the window is 1400 pixels wide and the view 900 pixels wide, too narrow for the fully collapsed header of "My day" beside the sidebar
+- **THEN** the header is the phone header without the menu button, and the sidebar stays beside the board
+
+#### Scenario: Sidebar beside a header that fits
+- **GIVEN** the window is 1400 pixels wide and the view 700 pixels wide
+- **WHEN** "Statistics", whose header fits beside the sidebar, is shown
+- **THEN** the header keeps its desktop layout and the sidebar stays beside the board
+
+#### Scenario: No switching back and forth
+- **GIVEN** the sidebar is a drawer in a view 700 pixels wide
+- **WHEN** the header would fit in the full width of the view, but not beside the sidebar
+- **THEN** the header stays the phone header and the sidebar stays a drawer
+
 ### Requirement: Mobile overflow menu
 
 The `⋯` button SHALL open a menu with the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Completed
-only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Show
+only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
+tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month") and undo.
 
@@ -54,7 +79,7 @@ groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My da
 
 #### Scenario: Menu in My day
 - **WHEN** the user opens `⋯` in "My day" on a phone
-- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
+- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Hide tags" or "Show tags", "Hide lists" or "Show lists", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone

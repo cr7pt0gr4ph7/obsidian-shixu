@@ -2,11 +2,12 @@
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
+  import { draggingSubtask } from "../task/dragDrop";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
 
@@ -28,7 +29,7 @@
     return {
       color: ctx.store.colorOf(list.name),
       icon: ctx.store.iconOf(list.name),
-      open: list.tasks.filter((t) => t.status === " ").length,
+      open: list.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length,
       pinned: ctx.store.isListPinned(list.name),
     };
   });
@@ -37,14 +38,23 @@
   function ondragstart(ev: DragEvent) {
     ev.dataTransfer?.setData("text/shixu-col", list.name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+    ctx.draggingListName = list.name;
     dragging = true;
   }
 
+  function ondragend() {
+    ctx.draggingListName = null;
+    dragging = dropBefore = dragOver = false;
+  }
+
+  // @tg: implements:: [[openspec:task-rows#Drop indicators]]
   function ondragover(ev: DragEvent) {
     if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+      // Dropped on itself a list keeps its place: no mark
+      if (ctx.draggingListName === list.name) return;
       ev.preventDefault();
       dropBefore = true;
-    } else if (ev.dataTransfer?.types.includes("text/shixu-task")) {
+    } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !draggingSubtask(ctx)) {
       ev.preventDefault();
       dragOver = true;
     }
@@ -59,7 +69,7 @@
       return;
     }
     const taskId = ev.dataTransfer?.getData("text/shixu-task");
-    if (taskId) {
+    if (taskId && !draggingSubtask(ctx)) {
       ev.preventDefault();
       await ctx.store.moveTask(taskId, list.name);
       new Notice(tr("view.movedToList", { name: list.name }));
@@ -99,25 +109,29 @@
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
-  title={depth > 0 ? list.name : undefined}
+  {@attach tooltip(depth > 0 ? list.name : undefined, { placement: "right" })}
   draggable="true"
   {ondragstart}
-  ondragend={() => (dragging = dropBefore = dragOver = false)}
+  {ondragend}
   {ondragover}
-  ondragleave={() => (dropBefore = dragOver = false)}
+  ondragleave={(ev) => {
+    // Not when the pointer only moves onto the entry's icon, name or count
+    if (!row.contains(ev.relatedTarget as Node | null)) dropBefore = dragOver = false;
+  }}
   {ondrop}
   {onclick}
   oncontextmenu={openMenu}
 >
   <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} title={tr("common.iconColor")} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
     <span class="sx-rail-label">{label}</span>
   </div>
   <span class="sx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
     <span class="sx-rail-slot">
       {#if info.open > 0}<span class="sx-rail-badge">{info.open}</span>{/if}
-      <button class="sx-rail-more clickable-icon" aria-label={tr("view.moreOptions")} onclick={openMenu} {@attach icon("ellipsis")}></button>
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
   </span>
 </div>

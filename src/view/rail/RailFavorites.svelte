@@ -8,14 +8,14 @@
   import RailListItem from "./RailListItem.svelte";
   import RailTagItem from "./RailTagItem.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#My favorites]]
+  // @tg: implements:: [[openspec:sidebar#My favorites]] {reviewed: "fp:71077ad805de"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const fav = $derived.by(() => {
     void ctx.rev;
     const st = ctx.store.getSettings();
     const lists = (st.pinnedLists || []).map((name) => ctx.store.lists.find((l) => l.name === name)).filter((l): l is ListInfo => !!l);
-    const tagCounts = new Map(ctx.store.allTags().map((t) => [t.tag, t.count]));
+    const tagCounts = new Map(ctx.allTags().map((t) => [t.tag, t.count]));
     const tags = (st.pinnedTags || []).filter((tag) => tagCounts.has(tag)).map((tag) => ({ tag, count: tagCounts.get(tag) || 0 }));
     return { collapsed: isRailGroupCollapsed(ctx, "favorites"), lists, tags };
   });

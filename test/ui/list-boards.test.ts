@@ -136,10 +136,11 @@ describe("list boards", () => {
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#All keeps empty lists]]
-    it("keeps lists without tasks to show under the All filter, with No tasks", async () => {
+    it("keeps lists without tasks to show under the All filter, with the Add task line", async () => {
       const h = await setup({ files: { Home: "- [x] done ✅ 2026-12-01", Work: "- [ ] w" }, settings: ALL });
       expect(sections(h)).toEqual(["Home", "Work"]);
-      expect(text(h.$(".sx-list-sec-body", section(h, "Home")))).toContain("No tasks");
+      expect(h.titles(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual([]);
+      expect(text(h.$(".sx-list-sec-body", section(h, "Home")))).toBe("Add task");
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#Drop on a section]]
@@ -241,7 +242,7 @@ describe("list boards", () => {
       await h.click(h.railItem("Home"));
       expect(h.titles(h.board)).toEqual(["dishes"]);
       await h.vault.delete(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md")!);
-      await h.store.load(false);
+      await h.store.load();
       await h.view.render();
       expect(h.titles(h.board)).toEqual(["read"]);
       // Bug: the header is built before the board falls back to the first list, so it still looks up the
@@ -371,16 +372,16 @@ describe("list boards", () => {
     const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Hidden by default]]
-    it("shows no completed group and No tasks for a list with only completed tasks", async () => {
+    it("shows no completed group and no task rows for a list with only completed tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Done: "- [x] c ✅ 2026-12-01" }, settings: ALL });
       expect(h.$(".sx-done-head")).toBeNull();
-      expect(text(h.$(".sx-list-section[data-list='Done'] .sx-list-sec-body"))).toContain("No tasks");
+      expect(h.titles(h.$(".sx-list-section[data-list='Done'] .sx-list-sec-body")!)).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Shown with Hide completed off]]
     it("lists open tasks followed by a collapsed Completed (3) group", async () => {
       const h = await setup({ files: { Home: "- [x] d1 ✅ 2026-12-01\n- [ ] a\n- [-] d2 ❌ 2026-12-02\n- [ ] b\n- [x] d3 ✅ 2026-12-03" }, settings: ALL });
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
       const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
       expect(h.titles(body)).toEqual(["a", "b"]);
       expect(text(h.$(".sx-done-head", body))).toBe("Completed (3)");
@@ -432,11 +433,12 @@ describe("list boards", () => {
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Empty list]]
-    it("shows No tasks in the section of a list without tasks", async () => {
+    it("shows No tasks in the section of a list without tasks in batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Empty: "" }, settings: ALL });
+      await h.click(h.button("Batch"));
       const body = h.$(".sx-list-sec-body", section(h, "Empty"))!;
       expect(h.titles(body)).toEqual([]);
-      expect(text(body)).toBe("No tasks");
+      expect(text(h.$(".sx-empty", body))).toBe("No tasks");
     });
   });
 

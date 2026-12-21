@@ -6,17 +6,18 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { groupRowIds } from "../task/group";
-  import { columnDrag, listDropTarget } from "../task/dragDrop";
+  import { columnDrag, listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu, promptNewList } from "../rail/menus";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
-  // @tg: implements:: [[openspec:list-boards#Kanban layout]]
+  // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const data = $derived.by(() => {
@@ -89,7 +90,9 @@
           {@attach icon("ellipsis")}
         ></span>
       </div>
-      <div class="sx-col-body" data-scroll-key="col:{l.name}"><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} /></div>
+      <div class="sx-col-body" data-scroll-key="col:{l.name}" {@attach !ctx.batchMode && orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
+      <!-- Pinned below the scrolling tasks -->
+      {#if !ctx.batchMode}<div class="sx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
     </div>
   {/each}
 

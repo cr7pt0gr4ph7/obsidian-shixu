@@ -154,6 +154,11 @@
     box-shadow: 0 0 0 2px var(--sx-card), 0 0 0 4px #16a34a;
     z-index: 2;
   }
+  // Just outside the cell, where the selected day has its ring
+  &.is-drag-over {
+    @include drop-highlight(2px);
+    z-index: 3;
+  }
   @include phone {
     height: 28px !important;
     min-height: 28px !important;

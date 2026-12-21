@@ -3,21 +3,21 @@
   import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
   import { computeStats } from "../../stats";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import { copyDailyReport, copyWeeklyReport } from "../header/actions";
 
-  // @tg: implements:: [[openspec:statistics-and-reports#Statistics header]] {reviewed: "fp:2c89171c7af8"}
-  // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:2c89171c7af8"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:2c89171c7af8"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:2c89171c7af8"}
-  // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:2c89171c7af8"}
-  // @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:2c89171c7af8"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Statistics header]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]] {reviewed: "fp:229702d77625"}
+  // @tg: implements:: [[openspec:statistics-and-reports#This week's log]] {reviewed: "fp:229702d77625"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const s = $derived.by(() => {
     void ctx.rev;
-    return computeStats(ctx.store, ctx.statsTrendDays);
+    return computeStats(ctx.store, ctx.statsTrendDays, undefined, (t) => ctx.inActiveContext(t));
   });
 </script>
 
@@ -60,7 +60,7 @@
       </div>
       <div class="sx-bar-chart" class:is-dense={s.trendDays === 30}>
         {#each s.trend as day (day.date)}
-          <div class="sx-bar-col" class:is-today={day.date === s.now} title={tr("stats.trendBarTooltip", { date: day.date, count: day.count })}>
+          <div class="sx-bar-col" class:is-today={day.date === s.now} {@attach tooltip(tr("stats.trendBarTooltip", { date: day.date, count: day.count }), { placement: "top" })}>
             <div class="sx-bar-val">{day.showValue ? day.count : ""}</div>
             <div class="sx-bar-track"><div class="sx-bar-fill" class:is-zero={day.count === 0} style:height={day.height}></div></div>
             <div class="sx-bar-lbl">{day.label}</div>
@@ -78,7 +78,7 @@
               class="sx-stack-seg"
               style:width="{q.width}%"
               style:background={q.color}
-              title={tr("stats.quadrantTooltip", { name: q.name, count: q.count })}
+              {@attach tooltip(tr("stats.quadrantTooltip", { name: q.name, count: q.count }))}
             ></div>
           {/if}
         {/each}

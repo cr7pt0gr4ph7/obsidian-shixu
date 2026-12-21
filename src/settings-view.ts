@@ -1,7 +1,7 @@
 import { App, Notice, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
-import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem } from "obsidian";
+import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
-import { resources, tr } from "./i18n";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
 import { ConfirmModal } from "./view/modals/confirm";
 import {
   DEFAULT_SETTINGS,
@@ -12,13 +12,26 @@ import {
   isValidPropertyName,
   LIST_PROPERTY_KEYS,
   ListPropertyKey,
+  PLATFORM_CHOICES,
+  PlatformChoice,
 } from "./settings";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
-import { groupDescription, renderSettingDefinitions } from "./settings-compat";
+import { groupDescription, renderSettingPages } from "./settings-compat";
+import { setStableSuggestPopups } from "./view/suggest/placement";
+import { html } from "./utilities/html-fragments";
 import type ShixuPlugin from "./main";
+
+/**
+ * A translated setting description whose markup (`<code>` around literal syntax) is rendered. Interpolated values
+ * are escaped, so a custom name shows as text.
+ */
+function trHtml(key: string, options?: Record<string, unknown>): DocumentFragment {
+  const translate = tr as (key: string, options?: Record<string, unknown>) => string;
+  return html`${html.raw(translate(key, { ...options, interpolation: { escapeValue: true } }))}`;
+}
 
 /** Prefix of the control keys of the quick-add language toggles, e.g. `quickAddLang.en` */
 const QUICK_ADD_LANG_KEY = "quickAddLang.";
@@ -43,8 +56,9 @@ export class ShixuSettingTab extends PluginSettingTab {
       void (async () => {
         await this.plugin.saveSettings();
         // Changing the memo folder also affects list lookup (recursion skips memo folders nested in the list folder)
-        await this.plugin.store.load(key === "folder");
+        await this.plugin.store.load();
         this.plugin.store.trigger("update");
+        if (key === "folder") await this.plugin.autoPostpone();
       })();
     };
     search.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key]);
@@ -58,6 +72,8 @@ export class ShixuSettingTab extends PluginSettingTab {
     emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
+    stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
+    batchCheckboxListColor: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -88,6 +104,12 @@ export class ShixuSettingTab extends PluginSettingTab {
       await this.plugin.saveSettings();
       return;
     }
+    if (key === "language") {
+      // Saves the setting and translates the plugin's other texts; the tab shows its own again
+      await this.plugin.setLanguage(toLanguageChoice(value));
+      this.refresh();
+      return;
+    }
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
     await this.plugin.saveSettings();
@@ -104,29 +126,50 @@ export class ShixuSettingTab extends PluginSettingTab {
     else this.display();
   }
 
+  /** Show settings that were changed outside the tab (e.g. a synced data.json), if the tab is open */
+  // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
+  refreshIfShown() {
+    if (this.containerEl.isConnected) this.refresh();
+  }
+
   // @tg: implements:: [[decisions#Settings tab from setting definitions]]
   /**
    * Compatibility rendering for Obsidian before 1.13, which calls `display()` instead of rendering
-   * `getSettingDefinitions()` itself: the same definitions, rendered as `new Setting(...)` rows.
+   * `getSettingDefinitions()` itself: the same definitions, rendered as `new Setting(...)` rows. A page (the field
+   * names) is a link row that replaces the tab's content with the page and a "Back" button.
    */
   display(): void {
     const { containerEl } = this;
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     containerEl.empty();
     containerEl.addClass("sx-settings");
-    this.cleanups = renderSettingDefinitions(this, containerEl, this.getSettingDefinitions(), {
-      moveUp: tr("settings.groupMoveUp"),
-      moveDown: tr("settings.groupMoveDown"),
-      delete: tr("settings.groupDelete"),
+    this.cleanups = renderSettingPages(this, containerEl, this.getSettingDefinitions(), this.compatPath, {
+      labels: { moveUp: tr("settings.groupMoveUp"), moveDown: tr("settings.groupMoveDown"), delete: tr("settings.groupDelete") },
+      back: tr("settings.back"),
+      navigate: (path) => {
+        const from = this.compatPath;
+        const opened = path.length > from.length;
+        this.compatPath = path;
+        this.display();
+        // Keyboard users go on where they were: on the "Back" button of an opened page, or on the link of a closed one
+        const link = [...containerEl.querySelectorAll<HTMLElement>(".sx-settings-page-link")].find((el) => el.dataset.page === from[path.length]);
+        if (opened) containerEl.scrollTop = 0;
+        (opened ? containerEl.querySelector<HTMLElement>(".sx-settings-back") : link?.querySelector("button"))?.focus();
+      },
     });
   }
 
   hide(): void {
     for (const cleanup of this.cleanups.splice(0)) cleanup();
+    // The tab opens on its main page the next time
+    this.compatPath = [];
     super.hide();
   }
 
   private cleanups: (() => void)[] = [];
+
+  /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
+  private compatPath: string[] = [];
 
   // @tg: implements:: [[decisions#Settings tab from setting definitions]]
   // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:540466ff641a"}
@@ -138,6 +181,19 @@ export class ShixuSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.general"),
         items: [
+          {
+            name: tr("settings.language"),
+            desc: tr("settings.languageDesc"),
+            control: {
+              type: "dropdown",
+              key: "language",
+              defaultValue: "obsidian",
+              options: {
+                obsidian: tr("settings.languageObsidian", { language: LANG_NAMES[obsidianLang()] }),
+                ...Object.fromEntries(LANGS.map((l) => [l, LANG_NAMES[l]])),
+              },
+            },
+          },
           {
             name: tr("settings.defaultView"),
             desc: tr("settings.defaultViewDesc"),
@@ -162,13 +218,13 @@ export class ShixuSettingTab extends PluginSettingTab {
           {
             id: "folder",
             name: tr("settings.taskFolder"),
-            desc: tr("settings.taskFolderDesc"),
+            desc: trHtml("settings.taskFolderDesc"),
             render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
           },
           {
             id: "memoFolder",
             name: tr("settings.memoFolder"),
-            desc: tr("settings.memoFolderDesc"),
+            desc: trHtml("settings.memoFolderDesc"),
             render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
           },
           {
@@ -186,17 +242,13 @@ export class ShixuSettingTab extends PluginSettingTab {
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
           },
-          {
-            name: tr("settings.setCreatedDate"),
-            desc: tr("settings.setCreatedDateDesc"),
-            control: { type: "toggle", key: "setCreatedDate" },
-          },
         ],
       },
       this.customizationDefinitions(),
       ...this.groupingDefinitions(),
       this.fieldDefinitions(),
       this.keywordDefinitions(),
+      this.quirkDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -220,92 +272,26 @@ export class ShixuSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** Markdown inline field name settings: committed only on leaving the input (change event), rewriting affected list files */
-  // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:c01e6519f6ee"}
+  /** "Markdown fields": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
   private fieldDefinitions(): SettingDefinitionGroup {
-    const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
-      tr("common.listSeparator")
-    );
-    const rows: { key: keyof FieldNames; name: string; desc: string }[] = [
-      { key: "important", name: tr("settings.fieldImportant"), desc: tr("settings.fieldImportantDesc") },
-      { key: "urgent", name: tr("settings.fieldUrgent"), desc: tr("settings.fieldUrgentDesc") },
-      { key: "shelved", name: tr("settings.fieldShelved"), desc: tr("settings.fieldShelvedDesc") },
-      { key: "postponed", name: tr("settings.fieldPostponed"), desc: tr("settings.fieldPostponedDesc") },
-      { key: "order", name: tr("settings.fieldOrder"), desc: tr("settings.fieldOrderDesc") },
-      { key: "yes", name: tr("settings.fieldYes"), desc: tr("settings.fieldYesDesc") },
-    ];
-    const props: { key: ListPropertyKey; name: string; desc: string }[] = [
-      { key: "listIconField", name: tr("settings.listIconField"), desc: tr("settings.listIconFieldDesc") },
-      { key: "listColorField", name: tr("settings.listColorField"), desc: tr("settings.listColorFieldDesc") },
-    ];
     return {
       type: "group",
       heading: tr("settings.fieldsHeading"),
       items: [
-        groupDescription(tr("settings.fieldsDesc")),
-        {
-          name: tr("settings.fieldsReset"),
-          desc: tr("settings.fieldsResetDesc", { names: defaultList }),
-          render: (setting) =>
-            void setting.addButton((button) =>
-              button
-                .setButtonText(tr("settings.fieldsResetButton"))
-                .setIcon("rotate-ccw")
-                .onClick(() => {
-                  new ConfirmModal(this.app, {
-                    title: tr("settings.fieldsReset"),
-                    message: tr("settings.fieldsResetConfirm", { names: defaultList }),
-                    confirmText: tr("settings.fieldsResetButton"),
-                    onConfirm: () => this.resetFieldNames(),
-                  }).open();
-                })
-            ),
-        },
-        ...rows.map(
-          (row): SettingDefinition => ({
-            id: `field-${row.key}`,
-            name: row.name,
-            desc: `${row.desc} ${tr("settings.fieldDefaults", {
-              en: resources.en.translation.defaults.fields[row.key],
-              zh: resources.zh.translation.defaults.fields[row.key],
-            })}`,
-            render: (setting) =>
-              void setting.addText((text) => {
-                text.setPlaceholder(DEFAULT_SETTINGS.fieldNames[row.key]).setValue(this.plugin.settings.fieldNames[row.key]);
-                text.inputEl.addEventListener("change", () => {
-                  void this.commitFieldName(row.key, text.inputEl);
-                });
-              }),
-          })
-        ),
-        ...props.map(
-          (row): SettingDefinition => ({
-            id: row.key,
-            name: row.name,
-            desc: `${row.desc} ${tr("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] })}`,
-            render: (setting) =>
-              void setting.addText((text) => {
-                text.setPlaceholder(DEFAULT_SETTINGS[row.key]).setValue(this.plugin.settings[row.key] || DEFAULT_SETTINGS[row.key]);
-                text.inputEl.addEventListener("change", () => {
-                  void this.commitPropertyName(row.key, text.inputEl);
-                });
-              }),
-          })
-        ),
+        this.fieldNamesPage(),
         {
           name: tr("settings.emojiShorthands"),
-          desc: tr("settings.emojiShorthandsDesc"),
+          desc: trHtml("settings.emojiShorthandsDesc"),
           control: { type: "toggle", key: "emojiShorthands" },
         },
         {
           name: tr("settings.insertSpaceAfterDateEmoji"),
-          desc: tr("settings.insertSpaceAfterDateEmojiDesc"),
+          desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
           control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
         },
         {
           name: tr("settings.dayEmoji"),
-          desc: tr("settings.dayEmojiDesc"),
+          desc: trHtml("settings.dayEmojiDesc"),
           control: {
             type: "dropdown",
             key: "dayEmoji",
@@ -317,8 +303,126 @@ export class ShixuSettingTab extends PluginSettingTab {
           desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
         },
+        {
+          name: tr("settings.setCreatedDate"),
+          desc: trHtml("settings.setCreatedDateDesc"),
+          control: { type: "toggle", key: "setCreatedDate" },
+        },
       ],
     };
+  }
+
+  /**
+   * The page with the Markdown inline field names and the list property names, linked from "Markdown fields". The link
+   * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
+   */
+  // @tg: implements:: [[openspec:settings#Markdown field settings]]
+  private fieldNamesPage(): SettingDefinitionPage {
+    const defaults = DEFAULT_SETTINGS.fieldNames;
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
+      tr("common.listSeparator")
+    );
+    const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
+      { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
+      { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
+      { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
+      { key: "postponed", name: tr("settings.fieldPostponed"), desc: trHtml("settings.fieldPostponedDesc") },
+      { key: "order", name: tr("settings.fieldOrder"), desc: trHtml("settings.fieldOrderDesc") },
+      { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
+    ];
+    const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
+      { key: "listIconField", name: tr("settings.listIconField"), desc: trHtml("settings.listIconFieldDesc") },
+      { key: "listColorField", name: tr("settings.listColorField"), desc: trHtml("settings.listColorFieldDesc") },
+    ];
+    return {
+      type: "page",
+      id: "field-names",
+      name: tr("settings.fieldNames"),
+      desc: tr("settings.fieldNamesDesc"),
+      displayValue: () => {
+        const count = this.customFieldNameCount();
+        return count ? tr("settings.fieldNamesCustom", { count }) : tr("settings.fieldNamesDefault");
+      },
+      items: [
+        {
+          type: "group",
+          items: [
+            groupDescription(trHtml("settings.fieldsDesc")),
+            {
+              name: tr("settings.fieldsReset"),
+              desc: tr("settings.fieldsResetDesc", { names: defaultList }),
+              render: (setting) =>
+                void setting.addButton((button) =>
+                  button
+                    .setButtonText(tr("settings.fieldsResetButton"))
+                    .setIcon("rotate-ccw")
+                    .onClick(() => {
+                      new ConfirmModal(this.app, {
+                        title: tr("settings.fieldsReset"),
+                        message: tr("settings.fieldsResetConfirm", { names: defaultList }),
+                        confirmText: tr("settings.fieldsResetButton"),
+                        onConfirm: () => this.resetFieldNames(),
+                      }).open();
+                    })
+                ),
+            },
+          ],
+        },
+        {
+          type: "group",
+          heading: tr("settings.fieldNamesTask"),
+          items: [
+            ...rows.map(
+              (row): SettingDefinition => ({
+                id: `field-${row.key}`,
+                name: row.name,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(
+                  trHtml("settings.fieldDefaults", {
+                    en: resources.en.translation.defaults.fields[row.key],
+                    zh: resources.zh.translation.defaults.fields[row.key],
+                  })
+                )}`,
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS.fieldNames[row.key]).setValue(this.plugin.settings.fieldNames[row.key]);
+                    text.inputEl.addEventListener("change", () => {
+                      void this.commitFieldName(row.key, text.inputEl);
+                    });
+                  }),
+              })
+            ),
+          ],
+        },
+        {
+          type: "group",
+          heading: tr("settings.fieldNamesList"),
+          items: [
+            ...props.map(
+              (row): SettingDefinition => ({
+                id: row.key,
+                name: row.name,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(trHtml("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] }))}`,
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS[row.key]).setValue(this.plugin.settings[row.key] || DEFAULT_SETTINGS[row.key]);
+                    text.inputEl.addEventListener("change", () => {
+                      void this.commitPropertyName(row.key, text.inputEl);
+                    });
+                  }),
+              })
+            ),
+          ],
+        },
+      ],
+    };
+  }
+
+  /** How many field and list property names differ from their defaults */
+  private customFieldNameCount(): number {
+    const names = getFieldNames();
+    const fields = (Object.keys(DEFAULT_SETTINGS.fieldNames) as (keyof FieldNames)[]).filter((k) => names[k] !== DEFAULT_SETTINGS.fieldNames[k]);
+    const props = LIST_PROPERTY_KEYS.filter((k) => (this.plugin.settings[k] || DEFAULT_SETTINGS[k]) !== DEFAULT_SETTINGS[k]);
+    return fields.length + props.length;
   }
 
   /** Restore the default field and list property names, then show them in the inputs */
@@ -372,7 +476,32 @@ export class ShixuSettingTab extends PluginSettingTab {
         {
           name: tr("settings.batchClickSelectsOnly"),
           desc: tr("settings.batchClickSelectsOnlyDesc"),
-          control: { type: "toggle", key: "batchClickSelectsOnly" },
+          control: {
+            type: "dropdown",
+            key: "batchClickSelectsOnly",
+            defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.checkingAnimation"),
+          desc: tr("settings.checkingAnimationDesc"),
+          control: {
+            type: "dropdown",
+            key: "checkingAnimation",
+            defaultValue: DEFAULT_SETTINGS.checkingAnimation,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchCheckboxListColor"),
+          desc: tr("settings.batchCheckboxListColorDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchCheckboxListColor",
+            defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
+            options: platformChoiceOptions(),
+          },
         },
       ],
     };
@@ -523,7 +652,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.quickAddHeading"),
       items: [
-        groupDescription(tr("settings.quickAddDesc")),
+        groupDescription(trHtml("settings.quickAddDesc")),
         ...QUICK_ADD_LANGS.map(
           (l): SettingDefinition => ({
             name: tr(`settings.quickAddLang.${l}`),
@@ -534,4 +663,37 @@ export class ShixuSettingTab extends PluginSettingTab {
       ],
     };
   }
+
+  /** "Quirks & workarounds": toggles for workarounds of Obsidian behavior */
+  // @tg: implements:: [[openspec:settings#Quirks and workarounds]]
+  private quirkDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.quirksHeading"),
+      items: [
+        groupDescription(tr("settings.quirksDesc")),
+        {
+          name: tr("settings.stableSuggestPopups"),
+          desc: tr("settings.stableSuggestPopupsDesc"),
+          control: {
+            type: "dropdown",
+            key: "stableSuggestPopups",
+            defaultValue: DEFAULT_SETTINGS.stableSuggestPopups,
+            options: platformChoiceOptions(),
+          },
+        },
+      ],
+    };
+  }
+}
+
+/** Dropdown options of a `PlatformChoice` setting, in the order of `PLATFORM_CHOICES` */
+function platformChoiceOptions(): Record<PlatformChoice, string> {
+  const label: Record<PlatformChoice, string> = {
+    on: tr("settings.platformOn"),
+    desktop: tr("settings.platformDesktop"),
+    mobile: tr("settings.platformMobile"),
+    off: tr("settings.platformOff"),
+  };
+  return Object.fromEntries(PLATFORM_CHOICES.map((c) => [c, label[c]])) as Record<PlatformChoice, string>;
 }

@@ -10,10 +10,10 @@ interface language.
 
 ### Requirement: General settings
 
-The settings tab SHALL offer under "General": "Default view" (the section shown when the view opens),
-"Task folder", "Memo folder", "Default sort order" ("Priority first", "Date first", "Manual"),
-"Auto-postpone overdue tasks" (on by default) and "Set creation date on new tasks" (off by default). Changes SHALL
-be saved immediately; a changed sort order SHALL update an open view.
+The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
+"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Default sort
+order" ("Priority first", "Date first", "Manual") and "Auto-postpone overdue tasks" (on by default).
+Changes SHALL be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: Change the default view
 - **WHEN** the user sets "Default view" to "My week" and reopens the view
@@ -21,11 +21,11 @@ be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Set creation date on new tasks"
+- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", and "Auto-postpone overdue tasks"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
-- **THEN** "Auto-postpone overdue tasks" is on and "Set creation date on new tasks" is off
+- **THEN** "Auto-postpone overdue tasks" is on
 
 #### Scenario: Sort order updates the open view
 - **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
@@ -33,8 +33,8 @@ be saved immediately; a changed sort order SHALL update an open view.
 - **THEN** the open view is sorted "Date first" without reopening it
 
 #### Scenario: Saved immediately
-- **WHEN** the user turns "Set creation date on new tasks" on and restarts Obsidian right away
-- **THEN** the setting is still on
+- **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
+- **THEN** the setting is still off
 
 ### Requirement: Folder settings
 
@@ -113,10 +113,28 @@ open view.
 
 ### Requirement: Markdown field settings
 
-Under "Markdown fields" the user SHALL be able to set the names of the important, urgent, shelved,
-postponed and order fields and the word for "yes" (each description lists the English and Chinese defaults),
-and the names of the list icon and list color frontmatter properties (see "List property names"),
+"Markdown fields" SHALL start with the entry "Field names", which opens a page of its own in place of
+the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
+entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
+On the page the user SHALL be able to set the names of the important, urgent, shelved,
+postponed and order fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
+and the names of the list icon and list color frontmatter properties under "List properties" (see "List property names"),
 with a "Reset to defaults" button that restores the defaults after confirmation.
+
+#### Scenario: Field names link
+- **WHEN** the user opens the plugin's settings tab on a new installation
+- **THEN** "Markdown fields" starts with "Field names", which shows "Default", and has no inputs for field names
+
+#### Scenario: Custom names on the link
+- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "Field names" shows "2 custom names"
+
+#### Scenario: Open and leave the field names
+- **WHEN** the user clicks "Field names"
+- **THEN** only the page "Field names" is shown, with "Task fields" and "List properties"
+- **WHEN** the user goes back
+- **THEN** the other settings are shown again
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
@@ -124,7 +142,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
   restored
 
 #### Scenario: Field inputs
-- **WHEN** the user opens "Markdown fields"
+- **WHEN** the user opens "Field names"
 - **THEN** there are inputs for the important, urgent, shelved, postponed days and order fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
 
 #### Scenario: Rename a field
@@ -170,7 +188,8 @@ task-file-format "Configurable field names").
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis" and the
 "Date emoji" ("📅 Due date" or "⏳ Scheduled date"). Changing these SHALL re-read the lists without
-rewriting files.
+rewriting files. The section SHALL end with "Set creation date on new tasks" (off by default; see
+task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
 - **WHEN** the user picks "⏳ Scheduled date"
@@ -179,6 +198,11 @@ rewriting files.
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown fields"
 - **THEN** it offers "Use emoji shorthands", "Space after date emojis" and "Date emoji" with "📅 Due date" and "⏳ Scheduled date"
+
+#### Scenario: Creation date setting last
+- **GIVEN** a new installation
+- **WHEN** the user opens "Markdown fields"
+- **THEN** its last setting is "Set creation date on new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
 - **GIVEN** a list file contains `- [ ] a [important::yes]`
@@ -192,7 +216,7 @@ rewriting files.
 
 ### Requirement: Quick add settings and help
 
-Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English) as
+Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English, German) as
 described in quick-add-parsing, and at the end a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
@@ -202,18 +226,39 @@ search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Language toggles
 - **WHEN** the user opens "Quick add parsing"
-- **THEN** there is one toggle for Chinese and one for English, each describing the keywords of its language
+- **THEN** there is one toggle each for Chinese, English and German, each describing the keywords of its language
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
 - **THEN** a "Help & quick syntax" section explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
+
+### Requirement: Quirks and workarounds
+
+After "Quick add parsing" and before "Help & quick syntax", the settings SHALL have a "Quirks & workarounds"
+section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
+suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
+"Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
+"Click selects only one task in batch mode", taking effect for the next popup without reopening the view.
+
+#### Scenario: Quirks section
+- **WHEN** the user opens the settings tab
+- **THEN** a described "Quirks & workarounds" section follows "Quick add parsing", with "Keep suggestion popups in place" set to "On"
+
+#### Scenario: Turning off stable suggestion popups
+- **WHEN** the user sets "Keep suggestion popups in place" to "Off"
+- **THEN** suggestion popups are placed by Obsidian again for every change of their suggestions
+- **AND** the setting is still "Off" after Obsidian restarts
+
+#### Scenario: Stable suggestion popups per device
+- **GIVEN** "Keep suggestion popups in place" is "Desktop only"
+- **THEN** suggestion popups keep their place in Obsidian for desktop, and are placed by Obsidian in its mobile app
 
 ### Requirement: View preferences
 
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
-earlier versions, pinned lists and tags, and the "Groups" toggle.
+earlier versions, pinned lists and tags, the "Groups" toggle, and whether task rows show tags and lists.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"
@@ -233,19 +278,73 @@ earlier versions, pinned lists and tags, and the "Groups" toggle.
 ### Requirement: Customizations
 
 The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
-before "Markdown fields", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode"
-(off by default), with a description: when on, a plain click on a task in batch mode selects only that
-task, as in file managers (see task-rows, "Batch range selection"); when off, a click adds or removes
-the task like Ctrl+Click. Changes SHALL be saved immediately and apply to an open view.
+before "Markdown fields", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
+with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
+`on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
+desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
+selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
+removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
+(`true`) or "Off" (`false`). After it, the section SHALL offer "Animate checking a task", with a description,
+as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
+checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
+animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
+description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
+checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
+with the theme's accent color. Changes SHALL be saved immediately and
+apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and is off
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown fields", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Shixu view is open in batch mode with two tasks selected
-- **WHEN** the user turns "Click selects only one task in batch mode" on and clicks a third task
-- **THEN** only the third task is selected, and the setting is still on after a restart
+- **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
+- **THEN** only the third task is selected, and the setting is still "On" after a restart
+
+#### Scenario: Single selection by click on some devices
+- **GIVEN** "Click selects only one task in batch mode" is "Desktop only"
+- **WHEN** the user clicks two tasks in batch mode in the desktop app
+- **THEN** only the second task is selected
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** both tasks are selected
+
+#### Scenario: Checking animation on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Animate checking a task" has a description and "On" is chosen
+
+#### Scenario: Turning off the checking animation
+- **GIVEN** the Shixu view is open
+- **WHEN** the user sets "Animate checking a task" to "Off" and checks a task with its circle
+- **THEN** the task is completed at once, and the setting is still "Off" after a restart
+
+#### Scenario: Checking animation on some devices
+- **GIVEN** "Animate checking a task" is "Desktop only"
+- **WHEN** the user checks a task with its circle in the desktop app
+- **THEN** the animation plays before the task is completed
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** the task is completed at once
+
+#### Scenario: Checkbox fill on by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
+
+#### Scenario: Turning off the checkbox fill
+- **GIVEN** the Shixu view is open in batch mode
+- **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
+- **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
+
+#### Scenario: Checkbox fill on some devices
+- **GIVEN** "Fill checked batch checkboxes in the list color" is "Desktop only"
+- **WHEN** the user checks a task in batch mode in the desktop app
+- **THEN** its checkbox is filled with the list color
+- **WHEN** the user does the same in Obsidian's mobile app
+- **THEN** its checkbox is filled with the theme's accent color
+
+#### Scenario: Saved value of the former toggle
+- **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
+- **WHEN** the plugin starts
+- **THEN** the setting is "On" or "Off"
 
 ### Requirement: Initial values of unsaved settings
 
@@ -365,13 +464,13 @@ other built-in set's name for that field SHALL be used instead.
 
 ### Requirement: Initial and saved quick-add languages
 
-The initial quick-add languages SHALL be Chinese and English. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
+The initial quick-add languages SHALL be Chinese and English; German SHALL start turned off. Unsupported values in the saved quick-add languages SHALL be dropped. A saved empty list (all
 languages turned off) SHALL be kept.
 
 #### Scenario: All languages turned off
-- **GIVEN** the user turned off both quick-add languages
+- **GIVEN** the user turned off all quick-add languages
 - **WHEN** Obsidian restarts
-- **THEN** both languages are still off
+- **THEN** all languages are still off
 
 #### Scenario: Unsupported value dropped
 - **GIVEN** the saved quick-add languages are English and `fr`
@@ -402,7 +501,8 @@ containing `:` or a line break, starting with `#` or `-`, or equal to the other 
 
 ### Requirement: Storing the list appearance
 
-"Markdown fields" SHALL end with the toggle "Store list appearance in frontmatter", off by default.
+"Markdown fields" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
+before "Set creation date on new tasks".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List appearance" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
@@ -424,3 +524,43 @@ values between the files and the settings.
 - **GIVEN** `Work.md` has `color: teal` and the settings save green for `Work`
 - **WHEN** the user turns on "Store list appearance in frontmatter"
 - **THEN** `Work` is teal and no file is changed
+
+### Requirement: Settings changed outside the plugin
+
+When the settings file (`data.json`) is changed outside the plugin while it runs, e.g. by a sync
+service or on another device, the plugin SHALL load the changed settings without a restart. The open
+view and the open settings tab SHALL show the new values. The task lists SHALL be read again when
+the task folder, the memo folder, the field names, emoji shorthands or the date emoji changed, and
+the interface texts SHALL switch when the language changed. A
+changed settings file that cannot be read SHALL leave the current settings in place, and initial
+values picked for settings missing from the changed file SHALL NOT be saved.
+
+#### Scenario: Synced sort order
+- **GIVEN** the view is open with "Smart" sort order
+- **WHEN** the settings file changes to "By time" sort order
+- **THEN** the view sorts tasks by time without a restart
+
+#### Scenario: Synced task folder
+- **GIVEN** the view is open on the lists of the task folder `Tasks`
+- **WHEN** the task folder in the settings file changes to `Projects`
+- **THEN** the sidebar shows the lists in `Projects`
+
+#### Scenario: Synced field names
+- **GIVEN** a list has a task with `[wichtig:: ja]`
+- **WHEN** the settings file changes the field names for important and yes to `wichtig` and `ja`
+- **THEN** the task is shown as important
+
+#### Scenario: Synced interface language
+- **GIVEN** the view is open in English
+- **WHEN** the settings file changes the language to Chinese
+- **THEN** the view and the commands are shown in Chinese without a restart
+
+#### Scenario: Open settings tab
+- **GIVEN** the settings tab is open
+- **WHEN** the settings file changes the default view
+- **THEN** the tab shows the new default view
+
+#### Scenario: Unreadable change
+- **GIVEN** the sort order is "By time"
+- **WHEN** the settings file changes but cannot be read
+- **THEN** the sort order stays "By time" and nothing is saved

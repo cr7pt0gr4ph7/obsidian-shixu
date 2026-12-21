@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import { css, Harness, setup, text } from "./harness";
+import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".sx-task-meta"));
@@ -63,7 +64,7 @@ describe("task rows", () => {
         settings: { defaultSection: "list", sortMode: "manual" },
       });
       const noted = h.row("noted");
-      expect(h.$(".sx-meta-note-ic", noted)!.title).toBe("first line\nsecond line");
+      expect(h.$(".sx-meta-note-ic", noted)!.getAttribute("aria-label")).toBe("first line\nsecond line");
       expect(meta(noted)).toBe("Tomorrow 09:30");
       expect(h.$$(".sx-task-tag", h.row("tagged")).map((c) => c.textContent)).toEqual(["#a", "#b"]);
       expect(meta(h.row("tagged"))).toBe("#a#b↻ WeeklyWedPostponed 3 days");
@@ -71,6 +72,75 @@ describe("task rows", () => {
       expect(meta(h.row("later"))).toBe("From 12/20 Sun");
       expect(meta(h.row("far"))).toBe("12/20 Sun");
       expect(meta(h.row("today"))).toBe("Today");
+    });
+  });
+
+  describe("tag and list visibility", () => {
+    const tagsBtn = (h: Harness) => h.$(".sx-header .sx-row-tags-btn") as HTMLButtonElement;
+    const listsBtn = (h: Harness) => h.$(".sx-header .sx-row-lists-btn") as HTMLButtonElement;
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide tags]]
+    it("hides the tag chips of every board from the tags button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Hide tags");
+      // blue icon while tags are shown
+      expect(tagsBtn(h).classList).toContain("is-on");
+      expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
+      await h.click(tagsBtn(h));
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
+      expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("false");
+      expect(tagsBtn(h).classList).not.toContain("is-on");
+      expect(h.saved.showRowTags).toBe(false);
+      await h.click(h.railItem("All"));
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      // the list name stays
+      await h.click(h.railItem("My day"));
+      expect(text(h.$(".sx-task-list", h.row("a")))).toBe("Home");
+      await h.click(tagsBtn(h));
+      expect(h.$$(".sx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide lists]]
+    it("hides the list names in the planning boards from the lists button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      expect(listsBtn(h).getAttribute("aria-label")).toBe("Hide lists");
+      expect(listsBtn(h).classList).toContain("is-on");
+      await h.click(listsBtn(h));
+      expect(listsBtn(h).classList).not.toContain("is-on");
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-tag", h.row("a"))).not.toBeNull();
+      expect(listsBtn(h).getAttribute("aria-label")).toBe("Show lists");
+      expect(h.saved.showRowLists).toBe(false);
+      await h.click(h.railItem("My week"));
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      // boards whose rows name no list have no lists button
+      await h.click(h.railItem("All"));
+      expect(listsBtn(h)).toBeNull();
+      expect(tagsBtn(h)).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Remembered after a restart]]
+    it("keeps tags and lists hidden after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
+      await h.click(tagsBtn(h));
+      await h.click(listsBtn(h));
+      await h.restart();
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
+      expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
+    });
+
+    it("offers Hide tags and Hide lists in the ⋯ menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, coarse: true });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Hide tags");
+      expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Show tags");
+      await h.chooseMenu("Hide lists");
+      expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
     });
   });
 
@@ -99,6 +169,101 @@ describe("task rows", () => {
       expect(h.row("q2").classList).toContain("sx-p2");
       expect(h.row("q3").classList).toContain("sx-p1");
       expect([...h.row("closed").classList].some((c) => /^sx-p\d$/.test(c))).toBe(false);
+    });
+  });
+
+  describe("checking animation", () => {
+    const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
+    // Pop until the slide starts, slide out, close the gap
+    const ALL_MS = SLIDE_DELAY_MS + SLIDE_OUT_MS + CLOSE_GAP_MS;
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Pop before completing]]
+    it("saves the task at once, keeps the row until the animation has played, then hides it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      expect(circle(h, "a").classList).toContain("is-popping");
+      expect(circle(h, "a").textContent).toBe("✓");
+      expect(h.titles()).toEqual(["a", "b"]);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
+      await h.advance(ALL_MS - 20);
+      expect(h.titles()).toEqual(["a", "b"]);
+      await h.advance(20);
+      expect(h.titles()).toEqual(["b"]);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Slide out and close the gap]]
+    it("slides the row out to the right edge of its list section, then shrinks it to nothing", async () => {
+      const calls: { el: Element; frames: Keyframe[]; cancelled: boolean }[] = [];
+      const proto = Element.prototype as any;
+      proto.animate = function (frames: Keyframe[]) {
+        const c = { el: this, frames, cancelled: false };
+        calls.push(c);
+        return { cancel: () => (c.cancelled = true) };
+      };
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, motion: true });
+        const row = h.row("a");
+        const section = row.closest<HTMLElement>(".sx-list-section")!;
+        section.style.overflow = "hidden";
+        section.getBoundingClientRect = () => ({ left: 0, right: 500, top: 0, bottom: 300, width: 500, height: 300 }) as DOMRect;
+        row.getBoundingClientRect = () => ({ left: 20, right: 480, top: 40, bottom: 80, width: 460, height: 40 }) as DOMRect;
+        await h.click(circle(h, "a"));
+        await h.advance(SLIDE_DELAY_MS - 10);
+        expect(calls).toHaveLength(0);
+        await h.advance(10); // the slide starts while the circle still pops
+        expect(SLIDE_DELAY_MS).toBeLessThan(CHECK_POP_MS);
+        expect(calls).toHaveLength(1);
+        expect(calls[0].el).toBe(row);
+        expect(calls[0].frames.at(-1)).toMatchObject({ transform: "translateX(480px)", opacity: 0 });
+        await h.advance(SLIDE_OUT_MS);
+        expect(calls).toHaveLength(2);
+        expect(calls[1].frames.at(-1)).toMatchObject({ height: "0px" });
+        expect(h.titles()).toEqual(["a", "b"]);
+        await h.advance(CLOSE_GAP_MS);
+        expect(h.titles()).toEqual(["b"]);
+        expect(calls.every((c) => c.cancelled)).toBe(true);
+      } finally {
+        delete proto.animate;
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Double click while popping]]
+    it("ignores a second click while the circle pops", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      await h.click(circle(h, "a"));
+      await h.advance(ALL_MS);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation]]
+    it("keeps a task completed some other way while its circle pops", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, motion: true });
+      await h.click(circle(h, "a"));
+      await h.store.toggle(h.row("a").dataset.id!); // e.g. from the task menu
+      await h.advance(ALL_MS);
+      expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Reopen at once]]
+    it("reopens a completed task at once", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a ✅ 2026-12-04" },
+        settings: { defaultSection: "list", hideDoneByView: { tasks: false, plan: true, month: false } },
+        motion: true,
+      });
+      await h.click(h.$(".sx-done-head")!);
+      await h.click(circle(h, "a"));
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(circle(h, "a").classList).not.toContain("is-popping");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Checking animation#Reduced motion]]
+    it("completes at once when reduced motion is asked for", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.click(circle(h, "a"));
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
     });
   });
 
@@ -173,6 +338,34 @@ describe("task rows", () => {
       expect(h.titles()).toEqual(["parent"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Count and chevron after the title]]
+    it("shows the subtask count and the chevron as one button after the title", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "list" }, width: 1200 });
+      const title = h.$(".sx-task-title", h.row("parent"))!;
+      const cls = (els: Iterable<Element>) => [...els].map((el) => el.className.split(" ")[0]);
+      expect(cls(title.children)).toEqual(["sx-title-text", "sx-chevron"]);
+      const button = h.$(".sx-chevron", title)!;
+      expect(button.tagName).toBe("BUTTON");
+      expect(cls(button.children)).toEqual(["sx-task-prog", "sx-chevron-icon"]);
+      expect(text(button)).toBe("0/1");
+      // As tall as the ⋯ button, without making the row taller
+      expect(getComputedStyle(button).paddingTop).toBe("4px");
+      expect(getComputedStyle(button).paddingBottom).toBe("4px");
+      expect(getComputedStyle(button).marginTop).toBe("-2px");
+      expect(getComputedStyle(button).marginBottom).toBe("-2px");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Click the subtask count]]
+    it("toggles the subtasks when the subtask count is clicked, without opening the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-task-prog", h.row("parent"))!);
+      expect(h.titles()).toEqual(["parent", "open 1"]);
+      expect(h.$(".sx-chevron", h.row("parent"))!.classList).toContain("is-open");
+      expect(h.detail).toBeNull();
+      await h.click(h.$(".sx-task-prog", h.row("parent"))!);
+      expect(h.titles()).toEqual(["parent"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows]]
     it("opens the completed subtasks while a search is active", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "list" } });
@@ -226,7 +419,7 @@ describe("task rows", () => {
       // jsdom has no :hover; the button is hidden until the row is hovered or has the focus
       expect(getComputedStyle(more).opacity).toBe("0"); // not hidden, so Tab reaches it
       expect(getComputedStyle(more).position).toBe("absolute"); // an overlay: the row's layout doesn't change
-      expect(getComputedStyle(more).right).toBe("36px"); // left of the subtask chevron
+      expect(getComputedStyle(more).right).toBe("8px"); // the chevron sits next to the title, not at the right end
       more.focus();
       expect(getComputedStyle(more).opacity).toBe("1");
       await h.click(more);
@@ -287,6 +480,240 @@ describe("task rows", () => {
     });
   });
 
+  describe("drop indicators", () => {
+    /** Kind (task title, list, or first class) and drop classes of every element that shows a drop mark */
+    const marks = (h: Harness) =>
+      h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into").map((el) => {
+        const title = el.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent;
+        const kind = title ?? el.dataset.list ?? el.className.split(" ")[0];
+        return `${kind}:${[...el.classList].filter((c) => /^is-(drag-over|drop-)/.test(c)).join("+")}`;
+      });
+    const card = (h: Harness, label: string) =>
+      h.$$(".sx-day-card").find((c) => c.querySelector(".sx-day-card-title")?.textContent?.includes(label))!;
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Subtask over another day card]]
+    it("marks the row, then the parent, then the card a subtask is dragged over on another day card", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] A 📅 2026-12-05\n  - [ ] a\n- [ ] C 📅 2026-12-06\n  - [ ] c" },
+        settings: { defaultSection: "day", daySpan: 3 },
+      });
+      await h.click(h.$(".sx-chevron", h.row("A"))!);
+      await h.click(h.$(".sx-chevron", h.row("C"))!);
+      const tomorrow = card(h, "Tomorrow");
+      const c = h.row("c");
+      const C = h.row("C");
+
+      let drag = await h.dragAcross(h.row("a"), card(h, "Today"), h.row("A"), tomorrow, line(c));
+      expect(marks(h)).toEqual(["c:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), tomorrow, line(c), line(C));
+      expect(marks(h)).toEqual(["C:is-drop-into"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), line(c), tomorrow.querySelector(".sx-day-card-head")!);
+      expect(marks(h)).toEqual(["sx-day-card:is-drag-over"]);
+      expect(tomorrow.classList).toContain("is-drag-over");
+      await drag.cancel();
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Today's card in the dark theme]]
+    it("outlines today's card in the accent color, also in the dark theme", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] A 📅 2026-12-05\n- [ ] T 📅 2026-12-06" },
+        settings: { defaultSection: "day", daySpan: 3 },
+        width: 1200,
+      });
+      document.body.classList.add("theme-dark");
+      try {
+        const today = card(h, "Today");
+        expect(today.classList).toContain("is-today");
+        const drag = await h.dragAcross(h.row("T"), today);
+        expect(today.classList).toContain("is-drag-over");
+        expect(css(today).outlineStyle).toBe("solid");
+        expect(css(today).outlineWidth).toBe("2px");
+        await drag.drop();
+        expect(h.lines("Home")).toEqual(["- [ ] A 📅 2026-12-05", "- [ ] T 📅 2026-12-05"]);
+        expect(today.classList).not.toContain("is-drag-over");
+      } finally {
+        document.body.classList.remove("theme-dark");
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Calendar day]]
+    it("outlines a calendar day of My month while a task is over it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "month" }, width: 1200 });
+      const days = h.$$(".sx-hm-cell:not(.is-blank)");
+      const day = days[20];
+      expect(day.querySelector(".sx-hm-num")?.textContent).toBe("21");
+      let drag = await h.dragAcross(h.row("a"), day);
+      expect(day.classList).toContain("is-drag-over");
+      expect(css(day).outlineStyle).toBe("solid");
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), day, days[21]);
+      expect(day.classList).not.toContain("is-drag-over");
+      expect(days[21].classList).toContain("is-drag-over");
+      await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#One mark at a time]]
+    it("marks only the end zone, not the list section around it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      const section = h.$(".sx-list-section[data-list='Home']")!;
+      const end = h.$(".sx-task-drop-end", section)!;
+      let drag = await h.dragAcross(h.row("a"), section);
+      expect(marks(h)).toEqual(["Home:is-drag-over"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("a"), section, line(h.row("b")), end);
+      expect(marks(h)).toEqual(["sx-task-drop-end:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Back from a row to a quadrant]]
+    it("highlights a quadrant again after a subtask was over one of its rows", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] q" }, settings: { defaultSection: "quadrant" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const q4 = h.$(".sx-quad-card.q4")!;
+      const drag = await h.dragAcross(h.row("s"), q4, line(h.row("q")));
+      expect(marks(h)).toEqual(["q:is-drop-into"]);
+      await h.dragAcross(h.row("s"), line(h.row("q")), q4);
+      expect(marks(h)).toEqual(["sx-quad-card:is-drag-over"]);
+      await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
+    it.each([
+      ["list", "- [ ] a\n- [ ] b"],
+      ["day", "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05"],
+    ])("shows the line above a task's own row in %s, where a drop changes nothing", async (defaultSection, file) => {
+      const h = await setup({ files: { Home: file }, settings: { defaultSection } });
+      const a = h.row("a");
+      const drag = await h.dragAcross(a, line(a));
+      expect(marks(h)).toEqual(["a:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(file.split("\n"));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Own row]]
+    it("shows the line above a subtask's own row, where a drop changes nothing", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] s\n  - [ ] t" }, settings: { defaultSection: "day" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const s = h.row("s");
+      const drag = await h.dragAcross(s, line(s));
+      expect(marks(h)).toEqual(["s:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] s", "  - [ ] t"]);
+    });
+
+    /** Give each row a 40px box, one under the other from y = 100, as a layout would */
+    const layOut = (rows: HTMLElement[]) =>
+      rows.forEach((r, i) => vi.spyOn(r, "getBoundingClientRect").mockReturnValue({ top: 100 + i * 40, height: 40, bottom: 140 + i * 40 } as DOMRect));
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between rows in a card body]]
+    it("marks a place between two rows wherever a task is in a day card's body, never the card", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-06" },
+        settings: { defaultSection: "day", daySpan: 3, sortMode: "smart" },
+      });
+      const body = h.$(".sx-day-card-body", card(h, "Today"))!;
+      layOut([h.row("a", body), h.row("b", body)]);
+      const c = h.row("c");
+
+      let drag = await h.dragAcross(c, [body, 90]);
+      expect(marks(h)).toEqual(["a:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(c, [body, 135]);
+      expect(marks(h)).toEqual(["b:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(c, [body, 175], [h.$(".sx-addrow", body) ?? body, 200]);
+      expect(marks(h)).toEqual(["b:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::1]", "- [ ] b 📅 2026-12-05 [order::2]", "- [ ] c 📅 2026-12-05 [order::3]"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between rows in a card body]]
+    it("drops a task between two rows of a list section and marks the top of an empty card body", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
+      layOut([h.row("a", body), h.row("b", body)]);
+      const drag = await h.dragAcross(h.row("w"), [body, 130]);
+      expect(marks(h)).toEqual(["b:is-drop-before"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] w", "- [ ] b"]);
+
+      const empty = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "day", daySpan: 3 } });
+      const tomorrow = empty.$(".sx-day-card-body", card(empty, "Tomorrow"))!;
+      const toEmpty = await empty.dragAcross(empty.row("a"), tomorrow);
+      expect(tomorrow.classList).toContain("is-drop-before");
+      expect(card(empty, "Tomorrow").classList).not.toContain("is-drag-over");
+      await toEmpty.drop();
+      expect(empty.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1] [order::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("marks a place between two subtasks wherever a subtask is in an expanded task outside its line", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" },
+        settings: { defaultSection: "list" },
+      });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-chevron", h.row("q"))!);
+      const p = h.row("p");
+      layOut([h.row("x"), h.row("y")]);
+      const s = h.row("s");
+
+      let drag = await h.dragAcross(s, [p, 130]);
+      expect(marks(h)).toEqual(["y:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(s, [p, 190]);
+      expect(marks(h)).toEqual(["y:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "  - [ ] s", "- [ ] q"]);
+      expect(marks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("drops a subtask after the last subtask from the lower half of its line", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".sx-chevron", h.row("q"))!);
+      for (const [title, top] of [["x", 100], ["y", 140]] as const) {
+        vi.spyOn(line(h.row(title)), "getBoundingClientRect").mockReturnValue({ top, height: 40, bottom: top + 40 } as DOMRect);
+      }
+      let drag = await h.dragAcross(h.row("s"), [line(h.row("x")), 130]);
+      expect(marks(h)).toEqual(["y:is-drop-before"]);
+      await drag.cancel();
+      drag = await h.dragAcross(h.row("s"), [line(h.row("y")), 170]);
+      expect(marks(h)).toEqual(["y:is-drop-after"]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "  - [ ] s", "- [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
+    it("refuses a top-level task among the subtasks of an expanded task", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const before = h.file("Home");
+      const drag = await h.dragAcross(h.row("q"), [h.row("p"), 150]);
+      expect(marks(h)).toEqual([]);
+      await drag.drop();
+      expect(h.file("Home")).toBe(before);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]
+    it("does not highlight a sidebar list, list section or end zone for a dragged subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      const work = h.$(".sx-list-section[data-list='Work']")!;
+      const rail = h.$(".sx-rail-list-item[data-rail-key='lists:list:Home']")!;
+      const drag = await h.dragAcross(h.row("s"), rail, work, h.$(".sx-task-drop-end", work)!);
+      expect(marks(h)).toEqual([]);
+      await drag.cancel();
+    });
+  });
+
   describe("batch mode", () => {
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Select by clicking rows]]
     it("checks clicked rows and counts them in the bar", async () => {
@@ -301,7 +728,7 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkboxes and closed drawer]]
-    it("closes the drawer and shows checkboxes instead of circles on top-level rows", async () => {
+    it("closes the drawer and shows checkboxes instead of circles", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub\n- [ ] b" }, settings: { defaultSection: "list" } });
       await h.click(line(h.row("a")));
       expect(h.detail).not.toBeNull();
@@ -311,9 +738,9 @@ describe("task rows", () => {
       expect(h.$(".sx-batch-chk", line(h.row("a")))).not.toBeNull();
       expect(h.$(".sx-circle", line(h.row("a")))).toBeNull();
       expect(h.$(".sx-batch-chk", line(h.row("b")))).not.toBeNull();
-      // subtasks keep their circle
-      expect(h.$(".sx-circle", h.row("sub"))).not.toBeNull();
-      expect(h.$(".sx-batch-chk", h.row("sub"))).toBeNull();
+      // subtasks get one too
+      expect(h.$(".sx-circle", h.row("sub"))).toBeNull();
+      expect(h.$(".sx-batch-chk", h.row("sub"))).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Deselect a row]]
@@ -355,6 +782,83 @@ describe("task rows", () => {
       expect(h.ctx.batchMode).toBe(true);
       expect(h.$(".sx-batchbar")).not.toBeNull();
       expect(h.$$(".sx-batch-chk")).toHaveLength(2);
+    });
+  });
+
+  describe("task menu of a batch selection", () => {
+    const opts = (files: Record<string, string>) => ({ files, settings: { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
+    const select = async (h: Harness, ...titles: string[]) => {
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Reschedule the selection from a row's menu]]
+    it("reschedules every selected task from a selected row's menu", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b", "- [ ] c 📅 2026-12-06"]);
+      expect(h.notices).toContain("Moved 2 tasks to tomorrow");
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu items of a batch selection]]
+    it("offers the actions that apply to several tasks", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "- [ ] c" }));
+      await h.click(h.$(".sx-done-head")!);
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Delete"]);
+      // Home holds every selected task, so it is left out
+      expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
+      await h.chooseMenu("Move to list", "Work");
+      expect(h.lines("Home")).toEqual([]);
+      expect(h.lines("Work")).toEqual(["- [ ] c", "- [ ] a", "- [x] b ✅ 2026-12-01"]);
+      expect(h.notices).toContain('Moved 2 tasks to "Work"');
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Mark the selection as failed in one undo step]]
+    it("marks every selected task as failed in one undo step", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Mark failed");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05", "- [-] b ❌ 2026-12-05"]);
+      expect(h.notices).toContain("Marked 2 tasks as failed");
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu of a row outside the selection]]
+    it("acts only on an unselected row and keeps the selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a");
+      await h.contextmenu(line(h.row("b")));
+      expect(h.menu.titles()).toContain("Edit details");
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b 📅 2026-12-06"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect([...h.ctx.batchIds]).toEqual([h.row("a").dataset.id]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu of the only selected row]]
+    it("shows the usual menu for the only selected row and stays in batch mode", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a");
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).toContain("Edit details");
+      expect(h.menu.titles()).toContain("Open file");
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      // a deleted task drops out of the selection, and batch mode stays on
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Delete");
+      expect(h.lines("Home")).toEqual(["- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("0 selected");
     });
   });
 
@@ -536,7 +1040,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Batch range selection#Click selects only one task]]
     it("selects only the clicked row with the single-selection setting, while Ctrl+click and checkboxes still toggle", async () => {
-      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: true } });
+      const h = await setup({ ...FIVE, settings: { ...FIVE.settings, batchClickSelectsOnly: "on" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("b")), CTRL);
@@ -583,12 +1087,19 @@ describe("task rows", () => {
       });
 
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click on a subtask]]
-      it("keeps a Shift+click on a subtask a plain click", async () => {
-        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "list" } });
+      it("turns batch mode on with a Shift+click on a subtask and makes it the anchor", async () => {
+        const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child\n  - [ ] other\n  - [ ] last" }, settings: { defaultSection: "list" } });
         await h.click(h.$(".sx-chevron", h.row("parent"))!);
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+        line(h.row("child")).dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true); // no text selection
         await h.click(line(h.row("child")), SHIFT);
-        expect(h.ctx.batchMode).toBe(false);
-        expect(h.row("child").classList).toContain("is-selected");
+        expect(h.ctx.batchMode).toBe(true);
+        expect(h.detail).toBeNull();
+        const isChecked = (t: string) => (h.$(".sx-batch-chk", line(h.row(t))) as HTMLInputElement).checked;
+        expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child"]);
+        await h.click(line(h.row("last")), SHIFT);
+        expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child", "other", "last"]);
       });
     });
 
@@ -599,6 +1110,96 @@ describe("task rows", () => {
       const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
       line(h.row("c")).dispatchEvent(down);
       expect(down.defaultPrevented).toBe(true);
+    });
+  });
+
+  describe("batch selection of subtasks", () => {
+    const TREE = { files: { Home: "- [ ] a\n- [ ] p\n  - [ ] s1\n  - [ ] s2\n- [ ] b\n  - [ ] t" }, settings: { defaultSection: "list" as const } };
+    const ALL = ["a", "p", "s1", "s2", "b", "t"];
+    const box = (h: Harness, title: string) => h.$(".sx-batch-chk", line(h.row(title))) as HTMLInputElement;
+    const shown = (h: Harness) => h.$$(".sx-task").map((r) => text(h.$(".sx-title-text", r)));
+    const checked = (h: Harness) => ALL.filter((x) => shown(h).includes(x) && box(h, x).checked);
+    async function batch(expand = ["p", "b"]) {
+      const h = await setup(TREE);
+      for (const t of expand) await h.click(h.$(".sx-chevron", h.row(t))!);
+      await h.click(h.button("Batch"));
+      return h;
+    }
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Select a subtask]]
+    it("selects a clicked subtask on its own", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s1")));
+      expect(checked(h)).toEqual(["s1"]);
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      await h.click(box(h, "s2"));
+      expect(checked(h)).toEqual(["s1", "s2"]);
+      await h.click(line(h.row("s1")), { ctrlKey: true });
+      expect(checked(h)).toEqual(["s2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range between top-level rows skips subtasks]]
+    it("leaves subtasks out of a range between top-level rows", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range from a top-level row to a subtask includes both]]
+    it("includes top-level rows and subtasks in a range from a top-level row to a subtask", async () => {
+      const h = await batch();
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("s2")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2"]);
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, shiftKey: true });
+      line(h.row("s1")).dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true); // no text selection
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range between subtasks skips top-level rows]]
+    it("takes in only subtasks in a range between two subtasks", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("t")), { shiftKey: true });
+      expect(checked(h)).toEqual(["s1", "s2", "t"]);
+      // Ctrl+Shift+click between subtasks changes subtasks only too: b stays selected while the range is removed
+      await h.click(line(h.row("b")));
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("t")), { ctrlKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Range from a subtask to a top-level row includes both]]
+    it("includes top-level rows and subtasks in a range from a subtask to a top-level row", async () => {
+      const h = await batch();
+      await h.click(line(h.row("s2")));
+      await h.click(line(h.row("a")), { shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2"]);
+      // Ctrl+Shift+click from the subtask anchor to a top-level row below adds every row in between
+      await h.click(line(h.row("b")), { ctrlKey: true, shiftKey: true });
+      expect(checked(h)).toEqual(["a", "p", "s1", "s2", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks]]
+    it("skips the subtasks of collapsed tasks and keeps a selected subtask when its parent collapses", async () => {
+      const h = await batch(["p"]);
+      await h.click(line(h.row("s1")));
+      await h.click(line(h.row("b")), { shiftKey: true });
+      expect(checked(h)).toEqual(["s1", "s2", "b"]);
+      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch selection of subtasks#Select all leaves subtasks alone]]
+    it("leaves subtasks alone when selecting a whole card", async () => {
+      const h = await batch();
+      await h.click(h.$(".sx-list-sec-head > .sx-batch-all")!);
+      expect(checked(h)).toEqual(["a", "p", "b"]);
+      await h.click(line(h.row("t")));
+      expect((h.$(".sx-list-sec-head > .sx-batch-all") as HTMLInputElement).checked).toBe(true);
+      await h.click(h.$(".sx-list-sec-head > .sx-batch-all")!);
+      expect(checked(h)).toEqual(["t"]);
     });
   });
 
@@ -627,6 +1228,23 @@ describe("task rows", () => {
       expect(all(h.$(".sx-day-card-head", sunday)!)!.checked).toBe(true);
       expect(all(h.$(".sx-day-card-head", saturday)!)!.checked).toBe(false);
       expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Select all shelved tasks]]
+    it("selects every row of the shelved tasks card and keeps it expanded", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📑\n- [ ] b 📅 2026-12-06 📑\n- [ ] c 📅 2026-12-05" },
+        settings: { defaultSection: "day", autoPostpone: false },
+      });
+      await h.click(h.button("Batch"));
+      const shelf = dayCard(h, /^Shelved tasks$/);
+      const box = all(h.$(".sx-day-card-head", shelf)!)!;
+      await h.toggle(box);
+      expect(h.$(".sx-day-card-body", shelf)).not.toBeNull();
+      expect(checked(h, shelf).sort()).toEqual(["a", "b"]);
+      expect(checked(h, dayCard(h, /^Today/))).toEqual([]);
+      expect(box.checked).toBe(true);
+      expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Deselect a whole card]]
@@ -794,6 +1412,21 @@ describe("task rows", () => {
       const circle = box(h.$(".sx-circle", h.row("a"))!);
       await h.click(h.button("Batch"));
       expect(box(h.$(".sx-batch-chk", h.row("a"))!)).toEqual(circle);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Subtasks keep their layout]]
+    it.each([
+      ["desktop", 1200],
+      ["phone", 700],
+    ])("gives a subtask's checkbox the size and margins of its smaller circle (%s)", async (_, width) => {
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] s" }, settings: { defaultSection: "list" }, width });
+      obsidianCheckboxRule();
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      const circle = box(h.$(".sx-circle", h.row("s"))!);
+      await h.click(h.button("Batch"));
+      const chk = box(h.$(".sx-batch-chk", h.row("s"))!);
+      expect(chk).toEqual(circle);
+      expect(chk.width).not.toBe(box(h.$(".sx-batch-chk", line(h.row("a")))!).width);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Lined up with the rows]]

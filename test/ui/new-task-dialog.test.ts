@@ -260,6 +260,14 @@ describe("new task dialog", () => {
       expect(h.lines("Homework")).toEqual(["- [ ] a"]);
     });
 
+    // @tg: verifies:: [[openspec:new-task-dialog#List input#Lists matched word by word]]
+    it("matches the lists word by word, exact and in-order matches first", async () => {
+      const h = await setup({ files: { "Home office": "", "Office at home": "", "Home garden office": "", Garden: "" }, settings: ALL });
+      await openDialog(h);
+      await h.type(list(h), "home office");
+      expect(shown()).toEqual(["Home office", "Home garden office", "Office at home", "New list"]);
+    });
+
     // @tg: verifies:: [[openspec:new-task-dialog#List input#Name typed]]
     it("chooses the list whose name is typed, ignoring case, and reverts other text", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: ALL });
@@ -741,15 +749,15 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".sx-add-btns button:not(.sx-add-keep-open)")];
-      expect(btns.map((b) => b.title)).toEqual(["Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)", "Create task (Ctrl+Enter)"]);
+      expect(btns.map((b) => b.getAttribute("aria-label"))).toEqual(["Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)", "Create task (Ctrl+Enter)"]);
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Shortcuts in tooltips#Pill tooltips]]
     it("names the number key of every date preset and priority pill", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      expect(presets(h).map((p) => p.title)).toEqual(["Today (1)", "Tomorrow (2)", "In 2 days (3)", "Next Monday (4)", "No date (0)"]);
-      expect(priPills(h).map((p) => p.title)).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+      expect(presets(h).map((p) => p.getAttribute("aria-label"))).toEqual(["Today (1)", "Tomorrow (2)", "In 2 days (3)", "Next Monday (4)", "No date (0)"]);
+      expect(priPills(h).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
   });
 });

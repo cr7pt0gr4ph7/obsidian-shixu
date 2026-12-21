@@ -8,6 +8,8 @@
     urgent?: boolean;
     defaultList?: string | null;
     defaultTag?: string | null;
+    /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
+    title?: string;
     onDone?: (listName: string) => void;
   }
 </script>
@@ -19,9 +21,10 @@
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
+  import CollapseToggle from "../controls/CollapseToggle.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
   import { moveInArray, sortable } from "../controls/sortable";
   import SmartPreview from "../controls/SmartPreview.svelte";
@@ -30,8 +33,8 @@
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:9e96e4d62f4c"}
-  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
   let {
     app,
     store,
@@ -44,7 +47,7 @@
   // svelte-ignore state_referenced_locally
   const initial = opts;
 
-  let title = $state("");
+  let title = $state(initial.title ?? "");
   let note = $state("");
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
@@ -56,8 +59,13 @@
   let subs: { key: number; title: string; done: boolean }[] = $state([]);
   let nextSubKey = 0;
   let subAddEl: HTMLInputElement | undefined = $state();
+  // Text in the subtask input, kept while the section is collapsed and the input is gone
+  let subDraft = $state("");
+  // The dialog opens without subtasks, so the section starts collapsed
+  // @tg: implements:: [[openspec:new-task-dialog#Collapsible subtasks section]]
+  let subsCollapsed = $state(true);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:a84186861b49"}
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:48e78e02856a"}
   function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
@@ -65,6 +73,7 @@
     if (!v) return;
     subs.push({ key: nextSubKey++, title: v, done: false });
     (ev.currentTarget as HTMLInputElement).value = "";
+    subDraft = "";
   }
 
   function onSubTitleChange(ev: Event, i: number) {
@@ -99,7 +108,7 @@
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:8be926af6add"}
   function pickPreset(i: number) {
     due = datePresets[i].val;
     if (!due) start = "";
@@ -150,12 +159,12 @@
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:08eeaabbff33"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:48e78e02856a"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:567eba0d9ce8"}
-  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:567eba0d9ce8"}
+  // @tg: implements:: [[openspec:new-task-dialog#Creating the task]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#Create as done]] {reviewed: "fp:8be926af6add"}
   async function submit(markDone = false) {
     if (submitting) return;
     // Text typed in the list input counts if it names a list
@@ -178,7 +187,7 @@
       .filter(Boolean);
     const finalDue = due || (markDone ? today() : null);
     // Text left in the subtask input counts as one more subtask
-    const pending = subAddEl?.value.trim();
+    const pending = (subAddEl ? subAddEl.value : subDraft).trim();
     const subtasks = [...subs.map((x) => ({ title: x.title, done: x.done })), ...(pending ? [{ title: pending, done: false }] : [])];
 
     submitting = true;
@@ -203,6 +212,7 @@
       note = "";
       subs = [];
       if (subAddEl) subAddEl.value = "";
+      subDraft = "";
       submitting = false;
       titleEl?.focus();
     } else {
@@ -230,14 +240,14 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:08eeaabbff33"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:48e78e02856a"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
     create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:9e96e4d62f4c"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:48e78e02856a"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
@@ -262,23 +272,25 @@
 <!-- 2. Subtasks, added like in the detail drawer -->
 <div class="sx-add-sec sx-add-subs">
   <div class="sx-add-sec-head">
-    <div class="sx-add-sec-lbl">{tr("view.subtasks")}</div>
+    <CollapseToggle label={tr("view.subtasks")} labelClass="sx-add-sec-lbl" bind:collapsed={subsCollapsed} typeTarget={() => subAddEl} />
     {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
   </div>
-  <div class="sx-sub-list" {@attach reorderSubs}>
-    {#each subs as c, i (c.key)}
-      <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-        <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
-        <input type="checkbox" bind:checked={c.done} />
-        <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
-        <button aria-label={tr("common.delete")} onclick={() => removeSub(i)}>×</button>
-      </div>
-    {/each}
-  </div>
-  <div class="sx-quickadd-box sx-sub-add-box">
-    <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-    <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} onkeydown={onAddSubKey} />
-  </div>
+  {#if !subsCollapsed}
+    <div class="sx-sub-list" {@attach reorderSubs}>
+      {#each subs as c, i (c.key)}
+        <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
+          <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
+          <input type="checkbox" bind:checked={c.done} />
+          <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
+          <button {@attach tooltip(tr("common.delete"), { placement: "top" })} onclick={() => removeSub(i)}>×</button>
+        </div>
+      {/each}
+    </div>
+    <div class="sx-quickadd-box sx-sub-add-box">
+      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+      <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} bind:value={subDraft} onkeydown={onAddSubKey} />
+    </div>
+  {/if}
 </div>
 
 <!-- 3. Quick date pills + precise start/end date/time (soft light sky blue) -->
@@ -325,7 +337,7 @@
       class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}"
       style:--sx-c={listColorVar(store.colorOf(listName))}
       type="text"
-      aria-label={tr("view.changeList")}
+      {@attach tooltip(tr("view.changeList"), { placement: "top" })}
       value={listName}
       bind:this={listEl}
       {@attach listInput}
@@ -345,16 +357,16 @@
 </div>
 
 <div class="sx-modal-btns sx-add-btns">
+  <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
     class="sx-add-keep-open clickable-icon"
     class:is-active={keepOpen}
-    aria-label={tr("modal.keepOpen")}
-    title={tr("modal.keepOpen")}
+    {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
     aria-pressed={keepOpen}
     onclick={() => (keepOpen = !keepOpen)}
     {@attach icon("infinity")}
   ></button>
-  <button class="sx-btn" title={tips.cancel} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" title={tips.createAsDone} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" title={tips.create} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
+  <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
 </div>

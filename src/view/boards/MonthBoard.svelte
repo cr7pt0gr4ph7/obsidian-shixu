@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { tooltip } from "../attach";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
-  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
@@ -103,7 +104,7 @@
               : tr("view.free");
         return {
           ds,
-          title: `${fmtMonthDay(dObj)} ${WEEKDAYS[dObj.getDay()]}${ds === todayStr ? tr("common.todaySuffix") : ""}`,
+          title: `${fmtMonthDay(dObj)} ${weekdayShort(dObj.getDay())}${ds === todayStr ? tr("common.todaySuffix") : ""}`,
           rows,
           badge,
         };
@@ -152,7 +153,7 @@
           class="sx-hm-cell hm-{c.level}"
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
-          title={tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN })}
+          {@attach tooltip(tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN }))}
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >

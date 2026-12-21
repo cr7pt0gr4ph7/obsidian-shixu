@@ -1,12 +1,15 @@
 <script lang="ts">
   // "Matches in other views": compact, grayed out list of the tasks matching the search that the current board doesn't
   // show, below the board's cards (at the end of its `.sx-stream-wrap`, or below the board for boards without one).
-  // Clicking a task opens it in the detail drawer
+  // Clicking a task opens it in the detail drawer; right-clicking or long-pressing it opens the task menu. Clicking
+  // the header runs the search in "All"; clicking "and N more" lists more of the matches
   import { humanDate } from "../parser/dates";
   import { tr } from "../i18n";
   import type { ShixuViewContext } from "./context.svelte";
-  import { icon } from "./attach";
-  import { otherMatches, otherMatchesListed, otherMatchesShown } from "./searchMatches.svelte";
+  import { icon, longPress } from "./attach";
+  import { openTaskMenu } from "./task/row";
+  import type { ListInfo, TaskNode } from "../store";
+  import { otherMatches, otherMatchesListed, otherMatchesListedMore, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -17,14 +20,39 @@
     return otherMatches(ctx).map(({ list, task }) => ({
       id: task.id,
       title: task.title,
-      list: list.name,
+      listName: list.name,
       date: task.due ? humanDate(task.due) : "",
       status: task.status,
+      task,
+      listInfo: list,
     }));
   });
-  const shown = $derived(rows.slice(0, otherMatchesListed(rows.length)));
+  /** The board and search the matches are listed for: "and N more" lists more of them until either changes */
+  const listKey = $derived(`${ctx.section}\n${ctx.query.trim().toLowerCase()}`);
+  /** How many matches "and N more" made listed, and for which board and search */
+  let expanded = $state<{ key: string; listed: number } | null>(null);
+  const listed = $derived(
+    expanded?.key === listKey ? Math.min(expanded.listed, rows.length) : otherMatchesListed(rows.length)
+  );
+  const shown = $derived(rows.slice(0, listed));
 
-  /** "And N more": run the search in "All", without the tag filter and quick filters that would hide matches */
+  /** The task menu of a match, without shelving (My day and My week don't show the task) */
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  function openMenu(ev: MouseEvent | { x: number; y: number }, task: TaskNode, list: ListInfo) {
+    if ("preventDefault" in ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    openTaskMenu(ctx, ev, task, list, { shelf: false });
+  }
+
+  /** "And N more": list 5 more matches while at least 10 are left, otherwise all of them */
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  function listMore() {
+    expanded = { key: listKey, listed: otherMatchesListedMore(listed, rows.length) };
+  }
+
+  /** The header: run the search in "All", without the tag filter and quick filters that would hide matches */
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   function showAll() {
     ctx.activeTag = null;
@@ -35,10 +63,10 @@
 
 {#if rows.length}
   <section class="sx-other-matches" aria-label={tr("view.otherMatches")}>
-    <div class="sx-other-matches-head">
+    <button class="sx-other-matches-head" onclick={showAll}>
       <span>{tr("view.otherMatches")}</span>
       <span class="sx-other-matches-count">{rows.length}</span>
-    </div>
+    </button>
     <ul class="sx-other-matches-list">
       {#each shown as r (r.id)}
         <li>
@@ -49,16 +77,18 @@
             onclick={() => {
               ctx.selectedId = r.id;
             }}
+            oncontextmenu={(ev) => openMenu(ev, r.task, r.listInfo)}
+            {@attach longPress((pos) => openMenu(pos, r.task, r.listInfo))}
           >
             <span class="sx-other-match-ic" {@attach icon(r.status === "x" ? "check-circle-2" : r.status === "-" ? "x-circle" : "circle")}></span>
             <span class="sx-other-match-title">{r.title}</span>
-            <span class="sx-other-match-meta">{r.list}{r.date ? ` · ${r.date}` : ""}</span>
+            <span class="sx-other-match-meta">{r.listName}{r.date ? ` · ${r.date}` : ""}</span>
           </button>
         </li>
       {/each}
     </ul>
     {#if rows.length > shown.length}
-      <button class="sx-other-matches-more" onclick={showAll}>{tr("view.moreMatches", { n: rows.length - shown.length })}</button>
+      <button class="sx-other-matches-more" onclick={listMore}>{tr("view.moreMatches", { n: rows.length - shown.length })}</button>
     {/if}
   </section>
 {/if}

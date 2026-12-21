@@ -50,15 +50,16 @@ exists, the drawer SHALL close.
 
 ### Requirement: List selector
 
-The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and
-the list's name in a text input. While the input has focus, the existing lists SHALL be suggested
-(all of them until the user types, then those matching the text, prefix matches first), followed
-by "New list" with a plus icon. Picking a list, or leaving the input or pressing Enter with the
-name of an existing list typed (ignoring case), SHALL move the task there (saving pending edits
-first), keep it open in the drawer and show a notice; any other text SHALL be reverted. Picking
-"New list" SHALL create a list named like the typed text and move the task there; without typed
-text it SHALL ask for the name first. While the suggestions are open, Enter and Escape SHALL act on
-them only; after Escape closed them, Arrow down SHALL open them again.
+The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and the
+list's name in a text input. While the input has focus, the existing lists SHALL be suggested (all
+of them until the user types, then those matching the text word by word, in the order of the
+task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon. Picking a
+list, or leaving the input or pressing Enter with the name of an existing list typed (ignoring
+case), SHALL move the task there (saving pending edits first), keep it open in the drawer and show a
+notice; any other text SHALL be reverted. Picking "New list" SHALL create a list named like the
+typed text and move the task there; without typed text it SHALL ask for the name first. While the
+suggestions are open, Enter and Escape SHALL act on them only; after Escape closed them, Arrow down
+SHALL open them again.
 
 #### Scenario: Move from the drawer
 - **WHEN** the user picks `Home` in the list pill
@@ -68,6 +69,11 @@ them only; after Escape closed them, Arrow down SHALL open them again.
 - **GIVEN** a task of the red list `Work`
 - **WHEN** it is opened in the drawer
 - **THEN** the top left shows a red pill with the icon and the name of `Work`
+
+#### Scenario: Lists matched word by word
+- **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist
+- **WHEN** the user types `home office` in the list pill
+- **THEN** `Home office`, `Home garden office` and `Office at home` are suggested in this order, followed by "New list"
 
 #### Scenario: Suggest matching lists
 - **GIVEN** the lists `Work`, `Homework` and `Wishlist` exist
@@ -166,6 +172,35 @@ and keep focus for the next one. A count `done/total` SHALL be shown in the head
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user adds the subtask `Call shop tomorrow`
 - **THEN** the subtask `Call shop` is added with the date 2026-12-06
+
+### Requirement: Collapsible subtasks section
+
+The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the subtasks, the "Completed subtasks (n)" toggle and the add input. The
+`done/total` count SHALL stay visible while the section is collapsed. When the drawer opens for a
+task, the section SHALL be collapsed if the task has no subtasks and expanded otherwise.
+
+While the heading has the focus, typing a character (any key that types text, Space excluded, without
+Ctrl/Cmd) SHALL expand the section, move the focus to the subtask input and put the character at the
+end of its text. Enter and Space SHALL still toggle the section, Tab and Shift+Tab SHALL move the
+focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the drawer.
+
+#### Scenario: Task without subtasks
+- **WHEN** a task without subtasks is opened in the drawer
+- **THEN** the "Subtasks" section is collapsed
+- **WHEN** the user clicks "Subtasks"
+- **THEN** the add input is shown
+
+#### Scenario: Collapse a task's subtasks
+- **GIVEN** a task with the open subtask `A` and the completed subtask `B`, opened in the drawer
+- **THEN** the section is expanded
+- **WHEN** the user clicks the chevron after "Subtasks"
+- **THEN** `A` and the "Completed subtasks (1)" toggle are hidden and the heading still shows `1/2`
+
+#### Scenario: Type on the heading
+- **GIVEN** a task without subtasks is open in the drawer and the "Subtasks" heading has the focus
+- **WHEN** the user types `x`
+- **THEN** the section is expanded, the subtask input has the focus and holds `x`, and no subtask is added yet
 
 ### Requirement: Reordering subtasks
 
@@ -484,3 +519,32 @@ without confirmation and closes the drawer).
 - **GIVEN** a task with a long note and many subtasks
 - **WHEN** the user scrolls the drawer
 - **THEN** the footer buttons stay visible
+
+### Requirement: Completing on another day
+
+Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Completed
+yesterday" and "Completed on…". "Completed yesterday" SHALL complete the task with yesterday's
+date as its completion date. "Completed on…" SHALL open a popover above the button with a date
+field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
+with "Complete" or Enter SHALL complete the task with the entered date; Escape, "Cancel" or a click
+outside SHALL close it without changing the task. A repeating task SHALL get its next occurrence as
+when it is completed today. "Reopen" SHALL have no such menu.
+
+#### Scenario: Completed yesterday
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on `- [ ] a` and chooses "Completed yesterday"
+- **THEN** the line becomes `- [x] a ✅ 2026-12-04` and the footer shows "Reopen"
+
+#### Scenario: Completed on a picked date
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on `- [ ] a`, chooses "Completed on…", enters 2026-11-28 and presses Enter
+- **THEN** the line becomes `- [x] a ✅ 2026-11-28`
+
+#### Scenario: Cancel the popover
+- **WHEN** the user opens the "Completed on…" popover and presses Escape
+- **THEN** the popover closes, the task stays open and the drawer stays open
+
+#### Scenario: No future completion date
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters 2026-12-06 in the "Completed on…" popover
+- **THEN** its "Complete" button is disabled

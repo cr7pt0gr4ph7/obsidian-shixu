@@ -1,21 +1,22 @@
 <script lang="ts">
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
-  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
+  import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
-  import { dateDropTarget } from "../task/dragDrop";
+  import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import ShelfCard from "./ShelfCard.svelte";
 
-  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:495511fcf62a"}
+  // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const days = $derived.by(() => {
@@ -35,7 +36,7 @@
       return {
         d,
         isToday,
-        title: `${WEEKDAYS[dateObj.getDay()]} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
+        title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
         rows,
         open: rows.filter((r) => r.task.status === " ").length,
         dayIds: dayOrderIds(ctx, d, isToday, true),
@@ -58,8 +59,9 @@
         <ColCount n={day.open} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} />
       </div>
-      <div class="sx-day-card-body">
-        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} />
+      <div class="sx-day-card-body" {@attach !ctx.batchMode && orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+        {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
+        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
       </div>
     </div>
   {/each}

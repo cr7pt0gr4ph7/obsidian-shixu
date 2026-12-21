@@ -3,12 +3,12 @@
   import { tr } from "../../i18n";
   import type { ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon } from "../attach";
+  import { icon, tooltip } from "../attach";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
 
-  // @tg: implements:: [[openspec:sidebar#My lists]]
+  // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   interface FolderNode {
@@ -49,10 +49,10 @@
   const isFolder = (c: FolderNode | ListInfo): c is FolderNode => "folders" in c;
   const ordered = (node: FolderNode) => [...node.children.filter((c) => !isFolder(c)), ...node.children.filter(isFolder)];
   const openCount = (node: FolderNode): number =>
-    node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : c.tasks.filter((t) => t.status === " ").length), 0);
+    node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : c.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length), 0);
   const isCollapsed = (path: string) => !ctx.railSearch.lists.query && ctx.collapsedListFolders.has(path);
 
-  // @tg: implements:: [[openspec:sidebar#List tree display]]
+  // @tg: implements:: [[openspec:sidebar#List tree display]] {reviewed: "fp:55f2fb35e97d"}
   function toggleFolder(path: string) {
     if (isCollapsed(path)) ctx.collapsedListFolders.delete(path);
     else ctx.collapsedListFolders.add(path);
@@ -65,7 +65,7 @@
       {@const collapsed = isCollapsed(child.path)}
       {@const cnt = openCount(child)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="sx-rail-item sx-rail-folder-item" title={child.path} onclick={() => toggleFolder(child.path)}>
+      <div class="sx-rail-item sx-rail-folder-item" {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
         <div class="sx-rail-left" style:--sx-depth={String(depth)}>
           <span class="sx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
           <span class="sx-rail-label">{child.name}</span>

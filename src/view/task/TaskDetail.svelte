@@ -1,6 +1,6 @@
 <script lang="ts">
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
-  import { Notice } from "obsidian";
+  import { Menu, Notice } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
@@ -14,9 +14,11 @@
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, swipeClose } from "../attach";
+  import { icon, swipeClose, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
+  import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
+  import CompletedOnPopover from "./CompletedOnPopover.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:fd429814e830"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -43,6 +45,10 @@
   const doneSubs = $derived(t.subs.filter((c) => c.done));
   const doneKey = $derived("detail:" + t.id);
   const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
+  // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks
+  // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]]
+  // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:4ef466c4a095"}
+  let subsCollapsed = $state(untrack(() => task.children.length === 0));
 
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
   const repeatOptions = $derived(t.repeat && !REPEATS.includes(t.repeat) ? [...REPEATS, t.repeat] : REPEATS);
@@ -54,7 +60,7 @@
     { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
   ];
 
-  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:4ef466c4a095"}
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
@@ -90,7 +96,7 @@
   }
 
   // Tooltips of the buttons name their shortcuts: Escape closes the drawer (see keyboard.ts), Ctrl/Cmd+Shift+Enter completes the task
-  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Shortcuts in tooltips]] {reviewed: "fp:4ef466c4a095"}
   const tips = {
     close: withShortcut(tr("view.close"), "Esc"),
     complete: withShortcut(tr("common.complete"), "Mod+Shift+Enter"),
@@ -100,7 +106,7 @@
    * Enter in a single-line input (and the title) commits that field and closes the drawer;
    * Ctrl/Cmd+Enter anywhere saves and closes, Ctrl/Cmd+Shift+Enter saves, completes and closes
    */
-  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:8417dbb05368"}
+  // @tg: implements:: [[openspec:task-detail#Keyboard saving]] {reviewed: "fp:4ef466c4a095"}
   function onkeydown(ev: KeyboardEvent) {
     if (ev.key !== "Enter" || isImeEvent(ev) || ev.altKey) return;
     const target = ev.target as HTMLElement;
@@ -158,7 +164,7 @@
     }
   }
 
-  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:cc457232067a"}
+  // @tg: implements:: [[openspec:task-detail#Title and note]] {reviewed: "fp:4ef466c4a095"}
   function onTitleChange(ev: Event) {
     const el = ev.currentTarget as HTMLTextAreaElement;
     const v = el.value.replace(/[\r\n]+/g, " ").trim();
@@ -321,7 +327,7 @@
   }
 
   // Open and completed subtasks are sorted separately; a move places the subtask next to another one in the file
-  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
+  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]] {reviewed: "fp:4ef466c4a095"}
   const reorderSubs = sortable((id, targetId, after) => ctx.store.reorderSibling(id, targetId, after));
 
   // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
@@ -338,7 +344,7 @@
 
   // ---------- List, tags and actions ----------
 
-  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:8417dbb05368"}
+  // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:4ef466c4a095"}
   async function moveToList(targetName: string) {
     if (!targetName || targetName === list.name) return;
     await ctx.flushPendingEdits();
@@ -413,6 +419,45 @@
     new Notice(tr("common.deleted"));
   }
 
+  // ---------- Completing on another day ----------
+
+  /** The "Complete" button, the anchor of the "Completed on..." popover; set while the popover is open */
+  let completedOnAnchor = $state<HTMLElement | null>(null);
+
+  /** Right-click menu of "Complete" (open tasks only): complete yesterday, or on a date picked in a popover */
+  // @tg: implements:: [[openspec:task-detail#Completing on another day]]
+  function openCompleteMenu(ev: MouseEvent) {
+    if (task.status !== " ") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const button = ev.currentTarget as HTMLElement;
+    const menu = new Menu();
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("view.completedYesterday"))
+        .setIcon("calendar-arrow-left")
+        .onClick(() => completeOn(fmtDate(addDays(new Date(), -1))))
+    );
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("view.completedOnMenu"))
+        .setIcon("calendar-check")
+        .onClick(() => (completedOnAnchor = button))
+    );
+    menu.showAtMouseEvent(ev);
+  }
+
+  function completeOn(date: string) {
+    completedOnAnchor = null;
+    if (task.status === " ") void ctx.store.toggle(task.id, false, date);
+  }
+
+  function cancelCompletedOn() {
+    const anchor = completedOnAnchor;
+    completedOnAnchor = null;
+    if (anchor?.isConnected && document.activeElement?.closest(".sx-completed-on")) anchor.focus();
+  }
+
   // @tg: implements:: [[openspec:task-detail#Drawer footer]]
   function openInFile() {
     void ctx.flushPendingEdits().then(() => ctx.openTaskInFile(task.id));
@@ -421,7 +466,7 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id}>
-    <span class="sx-sort-grip" title={tr("view.dragToReorder")} {@attach icon("grip-vertical")}></span>
+    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
@@ -437,7 +482,7 @@
     <div
       class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}"
       style:--sx-c={listColorVar(listInfo.color)}
-      title={tr("view.clickToChangeList")}
+      {@attach tooltip(tr("view.clickToChangeList"), { placement: "top" })}
       onclick={(ev) => {
         if (ev.target !== listEl) listEl?.focus();
       }}
@@ -446,8 +491,7 @@
       <input
         class="sx-detail-list-input"
         type="text"
-        aria-label={tr("view.changeList")}
-        title={tr("view.changeList")}
+        {@attach tooltip(tr("view.changeList"), { placement: "top" })}
         data-focus-key="list"
         value={list.name}
         bind:this={listEl}
@@ -455,7 +499,8 @@
       />
       <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
-    <button class="sx-icon-btn" title={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
 
   <div class="sx-detail-body">
@@ -485,29 +530,36 @@
     ></textarea>
 
     <div class="sx-detail-subhead">
-      <div class="sx-detail-label">{tr("view.subtasks")}</div>
+      <CollapseToggle
+        label={tr("view.subtasks")}
+        labelClass="sx-detail-label"
+        bind:collapsed={subsCollapsed}
+        typeTarget={() => root.querySelector<HTMLInputElement>(".sx-sub-add")}
+      />
       {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
     </div>
-    <div class="sx-sub-list" {@attach reorderSubs}>
-      {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
-    </div>
-    {#if doneSubs.length}
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
-        <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
-        <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
+    {#if !subsCollapsed}
+      <div class="sx-sub-list" {@attach reorderSubs}>
+        {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
       </div>
-      {#if showDoneSubs}
-        <div class="sx-sub-list" {@attach reorderSubs}>
-          {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
+      {#if doneSubs.length}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
+          <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+          <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
         </div>
+        {#if showDoneSubs}
+          <div class="sx-sub-list" {@attach reorderSubs}>
+            {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
+          </div>
+        {/if}
       {/if}
-    {/if}
 
-    <div class="sx-quickadd-box sx-sub-add-box">
-      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-      <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
-    </div>
+      <div class="sx-quickadd-box sx-sub-add-box">
+        <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+        <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
+      </div>
+    {/if}
 
     <!-- Grouped card for date, time and repeat attributes -->
     <div class="sx-detail-sec sx-prop-group sx-prop-date">
@@ -524,20 +576,20 @@
             class="sx-field-date"
             type="date"
             value={t.startDate || ""}
-            title={tr("view.startDateOptionalForMultiDay")}
+            {@attach tooltip(tr("view.startDateOptionalForMultiDay"), { placement: "top" })}
             data-focus-key="start"
             {@attach startSave}
           />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
-          <input class="sx-field-date" type="date" value={t.due || ""} title={tr("common.dueDate")} data-focus-key="due" {@attach dueSave} />
+          <input class="sx-field-date" type="date" value={t.due || ""} {@attach tooltip(tr("common.dueDate"), { placement: "top" })} data-focus-key="due" {@attach dueSave} />
         </div>
       </div>
       <div class="sx-detail-row sx-detail-pair">
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.time")}</span>
-          <input class="sx-field-date" type="time" value={t.time || ""} title={tr("view.timeOptional")} data-focus-key="time" {@attach timeSave} />
+          <input class="sx-field-date" type="time" value={t.time || ""} {@attach tooltip(tr("view.timeOptional"), { placement: "top" })} data-focus-key="time" {@attach timeSave} />
         </div>
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("view.repeat")}</span>
@@ -600,10 +652,11 @@
   <div class="sx-detail-btns">
     <button
       class="sx-btn-primary"
-      title={t.status === " " ? tips.complete : undefined}
+      {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
       onclick={() => void ctx.store.toggle(task.id)}
+      oncontextmenu={openCompleteMenu}
     >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
@@ -614,3 +667,13 @@
     <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
   </div>
 </div>
+
+{#if completedOnAnchor && t.status === " "}
+  <CompletedOnPopover
+    anchor={completedOnAnchor}
+    initial={fmtDate(addDays(new Date(), -1))}
+    max={today()}
+    onCommit={completeOn}
+    onCancel={cancelCompletedOn}
+  />
+{/if}

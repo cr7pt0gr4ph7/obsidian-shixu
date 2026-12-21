@@ -1,6 +1,8 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
+import { Notice, Platform } from "obsidian";
+import { platformChoiceApplies } from "../../settings";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
@@ -19,10 +21,25 @@ export function batchMods(ev: MouseEvent, checkbox = false): BatchClickMods {
   return { shift: ev.shiftKey, ctrl: ev.ctrlKey || ev.metaKey, checkbox };
 }
 
-/** Top-level rows with a batch checkbox, in display order */
-function batchRows(ctx: ShixuViewContext): HTMLElement[] {
-  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter((el) =>
-    el.querySelector(":scope > .sx-task-line > .sx-batch-chk"),
+/** Whether `el` is the row of a subtask */
+function isSubtaskRow(el: HTMLElement): boolean {
+  return el.classList.contains("sx-is-subtask");
+}
+
+/** Which rows a range takes in: only top-level rows, only subtasks, or both */
+type RangeKind = "top" | "sub" | "all";
+
+/** The rows a range between `a` and `b` takes in: the kind of both ends when they agree, every row when they don't */
+function rangeKind(a: HTMLElement, b: HTMLElement): RangeKind {
+  const subA = isSubtaskRow(a);
+  const subB = isSubtaskRow(b);
+  return subA !== subB ? "all" : subA ? "sub" : "top";
+}
+
+/** Shown rows with a batch checkbox of the given kind, in display order */
+function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
+  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter(
+    (el) => el.querySelector(":scope > .sx-task-line > .sx-batch-chk") && (kind === "all" || (kind === "sub") === isSubtaskRow(el)),
   );
 }
 
@@ -36,19 +53,23 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
  * Click on the row `rowEl` (task `id`) in batch mode.
  *
  * - Ctrl+Click, a click on the checkbox, or (by default) a Click: toggle the row; it becomes the anchor.
- * - Click with the "batchClickSelectsOnly" setting: select only this row; it becomes the anchor.
+ * - Click with the "batchClickSelectsOnly" setting on for this device: select only this row; it becomes the anchor.
  * - Shift+Click: select the rows from the anchor to this row and deselect all others; the anchor stays.
  * - Ctrl+Shift+Click: give the rows from the anchor to this row the anchor's state (select them if the anchor is
  *   selected, deselect them if not); other rows keep theirs and the anchor stays.
  *
+ * A range between two top-level rows takes in only top-level rows, one between two subtasks only (shown) subtasks,
+ * and one between a top-level row and a subtask every shown row.
  * Without an anchor on the board (none clicked yet, or it is no longer shown), a Shift+Click toggles the row and
  * makes it the anchor, like a Ctrl+Click.
  */
 // @tg: implements:: [[openspec:task-rows#Batch range selection]]
+// @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
 export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
   const anchor = ctx.batchRange?.anchor;
   if (mods.shift && anchor) {
-    const rows = batchRows(ctx);
+    const anchorEl = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].find((el) => el.dataset.id === anchor);
+    const rows = batchRows(ctx, anchorEl ? rangeKind(anchorEl, rowEl) : "all");
     const from = rows.findIndex((el) => el.dataset.id === anchor);
     const to = rows.indexOf(rowEl);
     if (from >= 0 && to >= 0) {
@@ -68,7 +89,7 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
     }
   }
   ctx.batchRange = { anchor: id };
-  if (!mods.shift && !mods.ctrl && !mods.checkbox && ctx.store.getSettings().batchClickSelectsOnly) {
+  if (!mods.shift && !mods.ctrl && !mods.checkbox && platformChoiceApplies(ctx.store.getSettings().batchClickSelectsOnly, Platform.isMobile)) {
     setSelection(ctx, new Set([id]));
     return;
   }
@@ -84,7 +105,7 @@ export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
 }
 
 /**
- * Shift+Click on a top-level row outside batch mode: turn batch mode on and select the row as a Click would, so it
+ * Shift+Click on a row (a top-level task or a subtask) outside batch mode: turn batch mode on and select the row as a Click would, so it
  * becomes the anchor of later Shift+Clicks
  */
 // @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click]]
@@ -92,4 +113,27 @@ export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLEle
   setBatchMode(ctx, true);
   batchClick(ctx, id, rowEl, { ...mods, shift: false });
   ctx.render();
+}
+
+/**
+ * Apply a batch action to every selected task, then end batch mode and report how many tasks `fn` changed. Used by
+ * the batch bar and by the task menu of a selected row.
+ */
+// @tg: implements:: [[openspec:task-operations#Batch actions]]
+export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string) {
+  const ids = [...ctx.batchIds];
+  if (!ids.length) return;
+  const n = await fn(ids);
+  setBatchMode(ctx, false);
+  ctx.render();
+  if (n > 0) new Notice(msg(n));
+}
+
+/**
+ * Whether a task menu opened on task `id` acts on the whole batch selection: batch mode is on, the task is selected
+ * and so is at least one other task. With the task selected alone, the usual menu for that task is shown.
+ */
+// @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
+export function menuActsOnBatch(ctx: ShixuViewContext, id: string): boolean {
+  return ctx.batchMode && ctx.batchIds.size > 1 && ctx.batchIds.has(id);
 }

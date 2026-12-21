@@ -5,7 +5,7 @@
    * The header's right-click menu comes from openSectionMenu().
    */
   import { tr } from "../i18n";
-  import { icon } from "./attach";
+  import { icon, tooltip } from "./attach";
   import type { ResetOrder } from "./widgets";
 
   let { title, onAdd, resetOrder }: { title: string; onAdd: () => void; resetOrder?: ResetOrder } = $props();
@@ -22,6 +22,8 @@
 </script>
 
 {#if resetOrder?.enabled}
-  <button class="sx-sec-add-btn sx-reset-order-btn" title={tr("view.resetManualOrder")} onclick={reset} {@attach icon("rotate-ccw")}></button>
+  <!-- svelte-ignore a11y_consider_explicit_label -->
+  <button class="sx-sec-add-btn sx-reset-order-btn" {@attach tooltip(tr("view.resetManualOrder"))} onclick={reset} {@attach icon("rotate-ccw")}></button>
 {/if}
-<button class="sx-sec-add-btn" {title} onclick={add} {@attach icon("plus")}></button>
+<!-- svelte-ignore a11y_consider_explicit_label -->
+<button class="sx-sec-add-btn" {@attach tooltip(title)} onclick={add} {@attach icon("plus")}></button>

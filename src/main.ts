@@ -1,9 +1,13 @@
 import { Notice, Plugin, TAbstractFile, WorkspaceLeaf } from "obsidian";
+import type { Command } from "obsidian";
+import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { setQuickAddLanguages } from "./parser/quickAdd";
-import { tr } from "./i18n";
+import { setStableSuggestPopups } from "./view/suggest/placement";
+import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
+import { today } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { buildDailyMarkdownReport } from "./stats";
-import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings } from "./settings";
+import { DEFAULT_SETTINGS, ShixuSettings, resolveInitialSettings, toPlatformChoice } from "./settings";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -15,95 +19,53 @@ import {
 } from "./store";
 import { ShixuSettingTab } from "./settings-view";
 import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import { savingNotice } from "./savingNotice";
+import { registerMissingIcons, unregisterIcons } from "./icons";
 import type { Section } from "./view/sections";
 
 export default class ShixuPlugin extends Plugin {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   private reloadTimer: number | null = null;
+  /** The first load of the task lists, with its automatic postponing; null until it starts */
+  private firstLoad: Promise<void> | null = null;
+  /** The date the day rollover last saw */
+  private currentDay = today();
+  /** Bundled Lucide icons this plugin added to Obsidian's icon set on load, removed again on unload */
+  private addedIcons: string[] = [];
+  /** The ribbon button that opens the view */
+  private ribbonEl: HTMLElement | null = null;
+  /** The ids of the commands `addCommands` added */
+  private commandIds: string[] = [];
+  private settingTab: ShixuSettingTab | null = null;
 
-  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:7a040f33b227"}
+  // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
-    let loaded: Partial<ShixuSettings> = {};
-    try {
-      const raw: unknown = await this.loadData();
-      if (raw && typeof raw === "object") {
-        Object.assign(loaded, raw);
-      }
-    } catch (e) {
-      console.error("[Shixu] Failed to parse data.json, falling back to defaults:", e);
-    }
-
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, loaded);
-    this.settings.hideDoneByView = Object.assign({}, DEFAULT_SETTINGS.hideDoneByView, loaded.hideDoneByView || {});
-    this.settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
-    this.settings.listColors = Object.assign({}, loaded.listColors || {});
-    this.settings.listIcons = Object.assign({}, loaded.listIcons || {});
-    this.settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
-    this.settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
-
-    this.settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
-    this.settings.emojiShorthands = loaded.emojiShorthands === true;
-    this.settings.groupTasks = loaded.groupTasks === true;
-    this.settings.groupingRules = Array.isArray(loaded.groupingRules)
-      ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
-      : [];
-    this.settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
-
-    // First launch: determine default folders and field names from the current UI language and save immediately; later changes of the Obsidian language won't change them
-    const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
-    if (Object.keys(initial).length) {
-      Object.assign(this.settings, initial);
-      await this.saveSettings();
-    }
-    if (!DAY_EMOJIS.includes(this.settings.dayEmoji)) this.settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
-    setFieldNames(this.settings.fieldNames);
-    setEmojiShorthands(this.settings.emojiShorthands);
-    setInsertSpaceAfterDateEmoji(this.settings.insertSpaceAfterDateEmoji);
-    setDayEmoji(this.settings.dayEmoji);
-    setQuickAddLanguages(this.settings.quickAddLanguages);
+    this.addedIcons = registerMissingIcons();
+    // First launch: save the initial values picked for settings without a saved value right away
+    if (await this.loadSettings()) await this.saveSettings();
 
     this.store = new TaskStore(this.app, () => this.settings);
     this.store.saveSettings = () => this.saveSettings();
+    // "Saving changes to tasks…" while writes to the list files take long, also when the Shixu view is not open
+    const showSaving = savingNotice();
+    this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
+    this.register(() => showSaving(false));
+    // A background save that failed or found its file changed: the store has undone the list's unsaved changes
+    // @tg: implements:: [[openspec:task-lists#Failed saves]]
+    this.registerEvent(
+      this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
+    );
 
-    this.registerView(VIEW_TYPE_SHIXU, (leaf) => new ShixuView(leaf, this.store, () => this.saveSettings(), () => this.openSettings()));
+    this.registerView(
+      VIEW_TYPE_SHIXU,
+      (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings())
+    );
 
-    this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
+    this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
-    this.addCommand({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
-    this.addCommand({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
-    this.addCommand({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
-    this.addCommand({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
-    this.addCommand({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
-    this.addCommand({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
-    this.addCommand({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
-    this.addCommand({ id: "open-stats", name: tr("command.openStatistics"), callback: () => void this.activate("stats") });
-    this.addCommand({
-      id: "quick-add",
-      name: tr("command.quickAddTask"),
-      callback: () => {
-        void (async () => {
-          if (!this.store.lists.length) await this.store.load();
-          new AddTaskModal(this.app, this.store, {}).open();
-        })();
-      },
-    });
-    this.addCommand({
-      id: "copy-daily-report",
-      name: tr("common.copyDailyReport"),
-      callback: () => {
-        void (async () => {
-          if (!this.store.lists.length) await this.store.load();
-          try {
-            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
-            new Notice(tr("common.dailyReportCopiedToClipboard"));
-          } catch {
-            new Notice(tr("common.dailyReportGenerated"));
-          }
-        })();
-      },
-    });
+    this.addCommands();
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
@@ -118,10 +80,219 @@ export default class ShixuPlugin extends Plugin {
     this.registerEvent(this.app.vault.on("delete", (f) => onVaultChange(f)));
     this.registerEvent(this.app.vault.on("rename", (f, oldPath) => onVaultChange(f, oldPath)));
 
-    this.addSettingTab(new ShixuSettingTab(this.app, this));
+    this.settingTab = new ShixuSettingTab(this.app, this);
+    this.addSettingTab(this.settingTab);
+
+    // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
+    // and check for a new day every minute
+    this.app.workspace.onLayoutReady(() => {
+      void this.ensureTasksLoaded();
+    });
+    this.currentDay = today();
+    this.registerInterval(window.setInterval(() => void this.checkDayRollover(), 60000));
+  }
+
+  /** The plugin's commands, with names in the interface language */
+  private addCommands() {
+    const add = (command: Command) => {
+      this.commandIds.push(command.id);
+      this.addCommand(command);
+    };
+    add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
+    add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
+    add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("list") });
+    add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("quadrant") });
+    add({ id: "open-week", name: tr("command.openMyWeek"), callback: () => void this.activate("week") });
+    add({ id: "open-month", name: tr("command.openMyMonth"), callback: () => void this.activate("month") });
+    add({ id: "open-schedule", name: tr("command.openSchedule"), callback: () => void this.activate("schedule") });
+    add({ id: "open-stats", name: tr("command.openStatistics"), callback: () => void this.activate("stats") });
+    add({
+      id: "quick-add",
+      name: tr("command.quickAddTask"),
+      callback: () => {
+        void (async () => {
+          await this.ensureTasksLoaded();
+          new AddTaskModal(this.app, this.store, {}).open();
+        })();
+      },
+    });
+    add({
+      id: "copy-daily-report",
+      name: tr("common.copyDailyReport"),
+      callback: () => {
+        void (async () => {
+          await this.ensureTasksLoaded();
+          try {
+            await navigator.clipboard.writeText(buildDailyMarkdownReport(this.store));
+            new Notice(tr("common.dailyReportCopiedToClipboard"));
+          } catch {
+            new Notice(tr("common.dailyReportGenerated"));
+          }
+        })();
+      },
+    });
+  }
+
+  /**
+   * Show the interface in the language the "Language" setting chooses, at once: the commands, the ribbon button's
+   * tooltip, open Shixu views and the settings tab (which re-renders itself) get their texts again.
+   */
+  // @tg: implements:: [[openspec:localization#Language setting]]
+  // @tg: implements:: [[decisions#Plugin language applies at once]]
+  async setLanguage(choice: LanguageChoice) {
+    this.settings.language = choice;
+    await this.saveSettings();
+    const before = lang();
+    applyLanguage(choice);
+    if (lang() !== before) await this.relocalize();
+  }
+
+  /** Give the commands, the ribbon button's tooltip and open Shixu views their texts again after the interface language changed */
+  private async relocalize() {
+    for (const id of this.commandIds.splice(0)) this.removeCommand(id);
+    this.addCommands();
+    this.ribbonEl?.setAttribute("aria-label", tr("command.openTaskPanel"));
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
+      if (leaf.view instanceof ShixuView) await leaf.view.remount();
+    }
+  }
+
+  /**
+   * Read data.json into `this.settings`, fill in defaults and initial values, and hand the settings that live in module
+   * state (interface language, field names, emoji, quick-add languages) to their modules. An unreadable file counts as
+   * empty unless `keepOnError` is set, which keeps the current settings instead. Returns whether initial values were picked
+   * for settings without a saved value (they still need saving), or null if the file could not be read and the settings
+   * were kept.
+   */
+  private async loadSettings(keepOnError = false): Promise<boolean | null> {
+    let loaded: Partial<ShixuSettings> = {};
+    try {
+      const raw: unknown = await this.loadData();
+      if (raw && typeof raw === "object") {
+        Object.assign(loaded, raw);
+      }
+    } catch (e) {
+      if (keepOnError) {
+        console.error("[Shixu] Failed to parse the changed data.json, keeping the current settings:", e);
+        return null;
+      }
+      console.error("[Shixu] Failed to parse data.json, falling back to defaults:", e);
+      loaded = {};
+    }
+
+    // Before anything is translated, including the defaults below: the interface language the settings choose
+    const language = toLanguageChoice(loaded.language);
+    applyLanguage(language);
+    const settings: ShixuSettings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+    settings.language = language;
+    settings.hideDoneByView = Object.assign({}, DEFAULT_SETTINGS.hideDoneByView, loaded.hideDoneByView || {});
+    settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
+    settings.listColors = Object.assign({}, loaded.listColors || {});
+    settings.listIcons = Object.assign({}, loaded.listIcons || {});
+    settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
+    settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
+    // Was a toggle before it could be limited to desktop or mobile devices
+    settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
+    settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
+    settings.batchCheckboxListColor = toPlatformChoice(loaded.batchCheckboxListColor, DEFAULT_SETTINGS.batchCheckboxListColor);
+    settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
+
+    settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
+    settings.emojiShorthands = loaded.emojiShorthands === true;
+    settings.groupTasks = loaded.groupTasks === true;
+    settings.groupingRules = Array.isArray(loaded.groupingRules)
+      ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
+      : [];
+    settings.contexts = normalizeContexts(loaded.contexts);
+    settings.activeContext = validChoice(loaded.activeContext, settings.contexts);
+    settings.contextSort = validContextSort(loaded.contextSort);
+    settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];
+
+    // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
+    const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
+    Object.assign(settings, initial);
+    if (!DAY_EMOJIS.includes(settings.dayEmoji)) settings.dayEmoji = DEFAULT_SETTINGS.dayEmoji;
+
+    this.settings = settings;
+    setFieldNames(settings.fieldNames);
+    setEmojiShorthands(settings.emojiShorthands);
+    setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
+    setDayEmoji(settings.dayEmoji);
+    setQuickAddLanguages(settings.quickAddLanguages);
+    setStableSuggestPopups(settings.stableSuggestPopups);
+    return Object.keys(initial).length > 0;
+  }
+
+  /**
+   * Obsidian calls this when data.json was changed outside the plugin, e.g. by a sync service or another device.
+   * Load the new settings, re-read the task lists if a setting that affects reading them changed, and show the
+   * new values in the open view and the settings tab.
+   */
+  // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
+  async onExternalSettingsChange() {
+    const prev = this.settings;
+    const langBefore = lang();
+    const result = await this.loadSettings(true);
+    if (result === null) return;
+    const next = this.settings;
+    const changed = (key: keyof ShixuSettings) => JSON.stringify(prev[key]) !== JSON.stringify(next[key]);
+    const folderChanged = changed("folder");
+    const reread = folderChanged || changed("memoFolder") || changed("fieldNames") || changed("emojiShorthands") || changed("dayEmoji");
+    // Before the first load of the lists nothing has been read with the old settings yet
+    if (reread && this.firstLoad !== null) {
+      await this.ensureTasksLoaded();
+      await this.store.load();
+    }
+    if (lang() !== langBefore) await this.relocalize();
+    this.store.trigger("update");
+    this.settingTab?.refreshIfShown();
+    if (folderChanged && this.firstLoad !== null) await this.autoPostpone();
+  }
+
+  /** Load the task lists the first time this is called and run automatic postponing; later calls wait for that load */
+  ensureTasksLoaded(): Promise<void> {
+    this.firstLoad ??= (async () => {
+      await this.store.load();
+      await this.autoPostpone();
+    })();
+    return this.firstLoad;
+  }
+
+  /** Load the task lists, e.g. when the view opens: the first time with automatic postponing, later again from disk */
+  async loadTasks() {
+    const first = this.firstLoad === null;
+    await this.ensureTasksLoaded();
+    if (!first) await this.store.load();
+  }
+
+  /**
+   * Move overdue open tasks to today if the setting is on, and say how many were moved.
+   * Returns the number of tasks moved.
+   */
+  // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+  async autoPostpone(): Promise<number> {
+    if (this.settings.autoPostpone === false) return 0;
+    const count = await this.store.applyAutoPostpone();
+    if (count > 0) new Notice(tr("common.autoPostponed", { count }));
+    return count;
+  }
+
+  /** On a new day, tell open views (the store's "day-change" event, with the previous and the new date) and postpone overdue tasks */
+  // @tg: implements:: [[openspec:main-view#Day rollover]]
+  private async checkDayRollover() {
+    const cur = today();
+    if (cur === this.currentDay) return;
+    const prev = this.currentDay;
+    this.currentDay = cur;
+    await this.ensureTasksLoaded();
+    this.store.trigger("day-change", prev, cur);
+    await this.autoPostpone();
   }
 
   onunload() {
+    unregisterIcons(this.addedIcons);
+    this.addedIcons = [];
+    this.store?.writes.dispose();
     if (this.reloadTimer !== null) {
       window.clearTimeout(this.reloadTimer);
       this.reloadTimer = null;
@@ -133,7 +304,7 @@ export default class ShixuPlugin extends Plugin {
     this.reloadTimer = window.setTimeout(() => {
       this.reloadTimer = null;
       void (async () => {
-        if (reloadTasks) await this.store.load(false);
+        if (reloadTasks) await this.store.load();
         this.store.trigger("update");
       })();
     }, 250);

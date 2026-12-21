@@ -1,5 +1,5 @@
 // Svelte attachments shared by the view's components
-import { setIcon } from "obsidian";
+import { setIcon, type TooltipOptions } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { bindDrawerSwipeClose } from "./mobile";
 
@@ -11,8 +11,89 @@ export function icon(name: string): Attachment<HTMLElement> {
   };
 }
 
+/** Attributes that {@link tooltip} sets, from `aria-label` to the `data-tooltip-*` options */
+const TOOLTIP_ATTRS = ["aria-label", "data-tooltip-position", "data-tooltip-classes", "data-tooltip-delay", "data-tooltip-gap"];
+
+/**
+ * Gives the element a tooltip, as Obsidian's `setTooltip()` does: the text goes into `aria-label` (Obsidian shows its
+ * tooltip for any element that has one, and it is also the accessible name) and the options into `data-tooltip-*`
+ * attributes, which Obsidian reads when it shows the tooltip. No text (`undefined` or empty) means no tooltip.
+ * Unlike `setTooltip()`, it removes the attributes again when the text or options change or the element goes away
+ */
+// @tg: implements:: [[decisions#Tooltip placement by position]]
+export function tooltip(text: string | null | undefined, options?: TooltipOptions): Attachment<HTMLElement> {
+  return (el) => {
+    if (!text) return;
+    el.setAttribute("aria-label", text);
+    const { placement, classes, delay, gap } = options || {};
+    if (placement && placement !== "bottom") el.setAttribute("data-tooltip-position", placement);
+    if (classes?.length) el.setAttribute("data-tooltip-classes", classes.join(" "));
+    if (delay) el.setAttribute("data-tooltip-delay", String(delay));
+    if (gap) el.setAttribute("data-tooltip-gap", String(gap));
+    return () => {
+      for (const attr of TOOLTIP_ATTRS) el.removeAttribute(attr);
+    };
+  };
+}
+
 /** Swipe-to-close gesture of a mobile drawer */
 // @tg: implements:: [[openspec:mobile#Touch gestures]]
 export function swipeClose(dir: "left" | "right", onClose: () => void): Attachment<HTMLElement> {
   return (el) => bindDrawerSwipeClose(el, dir, onClose);
+}
+
+/**
+ * Long-press on a touch device: after 500 ms without moving the finger more than 10 pixels, vibrates briefly and calls
+ * `onPress` with the touch position. The click that would follow the long-press is suppressed
+ */
+// @tg: implements:: [[openspec:mobile#Touch gestures]]
+export function longPress(onPress: (pos: { x: number; y: number }) => void): Attachment<HTMLElement> {
+  return (el) => {
+    let timer: number | null = null;
+    let x = 0;
+    let y = 0;
+    let fired = false;
+    const cancel = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+    const start = (ev: TouchEvent) => {
+      cancel();
+      if (ev.touches.length !== 1) return;
+      fired = false;
+      x = ev.touches[0].clientX;
+      y = ev.touches[0].clientY;
+      timer = window.setTimeout(() => {
+        timer = null;
+        fired = true;
+        try {
+          if ("vibrate" in navigator && typeof navigator.vibrate === "function") navigator.vibrate(15);
+        } catch (e) {
+          console.debug(e);
+        }
+        onPress({ x, y });
+      }, 500);
+    };
+    const move = (ev: TouchEvent) => {
+      if (timer === null || !ev.touches.length) return;
+      if (Math.hypot(ev.touches[0].clientX - x, ev.touches[0].clientY - y) > 10) cancel();
+    };
+    const end = (ev: TouchEvent) => {
+      cancel();
+      if (fired) ev.preventDefault();
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", move, { passive: true });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", cancel);
+    return () => {
+      cancel();
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", cancel);
+    };
+  };
 }

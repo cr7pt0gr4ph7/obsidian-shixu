@@ -57,7 +57,7 @@ Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. S
 
 * **Instant List Switching & Soft Color Coding**: Tap the color-coded list pill at the top-left of the detail drawer to move a task between lists; subtle pastel accents distinguish dates, recurrence, tags, and notes at a glance.
 
-* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach.
+* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick.
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
@@ -96,15 +96,15 @@ color: "#2563eb"
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |
-| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields**) |
+| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields → Field names**) |
 | 2-space indent | Subtasks (`- [ ] ...`), one level deeper per 2 spaces (deeper indents and tabs are also read) |
 | `  > text` | Task note, one `>` line per note line |
 
 Nothing you write between your tasks is lost. A task's note is whatever Markdown puts into the task's list item: lines indented under the task (by two spaces for `- [ ] task`), a line of text directly below the task line, and nested bullets that are not tasks (`* idea`). They show up in the task's note in the detail drawer, and the next save writes them as `  > text` note lines. Everything else, such as a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule (`---`) or the empty lines between tasks, belongs to no task and stays exactly as you wrote it. When you reorder, move or delete tasks, this text keeps its place in the file. The only change the plugin makes is to collapse several empty lines in a row into one (except inside code blocks). Task lines inside a fenced code block are not tasks.
 
-The field names are configurable under **Settings → Markdown fields**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
+The field names are configurable under **Settings → Markdown fields → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
 
-With **Settings → Markdown fields → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes these two lines and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The two property names can be changed under **Settings → Markdown fields** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
+With **Settings → Markdown fields → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes these two lines and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The two property names can be changed under **Settings → Markdown fields → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
 
 Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown fields → Use emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
@@ -177,6 +177,39 @@ npm run build
 ```
 
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `src/styles/` (one partial per UI component, imported in cascade order by `src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`.
+
+### 🤖 Claude Credentials for the `v2-staging` Branch
+
+The `v2-staging` workflow (`.github/workflows/v2-staging.yml`) keeps the `v2-staging` branch at `v2` with every open, non-draft pull request against `v2` merged on top. Conflicts it has seen before are resolved from recorded resolutions; **new merge conflicts are resolved by Claude Code**, which needs Claude credentials. Without them (or once they expire), a pull request with a new conflict is left out of `v2-staging`, and the run's summary in the Actions tab names it.
+
+The credentials are secrets of the GitHub environment **`claude`**, in which the rebuild job runs. Set **one** of the two:
+
+**Option A: `CLAUDE_CODE_OAUTH_TOKEN` (uses a Claude Pro or Max subscription)**
+
+1. Create a token. If Claude Code is installed locally, run `claude setup-token`; otherwise run it without installing:
+
+   ```
+   npx @anthropic-ai/claude-code setup-token
+   ```
+
+   It opens (or prints) a sign-in link. Sign in with the Claude account whose subscription should be used, and paste the code it shows back into the terminal if asked. The command then prints the token, which is valid for about a year. No local terminal at hand? A GitHub Codespace (**Code → Codespaces → Create codespace**) works too; delete it afterwards.
+2. On GitHub, open the repository's **Settings → Environments → `claude`** (if it is not listed, click **New environment** and name it `claude`).
+3. Under **Environment secrets**, click **Add environment secret** (or the ✏️ next to an existing `CLAUDE_CODE_OAUTH_TOKEN` to replace an expired token), name it `CLAUDE_CODE_OAUTH_TOKEN`, paste the token and save.
+
+**When the token expires**, conflict resolution stops (the runs still succeed, but leave conflicting pull requests out). Repeat the steps above to create a new token and replace the secret's value; the next run picks it up. To rebuild at once, run the workflow by hand: **Actions → v2-staging → Run workflow**, with "force" ticked.
+
+**Option B: `ANTHROPIC_API_KEY` (billed per use through the Claude Console)**
+
+1. Sign in at [console.anthropic.com](https://console.anthropic.com), open **API Keys** and click **Create Key**. Copy the key; it is shown only once.
+2. On GitHub, open **Settings → Environments → `claude` → Add environment secret**, name it `ANTHROPIC_API_KEY`, paste the key and save.
+
+API keys do not expire on their own, but can be revoked in the Console. Keep only one of the two secrets, so it is clear which one is used.
+
+Notes:
+
+* Never paste a token or key into an issue, a pull request, a chat or a commit; enter it only in the secret's field.
+* If the `claude` environment restricts its deployment branches, allow `v2`: every run of the workflow, pull request runs included, runs on `v2`.
+* Don't add required reviewers to the environment: every rebuild would then wait for an approval.
 
 ## 🇨🇳 简体中文
 

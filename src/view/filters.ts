@@ -1,5 +1,5 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
-import { tr } from "../i18n";
+import { tr, translatedTable } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
 import { taskCoversDate, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
@@ -8,7 +8,7 @@ export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "d
 
 export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
 
-export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
+export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }>(() => [
   { key: "all", label: tr("common.all") },
   { key: "today", label: tr("common.today") },
   { key: "overdue", label: tr("common.postponed") },
@@ -16,7 +16,7 @@ export const QUICK_FILTERS: { key: QuickFilter; label: string }[] = [
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
   { key: "favorites", label: tr("common.favorites") },
-];
+]);
 
 /** A tag or list filter of the view: `negated` keeps only the tasks without the tag, or outside the list */
 export interface ViewFilter {
@@ -86,13 +86,15 @@ export function clearAllFilters(ctx: ShixuViewContext) {
 }
 
 /**
- * Whether a task passes the tag and list filters: it needs every tag filtered for (directly or through a
+ * Whether a task passes the chosen context and the tag and list filters: it must belong to the chosen context, needs every tag filtered for (directly or through a
  * subtask), must be in one of the lists filtered for, and must not have a negated tag itself or be in a
  * negated list
  */
-// @tg: implements:: [[openspec:main-view#Tag filter]]
-// @tg: implements:: [[openspec:main-view#List filter]]
+// @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:2ac0b687f306"}
+// @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
+// @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
 export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
+  if (!ctx.inActiveContext(t)) return false;
   let lists = 0;
   let inList = false;
   for (const f of ctx.filters) {

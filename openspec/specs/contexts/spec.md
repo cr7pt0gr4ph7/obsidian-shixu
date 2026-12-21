@@ -1,0 +1,370 @@
+# contexts Specification
+
+## Purpose
+
+Defines contexts ("Work", "Home"): named sets of tags, the "My contexts" group of the sidebar where
+they are created, edited and chosen, which tasks belong to a context, and how the chosen context
+narrows every board, the sidebar counts and the statistics.
+
+## Requirements
+### Requirement: My contexts group
+
+The sidebar SHALL show a collapsible group "My contexts" between the sections and "My favorites".
+Each context SHALL be listed by name, in the chosen sort order (see "Context sort order"), with the number of open
+top-level tasks in it (hidden when zero) and a `⋯` menu button shown on hover. The number SHALL NOT
+depend on the chosen context. Hovering an entry SHALL show a tooltip with the context's tags,
+marking those that include their sub-tags, or a hint that it has no tags yet. The heading SHALL have a `+` button that opens the "New context"
+dialog. Without contexts the group SHALL show the hint "No contexts yet". Collapsing the group SHALL
+be saved like the other sidebar groups.
+
+#### Scenario: Entries with counts
+- **GIVEN** the contexts `Work` (`#work`) and `Home` (`#home`), and the open tasks `- [ ] a #work`, `- [ ] b #work` and `- [ ] c #home`
+- **THEN** "My contexts" lists `Work` with 2 and `Home` with 1
+
+#### Scenario: Counts ignore the chosen context
+- **GIVEN** the contexts `Work` (`#work`) and `Home` (`#home`), and the open task `- [ ] c #home`
+- **WHEN** the user chooses `Work`
+- **THEN** `Home` still shows 1
+
+#### Scenario: Entry tooltip
+- **GIVEN** the context `Work` with the tags `work` (Include sub-tags on) and `office` (off), and the context `Empty` without tags
+- **THEN** the tooltip of `Work` reads "Tags: #work (with sub-tags), #office", and that of `Empty` says it has no tags yet
+
+#### Scenario: No contexts
+- **GIVEN** no context is defined
+- **THEN** "My contexts" shows "No contexts yet" and a `+` button in its heading
+
+#### Scenario: New context button
+- **WHEN** the user clicks `+` in the heading of "My contexts"
+- **THEN** the "New context" dialog opens
+
+#### Scenario: Collapse the group
+- **WHEN** the user clicks the heading "My contexts"
+- **THEN** the contexts are hidden, and they stay hidden after Obsidian restarts
+
+### Requirement: Context dialog
+
+The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
+(see "Context color and icon") and a list of tag rows. Each
+tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
+"Include sub-tags" switch (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
+A leading `#` in a tag field SHALL be ignored, and empty rows and repeated tags SHALL be dropped.
+"Save" SHALL be refused with a notice when the name is empty, another context has the same name
+(case ignored), or a tag is not a valid tag. Saving SHALL keep a context's position; renaming the
+chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL cancel.
+
+#### Scenario: Create a context
+- **WHEN** the user opens "New context", types the name `Work`, adds the tags `#work` (sub-tags on) and `office` (sub-tags off) and clicks "Save"
+- **THEN** "My contexts" lists `Work`, containing the tag `work` with sub-tags and the tag `office` without
+
+#### Scenario: Edit a context
+- **GIVEN** the context `Work` with the tag `work`
+- **WHEN** the user chooses "Edit context" on `Work`, renames it to `Job` and saves
+- **THEN** "My contexts" lists `Job` in the place of `Work`, with the tag `work`
+
+#### Scenario: Rename the chosen context
+- **GIVEN** the context `Work` is chosen
+- **WHEN** the user renames it to `Job`
+- **THEN** `Job` is chosen
+
+#### Scenario: Duplicate name
+- **GIVEN** the context `Work`
+- **WHEN** the user saves a new context named `work`
+- **THEN** a notice says a context with that name exists and the dialog stays open
+
+#### Scenario: Empty name
+- **WHEN** the user clicks "Save" with an empty name
+- **THEN** a notice asks for a name and the dialog stays open
+
+#### Scenario: Invalid tag
+- **WHEN** the user saves a context with the tag `#123`
+- **THEN** a notice says `123` is not a valid tag and the dialog stays open
+
+#### Scenario: Empty and repeated rows
+- **WHEN** the user saves the context `Work` with the tag rows `work`, an empty row and `#Work`
+- **THEN** the context contains only the tag `work`
+
+#### Scenario: Pick a suggestion for the typed tag
+- **GIVEN** a task has the tag `#home`
+- **WHEN** the user types `#home` in a tag field, picks the suggestion `#home` with Enter and saves
+- **THEN** the field shows `#home` after the pick, and the context contains the tag `home`
+
+### Requirement: Context color and icon
+
+Each context SHALL have a color and an icon, chosen from the same theme colors, custom color and
+icons as a list's in "List appearance". The context dialog SHALL show the color and icon picker
+between the name and the tags. A new context SHALL start with the first theme color no other
+context has and the `layers` icon. The sidebar entry SHALL show the icon in the context's color;
+clicking the icon SHALL open "Edit context" without choosing the context.
+
+#### Scenario: Icon in its color
+- **GIVEN** the context `Work` with the color blue and the icon briefcase
+- **THEN** its entry in "My contexts" shows a briefcase icon in blue
+
+#### Scenario: Default color and icon
+- **GIVEN** the context `Work` is blue
+- **WHEN** the user opens "New context"
+- **THEN** green and the `layers` icon are selected
+
+#### Scenario: Change color and icon
+- **WHEN** the user picks rose and the rocket icon in "Edit context" of `Work` and saves
+- **THEN** the entry of `Work` shows a rocket icon in rose
+
+#### Scenario: Icon opens Edit context
+- **WHEN** the user clicks the icon of `Work` in "My contexts"
+- **THEN** the "Edit context" dialog opens and `Work` is not chosen
+
+### Requirement: Tasks in a context
+
+A top-level task SHALL belong to a context when the task or one of its subtasks has one of the
+context's tags. Tags SHALL be compared without case. A tag with "Include sub-tags" SHALL also match
+the tags nested below it (`#work` matches `#work/meetings`); without, only the tag itself. A context
+without tags SHALL contain no task.
+
+#### Scenario: Own tag
+- **GIVEN** the context `Work` with the tag `work`
+- **THEN** `- [ ] report #work` belongs to `Work` and `- [ ] laundry #home` does not
+
+#### Scenario: Tag of a subtask
+- **GIVEN** the context `Work` with the tag `work`
+- **THEN** the task `- [ ] project` with the subtask `  - [ ] step #work` belongs to `Work`
+
+#### Scenario: Case is ignored
+- **GIVEN** the context `Work` with the tag `work`
+- **THEN** `- [ ] report #Work` belongs to `Work`
+
+#### Scenario: Include sub-tags
+- **GIVEN** the context `Work` with the tag `work` and "Include sub-tags" on
+- **THEN** `- [ ] call #work/meetings` belongs to `Work`, and `- [ ] walk #workout` does not
+
+#### Scenario: Without sub-tags
+- **GIVEN** the context `Work` with the tag `work` and "Include sub-tags" off
+- **THEN** `- [ ] call #work/meetings` does not belong to `Work`
+
+#### Scenario: Context without tags
+- **GIVEN** the context `Empty` without tags
+- **THEN** no task belongs to `Empty`
+
+### Requirement: Choosing a context
+
+Clicking a context in the sidebar SHALL choose it and mark its entry; clicking the chosen context
+again SHALL clear the choice. Only one context SHALL be chosen at a time: choosing another one
+replaces it. While a context is chosen, the heading of "My contexts" SHALL show a `×` button that
+clears the choice. The choice SHALL be saved and kept after Obsidian restarts. Choosing a context
+on "Memos" or "Statistics" SHALL NOT switch the board. On phones choosing a context SHALL close the
+sidebar drawer.
+
+#### Scenario: Choose a context
+- **WHEN** the user clicks `Work` in "My contexts"
+- **THEN** `Work` is marked as chosen
+
+#### Scenario: Choose another context
+- **GIVEN** `Work` is chosen
+- **WHEN** the user clicks `Home`
+- **THEN** `Home` is chosen and `Work` is not
+
+#### Scenario: Clear by clicking again
+- **GIVEN** `Work` is chosen
+- **WHEN** the user clicks `Work`
+- **THEN** no context is chosen
+
+#### Scenario: Clear with the heading button
+- **GIVEN** `Work` is chosen
+- **WHEN** the user clicks `×` in the heading of "My contexts"
+- **THEN** no context is chosen and the `×` is gone
+
+#### Scenario: Kept after a restart
+- **GIVEN** `Work` is chosen
+- **WHEN** Obsidian restarts
+- **THEN** `Work` is still chosen
+
+### Requirement: Unassigned tasks
+
+While at least one context exists, "My contexts" SHALL end with an entry "Unassigned" that shows the
+number of open top-level tasks belonging to no context (hidden when zero). Clicking it SHALL choose
+it in place of a context: every board, count and statistic then covers only the tasks that belong
+to no context, as for a chosen context. Choosing a context replaces it and choosing it replaces a
+chosen context; clicking it again or the `×` in the heading SHALL clear it. The choice SHALL be
+saved. Its tooltip SHALL explain that it stands for the tasks in no context. "Unassigned" SHALL
+have no menu and no `⋯` button. Deleting the last context while
+"Unassigned" is chosen SHALL clear the choice.
+
+#### Scenario: Unassigned entry
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c`
+- **THEN** "My contexts" ends with "Unassigned" showing 2
+
+#### Scenario: No entry without contexts
+- **GIVEN** no context is defined
+- **THEN** "My contexts" shows no "Unassigned" entry
+
+#### Scenario: Show unassigned tasks
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c` in `Inbox`
+- **WHEN** the user clicks "Unassigned" and shows "All"
+- **THEN** "All" shows `b` and `c`, and "All" counts 2
+
+#### Scenario: Switch between Unassigned and a context
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** the user clicks `Work`
+- **THEN** `Work` is chosen and "Unassigned" is not
+
+#### Scenario: Unassigned kept after a restart
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** Obsidian restarts
+- **THEN** "Unassigned" is still chosen
+
+#### Scenario: Deleting the last context
+- **GIVEN** the only context `Work`, and "Unassigned" is chosen
+- **WHEN** the user deletes `Work`
+- **THEN** nothing is chosen and every task is shown
+
+### Requirement: Context pills in All
+
+While at least one context exists, the filter bar of "All" SHALL end with a separator followed by
+one pill per context, in the order of "My contexts", and a pill "Unassigned". Clicking a pill SHALL
+choose that context or "Unassigned" exactly like its sidebar entry, and clicking the chosen pill
+again SHALL clear the choice. The chosen pill SHALL be shown active. The pills SHALL NOT appear in
+a single list or on other boards, and "Remove all filters" SHALL leave the choice alone.
+
+#### Scenario: Pills after the tags
+- **GIVEN** the contexts `Work` and `Home`, in that order
+- **WHEN** the user shows "All"
+- **THEN** the filter bar ends with a separator and the pills `Work`, `Home` and `Unassigned`
+
+#### Scenario: Choose a context from its pill
+- **GIVEN** the context `Work` with the tag `work`, and the tasks `- [ ] a #work` and `- [ ] b`
+- **WHEN** the user clicks the pill `Work` in "All"
+- **THEN** `Work` is chosen, its pill and its sidebar entry are active, and only `a` is shown
+
+#### Scenario: Clear from the pill
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** the user clicks the pill `Unassigned`
+- **THEN** nothing is chosen
+
+#### Scenario: No pills without contexts or outside All
+- **GIVEN** no context is defined, or a single list is shown
+- **THEN** the filter bar shows no context pills
+
+### Requirement: Chosen context narrows every board
+
+While a context is chosen, every board SHALL show only the top-level tasks in that context, in
+addition to its own filters, the tag and list filters and the search; "Matches in other views"
+SHALL only list tasks in the context. "Remove all filters" SHALL NOT clear the context. Memos SHALL
+NOT be affected.
+
+#### Scenario: Board shows only the context
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] report #work` and `- [ ] laundry #home` in `Inbox`
+- **WHEN** the user chooses `Work` and shows "All"
+- **THEN** "All" shows `report` and not `laundry`
+
+#### Scenario: Together with a tag filter
+- **GIVEN** the context `Work` with the tags `work` and `office` is chosen, and the tasks `- [ ] a #work #urgent`, `- [ ] b #office` and `- [ ] c #home #urgent`
+- **WHEN** the user filters by `#urgent`
+- **THEN** only `a` is shown
+
+#### Scenario: Other matches stay in the context
+- **GIVEN** the context `Work` with the tag `work` is chosen, and the tasks `- [ ] report #work` and `- [ ] report card #home` are not shown by the current board
+- **WHEN** the user searches for `report`
+- **THEN** "Matches in other views" lists `report` and not `report card`
+
+#### Scenario: Remove all filters keeps the context
+- **GIVEN** `Work` is chosen and the tag filter `#urgent` is active
+- **WHEN** the user clicks "Remove all filters"
+- **THEN** the tag filter is removed and `Work` is still chosen
+
+### Requirement: Counts in a chosen context
+
+While a context is chosen, the section counts, the list and list folder counts, the tag counts in
+"Tags" and "My favorites" and the statistics SHALL count only tasks in that context. A tag count
+SHALL count the open tasks and subtasks with the tag inside top-level tasks of the context. The
+memo count SHALL stay the same.
+
+#### Scenario: Section and list counts
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work` in `Inbox` and `- [ ] b #home` in `Inbox`
+- **WHEN** the user chooses `Work`
+- **THEN** "All" and `Inbox` show 1
+
+#### Scenario: Tag counts
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work #call` and `- [ ] b #home #call`
+- **WHEN** the user chooses `Work`
+- **THEN** `#call` in "Tags" shows 1
+
+#### Scenario: Statistics
+- **GIVEN** the context `Work` with the tag `work`, and the open tasks `- [ ] a #work` and `- [ ] b #home`
+- **WHEN** the user chooses `Work` and shows "Statistics"
+- **THEN** the open tasks card shows 1
+
+### Requirement: Reorder contexts
+
+While the sort order is manual, contexts SHALL be reordered by dragging their entries in "My
+contexts". A context dropped on
+another SHALL take its place: before it when moved up, after it when moved down. While dragging,
+a line SHALL show where the context will land. The order SHALL be saved and SHALL also apply to the
+context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target.
+
+#### Scenario: Move a context up
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Errands` onto `Work`
+- **THEN** the order becomes `Errands`, `Work`, `Home`, and stays so after Obsidian restarts
+
+#### Scenario: Move a context down
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Work` onto `Errands`
+- **THEN** the order becomes `Home`, `Errands`, `Work`, also in the context pills of "All"
+
+#### Scenario: Drop indicator
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user drags `Errands` over `Work`, or `Work` over `Errands`
+- **THEN** a line shows above `Work`, or below `Errands`, respectively
+
+#### Scenario: Unassigned stays last
+- **WHEN** the user drags a context onto "Unassigned"
+- **THEN** nothing changes
+
+### Requirement: Context sort order
+
+While contexts exist, the heading of "My contexts" SHALL show a sort button right before its `+`
+button. It SHALL show the current order and switch to the next one on a click: "Manual" (a down
+arrow with an M; the order the contexts were created or dragged into) → "Alphabetically" (Lucide's
+`arrow-down-a-z`; by name, case ignored, numbers in numeric order) → "Task count" (Lucide's
+`arrow-down-1-0`; most open tasks first) → "Manual". Contexts with the same count SHALL keep their
+manual order. Its tooltip SHALL name the current order and the next one. The order SHALL be saved,
+SHALL also apply to the context pills in "All", and SHALL NOT change the manual order. Contexts
+SHALL be draggable only in the manual order. "Unassigned" SHALL stay last.
+
+#### Scenario: Cycle through the orders
+- **GIVEN** the contexts `Work` (1 open task), `errands` (none) and `Home` (2 open tasks), in that order
+- **WHEN** the user clicks the sort button once, twice and three times
+- **THEN** "My contexts" shows `errands`, `Home`, `Work`, then `Home`, `Work`, `errands`, then again `Work`, `errands`, `Home`
+
+#### Scenario: Sort button shows the order
+- **GIVEN** contexts exist and the order is manual
+- **THEN** the sort button shows the manual icon, and its tooltip says the order is manual and a click sorts by name
+
+#### Scenario: Order kept after a restart and used by the pills
+- **GIVEN** the order is "Alphabetically"
+- **WHEN** Obsidian restarts and the user shows "All"
+- **THEN** the contexts and the context pills are still ordered by name
+
+#### Scenario: No dragging in a sorted order
+- **GIVEN** the order is "Task count"
+- **THEN** the contexts cannot be dragged, and dropping one on another changes nothing
+
+#### Scenario: No sort button without contexts
+- **GIVEN** no context is defined
+- **THEN** the heading of "My contexts" shows only its `+` button
+
+### Requirement: Context menu
+
+Right-clicking a context or clicking its `⋯` button SHALL open a menu with "Edit context", which
+opens the "Edit context" dialog, and "Delete context", which asks for confirmation and then removes
+the context. Deleting the chosen context SHALL clear the choice. Deleting a context SHALL NOT change
+any task.
+
+#### Scenario: Edit from the menu
+- **WHEN** the user right-clicks `Work` and chooses "Edit context"
+- **THEN** the "Edit context" dialog opens with the name `Work` and its tags
+
+#### Scenario: Delete the chosen context
+- **GIVEN** `Work` is chosen
+- **WHEN** the user chooses "Delete context" on `Work` and confirms
+- **THEN** `Work` is no longer listed, no context is chosen and the tasks tagged `#work` are unchanged

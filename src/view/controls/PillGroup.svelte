@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import { tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
 
   // Group of pill buttons with a single choice: arrow keys / Home / End / number keys change the selection,
@@ -85,7 +86,7 @@
       role="radio"
       aria-checked={i === selected}
       tabindex={i === tabStop ? 0 : -1}
-      title={withShortcut(p.label, numberKey(i))}
+      {@attach tooltip(withShortcut(p.label, numberKey(i)))}
       data-focus-key={focusGroup ? `${focusGroup}:${p.label}` : undefined}
       data-focus-group={focusGroup}
       onclick={() => onSelect(i)}

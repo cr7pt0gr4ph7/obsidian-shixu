@@ -70,6 +70,14 @@ export class FakeVault extends Events {
     this.trigger("modify", file);
   }
 
+  /** Obsidian's atomic read-modify-write: `fn` gets the file's text and returns the new one */
+  async process(file: TFile, fn: (data: string) => string): Promise<string> {
+    const data = await this.read(file);
+    const next = fn(data);
+    await this.modify(file, next);
+    return next;
+  }
+
   async create(path: string, content: string): Promise<TFile> {
     const p = normalizePath(path);
     if (this.entries.has(p)) throw new Error("File already exists.");

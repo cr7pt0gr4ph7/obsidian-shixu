@@ -49,7 +49,7 @@ describe("recurring board", () => {
     // a search does not show tasks hidden by "Hide completed"
     await h.type(h.$(".sx-search") as HTMLInputElement, "day");
     expect(h.titles(column(h, "Daily"))).toEqual([]);
-    await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, false);
+    await h.click(h.$(".sx-header .sx-hide-done-btn")!);
     expect(h.titles(column(h, "Daily"))).toEqual(["old day"]);
     expect(text(column(h, "Daily").querySelector(".sx-done-head"))).toBe("Completed (1)");
 
@@ -103,7 +103,7 @@ describe("recurring board", () => {
       ].join("\n"),
     };
     const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: false, plan: true, month: false } } });
-    expect((h.$(".sx-header .sx-toggle input") as HTMLInputElement).checked).toBe(false);
+    expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
     expect(h.titles(column(h, "Weekly"))).toEqual(["a", "b"]);
     expect(text(column(h, "Weekly").querySelector(".sx-done-head"))).toBe("Completed (1)");
     expect(text(column(h, "Weekly").querySelector(".sx-col-count"))).toBe("2");

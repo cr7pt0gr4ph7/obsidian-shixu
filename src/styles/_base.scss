@@ -29,12 +29,18 @@
   background: #f5f5f7 !important;
   overflow: hidden;
   outline: none;
+  &.sx-rail-drawer {
+    position: relative;
+  }
   @include phone {
     // Normal vertical flow, so the Obsidian Mobile floating toolbar doesn't cover the bottom bar.
     // Drawers are positioned relative to .sx-root, right below the Obsidian top bar (not under the status bar).
     flex-direction: row !important;
     position: relative;
-    overflow: hidden;
+    // Clipped, never scrollable: see `.sx-main` in _toolbar.scss. Obsidian's `.view-content` would make it `auto`.
+    overflow: clip !important;
+    // Unlike a scroll container, a clipped flex item doesn't shrink below its content without this
+    min-height: 0;
     // Remove Android/iOS tap highlight and accidental text selection for a more native app touch feel
     &,
     button {

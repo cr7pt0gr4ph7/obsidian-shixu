@@ -76,17 +76,17 @@ the section chosen in Settings → "Default view" ("My day" by default) and load
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
-"My month"), the sort button (not in "Schedule"), the "Batch" button (not in "My month" and
-"Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
-"My month"; see list-boards "Groups toggle") and the "Undo" button (while undo is possible).
+"My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
+(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule").
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Batch", "Groups", the search box, "Hide completed" and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
-- **THEN** the header shows "Undo" with the step's label and Ctrl+Z as tooltip, e.g. `complete "a" (Ctrl+Z)`
+- **THEN** the header shows the "Undo" button, with its icon and label, between "Groups" and "Batch", with the tooltip "Undo (Ctrl+Z)"
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
@@ -97,11 +97,11 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
 - **WHEN** "My month" is shown for December 2026
-- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only" and `+`, but no "Batch" button
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only", the tags and lists buttons and `+`, but no "Batch" button
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
-- **THEN** the header shows the layout switch, the sort button, "Batch" and "Groups", and no date navigation or report buttons
+- **THEN** the header shows the layout switch, the sort button, "Groups" and "Batch", and no date navigation or report buttons
 
 #### Scenario: Header of Schedule
 - **WHEN** "Schedule" is shown
@@ -113,9 +113,16 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 
 ### Requirement: Header search and toggles
 
-The right side of the header SHALL show the search box, the "Hide completed" toggle (or "Completed
-only" in "My month") and the `+` button that opens the "New task" dialog. "Memos" SHALL only show
-its own search box and "Statistics" none of these controls.
+The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
+three icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+"Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
+completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
+and the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
+list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
+shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
+hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
+completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
+search box and "Statistics" none of these controls.
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown
@@ -129,9 +136,59 @@ its own search box and "Statistics" none of these controls.
 - **WHEN** "My month" is shown
 - **THEN** the header shows "Completed only" instead of "Hide completed"
 
+#### Scenario: Hide completed button
+- **GIVEN** completed tasks are shown
+- **THEN** the "Hide completed" button shows a blue checked box with the tooltip "Hide completed"
+- **WHEN** the user clicks it
+- **THEN** completed tasks are hidden and it shows a gray empty box with the tooltip "Show completed"
+
+#### Scenario: No lists button where rows name no list
+- **WHEN** "All" is shown
+- **THEN** the header shows the "Hide completed" and tags buttons, but no lists button
+
 #### Scenario: Memos header
 - **WHEN** "Memos" is shown
-- **THEN** the header shows the memos' own search box, but no "Hide completed" toggle and no `+` button for tasks
+- **THEN** the header shows the memos' own search box, but no "Hide completed", tags or lists button and no `+` button for tasks
+
+### Requirement: Header stays on one line
+
+Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
+as far as needed: first the "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon, then
+the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
+mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags
+and lists buttons, "Completed only" and "Undo" leave the header and only the
+search box, the date navigation, the day span buttons, the layout switch and `+` stay, and last the
+header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
+the steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
+their tooltip.
+
+#### Scenario: Narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
+- **THEN** "Report", the sort button, "Groups", "Undo" and "Batch" show only their icons, before the day span buttons change
+
+#### Scenario: Very narrow pane
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Groups", "Undo" and "Batch" buttons
+- **THEN** the day span buttons read "1", "3" and "7"
+
+#### Scenario: Menu button before the phone header
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with the first two steps, but wide enough for its search box, date navigation and day spans
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯` and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists or "Undo"
+- **WHEN** the user opens `⋯`
+- **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
+
+#### Scenario: Phone header when nothing else helps
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with all other steps
+- **THEN** the header becomes the single-row phone header with search and `⋯` buttons
+
+#### Scenario: Wider pane
+- **GIVEN** the header is collapsed
+- **WHEN** the pane becomes wide enough for the full labels
+- **THEN** the header shows them again
+
+#### Scenario: Sidebar resized
+- **GIVEN** "My day" is shown with the sidebar beside the header
+- **WHEN** the user drags the sidebar's border, narrowing or widening the header
+- **THEN** the header takes or drops collapse steps for the width it has with the sidebar's new width while the border is dragged and after it is released, never wrapping onto a second line
 
 ### Requirement: Sort mode
 
@@ -269,9 +326,11 @@ on boards that have one, otherwise below the board), in a compact, grayed out st
 "Matches in other views" with their count. The list SHALL ignore the board, the tag filter, the quick
 filters and "Hide completed", show open tasks first, show each task's list and date, and list all of
 up to 10 matches, otherwise the first 5 followed by the number of further matches. Clicking a task
-SHALL open it in the detail drawer. Clicking the number of further matches SHALL switch to "All" with
-the search kept and the tag filter and quick filters cleared. The list SHALL NOT be shown when the
-board shows every match, or on the notes and statistics boards.
+SHALL open it in the detail drawer. Right-clicking a task, or long-pressing it on a touch device, SHALL open
+its task menu (see "Task menu"), without "Move to shelf" and "Move out of shelf". Clicking the number of further matches SHALL
+list 5 more of them while at least 10 are left, otherwise all of them; switching the board or changing the search SHALL list the
+first matches again. Clicking the header "Matches in other views" SHALL switch to "All" with the search kept and the tag filter
+and quick filters cleared. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics boards.
 
 #### Scenario: Board without matches
 - **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
@@ -293,15 +352,29 @@ board shows every match, or on the notes and statistics boards.
 - **WHEN** the user types `invoice`
 - **THEN** "Matches in other views (12)" lists the first 5 of them, followed by "and 7 more"
 
+#### Scenario: Show more matches
+- **GIVEN** 25 tasks mention `invoice`, "My day" shows none of them and the search `invoice` lists the first 5 followed by "and 20 more"
+- **WHEN** the user clicks "and 20 more"
+- **THEN** the first 10 matches are listed, followed by "and 15 more"
+- **WHEN** the user clicks "and 15 more", then "and 10 more"
+- **THEN** the first 20 matches are listed, followed by "and 5 more"
+- **WHEN** the user clicks "and 5 more"
+- **THEN** all 25 matches are listed, without a number of further matches
+
 #### Scenario: Show all matches
-- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "and 7 more" below the other matches
-- **WHEN** the user clicks "and 7 more"
+- **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "Matches in other views" below the board
+- **WHEN** the user clicks the header "Matches in other views"
 - **THEN** "All" is shown with the search `invoice`, without the tag filter, and lists every match
 
 #### Scenario: Open a match
 - **GIVEN** `Send invoice` is listed under "Matches in other views"
 - **WHEN** the user clicks it
 - **THEN** the task opens in the detail drawer
+
+#### Scenario: Menu of a match
+- **GIVEN** `Send invoice` is listed under "Matches in other views" in "My day"
+- **WHEN** the user right-clicks it
+- **THEN** the task menu opens, without "Move to shelf"
 
 ### Requirement: Tag filter
 
@@ -512,9 +585,13 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 ### Requirement: Keyboard shortcuts
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
-with defaults from the current section; `/` focuses the search; `↑`/`↓` select the previous/next
+with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
+inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓` select the previous/next
 visible task (wrapping around) and open it in the detail drawer; Space completes or reopens the
-selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL be ignored.
+selected task; Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
+completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
+SHALL be ignored.
 
 #### Scenario: Select the next task
 - **WHEN** the user presses `↓` with no task selected
@@ -544,6 +621,12 @@ selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL b
 - **WHEN** the user presses Ctrl+Z (Cmd+Z on macOS)
 - **THEN** the task is restored
 
+#### Scenario: Undo right after completing from the checkbox
+- **GIVEN** the user opened "My day" with the "Open my day" command and completed a task by clicking its
+  checkbox, which hides the task
+- **WHEN** the user presses Ctrl+Z (Cmd+Z on macOS) without clicking anywhere first
+- **THEN** the task is open again
+
 #### Scenario: Keys in a text field
 - **GIVEN** the search box has focus
 - **WHEN** the user types `n`
@@ -553,6 +636,16 @@ selected task; Ctrl/Cmd+Z undoes. Keys typed with an input method editor SHALL b
 - **GIVEN** the user is composing text with an input method editor
 - **WHEN** a key such as Space or `N` is used to compose
 - **THEN** the plugin does not handle it as a shortcut
+
+#### Scenario: Add task field with Shift+N
+- **GIVEN** the view has focus and "My day" is shown
+- **WHEN** the user presses Shift+`N`
+- **THEN** the "Add task" field of today's card opens and "New task" does not open
+
+#### Scenario: Shift+N without an Add task line
+- **GIVEN** "Matrix" is shown
+- **WHEN** the user presses Shift+`N`
+- **THEN** nothing happens
 
 ### Requirement: Escape key
 
@@ -620,9 +713,10 @@ filter, otherwise the list used for the previous new task; and the active tag fi
 
 ### Requirement: Day rollover
 
-While the view is open, the plugin SHALL check every minute whether the date changed. On a new day
-it SHALL run the automatic postponing (if enabled) and redraw, and "My month"'s selected day SHALL
-follow if it was the previous day. Within a day it SHALL move the schedule's current-time line.
+While Obsidian runs, the plugin SHALL check every minute whether the date changed, whether or not the
+view is open. On a new day it SHALL run the automatic postponing (if enabled), and an open view SHALL
+redraw and "My month"'s selected day SHALL follow if it was the previous day. Every minute the view
+SHALL move the schedule's current-time line.
 
 #### Scenario: Open overnight
 - **GIVEN** the view is open on "My day" before midnight
@@ -675,6 +769,30 @@ same control of the detail drawer or sidebar search box, with the same text sele
 - **WHEN** the view redraws
 - **THEN** the search box still has focus with the cursor at the same position
 
+### Requirement: Stable suggestion popups
+
+A suggestion popup of an input (lists, tags, folders) SHALL open below the input if it fits there,
+else above it if it fits there, else on the side with more room, scrolling. While it stays open and
+its suggestions change, it SHALL keep its side and its horizontal position as long as it fits there,
+and SHALL only move when it has grown too large for its place. On devices where "Keep suggestion
+popups in place" is off in the settings, Obsidian's own placement SHALL be used instead (see settings "Quirks and
+workarounds").
+
+#### Scenario: List suggestions stay above while typing
+- **GIVEN** the list selector of the detail drawer sits low in the window, so the suggestions of all lists open above it
+- **WHEN** the user types part of a list name, leaving few suggestions that would fit below the input
+- **THEN** the popup stays above the input, its bottom edge where it was
+
+#### Scenario: Popup moves when it no longer fits
+- **GIVEN** a suggestion popup opened below its input with few suggestions
+- **WHEN** the suggestions grow until they no longer fit below the input but fit above it
+- **THEN** the popup moves above the input
+
+#### Scenario: Popup keeps its horizontal position
+- **GIVEN** a suggestion popup was pushed left to stay inside the window, because it is wider than the room right of its input
+- **WHEN** the suggestions get narrower
+- **THEN** the popup keeps its left edge
+
 ### Requirement: Saving pending edits when leaving
 
 Pending edits in the detail drawer and memo editor SHALL be saved before the view closes, before
@@ -695,6 +813,38 @@ the drawer closes and before switching sections, lists or memos.
 #### Scenario: Switch memos while typing
 - **WHEN** the user types in a memo and immediately opens another memo
 - **THEN** the first memo is saved
+
+### Requirement: Progress indicator for slow saves
+
+When saving changes to the list or memo files takes longer than one second, e.g. "Move to shelf" in
+a large vault or on a slow sync folder, the plugin SHALL show an Obsidian notice "Saving changes to tasks…"
+with a spinner until the files are written, also when the Shixu view is not open. The notice SHALL
+not close by itself while writes are running, and SHALL close as soon as they are done. Writes of one
+action to several files SHALL count as one save and show one notice. Once shown, the indicator SHALL stay at least half a second. Saves that finish within
+one second SHALL show nothing. The text SHALL be announced to screen readers.
+
+#### Scenario: Slow save
+- **GIVEN** writing the list file takes three seconds
+- **WHEN** the user completes a task
+- **THEN** "Saving changes to tasks…" appears after one second and disappears once the file is written
+
+#### Scenario: Quick save
+- **WHEN** the user completes a task and the list file is written within one second
+- **THEN** no saving indicator appears
+
+#### Scenario: Move to shelf on a slow vault
+- **GIVEN** writing the list file takes three seconds
+- **WHEN** the user chooses "Move to shelf" on a task
+- **THEN** "Saving changes to tasks…" appears after one second and disappears once the task is shelved
+
+#### Scenario: Several files at once
+- **GIVEN** five selected tasks from three lists, each list file taking half a second to write
+- **WHEN** the user moves them to the shelf in batch mode
+- **THEN** one "Saving changes to tasks…" notice appears after one second and stays until all three files are written, without flickering in between
+
+#### Scenario: Announced to screen readers
+- **WHEN** "Saving changes to tasks…" appears
+- **THEN** the notice is a status region, and the spinner is hidden from screen readers
 
 ### Requirement: Menu buttons for context menus
 
@@ -724,7 +874,7 @@ as the number keys of pill groups) SHALL name it too. Menu items, which have no 
 
 #### Scenario: Header and board controls
 - **GIVEN** the user just completed the task `a`
-- **THEN** the "Undo" button's tooltip is `complete "a" (Ctrl+Z)` and the search box and the phone layout's search button have the tooltip "Search (/)"
+- **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z)" and the search box and the phone layout's search button have the tooltip "Search (/)"
 - **AND** in batch mode the "Exit batch" button has the tooltip "Exit batch (Esc)"
 - **AND** in a zoomed matrix quadrant the zoom button has the tooltip "Back to 2×2 (Esc)"
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown

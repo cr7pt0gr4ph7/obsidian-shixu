@@ -1,11 +1,12 @@
-import { AbstractInputSuggest, App, TFolder } from "obsidian";
+import { App, TFolder } from "obsidian";
+import { StableInputSuggest } from "./placement";
 
 /**
  * Folder input in the settings page: fuzzy-matches existing vault folders by path
  * while typing, calls onPick on selection
  */
 // @tg: implements:: [[openspec:settings#Folder settings]]
-export class FolderSuggest extends AbstractInputSuggest<TFolder> {
+export class FolderSuggest extends StableInputSuggest<TFolder> {
   constructor(
     app: App,
     private readonly inputEl: HTMLInputElement,
