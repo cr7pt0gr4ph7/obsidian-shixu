@@ -13,7 +13,7 @@ The plugin class loads and resolves the settings, creates the task store, regist
 
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
-Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) and drops a choice that no longer applies ([[src/contexts.ts#validChoice]]).
+Loading the settings also cleans the saved contexts ([[src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[src/contexts.ts#validChoice]]) and reads their sort order ([[src/contexts.ts#validContextSort]]).
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
@@ -67,7 +67,7 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]].
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[src/view/context.svelte.ts#ShixuViewContext#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[src/contexts.ts#matchesChoice]]; [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`src/view/task/TaskRow.svelte`) reads.
 
