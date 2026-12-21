@@ -994,6 +994,22 @@ Remembering tags and lists per section group, as "Hide completed" is: the user w
 
 - motivated_by:: [[view#Header#Collapsing to one line]]
 
+## Hiding empty lists in All
+
+"All" can hide the lists that have no visible tasks with a header button; it is off by default, and one saved setting covers both layouts.
+
+A list counts as empty after "Hide completed", search and filters, the same rows the board would show, so a list of only completed tasks disappears while those are hidden. The kanban layout keeps its "All" and "New list" columns. While searching or filtering, empty lists were already hidden, and stay so whatever the button says.
+
+The icon is blue while empty lists are shown, like the other view toggles, where blue always means "shown".
+
+- motivated_by:: [[decisions#Row visibility toggles as icon buttons]]
+
+<option outcome="rejected">
+
+Counting only lists without any task: a list whose tasks are all hidden would still take a whole section or column without showing anything.
+
+</option>
+
 ## Move to new task writes at once
 
 "Move to new task" writes the new task and the moved subtask to the file right away, before the title is typed; Escape undoes that write instead of discarding an unsaved draft.

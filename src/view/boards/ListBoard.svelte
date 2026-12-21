@@ -24,12 +24,13 @@
   const sections = $derived.by(() => {
     void ctx.rev;
     const filtering = !!ctx.query || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
+    const hideEmpty = filtering || ctx.hideEmptyLists();
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);
         return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
       })
-      .filter((s) => !filtering || s.rows.length);
+      .filter((s) => !hideEmpty || s.rows.length);
   });
   const empty = $derived.by(() => {
     void ctx.rev;

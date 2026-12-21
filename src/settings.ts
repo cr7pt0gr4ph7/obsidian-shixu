@@ -115,6 +115,8 @@ export interface ShixuSettings {
   showRowTags: boolean;
   /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
   showRowLists: boolean;
+  /** Hide the lists without visible tasks in "All" (header button "Hide empty lists" / "Show empty lists") */
+  hideEmptyLists: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
   /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
@@ -184,6 +186,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   groupTasks: false,
   showRowTags: true,
   showRowLists: true,
+  hideEmptyLists: false,
   groupingRules: [],
   contexts: [],
   contextSort: "manual",

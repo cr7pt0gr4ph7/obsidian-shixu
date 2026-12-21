@@ -114,14 +114,15 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
-three icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+its icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
-and the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
-list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
+the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
+list; see task-rows "Tag and list visibility"); and the empty lists button (only in "All"; see
+list-boards "Empty lists toggle"). Each button's icon is blue while what it controls is
 shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
-completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
+completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists", "Hide empty lists" / "Show empty lists". "Memos" SHALL only show its own
 search box and "Statistics" none of these controls.
 
 #### Scenario: Statistics header
@@ -144,7 +145,7 @@ search box and "Statistics" none of these controls.
 
 #### Scenario: No lists button where rows name no list
 - **WHEN** "All" is shown
-- **THEN** the header shows the "Hide completed" and tags buttons, but no lists button
+- **THEN** the header shows the "Hide completed", tags and empty lists buttons, but no lists button
 
 #### Scenario: Memos header
 - **WHEN** "Memos" is shown

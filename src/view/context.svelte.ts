@@ -347,6 +347,11 @@ export class ShixuViewContext {
     return this.store.getSettings().showRowLists !== false;
   }
 
+  /** Whether the lists without visible tasks are hidden in "All" */
+  hideEmptyLists(): boolean {
+    return this.store.getSettings().hideEmptyLists === true;
+  }
+
   /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
   groupingRules(): ActiveGroupingRule[] {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];

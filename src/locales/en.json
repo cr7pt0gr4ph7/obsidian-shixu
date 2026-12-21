@@ -666,6 +666,8 @@
     "showTags": "Show tags",
     "hideLists": "Hide lists",
     "showLists": "Show lists",
+    "hideEmptyLists": "Hide empty lists",
+    "showEmptyLists": "Show empty lists",
     "myContexts": "My contexts",
     "newContext": "New context",
     "editContext": "Edit context",

@@ -29,6 +29,8 @@
     toggleRowTags,
     toggleRowLists,
     rowsShowLists,
+    toggleEmptyLists,
+    showsListCards,
   } from "./actions";
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:8c9e6a08c56b"}
@@ -46,6 +48,7 @@
       groupTasks: ctx.groupTasks(),
       showTags: ctx.showRowTags(),
       showLists: ctx.showRowLists(),
+      hideEmptyLists: ctx.hideEmptyLists(),
       canUndo: ctx.store.canUndo,
     };
   });
@@ -300,6 +303,17 @@
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
           {@attach icon("folder")}
+        ></button>
+      {/if}
+      {#if showsListCards(ctx)}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button
+          class="sx-btn sx-empty-lists-btn"
+          class:is-on={!info.hideEmptyLists}
+          {@attach tooltip(info.hideEmptyLists ? tr("view.showEmptyLists") : tr("view.hideEmptyLists"))}
+          aria-pressed={!info.hideEmptyLists}
+          onclick={() => void toggleEmptyLists(ctx)}
+          {@attach icon(info.hideEmptyLists ? "square-kanban" : "square-dashed-kanban")}
         ></button>
       {/if}
       </div>

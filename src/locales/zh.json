@@ -629,6 +629,8 @@
     "showTags": "显示标签",
     "hideLists": "隐藏清单",
     "showLists": "显示清单",
+    "hideEmptyLists": "隐藏空清单",
+    "showEmptyLists": "显示空清单",
     "myContexts": "我的情境",
     "newContext": "新建情境",
     "editContext": "编辑情境",

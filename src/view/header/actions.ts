@@ -79,6 +79,18 @@ export async function toggleRowLists(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+// @tg: implements:: [[openspec:list-boards#Empty lists toggle]]
+export async function toggleEmptyLists(ctx: ShixuViewContext) {
+  ctx.store.getSettings().hideEmptyLists = !ctx.hideEmptyLists();
+  await ctx.saveSettings();
+  ctx.render();
+}
+
+/** Sections that show a card (section or column) per list, where the empty lists button has an effect */
+export function showsListCards(ctx: ShixuViewContext): boolean {
+  return ctx.section === "list";
+}
+
 /** Sections whose task rows name their list, where the lists button has an effect */
 export function rowsShowLists(ctx: ShixuViewContext): boolean {
   return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
@@ -208,6 +220,14 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
           .setIcon("list")
           .onClick(() => void toggleRowLists(ctx))
+      );
+    }
+    if (showsListCards(ctx)) {
+      menu.addItem((m) =>
+        m
+          .setTitle(ctx.hideEmptyLists() ? tr("view.showEmptyLists") : tr("view.hideEmptyLists"))
+          .setIcon(ctx.hideEmptyLists() ? "square-dashed-kanban" : "square-kanban")
+          .onClick(() => void toggleEmptyLists(ctx))
       );
     }
   }

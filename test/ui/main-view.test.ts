@@ -347,9 +347,9 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#No lists button where rows name no list]]
-    it("shows the Hide completed and tags buttons but no lists button in All", async () => {
+    it("shows the Hide completed, tags and empty lists buttons but no lists button in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-      expect(h.$$(".sx-header .sx-view-toggles button").map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags"]);
+      expect(h.$$(".sx-header .sx-view-toggles button").map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags", "Hide empty lists"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles#Plus opens New task]]

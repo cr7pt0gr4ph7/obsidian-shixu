@@ -111,6 +111,32 @@ or right-clicking a column header SHALL open the list menu.
 - **WHEN** the user drops it on the `Work` column
 - **THEN** the task is moved to the list `Work`
 
+### Requirement: Empty lists toggle
+
+In "All", in both layouts, the header SHALL show an "empty lists" icon button after the tags button,
+styled like the other icon buttons of the header (see main-view "Header search and toggles"). While
+empty lists are shown it SHALL show a dashed kanban icon (`square-dashed-kanban`), blue, with the
+tooltip "Hide empty lists"; while they are hidden, a kanban icon (`square-kanban`), gray, with the
+tooltip "Show empty lists". While they are hidden, a list without visible tasks (after "Hide
+completed", search, quick filters and tag pills) SHALL get no section in the list layout and no column
+in the kanban layout; the kanban layout's "All" and "New list" columns stay. The choice SHALL be saved
+(`hideEmptyLists`, off by default), and the mobile "⋯" menu SHALL offer the same. Other boards SHALL
+not show the button.
+
+#### Scenario: Hide empty lists
+- **GIVEN** the lists `Home` with an open task and `Work` without tasks, in "All"
+- **WHEN** the user clicks "Hide empty lists"
+- **THEN** only the section of `Home` is shown, the button shows a gray kanban icon with the tooltip "Show empty lists", and `Work` stays hidden after a restart
+
+#### Scenario: Lists with only hidden tasks
+- **GIVEN** empty lists are hidden, "Hide completed" is on and `Work` has only completed tasks
+- **WHEN** "All" is shown in the kanban layout
+- **THEN** there is no `Work` column, while the "All" and "New list" columns are shown
+
+#### Scenario: Only in All
+- **WHEN** a single list or "My day" is shown
+- **THEN** the header has no empty lists button
+
 ### Requirement: Single list
 
 Clicking a list in the sidebar SHALL show only that list's tasks in one column, with the list's name

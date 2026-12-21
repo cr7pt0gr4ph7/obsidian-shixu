@@ -219,6 +219,52 @@ describe("list boards", () => {
     });
   });
 
+  describe("empty lists toggle", () => {
+    const btn = (h: Harness) => h.$(".sx-header .sx-empty-lists-btn") as HTMLButtonElement;
+    const iconOf = (el: HTMLElement) => el.dataset.icon;
+
+    // @tg: verifies:: [[openspec:list-boards#Empty lists toggle#Hide empty lists]]
+    it("hides the lists without tasks and keeps them hidden after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "" }, settings: ALL });
+      expect(sections(h)).toEqual(["Home", "Work"]);
+      expect(btn(h).getAttribute("aria-label")).toBe("Hide empty lists");
+      expect(btn(h).classList).toContain("is-on");
+      expect(iconOf(btn(h))).toBe("square-dashed-kanban");
+      await h.click(btn(h));
+      expect(sections(h)).toEqual(["Home"]);
+      expect(btn(h).getAttribute("aria-label")).toBe("Show empty lists");
+      expect(btn(h).classList).not.toContain("is-on");
+      expect(btn(h).getAttribute("aria-pressed")).toBe("false");
+      expect(iconOf(btn(h))).toBe("square-kanban");
+      expect(h.saved.hideEmptyLists).toBe(true);
+      await h.restart();
+      expect(sections(h)).toEqual(["Home"]);
+      await h.click(btn(h));
+      expect(sections(h)).toEqual(["Home", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Empty lists toggle#Lists with only hidden tasks]]
+    it("hides kanban columns whose tasks are all hidden", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a", Work: "- [x] b" },
+        settings: { ...ALL, boardLayout: "kanban", hideEmptyLists: true },
+      });
+      expect(columns(h)).toEqual(["Home"]);
+      expect(h.$(".sx-col.sx-col-all")).not.toBeNull();
+      expect(h.$(".sx-col.sx-col-add")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Empty lists toggle#Only in All]]
+    it("is only shown in All", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: ALL });
+      expect(btn(h)).not.toBeNull();
+      await h.click(h.railItem("My day"));
+      expect(btn(h)).toBeNull();
+      await h.click(h.railItem("Home"));
+      expect(btn(h)).toBeNull();
+    });
+  });
+
   describe("single list", () => {
     // @tg: verifies:: [[openspec:list-boards#Single list#Show a list]]
     it("shows only the clicked list's tasks", async () => {
