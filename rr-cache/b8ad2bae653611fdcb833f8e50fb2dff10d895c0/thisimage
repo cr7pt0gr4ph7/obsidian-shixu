@@ -87,8 +87,8 @@
   });
   const tags = $derived(showTags ? t.tags : []);
   // The lock of a blocked task with the titles of its open blockers, and the hourglass of a waiting task
-  // @tg: implements:: [[openspec:task-dependencies#Lock mark on blocked rows]]
-  // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]]
+  // @tg: implements:: [[openspec:task-dependencies#Lock mark on blocked rows]] {reviewed: "fp:14ddc8416d41"}
+  // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]] {reviewed: "fp:14ddc8416d41"}
   const lockTip = $derived.by(() => {
     void ctx.rev;
     if (task.status !== " " || !ctx.store.deps.isBlocked(task)) return null;
@@ -308,10 +308,10 @@
   bind:this={rowEl}
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
-  {@attach !ctx.batchMode && expanded && subtaskArea(ctx, t.id)}
-  {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
-  {@attach !ctx.batchMode && depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
-  {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
+  {@attach expanded && subtaskArea(ctx, t.id)}
+  {@attach taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
+  {@attach subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
