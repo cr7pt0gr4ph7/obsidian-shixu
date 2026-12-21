@@ -135,6 +135,17 @@ describe("list boards", () => {
       expect(h.titles(h.board)).toEqual(["stamps"]);
     });
 
+    // @tg: verifies:: [[openspec:list-boards#List layout#Chosen context hides empty lists]]
+    it("hides lists without tasks in the chosen context", async () => {
+      const work = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+      const h = await setup({ files: { Home: "- [ ] cook", Inbox: "- [ ] call #work", Work: "- [ ] report #work" }, settings: { ...ALL, contexts: [work] } });
+      expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
+      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      expect(sections(h)).toEqual(["Inbox", "Work"]);
+      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
+    });
+
     // @tg: verifies:: [[openspec:list-boards#List layout#All keeps empty lists]]
     it("keeps lists without tasks to show under the All filter, with the Add task line", async () => {
       const h = await setup({ files: { Home: "- [x] done ✅ 2026-12-01", Work: "- [ ] w" }, settings: ALL });
