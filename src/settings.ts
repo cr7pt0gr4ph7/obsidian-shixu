@@ -223,9 +223,18 @@ export interface ShixuSettings {
   contextSort: ContextSort;
   /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
   activeContext: ContextChoice | null;
+  /** Show today's progress in Obsidian's status bar (desktop) */
+  statusBarProgress: boolean;
+  /** What a click on the status bar item opens: the Today panel or "My day" */
+  statusBarClick: StatusBarClick;
+  /** Number of day cards the Today panel shows, apart from the day span of "My day" */
+  todayPanelDaySpan: 1 | 3 | 7;
   /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
   hints: HintSettings;
 }
+
+export type StatusBarClick = "panel" | "day";
+export const STATUS_BAR_CLICKS: readonly StatusBarClick[] = ["panel", "day"];
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
@@ -314,6 +323,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   contexts: [],
   contextSort: "manual",
   activeContext: null,
+  statusBarProgress: true,
+  statusBarClick: "panel",
+  todayPanelDaySpan: 1,
   get hints() {
     return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
   },

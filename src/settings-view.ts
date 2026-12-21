@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
+import { App, Notice, Platform, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
@@ -230,10 +230,10 @@ export class ShixuSettingTab extends PluginSettingTab {
   /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
   private compatPath: string[] = [];
 
-  // @tg: implements:: [[decisions#Settings tab from setting definitions]]
-  // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:540466ff641a"}
-  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:540466ff641a"}
-  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:540466ff641a"}
+  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:d9eaa6c83cb8"}
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
       {
@@ -327,6 +327,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       },
       this.customizationDefinitions(),
       ...this.groupingDefinitions(),
+      this.todayDefinitions(),
       this.fieldDefinitions(),
       this.keywordDefinitions(),
       this.quirkDefinitions(),
@@ -682,6 +683,35 @@ export class ShixuSettingTab extends PluginSettingTab {
     this.plugin.settings.goalNeglectDays = n;
     await this.plugin.saveSettings();
     this.plugin.store.trigger("update");
+  }
+
+  /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
+  // @tg: implements:: [[openspec:settings#Today panel and status bar settings]]
+  private todayDefinitions(): SettingDefinitionGroup {
+    const mobile = Platform.isMobile;
+    return {
+      type: "group",
+      heading: tr("settings.todayHeading"),
+      items: [
+        ...(mobile ? [groupDescription(tr("settings.statusBarMobileNote"))] : []),
+        {
+          name: tr("settings.statusBarProgress"),
+          desc: tr("settings.statusBarProgressDesc"),
+          control: { type: "toggle", key: "statusBarProgress", disabled: mobile },
+        },
+        {
+          name: tr("settings.statusBarClick"),
+          desc: tr("settings.statusBarClickDesc"),
+          control: {
+            type: "dropdown",
+            key: "statusBarClick",
+            defaultValue: DEFAULT_SETTINGS.statusBarClick,
+            options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
+            disabled: mobile,
+          },
+        },
+      ],
+    };
   }
 
   /** Optional changes to how the view reacts to input */

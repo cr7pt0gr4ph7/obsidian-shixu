@@ -54,7 +54,8 @@
     "moveDown": "下移所选事项",
     "cut": "剪切所选事项",
     "copy": "复制所选事项",
-    "paste": "粘贴事项"
+    "paste": "粘贴事项",
+    "openTodayPanel": "打开今日面板"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -525,7 +526,15 @@
     "goalPropertyInvalid": "目标属性名不能为空、不能重复、不能包含 :，也不能以 # 或 - 开头",
     "goalWordInvalid": "“进行中”“已达成”“已放弃”的写法不能为空、不能重复，且只能占一行",
     "listGoalField": "清单目标属性",
-    "listGoalFieldDesc": "清单文件 frontmatter 中保存清单所关联目标的属性，如 <code>goal: \"[[发布 2.0]]\"</code>。修改名称不会重写现有文件。"
+    "listGoalFieldDesc": "清单文件 frontmatter 中保存清单所关联目标的属性，如 <code>goal: \"[[发布 2.0]]\"</code>。修改名称不会重写现有文件。",
+    "todayHeading": "今日面板与状态栏",
+    "statusBarProgress": "在状态栏显示今日进度",
+    "statusBarProgressDesc": "今日已完成与全部事项、下一个定时事项和逾期事项，计数方式与“我的一天”的进度条相同。",
+    "statusBarClick": "点击状态栏项目",
+    "statusBarClickDesc": "点击状态栏项目时打开的内容。",
+    "statusBarClickPanel": "今日面板",
+    "statusBarClickDay": "我的一天",
+    "statusBarMobileNote": "手机没有状态栏，因此这些设置在此不起作用。"
   },
   "stats": {
     "completedThisWeek": "本周已完成流水",
@@ -950,5 +959,19 @@
     "linkedTasks_one": "已将 {{count}} 个任务关联到「{{name}}」",
     "linkedTasks_other": "已将 {{count}} 个任务关联到「{{name}}」",
     "batchGoal": "目标"
+  },
+  "today": {
+    "title": "今日",
+    "spanToday": "仅今天",
+    "span3": "3 天",
+    "span7": "7 天",
+    "spanLabel": "显示天数",
+    "openMyDay": "打开我的一天"
+  },
+  "statusBar": {
+    "progress": "今日 {{done}}/{{total}}",
+    "allDone": "{{done}}/{{total}} ✓",
+    "overdue_one": "{{count}} 项逾期",
+    "overdue_other": "{{count}} 项逾期"
   }
 }
