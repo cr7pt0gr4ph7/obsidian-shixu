@@ -100,12 +100,13 @@ A task moves to another list with its subtasks and note, from the menu, the draw
 
 A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's line becomes its last subtask in the same way ([[src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop never makes a subtask a top-level task; the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
 - defines:: [[openspec:task-operations#Manual order within a day]]
 - defines:: [[openspec:task-operations#Manual order of subtasks]]
+- defines:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
 - defines:: [[openspec:task-operations#Moving a subtask to a new task]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
@@ -132,6 +133,17 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
 
 [[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from `ctx.batchIds`.
+
+### Dragging a selection
+
+In batch mode rows stay draggable. A selected row drags the whole selection, with the same rule as the task menu; an unselected row, or the only selected one, drags alone and batch mode stays on.
+
+- defines:: [[openspec:task-rows#Dragging a batch selection]]
+- defines:: [[openspec:task-operations#Dragging a batch selection]]
+
+The drops are those of [[task-lifecycle#Task lifecycle#Moving and reordering]], applied to every task the menu would act on ([[task-lifecycle#Task lifecycle#Batch actions#Task menu of a selection]]). At `dragstart` the drag attachments ask [[src/view/task/batchSelect.ts#menuActsOnBatch]] and keep the selection in `ctx.draggingGroup`: outermost tasks only ([[src/store.ts#TaskStore#outermostIds]]), in display order, since a selected subtask of a selected task travels with it. Each drop target that takes a task hands the group to one store operation, run through [[src/view/task/batchSelect.ts#runBatchOn]], so a drop is one undo step. A drop on the board keeps batch mode and the selection (`keepBatch`), so the same tasks can be dragged on. Only a drop on a sidebar list ends batch mode, as a batch action does: [[src/store.ts#TaskStore#batchMoveTo]] for lists and list order, [[src/store.ts#TaskStore#batchRescheduleIntoDay]] for day cards, [[src/store.ts#TaskStore#batchMoveSubtasks]] for subtask targets, and [[src/store.ts#TaskStore#batchUpdate]] for quadrants and hour slots. A group dropped next to one of its own tasks lands before the first task after it that is not in the group.
+
+A single dragged subtask is still refused wherever it would become a top-level task. A group is taken there ([[src/view/task/dragDrop.ts#refusesTopLevelDrop]]); [[src/view/task/dragDrop.ts#dropGroupInList]] first asks in a dialog (`SubtasksToTopLevel.svelte`, via `SubtasksToTopLevelModal`) that lists the subtasks it would turn into top-level tasks, unless the setting `confirmSubtasksToTopLevel` is off. On a task row a group of nothing but subtasks keeps the subtask meaning (made a subtask of that task, or placed among its subtasks). A group with a top-level task is refused there, because dropping a task among subtasks is the deferred change `drop-task-among-subtasks`.
 
 ### Range selection
 

@@ -1009,6 +1009,24 @@ function rescheduleTask(t: TaskNode, dateStr: string) {
   t.shelved = false;
 }
 
+/** Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is ignored */
+function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
+  if (patch.due !== undefined && patch.due !== t.due) {
+    const now = today();
+    if (!patch.due) {
+      t.postponed = 0;
+    } else if (t.due && patch.due > t.due) {
+      t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, patch.due));
+    } else if (patch.due <= now) {
+      t.postponed = 0;
+    }
+  }
+  if (patch.title !== undefined && !patch.title.trim()) {
+    delete patch.title;
+  }
+  Object.assign(t, patch);
+}
+
 export class TaskStore extends Events {
   lists: ListInfo[] = [];
   saveSettings: () => Promise<void> = async () => {};
@@ -1873,20 +1891,7 @@ export class TaskStore extends Events {
     if (!hit) return;
     const t = hit.task;
     this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
-    if (patch.due !== undefined && patch.due !== t.due) {
-      const now = today();
-      if (!patch.due) {
-        t.postponed = 0;
-      } else if (t.due && patch.due > t.due) {
-        t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, patch.due));
-      } else if (patch.due <= now) {
-        t.postponed = 0;
-      }
-    }
-    if (patch.title !== undefined && !patch.title.trim()) {
-      delete patch.title;
-    }
-    Object.assign(t, patch);
+    applyPatch(t, patch);
     await this.persist(hit.list, emit);
   }
 
@@ -2386,6 +2391,167 @@ export class TaskStore extends Events {
     };
     for (const h of hits) walk(h.task);
     return hits.filter((h, i) => !inner.has(h.task.id) && hits.findIndex((o) => o.task === h.task) === i);
+  }
+
+  /** The tasks among `ids` that are not inside another task among `ids`, in the order of `ids` */
+  // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
+  outermostIds(ids: string[]): string[] {
+    return this.outermostHits(ids).map((h) => h.task.id);
+  }
+
+  /**
+   * Place `moving` among `siblings` before `beforeId`, or at the end when it is empty. When `beforeId` is one of the
+   * moving tasks, they go before the first sibling after it that does not move. Returns false if nothing would change.
+   * Does not detach the moving tasks from where they are now: `apply()` does that, then inserts them
+   */
+  private groupPlacement(siblings: TaskNode[], moving: TaskNode[], beforeId: string | null) {
+    const set = new Set(moving);
+    const i = beforeId ? siblings.findIndex((t) => t.id === beforeId) : -1;
+    const anchor = i >= 0 ? (siblings.slice(i).find((t) => !set.has(t)) ?? null) : null;
+    const rest = siblings.filter((t) => !set.has(t));
+    const at = anchor ? rest.indexOf(anchor) : rest.length;
+    const next = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
+    const same = next.length === siblings.length && next.every((t, k) => t === siblings[k]);
+    return { same, anchor };
+  }
+
+  /**
+   * Drag and drop of a batch selection into the list `targetName`: the tasks among `ids` that are not inside another
+   * of them (in the order of `ids`) move before its top-level task `beforeId`, or to its end when that is empty, keeping
+   * their subtasks and notes. Selected subtasks become top-level tasks. With `keepInList`, top-level tasks that already
+   * are in that list stay where they are (a drop on the list as a whole). One undo step; returns how many tasks moved
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchMoveTo(ids: string[], targetName: string, beforeId: string | null, keepInList = false): Promise<number> {
+    this.releaseHolds();
+    const target = this.list(targetName);
+    if (!target) return 0;
+    let hits = this.outermostHits(ids);
+    if (keepInList) hits = hits.filter((h) => !target.tasks.includes(h.task));
+    if (!hits.length) return 0;
+    const moving = hits.map((h) => h.task);
+    const { same, anchor } = this.groupPlacement(target.tasks, moving, beforeId);
+    const reorder = hits.every((h) => target.tasks.includes(h.task));
+    if (reorder && same) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target])];
+    this.pushUndo(reorder ? tr("undo.reorderTasks", { count: hits.length }) : tr("undo.moveTasks", { count: hits.length, targetName }), affected);
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    const at = anchor ? target.tasks.indexOf(anchor) : -1;
+    target.tasks.splice(at >= 0 ? at : target.tasks.length, 0, ...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop of a batch selection of subtasks: the subtasks among `ids` that are not inside another of them
+   * (in the order of `ids`) move under the task `parentId`, before its subtask `beforeId` (at the end when empty).
+   * Refused (0) when one of them is a top-level task, or when the parent is one of them or inside one. One undo step
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchMoveSubtasks(ids: string[], parentId: string, beforeId: string | null): Promise<number> {
+    this.releaseHolds();
+    const target = this.find(parentId);
+    const hits = this.outermostHits(ids);
+    if (!target || !hits.length) return 0;
+    if (hits.some((h) => !this.parentOf(h.task.id) || h.task === target.task || findTask(h.task.children, parentId))) return 0;
+    const siblings = target.task.children;
+    if (beforeId && !siblings.some((c) => c.id === beforeId)) return 0;
+    const moving = hits.map((h) => h.task);
+    const { same, anchor } = this.groupPlacement(siblings, moving, beforeId);
+    if (same && moving.every((t) => siblings.includes(t))) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    this.pushUndo(tr("undo.moveSubtasks", { count: hits.length, parent: target.task.title }), affected);
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    const at = anchor ? siblings.indexOf(anchor) : -1;
+    siblings.splice(at >= 0 ? at : siblings.length, 0, ...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop onto the right half of a top-level task's line: the tasks among `ids` that are not inside another of
+   * them (top-level tasks and subtasks, in the order of `ids`) become the last subtasks of the top-level task
+   * `parentId`, also from another list, with their own subtasks, notes and attributes. Refused (0) when `parentId` is
+   * not a top-level task or is one of them. One undo step; returns how many tasks moved
+   */
+  // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+  async nestTasks(ids: string[], parentId: string): Promise<number> {
+    this.releaseHolds();
+    const target = this.find(parentId);
+    const hits = this.outermostHits(ids);
+    if (!target || !hits.length || this.parentOf(parentId)) return 0;
+    if (hits.some((h) => h.task === target.task)) return 0;
+    const siblings = target.task.children;
+    const moving = hits.map((h) => h.task);
+    // Already the last subtasks, in this order
+    if (siblings.length >= moving.length && siblings.slice(siblings.length - moving.length).every((t, i) => t === moving[i])) return 0;
+    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    const title = target.task.title;
+    this.pushUndo(
+      hits.length === 1 ? tr("undo.moveSubtask", { title: moving[0].title, parent: title }) : tr("undo.moveSubtasks", { count: hits.length, parent: title }),
+      affected
+    );
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    siblings.push(...moving);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
+  }
+
+  /**
+   * Drag and drop of a batch selection onto a day card: the tasks among `ids` that are not inside another of them get
+   * the date `dateStr` as `postpone` gives it, except those already in `dayIds` (the day's open tasks in display order).
+   * Those and the other open top-level tasks among them are then placed in the day's manual order before `beforeId`
+   * (null: at the end), in the order of `ids`. One undo step; returns how many tasks were rescheduled, or -1 when only
+   * the order changed (0: nothing changed)
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchRescheduleIntoDay(ids: string[], dateStr: string, dayIds: string[], beforeId: string | null): Promise<number> {
+    this.releaseHolds();
+    const hits = this.outermostHits(ids);
+    if (!hits.length) return 0;
+    const resched = hits.filter((h) => !dayIds.includes(h.task.id));
+    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && h.list.tasks.includes(h.task))).map((h) => h.task.id);
+    const set = new Set(ordered);
+    const i = beforeId ? dayIds.indexOf(beforeId) : -1;
+    const anchor = i >= 0 ? (dayIds.slice(i).find((x) => !set.has(x)) ?? null) : null;
+    const rest = dayIds.filter((x) => !set.has(x));
+    const at = anchor ? rest.indexOf(anchor) : rest.length;
+    const next = [...rest.slice(0, at), ...ordered, ...rest.slice(at)];
+
+    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    next.forEach((tid, k) => {
+      const h = this.find(tid);
+      if (h && h.task.order !== k + 1) changes.push({ ...h, order: k + 1 });
+    });
+    if (!resched.length && !changes.length) return 0;
+    const affected = [...new Set([...resched.map((h) => h.list), ...changes.map((c) => c.list)])];
+    this.pushUndo(resched.length ? tr("undo.rescheduleTasks", { count: resched.length }) : tr("undo.reorderTasks", { count: ordered.length }), affected);
+    for (const h of resched) rescheduleTask(h.task, dateStr);
+    for (const c of changes) c.task.order = c.order;
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return resched.length || -1;
+  }
+
+  /**
+   * Set the same fields on the tasks among `ids` that are not inside another of them (a drop of a batch selection on a
+   * matrix quadrant or an hour slot), as `update` does for one task. One undo step; returns how many tasks changed
+   */
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async batchUpdate(ids: string[], patch: Partial<TaskNode>): Promise<number> {
+    this.releaseHolds();
+    const keys = Object.keys(patch) as (keyof TaskNode)[];
+    const hits = this.outermostHits(ids).filter((h) => keys.some((k) => h.task[k] !== patch[k]));
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.editTasks", { count: hits.length }), affected);
+    for (const h of hits) applyPatch(h.task, { ...patch });
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
   }
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]

@@ -355,7 +355,8 @@ The parent can be the same task, another task or a task in another list; the sub
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
 move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
-behavior. A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
+behavior, except on the right half of a top-level task's line (see "Making a task a subtask by drag and
+drop"). A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
 sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
 drawer's list selector still move it to a list).
 
@@ -398,6 +399,48 @@ drawer's list selector still move it to a list).
 - **GIVEN** a subtask was moved to another task by drag and drop
 - **WHEN** the user undoes the last action
 - **THEN** both tasks have their previous subtasks again
+
+### Requirement: Making a task a subtask by drag and drop
+
+On every board, where "Drop on the right half of a task to make it a subtask" applies (see settings
+"Customizations"), a top-level task dropped on the right half of another top-level task's line SHALL
+become the last subtask of that task, with its own subtasks, note and attributes, also when that task
+is in another list. The left half of the line SHALL keep its current meaning (reordering within a list
+or day, moving to a list or rescheduling, or the card or quadrant around the row). The task it lands in
+SHALL be expanded, and for a completed task also its completed subtasks. A dragged batch selection
+SHALL be moved the same way, in display order, unless it holds the task under the pointer. A task SHALL
+NOT be dropped into itself, and the move SHALL be undoable in one step. Where the setting does not
+apply, the whole line keeps its current meaning.
+
+#### Scenario: Drop on the right half
+- **GIVEN** the list `Home` shows the tasks p with the subtask a, and q with a note
+- **WHEN** the user drags q onto the right half of p's line
+- **THEN** `Home.md` lists p with the subtasks a and q, q keeps its note, and p is expanded
+
+#### Scenario: Drop on the left half
+- **GIVEN** the list `Home` shows the tasks p and q
+- **WHEN** the user drags q onto the left half of p's line
+- **THEN** q is placed before p and stays a top-level task
+
+#### Scenario: Into a task of another list
+- **GIVEN** today's task p in the list `Home` and today's task q in the list `Work`
+- **WHEN** the user drags q onto the right half of p's line in "My day"
+- **THEN** q is written under p in `Home.md` and removed from `Work.md`
+
+#### Scenario: Batch selection on the right half
+- **GIVEN** batch mode with the tasks q and r selected, and the task p not selected
+- **WHEN** the user drags q onto the right half of p's line
+- **THEN** q and r become the last subtasks of p, in that order, and batch mode stays on
+
+#### Scenario: Setting off
+- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
+- **WHEN** the user drags q onto the right half of p's line in a list
+- **THEN** q is placed before p and stays a top-level task
+
+#### Scenario: Undo nesting a task
+- **GIVEN** a task was made a subtask by a drop on the right half of another task
+- **WHEN** the user undoes the last action
+- **THEN** both tasks are top-level tasks in their previous places again
 
 ### Requirement: Moving a subtask to a new task
 
@@ -568,6 +611,45 @@ offered when every selected top-level task is shelved.
 #### Scenario: No shelving for subtasks
 - **GIVEN** batch mode in "My day" with only a subtask selected
 - **THEN** the bar offers neither "Shelve" nor "Unshelve"
+
+
+### Requirement: Dragging a batch selection
+
+A dragged batch selection (see task-rows, "Dragging a batch selection") SHALL be dropped as a whole, in one undo
+step, on the targets that take a single task, with the selected tasks in the order the board shows them; tasks the
+board doesn't show (subtasks of a collapsed task) come last. A selected subtask of a selected task SHALL stay
+under it. The drop SHALL:
+
+- on a list in the sidebar or a list section or column: move the selected tasks that are not top-level tasks of
+  that list to its end; its own top-level tasks stay where they are;
+- on a row, gap or end zone of a list board: place the selected tasks together where a single task would go
+  (before that row, or at the end), switching to manual order as for one task; when the place is next to a
+  selected task, before the first task after it that is not selected;
+- on a day card's row or gap: reschedule the selected tasks that are not already on that day, as "Postpone"
+  does, and place the open top-level ones, with those already on the day, together in the day's manual order where
+  a single task would go; on the card as a whole they go to the end of its order, and when none of them is on that
+  day they are only rescheduled, as on a calendar day;
+- on a matrix quadrant: give every selected task the quadrant's priority;
+- on an hour slot of the schedule: give every selected task that day and hour;
+- on a task row that takes subtasks (selections of nothing but subtasks only): move the subtasks together there,
+  as for one subtask.
+
+Selected subtasks that end up among top-level tasks SHALL become top-level tasks, with their subtasks and notes.
+
+#### Scenario: Reorder the selection within a list
+- **GIVEN** the list `Home` with `a`, `b`, `c` and `d`, and `a` and `c` selected in batch mode
+- **WHEN** the user drags `c` onto the row of `d`
+- **THEN** `Home` reads `b`, `a`, `c`, `d`, with one undo step to restore it
+
+#### Scenario: Reschedule the selection onto a day
+- **GIVEN** batch mode in "My day" with today's tasks `a` and `b` selected, and tomorrow's tasks `x` and `y`
+- **WHEN** the user drags `a` onto the row of `y`
+- **THEN** `a` and `b` get tomorrow's date, tomorrow's card reads `x`, `a`, `b`, `y`, and a notice reports 2 tasks rescheduled
+
+#### Scenario: Selection onto a quadrant
+- **GIVEN** batch mode in the matrix with two unimportant tasks selected
+- **WHEN** the user drags one of them onto "Important and urgent"
+- **THEN** both become important and urgent, a notice reports 2 tasks moved, and one undo restores both
 
 ### Requirement: Undo
 

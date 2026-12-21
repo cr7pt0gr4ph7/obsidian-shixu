@@ -1041,7 +1041,29 @@ The notice tells the user that files were changed while they were not looking at
 
 The `v2-staging` branch is `v2` with every open, non-draft pull request against `v2` merged on top. A GitHub workflow rebuilds it one minute after the last change, so the open work can be tried together.
 
-The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`.
+The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`. It can also turn off either use of Claude Code: without `claude_resolve`, a pull request that does not merge automatically (with the recorded resolutions) is left out; without `claude_fix`, so is one whose merge does not build. Turning off `build_conflicts` skips the build of merges whose conflicts were resolved, so `claude_fix` then never applies. With `build_all`, every merge is built, also those without conflicts, and a pull request whose merge breaks the build is left out. The options are part of the manifest, so changing them rebuilds an unchanged branch. The line after each pull request's log group names the turns, tokens, time and cost its Claude Code calls used, and with `agent_transcripts` (on by default, not part of the manifest) each call's transcript is a log group of its own. The run's log lists every open pull request the API returned with why it was taken or skipped, then the pull requests it will try to merge, in order; each merge's output is a collapsible group, followed by a line saying whether the pull request was merged or left out. The recorded resolutions and per-PR files are pushed to `v2-staging-rerere` after each pull request, so a cancelled or timed-out run keeps the work Claude Code has done; the manifest is updated only when the whole build finishes, so the next run does not mistake a cancelled build for an up-to-date one.
+
+A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `npm run build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
+
+Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment. Each Claude Code call is limited in time, turns and cost (15 minutes, 60 turns and 3 USD to resolve conflicts; 20 minutes, 80 turns and 5 USD to fix a build); one that hits a limit has not finished, so the pull request is left out, with the limit named in the summary, instead of spending more on it. Claude Code runs its commands in its sandbox, which the workflow sets up with bubblewrap and socat; without the sandbox its Bash tool does not start, and it could not even stage a resolved file.
+
+<option id="build-resolved-merges" outcome="chosen">
+
+Build each merge whose conflicts were resolved and let Claude Code fix a failing build once, leaving the pull request out if that fails.
+
+</option>
+
+<option id="fixups-patch" outcome="chosen">
+
+Keep the repairs beyond the conflicted lines as a per-PR patch, amended into the merge commit until it stops applying.
+
+</option>
+
+<option id="keep-failing-builds" outcome="rejected">
+
+Keep a merge whose build still fails and only flag it: `v2-staging` would stop building, which makes it useless for trying the open work together.
+
+</option>
 
 <option id="rebuild-from-scratch" outcome="chosen">
 
@@ -1473,3 +1495,29 @@ Only the task itself (as `tag:` first did): `title:call tag:#x` then misses a ta
 
 </option>
 
+
+## Nest a task on the right half of a row's line
+
+A top-level task dropped on the right half of another top-level task's line becomes that task's last subtask; the left half keeps reordering and moving. The selector "Drop on the right half of a task to make it a subtask" can turn it off per device.
+
+[[src/view/task/dragDrop.ts#nestsHere]] decides from the pointer's x against the middle of the row's line; [[src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the same outline a dragged subtask gets and drops through [[src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The list and day order targets of the row return early on the right half, so only one place is marked. Drops in the subtask area of an expanded task, outside its line, are unchanged: that is the deferred change `drop-task-among-subtasks`.
+
+- motivated_by:: [[decisions#One drop mark, on the innermost target]]
+
+<option outcome="chosen">
+
+Split the line in halves left and right: reordering is about the vertical position, so the horizontal one is free, and the right half matches the indent a subtask gets.
+
+</option>
+
+<option outcome="rejected">
+
+A modifier key while dropping: it cannot be seen before the drop, and Obsidian's drag events give no hint of it on every platform.
+
+</option>
+
+<consequence kind="risk">
+
+Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
+
+</consequence>

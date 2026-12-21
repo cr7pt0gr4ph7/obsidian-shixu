@@ -204,6 +204,7 @@ export default class ShixuPlugin extends Plugin {
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.batchCheckboxListColor = toPlatformChoice(loaded.batchCheckboxListColor, DEFAULT_SETTINGS.batchCheckboxListColor);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
+    settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     settings.emojiShorthands = loaded.emojiShorthands === true;

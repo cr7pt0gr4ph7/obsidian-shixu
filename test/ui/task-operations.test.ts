@@ -900,6 +900,91 @@ describe("task operations", () => {
     });
   });
 
+  describe("making a task a subtask by drag and drop", () => {
+    const list = { defaultSection: "list" as const };
+    // jsdom has no layout: a row's line is a box at 0 with no width, so any x above 0 is its right half
+    const RIGHT = { x: 100 };
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Drop on the right half]]
+    it("makes a task dropped on the right half of another task's line its last subtask", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n- [ ] q\n  > note" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] a", "  - [ ] q", "    > note"]);
+      expect(h.titles(h.row("p"))).toEqual(["a", "q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Drop on the left half]]
+    it("keeps reordering on the left half of the line", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")));
+      expect(h.lines("Home")).toEqual(["- [ ] q", "- [ ] p"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Into a task of another list]]
+    it("moves a task under a task of another list in My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05", Work: "- [ ] q 📅 2026-12-05\n- [ ] w" }, settings: { daySpan: 1 } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] q 📅 2026-12-05"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w"]);
+      expect(h.titles(h.row("p"))).toEqual(["q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("nests a completed task and shows the completed subtasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [x] q" }, settings: { ...list, hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [x] q"]);
+      expect(h.titles(h.row("p"))).toEqual(["q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("nests in the matrix, where the left half is left to the quadrant", async () => {
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n- [ ] q [important::yes]" }, settings: { defaultSection: "quadrant" } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]", "  - [ ] q [important::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Batch selection on the right half]]
+    it("moves a dragged batch selection under the task and keeps batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q\n- [ ] r\n- [ ] s" }, settings: list });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("q")));
+      await h.click(line(h.row("r")));
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] q", "  - [ ] r", "- [ ] s"]);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+    it("does not nest a selection under one of its own tasks", async () => {
+      const md = "- [ ] p\n- [ ] q";
+      const h = await setup({ files: { Home: md }, settings: list });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("p")));
+      await h.click(line(h.row("q")));
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(md.split("\n"));
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Setting off]]
+    it("reorders on the whole line where the setting does not apply", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { ...list, dropRightHalfNests: "off" } });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] q", "- [ ] p"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Undo nesting a task]]
+    it("undoes nesting in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] p", Work: "- [ ] q" }, settings: list });
+      await h.drag(h.row("q"), line(h.row("p")), RIGHT);
+      expect(h.lines("Work")).toEqual([]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p"]);
+      expect(h.lines("Work")).toEqual(["- [ ] q"]);
+    });
+  });
+
   describe("shared day order and reset", () => {
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Reset the order]]
     it("removes the order fields of the day's tasks", async () => {
@@ -1231,6 +1316,80 @@ describe("task operations", () => {
       expect(labels()).toContain("Unshelve");
       await h.contextmenu(line(h.row("s")));
       expect(h.menu.titles()).toContain("Move out of shelf");
+    });
+  });
+
+  describe("dragging a batch selection", () => {
+    /** Start a fresh batch selection of these rows (leaving batch mode first if a drop kept it on) */
+    const select = async (h: Harness, ...titles: string[]) => {
+      if (h.ctx.batchMode) await h.click(h.button("Exit batch"));
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reorder the selection within a list]]
+    it("places the selected tasks together before the row they are dropped on, in display order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "list" } });
+      await select(h, "c", "a");
+      await h.drag(h.row("c"), line(h.row("d")));
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "- [ ] c", "- [ ] d"]);
+      expect(h.saved.sortMode).toBe("manual");
+      expect(h.ctx.batchMode).toBe(true);
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("places the selection before the first unselected task when dropped on a selected row, and at the end on the end zone", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d", Work: "- [ ] w" }, settings: { defaultSection: "list" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("b")));
+      // Already in place: nothing changes
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
+      await select(h, "a", "c");
+      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Work'] .sx-task-drop-end")!);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] d"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reschedule the selection onto a day]]
+    it("reschedules the selection and places it in the day's order", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06\n- [ ] y 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), line(h.row("y", tomorrow())));
+      expect(h.titles(tomorrow())).toEqual(["x", "a", "b", "y"]);
+      expect(h.lines("Home")).toEqual([
+        "- [ ] a 📅 2026-12-06 [postponed::1] [order::2]",
+        "- [ ] b 📅 2026-12-06 [postponed::1] [order::3]",
+        "- [ ] x 📅 2026-12-06 [order::1]",
+        "- [ ] y 📅 2026-12-06 [order::4]",
+      ]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
+    it("only reschedules a selection dropped on another day's card as a whole", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06" } });
+      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), tomorrow().querySelector(".sx-day-card-head")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-06 [postponed::1]", "- [ ] x 📅 2026-12-06"]);
+      expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Selection onto a quadrant]]
+    it("gives every selected task the quadrant's priority in one undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "quadrant" } });
+      await select(h, "a", "b");
+      await h.drag(h.row("a"), h.$(".sx-quad-card.q1")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes] [urgent::yes]", "- [ ] b [important::yes] [urgent::yes]", "- [ ] c"]);
+      expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Important & urgent"');
+      await h.ctx.store.undo();
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
     });
   });
 

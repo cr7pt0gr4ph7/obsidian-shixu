@@ -503,6 +503,21 @@ export class ShixuSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
+        {
+          name: tr("settings.confirmSubtasksToTopLevel"),
+          desc: tr("settings.confirmSubtasksToTopLevelDesc"),
+          control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
+        },
+        {
+          name: tr("settings.dropRightHalfNests"),
+          desc: tr("settings.dropRightHalfNestsDesc"),
+          control: {
+            type: "dropdown",
+            key: "dropRightHalfNests",
+            defaultValue: DEFAULT_SETTINGS.dropRightHalfNests,
+            options: platformChoiceOptions(),
+          },
+        },
       ],
     };
   }

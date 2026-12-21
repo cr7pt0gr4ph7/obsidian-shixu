@@ -118,6 +118,10 @@ export interface ShixuSettings {
   checkingAnimation: PlatformChoice;
   /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
   batchCheckboxListColor: PlatformChoice;
+  /** Ask before a dragged batch selection turns subtasks (whose task is not selected) into top-level tasks */
+  confirmSubtasksToTopLevel: boolean;
+  /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
+  dropRightHalfNests: PlatformChoice;
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -187,6 +191,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   batchClickSelectsOnly: "desktop",
   checkingAnimation: "on",
   batchCheckboxListColor: "on",
+  confirmSubtasksToTopLevel: true,
+  dropRightHalfNests: "on",
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,

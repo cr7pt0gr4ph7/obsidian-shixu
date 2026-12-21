@@ -90,7 +90,7 @@
           {@attach icon("ellipsis")}
         ></span>
       </div>
-      <div class="sx-col-body" data-scroll-key="col:{l.name}" {@attach !ctx.batchMode && orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
+      <div class="sx-col-body" data-scroll-key="col:{l.name}" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
       <!-- Pinned below the scrolling tasks -->
       {#if !ctx.batchMode}<div class="sx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
     </div>

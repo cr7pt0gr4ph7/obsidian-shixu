@@ -277,10 +277,10 @@
   bind:this={rowEl}
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
-  {@attach !ctx.batchMode && expanded && subtaskArea(ctx, t.id)}
-  {@attach !ctx.batchMode && taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
-  {@attach !ctx.batchMode && depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
-  {@attach !ctx.batchMode && subtaskDropTarget(ctx, t.id, depth > 0)}
+  {@attach expanded && subtaskArea(ctx, t.id)}
+  {@attach taskDrag(ctx, t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach depth === 0 && contextDate && dayIds?.includes(t.id) && dayReorderTarget(ctx, t.id, dayIds, contextDate)}
+  {@attach subtaskDropTarget(ctx, t.id, depth > 0)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div

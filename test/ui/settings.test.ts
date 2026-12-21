@@ -794,6 +794,8 @@ describe("settings", () => {
     const NAME = "Click selects only one task in batch mode";
     const ANIMATION = "Animate checking a task";
     const FILL = "Fill checked batch checkboxes in the list color";
+    const ASK = "Ask before dragged subtasks become top-level tasks";
+    const NEST = "Drop on the right half of a task to make it a subtask";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
     it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
@@ -803,7 +805,12 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION, FILL, ASK, NEST]);
+      expect(t.toggle(ASK).checked).toBe(true);
+      expect(t.select(NEST).value).toBe("on");
+      expect([...t.select(NEST).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
+      expect(text(t.setting(NEST).querySelector(".setting-item-description"))).not.toBe("");
+      expect(text(t.setting(ASK).querySelector(".setting-item-description"))).not.toBe("");
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       const select = t.select(NAME);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
@@ -817,6 +824,28 @@ describe("settings", () => {
       // between General and Markdown fields; help stays last
       expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Task groups", "Markdown fields"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Nesting by drop on some devices]]
+    it.each([
+      ["mobile", false, false],
+      ["mobile", true, true],
+      ["desktop", false, true],
+      ["desktop", true, false],
+    ] as const)("with %s, on a mobile device: %s, a drop on the right half nests: %s", async (choice, mobile, nests) => {
+      const was = Platform.isMobile;
+      Platform.isMobile = mobile;
+      try {
+        const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "list" } });
+        await h.change(settingsTab(h).select(NEST), choice);
+        expect(h.saved.dropRightHalfNests).toBe(choice);
+        await h.drag(h.row("q"), h.row("p").querySelector(":scope > .sx-task-line")!, { x: 100 });
+        expect(h.lines("Home")).toEqual(nests ? ["- [ ] p", "  - [ ] q"] : ["- [ ] q", "- [ ] p"]);
+        await h.restart();
+        expect(settingsTab(h).select(NEST).value).toBe(choice);
+      } finally {
+        Platform.isMobile = was;
+      }
     });
 
     // @tg: verifies:: [[openspec:settings#Customizations#Turning on single selection by click]]

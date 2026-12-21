@@ -96,7 +96,7 @@
         ></span>
       </div>
       {#if !collapsed}
-        <div class="sx-list-sec-body" {@attach !ctx.batchMode && orderedBody(ctx, listBodyDrop(ctx, l.name))}>
+        <div class="sx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
           {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
           <TaskGroup {ctx} rows={s.rows} colKey="all:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} addRow={ctx.batchMode ? undefined : addRow} />
         </div>

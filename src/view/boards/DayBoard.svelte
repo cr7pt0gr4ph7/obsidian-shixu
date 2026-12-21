@@ -132,7 +132,7 @@
       {/if}
 
       {#if !collapsed}
-        <div class="sx-day-card-body" {@attach !ctx.batchMode && orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+        <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
           {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
           <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
         </div>
