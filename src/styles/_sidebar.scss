@@ -846,18 +846,21 @@
 .sx-rail-handle {
   flex: 0 0 12px;
   width: 12px;
+  // Obsidian gives buttons a fixed height: stretch over the view's full height instead
+  height: auto;
   align-self: stretch;
   padding: 0;
   margin: 0;
-  border: none;
+  // Obsidian's button styles are more specific than one class
+  border: none !important;
+  border-right: 1px solid var(--sx-border) !important;
   border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  border-right: 1px solid var(--sx-border);
+  box-shadow: none !important;
+  background: transparent !important;
   cursor: e-resize;
   transition: background 0.14s ease;
   &:hover {
-    background: var(--sx-primary-soft);
+    background: var(--sx-primary-soft) !important;
   }
   @include rail-drawer-desc {
     display: none !important;

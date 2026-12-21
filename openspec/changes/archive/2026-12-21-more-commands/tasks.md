@@ -75,7 +75,7 @@
 
 ## 6. Check in Obsidian
 
-- [ ] 6.1 In real Obsidian (see `docs/agents/testing-in-obsidian.md`): bind hotkeys to three task
+- [x] 6.1 In real Obsidian (see `docs/agents/testing-in-obsidian.md`): bind hotkeys to three task
       commands and two view commands; check them with real key presses in the view, in the
       drawer's note field and in a note (nothing happens there); check the palette's contents
       with and without a selected task and in batch mode; check that `N`, `/`, Space, arrows,
