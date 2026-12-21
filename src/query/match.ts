@@ -43,11 +43,15 @@ export interface CompileOptions {
 export interface MatchOptions {
   subtask?: boolean;
   listText?: boolean;
+  /** The top-level task a subtask belongs to, for `is:(…)`; the task itself by default */
+  root?: QueryTask;
 }
 
 interface Env {
   list: QueryList;
   subtask: boolean;
+  /** The top-level task the tested task belongs to (itself for a top-level task), for `is:(…)` */
+  root: QueryTask;
   listText: boolean;
   now: string;
   /** The places text terms look at: every place, or the ones an `in` node names */
@@ -68,7 +72,7 @@ export interface CompiledQuery {
  * The tree without its `error` nodes, and without every `not`, operator or group they leave without a term. A group
  * left with one term becomes that term; the empty result is `all`
  */
-// @tg: implements:: [[openspec:search-query#Matching a query with problems]]
+// @tg: implements:: [[openspec:search-query#Matching a query with problems]] {reviewed: "fp:862a92e18018"}
 export function withoutErrors(tree: QueryNode): QueryNode {
   const strip = (n: QueryNode): QueryNode | null => {
     switch (n.type) {
@@ -82,7 +86,8 @@ export function withoutErrors(tree: QueryNode): QueryNode {
       }
       case "not":
       case "in":
-      case "case": {
+      case "case":
+      case "scope": {
         const term = strip(n.term);
         return term ? { ...n, term } : null;
       }
@@ -150,10 +155,12 @@ interface Compile {
   contexts: readonly QueryContext[];
   /** Under an odd number of `not`: `auto` reach then looks at the task itself only */
   negated: boolean;
+  /** Inside `is:(…)` or `has:(…)`: `tag` and `context` look at the one task tested, whatever their reach */
+  single: boolean;
 }
 
 /** Whether a reach looks at the tasks below a task too, where it stands */
-const reachesDown = (reach: Reach, cx: Compile) => reach === "any" || (reach === "auto" && !cx.negated);
+const reachesDown = (reach: Reach, cx: Compile) => !cx.single && (reach === "any" || (reach === "auto" && !cx.negated));
 
 /** A test of the task itself, or of the task and every task below it */
 function withSubtasks(self: (t: QueryTask) => boolean, deep: boolean): Test {
@@ -195,6 +202,14 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
     }
     case "case":
       return compile(n.term, n.sensitive, cx);
+    case "scope": {
+      const f = compile(n.term, sensitive, { ...cx, single: true });
+      // `is:(…)`: the top-level task alone, also when a subtask is tested, so no subtask brings its parent in
+      if (n.scope === "top") return (_t, env) => f(env.root, { ...env, subtask: false });
+      // `has:(…)`: the task, or any task below it, each on its own
+      const below = (t: QueryTask, env: Env): boolean => t.children.some((c) => f(c, { ...env, subtask: true }) || below(c, env));
+      return (t, env) => f(t, env) || below(t, env);
+    }
     case "list": {
       const term = n.term;
       if (n.by === "name") {
@@ -298,29 +313,31 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
 }
 
 /** Prepare a tree without `error` nodes for matching: dates resolved against `now` (`YYYY-MM-DD`), regular expressions built */
-// @tg: implements:: [[openspec:search-query#Text operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#List and tag operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#Status and flag operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#Number operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#Date operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#Obsidian task operators]] {reviewed: "fp:9d86352cf7e9"}
-// @tg: implements:: [[openspec:search-query#Context operator]]
-// @tg: implements:: [[openspec:search-query#Reach of tag and context operators]]
+// @tg: implements:: [[openspec:search-query#Text operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#List and tag operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Status and flag operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Number operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Date operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Obsidian task operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Context operator]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Reach of tag and context operators]] {reviewed: "fp:9c3cac9c6fef"}
+// @tg: implements:: [[openspec:search-query#Top-level and whole-tree groups]]
 export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
-  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], negated: false }) };
+  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], negated: false, single: false }) };
 }
 
 /** Whether one task or subtask matches, on its own: its own title, note, tags, flags and dates, and the list it is in */
 // @tg: implements:: [[openspec:search-query#Subtasks in queries]]
 export function matches(q: CompiledQuery, task: QueryTask, list: QueryList, opts: MatchOptions = {}): boolean {
-  return q.test(task, { list, subtask: !!opts.subtask, listText: opts.listText ?? true, now: q.now, scope: "all" });
+  return q.test(task, { list, subtask: !!opts.subtask, root: opts.root ?? task, listText: opts.listText ?? true, now: q.now, scope: "all" });
 }
 
 /** Whether a top-level task or any task below it matches */
 // @tg: implements:: [[openspec:search-query#Subtasks in queries]]
 export function matchesDeep(q: CompiledQuery, task: QueryTask, list: QueryList, opts: MatchOptions = {}): boolean {
   if (matches(q, task, list, opts)) return true;
-  return task.children.some((c) => matchesDeep(q, c, list, { ...opts, subtask: true }));
+  const root = opts.root ?? task;
+  return task.children.some((c) => matchesDeep(q, c, list, { ...opts, subtask: true, root }));
 }
 
 /**
@@ -345,6 +362,7 @@ export function queryShowsClosed(tree: QueryNode): boolean {
     case "not":
     case "in":
     case "case":
+    case "scope":
       return queryShowsClosed(tree.term);
     default:
       return false;

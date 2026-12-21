@@ -137,6 +137,7 @@ Details:
 | `regex` | `source` (compiles) | `/v\d+/` |
 | `in` | `field`: `title`, `note`, `content` or `line`; `term` | `title:bank`, `line:(ask invoice)` |
 | `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
+| `scope` | `scope`: `top` or `tree`; `term` | `is:(context:Work)`, `has:(is:subtask tag:#x)` (always in parentheses) |
 | `list` | `by`: `name`, `file` or `path`; `term` (a `word`, `phrase` or `regex`) | `list:Work`, `path:Projects/` |
 | `context` | `term` (a `word` or `phrase`: the context's name as typed); `reach`: `auto`, `any` or `self` | `context:Work`, `context-any:"Deep work"`, `context-self:Work` |
 | `tag` | `tag` (a valid tag, without `#`); `nested`; `reach`: `auto`, `any` or `self` | `tag:#work`, `tag-any:#work/`, `tag-self:#work` |
@@ -233,6 +234,7 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | --- | --- |
 | `word`, `phrase` | The text is part of the title, of one note line, of `#` followed by one of the tags, or of the list's name. Case is ignored unless a `case` node says otherwise |
 | `regex` | It finds a match in one of the same places |
+| `scope` | `top`: the term matches the top-level task alone. `tree`: the term matches the task or a task below it, each on its own. See the consequences below |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
 | `list` | `name`: the list's name equals a `word` or `phrase` (ignoring case), or matches a `regex`. `file` and `path`: the file name without extension, or the vault path, contains the text |
 | `context` | One of the tags of the context of that name (ignoring case) is on the task, or on a task below it as the reach says. A name that is no context matches nothing |
@@ -262,6 +264,13 @@ Consequences worth knowing:
 - **Exclusion looks at one task.** `-tag:#x` and `-context:Work` are true for a parent without the
   tag itself, even when a subtask has it; the parent is shown with all its subtasks. This is what the
   negative tag filter does.
+- **`scope` nodes.** `is:(…)` (`top`) tests its term on the top-level task the tested task belongs
+  to, so a subtask tested against it answers for its parent and never brings a parent in on its
+  own; `matches` takes that task as `opts.root` (`matchesDeep` passes it). `has:(…)` (`tree`) tests
+  its term on the task and on each task below it, each with its own `is:subtask`. Inside both,
+  `tag` and `context` look at the one task tested, whatever their reach. A word after `is:` or
+  `has:` is still a flag or presence value; the group is what makes the node, so it is always
+  written in parentheses (`is:(important)`).
 - **The display rule is separate from the reach.** A top-level task is shown when it or any task
   below it matches the whole query, whatever the reach: `-context-any:Work` drops `b` with the
   subtask `c #work`, but a second subtask of `b` without the tag matches on its own and brings `b`

@@ -279,6 +279,8 @@ class Parser {
     const tail0 = this.tail.length;
     const c = this.s[this.pos];
     if (this.eof || isWs(c) || c === ")") return this.error(start, tail0, name === "section" || name === "block" ? "unsupported" : "missing-value");
+    // `is:(…)` and `has:(…)` take a query: the top-level task, or the task and the tasks below it
+    if ((name === "is" || name === "has") && c === "(") return { type: "scope", scope: name === "is" ? "top" : "tree", term: this.group() };
     const value = this.valueTerm();
     if (name === "section" || name === "block") return this.error(start, tail0, "unsupported");
     if (QUERY_OPS.has(name)) {
@@ -434,7 +436,7 @@ export function parseQuery(text: string): QueryNode {
 }
 
 /** The `error` nodes of a tree, in their order */
-// @tg: implements:: [[openspec:search-query#Query problems]]
+// @tg: implements:: [[openspec:search-query#Query problems]] {reviewed: "fp:96d85d3938a0"}
 export function problemsOf(tree: QueryNode): ErrorNode[] {
   const out: ErrorNode[] = [];
   const walk = (n: QueryNode) => {
@@ -449,6 +451,7 @@ export function problemsOf(tree: QueryNode): ErrorNode[] {
       case "not":
       case "in":
       case "case":
+      case "scope":
         walk(n.term);
         break;
     }

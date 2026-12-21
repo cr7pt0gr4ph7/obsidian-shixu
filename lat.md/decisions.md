@@ -1521,3 +1521,18 @@ A modifier key while dropping: it cannot be seen before the drop, and Obsidian's
 Nesting is on by default, so a drop near a row's right edge now makes a subtask where it used to reorder; the drop mark (outline instead of a line) shows the difference before release, and undo reverts it in one step.
 
 </consequence>
+
+## Top-level and whole-tree groups in queries
+
+`is:(…)` tests its query on the top-level task alone, also when a subtask is tested, so that no subtask brings its parent in; `has:(…)` tests it on the task and each task below it, on its own. Asked for by the user, who chose "top-level only".
+
+Inside both, `tag:` and `context:` look at the one task tested, so `has:(is:subtask context:Work)` finds tasks with a subtask in "Work" and not those only in it themselves. A word after `is:` or `has:` keeps its old meaning, so the groups are always written in parentheses.
+
+- motivated_by:: [[decisions#Tag and context operators reach subtasks like the tag filter]] {weight: primary, note: "a way to say which task a part of the query is about"}
+
+<option id="tested-task" outcome="rejected">
+
+`is:(…)` on whichever task is tested: `is:(context:Work)` would still show a parent through its subtask, which is what the group is meant to rule out.
+
+</option>
+

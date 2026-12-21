@@ -78,6 +78,11 @@ export type QueryNode =
   | PhraseNode
   | RegexNode
   | { type: "in"; field: TextField; term: QueryNode }
+  /**
+   * `is:(…)` (`top`): the term, tested on the top-level task alone; `has:(…)` (`tree`): the term, tested on the task
+   * and on each task below it on its own. Inside, `tag` and `context` look at the one task tested
+   */
+  | { type: "scope"; scope: "top" | "tree"; term: QueryNode }
   | { type: "case"; sensitive: boolean; term: QueryNode }
   | { type: "list"; by: ListBy; term: TextTerm }
   /** The tasks of a context ("Work"), by its name (a word or phrase), case ignored */

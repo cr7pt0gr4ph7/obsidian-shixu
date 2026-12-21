@@ -29,11 +29,11 @@ function compiled(query: string | QueryNode, now: string, contexts: QueryContext
 export function matching(query: string | QueryNode, files: Record<string, string>, now = NOW, contexts: QueryContext[] = []): string[] {
   const q = compiled(query, now, contexts);
   const out: string[] = [];
-  const walk = (t: TaskNode, list: TestList, subtask: boolean) => {
-    if (matches(q, t, list, { subtask })) out.push(t.title);
-    for (const c of t.children) walk(c, list, true);
+  const walk = (t: TaskNode, list: TestList, root: TaskNode) => {
+    if (matches(q, t, list, { subtask: t !== root, root })) out.push(t.title);
+    for (const c of t.children) walk(c, list, root);
   };
-  for (const l of lists(files)) for (const t of l.tasks) walk(t, l, false);
+  for (const l of lists(files)) for (const t of l.tasks) walk(t, l, t);
   return out;
 }
 

@@ -68,6 +68,9 @@ function write(n: QueryNode, place: Place): string {
       return `${n.field}:${writeValue(n.term)}`;
     case "case":
       return `${n.sensitive ? "match-case" : "ignore-case"}:${writeValue(n.term)}`;
+    case "scope":
+      // Always in parentheses: `is:x` and `has:x` would be a flag or presence value
+      return `${n.scope === "top" ? "is" : "has"}:(${write(n.term, "top")})`;
     case "list":
       return `${n.by === "name" ? "list" : n.by}:${write(n.term, "other")}`;
     case "context":

@@ -221,6 +221,17 @@ or when one of its subtasks does; it then appears with its subtasks as usual.
   completed task titled "Call bank" with an open subtask "Write letter" is not shown.
 - `-is:subtask` limits a query to top-level tasks, `is:subtask` to subtasks.
 
+Two groups say exactly which task a part of the query is about:
+
+| Group | Matches when |
+| --- | --- |
+| `is:(…)` | The top-level task itself matches what is in the parentheses. Subtasks don't count, not even to show their parent: `is:(context:Work OR context:Home -context:Car)` shows the tasks that are in "Work" or "Home" themselves, and not in "Car" |
+| `has:(…)` | The task, or one of the tasks below it, matches what is in the parentheses, each on its own: `has:(is:subtask context:Work)` shows the tasks with a subtask in "Work", but not a task that is in "Work" only itself |
+
+Inside both groups, `tag:` and `context:` (and their `-any` and `-self` variants) look at the one
+task being tested. Without parentheses `is:` and `has:` work as listed above (`is:important`,
+`has:note`).
+
 ## What a query applies to
 
 - **Task boards.** On "All", a single list, "My day", "My week", "My month", "Matrix", "Schedule",
@@ -280,6 +291,7 @@ use, see [internals/search.md](internals/search.md).
 | `date:none created:<-30d -is:repeating status:open` | Open tasks without a date that are older than 30 days |
 | `tag:#work postponed:>2` | Work tasks that were postponed more than twice |
 | `has:subtasks -has:date "release"` | Unplanned tasks with subtasks that mention "release" |
+| `has:(is:subtask status:open is:overdue)` | Tasks with an overdue open subtask |
 | `date:today..+7d has:time` | Appointments of the coming week |
 | `(tag:#home OR list:Family) is:shelved` | Shelved tasks around the house |
 | `-context:Work -context:Home status:open` | Open tasks in neither context |

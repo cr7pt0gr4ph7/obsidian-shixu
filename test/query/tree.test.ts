@@ -338,6 +338,7 @@ function generate(rand: () => number, depth: number): QueryNode {
     case 2:
       return { type: "not", term: generate(rand, depth - 1) };
     case 3:
+      if (rand() < 0.3) return { type: "scope", scope: rand() < 0.5 ? "top" : "tree", term: generate(rand, depth - 1) };
       return { type: "in", field: pick(TEXT_FIELDS), term: generate(rand, depth - 1) };
     default:
       return { type: "case", sensitive: rand() < 0.5, term: generate(rand, depth - 1) };

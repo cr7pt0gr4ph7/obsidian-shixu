@@ -21,7 +21,8 @@ grouping rules. They should share one language instead of each growing its own f
     `ignore-case:`, `task:`, `task-todo:`, `task-done:`, and fields in square brackets
     (`[postponed:>2]`). `section:` and `block:` are reported as not supported.
   - Operators for tasks: `list:`, `context:` (the tasks of a context of "My contexts"), `tag-any:`,
-    `tag-self:`, `context-any:` and `context-self:` (whether subtasks count, also under `-`), `title:`, `note:`, `status:` (`open`, `done`, `failed`,
+    `tag-self:`, `context-any:` and `context-self:` (whether subtasks count, also under `-`),
+    `is:(…)` and `has:(…)` (a query on the top-level task alone, or on the task and each subtask), `title:`, `note:`, `status:` (`open`, `done`, `failed`,
     `closed`), `is:` (`important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`,
     `subtask`, and the status values), `has:` (`note`, `subtasks`, `tag`, `date`, `start`, `time`),
     `postponed:`, `subtasks:` and `repeat:`.

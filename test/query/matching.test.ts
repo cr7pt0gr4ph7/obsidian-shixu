@@ -270,6 +270,50 @@ describe("reach of tag and context operators", () => {
   });
 });
 
+describe("top-level and whole-tree groups", () => {
+  const work = { name: "Work", tags: [{ tag: "work", includeSubtags: false }] };
+  const home = { name: "Home", tags: [{ tag: "home", includeSubtags: false }] };
+  const car = { name: "Car", tags: [{ tag: "car", includeSubtags: false }] };
+  const files = { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work\n- [ ] d #home #car\n- [ ] e #home\n- [ ] f #work\n  - [ ] g #work" };
+  const cx = [work, home, car];
+
+  // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#Only the top-level task]]
+  it("tests is:(…) on the top-level task alone, so no subtask brings its parent in", () => {
+    expect(shown("is:(context:Work)", files, NOW, cx)).toEqual(["a", "f"]);
+    expect(shown("is:(context:Work OR context:Home -context:Car)", files, NOW, cx)).toEqual(["a", "e", "f"]);
+    // A subtask tested against is:(…) uses its top-level task
+    expect(matching("is:(context:Work)", files, NOW, cx)).toEqual(["a", "f", "g"]);
+    expect(matching("is:(-is:subtask)", files, NOW, cx)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#Task or a task below it]]
+  it("tests has:(…) on the task and on each task below it", () => {
+    expect(shown("has:(context:Work)", files, NOW, cx)).toEqual(["a", "b", "f"]);
+    expect(shown("has:(title:c)", files, NOW, cx)).toEqual(["b"]);
+    // Each task on its own: the terms must hold for the same task
+    expect(shown("has:(title:b context:Work)", files, NOW, cx)).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#Subtasks in a context]]
+  it("finds the top-level tasks with a subtask in a context, not those only in it themselves", () => {
+    expect(shown("has:(is:subtask context:Work)", files, NOW, cx)).toEqual(["b", "f"]);
+    expect(shown("-is:subtask has:(is:subtask context:Work)", files, NOW, cx)).toEqual(["b", "f"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups]]
+  it("reads and writes the groups, always in parentheses, and keeps is: and has: with a value as before", () => {
+    expect(parseQuery("is:(context:Work)")).toEqual({ type: "scope", scope: "top", term: { type: "context", term: { type: "word", value: "Work" }, reach: "auto" } });
+    expect(parseQuery("HAS:(a b)")).toEqual({ type: "scope", scope: "tree", term: { type: "and", terms: [{ type: "word", value: "a" }, { type: "word", value: "b" }] } });
+    expect(serializeQuery(parseQuery("is:(important)"))).toBe("is:(important)");
+    expect(serializeQuery(parseQuery("has:((a) OR b)"))).toBe("has:(a OR b)");
+    expect(parseQuery("is:important")).toEqual({ type: "is", flag: "important" });
+    expect(parseQuery("has:note")).toEqual({ type: "has", what: "note" });
+    expect(parseQuery("is:(date:tomorow)")).toEqual({ type: "scope", scope: "top", term: { type: "error", text: "date:tomorow", code: "bad-value" } });
+    expect(serializeQuery(parseQuery("is:()"))).toBe("is:(())");
+    expect(matching("is:(date:tomorow) a", { Home: "- [ ] a\n- [ ] b" })).toEqual(["a"]);
+  });
+});
+
 describe("status and flag operators", () => {
   // @tg: verifies:: [[openspec:search-query#Status and flag operators#Status]]
   it("matches status:", () => {

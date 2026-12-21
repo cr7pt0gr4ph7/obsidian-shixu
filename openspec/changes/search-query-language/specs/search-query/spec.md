@@ -95,8 +95,9 @@ inside a word SHALL NOT start one.
 
 An operator SHALL be one of the names of this specification directly followed by `:` and a value,
 with no space around the colon. Names and fixed values SHALL ignore case. A value SHALL be a word, a
-phrase, a regular expression, or for operators that take a query (the text operators and Obsidian's
-task operators) a group in parentheses. A word
+phrase, a regular expression, or for operators that take a query (the text operators, Obsidian's
+task operators, and `is:` and `has:` as "Top-level and whole-tree groups" says) a group in
+parentheses. A word
 with a colon whose first part is not an operator name SHALL be read as a word. Operator names SHALL
 be English.
 
@@ -375,11 +376,34 @@ context, and under an odd number of `-` SHALL look at the task itself only, as t
 - **GIVEN** the same tasks and context
 - **THEN** `tag-self:#x` and `context-self:Work` match `a` and `c`, `title:b tag-self:#x` matches no task, and `-tag-self:#x` and `-context-self:Work` match `b` and `d`
 
+### Requirement: Top-level and whole-tree groups
+
+`is:` and `has:` followed by a group in parentheses SHALL take a query. `is:(Q)` SHALL match when the
+top-level task alone matches `Q`; when a subtask is tested, `is:(Q)` SHALL test its top-level task,
+so that no subtask brings its parent in through it. `has:(Q)` SHALL match when the task or a task
+below it matches `Q`, each tested on its own. Inside both, `tag:` and `context:` and their variants
+SHALL look at the one task tested. `is:` and `has:` with a word keep their meaning as flags and
+presence values.
+
+#### Scenario: Only the top-level task
+- **GIVEN** the contexts `Work` (`#work`), `Home` (`#home`) and `Car` (`#car`), and the tasks `a #work`, `b` with the subtask `c #work`, `d #home #car` and `e #home`
+- **THEN** `is:(context:Work)` shows only `a`, and `is:(context:Work OR context:Home -context:Car)` shows `a` and `e`
+
+#### Scenario: Task or a task below it
+- **GIVEN** the same contexts and tasks
+- **THEN** `has:(context:Work)` shows `a` and `b`, and `has:(title:b context:Work)` shows no task
+
+#### Scenario: Subtasks in a context
+- **GIVEN** the same contexts and tasks
+- **WHEN** the query is `has:(is:subtask context:Work)`
+- **THEN** only `b` is shown, and `a` is not
+
 ### Requirement: Subtasks in queries
 
 A query SHALL be tested against a task or subtask on its own, with its own title, note, tags, flags
-and dates and the list it is in; only the tag and context operators also look at the tasks below it
-(see "Reach of tag and context operators"). The view and the query function SHALL show a top-level task when it
+and dates and the list it is in; only the tag and context operators and `has:(…)` also look at the
+tasks below it, and `is:(…)` at its top-level task (see "Reach of tag and context operators" and
+"Top-level and whole-tree groups"). The view and the query function SHALL show a top-level task when it
 or any task below it matches the whole query.
 
 #### Scenario: Subtask matches
@@ -485,6 +509,7 @@ The plugin SHALL read every text into a tree of these nodes:
 | `case` | Whether case matters, and a term |
 | `list` | `name`, `file` or `path`, and a word, phrase or regex |
 | `context` | A word or phrase: the context's name; the reach (`auto`, `any`, `self`) |
+| `scope` | `top` (`is:(…)`) or `tree` (`has:(…)`), and a term |
 | `tag` | The tag, whether nested tags are meant, and the reach (`auto`, `any`, `self`) |
 | `status`, `is`, `has` | The value |
 | `number` | `postponed` or `subtasks`, and a number value |
@@ -540,6 +565,7 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 | `regex` | Between slashes, with `\/` for a slash |
 | `tag` | With `#`, and a `/` at the end when nested tags are meant |
 | The reach of `tag` and `context` | In the name: `tag:`, `tag-any:`, `tag-self:` |
+| `scope` | `is:` or `has:`, always followed by its term in parentheses |
 | `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
 | `error` | Its text, unchanged, in its place among the other terms |
 | The value of an operator that takes a query | Directly after the colon for a `word`, `phrase` or `regex`, otherwise in parentheses |

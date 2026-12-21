@@ -113,6 +113,29 @@ describe("search query", () => {
     });
   });
 
+  describe("top-level and whole-tree groups", () => {
+    // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#Only the top-level task]]
+    // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#Subtasks in a context]]
+    it("filters by is:(…) on the top-level task and has:(…) on its subtasks", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #work\n- [ ] d #home" },
+        settings: {
+          defaultSection: "list",
+          contexts: [
+            { name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" },
+            { name: "Home", tags: [{ tag: "home", includeSubtags: false }], color: "green", icon: "layers" },
+          ],
+        },
+      });
+      const top = () => h.titles().filter((t) => t !== "c");
+      await h.type(search(h), "is:(context:Work OR context:Home)");
+      expect(top()).toEqual(["a", "d"]);
+      await h.type(search(h), "has:(is:subtask context:Work)");
+      expect(top()).toEqual(["b"]);
+      expect(problemLine(h)).toBeNull();
+    });
+  });
+
   describe("hide completed tasks", () => {
     // @tg: verifies:: [[openspec:main-view#Hide completed tasks#Operators alone follow the toggle]]
     it("follows the toggle for a query of operators only", async () => {
