@@ -2511,3 +2511,159 @@ The query functions under `plugin.api.query`: one entry point, but a second set 
 
 - motivated_by:: [[decisions#API as a facade of plain copies]] {weight: primary}
 - motivated_by:: [[decisions#Every API function returns a promise]]
+
+## Calendar periods in statistics
+
+"Statistics" shows a calendar week (Monday to Sunday), month, quarter or year that the user pages through, or a custom range, instead of a rolling window ending today.
+
+The period is view state for the session ([[src/view/context.svelte.ts#ShixuViewContext#statsShownPeriod]]); the period helpers are in [[src/stats.ts#periodContaining]].
+
+Specified in [[openspec:statistics-and-reports#Statistics period]].
+
+- motivated_by:: [[view#Report]] {weight: primary}
+
+<option outcome="rejected">
+
+Rolling windows (last 7, 30, 90, 365 days), as the old 14/30-day chart: they always fill the chart, but cannot show a past period, and "the last 365 days" is no year a report can be named after.
+
+</option>
+
+<option outcome="rejected">
+
+Saving the period in the settings: more persisted state for a choice that is one click away.
+
+</option>
+
+## Running periods compare the same days
+
+A period that contains today is compared with the same number of days from the start of the period before; a past period with the whole period before, a custom range with as many days directly before it.
+
+[[src/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
+
+Specified in [[openspec:statistics-and-reports#Period summary]].
+
+<option outcome="rejected">
+
+Always comparing with the whole period before: every running period would look like a decline until its last day.
+
+</option>
+
+## One completion day for every figure
+
+A completed task counts on its completion date, and on its date when it has none, in every figure and report; the "My month" heatmap ([[openspec:planning-boards#My month heatmap]]) and the monthly report already did so.
+
+[[src/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
+
+Specified in [[openspec:statistics-and-reports#Completion day]].
+
+<option outcome="rejected">
+
+Ignoring tasks without a completion date everywhere: strictly true, but they would vanish from "My month".
+
+</option>
+
+<option outcome="rejected">
+
+Keeping both rules: a year's total would differ from the sum of its monthly reports.
+
+</option>
+
+<consequence kind="bad">
+
+The date is the planned day, not the day the task was done; the cards, the streak and the daily and weekly reports now count such tasks.
+
+</consequence>
+
+## Repeating tasks count in statistics
+
+The completed copies of repeating tasks count in every total, chart, streak, log and report; only the "Completed by" card has a switch "Include repeating tasks" that leaves them out of its tabs.
+
+Specified in [[openspec:statistics-and-reports#Repeating tasks in the breakdowns]].
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]] {weight: primary}
+
+<option outcome="rejected">
+
+A switch for the whole section: it would contradict the reason the copies exist.
+
+</option>
+
+<option outcome="rejected">
+
+No switch: a daily habit makes its tag and list the top entry and flattens the weekday bars.
+
+</option>
+
+## Charts without a library
+
+Bars, the stacked quadrant bar and both year heatmap layouts are grids of HTML blocks styled in `src/styles/_stats.scss`; the plugin bundles no chart library and draws no SVG.
+
+Specified in [[openspec:statistics-and-reports#Trend chart]], [[openspec:statistics-and-reports#Year heatmap]].
+
+<option outcome="rejected">
+
+A chart library: bundle size and theming work for five charts made of rectangles.
+
+</option>
+
+<option outcome="rejected">
+
+Hand-written SVG: no gain over CSS grids for rectangles, and text in SVG does not follow the theme's font sizes.
+
+</option>
+
+## Two year heatmap layouts
+
+The year heatmap has a "Months" layout (a row per month, the default on every width) and a "Weeks" layout (a column per week) that scrolls sideways inside its card on a narrow screen.
+
+Specified in [[openspec:statistics-and-reports#Year heatmap]].
+
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+<option outcome="rejected">
+
+"Weeks" on desktop and "Months" on phones only: the user asked to choose.
+
+</option>
+
+## Shared filters apply to statistics
+
+The tag and list filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
+
+The board passes [[src/view/filters.ts#matchesFilters]] to [[src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[src/view/context.svelte.ts#ShixuViewContext#filterBy]], like the chips of task rows.
+
+Specified in [[openspec:statistics-and-reports#Statistics filters]], [[openspec:statistics-and-reports#Filtering from the breakdowns]].
+
+- motivated_by:: [[decisions#One view with sections]] {weight: primary}
+
+<option outcome="rejected">
+
+A selector inside "Statistics" with its own state: a filter set on a board would silently not apply to the statistics.
+
+</option>
+
+<consequence kind="bad">
+
+A tag picked in the sidebar no longer jumps from "Statistics" to "All".
+
+</consequence>
+
+## Chart selections narrow the log only
+
+A click on a bar, a heatmap day or a weekday row selects it for the completed log alone, shown as a removable pill in the log card and cleared when the period changes.
+
+The selection is view state ([[src/view/context.svelte.ts#ShixuViewContext#setStatsPeriod]] clears it).
+
+Specified in [[openspec:statistics-and-reports#Log selection]].
+
+<option outcome="rejected">
+
+Jumping to "My month" on the clicked day: it leaves the section and has no place for weeks or weekdays.
+
+</option>
+
+<option outcome="rejected">
+
+A selection that also narrows "Completed by": one click would change three cards, and the period selector already does that job.
+
+</option>

@@ -109,10 +109,20 @@ The section that edits memos: a category column, a memo list and an editor that 
 
 ### Statistics
 
-A read-only dashboard of completions: KPIs, streak, a 14 or 30 day trend, open tasks per quadrant, progress per list and this week's log. All figures count top-level tasks only.
+A read-only dashboard: KPI cards and open tasks per quadrant for the present, then one chosen period with its summary, a chart or year heatmap, "Completed by" and the completed log.
+
+The period is a week, month, quarter, year or custom range, the current month until another is chosen ([[decisions#Calendar periods in statistics]]). The chart has a bar per day, week or month; a year is a heatmap with a "Months" and a "Weeks" layout. "Completed by" has the tabs "Lists", "Tags" and "Weekdays". The tag and list filters of the task boards apply to every figure ([[decisions#Shared filters apply to statistics]]); list and tag rows set them, bars, heatmap days and weekday rows narrow the log ([[decisions#Chart selections narrow the log only]]), and a task in the log opens in the detail drawer. All figures count top-level tasks only, each completed task on its [[decisions#One completion day for every figure|completion day]].
 
 - defines:: [[openspec:statistics-and-reports#KPI cards]]
 - defines:: [[openspec:statistics-and-reports#Trend chart]]
+- defines:: [[openspec:statistics-and-reports#Statistics period]]
+- defines:: [[openspec:statistics-and-reports#Period summary]]
+- defines:: [[openspec:statistics-and-reports#Year heatmap]]
+- defines:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]
+- defines:: [[openspec:statistics-and-reports#Completed log]]
+- defines:: [[openspec:statistics-and-reports#Statistics filters]]
+- defines:: [[openspec:statistics-and-reports#Log selection]]
+- defines:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
 
 ## Sidebar
 
@@ -483,13 +493,16 @@ It counts as the progress bar of "My day" does, in the chosen context, names the
 
 ## Report
 
-A Markdown summary of completed and planned tasks, copied to the clipboard: daily, weekly or monthly. Reports are meant to be pasted into a note.
+A Markdown summary of completed and planned tasks, copied to the clipboard: daily, weekly, monthly or a year in review. Reports are meant to be pasted into a note.
+
+The year in review summarizes a year shown in "Statistics" (totals, streak, best day and month, counts per month, list, tag and weekday) and lists no single tasks. Reports are never filtered.
 
 The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
 
 - defines:: [[openspec:statistics-and-reports#Daily report]]
 - defines:: [[openspec:statistics-and-reports#Weekly report]]
 - defines:: [[openspec:statistics-and-reports#Monthly report]]
+- defines:: [[openspec:statistics-and-reports#Year in review]]
 - defines:: [[openspec:statistics-and-reports#Clipboard failure]]
 
 ## Commands

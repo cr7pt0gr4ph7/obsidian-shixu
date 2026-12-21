@@ -219,7 +219,7 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 
 A `#tag` in a task's line, following Obsidian's tag rules: letters of any script, digits, `_`, `-` and `/`, but not purely numeric. `/` nests tags into a tree.
 
-Tags are stored in the title text and written right after the title. A task matches a tag filter if it or one of its subtasks has the tag.
+Tags are stored in the title text and written right after the title. A task matches a tag filter if it or one of its subtasks has the tag. The tag filter narrows the task boards and the figures of "Statistics" alike.
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
