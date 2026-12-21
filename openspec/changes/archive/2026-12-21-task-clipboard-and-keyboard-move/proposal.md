@@ -62,6 +62,7 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
   "Escape key" gains the pending cut; "Menu buttons for context menus" gives day cards, the days of
   "My month" and quadrants a `⋯` button.
 - `matrix-board`: a new requirement for changing the priority with Alt+↑/↓.
+- `task-lists`: "List menu" gains "Paste".
 
 ## Impact
 
@@ -81,7 +82,7 @@ entry (copy, then paste with the task still selected, already gives a duplicate 
 - Requirements modified: [[openspec:task-rows#Task menu]],
   [[openspec:task-rows#Task menu of a batch selection]],
   [[openspec:main-view#Keyboard shortcuts]], [[openspec:main-view#Escape key]],
-  [[openspec:main-view#Menu buttons for context menus]].
+  [[openspec:main-view#Menu buttons for context menus]], [[openspec:task-lists#List menu]].
 - Requirements that stay as they are and that this change relies on:
   [[openspec:task-operations#Manual order within lists]],
   [[openspec:task-operations#Manual order within a day]],

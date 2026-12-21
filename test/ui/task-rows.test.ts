@@ -384,6 +384,7 @@ describe("task rows", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12 [postponed::7]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu]]
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu items of an open task]]
     it("offers the task actions on right-click of the row or the circle", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });

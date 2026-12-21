@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard]
 ---
 # Task lifecycle
 
@@ -110,6 +110,36 @@ Changing priority by dropping on a matrix quadrant is also a move in this sense:
 - defines:: [[openspec:task-operations#Moving a subtask to a new task]]
 - defines:: [[openspec:matrix-board#Changing priority by drag and drop]]
 
+### Keyboard moves
+
+Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does, and "Move up" and "Move down" in the task menu do the same; see [[decisions#Keyboard moves do what a drop does]].
+
+At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month" and "Schedule" answer with a notice. [[src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[src/store.ts#TaskStore#moveBlock]], [[src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[src/store.ts#TaskStore#batchSetPriority]].
+
+- defines:: [[openspec:task-operations#Moving tasks with the keyboard]]
+- defines:: [[openspec:task-operations#Keyboard moves across cards]]
+- defines:: [[openspec:task-operations#Keyboard moves of subtasks]]
+- defines:: [[openspec:task-operations#Keyboard moves of a batch selection]]
+- defines:: [[openspec:matrix-board#Changing priority with the keyboard]]
+
+## Clipboard
+
+Ctrl/Cmd+X, C and V cut, copy and paste the selected task or the batch selection; the clipboard holds them as task lines of a list file, so they can go into a note and come back.
+
+A copy leaves out the block id, the postponed counter, the manual order and the created date ([[decisions#A copy is a new task]]); [[src/store.ts#clipboardText]] writes it. A cut only marks the rows until the paste moves the tasks ([[decisions#A cut changes nothing until it is pasted]]); Escape, another cut or copy, a changed clipboard or a vanished task ends it. A paste goes right after the selected task, in its card, and the card sets the date, list, flags or hour as a drop there does ([[decisions#Paste lands after the selected task]]); [[src/store.ts#TaskStore#pasteTasks]] does it in one undo step. Text from outside is pasted only when every top-level line has a checkbox ([[src/store.ts#parseClipboardTasks]], [[decisions#Checkbox lines are pasted without a preview]]). The keys go through the view's clipboard events ([[decisions#Clipboard events instead of key handlers]]); the menus and the batch bar use the asynchronous clipboard API, see [[constraints#System clipboard access]].
+
+- defines:: [[openspec:task-clipboard#Copying tasks]]
+- defines:: [[openspec:task-clipboard#Clipboard text of tasks]]
+- defines:: [[openspec:task-clipboard#Cutting tasks]]
+- defines:: [[openspec:task-clipboard#Pasting cut tasks]]
+- defines:: [[openspec:task-clipboard#Pasting copied tasks]]
+- defines:: [[openspec:task-clipboard#Paste target]]
+- defines:: [[openspec:task-clipboard#Paste position]]
+- defines:: [[openspec:task-clipboard#Pasting task lines from outside]]
+- defines:: [[openspec:task-clipboard#Browser clipboard keys kept]]
+- defines:: [[openspec:task-clipboard#Clipboard controls]]
+- defines:: [[openspec:task-clipboard#Clipboard failures]]
+
 ## Deleting a task
 
 Deleting removes the task's lines, subtasks and note included, without asking; undo is the safety net.
@@ -118,7 +148,9 @@ Deleting removes the task's lines, subtasks and note included, without asking; u
 
 ## Batch actions
 
-In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves or deletes them at once, as a single undo step.
+In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
+
+Cut and copy end batch mode as the other actions do; Alt+↑/↓ keep it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
@@ -202,6 +234,10 @@ Up to 30 steps of task changes made in the plugin can be undone. Each step resto
 List management (create, rename, delete), settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]].
 
 The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
+
+A run of keyboard moves of the same tasks is one step: the step keeps the snapshots taken before the first move and gains the files later moves touch ([[decisions#A run of keyboard moves is one undo step]]).
+
+- defines:: [[openspec:task-operations#Undo of keyboard moves]]
 
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]

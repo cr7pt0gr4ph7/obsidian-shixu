@@ -16,6 +16,8 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
 - constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
 - constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
+- constrains:: [[openspec:task-clipboard#Cutting tasks]] {strength: must, note: "a pending cut ends when one of its tasks can no longer be found"}
+- constrains:: [[decisions#A cut changes nothing until it is pasted]] {strength: must}
 
 ## Obsidian tag syntax
 
@@ -57,6 +59,8 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
 - constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "Enter and the arrow keys stay with the input method"}
 - constrains:: [[src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
+- constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must, note: "Alt+↑/↓ are often bound to Move line up/down; the view's Scope claims them"}
+- constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
 
 ## Input method editors
 
@@ -68,6 +72,8 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 - constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
+- constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must}
+- constrains:: [[openspec:task-clipboard#Browser clipboard keys kept]] {strength: must}
 
 ## Obsidian language is read at load
 
@@ -85,6 +91,19 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:inline-add-row#Add task line on phones]] {strength: must}
 - constrains:: [[openspec:main-view#Search problems]] {strength: must, note: "the problem line hangs below the single-row header"}
 - constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "chosen by tap, without hover"}
+- constrains:: [[openspec:task-clipboard#Clipboard controls]] {strength: must, note: "no keys on phones: every clipboard action is a menu entry"}
+- constrains:: [[openspec:task-rows#Task menu]] {strength: must, note: "Move up and Move down are the way to reorder on phones"}
+- constrains:: [[decisions#Paste lands after the selected task]] {strength: must}
+
+## System clipboard access
+
+A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.
+
+Writing is limited the same way outside a `copy` or `cut` event. So the keys go through the clipboard events, and the menu entries and buttons through the asynchronous API, whose refusal is reported instead of hidden.
+
+- constrains:: [[openspec:task-clipboard#Clipboard failures]] {strength: must, source: "Clipboard API"}
+- constrains:: [[openspec:task-clipboard#Clipboard controls]] {strength: must}
+- constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
 
 ## Writes to the vault can be slow
 
