@@ -1,6 +1,6 @@
 <script lang="ts">
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
-  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, WEEKDAYS } from "../../parser/dates";
+  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
@@ -41,7 +41,7 @@
       return {
         d,
         isToday,
-        title: `${WEEKDAYS[dateObj.getDay()]} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
+        title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
         rows,
         open: rows.filter((r) => r.task.status === " ").length,
         dayIds: dayOrderIds(ctx, d, isToday, true),
