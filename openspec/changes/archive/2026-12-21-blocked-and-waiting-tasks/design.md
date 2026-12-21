@@ -59,8 +59,7 @@ with the shortest link text Obsidian resolves.
 A block id is written when a task without one is picked as a blocker: `^` and six lowercase letters
 or digits, unique in the file. No other line changes.
 
-- refines:: [[decisions#Task identity from content]], which rejected ids in every line as clutter.
-  In-memory identity stays as it is.
+- motivated_by:: [[decisions#Task identity from content]] {note: "refines it: ids in every line stay rejected as clutter; in-memory identity stays as it is"}
 
 ### "Blocked" is derived, never stored
 
@@ -117,7 +116,7 @@ be done does not collect "postponed" days for it.
   the shelf.
 - Rejected: moving the date without counting. A third behavior next to "postponed" and "left
   alone", for little gain.
-- refines:: [[decisions#Auto-postpone overdue tasks]]
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {note: "refines it with two more exceptions"}
 - motivated_by:: [[decisions#Shelving keeps the date]]
 
 ### "Waiting" is a field, not a status

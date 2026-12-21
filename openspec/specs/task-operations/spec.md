@@ -215,8 +215,8 @@ whenever the new date is not later than the old one or the task had no date.
 
 With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
 lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
-Shixu view is open, every open task (including subtasks) whose date is before today, except shelved
-tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+Shixu view is open, every open task (including subtasks) whose date is before today, except shelved,
+blocked and waiting tasks (see the capabilities `task-dependencies` and `waiting-for`), SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
 When at least one task was moved, a notice SHALL say how many. This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
@@ -271,6 +271,21 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 #### Scenario: Not undoable
 - **GIVEN** overdue tasks were postponed when the view opened and nothing else was changed
 - **THEN** the header shows no "Undo" button and Ctrl+Z changes nothing
+
+#### Scenario: Blocked task keeps its date
+- **GIVEN** today is 2026-12-05, the open task `- [ ] a ^a1` and the open task `- [ ] b 📅 2026-12-03 [blockedBy::[[Work#^a1]]]` in the list `Work`
+- **WHEN** Obsidian starts
+- **THEN** the line of `b` stays unchanged
+
+#### Scenario: Unblocked task is postponed again
+- **GIVEN** today is 2026-12-05, the completed task `- [x] a ✅ 2026-12-04 ^a1` and the open task `- [ ] b 📅 2026-12-03 [blockedBy::[[Work#^a1]]]` in the list `Work`
+- **WHEN** Obsidian starts
+- **THEN** the line of `b` becomes `- [ ] b 📅 2026-12-05 [postponed::2] [blockedBy::[[Work#^a1]]]`
+
+#### Scenario: Waiting task keeps its date
+- **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03 [waiting::[[Alice]]] [since::2026-12-01]`
+- **WHEN** Obsidian starts
+- **THEN** the line stays unchanged
 
 ### Requirement: Moving tasks between lists
 
