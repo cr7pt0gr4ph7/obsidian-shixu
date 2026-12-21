@@ -724,6 +724,7 @@ describe("settings", () => {
 
   describe("customizations", () => {
     const NAME = "Click selects only one task in batch mode";
+    const ANIMATION = "Animate checking a task";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
     it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
@@ -733,7 +734,7 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, ANIMATION]);
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       const select = t.select(NAME);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
@@ -798,6 +799,65 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
       expect(h.settings.batchClickSelectsOnly).toBe(choice);
       expect(settingsTab(h).select(NAME).value).toBe(choice);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Checking animation on by default]]
+    it("has the described checking animation selector set to On in a new installation", async () => {
+      const h = await setup({ files: {}, rawData: undefined });
+      const t = settingsTab(h);
+      const select = t.select(ANIMATION);
+      expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+        ["on", "On"],
+        ["desktop", "Desktop only"],
+        ["mobile", "Mobile only"],
+        ["off", "Off"],
+      ]);
+      expect(select.value).toBe("on");
+      expect(text(t.setting(ANIMATION).querySelector(".setting-item-description"))).toContain("reduced motion");
+      expect(h.settings.checkingAnimation).toBe("on");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checking animation]]
+    it("completes a checked task at once in the open view after setting the animation to Off, also after a restart", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "list" }, motion: true });
+      const circle = (x: string) => h.$(".sx-circle", h.row(x))!;
+      await h.click(circle("a"));
+      expect(h.lines("Home")[0]).toBe("- [ ] a"); // still animating
+      await h.advance(1000);
+      expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+
+      await h.change(settingsTab(h).select(ANIMATION), "off");
+      expect(h.settings.checkingAnimation).toBe("off");
+      await h.click(circle("b"));
+      expect(h.lines("Home")[1]).toBe("- [x] b ✅ 2026-12-05");
+      expect(h.titles()).toEqual(["c"]); // hidden at once, without the animation
+
+      await h.restart();
+      expect(settingsTab(h).select(ANIMATION).value).toBe("off");
+      await h.click(h.$(".sx-circle", h.row("c"))!);
+      expect(h.lines("Home")[2]).toBe("- [x] c ✅ 2026-12-05");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Checking animation on some devices]]
+    it.each([
+      ["desktop", false, true],
+      ["desktop", true, false],
+      ["mobile", false, false],
+      ["mobile", true, true],
+      ["on", true, true],
+      ["off", false, false],
+    ] as const)("with %s, on a mobile device: %s, checking a task animates: %s", async (choice, mobile, animates) => {
+      const was = Platform.isMobile;
+      Platform.isMobile = mobile;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list", checkingAnimation: choice }, motion: true });
+        await h.click(h.$(".sx-circle", h.row("a"))!);
+        expect(h.lines("Home")[0]).toBe(animates ? "- [ ] a" : "- [x] a ✅ 2026-12-05");
+        await h.advance(1000);
+        expect(h.lines("Home")[0]).toBe("- [x] a ✅ 2026-12-05");
+      } finally {
+        Platform.isMobile = was;
+      }
     });
   });
 

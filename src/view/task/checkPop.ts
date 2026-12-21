@@ -2,8 +2,10 @@
 // (starting while the circle still pops)
 // and the rows below move up into its place; only then is the task completed, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
+import { Platform } from "obsidian";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
+import { platformChoiceApplies } from "../../settings";
 import type { ShixuViewContext } from "../context.svelte";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
@@ -72,13 +74,13 @@ const isOpen = (ctx: ShixuViewContext, id: string) => ctx.store.find(id)?.task.s
 
 /**
  * Toggle a task from its circle. Checking an open task plays the pop, slides `row` (when given) out to the right,
- * closes the gap it leaves and completes the task afterwards. Reopening a task, or any toggle with reduced motion,
- * happens at once. Further clicks while the animation plays are ignored.
+ * closes the gap it leaves and completes the task afterwards. Reopening a task, or any toggle with reduced motion or
+ * with the "checkingAnimation" setting off on this device, happens at once. Further clicks while the animation plays are ignored.
  */
 // @tg: implements:: [[openspec:task-rows#Checking animation]]
 export async function toggleFromCircle(ctx: ShixuViewContext, id: string, row?: HTMLElement) {
   if (popping.has(id)) return;
-  if (!isOpen(ctx, id) || reducedMotion()) {
+  if (!isOpen(ctx, id) || reducedMotion() || !platformChoiceApplies(ctx.store.getSettings().checkingAnimation, Platform.isMobile)) {
     void ctx.store.toggle(id);
     return;
   }
