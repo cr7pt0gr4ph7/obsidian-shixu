@@ -70,8 +70,11 @@ The user set the scope: only a default date and default tags, both in the list f
 5. **The line editor learns to replace a multi-line property and to remove one.** Obsidian's
    Properties editor writes lists in block style (`default-tags:` followed by `  - out` lines). When
    the plugin writes a property it replaces the property's line together with its continuation
-   lines (the following lines that are indented or start with `- `); when a default is cleared it
-   removes them. A frontmatter left without any line is kept as an empty block. Every other line
+   lines (the following lines that are indented or start with `- `), but only when the property's
+   own line holds no value (nothing or a comment after the colon) or starts a block scalar (`|`,
+   `>`), so an indented line after a one-line value stays; when a default is cleared it removes
+   them. A frontmatter left without any line is kept as an empty block (`---` directly followed by
+   `---`), which the reader now also recognizes as frontmatter. Every other line
    stays byte for byte, as [[decisions#List appearance in the frontmatter]] requires.
 6. **"Apply" writes only what the user changed.** The dialog compares each of its four values with
    the value it opened with and passes only the changed ones on. An unchanged automatic color or

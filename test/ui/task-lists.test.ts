@@ -299,10 +299,14 @@ describe("task lists", () => {
       expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("aria-label")).not.toContain("Work");
     });
 
-    // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
-    it("shows a live preview and which lists use each color", async () => {
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Live preview]]
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Colors in use]]
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Cancel the dialog]]
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Open from the list menu]]
+    it("opens from Icon & color in the list menu, shows a live preview and which lists use each color, and keeps the color on Cancel", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Home: "blue", Work: "green" } } });
       await listMenu(h, "Home", "Icon & color");
+      expect(h.modal.titleEl.textContent).toBe("List appearance");
       const m = h.modal.contentEl;
       expect(text(m.querySelector(".sx-appear-name"))).toBe("Home");
       expect(m.querySelector(".sx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
@@ -480,7 +484,8 @@ describe("task lists", () => {
       expect(opened).toHaveLength(1);
       await pick(h, "#2563EB");
       await h.click(h.button("Apply", m(h)));
-      expect(h.file("Work")).toBe('---\nicon: briefcase\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n');
+      // The name-based briefcase icon was not changed, so it is not written
+      expect(h.file("Work")).toBe('---\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n');
       for (const el of [railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!, h.$<HTMLElement>(".sx-circle", h.row("a"))!]) {
         expect(el.style.getPropertyValue("--sx-c")).toBe("#2563eb");
         expect(el.classList).not.toContain("c-blue");
@@ -493,7 +498,7 @@ describe("task lists", () => {
       await openDialog(h, "Work");
       await h.click(m(h).querySelector(".sx-appear-swatch.c-green")!);
       await h.click(h.button("Apply", m(h)));
-      expect(h.file("Work")!.startsWith("---\ncolor: green\nicon: briefcase\n---\n")).toBe(true);
+      expect(h.file("Work")!.startsWith("---\ncolor: green\n---\n")).toBe(true);
       expect(railEntry(h, "Work").querySelector(".sx-list-ic")!.classList).toContain("c-green");
     });
 
@@ -533,7 +538,7 @@ describe("task lists", () => {
       expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
       await h.click(customSwatch(h));
       expect(text(customSwatch(h))).toBe("✓");
-      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]")).toBeNull();
+      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, .sx-appear-colors input[type=text]")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
@@ -735,6 +740,246 @@ describe("task lists", () => {
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] p\n  - [ ] child\n- [ ] other edited\n");
       await h.advance(300);
       expect(h.queryRow("child")).not.toBeNull();
+    });
+  });
+
+  describe("list defaults", () => {
+    const NOW = "2026-12-18T10:00"; // a Friday
+    const dm = (h: Harness) => h.modal.contentEl;
+    const datePills = (h: Harness) => [...dm(h).querySelectorAll<HTMLElement>(".sx-appear-default-date .sx-add-pill")];
+    const pillLabels = (h: Harness) => datePills(h).map((p) => text(p.querySelector(".sx-pill-label")));
+    const selectedDate = (h: Harness) => datePills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
+    const tagsField = (h: Harness) => dm(h).querySelector<HTMLInputElement>(".sx-appear-default-tags")!;
+    const pick = (h: Harness, label: string) => h.click(datePills(h).find((p) => text(p.querySelector(".sx-pill-label")) === label)!);
+    const tasks = (h: Harness) => h.lines("Errands").filter((l) => l.startsWith("- "));
+    const errands = (fm: string) => ({ [`${TASKS}/Errands.md`]: `${fm}# Errands\n` });
+    /** Add a task from the "Add task" line of the list's section in "All" (without the dialog) */
+    async function addInline(h: Harness, name: string, title: string) {
+      const sec = h.$(`.sx-list-section[data-list='${name}']`)!;
+      await h.click(h.$("button.sx-addrow", sec)!);
+      const input = h.$(".sx-addrow-input", sec) as HTMLInputElement;
+      await h.type(input, title);
+      await h.press("Enter", {}, input);
+    }
+
+    describe("in the frontmatter", () => {
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Defaults from the frontmatter]]
+      it("reads default-date: tomorrow and default-tags: [out, errand] from Errands.md", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: tomorrow\ndefault-tags: [out, errand]\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(selectedDate(h)).toEqual(["Tomorrow"]);
+        expect(tagsField(h).value).toBe("#out #errand");
+        await h.click(h.button("Cancel", dm(h)));
+        await addInline(h, "Errands", "Buy stamps");
+        expect(tasks(h)).toEqual(["- [ ] Buy stamps #out #errand 📅 2026-12-19"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Read while the appearance is stored in the settings]]
+      it("reads default-tags while Store list appearance in frontmatter is off", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags: [out]\n---\n"), settings: ALL, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(tagsField(h).value).toBe("#out");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Weekday]]
+      it("gives a new task in a list with default-date: monday the coming Monday, a week ahead on a Monday", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: monday\n---\n"), settings: ALL, now: "2026-12-07T10:00" });
+        await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post 📅 2026-12-14"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Days ahead]]
+      it("reads default-date: In 3 days case-insensitively", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: In 3 days\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post 📅 2026-12-21"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Calendar date is ignored]]
+      it("ignores default-date: 2027-01-01 and leaves the line unchanged", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2027-01-01\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post"]);
+        expect(h.file("Errands")!.startsWith("---\ndefault-date: 2027-01-01\n---\n# Errands\n")).toBe(true);
+        await listMenu(h, "Errands", "Icon & color");
+        expect(selectedDate(h)).toEqual(["None"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Tags as a block list]]
+      it("reads default tags written as a block list", async () => {
+        const h = await setup({ files: errands('---\ndefault-tags:\n  - out\n  - "#errand"\n---\n'), settings: ALL, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(tagsField(h).value).toBe("#out #errand");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Tags as text]]
+      it("reads default tags written as text separated by commas", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags: out, errand\n---\n"), settings: ALL, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(tagsField(h).value).toBe("#out #errand");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Invalid tag is skipped]]
+      it("skips 2026 in default-tags: [out, 2026]", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags: [out, 2026]\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post #out"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Defaults edited outside the plugin]]
+      it("presets tomorrow in the next New task after default-date: today is changed in the editor", async () => {
+        const fm = "---\ndefault-date: today\n---\n# Errands\n";
+        const h = await setup({ files: { [`${TASKS}/Errands.md`]: fm }, settings: ALL, now: NOW });
+        await h.vault.externalModify(`${TASKS}/Errands.md`, fm.replace("today", "tomorrow"));
+        await h.advance(250);
+        await h.click(h.$(".sx-list-section[data-list='Errands'] .sx-sec-add-btn")!);
+        expect(dm(h).querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-19");
+      });
+    });
+
+    describe("writing", () => {
+      async function applyDefaults(h: Harness, name: string, date: string | null, tags: string | null) {
+        await listMenu(h, name, "Icon & color");
+        if (date) await pick(h, date);
+        if (tags !== null) await h.type(tagsField(h), tags);
+        await h.click(h.button("Apply", dm(h)));
+      }
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Defaults in a file without frontmatter]]
+      it("creates the frontmatter with default-date: today and default-tags: [out, errand]", async () => {
+        const h = await setup({ files: { Errands: "" }, settings: FM, now: NOW });
+        await applyDefaults(h, "Errands", "Today", "#out #errand");
+        expect(h.file("Errands")).toBe("---\ndefault-date: today\ndefault-tags: [out, errand]\n---\n# Errands\n\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Other properties are kept with the defaults]]
+      it("appends default-date: tomorrow and keeps the comment, the tags and the color", async () => {
+        const h = await setup({ files: errands("---\n# shopping\ntags: [home]\ncolor: teal\n---\n"), settings: FM, now: NOW });
+        await applyDefaults(h, "Errands", "Tomorrow", null);
+        expect(h.file("Errands")).toBe("---\n# shopping\ntags: [home]\ncolor: teal\ndefault-date: tomorrow\n---\n# Errands\n\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Block list is replaced]]
+      it("replaces a block list of default tags by one line", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags:\n  - out\nicon: star\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        await h.type(tagsField(h), `${tagsField(h).value} #errand`);
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Errands")).toBe("---\ndefault-tags: [out, errand]\nicon: star\n---\n# Errands\n\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Removing a default]]
+      it("removes default-date when None is picked, and default-tags when the input is emptied", async () => {
+        const h = await setup({ files: errands("---\nicon: star\ndefault-date: today\ndefault-tags: [out]\n---\n"), settings: FM, now: NOW });
+        await applyDefaults(h, "Errands", "None", null);
+        expect(h.file("Errands")).toBe("---\nicon: star\ndefault-tags: [out]\n---\n# Errands\n\n");
+        await applyDefaults(h, "Errands", null, "");
+        expect(h.file("Errands")).toBe("---\nicon: star\n---\n# Errands\n\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Written while the appearance is stored in the settings]]
+      it("writes default-tags: [out] into Errands.md and no icon or color while the toggle is off", async () => {
+        const h = await setup({ files: { Errands: "- [ ] a" }, settings: ALL, now: NOW });
+        await applyDefaults(h, "Errands", null, "#out");
+        expect(h.file("Errands")).toBe("---\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] a\n");
+        expect(h.saved.listIcons?.Errands).toBeUndefined();
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Unchanged default is not written]]
+      it("keeps default-date: Friday as it is when only a default tag is added", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: Friday\n---\n"), settings: FM, now: NOW });
+        await applyDefaults(h, "Errands", null, "#out");
+        expect(h.file("Errands")).toBe("---\ndefault-date: Friday\ndefault-tags: [out]\n---\n# Errands\n\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#Writing the list defaults]]
+      it("writes a weekday in lower case, quotes tags YAML would not read as text and uses the configured property names", async () => {
+        const settings = { ...FM, listDefaultDateField: "new-date", listDefaultTagsField: "new-tags" };
+        const h = await setup({ files: errands("---\nnew-date: FRIDAY\n---\n"), settings, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        await pick(h, "Next Monday");
+        await h.type(tagsField(h), "#true, out #Out");
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Errands")).toBe('---\nnew-date: monday\nnew-tags: ["true", out]\n---\n# Errands\n\n');
+      });
+    });
+
+    describe("in the list dialog", () => {
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Section shows the current defaults]]
+      it("shows Tomorrow and #out under New tasks", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: tomorrow\ndefault-tags: [out]\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(text(dm(h).querySelector(".sx-appear-defaults-title"))).toBe("New tasks");
+        expect(pillLabels(h)).toEqual(["None", "Today", "Tomorrow", "In 2 days", "Next Monday"]);
+        expect(selectedDate(h)).toEqual(["Tomorrow"]);
+        expect(tagsField(h).value).toBe("#out");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#No defaults]]
+      it("selects None and leaves Default tags empty for a list without defaults", async () => {
+        const h = await setup({ files: { Home: "" }, settings: FM, now: NOW });
+        await listMenu(h, "Home", "Icon & color");
+        expect(selectedDate(h)).toEqual(["None"]);
+        expect(tagsField(h).value).toBe("");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Date outside the pills]]
+      it("shows default-date: friday as a selected pill Friday after Next Monday and keeps it", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: friday\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        expect(pillLabels(h)).toEqual(["None", "Today", "Tomorrow", "In 2 days", "Next Monday", "Friday"]);
+        expect(selectedDate(h)).toEqual(["Friday"]);
+        await pick(h, "Today");
+        await pick(h, "Friday");
+        await h.click(h.button("Apply", dm(h)));
+        // Unchanged: the file is not written
+        expect(h.file("Errands")).toBe("---\ndefault-date: friday\n---\n# Errands\n");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Tag suggestions for the defaults]]
+      it("suggests #errand when #err is typed in Default tags", async () => {
+        const h = await setup({ files: { Home: "- [ ] x #errand", Errands: "" }, settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Icon & color");
+        await h.type(tagsField(h), "#err");
+        const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
+        expect(items.map((i) => text(i))).toEqual(["#errand"]);
+        await h.click(items[0]);
+        expect(tagsField(h).value.trim()).toBe("#errand");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Cancel keeps the defaults]]
+      it("leaves the file unchanged when the dialog is closed without Apply", async () => {
+        const h = await setup({ files: { Errands: "- [ ] a" }, settings: FM, now: NOW });
+        const before = h.file("Errands");
+        await listMenu(h, "Errands", "Icon & color");
+        await pick(h, "Today");
+        await h.click(h.button("Cancel", dm(h)));
+        expect(h.file("Errands")).toBe(before);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Apply without changes]]
+    it("changes neither the file nor the saved colors and icons when Apply is clicked without changes", async () => {
+      for (const settings of [FM, ALL]) {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings, now: NOW });
+        const before = h.file("Home");
+        const saved = JSON.stringify({ c: h.saved.listColors, i: h.saved.listIcons });
+        await listMenu(h, "Home", "Icon & color");
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Home")).toBe(before);
+        expect(JSON.stringify({ c: h.saved.listColors, i: h.saved.listIcons })).toBe(saved);
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Writing the list appearance#Automatic color is not written]]
+    it("writes only icon: star when the automatic color is kept", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: FM, now: NOW });
+      const auto = h.saved.listColors.Home;
+      await listMenu(h, "Home", "Icon & color");
+      await h.click(dm(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.button("Apply", dm(h)));
+      expect(h.file("Home")).toBe("---\nicon: star\n---\n# Home\n\n- [ ] a\n");
+      expect(railEntry(h, "Home").querySelector(".sx-list-ic")!.classList).toContain(`c-${auto}`);
     });
   });
 });

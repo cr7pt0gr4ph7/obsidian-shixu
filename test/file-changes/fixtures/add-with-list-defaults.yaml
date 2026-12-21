@@ -1,0 +1,44 @@
+# @tg: verifies:: [[openspec:task-file-format#List file layout#Default properties are kept on save]]
+# @tg: verifies:: [[openspec:task-operations#Adding a task#List defaults without the dialog]]
+description: A task added to a list with defaults gets them, and the frontmatter with a block-style list is written back unchanged
+now: 2026-12-18T10:00
+changes:
+  - type: add
+    file: Errands.md
+    data:
+      title: Buy stamps
+files:
+  Errands.md:
+    before: |
+      ---
+      default-date: today
+      default-tags:
+        - out
+        - "#errand"
+      ---
+      # Errands
+
+      - [ ] a
+    after: |
+      ---
+      default-date: today
+      default-tags:
+        - out
+        - "#errand"
+      ---
+      # Errands
+
+      - [ ] a
+      - [ ] Buy stamps #out #errand 📅 2026-12-18
+tasks:
+  before:
+    Errands.md:
+      - title: a
+  after:
+    Errands.md:
+      - title: a
+      - title: Buy stamps
+        due: 2026-12-18
+        tags:
+          - out
+          - errand

@@ -10,6 +10,8 @@
     defaultTag?: string | null;
     /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
     title?: string;
+    /** Opened where tasks have no date ("Unscheduled"): the list's default date is not filled in */
+    noDate?: boolean;
     onDone?: (listName: string) => void;
   }
 </script>
@@ -21,6 +23,7 @@
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import { mergeTags, resolveDefaultDate } from "../../listDefaults";
   import { icon, tooltip } from "../attach";
   import { autoSize } from "../controls/autoSize";
   import ColCount from "../ColCount.svelte";
@@ -35,6 +38,7 @@
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
+  // @tg: implements:: [[openspec:new-task-dialog#List defaults in the dialog]]
   let {
     app,
     store,
@@ -103,7 +107,62 @@
     { label: tr("modal.nextMonday"), val: fmtDate(addDays(nowDate, (8 - nowDate.getDay()) % 7 || 7)) },
     { label: tr("common.noDate"), val: "" },
   ];
-  let due = $state(initial.dateStr ?? "");
+  // svelte-ignore state_referenced_locally
+  let listName = $state(initial.defaultList && store.list(initial.defaultList) ? initial.defaultList : store.lists[0]?.name || "");
+
+  // ---------- Defaults of the list ----------
+
+  // The chosen list's defaults are filled into the date and tags fields like any other value. What was filled in from a
+  // list is remembered, so that choosing another list takes it out again if the user left it as it was.
+  /** The due date filled in from the list's default date, while it is unchanged */
+  let filledDate: string | null = null;
+  /** The tags (without `#`) filled in from the list's default tags */
+  let filledTags: string[] = [];
+
+  const tagKey = (token: string) => token.replace(/^#+/, "").toLowerCase();
+  const tokensOf = (text: string) => text.split(/[\s,，]+/).filter((x) => tagKey(x));
+
+  /** The list's default tags that `text` doesn't have yet (ignoring case) */
+  function missingDefaultTags(name: string, text: string): string[] {
+    const present = tokensOf(text).map(tagKey);
+    return mergeTags(present, store.listDefaults(name).tags).slice(present.length);
+  }
+
+  /** The list's default date as a calendar date, or "" (none, or opened in "Unscheduled") */
+  function defaultDueOf(name: string): string {
+    const date = store.listDefaults(name).date;
+    return date && !initial.noDate ? resolveDefaultDate(date, today()) : "";
+  }
+
+  // svelte-ignore state_referenced_locally
+  const initialTagText = (() => {
+    const context = initial.defaultTag ? `#${initial.defaultTag}` : "";
+    filledTags = missingDefaultTags(listName, context);
+    return [context, ...filledTags.map((t) => `#${t}`)].filter(Boolean).join(" ");
+  })();
+  // svelte-ignore state_referenced_locally
+  const initialDue = initial.dateStr ?? defaultDueOf(listName);
+  if (!initial.dateStr && initialDue) filledDate = initialDue;
+
+  /** Choose another list: take out what the previous list filled in and left unchanged, then fill in the new list's defaults */
+  function chooseList(name: string) {
+    if (name === listName) return;
+    listName = name;
+    if (filledDate && due === filledDate) due = "";
+    filledDate = null;
+    if (!due) {
+      due = defaultDueOf(name);
+      if (due) filledDate = due;
+    }
+    if (tagEl) {
+      const drop = new Set(filledTags.map((t) => t.toLowerCase()));
+      const kept = tokensOf(tagEl.value).filter((x) => !drop.has(tagKey(x)));
+      filledTags = missingDefaultTags(name, kept.join(" "));
+      tagEl.value = [...kept, ...filledTags.map((t) => `#${t}`)].join(" ");
+    }
+  }
+
+  let due = $state(initialDue);
   let start = $state(initial.startDateStr ?? "");
   let time = $state(initial.timeStr || "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
@@ -132,15 +191,13 @@
 
   // ---------- List, repeat, tags ----------
 
-  // svelte-ignore state_referenced_locally
-  let listName = $state(initial.defaultList && store.list(initial.defaultList) ? initial.defaultList : store.lists[0]?.name || "");
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
   let repeat = $state(initial.repeat && REPEATS.includes(initial.repeat) ? initial.repeat : "");
 
   // The list is typed with suggestions of the existing lists and "New list"
   let listSuggest: ListSuggest | null = null;
   const listInput: Attachment<HTMLInputElement> = (el) => {
-    listSuggest = new ListSuggest(app, el, store, { current: () => listName, onPick: (name) => (listName = name) });
+    listSuggest = new ListSuggest(app, el, store, { current: () => listName, onPick: chooseList });
     return () => {
       listSuggest?.close();
       listSuggest = null;
@@ -203,6 +260,8 @@
       status: markDone ? "x" : " ",
       completedAt: markDone ? finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
+      // The fields already show the list's defaults, as the user left them
+      listDefaultsApplied: true,
     });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     initial.onDone?.(list);
@@ -349,7 +408,7 @@
       class="sx-add-field sx-add-tag-inp sx-field-tag"
       type="text"
       placeholder={tr("modal.tagPlaceholder")}
-      value={initial.defaultTag ? `#${initial.defaultTag}` : ""}
+      value={initialTagText}
       bind:this={tagEl}
       {@attach tagInput}
     />

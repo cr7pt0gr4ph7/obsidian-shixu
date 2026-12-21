@@ -36,9 +36,11 @@ It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop on
 
 ### List property names
 
-The names of the frontmatter properties that hold a list's icon and color, on the "Field names" page. They default to `icon` and `color` in every language, are committed when the input is left, and are reset with the field names.
+The names of the frontmatter properties that hold a list's icon, color, default date and default tags, on the "Field names" page.
 
-A name must not contain `:` or a line break, start with `#` or `-`, or equal the other one; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]].
+They default to `icon`, `color`, `default-date` and `default-tags` in every language, are committed when the input is left, and are reset with the field names.
+
+A name must not contain `:` or a line break, start with `#` or `-`, or equal another list property name; otherwise the old name is restored with a notice. Renaming does not rewrite files. See [[data-model#List#List appearance]] and [[data-model#List#List defaults]].
 
 - defines:: [[openspec:settings#List property names]]
 
@@ -46,7 +48,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal the
 
 The toggle "Store list appearance in frontmatter" near the end of "Markdown fields", off by default. It decides whether list colors and icons live in the list files or in the settings only.
 
-Switching it rewrites no file and moves no value. See [[decisions#List appearance in the frontmatter]].
+Switching it rewrites no file and moves no value. It does not cover the list defaults for new tasks, which always live in the list file; its description says so. See [[decisions#List appearance in the frontmatter]] and [[decisions#List defaults in the frontmatter]].
 
 - defines:: [[openspec:settings#Storing the list appearance]]
 

@@ -56,8 +56,8 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
-/** Settings that name the frontmatter properties of a list's icon and color */
-export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField"] as const;
+/** Settings that name the frontmatter properties of a list's icon, color and defaults for new tasks */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listDefaultDateField", "listDefaultTagsField"] as const;
 export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
 
 /** List property names must not break a top-level `name: value` frontmatter line */
@@ -89,6 +89,10 @@ export interface ShixuSettings {
   listIconField: string;
   /** Frontmatter property that holds a list's color */
   listColorField: string;
+  /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday) */
+  listDefaultDateField: string;
+  /** Frontmatter property that holds a list's default tags for new tasks */
+  listDefaultTagsField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   emojiShorthands: boolean;
@@ -152,6 +156,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   },
   listIconField: "icon",
   listColorField: "color",
+  listDefaultDateField: "default-date",
+  listDefaultTagsField: "default-tags",
   storeListAppearanceInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,

@@ -14,6 +14,6 @@ export class ListAppearanceModal extends SvelteModal {
   onOpen() {
     this.contentEl.classList.add("sx-modal", "sx-appear-modal");
     this.titleEl.setText(tr("modal.listAppearance"));
-    this.mountContent(ListAppearance, { store: this.store, listName: this.listName, close: () => this.close() });
+    this.mountContent(ListAppearance, { app: this.app, store: this.store, listName: this.listName, close: () => this.close() });
   }
 }

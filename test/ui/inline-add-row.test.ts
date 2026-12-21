@@ -653,4 +653,29 @@ describe("inline add row", () => {
       expect(getComputedStyle(h.$(".sx-addrow-send")!).display).toBe("none");
     });
   });
+
+  describe("list defaults", () => {
+    const NOW = "2026-12-18T10:00"; // a Friday
+    const ERRANDS = { "Shixu/Tasks/Errands.md": "---\ndefault-date: today\ndefault-tags: [out]\n---\n# Errands\n" };
+    const tasksOf = (h: Harness) => h.lines("Errands").filter((l) => l.startsWith("- "));
+
+    // @tg: verifies:: [[openspec:inline-add-row#Defaults from the card#List defaults]]
+    it("adds Buy stamps from the Errands section with today's date and #out", async () => {
+      const h = await setup({ files: ERRANDS, settings: ALL, now: NOW });
+      await add(h, await openField(h, section(h, "Errands")), "Buy stamps");
+      expect(tasksOf(h)).toEqual(["- [ ] Buy stamps #out 📅 2026-12-18"]);
+    });
+
+    // @tg: verifies:: [[openspec:inline-add-row#Defaults from the card#Day card wins over the default date]]
+    it("adds Buy stamps from the card of 2026-12-21 with that date and #out", async () => {
+      const h = await setup({ files: ERRANDS, settings: { defaultSection: "week" }, now: NOW });
+      h.ctx.lastAddList = "Errands";
+      if (!cards(h).some((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 21"))) await h.click(h.byText(".sx-header button", "›"));
+      const card = cardFor(h, "Dec 21");
+      const input = await openField(h, card);
+      expect(chip(h, card)!.value).toBe("Errands");
+      await add(h, input, "Buy stamps");
+      expect(tasksOf(h)).toEqual(["- [ ] Buy stamps #out 📅 2026-12-21"]);
+    });
+  });
 });

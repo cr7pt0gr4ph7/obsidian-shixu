@@ -47,10 +47,15 @@ The values a new task starts with, taken from where it was created: the shown da
 
 The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
 
+Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its default date when neither the text nor the place gives one and the place is not "Unscheduled", and its default tags, combined ignoring case. The "New task" dialog fills them into its fields, where the user can remove them, and takes out what it filled in when another list is chosen; elsewhere [[src/store.ts#TaskStore#addTask]] applies them. They act once, on new top-level tasks: moving, subtasks, next occurrences, imports and lines typed into the file get none.
+
 - defines:: [[openspec:main-view#Context defaults for new tasks]]
 - defines:: [[openspec:new-task-dialog#Presets from the context]]
 - defines:: [[openspec:matrix-board#New task in a quadrant]]
 - defines:: [[openspec:inline-add-row#Defaults from the card]]
+- defines:: [[openspec:new-task-dialog#List defaults in the dialog]]
+- defines:: [[openspec:task-operations#Adding a task]]
+- defines:: [[openspec:task-operations#List defaults apply to new top-level tasks only]]
 
 ## Editing a task
 

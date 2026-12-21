@@ -22,6 +22,7 @@ Obsidian decides what counts as a tag: `#` at the start or after whitespace, no 
 
 - constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
 - constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+- constrains:: [[openspec:task-lists#List defaults in the frontmatter]] {strength: must, note: "default tags that are not valid tags are skipped"}
 
 ## Tasks plugin task format
 

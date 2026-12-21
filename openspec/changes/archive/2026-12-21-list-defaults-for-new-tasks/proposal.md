@@ -1,6 +1,3 @@
----
-status: deferred
----
 ## Why
 
 Every task of some lists needs the same tag or the same kind of date: each task in "Errands" gets
@@ -39,12 +36,14 @@ list's other properties already live.
 - Order of precedence for a new task: what the user typed in the title, then the place it was
   created (a day card, the selected day, a schedule slot, "Unscheduled"), then the list's default
   date. Tags from all sources are combined.
-- Tasks added without the dialog's fields (the planned inline add row and pasting many tasks) get
-  the list's defaults by the same order.
+- Tasks added without the dialog's fields (the "Add task" line of cards and columns, and the planned
+  pasting of many tasks) get the list's defaults by the same order.
 - Subtasks, tasks moved into the list, the next occurrence of a repeating task, imported tasks and
   lines written in the file by hand are not changed by the defaults.
-- The names of the two properties are configurable under Settings → "Markdown fields", next to the
-  icon and color property names.
+- The names of the two properties are configurable under Settings → "Markdown fields" → "Field
+  names" → "List properties", next to the icon and color property names.
+- Tasks added from the "Add task" line of a card or column get the list's defaults like any task
+  added without the dialog; a day card's date wins over the default date.
 
 ## Capabilities
 
@@ -64,6 +63,7 @@ None.
   "List defaults in the dialog" covers switching the list.
 - `task-operations`: "Adding a task" applies the list's defaults to tasks added without the
   dialog; the new requirement "List defaults apply to new top-level tasks only".
+- `inline-add-row`: "Defaults from the card" includes the list's defaults.
 
 ## Impact
 
@@ -75,8 +75,8 @@ None.
 - Other planned changes: "Project header for a list" renames the dialog to "Details" and adds its
   own section and properties; this change does not rename the dialog and can land before or after
   it. "Automation rules" covers "a task with `#work` goes to the list Work"; rules that pick the
-  list of a new task run first, then the defaults of that list apply once. "Inline add row" and
-  "Paste many tasks" call the same add operation and need no rule of their own.
+  list of a new task run first, then the defaults of that list apply once. The "Add task" line
+  (inline add row) and "Paste many tasks" call the same add operation and need no rule of their own.
 - lat.md sections to update: [[data-model#List#List appearance]], [[data-model#List#List file]],
   [[task-lifecycle#Creating a task#Context defaults]], [[settings#Settings#List property names]],
   [[settings#Settings#Storing the list appearance]], and a new section for the list defaults under
@@ -97,4 +97,4 @@ None.
   [[openspec:settings#Storing the list appearance]],
   [[openspec:task-file-format#List file layout]],
   [[openspec:new-task-dialog#Presets from the context]],
-  [[openspec:task-operations#Adding a task]].
+  [[openspec:task-operations#Adding a task]], [[openspec:inline-add-row#Defaults from the card]].

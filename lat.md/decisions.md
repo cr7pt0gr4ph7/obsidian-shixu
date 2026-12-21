@@ -417,7 +417,7 @@ A color and icon the user applies in "List appearance" are written into the list
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
-The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#setListAppearance]].
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. Code: [[src/store.ts#setFrontmatterProps]], [[src/store.ts#TaskStore#saveListProperties]].
 
 <option outcome="rejected">
 
@@ -453,6 +453,91 @@ Make it opt-in: the setting "Store list appearance in frontmatter" is off by def
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
 - motivated_by:: [[decisions#Ignore own writes when syncing]] {weight: secondary}
+
+## List defaults in the frontmatter
+
+A list's default date and default tags for new tasks live in two properties of its file's frontmatter, `default-date` and `default-tags`, each with a configurable name, and are always read from and written to the file.
+
+The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names), the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[src/listDefaults.ts#parseDefaultDate]], [[src/listDefaults.ts#formatDefaultTags]], [[src/store.ts#TaskStore#listDefaults]].
+
+<option outcome="rejected">
+
+Follow the appearance toggle and keep the defaults in the settings by list name while it is off: two sources again, and defaults lost when a file is renamed outside the plugin, as with [[decisions#List appearance in the settings]].
+
+</option>
+
+<option outcome="rejected">
+
+Disable the dialog's "New tasks" section while the toggle is off: the feature would depend on an unrelated appearance preference.
+
+</option>
+
+<option outcome="rejected">
+
+Use `tags` as the property: that is Obsidian's own property and would tag the list note itself.
+
+</option>
+
+<option outcome="rejected">
+
+Write a relative date as `+2`: YAML reads it as the number 2, which Obsidian's Properties editor shows and rewrites as such. Phrases of quick add were rejected as well, because they depend on the interface language.
+
+</option>
+
+<consequence kind="risk">
+
+A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently; the dialog shows "None" for it and the setting's description lists the accepted values.
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "same line-level edits and one configurable name per property; the opt-in toggle stays limited to icon and color"}
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary}
+- motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
+- motivated_by:: [[constraints#Obsidian tag syntax]] {weight: secondary, note: "entries that are not valid tags are skipped"}
+
+## Apply writes only changed list properties
+
+"Apply" in the list dialog compares the color, icon, default date and default tags with the values the dialog opened with and saves only the changed ones ([[src/store.ts#TaskStore#saveListProperties]]).
+
+An automatic color or a name-based icon is therefore never written into a file just because the user set a default, and "Apply" without changes writes nothing. With the appearance toggle off, a changed color or icon goes to the settings and a changed default to the file; the settings entry of a property is removed only when that property is written to the file.
+
+A property is replaced or removed together with its continuation lines when its own line holds no value (a block list as Obsidian's Properties editor writes it) or starts a block scalar; every other line stays byte for byte.
+
+<option outcome="rejected">
+
+Write color and icon together on every "Apply", as before: setting only a default tag would write an automatic color and icon into the file.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "no file changes without a user action"}
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "its Apply wrote both color and icon; now each property only when changed", since: "openspec change list-defaults-for-new-tasks"}
+
+## List defaults act once at creation
+
+A list's defaults apply only when a top-level task is created in it. The "New task" dialog fills them into its fields as ordinary values the user can change or remove; elsewhere ([[src/store.ts#TaskStore#addTask]]) the store applies them.
+
+Order of precedence: what the title says, then the place (a day card, the selected day, a schedule slot, "Unscheduled" as "no date"), then the list's default date. Tags from all sources are combined ignoring case. Moving a task into the list, subtasks, the next occurrence of a repeating task, imports and lines typed into the file get no defaults, and changing the defaults changes no existing task.
+
+<option outcome="rejected">
+
+Apply the defaults again when the task is saved from the dialog: the user could not opt out for one task.
+
+</option>
+
+<option outcome="rejected">
+
+An explicit `none` date that beats a day card's date: a task created on a day card would vanish from it.
+
+</option>
+
+<consequence kind="good">
+
+When the list is switched in the dialog, it takes out the date and tags it filled in from the previous list if the user left them alone, so a list's defaults never stick to a task in another list.
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "a line read from a file is never rewritten"}
 
 ## Native color picker
 

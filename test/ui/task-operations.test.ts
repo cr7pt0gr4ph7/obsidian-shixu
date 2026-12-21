@@ -1466,4 +1466,105 @@ describe("task operations", () => {
       expect(view.editor.cursor).toBeNull();
     });
   });
+
+  describe("list defaults for new tasks", () => {
+    const NOW = "2026-12-18T10:00"; // a Friday
+    const ALL = { defaultSection: "list" as const };
+    const errands = (fm: string, tasks = "") => ({ [`${TASKS}/Errands.md`]: `${fm}# Errands\n${tasks ? `\n${tasks}\n` : ""}` });
+    const tasksOf = (h: Harness, name: string) => h.lines(name).filter((l) => /^\s*- /.test(l));
+    /** Add `title` from the "Add task" line of a list section or a day card: without the dialog's fields */
+    async function addInline(h: Harness, root: ParentNode, title: string) {
+      await h.click(h.$("button.sx-addrow", root)!);
+      const input = h.$(".sx-addrow-input", root) as HTMLInputElement;
+      await h.type(input, title);
+      await h.press("Enter", {}, input);
+    }
+    const section = (h: Harness, name: string) => h.$(`.sx-list-section[data-list='${name}']`)!;
+
+    describe("adding a task", () => {
+      // @tg: verifies:: [[openspec:task-operations#Adding a task#List defaults without the dialog]]
+      it("appends Buy stamps #out 📅 2026-12-18 to Errands.md", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: today\ndefault-tags: [out]\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, section(h, "Errands"), "Buy stamps");
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #out 📅 2026-12-18"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#Adding a task#Typed date wins over the list default]]
+      it("saves Buy stamps tomorrow with the date 2026-12-19", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: today\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, section(h, "Errands"), "Buy stamps tomorrow");
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps 📅 2026-12-19"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#Adding a task#Context date wins over the list default]]
+      it("saves the date of the day card 2026-12-22 and the tag #out", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: today\ndefault-tags: [out]\n---\n"), settings: { defaultSection: "week" }, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        const find = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 22"));
+        if (!find()) await h.click(h.byText(".sx-header button", "›"));
+        await addInline(h, find()!, "Buy stamps");
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #out 📅 2026-12-22"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#Adding a task#Default tag already typed]]
+      it("keeps #Out as typed and adds #errand", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags: [out, errand]\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, section(h, "Errands"), "Buy stamps #Out");
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #Out #errand"]);
+      });
+    });
+
+    describe("top-level tasks only", () => {
+      const DEFAULTS = "---\ndefault-date: today\ndefault-tags: [out]\n---\n";
+
+      // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Moved task keeps its values]]
+      it("keeps Call Anna #family as it is when moved into Errands", async () => {
+        const h = await setup({ files: { ...errands(DEFAULTS), Home: "- [ ] Call Anna #family" }, settings: ALL, now: NOW });
+        await h.contextmenu(line(h.row("Call Anna")));
+        await h.chooseMenu("Move to list", "Errands");
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Call Anna #family"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Subtask gets no defaults]]
+      it("writes the subtask Milk without a date and a tag", async () => {
+        const h = await setup({ files: errands(DEFAULTS, "- [ ] Shopping"), settings: ALL, now: NOW });
+        const drawer = await openDrawer(h, "Shopping");
+        const toggle = h.$(".sx-collapse-toggle", drawer)!;
+        if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
+        const input = h.$('[data-focus-key="sub-add"]', drawer) as HTMLInputElement;
+        await h.type(input, "Milk");
+        await h.press("Enter", {}, input);
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Shopping", "  - [ ] Milk"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Line written in the file]]
+      it("shows Post office typed into Errands.md without #out and leaves the file alone", async () => {
+        const content = `${DEFAULTS}# Errands\n\n- [ ] Post office\n`;
+        const h = await setup({ files: errands(DEFAULTS), settings: ALL, now: NOW });
+        await h.vault.externalModify(`${TASKS}/Errands.md`, content);
+        await h.advance(250);
+        expect(h.$$(".sx-task-tag", h.row("Post office"))).toHaveLength(0);
+        expect(h.store.lists.find((l) => l.name === "Errands")!.tasks[0].tags).toEqual([]);
+        await h.advance(1000);
+        expect(h.file("Errands")).toBe(content);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Next occurrence keeps the copied values]]
+      it("creates the next occurrence of Water plants without #out", async () => {
+        const h = await setup({ files: errands("---\ndefault-tags: [out]\n---\n", "- [ ] Water plants 📅 2026-12-18 🔁 every week"), settings: ALL, now: NOW });
+        await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+        expect(tasksOf(h, "Errands")).toEqual(["- [x] Water plants 📅 2026-12-18 🔁 every week ✅ 2026-12-18", "- [ ] Water plants 📅 2026-12-25 🔁 every week"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Changing the defaults keeps existing tasks]]
+      it("leaves - [ ] Buy stamps unchanged when the default tag #out is applied", async () => {
+        const h = await setup({ files: { Errands: "- [ ] Buy stamps" }, settings: ALL, now: NOW });
+        await h.contextmenu(h.$('.sx-rail-lists [data-rail-key="lists:list:Errands"]')!);
+        await h.chooseMenu("Icon & color");
+        await h.type(h.modal.contentEl.querySelector(".sx-appear-default-tags") as HTMLInputElement, "#out");
+        await h.click(h.button("Apply", h.modal.contentEl));
+        expect(h.file("Errands")).toBe("---\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] Buy stamps\n");
+      });
+    });
+  });
 });

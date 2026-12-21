@@ -286,22 +286,31 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
-    it("also restores the list property names icon and color", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon", listColorField: "shixu-color" } });
+    it("also restores the list property names icon, color, default-date and default-tags", async () => {
+      const settings = { listIconField: "shixu-icon", listColorField: "shixu-color", listDefaultDateField: "d", listDefaultTagsField: "t" };
+      const h = await setup({ files: { Home: "" }, settings });
       const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("icon");
+      expect(h.modal.contentEl.textContent).toContain("default-tags");
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
-      expect(h.saved).toMatchObject({ listIconField: "icon", listColorField: "color" });
+      expect(h.saved).toMatchObject({ listIconField: "icon", listColorField: "color", listDefaultDateField: "default-date", listDefaultTagsField: "default-tags" });
       expect(t.input("List icon property").value).toBe("icon");
       expect(t.input("List color property").value).toBe("color");
+      expect(t.input("List default date property").value).toBe("default-date");
+      expect(t.input("List default tags property").value).toBe("default-tags");
     });
 
-    // @tg: verifies:: [[openspec:settings#Markdown field settings]]
-    it("has inputs for the list icon and color properties, each describing its default", async () => {
+    // @tg: verifies:: [[openspec:settings#Markdown field settings#List property inputs]]
+    it("has inputs for the list icon, color, default date and default tags properties, each describing its default", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property"]);
+      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property", "List default date property", "List default tags property"]);
+      expect(t.input("List default date property").value).toBe("default-date");
+      expect(t.input("List default tags property").value).toBe("default-tags");
+      const codes = [...t.setting("List default date property").querySelectorAll(".setting-item-description code")].map((c) => c.textContent);
+      expect(codes).toEqual(expect.arrayContaining(["today", "tomorrow", "in N days", "monday", "default-date"]));
+      expect(text(t.setting("List default tags property").querySelector(".setting-item-description"))).toContain("Default: default-tags.");
       expect(t.input("List icon property").value).toBe("icon");
       expect(t.input("List color property").value).toBe("color");
       expect(text(t.setting("List icon property").querySelector(".setting-item-description"))).toContain("Default: icon.");
@@ -426,6 +435,34 @@ describe("settings", () => {
       expect(h.settings.listColorField).toBe("color");
     });
 
+    // @tg: verifies:: [[openspec:settings#List property names#Rename the default tags property]]
+    it("stops reading default-tags: [out] after renaming the default tags property to task-tags, without changing the file", async () => {
+      const content = "---\ndefault-tags: [out]\n---\n# Errands\n";
+      const h = await setup({ files: { [`${TASKS}/Errands.md`]: content }, settings: { defaultSection: "list" } });
+      expect(h.store.listDefaults("Errands").tags).toEqual(["out"]);
+      const writes = h.vault.writes.length;
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("List default tags property"), "task-tags");
+      expect(h.saved.listDefaultTagsField).toBe("task-tags");
+      await h.click(h.$(".sx-list-section[data-list='Errands'] .sx-sec-add-btn")!);
+      expect((h.modal.contentEl.querySelector(".sx-add-tag-inp") as HTMLInputElement).value).toBe("");
+      expect(h.file("Errands")).toBe(content);
+      expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:settings#List property names#Default date name used by another property]]
+    it("rejects color as the default date property name with a notice and keeps default-date", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Field names");
+      await h.change(t.input("List default date property"), "color");
+      expect(h.notices.at(-1)).toBe(INVALID);
+      expect(t.input("List default date property").value).toBe("default-date");
+      expect(h.settings.listDefaultDateField).toBe("default-date");
+      await h.change(t.input("List default tags property"), "Default-Date");
+      expect(h.notices.at(-1)).toBe(INVALID);
+      expect(h.settings.listDefaultTagsField).toBe("default-tags");
+    });
+
     // @tg: verifies:: [[openspec:settings#List property names]]
     it.each(["a:b", "#icon", "-icon"])("rejects the icon property name %s with a notice and restores the previous value", async (bad) => {
       const h = await setup({ files: { Home: "" }, settings: { listIconField: "shixu-icon" } });
@@ -457,7 +494,7 @@ describe("settings", () => {
         expect(h.settings).toMatchObject({ listIconField: "icon", listColorField: "color" });
       });
       const h = await setup({ files: { Home: "" }, rawData: { folder: TASKS, listColors: { Home: "rose" } } });
-      expect(h.settings).toMatchObject({ listIconField: "icon", listColorField: "color" });
+      expect(h.settings).toMatchObject({ listIconField: "icon", listColorField: "color", listDefaultDateField: "default-date", listDefaultTagsField: "default-tags" });
     });
   });
 
@@ -482,6 +519,16 @@ describe("settings", () => {
       expect(h.file("Home")).toBe(before);
       expect(ic(h, "Home").classList).toContain("c-teal");
       expect(ic(h, "Home").getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance#Defaults are not covered]]
+    it("reads default-date: today from Work.md while the toggle is off, and says so in its description", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\ndefault-date: today\n---\n# Work\n" }, settings: { defaultSection: "list" } });
+      const t = settingsTab(h);
+      expect(t.toggle(TOGGLE).checked).toBe(false);
+      expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("defaults for new tasks (default-date, default-tags) are always kept in the list file");
+      await h.click(h.$(".sx-list-section[data-list='Work'] .sx-sec-add-btn")!);
+      expect(h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-05");
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Frontmatter ignored while off]]
