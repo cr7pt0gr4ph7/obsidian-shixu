@@ -447,7 +447,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
       tr("common.listSeparator")
     );
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
@@ -456,6 +456,9 @@ export class ShixuSettingTab extends PluginSettingTab {
       { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
       { key: "postponed", name: tr("settings.fieldPostponed"), desc: trHtml("settings.fieldPostponedDesc") },
       { key: "order", name: tr("settings.fieldOrder"), desc: trHtml("settings.fieldOrderDesc") },
+      { key: "blockedBy", name: tr("settings.fieldBlockedBy"), desc: trHtml("settings.fieldBlockedByDesc") },
+      { key: "waiting", name: tr("settings.fieldWaiting"), desc: trHtml("settings.fieldWaitingDesc") },
+      { key: "since", name: tr("settings.fieldSince"), desc: trHtml("settings.fieldSinceDesc") },
       { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
     ];
     const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [

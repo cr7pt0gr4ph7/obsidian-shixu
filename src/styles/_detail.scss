@@ -693,3 +693,58 @@
     cursor: default;
   }
 }
+
+// "Blocked by", "Blocks" and "Waiting for" in the drawer: chips that open what they name, with a remove button
+.sx-detail .sx-detail-deps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.sx-detail .sx-dep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--sx-primary);
+  max-width: 100%;
+  .sx-dep-chip-label {
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &.is-done .sx-dep-chip-label {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+  &.is-unknown {
+    background: var(--background-modifier-hover);
+    color: var(--text-muted);
+    .sx-dep-chip-label {
+      cursor: default;
+    }
+  }
+  &.sx-person-chip:not(.has-note) .sx-dep-chip-label {
+    cursor: default;
+  }
+}
+
+.sx-detail .sx-dep-chip-note {
+  font-size: 10.5px;
+  color: var(--text-error);
+}
+
+.sx-detail .sx-waiting-since {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  .sx-since-input {
+    flex: 0 1 auto;
+  }
+}

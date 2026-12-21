@@ -50,6 +50,7 @@ export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean 
       return !kanban;
     case "single-list":
     case "unscheduled":
+    case "waiting":
     case "day":
     case "week":
       return true;

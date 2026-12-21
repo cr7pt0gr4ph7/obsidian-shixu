@@ -20,6 +20,7 @@
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import TaskDeps from "./TaskDeps.svelte";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { goalChips } from "../goalChips";
   import type { GoalSuggest } from "../suggest/goal";
@@ -683,6 +684,8 @@
         onSuggest={registerModEnter}
       />
     </div>
+
+    <TaskDeps {ctx} {list} {task} />
   </div>
 
   <div class="sx-detail-btns">

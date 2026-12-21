@@ -1,4 +1,4 @@
-import { Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, setTooltip } from "obsidian";
+import { EventRef, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
@@ -90,6 +90,22 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
 
+    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:56f06a359b3f"}
+    this.registerEvent(
+      this.store.on("unblocked", (titles: string[]) =>
+        new Notice(titles.length === 1 ? tr("common.unblockedOne", { title: titles[0] }) : tr("common.unblockedMany", { count: titles.length }))
+      )
+    );
+    // A note outside the lists that a blocker link leads into changed: its task may be completed or reopened now
+    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:56f06a359b3f"}
+    const metadataCache = (this.app as { metadataCache?: { on?(name: "changed", cb: (file: TAbstractFile) => unknown): EventRef } }).metadataCache;
+    if (metadataCache?.on) {
+      this.registerEvent(
+        metadataCache.on("changed", (file) => {
+          if (this.store.deps.noteChanged(file.path)) this.store.trigger("update");
+        })
+      );
+    }
     this.apiHandle = createApi(this);
     this.api = this.apiHandle.api;
 

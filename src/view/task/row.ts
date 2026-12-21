@@ -28,6 +28,9 @@ import {
   setShelved,
   toggleComplete,
 } from "./actions";
+import { isWaiting } from "../../dependencies";
+import { BlockedByModal, WaitingForModal } from "../modals/dependencies";
+import { samePerson } from "./waiting";
 import { copyToClipboard, pasteFromClipboard } from "./clipboard";
 import { menuMoves, moveSelection } from "./keyMove";
 import { menuShortcut } from "../widgets";
@@ -149,6 +152,31 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   ctx.addTaskMenuItems(menu, t);
 
   menu.addSeparator();
+  // Blockers and waiting for people (open tasks only)
+  // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]] {reviewed: "fp:b966b4c17d91"}
+  // @tg: implements:: [[openspec:waiting-for#Marking a task as waiting]] {reviewed: "fp:b966b4c17d91"}
+  // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]] {reviewed: "fp:b966b4c17d91"}
+  if (t.status === " ") {
+    menu.addItem((m) => m.setTitle(tr("view.blockedByMenu")).setIcon("lock").onClick(() => new BlockedByModal(ctx.app, ctx.store, t.id).open()));
+    menu.addItem((m) => m.setTitle(tr("view.waitingForMenu")).setIcon("hourglass").onClick(() => openWaitingFor(ctx, t.id)));
+    if (isWaiting(t)) {
+      menu.addItem((m) => {
+        m.setTitle(tr("view.followUp")).setIcon("calendar-clock");
+        const sub = (m as SubmenuCapableItem).setSubmenu?.();
+        if (sub) {
+          for (const [label, days] of [
+            [tr("common.today"), 0],
+            [tr("common.tomorrow"), 1],
+            [tr("view.nextWeek"), 7],
+          ] as const) {
+            sub.addItem((s: MenuItem) => s.setTitle(label).onClick(() => void ctx.store.followUp(t.id, daysFromToday(days))));
+          }
+        }
+      });
+      menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
+    }
+    menu.addSeparator();
+  }
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => ctx.selectTask(t.id)));
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
@@ -243,6 +271,18 @@ function addGoalsSubmenu(ctx: TaskHost, menu: Menu, t: TaskNode, list: ListInfo)
         })
     );
   });
+}
+
+/** "Waiting for…": ask for a person and let the task wait for them */
+export function openWaitingFor(ctx: TaskHost, id: string) {
+  new WaitingForModal(ctx.app, ctx.store, id, (entry) => void addPerson(ctx, id, entry)).open();
+}
+
+/** Let the task `id` wait for the person `entry` too, unless it waits for them already */
+export async function addPerson(ctx: TaskHost, id: string, entry: string) {
+  const hit = ctx.store.find(id);
+  if (!hit) return;
+  await ctx.store.addWaiting(id, entry, (a, b) => samePerson(ctx, hit.list, a, b));
 }
 
 /** The entries of a task's menu that need the Shixu view: moving it up or down, and cut, copy and paste */

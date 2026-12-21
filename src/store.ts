@@ -10,6 +10,7 @@ import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, g
 import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { WriteActivity } from "./writeActivity";
+import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -31,6 +32,12 @@ export interface TaskNode {
   order: number | null;
   tags: string[];
   note: string[];
+  /** Links to the tasks this task is blocked by, as written without the brackets (`Work#^inv1`, `Lists/Work#^inv1|Send invoice`) */
+  blockedBy: string[];
+  /** The people this task waits for, each as written: a wikilink (`[[Alice]]`) or a plain name (`Bob`) */
+  waiting: string[];
+  /** The day since when the task waits (`[since::2026-12-10]`); only read next to a waiting field that names a person */
+  since: string | null;
   /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
   blockId?: string;
   /** Goal links of the line, as the text inside each wikilink (`Ship v2`, `Goals/2027/Read 12 books|Books`), in their order */
@@ -138,15 +145,59 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/ };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
  * for another field. A configured name is thus only ever read as its own field, so every line read back means what was written.
  */
 // @tg: implements:: [[decisions#Configured field names shadow built-in names]] {reviewed: "fp:46de5c5dac29"}
+// @tg: implements:: [[openspec:task-dependencies#Blocked-by field name]] {reviewed: "fp:46de5c5dac29"}
+// @tg: implements:: [[openspec:waiting-for#Waiting field names]] {reviewed: "fp:46de5c5dac29"}
 export function recognizedFieldNames(key: (typeof NAMED_FIELDS)[number]): string[] {
   return recognizedNames(fieldNames, key);
+}
+
+/** A wikilink `[[target|alias]]` in a field value or after `⛔` */
+const WIKILINK_SRC = "\\[\\[[^\\[\\]\\n]+\\]\\]";
+
+/** `⛔` (with or without the variation selector) followed by a link, once per blocker */
+const BLOCKER_EMOJI_RE = /\s*\u26D4\uFE0F?\s*\[\[([^[\]\n]+)\]\]/gu;
+export const EMOJI_BLOCKED_BY = "⛔";
+
+/**
+ * The comma-separated parts of a field value, ignoring commas inside wikilinks (an alias may contain one), each trimmed;
+ * empty parts are dropped
+ */
+export function splitFieldList(value: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (let i = 0; i < value.length; i++) {
+    const two = value.slice(i, i + 2);
+    if (two === "[[") {
+      depth++;
+      cur += two;
+      i++;
+    } else if (two === "]]" && depth > 0) {
+      depth--;
+      cur += two;
+      i++;
+    } else if (value[i] === "," && depth === 0) {
+      out.push(cur);
+      cur = "";
+    } else {
+      cur += value[i];
+    }
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+}
+
+/** The inner text of a wikilink (`[[a|b]]` → `a|b`), or null for text that is not a single wikilink */
+export function wikilinkInner(text: string): string | null {
+  const m = /^\[\[([^[\]\n]+)\]\]$/.exec(text.trim());
+  return m ? m[1] : null;
 }
 
 function buildFieldRegexes() {
@@ -160,6 +211,11 @@ function buildFieldRegexes() {
     order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
     // The value: text without brackets and wikilinks, e.g. `[[Ship v2]]`, `[[A]], [[B]]` or `Ship v2`
     goal: new RegExp(`\\[(?:${names("goal")})::((?:[^\\[\\]]|\\[\\[[^\\[\\]]*\\]\\])*)\\]`, "gi"),
+    // One field with one or more links, separated by commas
+    blockedBy: new RegExp(`\\s*\\[(?:${names("blockedBy")})::\\s*(${WIKILINK_SRC}(?:\\s*,\\s*${WIKILINK_SRC})*)\\s*,?\\s*\\]`, "giu"),
+    // Plain text and wikilinks (whose alias may hold `]`-free text), up to the field's closing bracket
+    waiting: new RegExp(`\\s*\\[(?:${names("waiting")})::((?:[^\\[\\]]|${WIKILINK_SRC})*)\\]`, "iu"),
+    since: new RegExp(`\\s*\\[(?:${names("since")})::\\s*(\\d{4}-\\d{1,2}-\\d{1,2})\\s*\\]`, "i"),
   };
 }
 buildFieldRegexes();
@@ -268,6 +324,9 @@ export function blankNode(): TaskNode {
     order: null,
     tags: [],
     note: [],
+    blockedBy: [],
+    waiting: [],
+    since: null,
     goals: [],
     children: [],
     id: nextUid(),
@@ -441,6 +500,11 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 // @tg: implements:: [[openspec:task-file-format#Attribute value formats]] {reviewed: "fp:4f1683a0964f"}
 // @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]] {reviewed: "fp:4f1683a0964f"}
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
+// @tg: implements:: [[openspec:task-dependencies#Blocked-by links in a task line]] {reviewed: "fp:0ed15f9d74aa"}
+// @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:0ed15f9d74aa"}
+// @tg: implements:: [[decisions#Blockers as Obsidian block links]] {reviewed: "fp:0ed15f9d74aa"}
+// @tg: implements:: [[decisions#Two written forms of blockers]] {reviewed: "fp:0ed15f9d74aa"}
+// @tg: implements:: [[decisions#Waiting is a field, not a status]] {reviewed: "fp:0ed15f9d74aa"}
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -522,13 +586,43 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(rmStd[0], "");
   } else {
     // A custom rule runs up to the next attribute marker or tag; the tag stays in the line to be read as a tag
-    const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌[]+)/u.exec(rest);
+    const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌⛔[]+)/u.exec(rest);
     if (rmFallback) {
       const tagAt = firstTagIndex(rmFallback[1]);
       const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
       const tail = tagAt < 0 ? "" : rmFallback[1].slice(tagAt);
       node.repeat = rule.trim();
       rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
+    }
+  }
+
+  // Blockers: `[blockedBy::[[a]], [[b]]]` fields and `⛔[[a]]` links, in both forms on one line; a link named twice counts once.
+  // A `⛔` not followed by a link (the Tasks plugin's `⛔ abc123`) stays in the title
+  const blockers: string[] = [];
+  rest = rest.replace(fieldRe.blockedBy, (_all, value: string) => {
+    for (const part of splitFieldList(value)) {
+      const inner = wikilinkInner(part);
+      if (inner) blockers.push(inner);
+    }
+    return "";
+  });
+  rest = rest.replace(BLOCKER_EMOJI_RE, (_all, inner: string) => {
+    blockers.push(inner);
+    return "";
+  });
+  node.blockedBy = uniq(blockers);
+
+  // Waiting: a field naming at least one person; the since date only next to it, so fields of the user's own with these names stay
+  const wm = fieldRe.waiting.exec(rest);
+  const people = wm ? splitFieldList(wm[1]) : [];
+  if (wm && people.length) {
+    node.waiting = uniq(people.map((p) => (wikilinkInner(p) !== null ? `[[${wikilinkInner(p)}]]` : p)));
+    rest = rest.replace(wm[0], "");
+    const sm2 = fieldRe.since.exec(rest);
+    if (sm2) {
+      const p = sm2[1].split("-");
+      node.since = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
+      rest = rest.replace(sm2[0], "");
     }
   }
 
@@ -637,6 +731,8 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
 // @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
+// @tg: implements:: [[openspec:task-dependencies#Writing blocked-by links]] {reviewed: "fp:6277ba992c08"}
+// @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -655,6 +751,13 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
+  if (t.blockedBy?.length) {
+    s += emojiShorthands ? t.blockedBy.map((l) => ` ${EMOJI_BLOCKED_BY}[[${l}]]`).join("") : ` [${fieldNames.blockedBy}::${t.blockedBy.map((l) => `[[${l}]]`).join(", ")}]`;
+  }
+  if (t.waiting?.length) {
+    s += ` [${fieldNames.waiting}::${t.waiting.join(", ")}]`;
+    if (t.since) s += ` [${fieldNames.since}::${t.since}]`;
+  }
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
@@ -1309,6 +1412,8 @@ export class TaskStore extends Events {
   private unsavedUndo = new Map<string, UndoEntry[]>();
   /** Completed tasks still shown as open, by id */
   private held = new Map<string, HeldCompletion>();
+  /** Blocked tasks and their blockers, recomputed after every update */
+  readonly deps: DependencyIndex = new DependencyIndex(this);
   /**
    * Counts changes of the tasks and lists: every save of a list and every read that found the files changed. Listeners
    * of `"update"` compare it to tell changes of the tasks from redraws (see the plugin API's change event)
@@ -1317,6 +1422,81 @@ export class TaskStore extends Events {
 
   constructor(public app: App, public getSettings: () => ShixuSettings) {
     super();
+  }
+
+  /** Every update may change which tasks are blocked */
+  trigger(name: string, ...data: unknown[]): void {
+    if (name === "update") this.deps.invalidate();
+    super.trigger(name, ...data);
+  }
+
+  /**
+   * Run an action that completes, fails or deletes tasks, then tell (`"unblocked"` with their titles) which open tasks
+   * it unblocked: tasks blocked before that are open and no longer blocked after
+   */
+  // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]]
+  private async reportUnblocked<T>(action: () => Promise<T>): Promise<T> {
+    this.deps.invalidate();
+    const before = this.deps.blockedIds();
+    const result = await action();
+    this.deps.invalidate();
+    const after = this.deps.blockedIds();
+    const titles: string[] = [];
+    for (const id of before) {
+      if (after.has(id)) continue;
+      const hit = this.find(id);
+      if (hit && hit.task.status === " ") titles.push(hit.task.title);
+    }
+    if (titles.length) this.trigger("unblocked", titles);
+    return result;
+  }
+
+  /**
+   * Links in the lists to the block ids of `subtrees` (tasks with their subtasks) in `from`: the lists that hold them,
+   * and a function that removes them (`to` null, the tasks are deleted) or points them at the list `to` (the tasks
+   * move there). Collect before the change, so the undo step can take in every list it touches.
+   */
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  private blockerLinksTo(subtrees: TaskNode[], from: ListInfo, to: ListInfo | null): { lists: ListInfo[]; apply: () => void } {
+    const ids = new Set<string>();
+    walkTasks(subtrees, (t) => {
+      if (t.blockId) ids.add(t.blockId.toLowerCase());
+    });
+    const fixes: { list: ListInfo; task: TaskNode }[] = [];
+    if (ids.size) {
+      for (const l of this.lists) {
+        walkTasks(l.tasks, (t) => {
+          if (t.blockedBy?.some((link) => this.linksInto(link, l, from, ids))) fixes.push({ list: l, task: t });
+        });
+      }
+    }
+    return {
+      lists: [...new Set(fixes.map((f) => f.list))],
+      apply: () => {
+        for (const { list, task } of fixes) {
+          const next: string[] = [];
+          for (const link of task.blockedBy) {
+            if (!this.linksInto(link, list, from, ids)) next.push(link);
+            else if (to) {
+              const p = parseLink(link);
+              next.push(`${this.deps.linkText(to.path, list.path)}#^${p.block}${p.alias ? `|${p.alias}` : ""}`);
+            }
+          }
+          task.blockedBy = [...new Set(next)];
+        }
+      },
+    };
+  }
+
+  /** Whether a blocker link written in `source` leads to one of the block ids `ids` in the list `target` */
+  private linksInto(link: string, source: ListInfo, target: ListInfo, ids: Set<string>): boolean {
+    const p = parseLink(link);
+    return !!p.block && ids.has(p.block.toLowerCase()) && this.deps.resolvePath(p.path, source.path) === target.path;
+  }
+
+  /** Whether a task is blocked or waiting, which keeps it out of automatic postponing */
+  private onHold(t: TaskNode): boolean {
+    return isWaiting(t) || this.deps.isBlocked(t);
   }
 
   /** Group of the change being started, see `groupUndo` */
@@ -1924,14 +2104,16 @@ export class TaskStore extends Events {
   }
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
+  // @tg: implements:: [[decisions#Blocked and waiting tasks keep their date]]
   async applyAutoPostpone(): Promise<number> {
     this.releaseHolds();
     const now = today();
     let totalCount = 0;
+    this.deps.invalidate();
     for (const l of this.lists) {
       let changed = false;
       walkTasks(l.tasks, (t) => {
-        if (t.status === " " && !t.shelved && t.due && t.due < now) {
+        if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t)) {
           const days = overdueDays(t.due, now);
           t.postponed = (t.postponed || 0) + days;
           t.due = now;
@@ -2474,6 +2656,10 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
   async toggle(id: string, fail = false, completedAt?: string, holdOpenMs?: number) {
+    return this.reportUnblocked(() => this.toggleTask(id, fail, completedAt, holdOpenMs));
+  }
+
+  private async toggleTask(id: string, fail: boolean, completedAt?: string, holdOpenMs?: number) {
     // A held task is completed already, though shown as open: toggling it (e.g. from its menu) only shows that
     if (this.held.has(id)) {
       this.releaseHold(id);
@@ -2513,13 +2699,19 @@ export class TaskStore extends Events {
   }
 
   // @tg: implements:: [[openspec:task-operations#Deleting tasks]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async remove(id: string) {
     this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return;
-    this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list]);
-    removeTask(hit.list.tasks, id);
-    await this.persist(hit.list);
+    await this.reportUnblocked(async () => {
+      const links = this.blockerLinksTo([hit.task], hit.list, null);
+      this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list, ...links.lists]);
+      removeTask(hit.list.tasks, id);
+      links.apply();
+      for (const l of links.lists) if (l !== hit.list) await this.persist(l, false);
+      await this.persist(hit.list);
+    });
   }
 
   /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
@@ -2556,14 +2748,17 @@ export class TaskStore extends Events {
       if (last && last.id === id) return id;
     }
 
+    const links = target === hit.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target);
     this.pushUndo(
       target === hit.list
         ? tr("undo.reorder", { title: hit.task.title })
         : tr("undo.move", { title: hit.task.title, targetName }),
-      [hit.list, target]
+      [hit.list, target, ...links.lists]
     );
     const detached = detachTask(hit.list.tasks, id);
     if (!detached) return null;
+    links.apply();
+    for (const l of links.lists) if (l !== hit.list && l !== target) await this.persist(l, false);
 
     if (beforeTaskId) {
       const idx = target.tasks.findIndex((x) => x.id === beforeTaskId);
@@ -2613,12 +2808,15 @@ export class TaskStore extends Events {
       if (beforeId ? next?.id === beforeId : i === siblings.length - 1) return false;
     }
 
+    const links = hit.list === target.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target.list);
     this.pushUndo(
       from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
-      [hit.list, target.list]
+      [hit.list, target.list, ...links.lists]
     );
     const detached = detachTask(hit.list.tasks, id);
     if (!detached) return false;
+    links.apply();
+    for (const l of links.lists) if (l !== hit.list && l !== target.list) await this.persist(l, false);
     const at = beforeId ? siblings.findIndex((c) => c.id === beforeId) : -1;
     if (at >= 0) siblings.splice(at, 0, detached);
     else siblings.push(detached);
@@ -2920,6 +3118,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
   // @tg: implements:: [[openspec:task-clipboard#Paste target]]
   // @tg: implements:: [[openspec:task-clipboard#Paste position]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async pasteTasks(spec: PasteSpec): Promise<string[]> {
     this.releaseHolds();
     const anchor = spec.afterId ? this.find(spec.afterId) : null;
@@ -2953,10 +3152,17 @@ export class TaskStore extends Events {
       ids.forEach((id, n) => orderChanges.push({ id, order: n + 1 }));
     }
     const affected = new Set<ListInfo>();
+    // Cut blockers pasted into another list keep the links to them working
+    const links: { apply: () => void }[] = [];
     for (const h of moving) {
       affected.add(h.list);
       const d = destOf(h);
       if (d) affected.add(d);
+      if (d && d !== h.list) {
+        const x = this.blockerLinksTo([h.task], h.list, d);
+        for (const l of x.lists) affected.add(l);
+        links.push(x);
+      }
     }
     for (const l of newLists) affected.add(l!);
     for (const c of orderChanges) {
@@ -2988,6 +3194,7 @@ export class TaskStore extends Events {
         }
         placed.push(h.task);
       }
+      for (const x of links) x.apply();
     } else {
       const created = this.createdDate();
       if (created) {
@@ -3066,6 +3273,144 @@ export class TaskStore extends Events {
     const idx = siblings.indexOf(t);
     if (idx >= 0) siblings.splice(idx + 1, 0, copy);
     else siblings.push(copy);
+  }
+
+  // ---------- Blockers and waiting ----------
+
+  /** A new block id for a task in `list`: six lowercase letters or digits, used by no block in the file */
+  // @tg: implements:: [[decisions#Block ids only on blockers]]
+  private newBlockId(list: ListInfo): string {
+    const taken = new Set<string>();
+    walkTasks(list.tasks, (t) => {
+      if (t.blockId) taken.add(t.blockId.toLowerCase());
+    });
+    const text = (list.pending ?? list.source ?? "").toLowerCase();
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    for (;;) {
+      let id = "";
+      for (let i = 0; i < 6; i++) id += chars[Math.floor(Math.random() * chars.length)];
+      if (!taken.has(id) && !text.includes(`^${id}`)) return id;
+    }
+  }
+
+  /**
+   * The open top-level tasks that can be chosen as blockers of the task `id`: not the task itself, its parent, a blocker
+   * it already has, or a task it blocks directly or through other tasks. The tasks of its own list come first.
+   */
+  // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
+  // @tg: implements:: [[decisions#Only top-level tasks are offered as blockers]]
+  blockerCandidates(id: string): { list: ListInfo; task: TaskNode }[] {
+    const hit = this.find(id);
+    if (!hit) return [];
+    const parent = this.parentOf(id);
+    const current = new Set(this.deps.blockers(hit.task).flatMap((b) => (b.target?.kind === "task" ? [b.target.task] : [])));
+    const out: { list: ListInfo; task: TaskNode }[] = [];
+    const lists = [hit.list, ...this.lists.filter((l) => l !== hit.list)];
+    for (const l of lists) {
+      for (const t of l.tasks) {
+        if (t.status !== " " || t === hit.task || t === parent || current.has(t)) continue;
+        if (this.deps.dependsOn(t, hit.task)) continue;
+        out.push({ list: l, task: t });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Add the task `blockerId` as a blocker of the task `id`: the blocker gets a block id if it has none, and the task a
+   * link to it with the shortest link text that leads to the blocker's file. One undo step, also across two lists.
+   */
+  // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
+  async addBlocker(id: string, blockerId: string): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    const blocker = this.find(blockerId);
+    if (!hit || !blocker || hit.task === blocker.task) return false;
+    this.pushUndo(tr("undo.addBlocker", { title: hit.task.title }), [hit.list, blocker.list]);
+    if (!blocker.task.blockId) blocker.task.blockId = this.newBlockId(blocker.list);
+    const link = `${this.deps.linkText(blocker.list.path, hit.list.path)}#^${blocker.task.blockId}`;
+    hit.task.blockedBy = [...new Set([...(hit.task.blockedBy || []), link])];
+    if (blocker.list !== hit.list) await this.persist(blocker.list, false);
+    await this.persist(hit.list);
+    return true;
+  }
+
+  /** Remove the blocker link `link` (as written) from the task `id`; the blocker keeps its block id */
+  // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]]
+  async removeBlocker(id: string, link: string) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.blockedBy?.includes(link)) return;
+    this.pushUndo(tr("undo.removeBlocker", { title: hit.task.title }), [hit.list]);
+    hit.task.blockedBy = hit.task.blockedBy.filter((l) => l !== link);
+    await this.persist(hit.list);
+  }
+
+  /**
+   * Let the task `id` wait for a person (`entry`: a wikilink or a plain name). The first person sets the since date to
+   * today; a person the task already waits for is not added again (returns false)
+   */
+  // @tg: implements:: [[openspec:waiting-for#Marking a task as waiting]]
+  async addWaiting(id: string, entry: string, samePerson: (a: string, b: string) => boolean = (a, b) => a.toLowerCase() === b.toLowerCase()): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    const value = entry.trim();
+    if (!hit || !value) return false;
+    const t = hit.task;
+    if ((t.waiting || []).some((w) => samePerson(w, value))) return false;
+    this.pushUndo(tr("undo.waiting", { title: t.title }), [hit.list]);
+    if (!t.waiting?.length) t.since = today();
+    t.waiting = [...(t.waiting || []), value];
+    await this.persist(hit.list);
+    return true;
+  }
+
+  /** Stop waiting for one person; without people left the since date goes too */
+  // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]]
+  async removeWaiting(id: string, entry: string) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.waiting?.includes(entry)) return;
+    const t = hit.task;
+    this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
+    t.waiting = t.waiting.filter((w) => w !== entry);
+    if (!t.waiting.length) t.since = null;
+    await this.persist(hit.list);
+  }
+
+  /** Change the since date of a waiting task */
+  // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]]
+  async setWaitingSince(id: string, date: string | null) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.waiting?.length || (hit.task.since ?? null) === date) return;
+    this.pushUndo(tr("undo.edit", { title: hit.task.title }), [hit.list]);
+    hit.task.since = date;
+    await this.persist(hit.list);
+  }
+
+  /** "Answer received": the task no longer waits; the waiting and since fields are removed */
+  // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
+  async answerReceived(id: string) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.waiting?.length) return;
+    this.pushUndo(tr("undo.answerReceived", { title: hit.task.title }), [hit.list]);
+    hit.task.waiting = [];
+    hit.task.since = null;
+    await this.persist(hit.list);
+  }
+
+  /** "Follow up": give the task the date `dateStr` and nothing else (the people, the since date and the postponed count stay) */
+  // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
+  // @tg: implements:: [[decisions#Follow up sets a date and nothing else]]
+  async followUp(id: string, dateStr: string) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit) return;
+    this.pushUndo(tr("undo.followUp", { title: hit.task.title }), [hit.list]);
+    hit.task.due = dateStr;
+    await this.persist(hit.list);
   }
 
   // ---------- Goals ----------
@@ -3369,6 +3714,10 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchComplete(ids: string[]) {
+    return this.reportUnblocked(() => this.completeTasks(ids));
+  }
+
+  private async completeTasks(ids: string[]) {
     this.releaseHolds();
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
@@ -3388,6 +3737,10 @@ export class TaskStore extends Events {
   /** Mark the open tasks among `ids` as failed (repeating tasks spawn no next occurrence, as with a single task) */
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchFail(ids: string[]) {
+    return this.reportUnblocked(() => this.failTasks(ids));
+  }
+
+  private async failTasks(ids: string[]) {
     this.releaseHolds();
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
@@ -3511,6 +3864,7 @@ export class TaskStore extends Events {
    * are in that list stay where they are (a drop on the list as a whole). One undo step; returns how many tasks moved
    */
   // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async batchMoveTo(ids: string[], targetName: string, beforeId: string | null, keepInList = false): Promise<number> {
     this.releaseHolds();
     const target = this.list(targetName);
@@ -3522,11 +3876,13 @@ export class TaskStore extends Events {
     const { same, anchor } = this.groupPlacement(target.tasks, moving, beforeId);
     const reorder = hits.every((h) => target.tasks.includes(h.task));
     if (reorder && same) return 0;
-    const affected = [...new Set([...hits.map((h) => h.list), target])];
+    const links = hits.filter((h) => h.list !== target).map((h) => this.blockerLinksTo([h.task], h.list, target));
+    const affected = [...new Set([...hits.map((h) => h.list), target, ...links.flatMap((x) => x.lists)])];
     this.pushUndo(reorder ? tr("undo.reorderTasks", { count: hits.length }) : tr("undo.moveTasks", { count: hits.length, targetName }), affected);
     for (const h of hits) detachTask(h.list.tasks, h.task.id);
     const at = anchor ? target.tasks.indexOf(anchor) : -1;
     target.tasks.splice(at >= 0 ? at : target.tasks.length, 0, ...moving);
+    for (const x of links) x.apply();
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
@@ -3538,6 +3894,7 @@ export class TaskStore extends Events {
    * Refused (0) when one of them is a top-level task, or when the parent is one of them or inside one. One undo step
    */
   // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async batchMoveSubtasks(ids: string[], parentId: string, beforeId: string | null): Promise<number> {
     this.releaseHolds();
     const target = this.find(parentId);
@@ -3549,11 +3906,13 @@ export class TaskStore extends Events {
     const moving = hits.map((h) => h.task);
     const { same, anchor } = this.groupPlacement(siblings, moving, beforeId);
     if (same && moving.every((t) => siblings.includes(t))) return 0;
-    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    const links = hits.filter((h) => h.list !== target.list).map((h) => this.blockerLinksTo([h.task], h.list, target.list));
+    const affected = [...new Set([...hits.map((h) => h.list), target.list, ...links.flatMap((x) => x.lists)])];
     this.pushUndo(tr("undo.moveSubtasks", { count: hits.length, parent: target.task.title }), affected);
     for (const h of hits) detachTask(h.list.tasks, h.task.id);
     const at = anchor ? siblings.indexOf(anchor) : -1;
     siblings.splice(at >= 0 ? at : siblings.length, 0, ...moving);
+    for (const x of links) x.apply();
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
@@ -3566,6 +3925,7 @@ export class TaskStore extends Events {
    * not a top-level task or is one of them. One undo step; returns how many tasks moved
    */
   // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async nestTasks(ids: string[], parentId: string): Promise<number> {
     this.releaseHolds();
     const target = this.find(parentId);
@@ -3576,7 +3936,9 @@ export class TaskStore extends Events {
     const moving = hits.map((h) => h.task);
     // Already the last subtasks, in this order
     if (siblings.length >= moving.length && siblings.slice(siblings.length - moving.length).every((t, i) => t === moving[i])) return 0;
-    const affected = [...new Set([...hits.map((h) => h.list), target.list])];
+    // A blocker nested into a task of another list keeps its links working
+    const links = hits.filter((h) => h.list !== target.list).map((h) => this.blockerLinksTo([h.task], h.list, target.list));
+    const affected = [...new Set([...hits.map((h) => h.list), target.list, ...links.flatMap((x) => x.lists)])];
     const title = target.task.title;
     this.pushUndo(
       hits.length === 1 ? tr("undo.moveSubtask", { title: moving[0].title, parent: title }) : tr("undo.moveSubtasks", { count: hits.length, parent: title }),
@@ -3584,6 +3946,7 @@ export class TaskStore extends Events {
     );
     for (const h of hits) detachTask(h.list.tasks, h.task.id);
     siblings.push(...moving);
+    for (const x of links) x.apply();
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
@@ -3650,27 +4013,34 @@ export class TaskStore extends Events {
     if (!target) return 0;
     const hits = this.outermostHits(ids).filter((x) => x.list !== target);
     if (!hits.length) return 0;
-    const affected = [...new Set([...hits.map((h) => h.list), target])];
+    const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, target));
+    const affected = [...new Set([...hits.map((h) => h.list), target, ...links.flatMap((x) => x.lists)])];
     this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
     for (const h of hits) {
       const d = detachTask(h.list.tasks, h.task.id);
       if (d) target.tasks.push(d);
     }
+    for (const x of links) x.apply();
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
   }
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   async batchDelete(ids: string[]) {
     this.releaseHolds();
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
-    for (const h of hits) removeTask(h.list.tasks, h.task.id);
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    return this.reportUnblocked(async () => {
+      const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, null));
+      const affected = [...new Set([...hits.map((h) => h.list), ...links.flatMap((x) => x.lists)])];
+      this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
+      for (const h of hits) removeTask(h.list.tasks, h.task.id);
+      for (const x of links) x.apply();
+      for (const l of affected) await this.persist(l, false);
+      this.trigger("update");
+      return hits.length;
+    });
   }
 }

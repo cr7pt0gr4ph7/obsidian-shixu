@@ -2,7 +2,7 @@
 import { tr, translatedTable } from "../i18n";
 
 /** The names of the sections that can be chosen as "Default view" and opened by name (all but a single list's section) */
-export const SECTION_NAMES = ["all", "matrix", "schedule", "unscheduled", "recurring", "memos", "day", "week", "month", "goals", "stats"] as const;
+export const SECTION_NAMES = ["all", "matrix", "schedule", "unscheduled", "recurring", "waiting", "memos", "day", "week", "month", "goals", "stats"] as const;
 
 export type SectionName = (typeof SECTION_NAMES)[number];
 
@@ -28,13 +28,14 @@ export function toSectionName(value: unknown): SectionName | undefined {
   return Object.prototype.hasOwnProperty.call(OLD_SECTION_NAMES, value) ? OLD_SECTION_NAMES[value] : undefined;
 }
 
-// @tg: implements:: [[openspec:main-view#Sections]]
+// @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:7f125a49c79b"}
 export const SECTIONS = translatedTable<{ key: SectionName; label: string; group: string; icon: string }>(() => [
   { key: "all", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
   { key: "matrix", label: tr("common.matrix"), group: tr("common.tasks"), icon: "layout-grid" },
   { key: "schedule", label: tr("common.schedule"), group: tr("common.tasks"), icon: "clock" },
   { key: "unscheduled", label: tr("common.unscheduled"), group: tr("common.tasks"), icon: "archive" },
   { key: "recurring", label: tr("common.recurring"), group: tr("common.tasks"), icon: "repeat" },
+  { key: "waiting", label: tr("view.waitingFor"), group: tr("common.tasks"), icon: "hourglass" },
   { key: "memos", label: tr("common.memos"), group: tr("view.notes"), icon: "sticky-note" },
   { key: "day", label: tr("common.myDay"), group: tr("common.planning"), icon: "sun" },
   { key: "week", label: tr("common.myWeek"), group: tr("common.planning"), icon: "calendar-days" },

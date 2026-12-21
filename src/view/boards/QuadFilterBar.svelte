@@ -27,7 +27,7 @@
       listValue: ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "",
     };
   });
-  const filtered = $derived(!!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.filters.length > 0);
+  const filtered = $derived(!!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.quadActionable || ctx.filters.length > 0);
   // Number of tasks matching the filters, shown while any filter is active
   const matched = $derived.by(() => {
     void ctx.rev;
@@ -69,7 +69,14 @@
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";
+    ctx.quadActionable = false;
     ctx.filters = [];
+    ctx.render();
+  }
+
+  // @tg: implements:: [[openspec:matrix-board#Actionable filter in the matrix]] {reviewed: "fp:6315ee1e5d94"}
+  function toggleActionable() {
+    ctx.quadActionable = !ctx.quadActionable;
     ctx.render();
   }
 </script>
@@ -88,6 +95,7 @@
 {#each dateOpts as o (o.key)}
   <button class="sx-filter-pill" class:is-active={ctx.quadDateFilter === o.key} onclick={() => setDateFilter(o.key)}>{o.label}</button>
 {/each}
+<button class="sx-filter-pill sx-actionable-pill" class:is-active={ctx.quadActionable} aria-pressed={ctx.quadActionable} onclick={toggleActionable}>{tr("view.actionable")}</button>
 <span class="sx-filter-sep"></span>
 <input
   class="sx-quad-date-input"
