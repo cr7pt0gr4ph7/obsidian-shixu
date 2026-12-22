@@ -61,3 +61,20 @@ completed" apply; a search does not show tasks that "Hide completed" hides.
 #### Scenario: Subtasks with repeat rules
 - **GIVEN** a task without a repeat rule with the subtask `- [ ] b 🔁 every day`
 - **THEN** `b` is not shown in "Recurring"
+
+### Requirement: Dragging in Recurring
+
+The rows of "Recurring" SHALL be draggable to the lists in the sidebar and onto other rows, which take them as
+subtasks (see task-operations "Manual order of subtasks" and "Making a task a subtask by drag and drop"). The
+columns group tasks by their rule and have no order of their own, so their headings, their bodies and the gaps
+between rows SHALL refuse a dragged task, without a mark; the rule is changed in the detail drawer.
+
+#### Scenario: Drop on another column
+- **GIVEN** the daily task `a` and the weekly task `b`
+- **WHEN** the user drags `a` over the heading and the body of the column "Weekly"
+- **THEN** nothing is marked, and dropping it there changes nothing
+
+#### Scenario: Drop on a sidebar list
+- **GIVEN** the daily task `a` in `Home`
+- **WHEN** the user drags it onto the list `Work` in the sidebar
+- **THEN** it is moved to `Work` and stays in the column "Daily"

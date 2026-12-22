@@ -70,3 +70,27 @@ SHALL be saved like the other view preferences and SHALL NOT change the sidebar 
 - **GIVEN** the user turned "Show deadline-only tasks" on
 - **WHEN** Obsidian restarts
 - **THEN** the toggle is still on
+
+### Requirement: Dragging in Unscheduled
+
+The groups of "Unscheduled" SHALL take dragged tasks as the list sections of "All" do: on the heading the
+task is moved to that list, and on a row, between two rows or below the last one it is placed there in the
+list (see task-rows "Drop indicators", list-boards "Drag and drop in list boards" and task-operations "Manual
+order within lists"). A dragged list SHALL be placed next to the group's list. A task dropped on a group SHALL
+stay unscheduled.
+
+#### Scenario: Drop on a heading
+- **GIVEN** the undated tasks `a` and `b` in `Home` and `w` in `Work`
+- **WHEN** the user drags `a` over the heading of `Work`
+- **THEN** the group `Work` is outlined
+- **WHEN** the user drops it there
+- **THEN** `Work.md` lists `w`, `a`
+
+#### Scenario: Drop between rows
+- **GIVEN** the undated tasks `a` in `Home` and `v`, `w` in `Work`
+- **WHEN** the user drags `a` into the gap between `v` and `w`
+- **THEN** a line is shown above `w`, and dropping `a` there places it between them in `Work.md`
+
+#### Scenario: Subtask over a group
+- **WHEN** the user drags a subtask over the heading of a group or between its rows
+- **THEN** nothing is marked, and dropping it there changes nothing

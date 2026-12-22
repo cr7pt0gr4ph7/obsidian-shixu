@@ -12,11 +12,13 @@
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
+  import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
   import { isDeadlineOnly, isUnscheduled } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
+  // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {
@@ -51,7 +53,7 @@
 <div class="sx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
-    <div class="sx-list-section" data-list={l.name}>
+    <div class="sx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="sx-list-sec-head"
@@ -77,7 +79,7 @@
           {@attach icon("ellipsis")}
         ></span>
       </div>
-      <div class="sx-list-sec-body">
+      <div class="sx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
         <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
       </div>
     </div>

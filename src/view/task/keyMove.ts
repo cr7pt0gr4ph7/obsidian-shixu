@@ -29,7 +29,7 @@ export function quadrantOf(t: TaskNode): number {
 }
 
 /** Boards whose tasks have no manual order: the keys show a notice there (subtasks still move among their siblings) */
-const UNORDERED = new Set(["recurring", "month", "schedule"]);
+const UNORDERED = new Set(["recurring", "waiting", "month", "schedule"]);
 
 /** The undo group of a run of keyboard moves of these tasks (see `TaskStore.groupUndo`) */
 function undoGroup(ids: string[]): string {

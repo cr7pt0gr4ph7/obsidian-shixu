@@ -157,4 +157,19 @@ describe("recurring board", () => {
     expect(h.queryRow("b")).toBeNull();
     expect(h.queryRow("a")).toBeNull();
   });
+
+  // @tg: verifies:: [[openspec:recurring-board#Dragging in Recurring#Drop on another column]]
+  // @tg: verifies:: [[openspec:recurring-board#Dragging in Recurring#Drop on a sidebar list]]
+  it("refuses a task on the columns and moves it to a list of the sidebar", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 🔁 every day\n- [ ] b 🔁 every week", Work: "" }, settings: REPEAT });
+    for (const part of [".sx-col-head", ".sx-col-body"]) {
+      const drag = await h.dragAcross(h.row("a"), column(h, "Weekly").querySelector(part)!);
+      expect(h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into")).toEqual([]);
+      await drag.drop();
+    }
+    expect(h.lines("Home")).toEqual(["- [ ] a 🔁 every day", "- [ ] b 🔁 every week"]);
+    await h.drag(h.row("a"), h.railItem("Work"));
+    expect(h.lines("Work")).toEqual(["- [ ] a 🔁 every day"]);
+    expect(h.titles(column(h, "Daily"))).toEqual(["a"]);
+  });
 });

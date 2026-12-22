@@ -243,3 +243,24 @@ the full width, "Waiting for" SHALL be listed in the sidebar drawer with the oth
 - **GIVEN** a touch device and today is 2026-12-19
 - **WHEN** the user holds the row of a waiting task and chooses "Follow up" → "Today"
 - **THEN** the task's date becomes 2026-12-19
+
+### Requirement: Dragging in Waiting for
+
+The rows of "Waiting for" SHALL be draggable to the lists in the sidebar (top-level tasks) and onto other rows,
+which take them as subtasks (see task-operations "Manual order of subtasks" and "Making a task a subtask by drag
+and drop"). A subtask that has a row of its own here SHALL take a dragged subtask as it does below its task:
+before it on the upper half of its line, right after it on the lower half, under the same parent. The cards are
+ordered by waiting time, so their headings and the gaps between rows SHALL refuse a dragged task, without a mark;
+the person is changed with "Waiting for…" in the task menu.
+
+#### Scenario: Subtask on a subtask's row
+- **GIVEN** the task `p` with the subtasks `x [waiting::Bob]` and `y`, and the task `q` with the subtask `s [waiting::Bob]`
+- **WHEN** the user drags `s` over the upper half of the row of `x`, then over its lower half
+- **THEN** a line is shown above `x`, then below `x`
+- **WHEN** the user drops it there
+- **THEN** the subtasks of `p` are `x`, `s`, `y`
+
+#### Scenario: Drop on another card
+- **GIVEN** `a` waits for `Alice` and `b` for `Bob`
+- **WHEN** the user drags `a` over the heading of the card of `Bob`
+- **THEN** nothing is marked, and dropping it there changes nothing

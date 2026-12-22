@@ -71,7 +71,7 @@ Today's card can carry three quiet additions from the settings' "Motivation" sec
 
 "My day" and "My week" each have a list layout (the day cards) and a board layout, the timeline: the same days as columns, an "All day" strip and one row per hour from 07:00 to 23:00.
 
-The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours (hours by [[src/view/boards/timeline.ts#placeInHours]]; "Schedule" keeps its own placement, which also lays out the "Fit my day" blocks). Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute tick (`ctx.clock`). Hour cells and strip days are drop targets ([[src/view/task/dragDrop.ts#timelineDropTarget]]) that call [[src/store.ts#TaskStore#dropInTimeline]]. The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
+The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours (hours by [[src/view/boards/timeline.ts#placeInHours]]; "Schedule" keeps its own placement, which also lays out the "Fit my day" blocks). Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute tick (`ctx.clock`). Hour cells and strip days are drop targets ([[src/view/task/dragDrop.ts#timelineDropTarget]]) that call [[src/store.ts#TaskStore#dropInTimeline]]. Bars lie over the strip's days, so while a task is dragged they let the pointer through (`.is-task-dragged`, set right after `dragstart`, since a dragged element that stops taking the pointer during it ends the drag). The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
 
 - defines:: [[openspec:planning-boards#Planning board layouts]]
 - defines:: [[openspec:planning-boards#Timeline columns]]
@@ -140,12 +140,14 @@ The board for triage: top-level tasks with neither a date, a start date nor a de
 The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
+- defines:: [[openspec:unscheduled-board#Dragging in Unscheduled]]
 
 ### Recurring
 
 The board of repeating tasks, in columns by their rule: every day, weekday, week, month, year, and "Custom" for everything else.
 
 - defines:: [[openspec:recurring-board#Recurring board]]
+- defines:: [[openspec:recurring-board#Dragging in Recurring]]
 
 ### Waiting for
 
@@ -155,6 +157,7 @@ A task waiting for two people is in both cards. Waiting subtasks are listed too,
 
 - defines:: [[openspec:waiting-for#Waiting for board]]
 - defines:: [[openspec:waiting-for#Waiting for board on phones]]
+- defines:: [[openspec:waiting-for#Dragging in Waiting for]]
 
 ### Memos
 
@@ -214,7 +217,7 @@ The left column of the view: the sections with their open-task counts, then "My 
 
 In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
-Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. On phones the sidebar becomes a drawer.
+Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 
 "My lists" and "Tags" each have a sort button after the tree display button (`src/view/rail/RailSortButton.svelte`, shared with "My contexts"). "My lists" cycles manual, by name and by open task count, like the contexts; "Tags" has no manual order and switches between by name and by count. All three go through [[src/sidebarSort.ts#sortItems]]: ties keep the manual order, or go by name for tags. In tree display lists stay before folders and tags before groups, and each part is sorted: folders and groups by their own name, or by the open tasks below them. A folder simply adds up its lists, since a task is in one list only; a tag group counts the distinct tasks with any tag below it ([[src/store.ts#TaskStore#openTasksByTag]]), so a task tagged `#area/x #area/y` counts once for `area`.
 
@@ -243,11 +246,11 @@ The filter bar of "All" repeats the choice: after its tag pills come a pill per 
 
 An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
-A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Unassigned" stays last.
+A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
 
 Each context has a color and an icon chosen like a list's (`src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
-Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context" and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+Contexts are created and edited in a dialog (`src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
 
 - defines:: [[openspec:contexts#My contexts group]]
 - defines:: [[openspec:contexts#Context dialog]]
@@ -581,7 +584,7 @@ In wider windows the header and the sidebar switch separately: the header become
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap.
 
-On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
+On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
 
 The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
 In "Schedule" the `⋯` menu offers "Fit my day" (or "Re-fit", "Re-fit from now") with the board button's label and disabled state, both from `fitButtonState` in `src/view/boards/timetable.ts`.

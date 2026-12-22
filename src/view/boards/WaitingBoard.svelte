@@ -14,6 +14,7 @@
   // @tg: implements:: [[openspec:waiting-for#Waiting for board]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:waiting-for#Waiting for board on phones]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:34eeddf9ecc6"}
+  // @tg: implements:: [[openspec:waiting-for#Dragging in Waiting for]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const cards = $derived.by(() => {
