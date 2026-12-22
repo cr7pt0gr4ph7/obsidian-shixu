@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
+openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
 ---
 # The Shixu view
 
@@ -276,7 +276,7 @@ The search box is `src/view/header/SearchBox.svelte`; its problem line and opera
 
 "Recently deleted" and "Activity" show only "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same actions.
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 
@@ -291,7 +291,7 @@ Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide complete
 
 The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
 
-The steps, in order: "Report", sort, "Groups", "Undo" and "Batch" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Groups", "Undo", "Batch" and "What now?" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch, the "What now?" icon and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 
@@ -426,6 +426,38 @@ The modal's scope claims Escape, Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter, closin
 
 - defines:: [[openspec:task-detail#Details dialog]]
 
+## What now
+
+A layer over the whole view that shows one task to do now, the reasons it was picked and a few big buttons, so starting needs no choice among many rows. It opens from the header, the key `W` and a command.
+
+The layer is `src/view/whatnow/WhatNow.svelte`, drawn by `ShixuApp.svelte` over the sidebar, the header and the board while `ctx.whatNow` holds its state ([[src/view/whatnow/screen.ts#WhatNowScreen]]); the board keeps its section, filters, selection and scroll below it. See [[decisions#What now as a layer of the view]].
+
+Today's open top-level tasks, and those whose deadline is today or past, are the candidates ([[src/whatNow.ts#candidates]]); [[src/whatNow.ts#orderSuggestions]] orders them by fixed rules, and [[src/whatNow.ts#reasons]] names up to three that decided, as the why line ([[decisions#Suggestions ordered by rules, not scores]]). The shown task stays until it stops being a candidate or the user moves on ([[src/view/whatnow/screen.ts#keepShown]]).
+
+"Done" completes the task like its circle, then pauses on "Done. Another?" with "Undo" ([[decisions#A pause after Done]]). "Not now" and "Later today" save a skip in the settings and change no task ([[decisions#Skipping never changes the task]], [[data-model#Skip]]). The time chips read each task's length from its estimate or its [[data-model#Duration tag]], and the context chips are the sidebar's choice ([[decisions#Context chips are the sidebar's choice]]).
+
+"Open" shows the detail drawer inside the layer; Escape closes that drawer first, then the screen. While the screen is shown, the board's keys, the clipboard keys and the batch menu are off, and the screen's own keys apply (see [[view#Keyboard]]).
+
+- defines:: [[openspec:what-now#Opening What now]]
+- defines:: [[openspec:what-now#What now screen]]
+- defines:: [[openspec:what-now#Candidate tasks]]
+- defines:: [[openspec:what-now#Suggested task]]
+- defines:: [[openspec:what-now#Why line]]
+- defines:: [[openspec:what-now#Done]]
+- defines:: [[openspec:what-now#Not now]]
+- defines:: [[openspec:what-now#Later today]]
+- defines:: [[openspec:what-now#Skips are remembered]]
+- defines:: [[openspec:what-now#Subtasks on the screen]]
+- defines:: [[openspec:what-now#Focus from the screen]]
+- defines:: [[openspec:what-now#Time hint]]
+- defines:: [[openspec:what-now#Context chips]]
+- defines:: [[openspec:what-now#Nothing to suggest]]
+- defines:: [[openspec:what-now#Suggestions from Unscheduled]]
+- defines:: [[openspec:what-now#Opening the task from the screen]]
+- defines:: [[openspec:what-now#Keys on the screen]]
+- defines:: [[openspec:what-now#Leaving the screen]]
+- defines:: [[openspec:what-now#What now on phones]]
+
 ## List input
 
 A task's list is typed, in the "New task" dialog, the detail drawer's list pill and the chip of an "Add task" field. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
@@ -485,13 +517,17 @@ The quick filter "Actionable" of the list boards and the toggle "Actionable" aft
 
 The order of tasks on every board: "Priority first", "Date first" or "Manual". Open tasks always come first. The mode is shared by all boards and saved.
 
+The "What now?" screen has an order of its own, which the sort mode does not change; see [[decisions#Suggestions ordered by rules, not scores]].
+
 - defines:: [[openspec:main-view#Sort mode]]
 
 ## Keyboard
 
 The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Alt+`↑`/`↓` move, Space complete, `F` focus, Ctrl/Cmd+X, C and V cut, copy and paste, Ctrl/Cmd+Z undo, and a layered Escape.
 
-`F` starts focus on the selected open task, or pauses and resumes the session if that task is the focused one; the focus buttons name it in their tooltips.
+`W` opens the [[view#What now]] screen. `F` starts focus on the selected open task, or pauses and resumes the session if that task is the focused one; the focus buttons name it in their tooltips.
+
+While the "What now?" screen is shown, its own keys replace the board's: Space "Done" (or "Do today"), → "Not now", `L` "Later today", Enter "Open", `F` focus, and after "Done" Enter or → "Next"; Ctrl/Cmd+Z still undoes. Escape first closes the drawer opened from the screen, then the screen, before any level below.
 
 Escape cancels a pending cut before it leaves batch mode. Cut, copy and paste come as clipboard events, not keys ([[decisions#Clipboard events instead of key handlers]]).
 
@@ -525,6 +561,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | "Hide completed" toggle | – | `view-toggle-hide-completed` |
 | layout switch | – | `view-switch-layout` |
 | "Report" of "My day" | – | `copy-daily-report` |
+| "What now?" | `W` | `open-what-now` |
 
 [[src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
 
@@ -583,6 +620,8 @@ In wider windows the header and the sidebar switch separately: the header become
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
+
+The `⋯` menu starts with "What now?" in every section. On the screen "‹ Back" replaces "Close", the buttons sit above the mobile toolbar, and a long press on the title opens the task menu.
 
 The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
 In "Schedule" the `⋯` menu offers "Fit my day" (or "Re-fit", "Re-fit from now") with the board button's label and disabled state, both from `fitButtonState` in `src/view/boards/timetable.ts`.
@@ -657,6 +696,8 @@ Commands that open the view, "Quick add task", "Search tasks" and the report com
 The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[src/view/task/keyMove.ts#moveSelection]], [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
 
 The focus timer's commands follow the same rules: "Start focus on selected task" (`task-start-focus`) is a task command for an open task that is not the focused one, while "Pause or resume focus", "Stop focus" and "Start focus on last task" (`focus-*`) work anywhere, the view closed included, but only while there is something for them to act on.
+
+"What now?" (`open-what-now`) works anywhere: it makes the view the active tab, opening it if needed, and shows the [[view#What now]] screen.
 
 "Next section" and "Previous section" skip "Recently deleted" and "Activity", which are not in the cycle the spec lists; from them, the cycle starts over as from a list ([[src/view/sections.ts#adjacentSection]]).
 

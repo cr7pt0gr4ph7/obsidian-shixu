@@ -230,6 +230,7 @@ describe("mobile", () => {
       const open = () => h.click(h.$(".sx-mobile-more-btn")!);
       await open();
       expect(h.menu.titles().filter(Boolean)).toEqual([
+        "What now?",
         "Previous day",
         "Back to today",
         "Next day",
@@ -274,7 +275,7 @@ describe("mobile", () => {
     it("offers week navigation in My week", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles().slice(0, 3)).toEqual(["Previous week", "Back to this week", "Next week"]);
+      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["What now?", "Previous week", "Back to this week", "Next week"]);
       await h.chooseMenu("Next week");
       expect(h.ctx.planOffset).not.toBe(0);
       await h.click(h.$(".sx-mobile-more-btn")!);
@@ -286,7 +287,7 @@ describe("mobile", () => {
     it("offers Board layout after the week navigation in My week", async () => {
       const h = await setup({ files: { Home: "" }, ...PHONE, settings: { defaultSection: "week" } });
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["Previous week", "Back to this week", "Next week", "Board layout"]);
+      expect(h.menu.titles().filter(Boolean).slice(0, 5)).toEqual(["What now?", "Previous week", "Back to this week", "Next week", "Board layout"]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout from the menu]]
@@ -314,7 +315,7 @@ describe("mobile", () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-05 ✅ 2026-12-05" }, ...PHONE, settings: { defaultSection: "month" } });
       await h.click(h.$(".sx-mobile-more-btn")!);
       const titles = h.menu.titles().filter(Boolean);
-      expect(titles.slice(0, 3)).toEqual(["Previous month", "Back to this month", "Next month"]);
+      expect(titles.slice(0, 4)).toEqual(["What now?", "Previous month", "Back to this month", "Next month"]);
       expect(titles).toEqual(expect.arrayContaining(["Completed only", "Copy monthly report"]));
       await h.chooseMenu("Copy monthly report");
       expect(h.clipboard.text).toContain("2026-12");
@@ -342,7 +343,7 @@ describe("mobile", () => {
     it("opens the timetable preview from ⋯ in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule" } });
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["Previous day", "Back to today", "Next day", "Fit my day"]);
+      expect(h.menu.titles().filter(Boolean).slice(0, 5)).toEqual(["What now?", "Previous day", "Back to today", "Next day", "Fit my day"]);
       await h.chooseMenu("Fit my day");
       expect(h.$(".sx-fit-bar")).not.toBeNull();
       expect(h.$$(".sx-tl-block").map((b) => text(b.querySelector(".sx-tl-time")))).toEqual(["09:00–09:30"]);
@@ -369,6 +370,7 @@ describe("mobile", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
       await h.click(h.$(".sx-mobile-more-btn")!);
       expect(h.menu.titles().filter(Boolean)).toEqual([
+        "What now?",
         "Previous day",
         "Back to today",
         "Next day",
@@ -396,7 +398,7 @@ describe("mobile", () => {
 
       await h.click(h.railItem("My week"));
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles().slice(0, 3)).toEqual(["Previous week", "Back to this week", "Next week"]);
+      expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["What now?", "Previous week", "Back to this week", "Next week"]);
 
       await h.click(h.railItem("My month"));
       await h.click(h.$(".sx-mobile-more-btn")!);
@@ -573,7 +575,7 @@ describe("mobile: Recently deleted and Activity", () => {
     await flush(h);
     await h.click(h.$(".sx-header .sx-mobile-more-btn")!);
     const titles = Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title);
-    expect(titles[0]).toBe("Empty recently deleted");
+    expect(titles.slice(0, 2)).toEqual(["What now?", "Empty recently deleted"]);
     expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
     expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
   });

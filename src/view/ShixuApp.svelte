@@ -11,6 +11,7 @@
   import HintHost from "./hints/HintHost.svelte";
   import RailHandle from "./rail/RailHandle.svelte";
   import { isHistorySection } from "./sections";
+  import WhatNow from "./whatnow/WhatNow.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -27,7 +28,7 @@
   });
 
   // Usage hints about the view: not while a dialog covers the view
-  const hintCanShow = () => !document.querySelector(".modal-container");
+  const hintCanShow = () => !document.querySelector(".modal-container") && !ctx.whatNow;
   // The "Batch" button is in the `⋯` menu from the third collapse step of the header on (see header/fit.ts)
   const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".sx-header.sx-cmp-more") });
 </script>
@@ -52,3 +53,7 @@
     <BatchBar {ctx} />
   {/if}
 </div>
+<!-- "What now?": a layer over the sidebar, the header and the board, which stay as they were below it -->
+{#if ctx.whatNow}
+  <WhatNow {ctx} />
+{/if}

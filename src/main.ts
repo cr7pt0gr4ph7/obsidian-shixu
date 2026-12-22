@@ -30,6 +30,7 @@ import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
 import { isValidTag } from "./tags";
+import { toDurationTags, toManualOrder, validSkips } from "./whatNow";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -505,6 +506,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     }
     for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
     if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
+    settings.whatNowManualOrder = toManualOrder(loaded.whatNowManualOrder);
+    settings.durationTags = toDurationTags(loaded.durationTags);
+    settings.whatNowSkips = validSkips(loaded.whatNowSkips, today());
     settings.showDayComplete = loaded.showDayComplete !== false;
     settings.restDays = toRestDays(loaded.restDays);
     settings.allowMissedDay = loaded.allowMissedDay === true;
@@ -601,6 +605,13 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     if (cur === this.currentDay) return;
     const prev = this.currentDay;
     this.currentDay = cur;
+    // The skips of "What now?" are forgotten with the day they were made on
+    // @tg: implements:: [[openspec:what-now#Skips are remembered]]
+    if (this.settings.whatNowSkips.day !== cur) {
+      const had = this.settings.whatNowSkips.skips.length > 0;
+      this.settings.whatNowSkips = { day: cur, skips: [] };
+      if (had) await this.saveSettings();
+    }
     await this.ensureTasksLoaded();
     this.store.trigger("day-change", prev, cur);
     await this.autoPostpone();

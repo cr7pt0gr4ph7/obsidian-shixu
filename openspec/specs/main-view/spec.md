@@ -101,7 +101,9 @@ appearance", and its name; for "My month": the month and year) and, depending on
 date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
-(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In the board layout of
+(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In every section
+the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
+in the sections with tasks, right before "New goal" in "Goals", and last in the other sections. In the board layout of
 "My day" and "My week" (see planning-boards "Planning board layouts") the header SHALL show neither
 "Batch" nor "Groups".
 
@@ -151,6 +153,10 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 - **WHEN** the user switches to the board layout and back
 - **THEN** "Groups" is still on
 
+#### Scenario: What now button
+- **WHEN** "My day" or "Matrix" is shown
+- **THEN** the header shows the "What now?" button right before `+`, and "Statistics" shows it as its last button
+
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
@@ -164,11 +170,12 @@ shown (completed tasks, tags, deadline-only tasks or list names) and gray otherw
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
 "Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
-possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls.
+possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. The "What now?" button
+(see "Header") is shown in every section, also in "Memos", "Goals" and "Statistics".
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown
-- **THEN** the header shows only its title
+- **THEN** the header shows only its title and the "What now?" button
 
 #### Scenario: Plus opens New task
 - **WHEN** the user clicks `+` in the header of "All"
@@ -195,18 +202,19 @@ possible and "New goal" (see goals "Goals section"), and "Statistics" none of th
 ### Requirement: Header stays on one line
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
-as far as needed: first the "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon, then
+as far as needed: first the "Report", sort, "Groups", "Undo", "Batch" and "What now?" buttons show only their icon, then
 the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
 mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags
 and lists buttons, "Completed only" and "Undo" leave the header and only the
-search box, the date navigation, the day span buttons, the layout switch and `+` stay, and last the
+search box, the date navigation, the day span buttons, the layout switch, the icon-only "What now?"
+button and `+` stay, and last the
 header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
 the steps are undone as soon as the header fits without them. Collapsed buttons keep their label as
 their tooltip.
 
 #### Scenario: Narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header's full labels
-- **THEN** "Report", the sort button, "Groups", "Undo" and "Batch" show only their icons, before the day span buttons change
+- **THEN** "Report", the sort button, "Groups", "Undo", "Batch" and "What now?" show only their icons, before the day span buttons change
 
 #### Scenario: Very narrow pane
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Groups", "Undo" and "Batch" buttons
@@ -214,7 +222,7 @@ their tooltip.
 
 #### Scenario: Menu button before the phone header
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with the first two steps, but wide enough for its search box, date navigation and day spans
-- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯` and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists or "Undo"
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists or "Undo"
 - **WHEN** the user opens `⋯`
 - **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
 
@@ -639,7 +647,7 @@ inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, presse
 previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
 selected task; `F` starts focus on the selected open task, or pauses and resumes the session if that
-task is the focused one (see focus-timer "Starting focus"); Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+task is the focused one (see focus-timer "Starting focus"); `W` opens "What now?" (see what-now "Opening What now"); Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
 SHALL be ignored.
@@ -720,10 +728,16 @@ SHALL be ignored.
 - **WHEN** the user presses `F`
 - **THEN** nothing happens
 
+#### Scenario: What now with W
+- **GIVEN** the view has focus and "Matrix" is shown
+- **WHEN** the user presses `W`
+- **THEN** the "What now?" screen is shown
+
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: leave a focused text
-field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
+field, close the detail drawer opened from the "What now?" screen, close the "What now?" screen (see
+what-now "Leaving the screen"), leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
 close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
 While the view is the active tab, Escape SHALL NOT make
 Obsidian switch to another tab.
@@ -764,6 +778,11 @@ Obsidian switch to another tab.
 - **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
 - **WHEN** the user presses Escape again
 - **THEN** the drawer closes
+
+#### Scenario: Escape closes What now before anything on the board
+- **GIVEN** batch mode is on with two tasks selected, a search is entered and the "What now?" screen is shown
+- **WHEN** the user presses Escape
+- **THEN** the screen closes, and batch mode, the selection and the search are unchanged
 
 ### Requirement: Context defaults for new tasks
 
@@ -971,8 +990,8 @@ bound to that command in Obsidian's Hotkeys settings, after the fixed key and se
 or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
-layout switch of "All", "My day" and "My week" ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
-daily report"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
+layout switch of "All", "My day" and "My week" ("Switch between list and board layout"), the "Report" button of "My day" ("Copy
+daily report") and the "What now?" button ("What now?"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
 make the user's hotkeys available, only the fixed keys SHALL be named.
@@ -1038,6 +1057,11 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 #### Scenario: Hotkeys not available
 - **GIVEN** Obsidian does not make the user's hotkeys available to the plugin
 - **THEN** the tooltip of the header's `+` button is "New task (N)", the "Batch" button names no hotkey and "Exit batch" has the tooltip "Exit batch (Esc)"
+
+#### Scenario: What now button names its key and hotkey
+- **GIVEN** the user bound Alt+W to "Shixu: What now?"
+- **WHEN** the user hovers the "What now?" button
+- **THEN** its tooltip reads "What now? (W, Alt+W)"
 
 ### Requirement: Goal filter
 

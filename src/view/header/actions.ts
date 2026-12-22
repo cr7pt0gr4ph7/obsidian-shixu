@@ -11,6 +11,7 @@ import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
 import { fitButtonState, openTimetable } from "../boards/timetable";
 import { isHistorySection } from "../sections";
 import { clearLog, logHasEntries, purgeDeleted } from "../history";
+import { openWhatNow } from "../whatnow/screen";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -257,6 +258,11 @@ function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
 // @tg: implements:: [[openspec:planning-boards#Fit my day button]]
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
+
+  // "What now?" first, in every section
+  // @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
+  menu.addItem((m) => m.setTitle(tr("whatNow.title")).setIcon("sparkles").onClick(() => void openWhatNow(ctx)));
+  menu.addSeparator();
 
   // "Recently deleted" and "Activity": emptying, and undo
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]

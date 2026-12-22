@@ -18,6 +18,7 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["open-unscheduled", "Open Unscheduled"],
   ["open-recurring", "Open Recurring"],
   ["open-memos", "Open Memos"],
+  ["open-what-now", "What now?"],
   ["search-tasks", "Search tasks"],
   ["report-copy-weekly", "Copy weekly report"],
   ["report-copy-monthly", "Copy monthly report"],

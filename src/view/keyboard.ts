@@ -5,6 +5,7 @@ import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
 import { endCut } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
+import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "./whatnow/screen";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
@@ -33,6 +34,11 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
     if (inInput) {
       target.blur();
+    } else if (ctx.whatNow && ctx.selectedId) {
+      // The drawer opened from the "What now?" screen, then the screen
+      ctx.closeDetail();
+    } else if (ctx.whatNow) {
+      closeWhatNow(ctx);
     } else if (ctx.expandedQuad) {
       ctx.expandedQuad = null;
       ctx.render();
@@ -56,6 +62,19 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   }
 
   if (inInput) return;
+
+  if (ctx.whatNow) {
+    onWhatNowKey(ctx, ev, target);
+    return;
+  }
+
+  // W: the "What now?" screen
+  // @tg: implements:: [[openspec:what-now#Opening What now]]
+  if (ev.key.toLowerCase() === "w" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey) {
+    ev.preventDefault();
+    void openWhatNow(ctx);
+    return;
+  }
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
     const search = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
@@ -157,4 +176,47 @@ function navigableTasks(root: HTMLElement): HTMLElement[] {
     seen.add(id);
     return true;
   });
+}
+
+/** A plain key: no Ctrl, Cmd, Alt or Shift */
+const plain = (ev: KeyboardEvent) => !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
+
+/**
+ * The keys of the "What now?" screen: Space "Done", → "Not now", L "Later today", Enter "Open", F focus, Ctrl/Cmd+Z
+ * undo, and Enter or → "Next" after "Done". The board's keys do nothing while the screen is shown, and none of these
+ * while the drawer opened from it is shown.
+ */
+// @tg: implements:: [[openspec:what-now#Keys on the screen]]
+function onWhatNowKey(ctx: ShixuViewContext, ev: KeyboardEvent, target: HTMLElement | null) {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey && !ev.altKey) {
+    if (ctx.store.canUndo) {
+      ev.preventDefault();
+      void whatNowUndo(ctx);
+    }
+    return;
+  }
+  if (ctx.selectedId || !plain(ev)) return;
+  // A focused button of the screen handles Space and Enter itself
+  if ((ev.key === " " || ev.key === "Enter") && target?.tagName === "BUTTON") return;
+  const view = whatNowView(ctx);
+  if (view.kind === "done") {
+    if (ev.key === "Enter" || ev.key === "ArrowRight") {
+      ev.preventDefault();
+      whatNowNext(ctx);
+    }
+    return;
+  }
+  if (view.kind !== "task") return;
+  const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  const run: Record<string, () => unknown> = {
+    " ": () => (view.unscheduled ? whatNowDoToday(ctx) : whatNowDone(ctx)),
+    ArrowRight: () => whatNowSkip(ctx, false),
+    l: () => !view.unscheduled && whatNowSkip(ctx, true),
+    Enter: () => whatNowOpen(ctx),
+    f: () => !view.unscheduled && whatNowFocus(ctx),
+  };
+  const action = run[key];
+  if (!action) return;
+  ev.preventDefault();
+  void action();
 }

@@ -40,8 +40,9 @@
 // Grouping rules: the rule's fields and buttons on one line, then a hint on a full-width line below. The rule has no
 // visible name, so the text fields start at the left edge and share the free width; the switch and buttons stay right.
 // The hint is always there and only turns red for a match that is not a #tag, so marking it never moves anything.
-// Only phones wrap the controls.
-.sx-group-rule {
+// Only phones wrap the controls. The duration tags of "What now?" are laid out the same way.
+.sx-group-rule,
+.sx-duration-tag {
   flex-wrap: wrap;
   align-items: center;
   row-gap: var(--size-4-1);
@@ -61,6 +62,19 @@
   .sx-group-header-input {
     flex: 2 1 0;
     min-width: 80px;
+  }
+  .sx-duration-tag-input {
+    flex: 3 1 0;
+    min-width: 90px;
+  }
+  .sx-duration-minutes-input {
+    flex: 0 0 80px;
+  }
+  .sx-duration-tag-input,
+  .sx-duration-minutes-input {
+    &.is-invalid {
+      border-color: var(--text-error);
+    }
   }
   .sx-group-match-input {
     flex: 3 1 0;

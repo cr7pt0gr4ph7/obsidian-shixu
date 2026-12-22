@@ -397,7 +397,8 @@ describe("main view", () => {
       const h = await setup({ settings: { defaultSection: "stats" } });
       expect(text(h.$(".sx-title"))).toBe("Statistics");
       expect(h.$$(".sx-header .sx-nav > *")).toHaveLength(0);
-      expect(h.$$(".sx-header .sx-header-right > *")).toHaveLength(0);
+      // Only the "What now?" button, which every section has
+      expect(h.$$(".sx-header .sx-header-right > *").map((el) => el.className)).toEqual(["sx-btn sx-whatnow-btn"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header search and toggles]]

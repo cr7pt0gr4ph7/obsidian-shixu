@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log]
+openspec: [what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log]
 ---
 # Settings and language
 
@@ -52,6 +52,10 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
 
 "Focus", after "Markdown settings", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
+
+"What now?", after "Focus", holds "Day's manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added, moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
+
+- defines:: [[openspec:settings#What now settings]]
 
 "Motivation", right after "Customizations", holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[src/settings.ts#toDailyGoal]]).
 

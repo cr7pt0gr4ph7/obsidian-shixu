@@ -30,6 +30,7 @@ import {
 import { isValidTag } from "./tags";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
+import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "./whatNow";
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./settings-compat";
@@ -132,6 +133,8 @@ export class ShixuSettingTab extends PluginSettingTab {
     dailyGoal: () => this.plugin.store.trigger("update"),
     keepDeletedTasks: () => this.plugin.store.trigger("update"),
     keepActivityLog: () => this.plugin.store.trigger("update"),
+    // An open "What now?" screen picks its suggestion again
+    whatNowManualOrder: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -376,6 +379,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.todayDefinitions(),
       this.fieldDefinitions(),
       this.focusDefinitions(),
+      ...this.whatNowDefinitions(),
       this.keywordDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
@@ -980,6 +984,133 @@ export class ShixuSettingTab extends PluginSettingTab {
         }),
     });
     return { type: "group", heading: tr("settings.focusHeading"), items };
+  }
+
+  /** Save the settings after a change to the duration tags, so an open "What now?" screen follows it */
+  private saveDurationTags() {
+    void (async () => {
+      await this.plugin.saveSettings();
+      this.plugin.store.trigger("update");
+    })();
+  }
+
+  /**
+   * "What now?": the day's manual order, then the duration tags as a list with one row per tag (a tag field with tag
+   * suggestions and a number of minutes), added, moved and deleted like the grouping rules. A row whose tag is not a
+   * valid tag or repeats an earlier one, or whose minutes are outside the range, is marked and ignored. The skips of
+   * "Not now" and "Later today" are saved with the settings but not shown here.
+   */
+  // @tg: implements:: [[openspec:settings#What now settings]]
+  private whatNowDefinitions(): SettingDefinitionItem[] {
+    const rows = this.plugin.settings.durationTags;
+    const changed = () => {
+      this.saveDurationTags();
+      this.refresh();
+    };
+    const problemText = { tag: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated"), minutes: tr("settings.durationMinutesInvalid") };
+
+    const rowDefinition = (row: DurationTag, i: number): SettingDefinition => ({
+      id: `duration-tag-${i}`,
+      name: "",
+      searchable: false,
+      render: (setting) => {
+        setting.setClass("sx-duration-tag");
+        setting.settingEl.setAttr("role", "group");
+        setting.settingEl.setAttr("aria-label", tr("settings.durationTagRow", { n: i + 1 }));
+        const hint = setting.settingEl.createDiv({ cls: "sx-group-hint sx-duration-hint" });
+        const inputs: HTMLInputElement[] = [];
+        // Every row is checked again: a change can make a later row a repeat, or stop it being one
+        const showValidity = () => {
+          const rowsEls = this.containerEl.querySelectorAll<HTMLElement>(".sx-duration-tag");
+          rowsEls.forEach((el, k) => {
+            const problem = k < rows.length ? durationTagProblem(rows, k) : null;
+            el.querySelectorAll("input").forEach((input) => input.toggleClass("is-invalid", !!problem));
+            const h = el.querySelector(".sx-duration-hint");
+            h?.toggleClass("is-invalid", !!problem);
+            if (h) h.textContent = problem ? problemText[problem] : "";
+          });
+        };
+        setting.addText((text) => {
+          text.setPlaceholder(tr("settings.durationTagPlaceholder")).setValue(row.tag);
+          text.inputEl.setAttr("aria-label", tr("settings.durationTag"));
+          text.inputEl.addClass("sx-duration-tag-input");
+          inputs.push(text.inputEl);
+          const setTag = (v: string) => {
+            row.tag = v;
+            showValidity();
+            this.saveDurationTags();
+          };
+          text.onChange(setTag);
+          new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+            multi: false,
+            parents: true,
+            onPick: (tag) => {
+              text.setValue(`#${tag}`);
+              setTag(`#${tag}`);
+            },
+          });
+        });
+        setting.addText((text) => {
+          text.inputEl.type = "number";
+          text.inputEl.min = String(DURATION_TAG_MINUTES.min);
+          text.inputEl.max = String(DURATION_TAG_MINUTES.max);
+          text.inputEl.setAttr("aria-label", tr("settings.durationMinutes"));
+          text.inputEl.addClass("sx-duration-minutes-input");
+          text.setValue(String(row.minutes));
+          inputs.push(text.inputEl);
+          text.onChange((v) => {
+            row.minutes = v.trim() === "" ? 0 : Number(v);
+            showValidity();
+            this.saveDurationTags();
+          });
+        });
+        window.setTimeout(showValidity);
+        return () => hint.remove();
+      },
+    });
+
+    return [
+      {
+        type: "group",
+        heading: tr("settings.whatNowHeading"),
+        items: [
+          {
+            name: tr("settings.whatNowManualOrder"),
+            desc: tr("settings.whatNowManualOrderDesc"),
+            control: {
+              type: "dropdown",
+              key: "whatNowManualOrder",
+              defaultValue: DEFAULT_SETTINGS.whatNowManualOrder,
+              options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
+            },
+          },
+          { id: "durationTags", name: tr("settings.durationTags"), desc: tr("settings.durationTagsDesc"), render: () => {} },
+        ],
+      },
+      {
+        type: "list",
+        id: "duration-tags",
+        items: rows.map(rowDefinition),
+        onReorder: (from, to) => {
+          const [row] = rows.splice(from, 1);
+          rows.splice(to, 0, row);
+          changed();
+        },
+        onDelete: (i) => {
+          rows.splice(i, 1);
+          changed();
+        },
+        addItem: {
+          name: tr("settings.durationTagAdd"),
+          action: () => {
+            rows.push({ tag: "", minutes: 15 });
+            changed();
+            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-duration-tag-input");
+            inputs[inputs.length - 1]?.focus();
+          },
+        },
+      },
+    ];
   }
 
   /** A focus length, break length or session count: within its range, else a notice and the previous value */

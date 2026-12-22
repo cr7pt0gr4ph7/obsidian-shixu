@@ -80,7 +80,7 @@ export function hotkeyText(hotkey: Hotkey): string {
 
 /**
  * The commands whose hotkeys the header's tooltips name: "+", search, "Undo", "Batch", "Hide completed", the layout
- * switch and the "Report" button of "My day"
+ * switch, the "Report" button of "My day" and the "What now?" button
  */
 export const HEADER_COMMANDS = [
   "view-new-task",
@@ -90,6 +90,7 @@ export const HEADER_COMMANDS = [
   "view-toggle-hide-completed",
   "view-switch-layout",
   "copy-daily-report",
+  "open-what-now",
 ] as const;
 export type HeaderCommand = (typeof HEADER_COMMANDS)[number];
 

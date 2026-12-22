@@ -263,6 +263,9 @@ function leftToBrowser(ev: ClipboardEvent): boolean {
 // @tg: implements:: [[openspec:task-clipboard#Browser clipboard keys kept]]
 export function onClipboardEvent(ctx: ShixuViewContext, ev: ClipboardEvent) {
   if (ev.defaultPrevented || leftToBrowser(ev)) return;
+  // The board's clipboard keys do nothing on the "What now?" screen
+  // @tg: implements:: [[openspec:what-now#Keys on the screen]]
+  if (ctx.whatNow) return;
   if (ev.type === "paste") {
     ev.preventDefault();
     void pasteText(ctx, ev.clipboardData?.getData("text/plain") ?? "");

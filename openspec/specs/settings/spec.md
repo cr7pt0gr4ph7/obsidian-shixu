@@ -71,6 +71,7 @@ does not know SHALL be treated like an unset "Default view".
 - **GIVEN** the saved settings hold `"defaultSection": "kanban"`
 - **WHEN** the user opens the view
 - **THEN** "My day" is shown
+
 ### Requirement: Day planning settings
 
 The settings tab SHALL offer, in a section "Day planning" after "General": "Working hours" (one or
@@ -1130,3 +1131,34 @@ also use the Tasks plugin.
 #### Scenario: Hint shown
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** under "Markdown settings" the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
+
+### Requirement: What now settings
+
+The settings tab SHALL have a group "What now?", after "Focus", with: "Day's manual order", a
+choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
+of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
+field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
+`30min` 30 and `1h` 60. A leading `#` in a tag SHALL be ignored, tags SHALL be compared without
+case, and a row whose tag is not a valid tag or is repeated, or whose minutes are outside the
+range, SHALL be marked and ignored. Rows SHALL be added, moved and deleted like the grouping rules
+(see "Grouping rule settings"). Changes SHALL be saved at once, SHALL apply to an open "What now?"
+screen and SHALL rewrite no list file. The skips of "Not now" and "Later today" SHALL be saved in
+the settings file but SHALL NOT be shown in the settings tab.
+
+#### Scenario: Initial values
+- **GIVEN** a new installation
+- **WHEN** the user opens the settings tab
+- **THEN** the group "What now?" shows "Day's manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
+
+#### Scenario: Add a duration tag
+- **WHEN** the user adds the row `#quick` with 10 minutes
+- **THEN** a task tagged `#quick` without an estimate has a length of 10 minutes on the "What now?" screen, and no list file is rewritten
+
+#### Scenario: Invalid row
+- **WHEN** the user enters the tag `#123` or 0 minutes in a row
+- **THEN** the row is marked and ignored, and the other rows still apply
+
+#### Scenario: Change the manual order setting
+- **GIVEN** the "What now?" screen would suggest `c` before the ordered tasks `a` and `b`
+- **WHEN** the user sets "Day's manual order" to "Always first"
+- **THEN** the screen suggests `a` first

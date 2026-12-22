@@ -73,6 +73,7 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 - constrains:: [[src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
 - constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must, note: "Alt+↑/↓ are often bound to Move line up/down; the view's Scope claims them"}
 - constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
+- constrains:: [[openspec:what-now#Keys on the screen]] {strength: must, note: "Escape on the screen must not switch tabs"}
 
 ## Input method editors
 
@@ -86,6 +87,7 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
 - constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must}
 - constrains:: [[openspec:task-clipboard#Browser clipboard keys kept]] {strength: must}
+- constrains:: [[openspec:what-now#Keys on the screen]] {strength: must}
 
 ## Obsidian language is read at load
 
@@ -114,6 +116,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 
 - constrains:: [[openspec:planning-boards#Timeline drops]] {strength: must}
 - constrains:: [[openspec:planning-boards#Timeline in narrow panes]] {strength: must}
+- constrains:: [[openspec:what-now#What now on phones]] {strength: must, note: "long press for the task menu, buttons above the mobile toolbar"}
 ## System clipboard access
 
 A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.
@@ -258,6 +261,7 @@ Obsidian mobile also shows no status bar. A desktop that sleeps behaves the same
 `data.json` is synced as a whole and the last writer wins, so state that changes often on one device can be overwritten by a settings change on another. Source: Obsidian Sync and file-based sync tools.
 
 - constrains:: [[openspec:focus-timer#Timer kept per device]] {strength: must, source: "Obsidian Sync"}
+- constrains:: [[openspec:what-now#Skips are remembered]] {strength: must, note: "a skip lost to another device's write only offers the task again"}
 
 ## Plugin folder is per device
 

@@ -36,6 +36,7 @@ import { batchSelection } from "./view/task/batchSelect";
 import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
 import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
 import { ShixuView } from "./view/view";
+import { openWhatNow } from "./view/whatnow/screen";
 import type { FocusTimer } from "./focus/timer";
 
 /** What the commands need from the plugin */
@@ -129,6 +130,16 @@ export const COMMANDS: readonly CommandDef[] = [
   openSection("open-unscheduled", () => tr("command.openUnscheduled"), "unscheduled"),
   openSection("open-recurring", () => tr("command.openRecurring"), "recurring"),
   openSection("open-memos", () => tr("command.openMemos"), "memos"),
+  {
+    scope: "anywhere",
+    id: "open-what-now",
+    name: () => tr("command.whatNow"),
+    // @tg: implements:: [[openspec:what-now#Opening What now]]
+    async run(host) {
+      const view = await host.activate();
+      if (view) await openWhatNow(view.ctx);
+    },
+  },
   {
     scope: "anywhere",
     id: "search-tasks",
