@@ -3,9 +3,11 @@
 ### Requirement: Repeat rule syntax
 
 A repeat rule the plugin understands (see recurrence "Standard repeat rules") SHALL be read
-case-insensitively, with weekdays separated by `,`, `and` or both, and written with lower-case
-keywords, capitalized weekday names (`Monday` … `Sunday`), ordinals as `1st`, `2nd`, `3rd`, `4th` …
-`31st`, and `when done` last. Any other text after `🔁` SHALL be kept verbatim as a custom rule, up to
+case-insensitively and written the way the Tasks plugin writes it: the normalized text of the `rrule`
+library (lower-case keywords, capitalized weekday and month names, ordinals such as `1st` and `2nd`,
+`every week on …` for weekday lists, `until` with a date such as `June 30, 2027`), followed by
+`when done` if the rule has it. `every N weekdays` with N above 1 SHALL be written as
+`every N weekdays`, which keeps its meaning in Shixu. Any other text after `🔁` SHALL be kept verbatim as a custom rule, up to
 the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `⏰`, `✅`, `❌`, `⏫`, `🔺`, `[`) or tag (a `#` that
 starts a tag, see "Tag recognition").
 
@@ -46,17 +48,29 @@ starts a tag, see "Tag recognition").
 - **WHEN** the plugin reads `- [ ] a 🔁 Every Week On monday and THURSDAY`
 - **THEN** the repeat rule is `every week on Monday, Thursday`
 
+#### Scenario: Short forms written out
+- **WHEN** the plugin reads and writes `- [ ] a 🔁 every tue, fri`, `- [ ] b 🔁 every 1 week` and `- [ ] c 🔁 every year in january`
+- **THEN** the written lines are `- [ ] a 🔁 every week on Tuesday, Friday`, `- [ ] b 🔁 every week` and `- [ ] c 🔁 every January`
+
+#### Scenario: Weekday interval kept
+- **WHEN** the plugin reads and writes `- [ ] a 🔁 every 3 weekdays`
+- **THEN** the written line is `- [ ] a 🔁 every 3 weekdays`
+
 #### Scenario: Day of the month and when done
 - **WHEN** the plugin reads `- [ ] a 🔁 Every Month On The LAST Friday When Done`
 - **THEN** the repeat rule is `every month on the last Friday when done`
 
 #### Scenario: Rule before a field
-- **WHEN** the plugin reads `- [ ] a 🔁 every 10 days when done [repeatLeft::3]`
-- **THEN** the repeat rule is `every 10 days when done` and 3 occurrences are left
+- **WHEN** the plugin reads `- [ ] a 🔁 every 10 days for 5 times when done [repeatLeft::3]`
+- **THEN** the repeat rule is `every 10 days for 5 times when done` and 3 occurrences are left
+
+#### Scenario: Until with a date
+- **WHEN** the plugin reads `- [ ] a 🔁 every week until June 30, 2027 ⏰ 09:00`
+- **THEN** the repeat rule is `every week until June 30, 2027` and the time is 09:00
 
 #### Scenario: Rule the plugin does not understand
-- **WHEN** the plugin reads `- [ ] a 🔁 every month on the 2nd last Friday`
-- **THEN** the repeat rule is the custom rule `every month on the 2nd last Friday`, kept verbatim
+- **WHEN** the plugin reads `- [ ] a 🔁 every other week-ish`
+- **THEN** the repeat rule is the custom rule `every other week-ish`, kept verbatim
 
 ### Requirement: Status and field attributes
 
@@ -71,8 +85,7 @@ The plugin SHALL also read and remove these attributes:
 | `[shelved::yes]` or `📑` | shelved (see "Shelved marker") |
 | `[postponed::N]` | number of days the task was postponed |
 | `[order::N]` | manual position within a day (may be negative or fractional) |
-| `[repeatUntil::YYYY-MM-DD]` | last date of a repeating series (see recurrence "End of a series") |
-| `[repeatLeft::N]` | occurrences left in a repeating series, this one included |
+| `[repeatLeft::N]` | occurrences left in a repeating series, this one included (see recurrence "End of a series") |
 | `[skipped::yes]` | a closed (`[-]`) task is a skipped occurrence, not a failed task |
 | `#tag` | tag |
 
@@ -100,9 +113,9 @@ The plugin SHALL also read and remove these attributes:
 - **WHEN** the plugin reads `- [ ] a [postponed::3]`
 - **THEN** the task was postponed 3 days and the title is `a`
 
-#### Scenario: Series end fields
-- **WHEN** the plugin reads `- [ ] a 🔁 every week [repeatUntil::2027-06-30] [repeatLeft::5]`
-- **THEN** the series ends after 2027-06-30 or after 5 occurrences, and the title is `a`
+#### Scenario: Occurrences left field
+- **WHEN** the plugin reads `- [ ] a 🔁 every week for 10 times [repeatLeft::5]`
+- **THEN** 5 occurrences are left and the title is `a`
 
 #### Scenario: Skipped occurrence
 - **WHEN** the plugin reads `- [-] a 📅 2026-12-05 🔁 every week [skipped::yes] ❌ 2026-12-05`
@@ -116,8 +129,8 @@ The plugin SHALL also read and remove these attributes:
 
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
-date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, `[repeatUntil::…]` and
-`[repeatLeft::N]` (only with a repeat rule), important, urgent, shelved, `[postponed::N]` (only when
+date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, `[repeatLeft::N]` (only with a repeat
+rule), important, urgent, shelved, `[postponed::N]` (only when
 N > 0), `[order::N]` (only when set), `[skipped::yes]` (only for a skipped occurrence), and `✅`
 completion date (`❌` for failed and skipped tasks). Note lines SHALL be written as `  > text` and
 subtasks SHALL be indented by two spaces per level, notes before subtasks.
@@ -150,20 +163,19 @@ subtasks SHALL be indented by two spaces per level, notes before subtasks.
 
 #### Scenario: Order of the new fields
 - **GIVEN** the default English field names
-- **WHEN** the plugin reads and writes `- [-] s ❌ 2026-12-05 [skipped::yes] [important::yes] [repeatLeft::2] 🔁 every week [repeatUntil::2027-01-31] 📅 2026-12-05`
-- **THEN** the written line is `- [-] s 📅 2026-12-05 🔁 every week [repeatUntil::2027-01-31] [repeatLeft::2] [important::yes] [skipped::yes] ❌ 2026-12-05`
+- **WHEN** the plugin reads and writes `- [-] s ❌ 2026-12-05 [skipped::yes] [important::yes] [repeatLeft::2] 🔁 every week for 4 times 📅 2026-12-05`
+- **THEN** the written line is `- [-] s 📅 2026-12-05 🔁 every week for 4 times [repeatLeft::2] [important::yes] [skipped::yes] ❌ 2026-12-05`
 
-#### Scenario: Series end fields without a rule are dropped
+#### Scenario: Occurrences left without a rule are dropped
 - **WHEN** the plugin reads and writes `- [ ] a [repeatLeft::2]`
 - **THEN** the written line is `- [ ] a`
 
 ### Requirement: Configurable field names
 
-The names used for the important, urgent, shelved, postponed, order, repeat-until, repeat-left and
-skipped fields and the word for "yes" SHALL be configurable. When reading, the plugin SHALL recognize
+The names used for the important, urgent, shelved, postponed, order, repeat-left and skipped fields and the word for "yes" SHALL be configurable. When reading, the plugin SHALL recognize
 for each field its configured name and its built-in English name (`important`, `urgent`, `shelved`,
-`postponed`, `order`, `repeatUntil`, `repeatLeft`, `skipped`) and Chinese name (`重要`, `紧急`, `搁置`,
-`顺延`, `排序`, `重复截止`, `剩余次数`, `跳过`), case-insensitively, except built-in names that are
+`postponed`, `order`, `repeatLeft`, `skipped`) and Chinese name (`重要`, `紧急`, `搁置`, `顺延`,
+`排序`, `剩余次数`, `跳过`), case-insensitively, except built-in names that are
 configured for another field: a configured name SHALL only be recognized for the field it is
 configured for.
 
@@ -194,5 +206,5 @@ configured for.
 
 #### Scenario: Chinese names of the repeat fields
 - **GIVEN** the English field names are configured
-- **WHEN** the plugin reads `- [-] a 🔁 every week [剩余次数::2] [跳过::是] ❌ 2026-12-05`
+- **WHEN** the plugin reads `- [-] a 🔁 every week for 3 times [剩余次数::2] [跳过::是] ❌ 2026-12-05`
 - **THEN** 2 occurrences are left, the task is a skipped occurrence, and the next save writes `[repeatLeft::2]` and `[skipped::yes]`

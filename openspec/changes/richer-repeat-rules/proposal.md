@@ -16,15 +16,27 @@ after `🔁` is kept as a custom rule and repeats on the next day. Common repeat
 
 ## What Changes
 
-- **New rules**, written in the Tasks plugin's syntax so the Tasks plugin reads the same schedule:
+- **Every rule the Tasks plugin understands**, read with the same library (`rrule`) and the same
+  pre-processing as the Tasks plugin, so a rule means the same in both. Among them:
   - repeat from completion: `every 10 days when done` (any understood rule can end in `when done`);
-  - weekly on one or more weekdays: `every week on Monday, Thursday`, `every 2 weeks on Friday`;
-  - monthly on a day: `every month on the 15th`, `every month on the last`,
-    `every month on the 2nd Tuesday`, `every month on the last Friday`, also with an interval
-    (`every 3 months on the 1st`).
-- **End of a series**: `[repeatUntil::2027-06-30]` (no occurrence after that date) or
-  `[repeatLeft::3]` (this and two more occurrences). They are fields, not part of the rule, because
-  the Tasks plugin cannot end a series; it ignores them and keeps repeating.
+  - weekly on one or more weekdays: `every week on Monday, Thursday`, `every tue, fri`,
+    `every 2 weeks on Friday`;
+  - monthly on days or weekdays: `every month on the 15th`, `every month on the 1st and 15th`,
+    `every month on the last`, `every month on the 2nd Tuesday`, `every month on the 2nd last Friday`,
+    `every 3 months on the 1st`;
+  - yearly on months and days: `every January on the 15th`, `every April and December on the 1st
+    and 24th`, `every February on the last`;
+  - rules within a day (`every day at 9`, `every 3 hours`), which repeat on the next day, since Shixu
+    tasks have dates, not times of repetition.
+  Rules are written back in the Tasks plugin's normalized form (`every tue, fri` becomes
+  `every week on Tuesday, Friday`). One knowing difference: `every 3 weekdays` keeps Shixu's meaning
+  (three working days later), while the Tasks plugin reads it as Monday to Friday of every third week.
+- **End of a series**, in the rule as the Tasks plugin writes it: `every week until June 30, 2027`
+  (no occurrence after that date) and `every week for 10 times`. For a count, Shixu keeps
+  `for 10 times` in the rule as the user's intent and counts down the occurrences left in a field,
+  `[repeatLeft::3]`, because each copy would otherwise start counting again. The Tasks plugin documents
+  both as unreliable (its `until` drifts by a day, and its count never ends); Shixu ends the series
+  exactly.
 - **Skip this occurrence**: in the task menu, in the detail drawer and in the batch bar. The skipped
   occurrence stays in the file as a closed line `- [-] … [skipped::yes] ❌ <date>` (the Tasks plugin
   reads it as cancelled), and the next occurrence is inserted after it. Shixu shows it as "Skipped";
@@ -33,12 +45,15 @@ after `🔁` is kept as a custom rule and repeats on the next day. Common repeat
   derived from the task's date ("Weekly on Tuesday", "Monthly on the 15th", "Monthly on the 3rd
   Tuesday", "Monthly on the last day") and "Custom…", which opens an editor: every N
   days/weeks/months/years, weekday buttons, the day of the month, "Count from completion", an end
-  (never, on a date, after N times) and a preview of the next three dates. A checkbox "Count from
+  (never, on a date, after N times), a "Rule" text field that takes any rule of the Tasks plugin, and
+  a preview of the next three dates. A checkbox "Count from
   completion" under the selector turns `when done` on and off.
 - **Quick add** understands the new rules in English and Chinese: `every mon and thu` / `每周一、四` /
   `每周一三五`, `every month on the 15th` / `每月15号`, `every 2nd tuesday` / `每月第2个周二`,
   `every month on the last day` / `每月最后一天` / `每月底`, `every 10 days when done` /
-  `每10天 完成后` / `完成后每10天`, `until 6/30` / `直到6月30日`, `3 times` / `共3次`.
+  `每10天 完成后` / `完成后每10天`, `every march 11` / `每年3月11日`, `until 6/30` / `直到6月30日`,
+  `3 times` / `共3次`. Any other rule of the Tasks plugin can be typed in the "Rule" field of the
+  "Custom repeat" editor.
   `every monday` / `每周一` now write `every week on Monday`, so moving one occurrence does not move
   the series.
 - **Display**: rows show the new rules in short form ("↻ Weekly on Mon, Thu", "↻ Monthly on the 2nd
@@ -62,8 +77,6 @@ Not part of this change:
   adds that action, for example the automation rules.
 - Recognizing Chinese rules typed by hand in a file (`🔁 每月15号`): they stay custom rules, kept
   verbatim.
-- Yearly rules on a set month and day (`every January on the 15th`): `every year` from the task's
-  date covers them.
 - Habit statistics per series (bookmarked idea "Habit tracking"), routines that reset without copies.
 
 ## Capabilities
@@ -74,9 +87,9 @@ None.
 
 ### Modified Capabilities
 
-- `recurrence`: the understood rules, the next date of each, repeat from completion, the end of a
+- `recurrence`: the understood rules (every rule of the Tasks plugin), the next date of each, repeat from completion, the end of a
   series, rule names, and the repeat selector with its "Custom…" editor.
-- `task-file-format`: repeat rule syntax and casing, the fields `repeatUntil`, `repeatLeft` and
+- `task-file-format`: repeat rule syntax and its normalized form, the fields `repeatLeft` and
   `skipped`, their place in a written line, and their configurable names.
 - `quick-add-parsing`: the new repeat words in English and Chinese; `every monday` writes the weekday.
 - `task-operations`: next occurrences respect the end of a series and the completion date; skipping
@@ -98,6 +111,7 @@ None.
   [[openspec:recurrence#Custom repeat editor]],
   [[openspec:quick-add-parsing#Repeat on several weekdays]],
   [[openspec:quick-add-parsing#Repeat on a day of the month]],
+  [[openspec:quick-add-parsing#Repeat on a day of the year]],
   [[openspec:quick-add-parsing#Repeat from completion words]],
   [[openspec:quick-add-parsing#Series end words]],
   [[openspec:task-operations#Skipping an occurrence]],
@@ -142,15 +156,17 @@ None.
 - Constraints: [[constraints#Tasks plugin task format]] (every rule is Tasks plugin syntax; the end
   of a series cannot be, so it is a field), [[constraints#Inline field syntax]],
   [[constraints#Vault files change outside the plugin]].
-- Code: `src/parser/dates.ts` (a rule parser shared by reading, naming and computing the next date;
+- Code: a new dependency on `rrule` (the version range the Tasks plugin uses, `^2.8.1`; about 48 KB
+  minified), wrapped in `src/parser/dates.ts` (rule reading with the Tasks plugin's pre-processing,
+  normalized writing, naming and computing the next date;
   `nextOccurrence`, `humanRepeat`, `canonicalRepeat`), the task line reader and writer, `src/store.ts`
   (`spawnNextRepeatIfNeeded`, `applyAutoPostpone`, a new skip action, batch skip), `src/parser/quickAdd.ts`,
   the repeat selector and a new "Custom repeat" editor under `src/view/` (used by `TaskDetail.svelte`
   and `AddTask.svelte`), `src/view/task/row.ts`, the task menu, the batch bar,
   `src/view/boards/RepeatBoard.svelte`, counting code of the planning boards, statistics and reports,
   field name settings, English and Chinese texts.
-- Files: rules written by the plugin may now contain `on …` and `when done`; lines may carry
-  `[repeatUntil::…]`, `[repeatLeft::N]` and `[skipped::yes]`. Existing lines are read as before and
-  are not rewritten except when saved.
+- Files: rules written by the plugin may now contain `on …`, `when done`,
+  `until …` and `for N times`; lines may carry `[repeatLeft::N]` and `[skipped::yes]`. Existing lines
+  are read as before; when a list is saved, understood rules are written in the normalized form.
 - Tests: the next-date tests in `test/ui/recurrence.test.ts` that fail with auto-postpone on (see
   `bugs-to-fix.md`) pass with the default settings; the entry is removed from `bugs-to-fix.md`.

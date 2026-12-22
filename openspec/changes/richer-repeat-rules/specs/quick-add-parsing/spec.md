@@ -111,6 +111,22 @@ today.
 - **WHEN** the user enters `每3个月的1号 换滤芯`
 - **THEN** the title is `换滤芯`, the repeat rule is `every 3 months on the 1st` and the date is 2027-01-01
 
+### Requirement: Repeat on a day of the year
+
+With Chinese enabled, `每年M月D日` / `每年M月D号` SHALL set the rule `every <Month> on the <D>th`; with
+English enabled, `every <month> on the <D>th`, `every <month> <D>` and `every <D>th of <month>` SHALL do
+the same. The date SHALL be set to the next such day (today included).
+
+#### Scenario: Birthday in Chinese
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user enters `妈妈生日 每年3月11日`
+- **THEN** the title is `妈妈生日`, the repeat rule is `every March on the 11th` and the date is 2027-03-11
+
+#### Scenario: Day of the year in English
+- **GIVEN** today is 2026-12-05 and English is enabled
+- **WHEN** the user enters `Renew passport every december 20`
+- **THEN** the title is `Renew passport`, the repeat rule is `every December on the 20th` and the date is 2026-12-20
+
 ### Requirement: Repeat from completion words
 
 `when done` or `after done` (English) right after a repeat rule, and `完成后` (Chinese) right before
@@ -137,23 +153,24 @@ stay in the title.
 ### Requirement: Series end words
 
 Together with a repeat rule, `until <date>` (English) and `直到<date>` (Chinese), with a date in any
-form quick add understands, SHALL set `[repeatUntil::<date>]`; `<N> times` / `for <N> times`
-(English) and `共N次` / `重复N次` (Chinese) SHALL set `[repeatLeft::N]`. Without a repeat rule they
+form quick add understands, SHALL add `until <Month D, YYYY>` to the rule; `<N> times` /
+`for <N> times` (English) and `共N次` / `重复N次` (Chinese) SHALL add `for N times` to the rule and
+set `[repeatLeft::N]`. Without a repeat rule they
 SHALL not be recognized: the date is read as the task's date and the words stay in the title.
 
 #### Scenario: Until a date in Chinese
 - **GIVEN** today is Saturday 2026-12-05
 - **WHEN** the user enters `游泳课 每周六 直到2027-01-30`
-- **THEN** the title is `游泳课`, the repeat rule is `every week on Saturday`, the date is 2026-12-05 and the series ends after 2027-01-30
+- **THEN** the title is `游泳课`, the repeat rule is `every week on Saturday until January 30, 2027` and the date is 2026-12-05
 
 #### Scenario: Number of times in English
 - **GIVEN** today is Saturday 2026-12-05 and English is enabled
 - **WHEN** the user enters `Physio every monday 10 times`
-- **THEN** the title is `Physio`, the repeat rule is `every week on Monday`, the date is 2026-12-07 and 10 occurrences are left
+- **THEN** the title is `Physio`, the repeat rule is `every week on Monday for 10 times`, the date is 2026-12-07 and 10 occurrences are left
 
 #### Scenario: Number of times in Chinese
 - **WHEN** the user enters `康复训练 每2天 共8次`
-- **THEN** the title is `康复训练`, the repeat rule is `every 2 days` and 8 occurrences are left
+- **THEN** the title is `康复训练`, the repeat rule is `every 2 days for 8 times` and 8 occurrences are left
 
 #### Scenario: Until without a rule
 - **GIVEN** English is enabled

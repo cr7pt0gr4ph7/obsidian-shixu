@@ -35,9 +35,9 @@ skipped mark.
 Completing or skipping (not failing) a repeating task SHALL insert a new open copy right after it,
 with the next date computed by its repeat rule (see recurrence "Next occurrence date" and "Repeat
 from completion"), unless its series has ended (see recurrence "End of a series"). The copy SHALL
-keep the title, time, repeat rule, `[repeatUntil::…]`, priority, manual order, tags, note and
-subtasks (subtasks reset to open, without dates), and SHALL get `[repeatLeft::N-1]` when the task has
-`[repeatLeft::N]`. No copy SHALL be created if an open sibling with the same title, date and repeat
+keep the title, time, repeat rule (with its `until` or `for N times`), priority, manual order, tags,
+note and subtasks (subtasks reset to open, without dates), and SHALL get `[repeatLeft::N-1]` when N
+occurrences were left. No copy SHALL be created if an open sibling with the same title, date and repeat
 rule already exists, so reopening and completing again does not create duplicates.
 
 #### Scenario: Complete a weekly task
@@ -70,8 +70,8 @@ rule already exists, so reopening and completing again does not create duplicate
 
 #### Scenario: Copy counts down the occurrences left
 - **GIVEN** today is 2026-12-05
-- **WHEN** the user completes `- [ ] Physio 📅 2026-12-05 🔁 every week [repeatUntil::2027-06-30] [repeatLeft::3]`
-- **THEN** the copy `- [ ] Physio 📅 2026-12-12 🔁 every week [repeatUntil::2027-06-30] [repeatLeft::2]` is inserted after it
+- **WHEN** the user completes `- [ ] Physio 📅 2026-12-05 🔁 every week for 10 times [repeatLeft::3]`
+- **THEN** the copy `- [ ] Physio 📅 2026-12-12 🔁 every week for 10 times [repeatLeft::2]` is inserted after it
 
 #### Scenario: No copy after the last occurrence
 - **WHEN** the user completes `- [ ] Physio 📅 2026-12-05 🔁 every week [repeatLeft::1]`

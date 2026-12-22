@@ -3,9 +3,10 @@
 ### Requirement: Recurring board
 
 "Recurring" SHALL show the top-level repeating tasks in columns by the period of their rule, whatever
-its interval, weekdays, day of the month, `when done` or end: "Daily" (`every [N] day(s)`), "Every
-weekday" (`every [N] weekday(s)`), "Weekly", "Monthly", "Yearly" (only when it has tasks) and "Custom"
-(custom rules the plugin does not understand). Each column SHALL show its number of open tasks; all but "Custom"
+its interval, weekdays, day of the month, `when done` or end: "Daily" (days, and rules that repeat
+within a day such as `every 3 hours`), "Every weekday" (`every [N] weekday(s)`), "Weekly" (also
+`every tue, fri`), "Monthly", "Yearly" (also rules on months such as `every January on the 15th`;
+only when it has tasks) and "Custom" (custom rules the plugin does not understand). Each column SHALL show its number of open tasks; all but "Custom"
 SHALL have a `+` button that opens "New task" with today's date and that rule. The search and "Hide
 completed" apply; a search does not show tasks that "Hide completed" hides.
 
@@ -58,8 +59,8 @@ completed" apply; a search does not show tasks that "Hide completed" hides.
 - **THEN** `b` is not shown in "Recurring"
 
 #### Scenario: New rules in their period's column
-- **GIVEN** tasks repeating `every week on Monday, Thursday`, `every month on the last`, `every 10 days when done` and `every month on the 2nd last Friday`
-- **THEN** each is shown in the column "Weekly", "Monthly", "Daily" or "Custom", respectively
+- **GIVEN** tasks repeating `every week on Monday, Thursday`, `every month on the 2nd last Friday`, `every 10 days when done`, `every April and December on the 1st and 24th` and `每月15号`
+- **THEN** each is shown in the column "Weekly", "Monthly", "Daily", "Yearly" or "Custom", respectively
 
 #### Scenario: Skipped occurrences are not counted
 - **GIVEN** "Hide completed" is off and the "Weekly" column has one open task and one skipped occurrence

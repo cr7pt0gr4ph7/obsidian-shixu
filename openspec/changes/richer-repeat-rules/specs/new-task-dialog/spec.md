@@ -61,7 +61,7 @@ tag suggestions that completes the tag under the cursor.
 #### Scenario: Custom rule with an end in the dialog
 - **GIVEN** the due date is Monday 2026-12-07
 - **WHEN** the user sets "Every 1 week", "Ends" "After" 5 times in "Custom…" and creates the task `Physio`
-- **THEN** the task is written as `- [ ] Physio 📅 2026-12-07 🔁 every week on Monday [repeatLeft::5]`
+- **THEN** the task is written as `- [ ] Physio 📅 2026-12-07 🔁 every week on Monday for 5 times [repeatLeft::5]`
 
 #### Scenario: Tag suggestions complete the tag under the cursor
 - **GIVEN** the tag `#travel` exists and the tags input holds `#fam #tra`

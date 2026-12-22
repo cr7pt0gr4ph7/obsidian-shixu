@@ -6,7 +6,8 @@ For an
 open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, on "My day", "My
 week" and "My month" the name of its list after a small folder icon, the repeat rule
 (`↻ Weekly`, see recurrence "Human-readable rule names") followed by the end of its series
-(`· until 12/15`, `· 3 left`, or `· last time` when one occurrence is left), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
+(`· until 12/15` for `until`, `· 3 left` for the occurrences left, or `· last time` when one is
+left), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
 or is overdue. Overdue dates SHALL be highlighted.
 
@@ -48,13 +49,14 @@ or is overdue. Overdue dates SHALL be highlighted.
 
 #### Scenario: End of a series in the meta
 - **GIVEN** the interface is English
-- **THEN** `- [ ] a 🔁 every week [repeatUntil::2026-12-15]` shows `↻ Weekly · until 12/15`,
-  `- [ ] b 🔁 every week on Monday [repeatLeft::3]` shows `↻ Weekly on Mon · 3 left` and
-  `- [ ] c 🔁 every day [repeatLeft::1]` shows `↻ Daily · last time`
+- **THEN** `- [ ] a 🔁 every week until December 15, 2026` shows `↻ Weekly · until 12/15`,
+  `- [ ] b 🔁 every week on Monday for 10 times [repeatLeft::3]` shows `↻ Weekly on Mon · 3 left`,
+  `- [ ] c 🔁 every day for 5 times` shows `↻ Daily · 5 left` and
+  `- [ ] d 🔁 every day [repeatLeft::1]` shows `↻ Daily · last time`
 
 #### Scenario: End of a series in Chinese
 - **GIVEN** the interface is Chinese
-- **THEN** `- [ ] a 🔁 every week [repeatUntil::2026-12-15]` shows `↻ 每周 · 至12/15` and
+- **THEN** `- [ ] a 🔁 every week until December 15, 2026` shows `↻ 每周 · 至12/15` and
   `- [ ] b 🔁 every 10 days when done [repeatLeft::3]` shows `↻ 完成后每10天 · 剩3次`
 
 #### Scenario: Overdue repeating task with auto-postpone on
