@@ -54,6 +54,8 @@
   --sx-meta-ink: #64748b;
   --sx-primary: #2997ff;
   --sx-primary-soft: rgba(41, 151, 255, 0.15);
+  // The background of the cards (`card-surface-dark`), so that card headings and controls have the same tone
+  --sx-card: #1e2028;
   background: #141518 !important;
 }
 

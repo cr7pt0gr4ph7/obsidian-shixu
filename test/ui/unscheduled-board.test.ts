@@ -75,7 +75,7 @@ describe("unscheduled board", () => {
   it("opens the list menu of Work from the ⋯ button of its group heading", async () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1" }, settings: UNDATED });
     const work = h.$$(".sx-list-section").find((s) => text(s.querySelector(".sx-col-name")) === "Work")!;
-    await h.click(work.querySelector(".sx-list-sec-head .sx-col-more")!);
+    await h.click(work.querySelector(".sx-list-sec-head .sx-sec-more-btn")!);
     expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
   });
 

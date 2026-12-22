@@ -1155,7 +1155,8 @@ layout SHALL end batch mode.
 
 In the board layout the plugin SHALL show one column per day, side by side, under a heading with the
 day's label (in "My day" the date with "Today", "Tomorrow" or "In 2 days" where it applies, in "My
-week" weekday and date), the number of the day's open tasks and a `+` button for a new task on that
+week" weekday and date; a heading too wide for its column SHALL break between label or weekday and
+date, never within them), the number of the day's open tasks and a `+` button for a new task on that
 day. Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
 strip") and one row per hour from 07:00 to 23:00 with the hour's label on the left (see "Timeline
 hours"). Which task is shown on which day SHALL follow "Tasks on a day", without shelved tasks. The
