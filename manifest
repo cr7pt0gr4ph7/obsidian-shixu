@@ -1,5 +1,5 @@
 base ca12dcf77d70bb6c54143a9bf016504d336142f7
 options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limits=1m/30/1 fix_limits=2m/60/3
-pr 118 7448f2738d3a6cfa4d377fe569a65b21b9daa76f
+pr 118 6bbaf213ef6da4f34048affd0871de75871beb9c
 pr 119 fa94252ecface1a5c93572d206f0bef8b88945a6
 pr 120 c95c6b070ba06fd7f237efa8e791f084e01fa492
