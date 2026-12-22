@@ -415,3 +415,15 @@ describe("waiting tasks elsewhere", () => {
     expect(cards(h)).toHaveLength(1);
   });
 });
+
+describe("batch mode in Waiting for", () => {
+  // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Select all tasks of a person]]
+  it("selects every task of a person with the checkbox in the heading", async () => {
+    const h = await boot({ Home: "- [ ] a [waiting::Alice]\n- [ ] t\n  - [ ] b [waiting::Alice]\n- [ ] c [waiting::Bob]" }, { settings: { defaultSection: "waiting" } });
+    await h.click(h.button("Batch", h.header));
+    const card = h.$$(".sx-waiting-card").find((c) => text(c).includes("Alice"))!;
+    await h.click(card.querySelector<HTMLElement>(".sx-waiting-card-head input[type=checkbox]")!);
+    expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
+    expect(text(card.querySelector(".sx-waiting-card-head .sx-batch-chip"))).toBe("2 tasks selected");
+  });
+});

@@ -730,6 +730,8 @@ Where it applies:
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
 
+- Day headings of the timeline: over the count on hover or focus, since a 120 pixel column has no room for a third button.
+
 The column headers of "Recurring" have no `⋯`: their menu holds only "New task", which is the `+` button in the header itself.
 
 <option outcome="rejected">
@@ -3366,7 +3368,7 @@ A column can be 120 pixels wide, too narrow for meta information, subtasks and i
 
 <consequence kind="bad">
 
-No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode.
+No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode. Opening a board that already has this layout keeps batch mode for the other views and shows no batch bar.
 
 </consequence>
 

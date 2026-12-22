@@ -703,13 +703,19 @@ In batch mode the user SHALL be able to select several tasks, top-level tasks an
 "Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
 "Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". The actions SHALL apply only to the selected tasks the current
-board shows (see "Batch selection per view" in task-rows). After the
-action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
+board shows (see "Batch selection per view" in task-rows); while no such task is selected, every action SHALL be
+disabled. After the action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
 action SHALL be one undo step.
 
 #### Scenario: Batch reschedule
 - **WHEN** the user selects three tasks and clicks "Tomorrow"
 - **THEN** all three get tomorrow's date, a notice reports 3 tasks moved to tomorrow and batch mode ends
+
+#### Scenario: Nothing selected
+- **WHEN** batch mode is on and no task is selected
+- **THEN** every action of the bar is disabled
+- **WHEN** the user selects a task
+- **THEN** the actions are enabled
 
 #### Scenario: Batch complete
 - **GIVEN** batch mode with an open task, a completed task and an open repeating task selected
@@ -891,8 +897,8 @@ SHALL be that of dropping the task there with the mouse: in list boards the orde
 changes (see "Manual order within lists"), in the day cards of "My day" and "My week" the day's
 `[order::n]` numbers (see "Manual order within a day"), and the sort mode switches to "Manual". When
 the move switches the sort mode, the notice "Sort mode: Manual" SHALL be shown. The task SHALL stay
-selected and be scrolled into view. On boards without a manual order ("Recurring", "My month"
-and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
+selected and be scrolled into view. On boards without a manual order ("Recurring", "My month",
+"Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
 be shown; in "Matrix" the keys change the quadrant instead (see matrix-board "Changing priority with
 the keyboard"). A completed or failed task SHALL NOT be moved. Keys typed with an input method
 editor SHALL be ignored. The task menu's "Move up" and "Move down" (see task-rows "Task menu") SHALL
@@ -920,6 +926,11 @@ do the same.
 
 #### Scenario: Board without manual order
 - **GIVEN** a task is selected in "Recurring"
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
+
+#### Scenario: Notice in the timeline, Waiting for and Goals
+- **GIVEN** a task is selected in the board layout of "My day", in "Waiting for" or on a goal card
 - **WHEN** the user presses Alt+↓
 - **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
 
