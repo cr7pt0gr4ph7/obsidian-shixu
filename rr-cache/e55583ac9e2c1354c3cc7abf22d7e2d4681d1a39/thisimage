@@ -13,9 +13,14 @@ postponing of overdue tasks, batch actions and undo.
 Adding a task SHALL parse the entered text with quick-add parsing, append the new open task to the
 end of the chosen list (or to the subtasks of a parent task) and save the list. Values recognized
 in the text SHALL take precedence over the values given by the dialog or the context; tags from
-both SHALL be combined. If a start date later than the date is given, the two SHALL be swapped.
-Subtasks given with the task (from the "New task" dialog) SHALL be saved with it in the same change,
-each parsed with quick-add parsing.
+both SHALL be combined. A top-level task added without the "New task" dialog's fields SHALL also get
+the list's defaults for new tasks (see task-lists "List defaults in the frontmatter"): the default
+date if neither the text nor the context gives a date and the context is not "Unscheduled", and the
+default tags in addition to its other tags, without repeating a tag the task already has (ignoring
+case). A task added from the "New task" dialog SHALL get the values its fields show (see
+new-task-dialog "List defaults in the dialog"). If a start date later than the date is given, the
+two SHALL be swapped. Subtasks given with the task (from the "New task" dialog) SHALL be saved with
+it in the same change, each parsed with quick-add parsing.
 
 #### Scenario: Parsed values win
 - **GIVEN** today is 2026-12-05
@@ -44,6 +49,26 @@ each parsed with quick-add parsing.
 - **GIVEN** the dialog's date is 2026-12-10 and its priority "Important"
 - **WHEN** the user adds `Call Anna`
 - **THEN** the task is saved with the date 2026-12-10 and as important
+
+#### Scenario: List defaults without the dialog
+- **GIVEN** today is 2026-12-18 and the list `Errands` has `default-date: today` and `default-tags: [out]`
+- **WHEN** the text `Buy stamps` is added to `Errands` without the dialog and without a date from the context
+- **THEN** `- [ ] Buy stamps #out 📅 2026-12-18` is appended to `Errands.md`
+
+#### Scenario: Typed date wins over the list default
+- **GIVEN** today is 2026-12-18 and the list `Errands` has `default-date: today`
+- **WHEN** the text `Buy stamps tomorrow` is added to `Errands` without the dialog
+- **THEN** the task `Buy stamps` is saved with the date 2026-12-19
+
+#### Scenario: Context date wins over the list default
+- **GIVEN** the list `Errands` has `default-date: today` and `default-tags: [out]`
+- **WHEN** the text `Buy stamps` is added to `Errands` without the dialog with the context date 2026-12-22
+- **THEN** the task is saved with the date 2026-12-22 and the tag `#out`
+
+#### Scenario: Default tag already typed
+- **GIVEN** the list `Errands` has `default-tags: [out, errand]`
+- **WHEN** the text `Buy stamps #Out` is added to `Errands` without the dialog
+- **THEN** the task has the tags `#Out` and `#errand`
 
 ### Requirement: Editing a task
 
@@ -399,7 +424,8 @@ The parent can be the same task, another task or a task in another list; the sub
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
 move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
-behavior. A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
+behavior, except on the right half of a top-level task's line (see "Making a task a subtask by drag and
+drop"). A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
 sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
 drawer's list selector still move it to a list).
 
@@ -442,6 +468,48 @@ drawer's list selector still move it to a list).
 - **GIVEN** a subtask was moved to another task by drag and drop
 - **WHEN** the user undoes the last action
 - **THEN** both tasks have their previous subtasks again
+
+### Requirement: Making a task a subtask by drag and drop
+
+On every board, where "Drop on the right half of a task to make it a subtask" applies (see settings
+"Customizations"), a top-level task dropped on the right half of another top-level task's line SHALL
+become the last subtask of that task, with its own subtasks, note and attributes, also when that task
+is in another list. The left half of the line SHALL keep its current meaning (reordering within a list
+or day, moving to a list or rescheduling, or the card or quadrant around the row). The task it lands in
+SHALL be expanded, and for a completed task also its completed subtasks. A dragged batch selection
+SHALL be moved the same way, in display order, unless it holds the task under the pointer. A task SHALL
+NOT be dropped into itself, and the move SHALL be undoable in one step. Where the setting does not
+apply, the whole line keeps its current meaning.
+
+#### Scenario: Drop on the right half
+- **GIVEN** the list `Home` shows the tasks p with the subtask a, and q with a note
+- **WHEN** the user drags q onto the right half of p's line
+- **THEN** `Home.md` lists p with the subtasks a and q, q keeps its note, and p is expanded
+
+#### Scenario: Drop on the left half
+- **GIVEN** the list `Home` shows the tasks p and q
+- **WHEN** the user drags q onto the left half of p's line
+- **THEN** q is placed before p and stays a top-level task
+
+#### Scenario: Into a task of another list
+- **GIVEN** today's task p in the list `Home` and today's task q in the list `Work`
+- **WHEN** the user drags q onto the right half of p's line in "My day"
+- **THEN** q is written under p in `Home.md` and removed from `Work.md`
+
+#### Scenario: Batch selection on the right half
+- **GIVEN** batch mode with the tasks q and r selected, and the task p not selected
+- **WHEN** the user drags q onto the right half of p's line
+- **THEN** q and r become the last subtasks of p, in that order, and batch mode stays on
+
+#### Scenario: Setting off
+- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
+- **WHEN** the user drags q onto the right half of p's line in a list
+- **THEN** q is placed before p and stays a top-level task
+
+#### Scenario: Undo nesting a task
+- **GIVEN** a task was made a subtask by a drop on the right half of another task
+- **WHEN** the user undoes the last action
+- **THEN** both tasks are top-level tasks in their previous places again
 
 ### Requirement: Moving a subtask to a new task
 
@@ -614,6 +682,45 @@ offered when every selected top-level task is shelved.
 - **GIVEN** batch mode in "My day" with only a subtask selected
 - **THEN** the bar offers neither "Shelve" nor "Unshelve"
 
+
+### Requirement: Dragging a batch selection
+
+A dragged batch selection (see task-rows, "Dragging a batch selection") SHALL be dropped as a whole, in one undo
+step, on the targets that take a single task, with the selected tasks in the order the board shows them; tasks the
+board doesn't show (subtasks of a collapsed task) come last. A selected subtask of a selected task SHALL stay
+under it. The drop SHALL:
+
+- on a list in the sidebar or a list section or column: move the selected tasks that are not top-level tasks of
+  that list to its end; its own top-level tasks stay where they are;
+- on a row, gap or end zone of a list board: place the selected tasks together where a single task would go
+  (before that row, or at the end), switching to manual order as for one task; when the place is next to a
+  selected task, before the first task after it that is not selected;
+- on a day card's row or gap: reschedule the selected tasks that are not already on that day, as "Postpone"
+  does, and place the open top-level ones, with those already on the day, together in the day's manual order where
+  a single task would go; on the card as a whole they go to the end of its order, and when none of them is on that
+  day they are only rescheduled, as on a calendar day;
+- on a matrix quadrant: give every selected task the quadrant's priority;
+- on an hour slot of the schedule: give every selected task that day and hour;
+- on a task row that takes subtasks (selections of nothing but subtasks only): move the subtasks together there,
+  as for one subtask.
+
+Selected subtasks that end up among top-level tasks SHALL become top-level tasks, with their subtasks and notes.
+
+#### Scenario: Reorder the selection within a list
+- **GIVEN** the list `Home` with `a`, `b`, `c` and `d`, and `a` and `c` selected in batch mode
+- **WHEN** the user drags `c` onto the row of `d`
+- **THEN** `Home` reads `b`, `a`, `c`, `d`, with one undo step to restore it
+
+#### Scenario: Reschedule the selection onto a day
+- **GIVEN** batch mode in "My day" with today's tasks `a` and `b` selected, and tomorrow's tasks `x` and `y`
+- **WHEN** the user drags `a` onto the row of `y`
+- **THEN** `a` and `b` get tomorrow's date, tomorrow's card reads `x`, `a`, `b`, `y`, and a notice reports 2 tasks rescheduled
+
+#### Scenario: Selection onto a quadrant
+- **GIVEN** batch mode in the matrix with two unimportant tasks selected
+- **WHEN** the user drags one of them onto "Important and urgent"
+- **THEN** both become important and urgent, a notice reports 2 tasks moved, and one undo restores both
+
 ### Requirement: Undo
 
 The plugin SHALL keep an undo history of up to 30 steps for task changes made in the plugin (add,
@@ -644,7 +751,8 @@ Each step SHALL restore the affected list files to their content before the chan
 Undo SHALL be
 available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
 the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
-deletion, settings and automatic postponing SHALL NOT be undoable.
+deletion, settings, automatic postponing and updating or removing the list figures in all lists (see
+list-figures "Figures in all lists") SHALL NOT be undoable.
 
 #### Scenario: Undo a completion
 - **WHEN** the user completes a task and presses Ctrl+Z
@@ -668,6 +776,11 @@ deletion, settings and automatic postponing SHALL NOT be undoable.
 - **WHEN** the user changes a setting and then presses Ctrl+Z in the view
 - **THEN** the setting keeps its new value
 
+#### Scenario: Updating all lists is not a step
+- **GIVEN** the user completed `a` and then ran "Update list figures"
+- **WHEN** the user presses Ctrl+Z
+- **THEN** `a` is open again and its list file has the content from before the completion
+
 ### Requirement: Locating a task in its file
 
 "Open file" on a task SHALL open its list file and, in source mode, place the cursor on the task's
@@ -688,3 +801,264 @@ file SHALL open without moving the cursor.
 - **GIVEN** the task's line was removed from the file outside the plugin
 - **WHEN** the user chooses "Open file" on it
 - **THEN** the list file opens without moving the cursor
+
+### Requirement: Moving tasks with the keyboard
+
+While the view has focus and no text field is focused, Alt+↓ SHALL move the selected open task
+below the next open top-level task its card shows, and Alt+↑ above the previous one. The result
+SHALL be that of dropping the task there with the mouse: in list boards the order in the list file
+changes (see "Manual order within lists"), in the day cards of "My day" and "My week" the day's
+`[order::n]` numbers (see "Manual order within a day"), and the sort mode switches to "Manual". When
+the move switches the sort mode, the notice "Sort mode: Manual" SHALL be shown. The task SHALL stay
+selected and be scrolled into view. On boards without a manual order ("Recurring", "My month"
+and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
+be shown; in "Matrix" the keys change the quadrant instead (see matrix-board "Changing priority with
+the keyboard"). A completed or failed task SHALL NOT be moved. Keys typed with an input method
+editor SHALL be ignored. The task menu's "Move up" and "Move down" (see task-rows "Task menu") SHALL
+do the same.
+
+#### Scenario: Move down in a list
+- **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c in this order and a is selected
+- **WHEN** the user presses Alt+↓
+- **THEN** `Home.md` lists b, a, c and a is still selected
+
+#### Scenario: Move up in a list
+- **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c in this order and c is selected
+- **WHEN** the user presses Alt+↑ twice
+- **THEN** `Home.md` lists c, a, b
+
+#### Scenario: Move within a day
+- **GIVEN** the sort mode is "Manual", today's open tasks are shown as a, b, c in "My day" and a is selected
+- **WHEN** the user presses Alt+↓
+- **THEN** b gets `[order::1]`, a `[order::2]`, c `[order::3]` and the day is shown as b, a, c
+
+#### Scenario: Switches to manual order
+- **GIVEN** the sort mode is "Priority first" and today's open tasks are shown as a, b, c in "My day"
+- **WHEN** the user selects c and presses Alt+↑
+- **THEN** the day is shown as a, c, b, the sort mode is "Manual" and the notice "Sort mode: Manual" is shown
+
+#### Scenario: Board without manual order
+- **GIVEN** a task is selected in "Recurring"
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
+
+#### Scenario: Completed task
+- **GIVEN** a completed task is selected in the list `Home`
+- **WHEN** the user presses Alt+↑
+- **THEN** nothing changes
+
+#### Scenario: With group headers
+- **GIVEN** groups are shown, and the list shows a and b in one group and c in the next
+- **WHEN** the user selects b and presses Alt+↓
+- **THEN** the file lists a, c, b and each task keeps the attribute it is grouped by
+
+#### Scenario: Move up from the menu
+- **GIVEN** the list `Home` contains a, b
+- **WHEN** the user chooses "Move up" in the menu of b
+- **THEN** `Home.md` lists b, a
+
+### Requirement: Keyboard moves across cards
+
+When the selected task is the last open task of its card and the user presses Alt+↓, the plugin
+SHALL move it to the top of the next card the board shows; with Alt+↑ on the first open task, to the
+end of the previous card's open tasks. Between day cards this SHALL reschedule the task as a drop on
+that day does, with the notice "Rescheduled to …" (see "Postponed counter on rescheduling"); between
+list sections, kanban list columns and the list groups of "Unscheduled" it SHALL move the task to
+that list (see "Moving tasks between lists"). A collapsed card the task moves into SHALL be
+expanded. The move SHALL only happen on a fresh key press: while the key is held down, the task
+SHALL stop at the edge of its card. At the first and the last card, in a single list and in the
+shelved tasks card nothing SHALL change.
+
+#### Scenario: To the next day
+- **GIVEN** today is 2026-12-18, the sort mode is "Manual" and "My day" shows 2026-12-18 with a, b and 2026-12-19 with c
+- **WHEN** the user selects b and presses Alt+↓
+- **THEN** b is dated 2026-12-19 and shown above c, and a notice "Rescheduled to …" names the new date
+
+#### Scenario: To the previous day
+- **GIVEN** today is 2026-12-18, the sort mode is "Manual" and "My day" shows 2026-12-18 with a and 2026-12-19 with c, d
+- **WHEN** the user selects c and presses Alt+↑
+- **THEN** c is dated 2026-12-18 and shown below a
+
+#### Scenario: To the next list
+- **GIVEN** the sort mode is "Manual" and "All" shows the list `Home` with a, b followed by the list `Work` with c
+- **WHEN** the user selects b and presses Alt+↓
+- **THEN** b is removed from `Home.md` and `Work.md` lists b, c
+
+#### Scenario: Held key stops at the edge
+- **GIVEN** the sort mode is "Manual" and "My day" shows today with a, b and tomorrow with c
+- **WHEN** the user selects a and holds Alt+↓ down
+- **THEN** a moves below b and stays on today
+- **WHEN** the user releases the key and presses Alt+↓ again
+- **THEN** a is moved to tomorrow
+
+#### Scenario: Into a collapsed card
+- **GIVEN** "My day" shows 3 days and the second card is collapsed
+- **WHEN** the user presses Alt+↓ on the last open task of the first card
+- **THEN** the task is on the second day and the second card is expanded
+
+#### Scenario: Last card
+- **GIVEN** the selected task is the last open task of the last card
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes
+
+### Requirement: Keyboard moves of subtasks
+
+With a subtask selected, Alt+↑ and Alt+↓ SHALL move it one place among the open subtasks of its
+parent, on every board and in every sort mode, keeping its own subtasks, note and attributes (see
+"Manual order of subtasks"). It SHALL stop at the first and the last place and SHALL NOT leave its
+parent.
+
+#### Scenario: Move a subtask down
+- **GIVEN** the task p with the subtasks a, b, c, expanded, and a selected
+- **WHEN** the user presses Alt+↓
+- **THEN** p's subtasks are written and shown as b, a, c
+
+#### Scenario: Subtask at the edge
+- **GIVEN** the task p with the subtasks a, b and b selected
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes
+
+#### Scenario: In the matrix
+- **GIVEN** "Matrix" shows the task p with the subtasks a, b, expanded, and b selected
+- **WHEN** the user presses Alt+↑
+- **THEN** p's subtasks are written as b, a and no notice is shown
+
+### Requirement: Keyboard moves of a batch selection
+
+In batch mode Alt+↑ and Alt+↓ SHALL move the selected open tasks of one card as a block: they are
+placed together, in the order shown, above the row before the topmost selected task (Alt+↑) or below
+the row after the bottommost one (Alt+↓). Batch mode SHALL stay on and the selection SHALL be kept.
+The block SHALL stop at the edge of its card. When the selection spans several cards, nothing SHALL
+change and the notice "Select tasks of one card to move them" SHALL be shown. The move SHALL be one
+undo step.
+
+#### Scenario: Move a block
+- **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c, d and batch mode is on with b and c selected
+- **WHEN** the user presses Alt+↓
+- **THEN** `Home.md` lists a, d, b, c, batch mode is on and b and c are selected
+
+#### Scenario: Selection with a gap
+- **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c, d and batch mode is on with b and d selected
+- **WHEN** the user presses Alt+↑
+- **THEN** `Home.md` lists b, d, a, c
+
+#### Scenario: Selection over two cards
+- **GIVEN** batch mode is on with a task of today and a task of tomorrow selected in "My day"
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes and the notice "Select tasks of one card to move them" is shown
+
+#### Scenario: Block at the edge
+- **GIVEN** batch mode is on with the two last open tasks of a day card selected
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes
+
+### Requirement: Undo of keyboard moves
+
+Keyboard moves of the same task, or of the same batch selection, that follow each other without
+another task change in between SHALL be one undo step, moves to another card or quadrant included. Undoing it
+SHALL restore the list files as they were before the first of these moves. The sort mode SHALL NOT be
+restored (see "Undo access and scope").
+
+#### Scenario: Several presses, one step
+- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
+- **WHEN** the user selects a, presses Alt+↓ three times and undoes once
+- **THEN** `Home.md` lists a, b, c, d again
+
+#### Scenario: Another change starts a new step
+- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
+- **WHEN** the user moves a down once, completes d, moves a down again and undoes once
+- **THEN** `Home.md` lists b, a, c, d with d completed
+
+#### Scenario: Across a card
+- **GIVEN** the user moved a task down within today and then to tomorrow with Alt+↓
+- **WHEN** the user undoes once
+- **THEN** the task has its previous date and place again
+
+#### Scenario: Sort mode stays
+- **GIVEN** the sort mode was "Priority first" and a keyboard move switched it to "Manual"
+- **WHEN** the user undoes the move
+- **THEN** the sort mode is still "Manual"
+
+### Requirement: Next occurrence keeps goals
+
+The copy that "Next occurrence of repeating tasks" inserts SHALL keep the goal links of the task and
+of its subtasks.
+
+#### Scenario: Copy keeps the goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]`
+- **THEN** the list contains `- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19` followed by `- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]`
+
+#### Scenario: Copy keeps a subtask's goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Weekly review 📅 2026-12-19 🔁 every week` with the subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+- **THEN** the copy dated 2026-12-26 has the open subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+
+### Requirement: Undo of goal changes
+
+Changing a goal's period, state, target or unit in the plugin ("Reached", "Dropped", "Extend",
+"Reactivate", "Save" in "Edit goal") SHALL be one undo step that restores the goal note as it was.
+Creating, renaming and deleting a goal SHALL NOT be undo steps.
+
+#### Scenario: Undo "Reached"
+- **GIVEN** the active goal `Ship v2` whose note has the frontmatter `period: 2027-Q1`
+- **WHEN** the user clicks "Reached" and then undoes
+- **THEN** the note's frontmatter is `period: 2027-Q1` again and the goal is active
+
+#### Scenario: Undo "Extend"
+- **GIVEN** today is 2027-04-03 and `Ship v2` has `period: 2027-Q1`
+- **WHEN** the user clicks "Extend" and then undoes
+- **THEN** the note has `period: 2027-Q1` again
+
+### Requirement: Batch goal action
+
+In batch mode the batch bar SHALL offer "Goal", which lets the user pick an active goal and links
+every selected task to it; tasks that already name the goal SHALL be skipped. Afterwards batch mode
+SHALL end and a notice SHALL report how many tasks were changed. The action SHALL be one undo step.
+
+#### Scenario: Link three tasks
+- **GIVEN** the tasks `- [ ] a`, `- [ ] b [goal::[[Ship v2]]]` and `- [ ] c #x 📅 2026-12-20` are selected
+- **WHEN** the user clicks "Goal" and picks `Ship v2`
+- **THEN** the lines are `- [ ] a [goal::[[Ship v2]]]`, `- [ ] b [goal::[[Ship v2]]]` and `- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]`, and a notice reports 2 changed tasks
+
+#### Scenario: Undo
+- **WHEN** the user undoes after the batch action
+- **THEN** `a` and `c` name no goal again, in one step
+
+#### Scenario: Tasks from several lists
+- **GIVEN** a task of the list `Work` and a task of the list `Home` are selected in "My day"
+- **WHEN** the user clicks "Goal" and picks `Ship v2`
+- **THEN** both list files are changed and one undo restores both
+
+### Requirement: List defaults apply to new top-level tasks only
+
+The plugin SHALL apply a list's defaults for new tasks only when a top-level task is created in
+that list. It SHALL NOT change the date or tags of a task because of the defaults when the task is
+moved into the list, when a subtask is added, when the next occurrence of a repeating task is
+created, when tasks are imported, when a task line is written in the list file outside the plugin,
+or when the list's defaults change.
+
+#### Scenario: Moved task keeps its values
+- **GIVEN** the list `Errands` has `default-date: today` and `default-tags: [out]`
+- **WHEN** the user moves the task `- [ ] Call Anna #family` from `Home` to `Errands`
+- **THEN** `Errands.md` has the line `- [ ] Call Anna #family` without a date and without `#out`
+
+#### Scenario: Subtask gets no defaults
+- **GIVEN** the list `Errands` has `default-date: today` and `default-tags: [out]` and the task `Shopping`
+- **WHEN** the user adds the subtask `Milk` to `Shopping` in the detail drawer
+- **THEN** `  - [ ] Milk` is written without a date and without a tag
+
+#### Scenario: Line written in the file
+- **GIVEN** the list `Errands` has `default-tags: [out]`
+- **WHEN** the user types the line `- [ ] Post office` into `Errands.md` in the editor
+- **THEN** the task `Post office` is shown without the tag `#out` and the file is not changed by the plugin
+
+#### Scenario: Next occurrence keeps the copied values
+- **GIVEN** the list `Errands` has `default-tags: [out]` and the task `- [ ] Water plants 📅 2026-12-18 🔁 every week` without tags
+- **WHEN** the user completes the task
+- **THEN** the next occurrence is created without the tag `#out`
+
+#### Scenario: Changing the defaults keeps existing tasks
+- **GIVEN** the list `Errands` contains `- [ ] Buy stamps`
+- **WHEN** the user applies the default tag `#out` to `Errands`
+- **THEN** the line `- [ ] Buy stamps` is unchanged
