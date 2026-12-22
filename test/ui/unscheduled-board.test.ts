@@ -35,7 +35,7 @@ describe("unscheduled board", () => {
     await h.type(h.$(".sx-search") as HTMLInputElement, "meeting");
     expect(sections(h)).toEqual(["Work"]);
     await h.type(h.$(".sx-search") as HTMLInputElement, "nothing matches");
-    expect(text(h.board)).toContain("No unscheduled tasks");
+    expect(text(h.board)).toContain("No matches");
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Grouped by list]]
