@@ -1,0 +1,67 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Links in the text]]
+description: Links stay as they are, the text around them is parsed
+languages: [zh, en, de]
+
+groups:
+  - name: Wikilinks
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Date inside a wikilink]]
+      - input: "Call [[Plan 12/9 review|plan]]"
+        expect: {}
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Keywords around a wikilink]]
+      - input: "Call [[Plan 12/9 review|plan]] tomorrow 3pm #work"
+        expect: { title: "Call [[Plan 12/9 review|plan]]", due: 2026-12-06, time: "15:00", tags: [work] }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Tag inside a link]]
+      - input: "Read [[Notes #work|the notes]] #home"
+        expect: { title: "Read [[Notes #work|the notes]]", tags: [home] }
+      - input: ["[[A urgent B]]", "![[Plan 12/9 review]]", "[[a  tomorrow  b]]", "[[weekly 9:30 daily !! note]]", "[[会议 明天 重要 记录]]", "[[Treffen am Freitag um 15 Uhr dringend]]"]
+        expect: {}
+      - input: "tomorrow [[A 12/9 b]] urgent [[C 12/10 d]] 3pm"
+        expect: { title: "[[A 12/9 b]] [[C 12/10 d]]", due: 2026-12-06, time: "15:00", urgent: true }
+      - input: "明天[[会议 12/9 记录]]"
+        expect: { title: "[[会议 12/9 记录]]", due: 2026-12-06 }
+      - input: "#work[[A 12/9 b]]"
+        expect: { title: "[[A 12/9 b]]", tags: [work] }
+
+  - name: Markdown links
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Markdown link]]
+      - input: "Read [the urgent 12/9 report](https://example.com/a) tomorrow"
+        expect: { title: "Read [the urgent 12/9 report](https://example.com/a)", due: 2026-12-06 }
+      - input: ["[a 12/9 b](notes/plan.md)", "[a](<My 12/9 note.md>)", '[a](https://example.com "due 12/9 or so")', "[a [b 12/9 c] d](x.md)", "[a 12/9 b](https://example.com/x_(y))", "[a #b c]()"]
+        expect: {}
+
+  - name: Addresses
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Web address]]
+      - input: "Read https://example.com/2026-12-09/#today tomorrow"
+        expect: { title: "Read https://example.com/2026-12-09/#today", due: 2026-12-06 }
+      - input: "obsidian://open?vault=a&file=12/9 tomorrow"
+        expect: { title: "obsidian://open?vault=a&file=12/9", due: 2026-12-06 }
+      - input: "明天https://example.com/12/9"
+        expect: { title: "https://example.com/12/9", due: 2026-12-06 }
+
+  - name: Deadlines
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Deadline keyword next to a link]]
+      - input: "Finish by [[12/9 notes]] by friday"
+        expect: { title: "Finish by [[12/9 notes]]", deadline: 2026-12-11 }
+      - input: ["[[Report due friday]]", "[[报告 周五前 完成]]"]
+        expect: {}
+      - input: "[[A 12/9 b]] due friday [[C 12/10 d]] tomorrow"
+        expect: { title: "[[A 12/9 b]] [[C 12/10 d]]", due: 2026-12-06, deadline: 2026-12-11 }
+
+  - name: Not a link
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Links in the text#Unclosed wikilink]]
+      - input: "Call [[Plan 12/9 review"
+        expect: { title: "Call [[Plan review", due: 2026-12-09 }
+      - input: "Call [Plan 12/9 review]"
+        expect: { title: "Call [Plan review]", due: 2026-12-09 }
+      - input: "Call [Bob] (home 12/9 call)"
+        expect: { title: "Call [Bob] (home call)", due: 2026-12-09 }
+
+  - name: The character that stands for a link while parsing
+    cases:
+      - input: "a\u2063b [[C 12/9 d]] tomorrow"
+        expect: { title: "a\u2063b [[C 12/9 d]]", due: 2026-12-06 }

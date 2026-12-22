@@ -650,3 +650,17 @@ describe("deadlines in quick add", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Report 🗓️ 2026-12-11"]);
   });
 });
+
+// @tg: verifies:: [[openspec:quick-add-parsing#Links in the text]]
+describe("links in quick add", () => {
+  it("previews and saves only what stands around the links", async () => {
+    const h = await boot();
+    await openDialog(h);
+    await h.type(titleInput(h), "Call [[Plan 12/9 #work review|plan]]");
+    expect(preview(h).classList).toContain("sx-hidden");
+    await h.type(titleInput(h), "Call [[Plan 12/9 #work review|plan]] tomorrow #home");
+    expect(chips(h)).toEqual(["📅 Tomorrow", "#home"]);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Call [[Plan 12/9 #work review|plan]] #home 📅 2026-12-06"]);
+  });
+});
