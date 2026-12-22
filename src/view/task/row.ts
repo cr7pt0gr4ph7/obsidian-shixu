@@ -1,5 +1,5 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
-import { Menu, MenuItem } from "obsidian";
+import { Menu, MenuItem, Notice } from "obsidian";
 import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
@@ -149,6 +149,16 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   // Subtasks can be split off into a new top-level task right below their task
   if (!list.tasks.includes(t) && ctx.store.parentOf(t.id)) {
     menu.addItem((m) => m.setTitle(tr("view.moveToNewTask")).setIcon("list-plus").onClick(() => void ctx.moveToNewTask(t.id)));
+    // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("links.convertToLink"))
+        .setIcon("link-interlocked")
+        .setDisabled(ctx.store.linkForSubtask(t.id) === null)
+        .onClick(async () => {
+          if (!(await ctx.store.convertToLink(t.id))) new Notice(tr("links.duplicate"));
+        })
+    );
   }
 
   const others = ctx.store.lists.filter((l) => l.name !== list.name);

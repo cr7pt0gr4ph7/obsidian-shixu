@@ -154,7 +154,8 @@ note's paragraphs, code blocks and callouts stay apart as in the task file.
 The drawer SHALL list the task's subtasks (open first, completed ones behind a "Completed subtasks
 (n)" toggle) with a checkbox (complete/reopen), an editable title (saved when leaving; empty reverts)
 and a `×` button (delete). An input at the end SHALL add a subtask on Enter, with quick-add parsing,
-and keep focus for the next one. A count `done/total` SHALL be shown in the heading.
+and keep focus for the next one. A count `done/total` SHALL be shown in the heading. The task's links
+SHALL stand among the open subtasks (see `task-links`).
 
 #### Scenario: Add several subtasks
 - **WHEN** the user types `Buy paint`, presses Enter, types `Paint wall` and presses Enter
@@ -188,10 +189,11 @@ and keep focus for the next one. A count `done/total` SHALL be shown in the head
 
 ### Requirement: Collapsible subtasks section
 
-The "Subtasks" heading SHALL be followed by a small chevron; clicking the heading or the chevron
-SHALL collapse or expand the subtasks, the "Completed subtasks (n)" toggle and the add input. The
-`done/total` count SHALL stay visible while the section is collapsed. When the drawer opens for a
-task, the section SHALL be collapsed if the task has no subtasks and expanded otherwise.
+The "Subtasks & Links" heading SHALL be followed by a small chevron; clicking the heading or the chevron
+SHALL collapse or expand the subtasks, the links, the "Completed subtasks (n)" toggle and the add input. The
+`done/total` count and the number of links SHALL stay visible while the section is collapsed. When the
+drawer opens for a task, the section SHALL be collapsed if the task has no subtasks and no links, and
+expanded otherwise.
 
 While the heading has the focus, typing a character (any key that types text, Space excluded, without
 Ctrl/Cmd) SHALL expand the section, move the focus to the subtask input and put the character at the
@@ -200,20 +202,34 @@ focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the drawer.
 
 #### Scenario: Task without subtasks
 - **WHEN** a task without subtasks is opened in the drawer
-- **THEN** the "Subtasks" section is collapsed
-- **WHEN** the user clicks "Subtasks"
+- **THEN** the "Subtasks & Links" section is collapsed
+- **WHEN** the user clicks "Subtasks & Links"
 - **THEN** the add input is shown
+
+#### Scenario: Task with only links
+- **WHEN** a task without subtasks but with a link is opened in the drawer
+- **THEN** the "Subtasks & Links" section is expanded
 
 #### Scenario: Collapse a task's subtasks
 - **GIVEN** a task with the open subtask `A` and the completed subtask `B`, opened in the drawer
 - **THEN** the section is expanded
-- **WHEN** the user clicks the chevron after "Subtasks"
+- **WHEN** the user clicks the chevron after "Subtasks & Links"
 - **THEN** `A` and the "Completed subtasks (1)" toggle are hidden and the heading still shows `1/2`
 
 #### Scenario: Type on the heading
-- **GIVEN** a task without subtasks is open in the drawer and the "Subtasks" heading has the focus
+- **GIVEN** a task without subtasks is open in the drawer and the "Subtasks & Links" heading has the focus
 - **WHEN** the user types `x`
 - **THEN** the section is expanded, the subtask input has the focus and holds `x`, and no subtask is added yet
+
+### Requirement: Menu of a subtask row
+
+Right-clicking a subtask row in the drawer SHALL save a title being edited in it and open the task menu
+of the subtask (see task-rows "Task menu").
+
+#### Scenario: Right-click a subtask
+- **GIVEN** the user changed the title of the subtask `A` to `A2` without leaving the field
+- **WHEN** the user right-clicks its row
+- **THEN** the subtask is saved as `A2` and its task menu opens, with "Convert to link"
 
 ### Requirement: Reordering subtasks
 

@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer]
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
 ---
 # The Shixu view
 
@@ -290,6 +290,7 @@ A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) unti
 A blocked task shows a lock at the start of its meta, with "Blocked by" and the titles of its open blockers as tooltip; a waiting task shows an hourglass with the people and the days waited ("Alice · 9 d"). Both come from the index of blocked tasks, computed once per update rather than per row.
 
 - defines:: [[openspec:task-dependencies#Lock mark on blocked rows]]
+- defines:: [[openspec:task-links#Link icon on rows]]
 - defines:: [[openspec:waiting-for#Waiting mark on rows]]
 
 - defines:: [[openspec:task-rows#Row content]]
@@ -352,18 +353,19 @@ The panel that edits one selected task: list, title, note, subtasks, dates, time
 
 It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
 
-The "Subtasks" heading collapses its section from a chevron after the label, and the `done/total` count stays beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
+The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
 Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
 
 The "Time" row holds "Estimate" and "Spent", saved when their input is left, the total with subtasks beside its heading, and the focus controls: "Start focus" for an open task, or the running time with "Pause" or "Resume" and "Stop" while the shown task is the focused one.
 
-Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
+Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderItem]]. Right-clicking a subtask opens its task menu.
 
 - defines:: [[openspec:task-detail#Opening and closing]]
 - defines:: [[openspec:task-detail#Drawer footer]]
 - defines:: [[openspec:task-detail#Completing on another day]]
 - defines:: [[openspec:task-detail#Reordering subtasks]]
+- defines:: [[openspec:task-detail#Menu of a subtask row]]
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:task-detail#Focus controls in the drawer]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
@@ -372,6 +374,16 @@ Below the tags, "Blocked by" lists the task's blockers as chips (struck through 
 
 - defines:: [[openspec:task-dependencies#Blockers in the detail drawer]]
 - defines:: [[openspec:waiting-for#Waiting in the detail drawer]]
+
+### Links in the drawer
+
+The task's [[data-model#Link]] entries stand among its open subtasks as compact rows with the icon of their type, a label that opens them and an `x` that shows on hover.
+
+The icon of the section's input switches between adding subtasks and adding links; the typed text stays. [[src/view/suggest/link.ts#LinkSuggest]] suggests notes, the typed web address, or a note that doesn't exist yet. "Convert to link" in a subtask's menu and "Convert to subtask" in a link's menu keep the entry's place. The "New task" dialog has no links.
+
+- defines:: [[openspec:task-links#Links in the drawer]]
+- defines:: [[openspec:task-links#Adding links in the drawer]]
+- defines:: [[openspec:task-links#Converting between subtasks and links]]
 
 ### Details dialog
 

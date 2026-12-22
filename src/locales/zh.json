@@ -1,4 +1,21 @@
 {
+  "links": {
+    "types": {
+      "link": "链接"
+    },
+    "subtasksAndLinks": "子任务和链接",
+    "count_other": "{{count}} 个链接",
+    "addsSubtasks": "添加子任务。点击改为添加链接",
+    "addsLinks": "添加链接。点击改为添加子任务",
+    "addLink": "添加笔记或网址",
+    "removeLink": "移除链接",
+    "convertToLink": "转换为链接",
+    "convertToSubtask": "转换为子任务",
+    "open": "打开链接",
+    "duplicate": "该事项已有此链接。",
+    "webAddress": "网址",
+    "newNote": "尚不存在的笔记"
+  },
   "color": {
     "amber": "琥珀",
     "blue": "湖蓝",
@@ -205,6 +222,7 @@
       "goal": "目标",
       "blockedBy": "受阻于",
       "since": "始于",
+      "link": "链接",
       "waiting": "等待",
       "estimate": "预计",
       "spent": "耗时",
@@ -433,7 +451,7 @@
     "defaultView": "默认打开页面",
     "defaultViewDesc": "每次打开插件时默认显示的视图（推荐「我的一天」）",
     "emojiShorthands": "使用表情简写",
-    "emojiShorthandsDesc": "用 ⏫ 表示重要、🔺 表示紧急、📑 表示搁置，代替 <code>[重要::是]</code> / <code>[紧急::是]</code> / <code>[搁置::是]</code> 字段。读取时两种写法始终都能识别。切换不会重写现有文件：清单在插件下次保存时才使用新写法。顺延天数始终写为字段。",
+    "emojiShorthandsDesc": "用 ⏫ 表示重要、🔺 表示紧急、📑 表示搁置，代替 <code>[重要::是]</code> / <code>[紧急::是]</code> / <code>[搁置::是]</code> 字段。目标、阻塞事项和链接写作 🎯、⛔ 和 🔗 加链接。读取时两种写法始终都能识别。切换不会重写现有文件：清单在插件下次保存时才使用新写法。顺延天数始终写为字段。",
     "fieldDefaults": "默认值：<code>{{en}}</code>（英文）、<code>{{zh}}</code>（中文）。",
     "fieldImportant": "“重要”字段名",
     "fieldImportantDesc": "标记事项为重要（四象限 Ⅰ、Ⅱ），写作 <code>[字段名::是]</code>。",
@@ -575,6 +593,8 @@
     "fieldBlockedByDesc": "事项被哪些事项阻塞的链接。写作 <code>[字段名::[[清单#^id]], [[其他#^id]]]</code>，开启表情符号简写时写作 <code>⛔[[清单#^id]]</code>。",
     "fieldWaiting": "“等待”字段名",
     "fieldWaitingDesc": "事项在等待的人，写作人物笔记的链接或纯文本名字。写作 <code>[字段名::[[Alice]], Bob]</code>。",
+    "fieldLink": "“链接”字段名",
+    "fieldLinkDesc": "事项指向笔记和网页的链接。写作 <code>[字段名::[[笔记]], https://example.com]</code>，开启表情符号简写时写作 <code>🔗[[笔记]]</code>。",
     "fieldSince": "“始于”字段名",
     "fieldSinceDesc": "事项从哪一天开始等待，与“等待”字段一起写入。写作 <code>[字段名::2026-12-10]</code>。",
     "fieldEstimate": "“预计”字段名",
@@ -829,6 +849,10 @@
     "linkGoalTasks_other": "将 {{count}} 个任务关联到「{{name}}」",
     "addBlocker": "为「{{title}}」添加阻塞事项",
     "removeBlocker": "移除「{{title}}」的阻塞事项",
+    "addLink": "为「{{title}}」添加链接",
+    "removeLink": "移除「{{title}}」的链接",
+    "convertToLink": "将「{{title}}」转换为链接",
+    "convertToSubtask": "将「{{title}}」的链接转换为子任务",
     "waiting": "将「{{title}}」标记为等待中",
     "answerReceived": "结束「{{title}}」的等待",
     "followUp": "跟进「{{title}}」",
