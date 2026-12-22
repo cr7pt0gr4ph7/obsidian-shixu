@@ -180,6 +180,8 @@ Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a de
 
 With `⏳` selected, a `📅` next to the `⏳` date is read as the deadline, since the Tasks plugin writes the deadline that way ([[decisions#Due emoji beside the scheduled emoji is the deadline]]).
 
+The two are labelled apart in every interface language: "Due date" and "Deadline" in English, "日期" and "截止日期" in Chinese, where "截止日期" is only ever the deadline.
+
 - defines:: [[openspec:task-file-format#Deadline attribute]]
 - defines:: [[openspec:task-operations#Deadline-only tasks]]
 - defines:: [[openspec:task-operations#Overdue by deadline]]

@@ -52,6 +52,7 @@ the form shown.
 | `➕ 2026-12-01` | – | Day the task was created |
 | `🛫 2026-12-08` | – | Start date. Together with `📅`, the task spans every day from start to end |
 | `📅 2026-12-10` or `⏳ 2026-12-10` | – | Date the task is planned for. Both mean the same |
+| `🗓️ 2026-12-11` | – | Deadline: the day the task must be done by |
 | `⏰ 14:00` | – | Time of day |
 | `✅ 2026-12-10` | – | Day the task was completed |
 | `❌ 2026-12-10` | – | Day the task was marked as failed |
@@ -64,6 +65,8 @@ the form shown.
 | `📑` | `shelved` | Set aside on the "Shelved tasks" card: `[shelved::yes]` |
 | `[proposed::yes]` | `proposed` | The `⏰` time was proposed by **Fit my day**. Removed when the task's date changes or you set the time yourself |
 | `[postponed::2]` | `postponed` | Number of days the task has been pushed back |
+| `[estimate::1h30m]` | `estimate` | Estimated time |
+| `[spent::45m]` | `spent` | Time spent. The focus timer adds to it |
 | `[order::3]` | `order` | Position within its day when sorting manually |
 | `🎯[[Ship v2]]` | `goal` | Goal the task counts toward: `[goal::[[Ship v2]]]` |
 | `⛔[[Work#^k3x9ab]]` | `blockedBy` | Task that has to be done first: `[blockedBy::[[Work#^k3x9ab]]]` |

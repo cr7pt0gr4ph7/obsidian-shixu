@@ -4,13 +4,13 @@
 
 **Minimalist, local-first task management & daily planning inside your Markdown vault.**
 
-*My Day · Eisenhower Matrix · Hourly Schedule · Monthly Green Heatmap · Memos · Analytics*
+*My Day · Eisenhower Matrix · Hourly Schedule · Monthly Green Heatmap · Goals · Memos · Statistics*
 
-[Version](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FHowellZhao%2Fobsidian-shixu%2Freleases)
-[Obsidian](https://www.google.com/search?q=https%3A%2F%2Fobsidian.md)
+[Version](https://github.com/HowellZhao/obsidian-shixu/releases)
+[Obsidian](https://obsidian.md)
 
 
-[English](#-why-shixu) · [Views](#-10-purpose-built-views) · [Markdown Syntax](#-pure-markdown-syntax) · [Installation](#-installation) · [简体中文](#-简体中文)
+[English](#-why-shixu) · [Views](#-purpose-built-views) · [Markdown Syntax](#-pure-markdown-syntax) · [Installation](#-installation) · [简体中文](#-简体中文)
 
 </div>
 
@@ -20,13 +20,13 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 
 * **100% Pure Local Markdown, Zero Lock-in** — Every list is a standard `.md` file in your chosen folder (default `Shixu/Tasks`, or `时序/事项` with a Chinese interface). YAML frontmatter and preamble content are always preserved. No hidden database, no cloud sync required, and **no auto-archiving**—full-history search always hits every completed task.
 
-* **From Daily Focus to Monthly Reflection** — Seamlessly switch across **10 views**: My Day, All & Custom Lists (List + Kanban), Eisenhower Matrix, Hourly Schedule, My Week, My Month Heatmap, Unscheduled, Recurring, Memos, and Analytics.
+* **From Daily Focus to Monthly Reflection** — Seamlessly switch between views for planning and review: My Day, All & Custom Lists (List + Kanban), Eisenhower Matrix, Hourly Schedule, My Week, My Month Heatmap, Goals, Unscheduled, Recurring, Waiting For, Memos, and Statistics.
 
-* **Built for Real-World Workflows** — Native support for **multi-day continuous tasks** (`🛫 Start` → `📅 Due` with live `Day 1/3` progress badges), hierarchical subtasks, sidebar `#Tag` overview & filtering, auto-postponing overdue tasks, one-click **Daily & Monthly Markdown Reports**, and **Create as done** for quick task backfilling.
+* **Built for Real-World Workflows** — Native support for **multi-day continuous tasks** (`🛫 Start` → `📅 End` with live `Day 1/3` progress badges), hierarchical subtasks, sidebar `#Tag` overview & filtering, auto-postponing overdue tasks, one-click **Daily & Monthly Markdown Reports**, and **Create as done** for quick task backfilling.
 
 * **Crafted for Both Desktop & Mobile** — Keyboard-driven speed and drag-and-drop on Desktop; a purpose-built mobile UI with a 48px single-row header, slide-out drawer, 40×40px touch targets, long-press menus, swipe-to-close drawers, and pinned detail actions.
 
-## 🧭 10 Purpose-Built Views
+## 🧭 Purpose-Built Views
 
 | View | What It Does | Highlights |
 | ----- | ----- | ----- |
@@ -38,8 +38,10 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **My Month** (`我的一月`) | Track consistency over time | 5-level GitHub-style **green completion heatmap** + independent continuous day stream + `Completed only` filter + one-click **Copy Monthly Report** |
 | **Unscheduled** (`待排期`) | Triage your backlog | Surface tasks without dates and schedule them in one click |
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
+| **Waiting For** (`等待中`) | Follow up with people | Open tasks and subtasks waiting for someone, one card per person with the longest wait first; **Follow up** and **Answer received** in the task menu |
+| **Goals** (`目标`) | Work toward something bigger | One note per goal with a period and an optional target; cards show progress, time left and the next tasks, and mark goals you have not worked on for a while |
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Shixu/Memos`, or `时序/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
-| **Analytics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
+| **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
 | **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
 | **Activity** (`活动记录`) | See what changed, and when | Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
 
@@ -55,7 +57,11 @@ A proposed time belongs to its day: it is removed when the task's date changes (
 
 ### 📅 Multi-Day Continuous Tasks
 
-Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. Shixu automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
+Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Shixu automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
+
+### 🗓️ Dates and Deadlines
+
+The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → General → Warn before a deadline**). A task with only a deadline appears on that day in the planning views.
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
@@ -68,7 +74,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
-* **Natural-Language Quick Add**: Type dates, times, priorities, repeat rules, and `#tags` with real-time parsed preview.
+* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview.
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
@@ -113,29 +119,36 @@ color: "#2563eb"
 | Token | Meaning |
 | ----- | ----- |
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
-| `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants) |
+| `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants), with **Use emoji shorthands** on |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
-| `[postponed::N]` | Number of days the task was auto-postponed |
+| `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
+| `[postponed::N]` | Number of days the task was postponed, automatically or by moving it to a later date |
 | `[proposed::yes]` | The task's `⏰` time was proposed by **Fit my day** (written only by **Apply**; older plugin versions show it as part of the title) |
-| `🛫 YYYY-MM-DD` | Start Date (pair with `📅` for multi-day tasks) |
-| `📅 YYYY-MM-DD` | Due Date (choose `⏳` instead under **Settings → Markdown fields → Date emoji**; both are always recognized) |
+| `➕ YYYY-MM-DD` | Day the task was created |
+| `🛫 YYYY-MM-DD` | Start date (pair with `📅` for multi-day tasks) |
+| `📅 YYYY-MM-DD` | Date the task is planned for (choose `⏳` instead under **Settings → Markdown settings → Date emoji**; both are always recognized) |
+| `🗓️ YYYY-MM-DD` | Deadline: the day the task must be done by |
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |
+| `[goal::[[Goal]]]` / `🎯[[Goal]]` | Goal the task counts toward |
+| `[blockedBy::[[Work#^k3x9ab]]]` / `⛔[[Work#^k3x9ab]]` | Task that has to be done first, linked by its block id (`^k3x9ab` at the end of its line) |
+| `[waiting::[[Alice]], Bob]` `[since::YYYY-MM-DD]` | People the task waits for, and since when |
+| `[estimate::1h30m]` / `[spent::45m]` | Estimated time, and the time spent, which the focus timer adds to |
 | `[link::[[Note]], https://…]` / `🔗[[Note]]` | Links to notes and web pages. Links that stand after a subtask are written among the subtasks, as `- [link::[[Note]]]` |
-| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields → Field names**) |
-| 2-space indent | Subtasks (`- [ ] ...`), one level deeper per 2 spaces (deeper indents and tabs are also read) |
+| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown settings → Field names**) |
+| indented `- [ ] ...` | Subtask. Written with one tab per level, or 2 or 4 spaces (**Settings → Markdown settings → Subtask indentation**); every one of them is read |
 | `  > text` | Task note, one `>` line per note line |
 
 Nothing you write between your tasks is lost. A task's note is whatever Markdown puts into the task's list item: lines indented under the task (by two spaces for `- [ ] task`), a line of text directly below the task line, and nested bullets that are not tasks (`* idea`). They show up in the task's note in the detail drawer, and the next save writes them as `  > text` note lines. Everything else, such as a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule (`---`) or the empty lines between tasks, belongs to no task and stays exactly as you wrote it. When you reorder, move or delete tasks, this text keeps its place in the file. The only change the plugin makes is to collapse several empty lines in a row into one (except inside code blocks). Task lines inside a fenced code block are not tasks.
 
-The field names are configurable under **Settings → Markdown fields → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
+The field names are configurable under **Settings → Markdown settings → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
 
-With **Settings → Markdown fields → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The two property names can be changed under **Settings → Markdown fields → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
+With **Settings → Markdown settings → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The two property names can be changed under **Settings → Markdown settings → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
 
 Two more properties say what a new task in the list starts with: `default-date` is `today`, `tomorrow`, `in N days` (e.g. `in 3 days`) or a weekday such as `monday` (the coming Monday), and `default-tags` lists tags with or without `#`, e.g. `default-tags: [out, errand]`. Set them in the section **New tasks** of the **Icon & color** dialog, or write them by hand (Obsidian's Properties editor works too). They are always kept in the list file, whatever **Store list appearance in frontmatter** says. The **New task** dialog fills them into its date and tags fields, where you can change or remove them; tasks added from an **Add task** line get them too. A date you type in the title, or the day of the card you add the task on, wins over the default date. Moved tasks, subtasks and repeating copies are left alone. Their names can be changed under **Field names** as well.
 
-Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown fields → Use emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
+Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown settings → Use emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
 ### 📊 List figures for Bases and Dataview
 
@@ -170,18 +183,23 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 
 | Shortcut | Action |
 | ----- | ----- |
-| `N` | Quick-add task (inherits current list, date, or quadrant) |
+| `N` | New task (inherits current list, date, or quadrant) |
+| `Shift + N` | Open the **Add task** field of a card |
 | `/` | Focus full-history instant search |
 | `↑` / `↓` | Navigate through visible tasks |
+| `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
+| `Space` | Complete or reopen the selected task |
+| `F` | Start focus on the selected task, or pause and resume it |
+| `Ctrl/Cmd + X` / `C` / `V` | Cut, copy and paste tasks |
 | `Ctrl/Cmd + Z` | Undo last task action |
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
-| `Esc` | Close detail drawer, exit batch/zoom mode, or clear search & tag filter |
+| `Esc` | Cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
 
 These keys work while the Shixu view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Shixu`); none has a hotkey by default, and their ids stay the same across versions:
 
-* **Anywhere in Obsidian:** open the task panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), Quick add task, Search tasks, Copy daily / weekly / monthly report.
-* **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout, Undo last change.
-* **On the task shown in the detail drawer** (or, in batch mode, on all ticked tasks where it makes sense): Complete or reopen, Mark failed, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Toggle important / urgent, Move to list… (with a searchable list picker), Delete, Open in its file.
+* **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
+* **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
+* **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
 ## 🧩 API for Scripts
 
@@ -211,8 +229,8 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `setStatus(ref, status)` | Sets `"open"`, `"done"` or `"failed"`. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags` and `note`. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
-| `pin(ref)` | Gives the task a block id (`^sx-k3m9q2`), so that its `ref` survives renaming. Nothing else writes block ids. |
-| `open(target?)` | Opens the view on `{ section }`, `{ list }` or `{ task }` (the task's list, with the task in the detail drawer). Sections: `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `stats`. |
+| `pin(ref)` | Gives the task a block id (`^sx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Shixu writes are those of tasks you choose as blockers. |
+| `open(target?)` | Opens the view on `{ section }`, `{ list }` or `{ task }` (the task's list, with the task in the detail drawer). Sections: `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals`, `stats`. |
 | `on("change", callback)` | Calls `callback` (without arguments) after tasks or lists changed: through the API, in the view, by undo or after a list file was edited elsewhere. One call per change step. Returns a function that removes the callback. |
 
 Each change is one undo step. Asking for what is already the case (completing a completed task, pinning a pinned one) writes nothing.
@@ -326,7 +344,7 @@ if (!api) {
 
 ### Option 2: Manual Installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FHowellZhao%2Fobsidian-shixu%2Freleases%2Flatest).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/HowellZhao/obsidian-shixu/releases/latest).
 
 2. Create the folder `<YourVault>/.obsidian/plugins/shixu/` and copy all three files into it.
 
@@ -352,7 +370,7 @@ if (!api) {
 
 ### 🌐 Interface Language
 
-The interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Quick add parsing** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`), or both. Each option lists the keywords it recognizes. Both languages are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
+Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Quick add parsing** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
 Translations are managed with [i18next](https://www.i18next.com/) and live in `src/locales/en.json` and `src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 
@@ -405,13 +423,13 @@ Notes:
 
 **Shixu（时序）** 是一款专为 Obsidian 打造的**极简、高颜值、纯本地 Markdown** 任务管理与日程规划插件。
 
-它把「我的一天、四象限、日程时间轴、绿色月度热力图、备忘录、统计复盘」融为一体，同时坚持 **100% 纯本地 Markdown 存储**——没有专有数据库、不自动归档隐藏历史任务，你的每一条任务、子任务与备注，永远是你库里干净可读的标准 `.md` 文件。
+它把「我的一天、四象限、日程时间轴、绿色月度热力图、目标、备忘录、统计复盘」融为一体，同时坚持 **100% 纯本地 Markdown 存储**——没有专有数据库、不自动归档隐藏历史任务，你的每一条任务、子任务与备注，永远是你库里干净可读的标准 `.md` 文件。
 
 ### 🌟 核心亮点
 
 * **纯本地 Markdown，数据零锁定**：每个清单就是一个 `.md` 文件（中文界面默认存于 `时序/事项`，其他语言为 `Shixu/Tasks`；首次启动时按当时的语言确定并保存），完整保留 YAML Frontmatter 与正文前言；不自动归档，历史已完成任务随时全文检索命中。
 
-* **10 大核心视图，覆盖「计划 → 执行 → 复盘」全闭环**：
+* **多个核心视图，覆盖「计划 → 执行 → 复盘」全闭环**：
 
   * **我的一天**：支持 `今天 / 近3天 / 近7天` 堆叠卡片、进度条、过期任务自动顺延、**一键复制 Markdown 日报**。
 
@@ -423,9 +441,13 @@ Notes:
 
   * **我的一周 & 我的一月**：单列 7 天垂直流 + 类 GitHub **5 阶绿色月度热力图** + 独立滚动日程流 +「仅看已完成」+ **一键复制 Markdown 月报**。
 
+  * **等待中 & 目标**：「等待中」按人列出正在等待他人的事项与子事项，等待最久的在前；「目标」中每个目标是一篇笔记，卡片显示进度、剩余时间与接下来的事项。
+
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
-* **多天持续任务**：同时设置开始日期（`🛫`）与截止日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
+* **多天持续任务**：同时设置开始日期（`🛫`）与日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
+
+* **日期与截止日期**：日期（`📅`）是计划处理事项的那一天，改期或自动顺延时会变化；截止日期（`🗓️`）是事项必须完成的那一天，只有你能修改，临近时会高亮显示。
 
 * **温和的激励（没有积分和徽章）**：在 **设置 → 激励** 中开启，一切都根据事项清单计算：
 
@@ -453,21 +475,21 @@ Notes:
 
 * **PC 与移动端双端深度打磨**：桌面端支持快捷键与拖拽；移动端配备 48px 单行顶栏、侧滑 `☰` 抽屉、40×40px 大触控圆圈、500ms 长按快捷菜单、手势滑闭与底部安全区避让。
 
-* **界面语言**：跟随 Obsidian 的语言设置——选择中文（简体 / 繁體）时显示中文界面，选择其他任何语言时显示英文界面（切换语言后需重启 Obsidian）。
+* **界面语言**：可在设置中选择中文或 English；默认跟随 Obsidian 的语言设置——选择中文（简体 / 繁體）时显示中文界面，选择其他任何语言时显示英文界面（切换语言后需重启 Obsidian）。
 
 ### ⌨️ 快捷键与命令
 
-在视图获得焦点时：`N` 新建事项、`/` 搜索、`↑` / `↓` 选择事项、空格完成、`Ctrl/Cmd + Z` 撤销、`Esc` 关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
 
-* **任何位置可用**：打开任务面板或各视图（含待排期、重复、备忘录）、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报。
-* **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局、撤销上一步操作。
-* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、标记失败、改期到今天 / 明天、顺延一周、搁置或取消搁置、切换重要 / 紧急、移动到清单…（带搜索的清单选择器）、删除、在文件中打开。
+* **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
+* **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
+* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、改期到今天 / 明天、顺延一周、搁置或取消搁置、移动到清单…（带搜索的清单选择器）、上移 / 下移、剪切、复制、删除。批量模式下不可用：标记失败、切换重要 / 紧急、开始专注、在文件中打开。
 
 ### 📦 安装方式
 
 1. **社区插件市场（推荐）**：打开 Obsidian `设置 → 第三方插件 → 浏览`，搜索 **Shixu** 并安装启用。
 
-2. **手动安装**：前往 [Releases 页面](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FHowellZhao%2Fobsidian-shixu%2Freleases%2Flatest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/shixu/` 目录后重启 Obsidian 启用即可。
+2. **手动安装**：前往 [Releases 页面](https://github.com/HowellZhao/obsidian-shixu/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/shixu/` 目录后重启 Obsidian 启用即可。
 
 ### 🧩 脚本 API
 
@@ -494,8 +516,8 @@ const today = await api.tasks({ date: "today" });
 | `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note`；`null` 删除日期、时间或重复规则。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
-| `pin(ref)` | 为任务写入块 ID（`^sx-k3m9q2`），使其 `ref` 在改名后仍然有效；插件不会自行写入块 ID。 |
-| `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`memos`、`day`、`week`、`month`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
+| `pin(ref)` | 为任务写入块 ID（`^sx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
+| `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`waiting`、`memos`、`day`、`week`、`month`、`goals`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
 | `on("change", callback)` | 任务或清单变化后（通过 API、在视图中、撤销、或清单文件在别处被编辑后）调用 `callback`，每个修改步骤调用一次；返回取消订阅的函数。 |
 
 **任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`tags`、`note`、`blockId`、`parent`、`subtasks`。
@@ -508,6 +530,6 @@ const today = await api.tasks({ date: "today" });
 
 <div align="center">
 
-If **Shixu** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FHowellZhao%2Fobsidian-shixu)!
+If **Shixu** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://github.com/HowellZhao/obsidian-shixu)!
 
 </div>
