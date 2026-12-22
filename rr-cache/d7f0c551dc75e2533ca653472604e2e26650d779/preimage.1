@@ -1,0 +1,1164 @@
+# planning-boards Specification
+
+## Purpose
+
+Defines the date-based boards "My day", "My week", "My month" and "Schedule": which tasks appear on
+which day, date navigation, progress, the completion heatmap, the hourly timeline and the drop
+targets that reschedule tasks.
+
+## Requirements
+
+### Requirement: Tasks on a day
+
+A top-level task SHALL appear on a day if its date is that day; a task with both a start date and
+a later or equal date SHALL appear on every day from the start date to the date; a task with only a
+start date SHALL appear on its start date. On today, open tasks with a date before today SHALL also
+appear, except day-off tasks (see "Days off").
+
+#### Scenario: Multi-day task
+- **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10`
+- **THEN** it appears on December 8, 9 and 10 in "My day" and "My week"
+
+#### Scenario: Task on its date
+- **GIVEN** the task `- [ ] a 📅 2026-12-09`
+- **THEN** it appears on December 9 only
+
+#### Scenario: Start date only
+- **GIVEN** the task `- [ ] a 🛫 2026-12-08`
+- **THEN** it appears on December 8 only
+
+#### Scenario: Overdue tasks on today
+- **GIVEN** today is 2026-12-18, an open task dated 2026-12-15 and a completed task dated 2026-12-15
+- **THEN** the open task appears on today's card in "My day" and the completed task does not
+
+#### Scenario: Overdue tasks only on today
+- **GIVEN** today is 2026-12-18 and an open task dated 2026-12-15
+- **THEN** it does not appear on the card of 2026-12-19
+
+#### Scenario: Subtasks do not appear on their own
+- **GIVEN** a task without a date with the subtask `- [ ] b 📅 2026-12-09`
+- **THEN** no task appears on December 9
+
+#### Scenario: Past day-off task is not on today
+- **GIVEN** today is 2026-12-21, the day-off tag is `off` and the open task `- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16`
+- **THEN** it appears on the cards of December 15 and 16 and not on today's card
+
+### Requirement: Multi-day progress badge
+
+In a day-based board, a multi-day task SHALL show its range and its position on that day, e.g.
+`12/8~12/10 · day 2/3`, followed by its time if set.
+
+#### Scenario: Middle day
+- **WHEN** the task above is shown on December 9
+- **THEN** its badge reads `12/8~12/10 · day 2/3`
+
+#### Scenario: Badge with time
+- **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10 ⏰ 09:00`
+- **WHEN** it is shown on December 10 in "My day"
+- **THEN** its badge reads `12/8~12/10 · day 3/3` followed by the time 09:00
+
+### Requirement: My day
+
+"My day" SHALL show the days starting at today (shifted by ‹ and ›, reset by "Today"), for 1, 3 or
+7 days as chosen with the "Today only" / "3 days" / "7 days" buttons (saved; 3 by default). In the
+list layout (see "Planning board layouts") the days SHALL be a stack of day cards. Each card SHALL
+show the date with "Today", "Tomorrow" or "In 2 days" where it applies,
+the number of open tasks, a `+` button for a new task on that day and the day's tasks sorted by the
+current sort mode.
+
+#### Scenario: Day span
+- **WHEN** the user clicks "7 days"
+- **THEN** seven day cards are shown, also after a restart
+
+#### Scenario: Navigate
+- **WHEN** the user clicks › in "My day" with 3 days shown
+- **THEN** the cards show tomorrow and the two days after it
+
+#### Scenario: Three days by default
+- **GIVEN** a new installation and today is 2026-12-18
+- **WHEN** "My day" is shown
+- **THEN** cards for 2026-12-18, 2026-12-19 and 2026-12-20 are shown, labeled "Today", "Tomorrow" and "In 2 days"
+
+#### Scenario: Today only
+- **WHEN** the user clicks "Today only"
+- **THEN** only one day card is shown
+
+#### Scenario: Back to today
+- **GIVEN** the user clicked › twice
+- **WHEN** the user clicks "Today"
+- **THEN** the first card shows today again
+
+#### Scenario: Previous day
+- **WHEN** the user clicks ‹ in "My day"
+- **THEN** the first card shows yesterday, without a "Today" label
+
+#### Scenario: Card contents
+- **GIVEN** tomorrow has two open tasks and one completed task, and "Hide completed" is off
+- **THEN** tomorrow's card shows the date with "Tomorrow", the number 2, a `+` button and the three tasks sorted by the current sort mode
+
+#### Scenario: New task on a day
+- **WHEN** the user clicks `+` on the card of 2026-12-20
+- **THEN** "New task" opens with the date 2026-12-20
+
+### Requirement: Day cards
+
+In "My day", cards after the first SHALL be collapsible. Each card SHALL be a drop target: tasks from
+other days are rescheduled to it, tasks of the same day are moved to its end.
+
+#### Scenario: Drop on a later day
+- **WHEN** the user drops a task of today on the card of tomorrow
+- **THEN** the task is rescheduled to tomorrow
+
+#### Scenario: Collapse a later card
+- **GIVEN** "My day" shows 3 days
+- **WHEN** the user clicks the header of the second card
+- **THEN** its tasks are hidden, and clicking again shows them
+
+#### Scenario: First card is not collapsible
+- **WHEN** the user clicks the header of the first card
+- **THEN** its tasks stay visible
+
+#### Scenario: Drop on the same day
+- **GIVEN** the tasks `A` and `B` on today, in this order
+- **WHEN** the user drops `A` on today's card
+- **THEN** `A` is moved after `B`
+
+#### Scenario: Reschedule notice
+- **WHEN** the user drops a task of today on the card of tomorrow
+- **THEN** a notice "Rescheduled to …" names the new date
+
+### Requirement: Group headers in a day card
+
+While the "Groups" toggle is on, the task rows of each day card in "My day" and "My week" and of
+each day in the "My month" day stream SHALL get group headers in the same way as a group of task rows
+in the list boards: a header before every row whose group differs from the row before it, "Other"
+after a group for rows that match no rule, and no change to the order of the tasks.
+
+#### Scenario: Headers in a day card
+- **GIVEN** the rules "Header 1" (`#one`) and "Header 2" (`#two`), the "Groups" toggle on, and the tasks `Task 1` tagged `#one`, `Task 2` tagged `#two` and `Task 3`, all due today, in this order
+- **THEN** today's card in "My day" shows "Header 1", `Task 1`, "Header 2", `Task 2`, "Other", `Task 3`
+- **AND** the same headers are shown in today's card in "My week" and on today in the "My month" day stream
+
+#### Scenario: No headers while the toggle is off
+- **GIVEN** the same rules and tasks with the "Groups" toggle off
+- **THEN** today's card shows no group headers
+### Requirement: Shelved tasks card
+
+While any top-level task is shelved, "My day" and "My week" SHALL show a collapsible card "Shelved
+tasks" below their day cards, with the number of open shelved tasks and every shelved task whatever its date (also
+undated ones), sorted by the current sort mode, filtered by the search and "Hide completed", and
+with group headers while "Groups" is on, like a day card.
+Shelved tasks SHALL NOT appear on the day cards of "My day" and "My week"; other boards show them as
+usual. Collapsing the card in one of the two boards collapses it in the other.
+
+#### Scenario: Shelved task leaves its day
+- **GIVEN** today is 2026-12-18 and the tasks `a 📅 2026-12-18` and `b 📅 2026-12-19 [shelved::yes]`
+- **WHEN** "My day" is shown
+- **THEN** today's card shows `a`, tomorrow's card shows no tasks and the card "Shelved tasks" below them shows `b` and the number 1
+
+#### Scenario: Any date
+- **GIVEN** the shelved tasks `a` without a date, `b 📅 2026-11-01` and `c 📅 2027-03-01`
+- **WHEN** "My day" is shown
+- **THEN** "Shelved tasks" shows `a`, `b` and `c`
+
+#### Scenario: No shelved tasks
+- **GIVEN** no task is shelved
+- **THEN** "My day" shows no "Shelved tasks" card
+
+#### Scenario: Collapse the shelf
+- **WHEN** the user clicks the header of "Shelved tasks"
+- **THEN** its tasks are hidden, and clicking again shows them
+
+#### Scenario: Shelf in My week
+- **GIVEN** today is 2026-12-18 and the tasks `a 📅 2026-12-18` and `b 📅 2026-12-19 [shelved::yes]`
+- **WHEN** "My week" is shown
+- **THEN** the card of 2026-12-19 shows no tasks and the card "Shelved tasks" below Sunday's card shows `b`
+
+#### Scenario: Other boards
+- **GIVEN** the shelved task `b 📅 2026-12-19 [shelved::yes]`
+- **THEN** the list board of its list and "My month" on 2026-12-19 show `b`
+
+### Requirement: Shelving from My day and My week
+
+In "My day" and "My week", the menu of a top-level task SHALL offer "Move to shelf" just below "Move to tomorrow",
+or "Move out of shelf" for a shelved task. In batch mode, the batch bar SHALL offer "Shelve", or
+"Unshelve" when every selected task is shelved. Subtasks cannot be shelved.
+
+#### Scenario: Move to shelf
+- **WHEN** the user right-clicks the row of `a` on today's card and chooses "Move to shelf"
+- **THEN** `a` moves to "Shelved tasks" and keeps its date
+
+#### Scenario: Move out of shelf
+- **WHEN** the user right-clicks the row of `a` in "Shelved tasks" and chooses "Move out of shelf"
+- **THEN** `a` is shown on the card of its day again
+
+#### Scenario: Shelve in My week
+- **WHEN** the user right-clicks the row of `a` on a day card of "My week" and chooses "Move to shelf"
+- **THEN** `a` moves to "Shelved tasks" below the week and keeps its date
+
+#### Scenario: Only in My day and My week
+- **WHEN** the user right-clicks a task in a list board or "My month"
+- **THEN** the menu has no "Move to shelf"
+
+#### Scenario: Shelve a selection
+- **GIVEN** batch mode in "My day" or "My week" with `a` and `b` selected
+- **WHEN** the user clicks "Shelve"
+- **THEN** both tasks are shelved and a notice "Moved 2 tasks to the shelf" is shown
+
+### Requirement: Day progress bar
+
+The first card of "My day" SHALL show a progress bar with `done/total (pct%)` of that day's tasks,
+with a tooltip. `done` SHALL be the day's completed tasks. `total` SHALL be the day's tasks without
+failed tasks and without open multi-day tasks whose date is after that day. Clicking the bar (or
+Enter / Space on it) SHALL show or hide the list of the day's completed and failed tasks; clicking
+one of them SHALL open it in the detail drawer.
+
+#### Scenario: Expand the done list
+- **GIVEN** today has 4 tasks of which 1 is completed
+- **THEN** the bar reads `1/4 (25%)`
+- **WHEN** the user clicks the bar
+- **THEN** the completed task is listed below it
+
+#### Scenario: Failed tasks are left out of the total
+- **GIVEN** today has 4 tasks, of which 1 is completed and 1 is failed
+- **THEN** the bar reads `1/3 (33%)`
+- **WHEN** the user expands the bar
+- **THEN** the completed and the failed task are listed below it
+
+#### Scenario: Multi-day task that continues
+- **GIVEN** today is 2026-12-21, with the completed task `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and the open task `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** the bar reads `1/1 (100%)` and `b` is still shown as a row of the card
+
+#### Scenario: Multi-day task on its last day
+- **GIVEN** today is 2026-12-22, with the completed task `- [x] a 📅 2026-12-22 ✅ 2026-12-22` and the open task `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** the bar reads `1/2 (50%)`
+
+#### Scenario: Tooltip
+- **GIVEN** the interface is English and today has 4 tasks of which 1 is completed
+- **THEN** the bar's tooltip ends with "1 out of 4 tasks completed (25%)"
+
+#### Scenario: Keyboard toggle
+- **GIVEN** the progress bar has focus
+- **WHEN** the user presses Enter or Space
+- **THEN** the list of completed and failed tasks is shown, and pressing it again hides it
+
+#### Scenario: Open a done task
+- **GIVEN** the list of the day's completed tasks is shown
+- **WHEN** the user clicks one of them
+- **THEN** it opens in the detail drawer
+
+#### Scenario: Only on the first card
+- **GIVEN** "My day" shows 3 days, each with tasks
+- **THEN** only the first card shows a progress bar
+
+### Requirement: My week
+
+"My week" SHALL show the seven days Monday to Sunday of the current week (shifted by ‹ and › by a
+week, reset by "This week"). In the list layout (see "Planning board layouts") it SHALL show one card per
+day with weekday, date, a "today" marker, the number of open tasks and a `+` button, with the same
+drop behavior as "My day".
+
+#### Scenario: Week starts on Monday
+- **GIVEN** today is Sunday 2026-12-06
+- **THEN** "My week" shows Monday 2026-11-30 to Sunday 2026-12-06
+
+#### Scenario: Navigate weeks
+- **GIVEN** today is Friday 2026-12-18
+- **WHEN** the user clicks › in "My week"
+- **THEN** Monday 2026-12-21 to Sunday 2026-12-27 are shown
+- **WHEN** the user clicks "This week"
+- **THEN** Monday 2026-12-14 to Sunday 2026-12-20 are shown again
+
+#### Scenario: Day card in My week
+- **GIVEN** today is Friday 2026-12-18
+- **THEN** the card of 2026-12-18 shows its weekday, its date, a "today" marker, the number of open tasks and a `+` button
+
+#### Scenario: Drop in My week
+- **WHEN** the user drops a task of Monday on Wednesday's card
+- **THEN** the task is rescheduled to Wednesday
+
+### Requirement: Scrolling to today
+
+When "My day" or "My week" is opened (clicking it in the sidebar, also when it is already open, or
+as the view's default section), the board SHALL scroll to today's card if it is shown. A card that
+fits in the board's height SHALL be centered vertically; a taller card SHALL be scrolled so that its
+top is at the top of the board.
+
+#### Scenario: Scroll to today
+- **GIVEN** today is Sunday and the week's cards do not all fit
+- **WHEN** the user opens "My week"
+- **THEN** Sunday's card is scrolled into view, centered vertically
+
+#### Scenario: Tall today card
+- **GIVEN** today's card in "My day" is taller than the board
+- **WHEN** the user clicks "My day"
+- **THEN** the top of today's card is at the top of the board
+
+#### Scenario: Today not shown
+- **GIVEN** "My week" shows next week
+- **WHEN** the user clicks "My week"
+- **THEN** the board does not scroll
+
+### Requirement: My month heatmap
+
+"My month" SHALL show a calendar of the month (weeks starting Monday) where each day is shaded in 5
+levels by the number of tasks completed that day (0, 1, 2, 3–4, 5+), with a dot for days with open
+tasks, a tooltip with both counts, a legend, the number of tasks completed in the month and the number
+of active days (days with a completion). Completed tasks SHALL count on their completion date (or
+their date if none). ‹, "This month" and › SHALL change the month; clicking a day SHALL select it.
+
+#### Scenario: Heatmap level
+- **WHEN** three tasks were completed on December 3
+- **THEN** December 3 is shown at level 3 with the tooltip "2026-12-03: 3 done, 0 open"
+
+#### Scenario: Heatmap levels
+- **GIVEN** in December 2026 one task was completed on December 1, two on December 2, four on December 4 and six on December 5
+- **THEN** December 1, 2, 4 and 5 are shown at levels 1, 2, 3 and 4, and days without completions at level 0
+
+#### Scenario: Open dot
+- **WHEN** an open task is dated December 22
+- **THEN** December 22 shows a dot and its tooltip reads "2026-12-22: 0 done, 1 open"
+
+#### Scenario: Month summary
+- **GIVEN** in December 2026 three tasks were completed on December 3 and one on December 10
+- **THEN** "My month" shows "4 done this month", "2 active days" and a legend from "Less" to "More"
+
+#### Scenario: Counted on the completion date
+- **GIVEN** a task dated 2026-12-01 that was completed on 2026-12-04 and a completed task dated 2026-12-06 without a completion date
+- **THEN** December 4 and December 6 each count 1 completed task
+
+#### Scenario: Weeks start on Monday
+- **WHEN** "My month" shows December 2026
+- **THEN** the calendar's first column is Monday and December 1, a Tuesday, is in the second column
+
+#### Scenario: Change the month
+- **GIVEN** "My month" shows December 2026
+- **WHEN** the user clicks ›
+- **THEN** January 2027 is shown
+- **WHEN** the user clicks "This month"
+- **THEN** the current month is shown again
+
+#### Scenario: Click a day
+- **WHEN** the user clicks December 20 in the calendar
+- **THEN** December 20 is shown as selected
+
+### Requirement: My month day stream
+
+Next to the calendar, "My month" SHALL show a scrolling stream of day cards: every day of the month
+that has tasks, plus the selected day and the days before and after it. Completed tasks SHALL be
+listed on their completion date, open multi-day tasks on every day they cover, other tasks on their
+date (or start date). Each card SHALL show "n done · m open", "n open" or "Free", and a `+` button.
+
+#### Scenario: Free day
+- **WHEN** the selected day has no tasks
+- **THEN** its card is shown with "Free"
+
+#### Scenario: Days in the stream
+- **GIVEN** December 2026 has tasks only on December 5 and December 20 is selected
+- **THEN** the stream shows the cards of December 5, 19, 20 and 21
+
+#### Scenario: Placement in the stream
+- **GIVEN** a task dated 2026-12-02 completed on 2026-12-04, an open task `🛫 2026-12-08 📅 2026-12-10` and an open task `🛫 2026-12-12`
+- **THEN** the first task is listed on December 4, the second on December 8, 9 and 10, and the third on December 12
+
+#### Scenario: Card badges
+- **GIVEN** December 3 has 2 completed and 1 open task, and December 4 has 1 open task
+- **THEN** the card of December 3 shows "2 done · 1 open" and that of December 4 shows "1 open"
+
+#### Scenario: New task from a stream card
+- **WHEN** the user clicks `+` on the card of December 9
+- **THEN** "New task" opens with the date 2026-12-09
+
+### Requirement: My month selection
+
+Selecting a day SHALL scroll its card to the middle of the stream without scrolling the calendar.
+"Completed only" SHALL limit the stream to completed tasks, without failed ones (see main-view
+"Completed only in My month").
+
+#### Scenario: Select a day
+- **WHEN** the user clicks December 20 in the calendar
+- **THEN** the stream scrolls to the card of December 20
+
+#### Scenario: Calendar does not scroll
+- **GIVEN** the calendar panel is scrolled
+- **WHEN** the user clicks December 20
+- **THEN** the card of December 20 is scrolled to the middle of the stream and the calendar keeps its scroll position
+
+#### Scenario: Completed only limits the stream
+- **GIVEN** December 3 has a completed, a failed and an open task
+- **WHEN** the user turns "Completed only" on
+- **THEN** the card of December 3 lists only the completed task
+
+### Requirement: Month reports and drops
+
+Days in the calendar and day cards in the stream SHALL accept dropped tasks, which are rescheduled to
+that day. The header's "Report" button SHALL copy the shown month's report (see
+statistics-and-reports).
+
+#### Scenario: Drop on a calendar day
+- **WHEN** the user drops a task on December 20 in the calendar
+- **THEN** the task's date becomes 2026-12-20 and a notice confirms it
+
+#### Scenario: Drop on a stream card
+- **WHEN** the user drops a task on the card of December 21 in the stream
+- **THEN** the task's date becomes 2026-12-21
+
+#### Scenario: Monthly report
+- **GIVEN** "My month" shows November 2026
+- **WHEN** the user clicks "Report"
+- **THEN** the report of November 2026 is copied to the clipboard
+
+### Requirement: Schedule timeline
+
+"Schedule" SHALL show one day (today, shifted by ‹ and ›, reset by "Today") with an "All day / no
+time" area for the day's tasks without a time and an hourly timeline from 07:00 to 23:00. Timed tasks
+SHALL be placed in their hour, with times before 07:00 shown at 07:00 and after 23:00 at 23:00, sorted
+by time, earliest first. Each event SHALL show a completion circle, its time and title, in its list's color.
+
+#### Scenario: Untimed task
+- **WHEN** a task today has no time
+- **THEN** it is listed under "All day / no time"
+
+#### Scenario: Early task
+- **WHEN** a task today has `⏰ 06:30`
+- **THEN** it is shown in the 07:00 row with the time 06:30
+
+#### Scenario: Hours of the timeline
+- **WHEN** "Schedule" is shown
+- **THEN** the timeline has one row per hour from 07:00 to 23:00
+
+#### Scenario: Late task
+- **WHEN** a task today has `⏰ 23:45`
+- **THEN** it is shown in the 23:00 row with the time 23:45
+
+#### Scenario: Sorted by time
+- **GIVEN** two tasks today at `⏰ 09:40` and `⏰ 09:10`
+- **THEN** both are shown in the 09:00 row, 09:10 first
+
+#### Scenario: Event appearance
+- **GIVEN** a task `Standup ⏰ 09:30` today in the red list `Work`
+- **THEN** its event shows a completion circle, `09:30` and `Standup`, in red
+
+#### Scenario: Navigate days
+- **WHEN** the user clicks › in "Schedule"
+- **THEN** tomorrow's tasks are shown
+- **WHEN** the user clicks "Today"
+- **THEN** today's tasks are shown again
+
+### Requirement: Current time in the schedule
+
+On today, the current hour SHALL be highlighted with a line at the current minute, and the view SHALL scroll to
+it when opened.
+
+#### Scenario: Current hour
+- **GIVEN** it is 14:30 and "Schedule" shows today
+- **WHEN** the user opens "Schedule"
+- **THEN** the 14:00 row is highlighted with a line halfway down and scrolled into view
+
+#### Scenario: Other day
+- **GIVEN** "Schedule" shows tomorrow
+- **THEN** no hour is highlighted and no current-time line is shown
+
+### Requirement: Schedule interactions
+
+Clicking an empty hour slot SHALL open "New task" with that day and hour. Dropping a task on an hour
+slot SHALL set its date to the shown day and its time to the full hour, with a notice. Clicking an
+event SHALL open it in the detail drawer and its circle SHALL complete or reopen it.
+
+#### Scenario: Drag to schedule
+- **WHEN** the user drops an untimed task on the 14:00 slot
+- **THEN** the task gets the shown date and `⏰ 14:00`
+
+#### Scenario: Click an empty slot
+- **GIVEN** "Schedule" shows 2026-12-19
+- **WHEN** the user clicks the empty part of the 15:00 slot
+- **THEN** "New task" opens with the date 2026-12-19 and the time 15:00
+
+#### Scenario: Drop notice and full hour
+- **WHEN** the user drops a task with `⏰ 09:20` on the 16:00 slot
+- **THEN** the task's time becomes 16:00 and the notice "Scheduled for 16:00" is shown
+
+#### Scenario: Click an event
+- **WHEN** the user clicks an event
+- **THEN** the task opens in the detail drawer
+
+#### Scenario: Complete from the timeline
+- **WHEN** the user clicks the circle of an open event
+- **THEN** the task is completed, and clicking the circle again reopens it
+
+<<<<<<<
+### Requirement: Planned time of a day
+
+The header of a day card in "My day" and "My week" SHALL show the planned time of the day: the sum of
+the estimates of the day's open top-level tasks, each as shown on its row (see task-rows "Time on
+rows"), as `<time> planned`. A day whose open tasks have no estimate SHALL show nothing. Shelved
+tasks SHALL NOT count.
+
+#### Scenario: Sum of the estimates
+- **GIVEN** today is 2026-12-19 with the open tasks `- [ ] a 📅 2026-12-19 [estimate::2h]`, `- [ ] b 📅 2026-12-19 [estimate::1h30m]` and `- [ ] c 📅 2026-12-19`
+- **WHEN** "My day" is shown
+- **THEN** today's card header shows `3h30m planned`
+
+#### Scenario: No estimates
+- **GIVEN** none of today's open tasks has an estimate
+- **THEN** today's card header shows no planned time
+
+#### Scenario: Completed tasks do not count
+- **GIVEN** today has `- [x] a 📅 2026-12-19 [estimate::2h] ✅ 2026-12-19` and `- [ ] b 📅 2026-12-19 [estimate::1h]`
+- **THEN** today's card header shows `1h planned`
+
+#### Scenario: Estimates of subtasks
+- **GIVEN** today has `- [ ] p 📅 2026-12-19` with the subtasks `- [ ] c [estimate::30m]` and `- [ ] d [estimate::45m]`
+- **THEN** today's card header shows `1h15m planned`
+
+### Requirement: Day complete
+
+With the setting 'Show "Day complete"' on (see settings, "Motivation settings"), the card of today
+in "My day" SHALL show the line "Day complete · N done" as the first thing in its body, in place of
+the hint for a card without tasks, while today is complete. Today SHALL be complete when at least
+one top-level task on today (see "Tasks on a day") is completed and none that ends today is open;
+an open multi-day task whose date is after today SHALL NOT keep the day open, and neither SHALL a
+failed task. N SHALL be the number of completed top-level tasks on today. Shelved tasks SHALL NOT
+count. The line SHALL NOT depend on the search, the tag and list filters, the chosen context or
+"Hide completed". When today becomes complete while "My day" is shown, a check mark in front of
+the line SHALL be drawn once (about 600 ms); it SHALL be shown without the drawing when the view
+opens on a complete day, when the day becomes complete again on the same date, and when the system
+asks for reduced motion. No notice, popup or sound SHALL accompany the line, and no other card and
+no other board SHALL show it.
+
+#### Scenario: Last task of the day
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21`
+- **WHEN** the user completes `b` in "My day"
+- **THEN** today's card shows "Day complete · 2 done" with a check mark that is drawn once
+
+#### Scenario: Open task left
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Overdue task keeps the day open
+- **GIVEN** today is 2026-12-21, automatic postponing is off, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-18`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Nothing completed
+- **GIVEN** today is 2026-12-21 and no task is dated today
+- **THEN** today's card shows the hint for a card without tasks and not "Day complete"
+
+#### Scenario: Only failed tasks
+- **GIVEN** today is 2026-12-21 and the only task on today is `- [-] a 📅 2026-12-21 ❌ 2026-12-21`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Failed task does not keep the day open
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [-] b 📅 2026-12-21 ❌ 2026-12-21`
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Running multi-day task
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** today's card shows "Day complete · 1 done" above the row of `b`
+
+#### Scenario: Multi-day task on its last day keeps the day open
+- **GIVEN** today is 2026-12-22, with `- [x] a 📅 2026-12-22 ✅ 2026-12-22` and `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Repeating task
+- **GIVEN** today is 2026-12-21 and the only open task on today is `- [ ] Review 📅 2026-12-21 🔁 every day`
+- **WHEN** the user completes it
+- **THEN** today's card shows "Day complete · 1 done", and the next occurrence is on the card of 2026-12-22
+
+#### Scenario: Shelved task
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21 [shelved::yes]`
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Subtasks do not count
+- **GIVEN** today is 2026-12-21 and the only task on today is the completed task `a` with two completed subtasks
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Filters do not complete the day
+- **GIVEN** today is 2026-12-21, with `- [x] a #work 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b #home 📅 2026-12-21`
+- **WHEN** the user filters by `#work`
+- **THEN** the progress bar reads `1/1 (100%)` and today's card does not show "Day complete"
+
+#### Scenario: Chosen context does not complete the day
+- **GIVEN** today is 2026-12-21, the context `Work` with the tag `work`, with `- [x] a #work 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b #home 📅 2026-12-21`
+- **WHEN** the user chooses `Work`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Hide completed
+- **GIVEN** today is complete with 3 completed tasks and "Hide completed" is on
+- **THEN** today's card shows "Day complete · 3 done" in place of the hint for a card without tasks
+
+#### Scenario: New task after the day is complete
+- **GIVEN** today's card shows "Day complete · 2 done"
+- **WHEN** the user adds an open task dated today
+- **THEN** the line is no longer shown
+- **WHEN** the user completes that task
+- **THEN** the line reads "Day complete · 3 done" and the check mark is not drawn again
+
+#### Scenario: Opening the view on a complete day
+- **GIVEN** today is complete
+- **WHEN** the user opens the Shixu view on "My day"
+- **THEN** the line is shown with its check mark, without the drawing
+
+#### Scenario: Reduced motion
+- **GIVEN** the system asks for reduced motion
+- **WHEN** the user completes the last open task of today
+- **THEN** the line appears with its check mark, without the drawing
+
+#### Scenario: Only today's card
+- **GIVEN** today is 2026-12-21 and "My day" shows 3 days, where the only task of 2026-12-22 is completed
+- **THEN** the card of 2026-12-22 does not show "Day complete"
+
+#### Scenario: Today as the second card
+- **GIVEN** today is complete and the user clicked ‹ once in "My day"
+- **THEN** the second card, today's, shows the line and the first card does not
+
+#### Scenario: Next day
+- **GIVEN** today's card shows "Day complete · 2 done" on 2026-12-21
+- **WHEN** the date changes to 2026-12-22
+- **THEN** within a minute the card of 2026-12-22 is today's card and shows the line only if that day is complete
+
+#### Scenario: Phone
+- **GIVEN** today is complete and the view is 400 pixels wide
+- **THEN** today's card shows the line as on the desktop, and the header is unchanged
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese and today is complete with 7 completed tasks
+- **THEN** the line reads "今日已完成 · 共 7 项"
+
+#### Scenario: Setting off
+- **GIVEN** 'Show "Day complete"' is off and today is complete
+- **THEN** today's card does not show the line
+
+### Requirement: Days off
+
+With a tag set under "Day-off tag" (see settings, "Streak settings"), a top-level task that has
+exactly that tag, is open or completed and has a date SHALL be a day-off task, and every day it
+appears on by its dates (see "Tasks on a day") SHALL be a day off. A day-off task SHALL be shown as
+a row on those days like any task. It SHALL NOT count in the number of open tasks of a day card, in
+the day progress or in "Day complete". Without a tag set, no task SHALL be a day-off task.
+
+#### Scenario: Vacation
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`
+- **THEN** December 24 to 31 are days off, and the task is shown as a row on each of their cards
+
+#### Scenario: Single day off
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Sick #off 📅 2026-12-16`
+- **THEN** December 16 is a day off
+
+#### Scenario: Not counted in the card
+- **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [x] a 📅 2026-12-21 ✅ 2026-12-21`
+- **THEN** today's card shows the open number 0, the progress bar reads `1/1 (100%)` and "Day complete · 1 done" is shown above the row of `Holiday`
+
+#### Scenario: Failed day-off task
+- **GIVEN** the day-off tag is `off` and the task `- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Subtask with the tag
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Plan 📅 2026-12-16` with the subtask `- [ ] rest #off`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Sub-tag does not match
+- **GIVEN** the day-off tag is `off` and the task `- [ ] a #off/later 📅 2026-12-16`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Undated task with the tag
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Someday #off`
+- **THEN** no day is a day off because of it
+
+#### Scenario: No tag set
+- **GIVEN** "Day-off tag" is empty and the task `- [ ] Vacation #off 📅 2026-12-16`
+- **THEN** December 16 is not a day off and the task counts like any other
+
+### Requirement: Streak at risk
+
+With the setting "Remind me in the evening when a streak is at risk" on, the card of today in "My
+day" SHALL show the line "N-day streak · complete a task today to keep it" at the top of its body
+while all of these hold: the local time is 18:00 or later; the streak (see statistics-and-reports,
+"Streak and open tasks cards") is N days with N at least 3; no top-level task was completed today;
+and a day without a completion would end the streak, that is, today is not a rest day or a day off
+and is not bridged by "Allow one missed day a week". The streak of the line SHALL count all tasks,
+whatever search, filter or context is chosen. The line SHALL appear within a minute of 18:00 while
+the view is open and SHALL go when a task is completed. No notice SHALL be shown.
+
+#### Scenario: Evening without a completion
+- **GIVEN** it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card shows "3-day streak · complete a task today to keep it"
+
+#### Scenario: Before the evening
+- **GIVEN** it is Thursday 2026-12-17 at 17:30, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+- **WHEN** the time reaches 18:00 with "My day" open
+- **THEN** within a minute the line is shown
+
+#### Scenario: Completing a task
+- **GIVEN** today's card shows the streak line
+- **WHEN** the user completes a task
+- **THEN** the line is no longer shown
+
+#### Scenario: Short streak
+- **GIVEN** it is Thursday 2026-12-17 at 19:00, tasks were completed on December 15 and 16 only
+- **THEN** today's card does not show the line
+
+#### Scenario: Rest day
+- **GIVEN** "Rest days" has Saturday and Sunday, it is Saturday 2026-12-19 at 19:00, tasks were completed on December 16, 17 and 18 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Day off
+- **GIVEN** the day-off tag is `off`, the task `- [ ] Sick #off 📅 2026-12-17`, it is 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Missed day still available
+- **GIVEN** "Allow one missed day a week" is on, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Missed day already used
+- **GIVEN** "Allow one missed day a week" is on, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 11, 12, 13, 14 and 16, none on December 15 and none today
+- **THEN** today's card shows "5-day streak · complete a task today to keep it"
+
+#### Scenario: Chosen context
+- **GIVEN** the context `Work` with the tag `work` is chosen, it is Thursday 2026-12-17 at 19:00, and `#home` tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card shows "3-day streak · complete a task today to keep it"
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** the line reads "已连续 3 天 · 今天完成一项即可延续"
+
+#### Scenario: Reminder off
+- **GIVEN** "Remind me in the evening when a streak is at risk" is off, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+### Requirement: Daily goal ring
+
+With "Daily goal" set to N tasks a day (see settings, "Daily goal setting"), the header of today's
+card in "My day" SHALL show a ring next to the number of open tasks. The ring SHALL be filled by the
+share of N that the top-level tasks completed today make up, whatever their dates, and SHALL be
+closed with a check mark from N completions on, looking the same for any larger number. Its tooltip
+and accessible label SHALL read "Daily goal: D of N done" below the goal and "Daily goal reached"
+from it on. Subtasks and day-off tasks (see "Days off") SHALL NOT count. The ring SHALL NOT depend
+on the search, the tag and list filters or the chosen context. Other day cards SHALL NOT show a
+ring, and reaching the goal SHALL NOT show a notice. With "Daily goal" off, no ring SHALL be shown.
+
+#### Scenario: Below the goal
+- **GIVEN** today is 2026-12-21, the daily goal is 5 and 3 tasks were completed today
+- **THEN** today's card header shows a ring filled to three fifths with the tooltip "Daily goal: 3 of 5 done"
+
+#### Scenario: Goal reached
+- **GIVEN** today is 2026-12-21, the daily goal is 5 and 4 tasks were completed today
+- **WHEN** the user completes another task
+- **THEN** the ring is closed with a check mark and its tooltip reads "Daily goal reached"
+
+#### Scenario: Beyond the goal
+- **GIVEN** the daily goal is 5 and 8 tasks were completed today
+- **THEN** the ring looks as it does for 5 and its tooltip reads "Daily goal reached"
+
+#### Scenario: Nothing completed yet
+- **GIVEN** the daily goal is 3 and nothing was completed today
+- **THEN** the ring is empty with the tooltip "Daily goal: 0 of 3 done"
+
+#### Scenario: Task of another day completed today
+- **GIVEN** today is 2026-12-21 and the daily goal is 1
+- **WHEN** the user completes `- [ ] a 📅 2026-12-23`
+- **THEN** the ring of today's card is closed
+
+#### Scenario: Reopening a task
+- **GIVEN** the daily goal is 2 and 2 tasks were completed today
+- **WHEN** the user reopens one of them
+- **THEN** the ring is half filled with the tooltip "Daily goal: 1 of 2 done"
+
+#### Scenario: Subtasks do not count
+- **GIVEN** the daily goal is 3 and today the user completed one task with two completed subtasks
+- **THEN** the tooltip reads "Daily goal: 1 of 3 done"
+
+#### Scenario: Filters do not change the ring
+- **GIVEN** the daily goal is 3, and today `a #work`, `b #home` and `c #home` were completed
+- **WHEN** the user filters by `#work`, or chooses a context with the tag `work`
+- **THEN** the ring is closed
+
+#### Scenario: Only today's card
+- **GIVEN** the daily goal is 3 and "My day" shows 3 days
+- **THEN** only today's card shows a ring
+
+#### Scenario: Phone
+- **GIVEN** the daily goal is 3 and the view is 400 pixels wide
+- **THEN** the ring is shown in today's card header as on the desktop, and the phone header is unchanged
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese, the daily goal is 5 and 3 tasks were completed today
+- **THEN** the tooltip reads "每日目标：已完成 3/5 项", and "已达成每日目标" once 5 are completed
+
+#### Scenario: Goal off
+- **GIVEN** "Daily goal" is "Off"
+- **THEN** no day card shows a ring
+
+### Requirement: Goal days in the heatmap
+
+With "Daily goal" set to N tasks a day, a day of the "My month" calendar whose number of completed
+tasks, as the heatmap counts them, is at least N SHALL carry a marker in addition to its shading,
+the same for any such number; its tooltip SHALL end with "· goal reached"; and the legend SHALL
+explain the marker as "Goal reached". Completed day-off tasks SHALL NOT count toward N. The shading
+levels SHALL stay as in "My month heatmap". Days SHALL be judged by the goal as it is set now. With
+"Daily goal" off, the calendar, its tooltips and its legend SHALL be as without this requirement.
+
+#### Scenario: Goal day
+- **GIVEN** the daily goal is 3, and 3 tasks were completed on December 3 and 2 on December 4
+- **THEN** December 3 is shown at level 3 with a marker and the tooltip "2026-12-03: 3 done, 0 open · goal reached", and December 4 at level 2 without a marker
+
+#### Scenario: Same marker beyond the goal
+- **GIVEN** the daily goal is 3, and 3 tasks were completed on December 3 and 12 on December 5
+- **THEN** December 3 and December 5 carry the same marker
+
+#### Scenario: Legend
+- **GIVEN** the daily goal is 3
+- **THEN** the legend shows the marker with "Goal reached" next to "Less" … "More"
+
+#### Scenario: Changing the goal
+- **GIVEN** the daily goal is 3 and 3 tasks were completed on December 3
+- **WHEN** the user sets "Daily goal" to 5
+- **THEN** December 3 no longer carries a marker
+
+#### Scenario: Chosen context
+- **GIVEN** the daily goal is 2, the context `Work` with the tag `work`, and on December 3 one `#work` task and one `#home` task were completed
+- **WHEN** the user chooses `Work`
+- **THEN** December 3 is shown at level 1 without a marker
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese and the daily goal is 3
+- **THEN** the legend names the marker "达成目标"
+
+#### Scenario: Goal off
+- **GIVEN** "Daily goal" is "Off" and 3 tasks were completed on December 3
+- **THEN** December 3 has no marker, its tooltip reads "2026-12-03: 3 done, 0 open" and the legend has no marker entry
+=======
+### Requirement: Planning board layouts
+
+"My day" and "My week" SHALL each be shown in the list layout (the stack of day cards) or the board
+layout (the timeline of "Timeline columns"). The header button ("Board" / "List") SHALL switch the
+shown board between them. The choice SHALL be saved for each of the two boards on its own,
+independently of the layout of "All"; the list layout is the default. The board layout SHALL show
+the same days as the list layout, with the same date navigation and day span. Switching to the board
+layout SHALL end batch mode.
+
+#### Scenario: Switch My week to the board
+- **GIVEN** today is Saturday 2026-12-19
+- **WHEN** the user clicks "Board" in "My week"
+- **THEN** a timeline with seven columns from Monday 2026-12-14 to Sunday 2026-12-20 is shown, also after a restart
+- **AND** the button reads "List"
+
+#### Scenario: Switch back to the list
+- **GIVEN** "My week" is shown in the board layout
+- **WHEN** the user clicks "List"
+- **THEN** the seven day cards are shown again, also after a restart
+
+#### Scenario: List layout by default
+- **GIVEN** a new installation
+- **THEN** "My day" and "My week" show day cards
+
+#### Scenario: Each board keeps its own layout
+- **GIVEN** "All" uses the kanban layout and "My day" the list layout
+- **WHEN** the user clicks "Board" in "My week"
+- **THEN** "My day" still shows day cards and "All" still shows the kanban layout
+
+#### Scenario: Day span in the board
+- **GIVEN** today is 2026-12-19 and "My day" is shown in the board layout with "3 days"
+- **THEN** the timeline has the columns 2026-12-19, 2026-12-20 and 2026-12-21
+- **WHEN** the user clicks "7 days"
+- **THEN** the timeline has seven columns from 2026-12-19 to 2026-12-25
+
+#### Scenario: Navigate in the board
+- **GIVEN** today is Saturday 2026-12-19 and "My week" is shown in the board layout
+- **WHEN** the user clicks ›
+- **THEN** the columns show Monday 2026-12-21 to Sunday 2026-12-27
+- **WHEN** the user clicks "This week"
+- **THEN** the columns show Monday 2026-12-14 to Sunday 2026-12-20 again
+
+#### Scenario: Batch mode ends
+- **GIVEN** batch mode is on in the list layout of "My day"
+- **WHEN** the user clicks "Board"
+- **THEN** batch mode is off
+
+### Requirement: Timeline columns
+
+In the board layout the plugin SHALL show one column per day, side by side, under a heading with the
+day's label (in "My day" the date with "Today", "Tomorrow" or "In 2 days" where it applies, in "My
+week" weekday and date), the number of the day's open tasks and a `+` button for a new task on that
+day. Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
+strip") and one row per hour from 07:00 to 23:00 with the hour's label on the left (see "Timeline
+hours"). Which task is shown on which day SHALL follow "Tasks on a day", without shelved tasks. The
+search, the tag and list filters and "Hide completed" SHALL apply to every column; a column without
+tasks SHALL stay in place.
+
+#### Scenario: Columns of My week
+- **GIVEN** today is Saturday 2026-12-19 and "My week" is shown in the board layout
+- **THEN** seven columns are shown, headed by weekday and date from Monday 2026-12-14 to Sunday 2026-12-20, and Saturday's column is marked as today
+
+#### Scenario: Column headings of My day
+- **GIVEN** today is 2026-12-19 and "My day" is shown in the board layout with "3 days"
+- **THEN** the columns are headed "Today", "Tomorrow" and "In 2 days" with their dates
+
+#### Scenario: Open count and new task
+- **GIVEN** 2026-12-16 has two open tasks and one completed task
+- **THEN** the heading of 2026-12-16 shows the number 2
+- **WHEN** the user clicks `+` in that heading
+- **THEN** "New task" opens with the date 2026-12-16
+
+#### Scenario: Hours of the board
+- **WHEN** the board layout is shown
+- **THEN** it has one row per hour from 07:00 to 23:00 across all columns, each labeled on the left
+
+#### Scenario: Overdue tasks on today
+- **GIVEN** today is 2026-12-19 and the open task `a 📅 2026-12-15 ⏰ 10:00`
+- **THEN** `a` is shown in the 10:00 row of the column of 2026-12-15 and of the column of 2026-12-19
+
+#### Scenario: Search empties a column
+- **GIVEN** 2026-12-16 has only the task `Report` and the user searches for `call`
+- **THEN** the column of 2026-12-16 is still shown, without tasks
+
+#### Scenario: Hide completed
+- **GIVEN** the completed task `- [x] a 📅 2026-12-16 ⏰ 09:00` and "Hide completed" is on
+- **THEN** the column of 2026-12-16 does not show `a`
+- **WHEN** the user turns "Hide completed" off
+- **THEN** `a` is shown in the 09:00 row, marked as completed
+
+### Requirement: All-day strip
+
+The "All day" strip SHALL show each day's tasks without a time as chips in the day's column, sorted
+by the current sort mode (in "Manual" by the day's order). A chip SHALL show a completion circle and
+the title, in the color of the task's list. With more than one column, a day SHALL show at most three
+chips followed by "+n more" with the number of further tasks; clicking "+n more" SHALL show all chips
+of all days, and the strip's label SHALL then offer "Show less". The expanded state SHALL be kept
+until the view is reopened. With one column, all chips SHALL be shown.
+
+#### Scenario: Untimed task
+- **GIVEN** the task `Taxes 📅 2026-12-18` in the green list `Home`
+- **THEN** the "All day" strip shows a green chip with a completion circle and `Taxes` in the column of 2026-12-18
+
+#### Scenario: More than three
+- **GIVEN** "My week" in the board layout and five untimed tasks on 2026-12-19
+- **THEN** the column of 2026-12-19 shows the first three by the current sort mode and "+2 more"
+- **WHEN** the user clicks "+2 more"
+- **THEN** all five chips are shown, and every other day shows all of its chips
+- **WHEN** the user clicks "Show less"
+- **THEN** three chips and "+2 more" are shown again
+
+#### Scenario: One column shows all
+- **GIVEN** "My day" in the board layout with "Today only" and five untimed tasks today
+- **THEN** all five chips are shown and no "+n more"
+
+#### Scenario: Manual order
+- **GIVEN** the sort mode "Manual" and today's untimed tasks `A [order::2]` and `B [order::1]`
+- **THEN** today's column shows `B` above `A`
+
+### Requirement: Multi-day bars
+
+An untimed multi-day task SHALL be shown once, as a bar at the top of the "All day" strip that spans
+the columns of its days, with a completion circle and its title in the color of its list. A bar
+whose range starts before the first column or ends after the last one SHALL show that it continues
+on that side. Bars SHALL NOT count toward the three chips of a day. A multi-day task with a time
+SHALL be shown in its hour on each of its days instead.
+
+#### Scenario: Bar across three days
+- **GIVEN** "My week" shows 2026-12-14 to 2026-12-20 in the board layout and the task `Trip 🛫 2026-12-14 📅 2026-12-16`
+- **THEN** one bar `Trip` spans the columns of Monday, Tuesday and Wednesday
+
+#### Scenario: Bar cut off at the edge
+- **GIVEN** the same week and the task `Fair 🛫 2026-12-19 📅 2026-12-22`
+- **THEN** the bar `Fair` spans Saturday and Sunday and shows that it continues after Sunday
+
+#### Scenario: Bars and the chip limit
+- **GIVEN** the bar `Trip` covers 2026-12-14, which also has three untimed tasks
+- **THEN** the column of 2026-12-14 shows the bar and three chips, and no "+n more"
+
+#### Scenario: Multi-day task with a time
+- **GIVEN** the task `Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00`
+- **THEN** `Course` is shown in the 09:00 row of Monday, Tuesday and Wednesday and not as a bar
+
+### Requirement: Timeline hours
+
+A task with a time SHALL be shown as an event in the row of its hour in its day's column, with times
+before 07:00 shown at 07:00 and after 23:00 at 23:00. An event SHALL show a completion circle, its
+time and its title on one line, in the color of its list, with the full title as tooltip. Several
+events in one hour of a day SHALL be stacked, earliest first, and the hour's row SHALL grow for all
+columns so that the rows of all days stay aligned.
+
+#### Scenario: Event in its hour
+- **GIVEN** the task `Standup 📅 2026-12-15 ⏰ 09:30` in the red list `Work`
+- **THEN** the 09:00 row of the column of 2026-12-15 shows a red event with a completion circle, `09:30` and `Standup`
+
+#### Scenario: Early and late tasks
+- **GIVEN** tasks on 2026-12-15 at `⏰ 06:30` and `⏰ 23:45`
+- **THEN** they are shown in the 07:00 row with the time 06:30 and in the 23:00 row with the time 23:45
+
+#### Scenario: Several events in one hour
+- **GIVEN** tasks on 2026-12-19 at `⏰ 09:40` and `⏰ 09:10` and one task on 2026-12-15 at `⏰ 09:00`
+- **THEN** the 09:00 row of 2026-12-19 shows 09:10 above 09:40
+- **AND** the 10:00 row starts at the same height in every column
+
+#### Scenario: Long title
+- **GIVEN** an event whose title does not fit its column
+- **THEN** the title is cut off on one line and the tooltip shows the full title
+
+### Requirement: Current time in the timeline
+
+When today is one of the shown days, the plugin SHALL show a line at the current minute in the
+current hour of today's column, and opening the board (clicking it in the sidebar, switching to the
+board layout, or as the view's default section) SHALL scroll today's column and the current hour
+into view. Other columns SHALL show no line.
+
+#### Scenario: Line in today's column
+- **GIVEN** it is 14:30 on Saturday 2026-12-19 and "My week" is opened in the board layout
+- **THEN** Saturday's column shows a line halfway down its 14:00 row, the row is scrolled into view, and no other column shows a line
+
+#### Scenario: Today not shown
+- **GIVEN** "My week" shows next week in the board layout
+- **THEN** no column is marked as today and no line is shown
+
+#### Scenario: Today's column scrolled into view
+- **GIVEN** today is Sunday and the seven columns do not fit the pane
+- **WHEN** the user opens "My week" in the board layout
+- **THEN** Sunday's column is scrolled into view
+
+### Requirement: Timeline clicks
+
+Clicking the empty part of an hour of a day SHALL open "New task" with that day and hour; clicking
+the empty part of a day's "All day" strip SHALL open "New task" with that day and no time. Clicking a
+chip, bar or event SHALL open the task in the detail drawer, and its circle SHALL complete or reopen
+it. `↑` and `↓` SHALL select the shown tasks day by day, within a day the "All day" strip
+first and then the hours.
+
+#### Scenario: Click an empty hour
+- **WHEN** the user clicks the empty part of the 15:00 row in the column of 2026-12-17
+- **THEN** "New task" opens with the date 2026-12-17 and the time 15:00
+
+#### Scenario: Click the all-day strip
+- **WHEN** the user clicks the empty part of the "All day" strip in the column of 2026-12-17
+- **THEN** "New task" opens with the date 2026-12-17 and no time
+
+#### Scenario: Open and complete
+- **WHEN** the user clicks an event
+- **THEN** the task opens in the detail drawer
+- **WHEN** the user clicks the circle of an open chip
+- **THEN** the task is completed, and clicking the circle again reopens it
+
+### Requirement: Task menu in the timeline
+
+Right-clicking or long-pressing a chip, bar or event SHALL open the task menu, with "Move to shelf"
+as on a row of the list layout. On hover or focus a chip, bar or event SHALL show a `⋯` button that
+opens the same menu.
+
+#### Scenario: Task menu
+- **WHEN** the user right-clicks the chip of `a` in the column of 2026-12-17
+- **THEN** the task menu opens and offers "Move to shelf"
+- **WHEN** the user hovers the chip
+- **THEN** it shows a `⋯` button that opens the same menu
+
+### Requirement: Timeline drops
+
+In the board layout chips, bars and events SHALL be draggable, and every hour of every day and every
+day's part of the "All day" strip SHALL be a drop target. Dropping a task on an hour SHALL set its
+date to that day and its time to the full hour; a task whose time is already in that hour SHALL keep
+its minutes. Dropping a task on a day's "All day" strip SHALL set its date to that day and remove
+its time. The postponed count SHALL change as for a drop on a day card (task-operations
+"Postponed counter" and "Postponed counter on rescheduling"). Each drop SHALL be one undo step and show a notice naming the new day and, on an
+hour, the time. In the sort mode "Manual" the "All day" strip SHALL NOT be reordered by dropping.
+
+#### Scenario: Move to another day and hour
+- **GIVEN** the task `Dentist 📅 2026-12-15 ⏰ 10:20`
+- **WHEN** the user drops it on the 14:00 row of the column of 2026-12-17
+- **THEN** the task reads `📅 2026-12-17 ⏰ 14:00` and a notice names 2026-12-17 and 14:00
+
+#### Scenario: Same hour on another day keeps the minutes
+- **GIVEN** the task `Dentist 📅 2026-12-15 ⏰ 10:20`
+- **WHEN** the user drops it on the 10:00 row of the column of 2026-12-17
+- **THEN** the task reads `📅 2026-12-17 ⏰ 10:20`
+
+#### Scenario: Give an untimed task a time
+- **WHEN** the user drops the chip of `Taxes 📅 2026-12-18` on the 16:00 row of the column of 2026-12-18
+- **THEN** the task gets `⏰ 16:00` and keeps its date
+
+#### Scenario: Drop on the all-day strip removes the time
+- **GIVEN** the task `Dentist 📅 2026-12-15 ⏰ 10:20`
+- **WHEN** the user drops it on the "All day" strip of the column of 2026-12-16
+- **THEN** the task reads `📅 2026-12-16` without a time, and a notice "Rescheduled to …" names the new date
+
+#### Scenario: Later day counts as postponed
+- **GIVEN** the task `a 📅 2026-12-15`
+- **WHEN** the user drops it on the "All day" strip of the column of 2026-12-17
+- **THEN** the task has `[postponed::2]`
+
+#### Scenario: One undo step
+- **WHEN** the user drops a task on another day and presses Ctrl+Z
+- **THEN** the task has its previous date, start date, time and postponed count
+
+#### Scenario: No reordering in the strip
+- **GIVEN** the sort mode "Manual" and today's untimed tasks `A` and `B`, in this order
+- **WHEN** the user drops `A` on today's "All day" strip
+- **THEN** the order is still `A`, `B` and no file is changed
+
+### Requirement: Dropping a multi-day task in the timeline
+
+A multi-day task dropped in the timeline SHALL keep its length. Dropped from a day of its range, its
+start date and its date SHALL move by the number of days between the two columns. Otherwise (overdue
+on today, or from "Shelved tasks") its date SHALL become the drop day and its start date SHALL move
+by the same number of days. Its time SHALL change as in "Timeline drops".
+
+#### Scenario: Multi-day task moves as a whole
+- **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
+- **WHEN** the user drags it from Tuesday's column to Thursday's "All day" strip
+- **THEN** the task reads `🛫 2026-12-16 📅 2026-12-18`
+
+#### Scenario: Timed multi-day task
+- **GIVEN** the task `Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00`
+- **WHEN** the user drags its event from Monday's column to the 13:00 row of Tuesday's column
+- **THEN** the task reads `🛫 2026-12-15 📅 2026-12-17 ⏰ 13:00`
+
+#### Scenario: Overdue multi-day task
+- **GIVEN** today is 2026-12-19 and the open task `Draft 🛫 2026-12-14 📅 2026-12-15` is shown on today's column
+- **WHEN** the user drags it from today's column to the "All day" strip of 2026-12-20
+- **THEN** the task reads `🛫 2026-12-19 📅 2026-12-20`
+
+### Requirement: Shelf in the board layout
+
+In the board layout the "Shelved tasks" card SHALL be shown below the timeline, as described in
+"Shelved tasks card", and shelved tasks SHALL NOT be shown in the columns. Dropping a shelved task on
+an hour or on a day's "All day" strip SHALL take it off the shelf in addition to "Timeline drops".
+
+#### Scenario: Shelved task stays out of the columns
+- **GIVEN** the tasks `a 📅 2026-12-18 ⏰ 09:00` and `b 📅 2026-12-18 ⏰ 10:00 [shelved::yes]`
+- **WHEN** "My week" is shown in the board layout
+- **THEN** the column of 2026-12-18 shows `a` and not `b`, and "Shelved tasks" below the timeline shows `b`
+
+#### Scenario: Drop from the shelf
+- **GIVEN** the shelved task `b 📅 2026-12-18 [shelved::yes]`
+- **WHEN** the user drops `b` from "Shelved tasks" on the 11:00 row of the column of 2026-12-16
+- **THEN** `b` is no longer shelved and reads `📅 2026-12-16 ⏰ 11:00`
+
+#### Scenario: Shelve from a chip
+- **WHEN** the user chooses "Move to shelf" in the menu of the chip of `a`
+- **THEN** `a` leaves its column, appears in "Shelved tasks" and keeps its date
+
+### Requirement: Timeline in narrow panes
+
+A day's column SHALL be at least 120 pixels wide. When the columns do not all fit the board, the
+columns SHALL scroll sideways while the hour labels stay in place on the left, and the day headings
+SHALL stay in place at the top while the board scrolls down. This SHALL also apply on phones. On
+touch devices nothing SHALL be draggable (see mobile "Touch gestures"); clicks and long-presses work
+as in "Timeline clicks" and "Task menu in the timeline".
+
+#### Scenario: Seven days on a phone
+- **GIVEN** the view is 400 pixels wide and "My week" is shown in the board layout
+- **THEN** fewer than seven columns are visible, each at least 120 pixels wide
+- **WHEN** the user scrolls the columns sideways
+- **THEN** the other days come into view and the hour labels stay at the left edge
+
+#### Scenario: Headings stay on top
+- **WHEN** the user scrolls the board down to 20:00
+- **THEN** the day headings are still shown above the columns
+
+#### Scenario: Wide pane
+- **GIVEN** the board is 1200 pixels wide and "My week" is shown in the board layout
+- **THEN** all seven columns are shown with equal width and nothing scrolls sideways
+
+#### Scenario: Tap on a phone
+- **GIVEN** a touch device
+- **WHEN** the user taps the empty part of the 15:00 row in the column of 2026-12-17
+- **THEN** "New task" opens with the date 2026-12-17 and the time 15:00
+>>>>>>>
