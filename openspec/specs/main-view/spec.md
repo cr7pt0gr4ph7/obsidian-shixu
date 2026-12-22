@@ -98,7 +98,8 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 appearance", and its name; for "My month": the month and year) and, depending on the section:
-date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
+date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
+day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In the board layout of
@@ -108,6 +109,10 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
 - **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
+
+#### Scenario: Names of the date buttons
+- **WHEN** "My day", "My week", "My month" or "Schedule" is shown
+- **THEN** the tooltips of ‹ and › are "Previous day" and "Next day", "Previous week" and "Next week", "Previous month" and "Next month", or "Previous day" and "Next day", respectively
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
@@ -717,6 +722,17 @@ SHALL be ignored.
 - **GIVEN** a completed task is selected
 - **WHEN** the user presses `F`
 - **THEN** nothing happens
+
+### Requirement: Visible keyboard focus
+
+Every button, link, select, checkbox and other control of the plugin's views and dialogs that has the
+keyboard focus SHALL be marked with an outline or a glow in the accent color, in the light and the dark
+theme. A control focused by a click SHALL NOT be marked.
+
+#### Scenario: Focused controls
+- **GIVEN** "All" shows a list with a task
+- **WHEN** the user moves the focus with Tab to a header button, the `+` of the list or the task's completion circle
+- **THEN** that control has an outline in the accent color
 
 ### Requirement: Escape key
 

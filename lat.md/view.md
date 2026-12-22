@@ -220,7 +220,7 @@ Lists in the sidebar are drop targets for tasks and, in the manual order, can be
 
 In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
 
-Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
+Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position. A name that is cut off is shown in full in a tooltip ([[src/view/attach.ts#cutOffTooltip]], measured when the pointer enters the row).
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#Section counts]]
@@ -230,6 +230,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]
+- defines:: [[openspec:sidebar#Names cut off in the sidebar]]
 
 ## Contexts
 
@@ -307,7 +308,7 @@ The header's tags and lists buttons hide the tag chips and the list names of all
 
 Rows take a row host rather than the whole view context, so the Today panel and the details dialog show the same rows; see [[decisions#Row host instead of the view context]] and [[src/view/host.svelte.ts#TaskHost]].
 
-Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title; see [[decisions#Two-row task rows by row width]].
+Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones put the meta information on a second line below the title, as does a wider row whose meta information would squeeze the title; see [[decisions#Two-row task rows by row width]].
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
@@ -498,12 +499,15 @@ When no element has the focus (after opening the view by a command, or when the 
 
 Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
 
+The control with the keyboard focus has a 2px outline in the accent color, from one `:focus-visible` rule in `_utilities.scss` for all views and dialogs: Obsidian marks focus with a box shadow, which most of the plugin's controls replace. Fields and the details have a focus glow instead.
+
 Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
 
 These fixed keys stay next to the [[view#Commands]], to which users bind their own hotkeys: a bound hotkey reaches Obsidian's keymap first and runs the command instead, so no action runs twice. See [[decisions#Fixed keys stay next to commands]].
 
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
 - defines:: [[openspec:main-view#Escape key]]
+- defines:: [[openspec:main-view#Visible keyboard focus]]
 
 ### Shortcut tooltips
 

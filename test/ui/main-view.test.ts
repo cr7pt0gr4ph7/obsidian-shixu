@@ -1982,6 +1982,35 @@ describe("main view", () => {
     });
   });
 
+  describe("visible keyboard focus", () => {
+    // @tg: verifies:: [[openspec:main-view#Visible keyboard focus#Focused controls]]
+    it("outlines the header's buttons, card buttons and completion circles with the keyboard focus", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 1200 });
+      for (const el of [h.$(".sx-header button.sx-btn")!, h.$(".sx-sec-add-btn")!, h.$(".sx-circle", h.row("a"))!]) {
+        expect(css(el).outlineStyle).not.toBe("solid");
+        el.focus();
+        expect(css(el).outlineStyle).toBe("solid");
+        expect(css(el).outlineWidth).toBe("2px");
+        el.blur();
+      }
+    });
+  });
+
+  describe("names of icon buttons", () => {
+    // @tg: verifies:: [[openspec:main-view#Header#Names of the date buttons]]
+    it("names ‹ and › after the day, week or month they go to", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      const names = () => h.$$(".sx-header button").filter((b) => /^[‹›]$/.test(text(b))).map((b) => b.getAttribute("aria-label"));
+      expect(names()).toEqual(["Previous day", "Next day"]);
+      await h.click(h.railItem("My week"));
+      expect(names()).toEqual(["Previous week", "Next week"]);
+      await h.click(h.railItem("My month"));
+      expect(names()).toEqual(["Previous month", "Next month"]);
+      await h.click(h.railItem("Schedule"));
+      expect(names()).toEqual(["Previous day", "Next day"]);
+    });
+  });
+
   describe("menu buttons for context menus", () => {
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
     it("gives sidebar entries, task rows and list headers a ⋯ button", async () => {
@@ -1989,7 +2018,7 @@ describe("main view", () => {
       expect(h.$(".sx-rail-list-item .sx-rail-more")).not.toBeNull();
       expect(h.$(".sx-rail-tags .sx-rail-item .sx-rail-more")).not.toBeNull();
       expect(h.$(".sx-task-more", h.row("a"))).not.toBeNull();
-      expect(h.$(".sx-list-sec-head .sx-col-more")).not.toBeNull();
+      expect(h.$(".sx-list-sec-head .sx-sec-more-btn")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
@@ -2008,7 +2037,6 @@ describe("main view", () => {
       const head = h.$$(".sx-col-head").find((el) => text(el).includes("Daily"))!;
       expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
       expect(h.$(".sx-sec-more-btn", head)).toBeNull();
-      expect(h.$(".sx-col-more", head)).toBeNull();
       await h.contextmenu(head);
       expect(h.menu.titles()).toEqual(["New task"]);
     });
