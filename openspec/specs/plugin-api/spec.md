@@ -176,8 +176,8 @@ error (`invalid`).
 `tasks(query?)` SHALL return a promise of the tasks that match every filter given in `query`: `list`
 (a list name), `tag` (a tag of the task itself, with or without `#`), `status` (`"open"`, `"done"`, `"failed"` or
 `"any"`; `"open"` if not given), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
-`{ from, to }`: tasks whose date, or range from start date to date, covers a day of it),
-`unscheduled` (`true`: tasks with neither date nor start date), `important`, `urgent` and `shelved`
+`{ from, to }`: tasks whose date, or range from start date to date, covers a day of it; for a deadline-only task,
+its deadline), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
 (booleans), and `text` (text contained, ignoring case, in the task's own title, note, tags or list name,
 not in its subtasks). The result SHALL hold top-level tasks only,
 each with its subtasks, in the sidebar's list order and then the order in the file. With
@@ -210,6 +210,13 @@ does not exist SHALL be an error (`unknown-list`).
 - **GIVEN** `A` has no dates, `B` has only a start date and `C` is dated
 - **WHEN** a script awaits `api.tasks({ unscheduled: true })`
 - **THEN** the result holds only `A`
+
+#### Scenario: Deadline-only task
+- **GIVEN** today is 2026-12-05, `A` has only the deadline 2026-12-05 and `B` is dated 2026-12-08 with the deadline 2026-12-05
+- **WHEN** a script awaits `api.tasks({ date: "today" })`
+- **THEN** the result holds only `A`
+- **WHEN** it awaits `api.tasks({ unscheduled: true })`
+- **THEN** the result holds neither
 
 #### Scenario: Completed in a list
 - **GIVEN** `Work` holds the open task `A` and the completed task `B`

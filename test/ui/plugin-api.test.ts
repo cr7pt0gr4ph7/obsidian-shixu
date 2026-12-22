@@ -291,6 +291,14 @@ describe("plugin API", () => {
       expect(titles(await api.tasks({ unscheduled: true }))).toEqual(["A"]);
     });
 
+    // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Deadline-only task]]
+    it("finds a task with only a deadline by its deadline, not as unscheduled", async () => {
+      const { api } = await start({ files: { Inbox: "- [ ] A 🗓️ 2026-12-05\n- [ ] B 📅 2026-12-08 🗓️ 2026-12-05\n- [ ] C 🛫 2026-12-04 🗓️ 2026-12-09\n- [ ] D" } });
+      expect(titles(await api.tasks({ date: "today" }))).toEqual(["A"]);
+      expect(titles(await api.tasks({ date: { from: "2026-12-07", to: "2026-12-10" } }))).toEqual(["B"]);
+      expect(titles(await api.tasks({ unscheduled: true }))).toEqual(["D"]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Completed in a list]]
     it("finds the completed tasks of a list", async () => {
       const { api } = await start({ files: { Work: "- [ ] A\n- [x] B ✅ 2026-12-04", Home: "- [x] C ✅ 2026-12-04" } });
