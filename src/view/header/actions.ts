@@ -319,7 +319,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("view.nextMonthMenu")).setIcon("chevron-right").onClick(() => moveMonth(ctx, 1)));
     menu.addSeparator();
     menu.addItem((m) =>
-      m.setTitle(tr("view.completedOnlyMenu")).setIcon("circle-check").setChecked(ctx.monthOnlyDone).onClick(() => {
+      m.setTitle(tr("view.completedOnlyMenu")).setIcon("check-circle-2").setChecked(ctx.monthOnlyDone).onClick(() => {
         ctx.monthOnlyDone = !ctx.monthOnlyDone;
         ctx.render();
       })
