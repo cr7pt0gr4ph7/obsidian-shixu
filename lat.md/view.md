@@ -383,7 +383,7 @@ It overlays the board without narrowing it and saves pending edits whenever it c
 
 The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
-Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
+Right-clicking "Complete" of an open task opens a menu with "Complete with note", "Completed yesterday" and "Completed on…". The last opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]; the first one with a text field and pills for the date, see [[decisions#Completion note in the title or the note]]. Each popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
 
 Below the start date and date, a "Deadline" input sets or removes the deadline and changes nothing else. "Clear" removes the start date and date and keeps the deadline.
 
@@ -396,6 +396,7 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Opening and closing]]
 - defines:: [[openspec:task-detail#Drawer footer]]
 - defines:: [[openspec:task-detail#Completing on another day]]
+- defines:: [[openspec:task-detail#Completing with a note]]
 - defines:: [[openspec:task-detail#Reordering subtasks]]
 - defines:: [[openspec:task-detail#Menu of a subtask row]]
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]

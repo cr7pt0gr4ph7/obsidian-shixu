@@ -221,6 +221,63 @@ describe("task operations", () => {
     });
   });
 
+  describe("completing with a note", () => {
+    const start = async (Home: string) => {
+      const h = await setup({ files: { Home }, settings: { defaultSection: "all" } });
+      return { h, store: h.ctx.store, id: h.ctx.store.lists[0].tasks[0].id };
+    };
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#One line goes to the title]]
+    it("appends a single line to the title, ignoring empty lines around it", async () => {
+      const { h, store, id } = await start("- [ ] Call Anna #work");
+      await store.completeWithNote(id, "\n  no answer \n\n");
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna -> no answer #work ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#Several lines go to the note]]
+    it("adds several lines to the end of the note as a paragraph of their own", async () => {
+      const { h, store, id } = await start("- [ ] Call Anna\n  > agenda");
+      await store.completeWithNote(id, "no answer\ntry again on Monday");
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna ✅ 2026-12-05", "  > agenda", "  > ✅ no answer", "  > try again on Monday"]);
+      await store.load(); // `lines` leaves out the empty line between them
+      expect(store.lists[0].tasks[0]).toMatchObject({ title: "Call Anna", note: ["agenda", "", "✅ no answer", "try again on Monday"] });
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note]]
+    it("just completes the task without a note, and leaves a closed task alone", async () => {
+      const { h, store, id } = await start("- [ ] a");
+      await store.completeWithNote(id, " \n ", "2026-12-04");
+      await store.completeWithNote(id, "late");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#Next occurrence without the note]]
+    it("keeps the note out of the next occurrence, also after reopening", async () => {
+      const { h, store, id } = await start("- [ ] Review 📅 2026-12-05 🔁 every week");
+      await store.completeWithNote(id, "all fine");
+      const lines = ["- [x] Review -> all fine 📅 2026-12-05 🔁 every week ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"];
+      expect(h.lines("Home")).toEqual(lines);
+      await store.toggle(id);
+      await store.toggle(id);
+      expect(h.lines("Home")).toEqual(lines);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#Next occurrence without the note]]
+    it("keeps a note of several lines out of the next occurrence", async () => {
+      const { store, id } = await start("- [ ] Review 📅 2026-12-05 🔁 every week\n  > agenda");
+      await store.completeWithNote(id, "one\ntwo");
+      expect(store.lists[0].tasks.map((t) => t.note)).toEqual([["agenda", "", "✅ one", "two"], ["agenda"]]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#One undo step]]
+    it("is undone in one step", async () => {
+      const { h, store, id } = await start("- [ ] a");
+      await store.completeWithNote(id, "done");
+      await store.undo();
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+  });
+
   describe("next occurrence of repeating tasks", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Complete a weekly task]]
     it("inserts the next open occurrence right after the completed task", async () => {

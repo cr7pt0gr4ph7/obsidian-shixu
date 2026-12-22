@@ -112,6 +112,35 @@ Toggling a completed or failed task SHALL reopen it and remove the completion da
 - **WHEN** the user clicks the circle of `- [x] a ✅ 2026-12-05`
 - **THEN** the line becomes `- [ ] a`
 
+### Requirement: Completing with a note
+
+A task completed with a completion note SHALL be completed as usual, on the chosen date, and keep the
+note: a note of a single line SHALL be appended to the title as `<title> -> <note>`; a note of several
+lines SHALL be added at the end of the task's note as a paragraph of its own that starts with `✅ `.
+Empty lines around the completion note SHALL be ignored, and an empty one SHALL change neither title
+nor note. The next occurrence of a repeating task SHALL NOT get the completion note, also not when the
+task is reopened and completed again. Completion and note SHALL be one undo step. Reopening the task
+SHALL keep the completion note.
+
+#### Scenario: One line goes to the title
+- **GIVEN** today is 2026-12-05
+- **WHEN** `- [ ] Call Anna #work` is completed with the note `no answer`
+- **THEN** the line becomes `- [x] Call Anna -> no answer #work ✅ 2026-12-05`
+
+#### Scenario: Several lines go to the note
+- **GIVEN** today is 2026-12-05
+- **WHEN** `- [ ] Call Anna` with the note line `  > agenda` is completed with the note `no answer` and, on a second line, `try again on Monday`
+- **THEN** the title stays `Call Anna`, and the task's note is `agenda`, an empty line, `✅ no answer` and `try again on Monday`
+
+#### Scenario: Next occurrence without the note
+- **GIVEN** today is 2026-12-05
+- **WHEN** `- [ ] Review 📅 2026-12-05 🔁 every week` is completed with the note `all fine`, reopened and completed again
+- **THEN** the completed task is titled `Review -> all fine`, and there is one open copy `- [ ] Review 📅 2026-12-12 🔁 every week`
+
+#### Scenario: One undo step
+- **WHEN** a task is completed with a note and the user undoes it once
+- **THEN** the task is open with its former title and note
+
 ### Requirement: Next occurrence of repeating tasks
 
 Completing (not failing) a repeating task SHALL insert a new open copy right after it, with the

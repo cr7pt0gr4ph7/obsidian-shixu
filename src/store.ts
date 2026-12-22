@@ -1089,6 +1089,18 @@ export function normalizeNoteLines(lines: string[]): string[] {
   return trimBlankLines(collapseBlankLines(plain));
 }
 
+/**
+ * Add what the user wrote on completing a task: a single line goes to the end of the title (`Call Anna -> no answer`),
+ * several lines become a paragraph of their own at the end of the task's note, starting with `✅`
+ */
+// @tg: implements:: [[openspec:task-operations#Completing with a note]]
+export function addCompletionNote(t: Pick<TaskNode, "title" | "note">, text: string) {
+  const lines = normalizeNoteLines(text.split(/\r\n|\r|\n/));
+  if (!lines.length) return;
+  if (lines.length === 1) t.title = `${t.title} -> ${lines[0].trim()}`;
+  else t.note = normalizeNoteLines([...t.note, "", `✅ ${lines[0].trimStart()}`, ...lines.slice(1)]);
+}
+
 /** Remove empty lines at both ends */
 function trimBlankLines(lines: string[]): string[] {
   let a = 0;
@@ -3165,7 +3177,19 @@ export class TaskStore extends Events {
     return this.reportUnblocked(() => this.toggleTask(id, fail, completedAt, holdOpenMs));
   }
 
-  private async toggleTask(id: string, fail: boolean, completedAt?: string, holdOpenMs?: number) {
+  /**
+   * Complete an open task with a completion note (see `addCompletionNote`), as one undo step; a repeating task's next
+   * occurrence is made without the note. An empty note just completes the task. A task that isn't open is left alone.
+   */
+  // @tg: implements:: [[openspec:task-operations#Completing with a note]]
+  // @tg: implements:: [[decisions#Completion note in the title or the note]]
+  async completeWithNote(id: string, note: string, completedAt?: string) {
+    this.releaseHolds();
+    if (this.find(id)?.task.status !== " ") return;
+    return this.reportUnblocked(() => this.toggleTask(id, false, completedAt, undefined, note));
+  }
+
+  private async toggleTask(id: string, fail: boolean, completedAt?: string, holdOpenMs?: number, completionNote = "") {
     // A held task is completed already, though shown as open: toggling it (e.g. from its menu) only shows that
     if (this.held.has(id)) {
       this.releaseHold(id);
@@ -3199,6 +3223,8 @@ export class TaskStore extends Events {
         const next = this.spawnNextRepeatIfNeeded(hit.list, t);
         if (next) fields.next = next;
       }
+      // After the next occurrence was copied from the task, which must not carry this note
+      addCompletionNote(t, completionNote);
     }
     fields.to = statusWord(t.status);
     if (fields.next) {
@@ -3982,7 +4008,8 @@ export class TaskStore extends Events {
       (x) =>
         x !== t &&
         x.status === " " &&
-        x.title === t.title &&
+        // A reopened task keeps its completion note, which the next occurrence never had
+        (x.title === t.title || t.title.startsWith(`${x.title} -> `)) &&
         x.repeat === t.repeat &&
         (deadlineOnly ? !x.due && x.deadline === next : x.due === next)
     );

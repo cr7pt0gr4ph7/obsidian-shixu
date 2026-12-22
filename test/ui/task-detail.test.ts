@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-detail/spec.md
+import { Platform } from "obsidian";
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
@@ -1376,7 +1377,7 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on…"]);
+      expect(h.menu.titles()).toEqual(["Complete with note", "Completed yesterday", "Completed on…"]);
       await h.chooseMenu("Completed yesterday");
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
       expect(footer(h)[0]).toBe("Reopen");
@@ -1446,6 +1447,120 @@ describe("task detail", () => {
       await open(h, "a");
       await h.contextmenu(h.button("Reopen", d(h)));
       expect(() => h.menu).toThrow();
+    });
+  });
+
+  describe("completing with a note", () => {
+    const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
+    const popover = () => document.querySelector<HTMLElement>(".sx-complete-note");
+    const pills = () => [...popover()!.querySelectorAll<HTMLElement>(".sx-add-pill")];
+    const selected = () => pills().filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p));
+    /** Open the drawer of the task `title` and the popover; returns its text field */
+    const openPopover = async (h: Harness, title = "Call Anna") => {
+      if (!h.detail) await open(h, title);
+      await h.contextmenu(h.button("Complete", d(h)));
+      await h.chooseMenu("Complete with note");
+      expect(popover()).not.toBeNull();
+      return popover()!.querySelector("textarea")!;
+    };
+    const start = () => setup({ files: { Home: "- [ ] Call Anna" }, settings: SHOW_DONE });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note#Complete with a one-line note]]
+    it("appends a single line to the title on Enter", async () => {
+      const h = await start();
+      const input = await openPopover(h);
+      expect(document.activeElement).toBe(input);
+      expect(pills().map((p) => text(p))).toEqual(["Today", "Yesterday", "Date…"]);
+      expect(selected()).toEqual(["Today"]);
+      await h.type(input, "no answer");
+      await h.press("Enter", { shift: true }, input);
+      expect(popover()).not.toBeNull();
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna -> no answer ✅ 2026-12-05"]);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note#Completed yesterday with a note]]
+    it("completes with yesterday's date from the pill", async () => {
+      const h = await start();
+      await h.type(await openPopover(h), "no answer");
+      await h.click(pills()[1]);
+      expect(selected()).toEqual(["Yesterday"]);
+      await h.click(h.button("Complete", popover()!));
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna -> no answer ✅ 2026-12-04"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note#Picked date with a note]]
+    it("opens the date picker with Date… and completes on the picked date", async () => {
+      const h = await start();
+      await openPopover(h);
+      const picker = popover()!.querySelector<HTMLInputElement>("input[type=date]")!;
+      let opened = 0;
+      picker.showPicker = () => void opened++;
+      expect(picker.max).toBe("2026-12-05");
+      await h.click(pills()[2]);
+      expect(opened).toBe(1);
+      expect(selected()).toEqual(["Today"]); // until a date is picked
+      await h.change(picker, "2026-12-06"); // after today: ignored
+      expect(selected()).toEqual(["Today"]);
+      await h.change(picker, "2026-11-28");
+      expect(selected()).toEqual(["11/28 Sat"]);
+      await h.click(h.button("Complete", popover()!));
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna ✅ 2026-11-28"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note#Pending edits are kept]]
+    it("saves the note being typed before it adds a completion note of several lines", async () => {
+      const h = await start();
+      await open(h, "Call Anna");
+      await h.type(field<HTMLTextAreaElement>(h, "note"), "agenda");
+      await h.type(await openPopover(h), "no answer\ntry again on Monday");
+      await h.click(h.button("Complete", popover()!));
+      expect(h.store.lists[0].tasks[0]).toMatchObject({ title: "Call Anna", status: "x", note: ["agenda", "", "✅ no answer", "try again on Monday"] });
+      expect(field<HTMLTextAreaElement>(h, "note").value).toBe("agenda\n\n✅ no answer\ntry again on Monday");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note]]
+    it("completes with Ctrl+Enter instead of closing the drawer without the note", async () => {
+      const h = await start();
+      const input = await openPopover(h);
+      await h.type(input, "no answer");
+      await h.press("Enter", { ctrl: true }, input);
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna -> no answer ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note]]
+    it("starts a new line with Enter on mobile", async () => {
+      const h = await start();
+      const input = await openPopover(h);
+      Platform.isMobile = true;
+      try {
+        await h.press("Enter", {}, input);
+      } finally {
+        Platform.isMobile = false;
+      }
+      expect(popover()).not.toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] Call Anna"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing with a note#Cancel the note popover]]
+    it("closes without changes on Escape, Cancel and a click outside", async () => {
+      const h = await start();
+      const input = await openPopover(h);
+      await h.type(input, "no answer");
+      await h.press("Escape", {}, input);
+      expect(popover()).toBeNull();
+      expect(document.activeElement).toBe(h.button("Complete", d(h)));
+      await openPopover(h);
+      await h.click(h.button("Cancel", popover()!));
+      expect(popover()).toBeNull();
+      await openPopover(h);
+      field(h, "title").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      await settle();
+      expect(popover()).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] Call Anna"]);
+      expect(h.detail).not.toBeNull();
     });
   });
 

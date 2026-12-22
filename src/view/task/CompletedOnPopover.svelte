@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
    * Floating popover of the detail drawer's "Completed on..." menu entry: a date field with "Complete" and "Cancel".
-   * It is placed above the anchor (the footer's "Complete" button), positioned absolutely in the drawer's parent,
-   * because the drawer's backdrop filter would make a fixed position relative to the drawer anyway.
+   * It is placed above the anchor (the footer's "Complete" button), see completePopover.ts.
    * Enter or "Complete" commits the date, Escape, "Cancel" or a click outside closes it.
    */
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
+  import { placeAbove } from "./completePopover";
 
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
   let {
@@ -20,8 +20,6 @@
   // svelte-ignore state_referenced_locally
   let value = $state(initial);
   const valid = $derived(/^\d{4}-\d{2}-\d{2}$/.test(value) && value <= max);
-  let left = $state(0);
-  let bottom = $state(0);
 
   function commit() {
     if (valid) onCommit(value);
@@ -39,24 +37,6 @@
       commit();
     }
   }
-
-  /** Place the popover above the anchor inside its offset parent, and close it on a pointer press outside */
-  function place(el: HTMLElement) {
-    const parent = (el.offsetParent as HTMLElement | null) ?? el.parentElement;
-    if (parent) {
-      const p = parent.getBoundingClientRect();
-      const a = anchor.getBoundingClientRect();
-      const width = el.offsetWidth;
-      left = Math.max(8, Math.min(a.left - p.left, p.width - width - 8));
-      bottom = Math.max(8, p.bottom - a.top + 6);
-    }
-    el.querySelector<HTMLInputElement>("input")?.focus();
-    const outside = (ev: PointerEvent) => {
-      if (!el.contains(ev.target as Node)) onCancel();
-    };
-    document.addEventListener("pointerdown", outside, true);
-    return () => document.removeEventListener("pointerdown", outside, true);
-  }
 </script>
 
 <div
@@ -64,10 +44,8 @@
   role="dialog"
   tabindex="-1"
   aria-label={tr("view.completedOnTitle")}
-  style:left="{left}px"
-  style:bottom="{bottom}px"
   {onkeydown}
-  {@attach place}
+  {@attach placeAbove(anchor, () => onCancel())}
 >
   <label class="sx-popover-label">
     <span>{tr("view.completedOnTitle")}</span>

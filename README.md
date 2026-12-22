@@ -76,7 +76,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 * **Instant List Switching & Soft Color Coding**: Tap the color-coded list pill at the top-left of the detail drawer to move a task between lists; subtle pastel accents distinguish dates, recurrence, tags, and notes at a glance.
 
-* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick.
+* **Pinned Footer Actions**: `Complete · Fail · Open File · Delete` stay anchored at the bottom of the drawer and never scroll out of reach. Right-click **Complete** to mark a task done **yesterday** or **on any earlier date** you pick, or to **complete it with a note**: one line is added to the title (`Call Anna -> no answer`), several lines go to the task's note.
 
 ### 🔎 Search with a Query Language
 
