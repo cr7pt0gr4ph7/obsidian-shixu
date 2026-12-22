@@ -131,7 +131,7 @@
     ctx.selectedId = id;
   }
 
-  // @tg: implements:: [[openspec:planning-boards#Task menu of a schedule event]]
+  // @tg: implements:: [[openspec:planning-boards#Task menu of a schedule event]] {reviewed: "fp:fdb3355b7c9a"}
   function openMenu(ev: MouseEvent, r: Row) {
     ev.preventDefault();
     ev.stopPropagation();

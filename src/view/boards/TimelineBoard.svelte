@@ -103,7 +103,7 @@
    * While a task is dragged the bars let the pointer through to the days of the strip below them, which take the drop.
    * Set right after the drag has started: a dragged element that stops taking the pointer any earlier ends the drag
    */
-  // @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+  // @tg: implements:: [[openspec:planning-boards#Timeline drops]] {reviewed: "fp:f5642207e512"}
   let dragging = $state(false);
 
   /** Mark the whole day of the strip while a task is dragged over its chips */

@@ -19,7 +19,7 @@
   import { isDeadlineOnly, isUnscheduled } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
-  // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]]
+  // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const sections = $derived.by(() => {

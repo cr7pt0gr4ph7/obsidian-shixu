@@ -22,7 +22,7 @@
   });
 
   // Sections without selectable task rows show no batch bar; their batch selections in other views are kept
-  // @tg: implements:: [[openspec:task-rows#Batch mode]]
+  // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:50d2b50238ee"}
   const noBatch = $derived.by(() => {
     void ctx.rev;
     return ctx.section === "memos" || ctx.section === "stats" || ctx.section === "goals" || isHistorySection(ctx.section) || ctx.planBoard();

@@ -570,7 +570,8 @@ drag is cancelled.
 ### Requirement: Batch mode
 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
-SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
+SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection or, where the setting
+"Click selects only one task in batch mode" is on for the device, select only that row (see "Batch range selection"), the detail
 drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). Views without rows to select ("Memos", "Goals", "Statistics", the
@@ -579,7 +580,7 @@ other views SHALL be kept. A checkbox SHALL take exactly the place of the circle
 have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
-- **GIVEN** batch mode is on
+- **GIVEN** batch mode is on, and "Click selects only one task in batch mode" is off
 - **WHEN** the user clicks two rows
 - **THEN** both are checked and the bar shows "2 selected"
 
@@ -589,7 +590,7 @@ have a border in its task's list color, as the circle it replaces has.
 - **THEN** the drawer closes and the rows show checkboxes instead of circles
 
 #### Scenario: Deselect a row
-- **GIVEN** batch mode is on with two rows selected
+- **GIVEN** batch mode is on with two rows selected, and "Click selects only one task in batch mode" is off
 - **WHEN** the user clicks one of them again
 - **THEN** it is unchecked and the bar shows "1 selected"
 
@@ -649,8 +650,9 @@ selection, not because their task is open in the drawer.
 
 ### Requirement: Batch selection of subtasks
 
-In batch mode a subtask's row SHALL be selected like a top-level row: clicking it, Ctrl+clicking it or
-clicking its checkbox SHALL toggle it and make it the anchor, as described in "Batch range selection",
+In batch mode a subtask's row SHALL be selected like a top-level row: Ctrl+clicking it or
+clicking its checkbox SHALL toggle it and make it the anchor, and a plain click SHALL toggle it or select only it, depending
+on the setting "Click selects only one task in batch mode", all as described in "Batch range selection" and
 without toggling its parent. Which rows a Shift+click or Ctrl+Shift+click range takes in SHALL depend on
 its ends (the anchor and the clicked row): only the top-level rows between them when both are top-level
 rows, only the shown subtasks between them when both are subtasks, and every shown row between them, top-level
@@ -938,9 +940,9 @@ too (see task-operations "Dropping a task among subtasks").
 ### Requirement: Batch range selection
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
-its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same by
-default; where the setting "Click selects only one task in batch mode" (see settings) is on for the device it SHALL instead
-select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
+its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same
+where the setting "Click selects only one task in batch mode" (see settings) is off for the device; where it is on, the
+default on desktop, it SHALL instead select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
 anchor is selected, all deselected if not) and leave the other rows as they are. Neither Shift+click nor

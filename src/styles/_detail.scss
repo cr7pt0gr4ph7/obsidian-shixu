@@ -421,7 +421,7 @@
 
 // The `⋯` button of a subtask or link: an overlay left of the row's remove button on hover, as on task rows;
 // touch devices long-press the row instead
-// @tg: implements:: [[decisions#Menu button for every context menu]]
+// @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:a84fac4da0bf"}
 .sx-detail .sx-subtask > button.sx-sub-more {
   position: absolute;
   top: 50%;
