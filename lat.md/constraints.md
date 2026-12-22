@@ -219,9 +219,11 @@ The plugin's `data.json` is also synced between devices that may run different p
 
 ## Obsidian notices are short-lived
 
-An Obsidian `Notice` disappears after a timeout, sits at a fixed place of the window and has no buttons of its own. Source: Obsidian API (`Notice`).
+An Obsidian `Notice` disappears after a timeout, or stays until dismissed, always at a fixed place of the window. A click anywhere on it closes it. Source: Obsidian API (`Notice`).
 
-A hint with "Got it", "Don't show again" and "Show me", placed in the view or in the dialog it is about, can't be a notice.
+It can hold links and buttons, such as "Undo": the message may be a `DocumentFragment` whose elements keep their click handlers. A click on one also closes the notice, unless the handler stops the event. This was checked in Obsidian 1.15.1 on Linux.
+
+A hint is placed in the view or in the dialog it is about, and stays open while the user tries "Show me". It can't be a notice because of the fixed place and because a stray click closes it, not because of its buttons.
 
 - constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
 
