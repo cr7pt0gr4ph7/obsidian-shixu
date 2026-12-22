@@ -162,7 +162,8 @@ list; see task-rows "Tag and list visibility"). Each button's icon is blue while
 shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
-search box and "Statistics" none of these controls.
+search box and "Statistics" none of these controls. What opens below the search box SHALL lie over the
+board.
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown

@@ -61,6 +61,11 @@ describe("mobile", () => {
       expect(wrap.classList).toContain("is-mobile-open");
       expect(shown(wrap)).toBe(true);
       expect(h.$(".sx-mobile-search-btn")!.classList).toContain("is-on");
+      // Over the board: the header is a stacking context (backdrop filter), so it needs a z-index itself
+      const header = css(h.$(".sx-header")!);
+      expect(header.position).toBe("relative");
+      expect(Number(header.zIndex)).toBeGreaterThan(480);
+      expect(Number(header.zIndex)).toBeLessThan(490);
       const input = h.$(".sx-search", wrap) as HTMLInputElement;
       expect(document.activeElement).toBe(input);
       await h.type(input, "dish");
@@ -184,6 +189,16 @@ describe("mobile", () => {
       expect(css(card.querySelector(".sx-day-card-head")!).padding).not.toBe(desktop);
       expect(css(card.querySelector(".sx-day-card-head")!).padding).toBe("11px 12px 8px");
       expect(css(h.$(".sx-rail")!).position).toBe("absolute");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Filter bar in a narrow view]]
+    it("keeps the filter bar on one line that scrolls sideways", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 1400 });
+      const bar = h.$(".sx-filterbar")!;
+      expect(css(bar).flexWrap).toBe("wrap");
+      narrow(h);
+      expect(css(bar).flexWrap).toBe("nowrap");
+      expect(css(bar).overflowX).toBe("auto");
     });
 
     // @tg: verifies:: [[openspec:mobile#Phone layout#Detail drawer in a narrow view]]
@@ -517,6 +532,13 @@ describe("mobile", () => {
       await h.advance(0);
       expect(h.detail).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > typed"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Long subtask in a narrow drawer]]
+    it("lets a long subtask title shrink to the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] a very long title of a subtask that does not fit" }, ...PHONE });
+      await h.click(taskLine(h, "a"));
+      expect(css(h.$(".sx-subtask input[type=text]", h.detail!)!).minWidth).toBe("0px");
     });
 
     // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Full screen drawer]]

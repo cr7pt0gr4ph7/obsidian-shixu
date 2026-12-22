@@ -34,7 +34,7 @@
   flex-direction: column;
   gap: 14px;
   padding: calc(14px + var(--sx-filterbar-h, 0px)) var(--sx-tlb-pad-x) 28px;
-  @include phone {
+  @include view-phone {
     --sx-tlb-label-w: 44px;
     --sx-tlb-pad-x: 10px;
     padding-bottom: 96px;

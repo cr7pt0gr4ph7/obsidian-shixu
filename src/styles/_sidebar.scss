@@ -169,7 +169,7 @@
   color: var(--sx-primary);
 }
 
-@include phone {
+@include view-phone {
   .sx-memo-side .sx-rail-item {
     white-space: nowrap;
   }

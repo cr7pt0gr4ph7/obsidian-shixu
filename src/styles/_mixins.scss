@@ -48,6 +48,9 @@
   color: #ffffff !important;
 }
 
+// Left padding of a date field with Obsidian's calendar icon, which lies over the field's start
+$date-icon-room: 26px;
+
 // Lightly filled input control without a hard border (modals & detail drawer).
 @mixin filled-field {
   background-color: #f4f5f7 !important;

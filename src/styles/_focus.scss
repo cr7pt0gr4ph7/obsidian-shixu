@@ -63,7 +63,7 @@
   }
 
   // Phones: a bar of its own across the view, below the header
-  @include phone {
+  @include view-phone {
     align-self: stretch;
     max-width: none;
     border-radius: 8px;

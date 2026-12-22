@@ -17,7 +17,8 @@ main-view "Header stays on one line", judged at the width it has beside the side
 SHALL become the drawer only when, in addition, the view is at most 760 pixels wide; otherwise it
 stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
 layout together once the header fits beside the sidebar again. The rest of the view's phone
-styles (boards, task groups and the detail drawer) SHALL apply whenever the view is at most 760
+styles (boards, their filter bar, task groups and the detail drawer) SHALL apply whenever the view is
+at most 760
 pixels wide, in a window of any width, so a Shixu view placed in a sidebar or a narrow pane looks as
 it does on a phone. Dialogs SHALL keep following the window width; task rows follow their own width
 (see task-rows).
@@ -33,7 +34,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 #### Scenario: Search button
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps the search button
-- **THEN** the search box is shown
+- **THEN** the search box is shown over the board
 
 #### Scenario: Backdrop closes the drawer
 - **GIVEN** the sidebar drawer is open on a phone
@@ -71,6 +72,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **GIVEN** the window is 1400 pixels wide and the Shixu view was dragged into the right sidebar, 320 pixels wide
 - **WHEN** "My day" is shown
 - **THEN** the header is the phone header, the sidebar is a drawer and the day cards are laid out as on a phone 320 pixels wide
+
+#### Scenario: Filter bar in a narrow view
+- **GIVEN** the window is 1400 pixels wide and the Shixu view is 400 pixels wide
+- **WHEN** "All" is shown
+- **THEN** its filter bar is a single line that scrolls sideways, as on a phone
 
 #### Scenario: Detail drawer in a narrow view
 - **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
@@ -188,6 +194,11 @@ kept visible above the mobile toolbar.
 #### Scenario: Back button
 - **WHEN** the user taps "‹ Back" in the drawer
 - **THEN** pending edits are saved and the drawer closes
+
+#### Scenario: Long subtask in a narrow drawer
+- **GIVEN** the view is 390 pixels wide and a task has a subtask whose title is longer than the drawer
+- **WHEN** the task is open in the drawer
+- **THEN** the title is cut off, the subtask's `×` is in view and the drawer does not scroll sideways
 
 #### Scenario: Full screen drawer
 - **GIVEN** the view is 400 pixels wide
