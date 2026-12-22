@@ -30,13 +30,13 @@ You skipped these on the choice cards.
 
 `U1-02` `U3-33`
 
-Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be?
+Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be? The pictures show the current state and both options; the options are simulated with a style sheet, not built.
 
 - a) **Stronger everywhere: use the normal muted text color**
 - b) Only the date stronger; tags and lists stay faint
 - c) Leave it
 
-<img src="shots/remaining/row-contrast.png" width="826" alt="Faint details on task rows">
+<img src="shots/remaining/row-contrast.png" width="764" alt="Faint details on task rows">
 
 <a id="q11"></a>
 ### 11. The done list in My day and in the Today panel
@@ -49,7 +49,7 @@ My day shows slim lines, the Today panel full rows that can be reopened by their
 - b) Slim lines in both
 - c) Keep the difference
 
-<img src="shots/remaining/done-list.png" width="880" alt="The done list in My day and in the Today panel">
+<img src="shots/remaining/done-list.png" width="1000" alt="The done list in My day and in the Today panel">
 
 <a id="q12"></a>
 ### 12. Shelved tasks in Schedule
@@ -62,7 +62,7 @@ My day shows slim lines, the Today panel full rows that can be reopened by their
 - b) Keep them, marked with the shelf icon
 - c) Leave it and describe it
 
-<img src="shots/remaining/schedule-shelved.png" width="850" alt="Shelved tasks in Schedule">
+<img src="shots/remaining/schedule-shelved.png" width="1000" alt="Shelved tasks in Schedule">
 
 <a id="q17"></a>
 ### 17. Different names for dates
