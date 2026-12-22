@@ -86,6 +86,16 @@ describe("usage hints", () => {
       expect(text(card(h))).toContain("“Move to Work”");
     });
 
+    // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Reschedules in the timeline]]
+    it("names Tomorrow after three tasks were dragged onto it in the timeline", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "day", dayLayout: "board", daySpan: 3 } });
+      for (const t of ["a", "b", "c"]) {
+        const chip = h.$$(".sx-tlb-chip").find((el) => text(el.querySelector(".sx-tlb-title")) === t)!;
+        await h.drag(chip, h.$(".sx-tlb-strip-day[data-date='2026-12-06']")!);
+      }
+      expect(text(card(h))).toContain("Tomorrow");
+    });
+
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Different changes don't count]]
     it("doesn't count different changes", async () => {
       const h = await setup({ files: { ...THREE, Work: "", Errands: "" }, settings: ALL });

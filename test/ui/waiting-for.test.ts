@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/waiting-for/spec.md, and for the scenarios about waiting tasks that the change
 // "blocked-and-waiting-tasks" added to task-rows, sidebar and main-view
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { TaskNode } from "../../src/store";
 import type { Harness, SetupOptions } from "./harness";
 import { css, setup, text } from "./harness";
@@ -57,6 +57,7 @@ async function openDrawer(h: Harness, title: string) {
 }
 
 const mark = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".sx-meta-waiting");
+const WAITING = { defaultSection: "waiting" as const };
 const cards = (h: Harness) => h.$$(".sx-waiting-card");
 const heading = (card: HTMLElement) => text(card.querySelector(".sx-waiting-card-head"));
 const people = (d: HTMLElement) => [...d.querySelectorAll<HTMLElement>(".sx-deps-people .sx-dep-chip-label")].map((e) => text(e));
@@ -304,7 +305,6 @@ describe("waiting for", () => {
   });
 
   describe("waiting for board", () => {
-    const WAITING = { defaultSection: "waiting" as const };
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Cards by person]]
     it("shows one card per person, the longest waiting first", async () => {
@@ -413,5 +413,33 @@ describe("waiting tasks elsewhere", () => {
     await h.click(h.railItem("Waiting for"));
     expect(h.railItem("Waiting for").classList).toContain("is-active");
     expect(cards(h)).toHaveLength(1);
+  });
+});
+
+describe("dragging in waiting for", () => {
+  const marked = (h: Harness) => h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into");
+
+  // @tg: verifies:: [[openspec:waiting-for#Dragging in Waiting for#Subtask on a subtask's row]]
+  it("places a subtask before or right after a subtask that has a row of its own", async () => {
+    const h = await boot({ Work: "- [ ] p\n  - [ ] x [waiting::Bob]\n  - [ ] y\n- [ ] q\n  - [ ] s [waiting::Bob]" }, { settings: WAITING });
+    vi.spyOn(line(h.row("x")), "getBoundingClientRect").mockReturnValue({ left: 0, width: 400, top: 100, height: 40, bottom: 140 } as DOMRect);
+    const drag = await h.dragAcross(h.row("s"), [line(h.row("x")), 110], [line(h.row("x")), 130]);
+    expect(marked(h)).toEqual([h.row("x")]);
+    expect(h.row("x").classList).toContain("is-drop-after");
+    await drag.drop();
+    expect(h.lines("Work").map((l) => l.replace(/ \[waiting.*/, ""))).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] s", "  - [ ] y", "- [ ] q"]);
+    await h.drag(h.row("s"), line(h.row("x")));
+    expect(h.lines("Work").map((l) => l.replace(/ \[waiting.*/, ""))).toEqual(["- [ ] p", "  - [ ] s", "  - [ ] x", "  - [ ] y", "- [ ] q"]);
+  });
+
+  // @tg: verifies:: [[openspec:waiting-for#Dragging in Waiting for#Drop on another card]]
+  it("refuses a task on another person's card", async () => {
+    const h = await boot({ Work: "- [ ] a [waiting::Alice]\n- [ ] b [waiting::Bob]" }, { settings: WAITING });
+    const before = h.file("Work");
+    const bob = cards(h).find((c) => c.dataset.person !== cards(h)[0].dataset.person)!;
+    const drag = await h.dragAcross(h.row("a"), bob.querySelector(".sx-list-sec-head")!);
+    expect(marked(h)).toEqual([]);
+    await drag.drop();
+    expect(h.file("Work")).toBe(before);
   });
 });

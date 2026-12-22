@@ -84,6 +84,13 @@ describe("task lists", () => {
       expect(listLabels(h)).toEqual(["C", "A", "B"]);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#List order#Drag a list down]]
+    it("places a list dragged down after the one it is dropped on", async () => {
+      const h = await setup({ files: { A: "", B: "", C: "" }, settings: ALL });
+      await h.drag(railEntry(h, "A"), railEntry(h, "B"));
+      expect(listLabels(h)).toEqual(["B", "A", "C"]);
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List order]]
     it("puts lists missing from the saved order after it by name and moves lists with the menu", async () => {
       const h = await setup({ files: { A: "", B: "", C: "", D: "" }, settings: { ...ALL, listOrder: ["C", "A"] } });

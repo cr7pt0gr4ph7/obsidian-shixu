@@ -145,6 +145,19 @@
     opacity: 0.55;
     text-decoration: line-through;
   }
+  // Its content only, as for task rows: the line above it is shown at full strength
+  &.is-dragging {
+    border-left-color: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 40%, transparent);
+    background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 4%, var(--sx-card));
+    > * {
+      opacity: 0.4;
+    }
+  }
+  // Over itself a dragged event stays where it is
+  &.is-drop-before::before {
+    @include drop-line;
+    top: -3px;
+  }
 }
 
 .sx-tl-time {
@@ -274,9 +287,6 @@
 
 .sx-tl-event.sx-tl-block {
   background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 5%, var(--sx-card));
-  &.is-dragging {
-    opacity: 0.5;
-  }
   .sx-tl-time {
     white-space: nowrap;
   }

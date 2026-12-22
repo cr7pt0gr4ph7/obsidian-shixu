@@ -2,7 +2,7 @@
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
-  import { dropGroupInList, refusesTopLevelDrop } from "../task/dragDrop";
+  import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "../task/dragDrop";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
@@ -10,6 +10,7 @@
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
+  import { isCoarsePointer } from "../mobile";
   import { reportMove, reportNav } from "../hints/report";
 
   let {
@@ -23,7 +24,8 @@
 
   let row: HTMLElement;
   let dragging = $state(false);
-  let dropBefore = $state(false);
+  /** Where a dragged list would land: before this one (moved up) or after it (moved down) */
+  let dropSide = $state<"before" | "after" | null>(null);
   let dragOver = $state(false);
 
   const info = $derived.by(() => {
@@ -46,7 +48,8 @@
 
   function ondragend() {
     ctx.draggingListName = null;
-    dragging = dropBefore = dragOver = false;
+    dragging = dragOver = false;
+    dropSide = null;
   }
 
   // @tg: implements:: [[openspec:task-rows#Drop indicators]]
@@ -55,7 +58,7 @@
       // Dropped on itself a list keeps its place, and in a sorted "My lists" no list is moved: no mark
       if (ctx.draggingListName === list.name || !reorderable) return;
       ev.preventDefault();
-      dropBefore = true;
+      dropSide = listDropSide(ctx, list.name);
     } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
       dragOver = true;
@@ -63,7 +66,8 @@
   }
 
   async function ondrop(ev: DragEvent) {
-    dropBefore = dragOver = false;
+    dragOver = false;
+    dropSide = null;
     const fromList = ev.dataTransfer?.getData("text/shixu-col");
     if (fromList && fromList !== list.name && reorderable) {
       ev.preventDefault();
@@ -75,8 +79,10 @@
       ev.preventDefault();
       if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
       reportMove(ctx.store, taskId, list.name, "drag");
+      // Dropped on the list it is in, a task stays where it is
+      const stays = ctx.store.find(taskId)?.list.name === list.name;
       await ctx.store.moveTask(taskId, list.name);
-      new Notice(tr("view.movedToList", { name: list.name }));
+      if (!stays) new Notice(tr("view.movedToList", { name: list.name }));
     }
   }
 
@@ -111,18 +117,21 @@
   class="sx-rail-item sx-rail-list-item"
   class:is-active={isActive}
   class:is-dragging={dragging}
-  class:is-drop-before={dropBefore}
+  class:is-drop-before={dropSide === "before"}
+  class:is-drop-after={dropSide === "after"}
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
   {@attach (depth > 0 ? tooltip : cutOffTooltip)(list.name, { placement: "right" })}
-  draggable={reorderable ? "true" : undefined}
+  draggable={reorderable && !isCoarsePointer() ? "true" : undefined}
   {ondragstart}
   {ondragend}
   {ondragover}
   ondragleave={(ev) => {
     // Not when the pointer only moves onto the entry's icon, name or count
-    if (!row.contains(ev.relatedTarget as Node | null)) dropBefore = dragOver = false;
+    if (row.contains(ev.relatedTarget as Node | null)) return;
+    dragOver = false;
+    dropSide = null;
   }}
   {ondrop}
   {onclick}

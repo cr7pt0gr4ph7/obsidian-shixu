@@ -368,6 +368,13 @@ export function taskDropEnd(ctx: ShixuViewContext, listName: string): Attachment
   });
 }
 
+/** Whether the dragged list lands before or after `target`: it takes the target's place (see TaskStore.reorderList), so after it when moved down */
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+export function listDropSide(ctx: ShixuViewContext, target: string): "before" | "after" {
+  const at = (name: string | null) => ctx.store.lists.findIndex((l) => l.name === name);
+  return at(ctx.draggingListName) < at(target) ? "after" : "before";
+}
+
 /** A list section or column: dropping a task moves it to the list, dropping a column reorders the lists */
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:41f9fbf7c800"}
 export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
@@ -376,7 +383,10 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
       const types = ev.dataTransfer?.types;
       // A column dropped on itself keeps its place: no mark
       if (types?.includes(COL) && ctx.draggingListName === listName) return;
-      if ((types?.includes(TASK) && !refusesTopLevelDrop(ctx)) || types?.includes(COL)) {
+      if (types?.includes(COL)) {
+        ev.preventDefault();
+        markDrop(ctx, col, `is-drop-${listDropSide(ctx, listName)}`);
+      } else if (types?.includes(TASK) && !refusesTopLevelDrop(ctx)) {
         ev.preventDefault();
         markDrop(ctx, col, "is-drag-over");
       }
@@ -404,7 +414,8 @@ export function listDropTarget(ctx: ShixuViewContext, listName: string): Attachm
 
 /** Header of a kanban column: dragging it reorders the lists */
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:3900eb9d94fc"}
-export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> {
+export function columnDrag(ctx: ShixuViewContext, listName: string): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
   return listeners((head, on) => {
     head.draggable = true;
     const col = () => head.closest(".sx-col");
@@ -446,10 +457,18 @@ export function taskDropZone(ctx: ShixuViewContext, drop: (taskId: string, group
   });
 }
 
-/** Give a dragged task the date it was dropped on */
-function rescheduleByDrag(ctx: ShixuViewContext, taskId: string, dateStr: string) {
+/** Whether dropping a task on the day `dateStr` changes it: it has another date, or is on the shelf */
+function changesDate(ctx: ShixuViewContext, taskId: string, dateStr: string): boolean {
+  const t = ctx.store.find(taskId)?.task;
+  return !!t && (t.due !== dateStr || t.shelved);
+}
+
+/** Give a dragged task the date it was dropped on, with a notice; nothing happens on the date it has */
+async function rescheduleByDrag(ctx: ShixuViewContext, taskId: string, dateStr: string) {
+  if (!changesDate(ctx, taskId, dateStr)) return;
   reportReschedule(ctx.store, taskId, dateStr, "drag");
-  return ctx.store.postpone(taskId, dateStr);
+  await ctx.store.postpone(taskId, dateStr);
+  new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
 }
 
 /** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
@@ -459,14 +478,15 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
     if (group) {
       // Tasks of the day go to the end of its order; with none of them in the selection, nothing is numbered
       if (dayIds && group.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
-      void runBatchOn(ctx, group, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), {
+      const moved = group.filter((id) => changesDate(ctx, id, dateStr));
+      void runBatchOn(ctx, moved, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), {
         ...ON_BOARD,
         action: { action: "reschedule", value: rescheduleValue(dateStr) },
       });
       return;
     }
     if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
-    else void rescheduleByDrag(ctx, taskId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
+    else void rescheduleByDrag(ctx, taskId, dateStr);
   });
 }
 
@@ -576,7 +596,7 @@ export function dayBodyDrop(ctx: ShixuViewContext, dateStr: string, dayIds: stri
     if (group) return dropGroupInDay(ctx, group, dateStr, dayIds, beforeId);
     if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
     else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
-    else void rescheduleByDrag(ctx, draggedId, dateStr).then(() => new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) })));
+    else void rescheduleByDrag(ctx, draggedId, dateStr);
   };
 }
 
@@ -666,12 +686,13 @@ export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<H
 
 /**
  * Where a drop on a subtask row's line goes: its upper half before the subtask, its lower half after it (`after`),
- * which is before the next shown subtask (`next`) or, after the last one, at the end of the parent's subtasks
+ * which is before the next shown subtask (`next`) or, after the last one, at the end of the parent's subtasks. A
+ * subtask shown as a row of its own ("Waiting for") has no siblings around it
  */
 function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; after: boolean } {
   const box = (row.querySelector(":scope > .sx-task-line") ?? row).getBoundingClientRect();
   if (!(y > box.top + box.height / 2)) return { next: null, after: false };
-  let next = row.nextElementSibling;
+  let next = row.parentElement?.closest(".sx-task") ? row.nextElementSibling : null;
   while (next && !next.classList.contains("sx-task")) next = next.nextElementSibling;
   return { next: next as HTMLElement | null, after: true };
 }
@@ -722,7 +743,10 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
       if (!parent) return;
       // The lower half of a subtask's line: after it, i.e. before the next shown subtask, or at the end
       const { next, after } = isSubtask ? subtaskSlot(row, ev.clientY) : { next: null, after: false };
-      const beforeId = !isSubtask ? null : after ? (next?.dataset.id ?? null) : taskId;
+      // A row of its own shows no siblings: its next one comes from the parent
+      const alone = !row.parentElement?.closest(".sx-task");
+      const nextId = alone ? parent.children[parent.children.findIndex((c) => c.id === taskId) + 1]?.id : next?.dataset.id;
+      const beforeId = !isSubtask ? null : after ? (nextId ?? null) : taskId;
       if (ctx.draggingGroup) return dropGroupAsSubtasks(ctx, ctx.draggingGroup, parent.id, beforeId);
       if (beforeId === draggedId) return;
       // Show where the subtask went: expand the parent's subtasks, and their completed group for a completed subtask
@@ -827,8 +851,11 @@ export function timelineDropTarget(ctx: ShixuViewContext, day: string, hour: num
       ev.preventDefault();
       ev.stopPropagation();
       const fromDay = ev.dataTransfer?.getData(FROM_DAY) || null;
+      const due = ctx.store.find(taskId)?.task.due;
       void ctx.store.dropInTimeline(taskId, day, hour, fromDay).then((changed) => {
         if (!changed) return;
+        const newDue = ctx.store.find(taskId)?.task.due;
+        if (newDue && newDue !== due) reportReschedule(ctx.store, taskId, newDue, "drag");
         const time = ctx.store.find(taskId)?.task.time;
         const date = humanDate(day);
         new Notice(time ? tr("view.rescheduledToTime", { date, time }) : tr("view.rescheduledTo", { date }));

@@ -403,7 +403,8 @@ and reopening a task SHALL keep its time and marker.
 The user SHALL be able to move a task (with its subtasks and note) to another list from the task
 menu ("Move to list"), the detail drawer's list selector, by dropping it on a list in the sidebar,
 a list section or a kanban column, or with the batch action "Move to". A moved task SHALL be appended
-at the end of the target list's top-level tasks unless it is dropped onto a task row.
+at the end of the target list's top-level tasks unless it is dropped onto a task row or between two
+rows of a list (see "Manual order within lists" and task-rows "Drop indicators").
 
 #### Scenario: Drop on a sidebar list
 - **WHEN** the user drags a task onto the list `Home` in the sidebar
@@ -832,7 +833,7 @@ Each step SHALL restore the affected list files to their content before the chan
 Undo SHALL be
 available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
 the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
-deletion, settings, automatic postponing and updating or removing the list figures in all lists (see
+reordering and deletion, changes to contexts and their order, moving memos, settings, automatic postponing and updating or removing the list figures in all lists (see
 list-figures "Figures in all lists") SHALL NOT be undoable.
 
 #### Scenario: Undo a completion
@@ -891,8 +892,8 @@ SHALL be that of dropping the task there with the mouse: in list boards the orde
 changes (see "Manual order within lists"), in the day cards of "My day" and "My week" the day's
 `[order::n]` numbers (see "Manual order within a day"), and the sort mode switches to "Manual". When
 the move switches the sort mode, the notice "Sort mode: Manual" SHALL be shown. The task SHALL stay
-selected and be scrolled into view. On boards without a manual order ("Recurring", "My month"
-and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
+selected and be scrolled into view. On boards without a manual order ("Recurring", "Waiting for",
+"My month" and "Schedule") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
 be shown; in "Matrix" the keys change the quadrant instead (see matrix-board "Changing priority with
 the keyboard"). A completed or failed task SHALL NOT be moved. Keys typed with an input method
 editor SHALL be ignored. The task menu's "Move up" and "Move down" (see task-rows "Task menu") SHALL
@@ -920,6 +921,11 @@ do the same.
 
 #### Scenario: Board without manual order
 - **GIVEN** a task is selected in "Recurring"
+- **WHEN** the user presses Alt+↓
+- **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
+
+#### Scenario: Waiting for has no manual order
+- **GIVEN** a top-level task is selected in "Waiting for"
 - **WHEN** the user presses Alt+↓
 - **THEN** nothing changes and the notice "Tasks can't be reordered on this board" is shown
 

@@ -54,6 +54,8 @@
       await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }), { keepBatch: true });
       return;
     }
+    const t = ctx.store.find(taskId)?.task;
+    if (t && q.test(t)) return;
     await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
     new Notice(tr("view.movedToQuadrant", { title: q.title }));
   }
