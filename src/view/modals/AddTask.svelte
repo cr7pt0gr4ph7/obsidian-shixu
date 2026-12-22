@@ -361,7 +361,7 @@
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="sx-add-editor-card">
-  <input class="sx-add-title-inp" type="text" placeholder="" bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
+  <input class="sx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
   <SmartPreview text={title} />
   <textarea class="sx-add-note-inp sx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
 </div>

@@ -48,6 +48,13 @@ describe("new task dialog", () => {
       expect(document.activeElement).toBe(title(h));
     });
 
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Empty title]]
+    it("says what the empty title input is for", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".sx-header-add")!);
+      expect((title(h) as HTMLInputElement).placeholder).toBe("Title of the new task");
+    });
+
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Sidebar plus]]
     it("opens from the + in the sidebar", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });

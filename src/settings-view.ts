@@ -470,6 +470,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       name: tr("settings.listFiguresActions"),
       desc: tr("settings.listFiguresActionsDesc"),
       render: (setting) => {
+        setting.setClass("sx-list-figures-actions");
         const on = this.plugin.settings.listFiguresInFrontmatter === true;
         setting.addButton((b) =>
           b
@@ -1063,12 +1064,15 @@ export class ShixuSettingTab extends PluginSettingTab {
             setting.setClass("sx-rest-days");
             weekdays.forEach((name, i) => {
               const day = (i + 1) % 7;
-              setting.controlEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+              // One element per day, so that a line never ends between a name and its toggle
+              const dayEl = setting.controlEl.createSpan({ cls: "sx-rest-day" });
+              dayEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
               setting.addToggle((toggle) => {
                 toggle
                   .setValue((this.plugin.settings.restDays || []).includes(day))
                   .setTooltip(name)
                   .onChange((on) => void this.setRestDay(day, on));
+                dayEl.appendChild(toggle.toggleEl);
               });
             });
           },
