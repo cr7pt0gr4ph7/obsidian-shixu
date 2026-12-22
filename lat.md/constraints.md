@@ -95,6 +95,9 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:task-clipboard#Clipboard controls]] {strength: must, note: "no keys on phones: every clipboard action is a menu entry"}
 - constrains:: [[openspec:task-rows#Task menu]] {strength: must, note: "Move up and Move down are the way to reorder on phones"}
 - constrains:: [[decisions#Paste lands after the selected task]] {strength: must}
+- constrains:: [[openspec:statistics-and-reports#Trend chart]] {strength: must}
+- constrains:: [[openspec:statistics-and-reports#Year heatmap]] {strength: must}
+- constrains:: [[openspec:statistics-and-reports#Log selection]] {strength: must}
 
 ## System clipboard access
 

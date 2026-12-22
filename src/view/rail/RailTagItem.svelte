@@ -50,7 +50,8 @@
     }
     ctx.activeTag = ctx.activeTag === tag ? null : tag;
     if (ctx.activeTag) reportNav(ctx, "tag", ctx.activeTag, group === "favorites" ? "favorites" : ctx.railSearch.tags.query ? "search" : "sidebar");
-    if (ctx.activeTag && (ctx.section === "memos" || ctx.section === "stats")) ctx.section = "all";
+    // "Statistics" stays: the tag filters its figures
+    if (ctx.activeTag && ctx.section === "memos") ctx.section = "all";
     ctx.mobileNavOpen = false;
     ctx.render();
   }

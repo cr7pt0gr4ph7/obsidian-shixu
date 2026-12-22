@@ -2,8 +2,8 @@
 import { Menu, Notice } from "obsidian";
 import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport } from "../../stats";
 import type { TaskStore } from "../../store";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "../../stats";
 import type { ShixuViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
@@ -187,6 +187,18 @@ export function focusSearch(ctx: ShixuViewContext) {
   const input = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
   input?.focus();
   input?.select();
+}
+
+/** "Copy year in review" of the statistics board, for the shown year */
+// @tg: implements:: [[openspec:statistics-and-reports#Year in review]]
+// @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
+export async function copyYearReview(ctx: ShixuViewContext, year: number) {
+  try {
+    await navigator.clipboard.writeText(buildYearReviewMarkdown(ctx.store, year));
+    new Notice(tr("stats.yearReviewCopied"));
+  } catch {
+    new Notice(tr("stats.yearReviewGenerated"));
+  }
 }
 
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */

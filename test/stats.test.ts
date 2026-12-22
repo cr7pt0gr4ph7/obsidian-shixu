@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "../src/settings";
-import { computeStats } from "../src/stats";
+import {
+  barKindOf,
+  buildYearReviewMarkdown,
+  changePeriodKind,
+  comparisonRange,
+  completionDay,
+  computeStats,
+  customPeriod,
+  periodContaining,
+  periodLabel,
+  shiftPeriod,
+} from "../src/stats";
+import { setLang } from "../src/i18n";
 import { parseMarkdown, TaskStore } from "../src/store";
 
 // A Saturday; the week starts on Monday 2026-11-30
@@ -18,7 +30,7 @@ const store = makeStore({
 });
 
 describe("computeStats", () => {
-  const s = computeStats(store, 14, NOW);
+  const s = computeStats(store, { now: NOW });
 
   it("computes the KPI values", () => {
     expect(s.kpis.map((k) => [k.tone, k.value])).toEqual([
@@ -40,35 +52,129 @@ describe("computeStats", () => {
     ]);
   });
 
-  it("builds the trend ending today", () => {
-    expect(s.trend).toHaveLength(14);
-    expect(s.trend.at(-1)).toMatchObject({ date: NOW, count: 1, showValue: true, height: "100%", label: "12/5" });
-    expect(s.trend.at(-3)).toMatchObject({ date: "2026-12-03", count: 0, showValue: false, height: "4px" });
-    expect(s.trend.every((d) => d.label)).toBe(true);
+  it("shows the current month by default, with a bar per day and empty slots after today", () => {
+    expect(s.period).toEqual({ kind: "month", start: "2026-12-01", end: "2026-12-31" });
+    expect(s.bars).toHaveLength(31);
+    expect(s.bars[4]).toMatchObject({ start: NOW, count: 1, current: true, state: "bar", showValue: true, height: "100%", label: "5" });
+    expect(s.bars[2]).toMatchObject({ start: "2026-12-03", count: 0, showValue: false, height: "4px", label: "" });
+    expect(s.bars.filter((b) => b.state === "empty")).toHaveLength(26);
   });
 
-  it("labels only every fifth day on the 30-day trend", () => {
-    const t = computeStats(store, 30, NOW).trend;
-    expect(t).toHaveLength(30);
-    expect(t.filter((d) => d.label).map((d) => d.date)).toEqual(["2026-11-10", "2026-11-15", "2026-11-20", "2026-11-25", "2026-11-30", "2026-12-05"]);
-  });
-
-  it("summarizes each list", () => {
-    expect(s.lists.map((l) => [l.name, l.open, l.done30, l.done, l.pct])).toEqual([
+  it("summarizes each list for the period", () => {
+    expect(s.lists.map((l) => [l.name, l.open, l.donePeriod, l.done, l.pct])).toEqual([
       ["A", 1, 2, 2, 67],
-      ["B", 2, 1, 1, 33],
+      ["B", 2, 0, 1, 0],
     ]);
   });
 
-  it("lists this week's completed tasks by day, newest first", () => {
+  it("lists the period's completed tasks by day, newest first", () => {
     expect(s.log.map((d) => [d.date, d.items.map((i) => i.title)])).toEqual([
       ["2026-12-05", ["done today"]],
       ["2026-12-04", ["done yesterday"]],
     ]);
+    expect(s.logTotal).toBe(2);
   });
 
   it("keeps the streak while nothing is done today yet", () => {
-    const streak = (now: string) => computeStats(store, 14, now).kpis[2].value;
+    const streak = (now: string) => computeStats(store, { now }).kpis[2].value;
     expect(streak("2026-12-06")).toBe(streak(NOW));
+  });
+
+  it("compares a running month with the same days of the month before", () => {
+    setLang("en");
+    expect(computeStats(store, { now: NOW }).summary).toBe("2 done · +2 vs the same days of the previous month");
+  });
+
+  it("counts only the tasks the filter accepts", () => {
+    const f = computeStats(store, { now: NOW, counted: (_t, list) => list === "B", hideEmptyLists: true });
+    expect(f.kpis[3].value).toBe("2");
+    expect(f.lists.map((l) => l.name)).toEqual(["B"]);
+    expect(f.log).toEqual([]);
+  });
+
+  it("narrows the log to a selection without changing the other figures", () => {
+    const f = computeStats(store, { now: NOW, selection: { kind: "weekday", day: 4 } });
+    expect(f.log.map((d) => d.date)).toEqual(["2026-12-04"]);
+    expect(f.summary).toBe(computeStats(store, { now: NOW }).summary);
+    expect(f.tags).toEqual(computeStats(store, { now: NOW }).tags);
+  });
+});
+
+describe("periods", () => {
+  it.each([
+    ["week", "2026-12-18", "2026-12-14", "2026-12-20", "2026-12-14 ~ 2026-12-20"],
+    ["month", "2026-02-10", "2026-02-01", "2026-02-28", "Feb 2026"],
+    ["quarter", "2026-12-18", "2026-10-01", "2026-12-31", "Q4 2026"],
+    ["year", "2026-12-18", "2026-01-01", "2026-12-31", "2026"],
+  ] as const)("finds the %s that contains %s", (kind, day, start, end, label) => {
+    setLang("en");
+    const p = periodContaining(kind, day);
+    expect(p).toEqual({ kind, start, end });
+    expect(periodLabel(p)).toBe(label);
+  });
+
+  it("labels quarters and years in Chinese", () => {
+    expect(periodLabel(periodContaining("quarter", "2026-05-01"))).toBe("2026年第2季度");
+    expect(periodLabel(periodContaining("year", "2026-05-01"))).toBe("2026年");
+  });
+
+  it("pages through periods; a custom range moves by its length", () => {
+    expect(shiftPeriod(periodContaining("month", "2026-03-31"), -1)).toEqual({ kind: "month", start: "2026-02-01", end: "2026-02-28" });
+    expect(shiftPeriod(periodContaining("quarter", "2026-12-01"), 1)).toEqual({ kind: "quarter", start: "2027-01-01", end: "2027-03-31" });
+    expect(shiftPeriod(customPeriod("2026-11-05", "2026-11-10"), -1)).toEqual({ kind: "custom", start: "2026-10-30", end: "2026-11-04" });
+  });
+
+  it("changes the kind of period around today, or around the first day of a past period", () => {
+    expect(changePeriodKind(periodContaining("year", "2026-06-01"), "month", "2026-12-18")).toEqual(periodContaining("month", "2026-12-18"));
+    expect(changePeriodKind(periodContaining("year", "2025-06-01"), "week", "2026-12-18")).toEqual({ kind: "week", start: "2024-12-30", end: "2025-01-05" });
+    expect(changePeriodKind(periodContaining("month", "2026-11-01"), "custom", "2026-12-18")).toEqual({ kind: "custom", start: "2026-11-01", end: "2026-11-30" });
+  });
+
+  it("swaps From and To of a custom range", () => {
+    expect(customPeriod("2026-11-10", "2026-11-05")).toEqual({ kind: "custom", start: "2026-11-05", end: "2026-11-10" });
+  });
+
+  it("compares past, running and custom periods", () => {
+    const now = "2026-12-18";
+    expect(comparisonRange(periodContaining("month", "2026-11-01"), now)).toMatchObject({ start: "2026-10-01", end: "2026-10-31", mode: "previous" });
+    expect(comparisonRange(periodContaining("month", now), now)).toMatchObject({ start: "2026-11-01", end: "2026-11-18", mode: "sameDays" });
+    // March 31 compares with all of February
+    expect(comparisonRange(periodContaining("month", "2026-03-31"), "2026-03-31")).toMatchObject({ start: "2026-02-01", end: "2026-02-28" });
+    expect(comparisonRange(customPeriod("2026-11-05", "2026-11-10"), now)).toMatchObject({ start: "2026-10-30", end: "2026-11-04", mode: "daysBefore", days: 6 });
+  });
+
+  it.each([
+    ["2026-11-05", "2026-11-10", "day"],
+    ["2026-01-01", "2026-03-31", "week"],
+    ["2026-01-01", "2026-07-02", "month"],
+  ] as const)("uses bars per %s ~ %s of %s", (from, to, kind) => {
+    expect(barKindOf(customPeriod(from, to))).toBe(kind);
+  });
+});
+
+describe("completionDay", () => {
+  const task = (line: string) => parseMarkdown(line, "x:")[0];
+  it.each([
+    ["- [x] a ✅ 2026-12-04 📅 2026-12-01", "2026-12-04"],
+    ["- [x] a 📅 2026-12-16", "2026-12-16"],
+    ["- [x] a", null],
+    ["- [-] a ❌ 2026-12-16", null],
+    ["- [ ] a 📅 2026-12-16", null],
+  ])("%s counts on %s", (line, day) => {
+    expect(completionDay(task(line))).toBe(day);
+  });
+});
+
+describe("buildYearReviewMarkdown", () => {
+  it("summarizes the year in Chinese", () => {
+    const md = buildYearReviewMarkdown(makeStore({ A: "- [x] a #x ✅ 2025-03-03\n- [x] b ✅ 2025-03-04" }), 2025, "2026-01-10");
+    expect(md.split("\n").slice(0, 6)).toEqual([
+      "## 年度回顾 · 2025",
+      "",
+      "- **完成**：2 项 | **活跃天数**：2 天 | **未完成**：0 项",
+      "- **最长连续**：2 天（2025-03-03 ~ 2025-03-04）",
+      "- **最佳一天**：2025-03-03（完成 1 项）",
+      "- **最忙月份**：2025年3月（完成 2 项）",
+    ]);
   });
 });

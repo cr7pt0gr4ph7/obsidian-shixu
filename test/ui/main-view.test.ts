@@ -796,8 +796,8 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Tag filter]]
-    it("toggles from chips and pills, switches Memos/Statistics to All, and shows a pill and a clear button", async () => {
-      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, settings: { defaultSection: "stats" } });
+    it("toggles from chips and pills, switches Memos to All, and shows a pill and a clear button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, settings: { defaultSection: "memo" } });
       await h.click(h.railItem("x"));
       expect(h.$(".sx-title")?.textContent).toBe("All");
       expect(h.titles()).toEqual(["a"]);
@@ -847,6 +847,15 @@ describe("main view", () => {
       expect(h.$(".sx-title")?.textContent).toBe("All");
       expect(h.railItem("All").classList).toContain("is-active");
       expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Tag filter#Tag from Statistics stays in Statistics]]
+    it("stays in Statistics when a tag is clicked in the sidebar there, and shows its pill", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project\n- [ ] b" }, settings: { defaultSection: "stats" } });
+      await h.click(h.railItem("project"));
+      expect(h.ctx.section).toBe("stats");
+      expect(h.$(".sx-stats")).not.toBeNull();
+      expect(h.byText(".sx-filterbar .sx-filter-pill", "#project ×")).toBeTruthy();
     });
 
     // @tg: verifies:: [[openspec:main-view#Tag filter#Tag pill and clear button]]

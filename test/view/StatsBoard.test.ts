@@ -17,20 +17,24 @@ describe("StatsBoard", () => {
     expect(container.querySelector(".sx-bar-col.is-today .sx-bar-val")?.textContent).toBe("1");
   });
 
-  it("switches the trend between 14 and 30 days", async () => {
+  it("switches the kind of period and the tabs of Completed by", async () => {
     const { ctx } = makeContext({ Inbox: "- [ ] Open\n" });
     const { container } = render(StatsBoard, { props: { ctx } });
-    expect(container.querySelectorAll(".sx-bar-col")).toHaveLength(14);
-    await fireEvent.click(container.querySelectorAll(".sx-stats-range-seg .sx-seg-btn")[1]);
-    expect(ctx.statsTrendDays).toBe(30);
-    expect(container.querySelectorAll(".sx-bar-col")).toHaveLength(30);
-    expect(container.querySelector(".sx-bar-chart")?.classList.contains("is-dense")).toBe(true);
+    expect(ctx.statsPeriod).toBeNull();
+    await fireEvent.click(container.querySelectorAll(".sx-period-kinds .sx-seg-btn")[0]);
+    expect(ctx.statsPeriod?.kind).toBe("week");
+    expect(container.querySelectorAll(".sx-bar-col")).toHaveLength(7);
+    await fireEvent.click(container.querySelectorAll(".sx-period-kinds .sx-seg-btn")[3]);
+    expect(container.querySelector(".sx-yhm-months")).not.toBeNull();
+    await fireEvent.click(container.querySelectorAll(".sx-stats-tabs .sx-seg-btn")[2]);
+    expect(ctx.statsTab).toBe("weekdays");
+    expect(container.querySelector(".sx-completed-by .sx-empty")).not.toBeNull();
   });
 
   it("follows store updates and shows the empty log", () => {
     const { ctx, store } = makeContext({ Inbox: "- [ ] Open\n" });
     const { container } = render(StatsBoard, { props: { ctx } });
-    expect(container.querySelector(".sx-empty")).toBeTruthy();
+    expect(container.querySelector(".sx-log-card .sx-empty")).toBeTruthy();
     const t = store.lists[0].tasks[0];
     t.status = "x";
     t.completedAt = today();

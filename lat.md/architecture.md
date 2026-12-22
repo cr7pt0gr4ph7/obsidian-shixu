@@ -146,9 +146,9 @@ Code: [[src/view/modals/svelteModal.ts#SvelteModal]], [[src/view/modals/appearan
 
 The statistics board and the Markdown report builders read the store and compute counts over top-level tasks. The figures of the board are computed apart from its markup, so they can be tested without a DOM.
 
-The board passes a predicate that keeps only the tasks of the chosen context; the reports always cover all tasks.
+`computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
-Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte`), [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]].
+Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte` and its parts in `src/view/boards/stats/`), [[src/stats.ts#completionDay]], [[src/stats.ts#comparisonRange]], [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]], [[src/stats.ts#buildYearReviewMarkdown]], [[src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
 

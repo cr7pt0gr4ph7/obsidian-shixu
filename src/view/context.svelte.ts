@@ -21,12 +21,16 @@ import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
+import { periodContaining, type LogSelection, type StatsPeriod } from "../stats";
 
 /** Task rows a board mounts before its first paint after a switch; more than a tall window shows */
 export const FIRST_PAINT_ROWS = 40;
 
 /** Batch selection of a view where nothing was selected yet */
 const NO_BATCH_IDS: ReadonlySet<string> = new Set();
+
+/** Tasks the completed log of "Statistics" shows at first and adds with "Show more" */
+export const STATS_LOG_PAGE = 50;
 
 export class ShixuViewContext extends TaskHost {
   section: Section = $state("day");
@@ -67,7 +71,16 @@ export class ShixuViewContext extends TaskHost {
   dayProgressExpanded = $state(false);
   readonly expandedDoneCols = new SvelteSet<string>();
   readonly donePageLimits = new SvelteMap<string, number>();
-  statsTrendDays: 14 | 30 = $state(14);
+  /** "Statistics": the shown period (null: the current month, see `statsShownPeriod`); kept until the view closes */
+  statsPeriod: StatsPeriod | null = $state.raw(null);
+  statsShowPrevious = $state(false);
+  statsIncludeRepeating = $state(true);
+  statsYearLayout: "months" | "weeks" = $state("months");
+  statsTab: "lists" | "tags" | "weekdays" = $state("lists");
+  /** Number of tasks the completed log shows */
+  statsLogLimit = $state(STATS_LOG_PAGE);
+  /** What a click on a bar, heatmap day or weekday row narrowed the completed log to */
+  statsSelection: LogSelection | null = $state.raw(null);
   mobileNavOpen = $state(false);
   /** Whether the sidebar is a drawer (the phone layout), as the header's layout fit last found */
   railDrawer = $state(false);
@@ -191,6 +204,20 @@ export class ShixuViewContext extends TaskHost {
   }
   set activeTag(tag: string | null) {
     this.filters = tag ? [{ kind: "tag", value: tag, negated: false }] : [];
+  }
+
+  /** The period "Statistics" shows: the chosen one, or the current month until one is chosen */
+  // @tg: implements:: [[openspec:statistics-and-reports#Statistics period]]
+  statsShownPeriod(): StatsPeriod {
+    return this.statsPeriod ?? periodContaining("month", today());
+  }
+
+  /** Show another period in "Statistics": the log selection is cleared and the log starts again with its first page */
+  // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]
+  setStatsPeriod(p: StatsPeriod) {
+    this.statsPeriod = p;
+    this.statsSelection = null;
+    this.statsLogLimit = STATS_LOG_PAGE;
   }
 
   setSection(sec: Section) {

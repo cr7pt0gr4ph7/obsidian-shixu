@@ -60,6 +60,18 @@ export function clickFilter(ctx: ShixuViewContext, f: ViewFilter, add = false) {
   }
 }
 
+/** Tooltip of a tag or list that filters on click, following whether Ctrl/Cmd is held */
+export function filterTip(ctx: ShixuViewContext, kind: ViewFilter["kind"], value: string): string {
+  return kind === "tag"
+    ? tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: value })
+    : tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: value });
+}
+
+/** Shift+click adds a filter: keep the press from selecting text */
+export function keepShiftClickFromSelecting(ev: MouseEvent) {
+  if (ev.shiftKey) ev.preventDefault();
+}
+
 export function hasFilter(ctx: ShixuViewContext, f: ViewFilter): boolean {
   return ctx.filters.some((g) => sameFilter(g, f));
 }
@@ -70,16 +82,17 @@ export function removeFilter(ctx: ShixuViewContext, f: ViewFilter) {
 
 /** Whether the filter bar of the current board has anything to remove: search, tag and list filters, and the board's own filters */
 export function anyFilterActive(ctx: ShixuViewContext): boolean {
+  if (ctx.section === "stats") return ctx.filters.length > 0;
   if (ctx.query || ctx.filters.length) return true;
   if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
   if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
   return false;
 }
 
-/** Remove every filter of the current board's filter bar, the search included */
+/** Remove every filter of the current board's filter bar, the search included (except in "Statistics", which ignores it) */
 // @tg: implements:: [[openspec:main-view#Removing all filters]]
 export function clearAllFilters(ctx: ShixuViewContext) {
-  ctx.query = "";
+  if (ctx.section !== "stats") ctx.query = "";
   ctx.filters = [];
   if (ctx.section === "all" || ctx.section === "single-list") ctx.quickFilter = "all";
   if (ctx.section === "matrix") {
