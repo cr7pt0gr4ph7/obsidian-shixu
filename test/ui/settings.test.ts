@@ -442,7 +442,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain(
-        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags)"
+        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags)"
       );
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);

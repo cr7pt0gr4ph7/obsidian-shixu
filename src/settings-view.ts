@@ -1493,7 +1493,6 @@ export class ShixuSettingTab extends PluginSettingTab {
                 void setting.addButton((button) =>
                   button
                     .setButtonText(tr("settings.dialogsResetButton"))
-                    .setIcon("rotate-ccw")
                     .onClick(() => {
                       new ConfirmModal(this.app, {
                         title: tr("settings.dialogsReset"),

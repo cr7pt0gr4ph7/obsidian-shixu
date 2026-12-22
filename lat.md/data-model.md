@@ -376,7 +376,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link) and the word for "yes". Configurable.
+The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link, source) and the word for "yes". Configurable.
 
 The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
 
