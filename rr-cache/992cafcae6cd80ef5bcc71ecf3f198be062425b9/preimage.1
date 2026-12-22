@@ -1,0 +1,1115 @@
+<<<<<<<
+import { App, Notice, Platform, PluginSettingTab, SearchComponent, normalizePath, requireApiVersion } from "obsidian";
+=======
+import { App, Notice, Platform, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
+>>>>>>>
+import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
+import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
+import { ConfirmModal } from "./view/modals/confirm";
+import {
+  DEFAULT_SETTINGS,
+  DayEmoji,
+  FieldNames,
+  NAMED_FIELDS,
+  isValidFieldName,
+  isValidPropertyName,
+  LIST_PROPERTY_KEYS,
+  ListPropertyKey,
+  PLATFORM_CHOICES,
+  PlatformChoice,
+<<<<<<<
+  FOCUS_RANGES,
+  FocusNumberKey,
+  CHINESE_FOCUS_LOG_FILE,
+  LEGACY_DEFAULT_FOLDERS,
+=======
+  SubtaskIndent,
+  GOAL_PROPERTY_KEYS,
+  GOAL_STATE_KEYS,
+  GoalNames,
+  isValidStateWord,
+>>>>>>>
+} from "./settings";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
+import { GroupingRule, parseGroupMatch } from "./grouping";
+import { FolderSuggest } from "./view/suggest/folder";
+import { TagSuggest } from "./view/suggest/tag";
+import { groupDescription, renderSettingPages } from "./settings-compat";
+import { setStableSuggestPopups } from "./view/suggest/placement";
+import { html } from "./utilities/html-fragments";
+import type ShixuPlugin from "./main";
+
+/** Locale keys of the choices of "Subtask indentation" */
+const SUBTASK_INDENT_LABELS = {
+  "2-spaces": "settings.subtaskIndentTwoSpaces",
+  "4-spaces": "settings.subtaskIndentFourSpaces",
+  tab: "settings.subtaskIndentTab",
+} as const satisfies Record<SubtaskIndent, string>;
+
+/**
+ * A translated setting description whose markup (`<code>` around literal syntax) is rendered. Interpolated values
+ * are escaped, so a custom name shows as text.
+ */
+function trHtml(key: string, options?: Record<string, unknown>): DocumentFragment {
+  const translate = tr as (key: string, options?: Record<string, unknown>) => string;
+  return html`${html.raw(translate(key, { ...options, interpolation: { escapeValue: true } }))}`;
+}
+
+/** Prefix of the control keys of the quick-add language toggles, e.g. `quickAddLang.en` */
+const QUICK_ADD_LANG_KEY = "quickAddLang.";
+
+export class ShixuSettingTab extends PluginSettingTab {
+  plugin: ShixuPlugin;
+  constructor(app: App, plugin: ShixuPlugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  /**
+   * Folder input: while typing only offer completion suggestions; save and reload only on blur, Enter or picking a suggestion,
+   * to avoid creating half-typed folders by saving on every keystroke.
+   */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
+  // @tg: implements:: [[openspec:settings#Goal folder setting]]
+  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder" | "goalFolder") {
+    const save = () => {
+      const value = search.getValue().trim() || DEFAULT_SETTINGS[key];
+      if (value === this.plugin.settings[key]) return;
+      // The goal folder must differ from the task and memo folders
+      const s = this.plugin.settings;
+      const norm = (f: string) => f.replace(/^\/+|\/+$/g, "") || "/";
+      const clash =
+        key === "goalFolder"
+          ? [s.folder || DEFAULT_SETTINGS.folder, s.memoFolder || DEFAULT_SETTINGS.memoFolder].some((f) => norm(f) === norm(value))
+          : norm(value) === norm(s.goalFolder || DEFAULT_SETTINGS.goalFolder);
+      if (clash) {
+        new Notice(tr("settings.goalFolderClash"));
+        search.setValue(s[key]);
+        return;
+      }
+      this.plugin.settings[key] = value;
+      void (async () => {
+        await this.plugin.saveSettings();
+        // Changing the memo folder also affects list lookup (recursion skips memo folders nested in the list folder)
+        await this.plugin.store.load();
+        this.plugin.store.trigger("update");
+        if (key === "folder") await this.plugin.autoPostpone();
+      })();
+    };
+    search.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key]);
+    new FolderSuggest(this.app, search.inputEl, save);
+    search.inputEl.addEventListener("change", save);
+  }
+
+  /** Control keys that do more than save the setting when they change; run after saving */
+  private readonly controlEffects: Partial<Record<string, (value: unknown) => void | Promise<void>>> = {
+    sortMode: () => this.plugin.store.trigger("update"),
+    emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
+    dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
+    storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
+    // The buttons under the toggle follow it; switching asks before changing any file
+    listFiguresInFrontmatter: (on) => {
+      this.refresh();
+      return on ? this.plugin.confirmUpdateListFigures(true) : this.plugin.confirmRemoveListFigures(true);
+    },
+    stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
+    batchCheckboxListColor: () => this.plugin.store.trigger("update"),
+<<<<<<<
+    // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
+    batchSelectionScope: () => this.plugin.store.trigger("update"),
+=======
+    focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
+>>>>>>>
+  };
+
+  getControlValue(key: string): unknown {
+    const s = this.plugin.settings;
+    if (key.startsWith(QUICK_ADD_LANG_KEY)) return s.quickAddLanguages.includes(key.slice(QUICK_ADD_LANG_KEY.length) as QuickAddLang);
+    switch (key) {
+      case "defaultSection":
+        return s.defaultSection || "day";
+      case "sortMode":
+        return s.sortMode || "smart";
+      case "autoPostpone":
+        return s.autoPostpone !== false;
+      case "storeListAppearanceInFrontmatter":
+        return s.storeListAppearanceInFrontmatter === true;
+      case "listFiguresInFrontmatter":
+        return s.listFiguresInFrontmatter === true;
+    }
+    return (s as unknown as Record<string, unknown>)[key];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    const s = this.plugin.settings;
+    if (key.startsWith(QUICK_ADD_LANG_KEY)) {
+      const lang = key.slice(QUICK_ADD_LANG_KEY.length) as QuickAddLang;
+      const set = new Set(s.quickAddLanguages);
+      if (value) set.add(lang);
+      else set.delete(lang);
+      s.quickAddLanguages = QUICK_ADD_LANGS.filter((x) => set.has(x));
+      setQuickAddLanguages(s.quickAddLanguages);
+      await this.plugin.saveSettings();
+      return;
+    }
+    if (key === "language") {
+      // Saves the setting and translates the plugin's other texts; the tab shows its own again
+      await this.plugin.setLanguage(toLanguageChoice(value));
+      this.refresh();
+      return;
+    }
+    (s as unknown as Record<string, unknown>)[key] = value;
+    if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
+    if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
+    await this.plugin.saveSettings();
+    await this.controlEffects[key]?.(value);
+  }
+
+  /**
+   * Render the tab again after a change to the definitions themselves (rules added, moved or deleted, field names
+   * reset). Obsidian 1.13 and later render the definitions and re-read them on `update()`; older versions call
+   * `display()`.
+   */
+  private refresh() {
+    if (requireApiVersion("1.13.0")) this.update();
+    else this.display();
+  }
+
+  /** Show settings that were changed outside the tab (e.g. a synced data.json), if the tab is open */
+  // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
+  refreshIfShown() {
+    if (this.containerEl.isConnected) this.refresh();
+  }
+
+  // @tg: implements:: [[decisions#Settings tab from setting definitions]]
+  /**
+   * Compatibility rendering for Obsidian before 1.13, which calls `display()` instead of rendering
+   * `getSettingDefinitions()` itself: the same definitions, rendered as `new Setting(...)` rows. A page (the field
+   * names) is a link row that replaces the tab's content with the page and a "Back" button.
+   */
+  display(): void {
+    const { containerEl } = this;
+    for (const cleanup of this.cleanups.splice(0)) cleanup();
+    containerEl.empty();
+    containerEl.addClass("sx-settings");
+    this.cleanups = renderSettingPages(this, containerEl, this.getSettingDefinitions(), this.compatPath, {
+      labels: { moveUp: tr("settings.groupMoveUp"), moveDown: tr("settings.groupMoveDown"), delete: tr("settings.groupDelete") },
+      back: tr("settings.back"),
+      navigate: (path) => {
+        const from = this.compatPath;
+        const opened = path.length > from.length;
+        this.compatPath = path;
+        this.display();
+        // Keyboard users go on where they were: on the "Back" button of an opened page, or on the link of a closed one
+        const link = [...containerEl.querySelectorAll<HTMLElement>(".sx-settings-page-link")].find((el) => el.dataset.page === from[path.length]);
+        if (opened) containerEl.scrollTop = 0;
+        (opened ? containerEl.querySelector<HTMLElement>(".sx-settings-back") : link?.querySelector("button"))?.focus();
+      },
+    });
+  }
+
+  hide(): void {
+    for (const cleanup of this.cleanups.splice(0)) cleanup();
+    // The tab opens on its main page the next time
+    this.compatPath = [];
+    super.hide();
+  }
+
+  private cleanups: (() => void)[] = [];
+
+  /** "Show usage hints" with the "Reset hints" button next to its toggle, which asks before resetting */
+  // @tg: implements:: [[openspec:settings#Usage hint settings]]
+  // @tg: implements:: [[decisions#Setting row with a toggle and a reset button]]
+  private hintDefinition(): SettingDefinition {
+    return {
+      id: "hints",
+      name: tr("settings.usageHints"),
+      desc: tr("settings.usageHintsDesc"),
+      render: (setting) => {
+        setting.addButton((button) =>
+          button.setButtonText(tr("settings.resetHints")).onClick(() => {
+            new ConfirmModal(this.app, {
+              title: tr("settings.resetHintsTitle"),
+              message: tr("settings.resetHintsConfirm"),
+              confirmText: tr("view.reset"),
+              onConfirm: () => this.plugin.hints.reset(),
+            }).open();
+          })
+        );
+        setting.addToggle((toggle) => toggle.setValue(this.plugin.settings.hints.enabled).onChange((on) => this.plugin.hints.setEnabled(on)));
+      },
+    };
+  }
+
+  /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
+  private compatPath: string[] = [];
+
+  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:d9eaa6c83cb8"}
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      {
+        type: "group",
+        heading: tr("settings.general"),
+        items: [
+          {
+            name: tr("settings.language"),
+            desc: tr("settings.languageDesc"),
+            control: {
+              type: "dropdown",
+              key: "language",
+              defaultValue: "obsidian",
+              options: {
+                obsidian: tr("settings.languageObsidian", { language: LANG_NAMES[obsidianLang()] }),
+                ...Object.fromEntries(LANGS.map((l) => [l, LANG_NAMES[l]])),
+              },
+            },
+          },
+          {
+            name: tr("settings.defaultView"),
+            desc: tr("settings.defaultViewDesc"),
+            control: {
+              type: "dropdown",
+              key: "defaultSection",
+              defaultValue: "day",
+              options: {
+                day: tr("common.myDay"),
+                all: tr("common.all"),
+                matrix: tr("common.matrix"),
+                schedule: tr("common.schedule"),
+                week: tr("common.myWeek"),
+                month: tr("common.myMonth"),
+                unscheduled: tr("common.unscheduled"),
+                recurring: tr("common.recurring"),
+                memos: tr("common.memos"),
+                goals: tr("goals.goals"),
+                stats: tr("common.statistics"),
+              },
+            },
+          },
+          {
+            id: "folder",
+            name: tr("settings.taskFolder"),
+            desc: trHtml("settings.taskFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
+          },
+          {
+            id: "memoFolder",
+            name: tr("settings.memoFolder"),
+            desc: trHtml("settings.memoFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
+          },
+          {
+            id: "goalFolder",
+            name: tr("settings.goalFolder"),
+            desc: trHtml("settings.goalFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
+          },
+          {
+            id: "goalNeglectDays",
+            name: tr("settings.goalNeglectDays"),
+            desc: tr("settings.goalNeglectDaysDesc"),
+            render: (setting) =>
+              void setting.addText((text) => {
+                text.inputEl.type = "number";
+                text.inputEl.min = "0";
+                text.inputEl.max = "365";
+                text.inputEl.addClass("sx-neglect-days");
+                text.setValue(String(this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays));
+                text.inputEl.addEventListener("change", () => void this.commitNeglectDays(text.inputEl));
+              }),
+          },
+          {
+            name: tr("settings.defaultSortOrder"),
+            desc: tr("settings.sortOrderDesc"),
+            control: {
+              type: "dropdown",
+              key: "sortMode",
+              defaultValue: "smart",
+              options: { smart: tr("common.priorityFirst"), time: tr("common.dateFirst"), manual: tr("common.manual") },
+            },
+          },
+          {
+            name: tr("settings.autoPostponeOverdueTasks"),
+            desc: tr("settings.autoPostponeDesc"),
+            control: { type: "toggle", key: "autoPostpone" },
+          },
+          this.hintDefinition(),
+        ],
+      },
+      this.customizationDefinitions(),
+      ...this.groupingDefinitions(),
+      this.todayDefinitions(),
+      this.fieldDefinitions(),
+      this.focusDefinitions(),
+      this.keywordDefinitions(),
+      this.quirkDefinitions(),
+      {
+        type: "group",
+        heading: tr("settings.helpQuickSyntax"),
+        items: [
+          {
+            name: tr("settings.helpQuickSyntax"),
+            render: (setting) => {
+              // The help is one box spanning the row, in place of the row's name and controls
+              setting.settingEl.empty();
+              setting.settingEl.addClass("sx-help-item");
+              const help = setting.settingEl.createDiv("sx-help-box");
+              for (const sec of tr("help.sections", { returnObjects: true })) {
+                help.createDiv("sx-help-title").setText(sec.title);
+                const ul = help.createEl("ul");
+                for (const it of sec.items) ul.createEl("li", { text: it });
+              }
+            },
+          },
+        ],
+      },
+    ];
+  }
+
+  /** "Markdown settings": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
+  private fieldDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.fieldsHeading"),
+      items: [
+        this.fieldNamesPage(),
+        {
+          name: tr("settings.emojiShorthands"),
+          desc: trHtml("settings.emojiShorthandsDesc"),
+          control: { type: "toggle", key: "emojiShorthands" },
+        },
+        {
+          name: tr("settings.insertSpaceAfterDateEmoji"),
+          desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
+          control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
+        },
+        {
+          name: tr("settings.dayEmoji"),
+          desc: trHtml("settings.dayEmojiDesc"),
+          control: {
+            type: "dropdown",
+            key: "dayEmoji",
+            options: Object.fromEntries(DAY_EMOJIS.map((e) => [e, tr(e === "📅" ? "settings.dayEmojiDue" : "settings.dayEmojiScheduled")])),
+          },
+        },
+        {
+          name: tr("settings.subtaskIndent"),
+          desc: trHtml("settings.subtaskIndentDesc"),
+          control: {
+            type: "dropdown",
+            key: "subtaskIndent",
+            options: Object.fromEntries(SUBTASK_INDENTS.map((i) => [i, tr(SUBTASK_INDENT_LABELS[i])])),
+          },
+        },
+        {
+          name: tr("settings.storeListAppearanceInFrontmatter"),
+          desc: tr("settings.storeListAppearanceInFrontmatterDesc", { defaultDate: DEFAULT_SETTINGS.listDefaultDateField, defaultTags: DEFAULT_SETTINGS.listDefaultTagsField }),
+          control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
+        },
+        this.listFiguresToggle(),
+        this.listFiguresActions(),
+        {
+          name: tr("settings.setCreatedDate"),
+          desc: trHtml("settings.setCreatedDateDesc"),
+          control: { type: "toggle", key: "setCreatedDate" },
+        },
+      ],
+    };
+  }
+
+  /** "Write list figures to frontmatter", right after "Store list appearance in frontmatter" */
+  // @tg: implements:: [[openspec:settings#List figures setting]]
+  private listFiguresToggle(): SettingDefinition {
+    return {
+      name: tr("settings.listFiguresInFrontmatter"),
+      desc: trHtml("settings.listFiguresInFrontmatterDesc"),
+      control: { type: "toggle", key: "listFiguresInFrontmatter" },
+    };
+  }
+
+  /** The buttons under "Write list figures to frontmatter": update and dashboard only while it is on, removing always */
+  // @tg: implements:: [[openspec:settings#List figures setting]]
+  private listFiguresActions(): SettingDefinition {
+    return {
+      name: tr("settings.listFiguresActions"),
+      desc: tr("settings.listFiguresActionsDesc"),
+      render: (setting) => {
+        const on = this.plugin.settings.listFiguresInFrontmatter === true;
+        setting.addButton((b) =>
+          b
+            .setButtonText(tr("settings.listFiguresUpdate"))
+            .setDisabled(!on)
+            .onClick(() => void this.plugin.confirmUpdateListFigures())
+        );
+        setting.addButton((b) =>
+          b
+            .setButtonText(tr("settings.listFiguresDashboard"))
+            .setDisabled(!on)
+            .onClick(() => this.plugin.promptListDashboard())
+        );
+        setting.addButton((b) => b.setButtonText(tr("settings.listFiguresRemove")).onClick(() => void this.plugin.confirmRemoveListFigures()));
+      },
+    };
+  }
+
+  /**
+   * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
+   * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
+   */
+  // @tg: implements:: [[openspec:settings#Markdown field settings]]
+  private fieldNamesPage(): SettingDefinitionPage {
+    const defaults = DEFAULT_SETTINGS.fieldNames;
+<<<<<<<
+    const defaultList = [
+      defaults.important,
+      defaults.urgent,
+      defaults.shelved,
+      defaults.postponed,
+      defaults.order,
+      defaults.estimate,
+      defaults.spent,
+      defaults.yes,
+      DEFAULT_SETTINGS.listIconField,
+      DEFAULT_SETTINGS.listColorField,
+    ].join(
+=======
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
+>>>>>>>
+      tr("common.listSeparator")
+    );
+    const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
+      { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
+      { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
+      { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
+      { key: "postponed", name: tr("settings.fieldPostponed"), desc: trHtml("settings.fieldPostponedDesc") },
+      { key: "order", name: tr("settings.fieldOrder"), desc: trHtml("settings.fieldOrderDesc") },
+<<<<<<<
+      { key: "blockedBy", name: tr("settings.fieldBlockedBy"), desc: trHtml("settings.fieldBlockedByDesc") },
+      { key: "waiting", name: tr("settings.fieldWaiting"), desc: trHtml("settings.fieldWaitingDesc") },
+      { key: "since", name: tr("settings.fieldSince"), desc: trHtml("settings.fieldSinceDesc") },
+=======
+      { key: "estimate", name: tr("settings.fieldEstimate"), desc: trHtml("settings.fieldEstimateDesc") },
+      { key: "spent", name: tr("settings.fieldSpent"), desc: trHtml("settings.fieldSpentDesc") },
+>>>>>>>
+      { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
+    ];
+    const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
+      { key: "listIconField", name: tr("settings.listIconField"), desc: trHtml("settings.listIconFieldDesc") },
+      { key: "listColorField", name: tr("settings.listColorField"), desc: trHtml("settings.listColorFieldDesc") },
+      { key: "listGoalField", name: tr("settings.listGoalField"), desc: trHtml("settings.listGoalFieldDesc") },
+      { key: "listDefaultDateField", name: tr("settings.listDefaultDateField"), desc: trHtml("settings.listDefaultDateFieldDesc") },
+      { key: "listDefaultTagsField", name: tr("settings.listDefaultTagsField"), desc: trHtml("settings.listDefaultTagsFieldDesc") },
+    ];
+    // The state words follow the state property directly
+    const goalRows: { key: keyof GoalNames; name: string; desc: DocumentFragment }[] = [
+      { key: "period", name: tr("settings.goalPeriod"), desc: trHtml("settings.goalPeriodDesc") },
+      { key: "start", name: tr("settings.goalStart"), desc: trHtml("settings.goalStartDesc") },
+      { key: "end", name: tr("settings.goalEnd"), desc: trHtml("settings.goalEndDesc") },
+      { key: "state", name: tr("settings.goalState"), desc: trHtml("settings.goalStateDesc") },
+      { key: "active", name: tr("settings.goalActive"), desc: trHtml("settings.goalActiveDesc") },
+      { key: "reached", name: tr("settings.goalReached"), desc: trHtml("settings.goalReachedDesc") },
+      { key: "dropped", name: tr("settings.goalDropped"), desc: trHtml("settings.goalDroppedDesc") },
+      { key: "target", name: tr("settings.goalTarget"), desc: trHtml("settings.goalTargetDesc") },
+      { key: "unit", name: tr("settings.goalUnit"), desc: trHtml("settings.goalUnitDesc") },
+    ];
+    const defaultsDesc = (desc: DocumentFragment, en: string, zh: string) => html`${html.fragment(desc)} ${html.fragment(trHtml("settings.fieldDefaults", { en, zh }))}`;
+    return {
+      type: "page",
+      id: "field-names",
+      name: tr("settings.fieldNames"),
+      desc: tr("settings.fieldNamesDesc"),
+      displayValue: () => {
+        const count = this.customFieldNameCount();
+        return count ? tr("settings.fieldNamesCustom", { count }) : tr("settings.fieldNamesDefault");
+      },
+      items: [
+        {
+          type: "group",
+          items: [
+            groupDescription(trHtml("settings.fieldsDesc")),
+            {
+              name: tr("settings.fieldsReset"),
+              desc: tr("settings.fieldsResetDesc", { names: defaultList }),
+              render: (setting) =>
+                void setting.addButton((button) =>
+                  button
+                    .setButtonText(tr("settings.fieldsResetButton"))
+                    .setIcon("rotate-ccw")
+                    .onClick(() => {
+                      new ConfirmModal(this.app, {
+                        title: tr("settings.fieldsReset"),
+                        message: tr("settings.fieldsResetConfirm", { names: defaultList }),
+                        confirmText: tr("settings.fieldsResetButton"),
+                        onConfirm: () => this.resetFieldNames(),
+                      }).open();
+                    })
+                ),
+            },
+          ],
+        },
+        {
+          type: "group",
+          heading: tr("settings.fieldNamesTask"),
+          items: [
+            ...rows.map(
+              (row): SettingDefinition => ({
+                id: `field-${row.key}`,
+                name: row.name,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(
+                  trHtml("settings.fieldDefaults", {
+                    en: resources.en.translation.defaults.fields[row.key],
+                    zh: resources.zh.translation.defaults.fields[row.key],
+                  })
+                )}`,
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS.fieldNames[row.key]).setValue(this.plugin.settings.fieldNames[row.key]);
+                    text.inputEl.addEventListener("change", () => {
+                      void this.commitFieldName(row.key, text.inputEl);
+                    });
+                  }),
+              })
+            ),
+          ],
+        },
+        {
+          type: "group",
+          heading: tr("settings.fieldNamesGoal"),
+          items: [
+            {
+              id: "field-goal",
+              name: tr("settings.fieldGoal"),
+              desc: defaultsDesc(trHtml("settings.fieldGoalDesc"), resources.en.translation.defaults.fields.goal, resources.zh.translation.defaults.fields.goal),
+              render: (setting) =>
+                void setting.addText((text) => {
+                  text.setPlaceholder(DEFAULT_SETTINGS.fieldNames.goal).setValue(getFieldNames().goal);
+                  text.inputEl.addEventListener("change", () => void this.commitFieldName("goal", text.inputEl));
+                }),
+            },
+            ...goalRows.map(
+              (row): SettingDefinition => ({
+                id: `goal-${row.key}`,
+                name: row.name,
+                desc: defaultsDesc(row.desc, resources.en.translation.defaults.goal[row.key], resources.zh.translation.defaults.goal[row.key]),
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS.goalNames[row.key]).setValue(this.plugin.store.goalNames()[row.key]);
+                    text.inputEl.addEventListener("change", () => void this.commitGoalName(row.key, text.inputEl));
+                  }),
+              })
+            ),
+          ],
+        },
+        {
+          type: "group",
+          heading: tr("settings.fieldNamesList"),
+          items: [
+            ...props.map(
+              (row): SettingDefinition => ({
+                id: row.key,
+                name: row.name,
+                desc: html`${html.fragment(row.desc)} ${html.fragment(trHtml("settings.propertyDefault", { name: DEFAULT_SETTINGS[row.key] }))}`,
+                render: (setting) =>
+                  void setting.addText((text) => {
+                    text.setPlaceholder(DEFAULT_SETTINGS[row.key]).setValue(this.plugin.settings[row.key] || DEFAULT_SETTINGS[row.key]);
+                    text.inputEl.addEventListener("change", () => {
+                      void this.commitPropertyName(row.key, text.inputEl);
+                    });
+                  }),
+              })
+            ),
+          ],
+        },
+      ],
+    };
+  }
+
+  /** How many field and list property names differ from their defaults */
+  private customFieldNameCount(): number {
+    const names = getFieldNames();
+    const fields = (Object.keys(DEFAULT_SETTINGS.fieldNames) as (keyof FieldNames)[]).filter((k) => names[k] !== DEFAULT_SETTINGS.fieldNames[k]);
+    const props = LIST_PROPERTY_KEYS.filter((k) => (this.plugin.settings[k] || DEFAULT_SETTINGS[k]) !== DEFAULT_SETTINGS[k]);
+    const goalNames = this.plugin.store.goalNames();
+    const goal = (Object.keys(DEFAULT_SETTINGS.goalNames) as (keyof GoalNames)[]).filter((k) => goalNames[k] !== DEFAULT_SETTINGS.goalNames[k]);
+    return fields.length + props.length + goal.length;
+  }
+
+  /** Restore the default field and list property names, then show them in the inputs */
+  private async resetFieldNames() {
+    const next: FieldNames = { ...DEFAULT_SETTINGS.fieldNames };
+    let propsChanged = false;
+    for (const key of LIST_PROPERTY_KEYS) {
+      if (this.plugin.settings[key] !== DEFAULT_SETTINGS[key]) {
+        this.plugin.settings[key] = DEFAULT_SETTINGS[key];
+        propsChanged = true;
+      }
+    }
+    const current = getFieldNames();
+    const namesChanged = !(Object.keys(next) as (keyof FieldNames)[]).every((k) => next[k] === current[k]);
+    if (namesChanged) this.plugin.settings.fieldNames = next;
+    const goalNames = this.plugin.store.goalNames();
+    const goalChanged = !(Object.keys(DEFAULT_SETTINGS.goalNames) as (keyof GoalNames)[]).every((k) => goalNames[k] === DEFAULT_SETTINGS.goalNames[k]);
+    if (goalChanged) this.plugin.settings.goalNames = { ...DEFAULT_SETTINGS.goalNames };
+    this.refresh();
+    if (propsChanged || namesChanged || goalChanged) await this.plugin.saveSettings();
+    if (propsChanged) this.plugin.store.trigger("update");
+    if (goalChanged && !namesChanged) await this.plugin.store.reloadGoals();
+    if (namesChanged) await this.plugin.store.applyFieldFormat({ names: next });
+  }
+
+  // @tg: implements:: [[openspec:settings#Validating field names]]
+  private async commitFieldName(key: keyof FieldNames, input: HTMLInputElement) {
+    const current = getFieldNames();
+    const value = input.value.trim() || DEFAULT_SETTINGS.fieldNames[key];
+    if (value === current[key]) {
+      input.value = value;
+      return;
+    }
+    const next: FieldNames = { ...current, [key]: value };
+    const names = NAMED_FIELDS.map((k) => next[k].toLowerCase());
+    if (!isValidFieldName(value) || new Set(names).size !== names.length) {
+      new Notice(tr("settings.fieldInvalid"));
+      input.value = current[key];
+      return;
+    }
+    input.value = value;
+    this.plugin.settings.fieldNames = next;
+    await this.plugin.saveSettings();
+    await this.plugin.store.applyFieldFormat({ names: next });
+  }
+
+  /**
+   * A goal property name or state word: committed on leaving its input; empty means the default. Rejected with a notice
+   * when it is invalid or equal to another property name (or state word). No file is rewritten; the goals are re-read.
+   */
+  // @tg: implements:: [[openspec:settings#Goal field and property name settings]]
+  private async commitGoalName(key: keyof GoalNames, input: HTMLInputElement) {
+    const current = this.plugin.store.goalNames();
+    const value = input.value.trim() || DEFAULT_SETTINGS.goalNames[key];
+    if (value === current[key]) {
+      input.value = value;
+      return;
+    }
+    const isWord = (GOAL_STATE_KEYS as readonly string[]).includes(key);
+    const group: readonly (keyof GoalNames)[] = isWord ? GOAL_STATE_KEYS : GOAL_PROPERTY_KEYS;
+    const taken = group.filter((k) => k !== key).map((k) => current[k].toLowerCase());
+    const valid = isWord ? isValidStateWord(value) : isValidPropertyName(value);
+    if (!valid || taken.includes(value.toLowerCase())) {
+      new Notice(tr(isWord ? "settings.goalWordInvalid" : "settings.goalPropertyInvalid"));
+      input.value = current[key];
+      return;
+    }
+    input.value = value;
+    this.plugin.settings.goalNames = { ...current, [key]: value };
+    await this.plugin.saveSettings();
+    await this.plugin.store.reloadGoals();
+  }
+
+  /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
+  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
+  private async commitNeglectDays(input: HTMLInputElement) {
+    const raw = input.value.trim();
+    const n = Number(raw);
+    const current = this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays;
+    if (!/^\d+$/.test(raw) || n > 365) {
+      new Notice(tr("settings.goalNeglectDaysInvalid"));
+      input.value = String(current);
+      return;
+    }
+    if (n === current) return;
+    this.plugin.settings.goalNeglectDays = n;
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
+  }
+
+  /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
+  // @tg: implements:: [[openspec:settings#Today panel and status bar settings]]
+  private todayDefinitions(): SettingDefinitionGroup {
+    const mobile = Platform.isMobile;
+    return {
+      type: "group",
+      heading: tr("settings.todayHeading"),
+      items: [
+        ...(mobile ? [groupDescription(tr("settings.statusBarMobileNote"))] : []),
+        {
+          name: tr("settings.statusBarProgress"),
+          desc: tr("settings.statusBarProgressDesc"),
+          control: { type: "toggle", key: "statusBarProgress", disabled: mobile },
+        },
+        {
+          name: tr("settings.statusBarClick"),
+          desc: tr("settings.statusBarClickDesc"),
+          control: {
+            type: "dropdown",
+            key: "statusBarClick",
+            defaultValue: DEFAULT_SETTINGS.statusBarClick,
+            options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
+            disabled: mobile,
+          },
+        },
+      ],
+    };
+  }
+
+  /** Optional changes to how the view reacts to input */
+  // @tg: implements:: [[openspec:settings#Customizations]] {reviewed: "fp:be5d80d24e70"}
+  private customizationDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.customizations"),
+      items: [
+        groupDescription(tr("settings.customizationsDesc")),
+        {
+          name: tr("settings.batchClickSelectsOnly"),
+          desc: tr("settings.batchClickSelectsOnlyDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchClickSelectsOnly",
+            defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchSelectionScope"),
+          desc: tr("settings.batchSelectionScopeDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchSelectionScope",
+            defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
+            options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
+          },
+        },
+        {
+          name: tr("settings.checkingAnimation"),
+          desc: tr("settings.checkingAnimationDesc"),
+          control: {
+            type: "dropdown",
+            key: "checkingAnimation",
+            defaultValue: DEFAULT_SETTINGS.checkingAnimation,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.batchCheckboxListColor"),
+          desc: tr("settings.batchCheckboxListColorDesc"),
+          control: {
+            type: "dropdown",
+            key: "batchCheckboxListColor",
+            defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
+            options: platformChoiceOptions(),
+          },
+        },
+        {
+          name: tr("settings.confirmSubtasksToTopLevel"),
+          desc: tr("settings.confirmSubtasksToTopLevelDesc"),
+          control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
+        },
+        {
+          name: tr("settings.dropRightHalfNests"),
+          desc: tr("settings.dropRightHalfNestsDesc"),
+          control: {
+            type: "dropdown",
+            key: "dropRightHalfNests",
+            defaultValue: DEFAULT_SETTINGS.dropRightHalfNests,
+            options: platformChoiceOptions(),
+          },
+        },
+      ],
+    };
+  }
+
+<<<<<<<
+  /**
+   * "Focus": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
+   * focus log file. Numbers are checked against their ranges when the input is left. Changes apply to the next session.
+   */
+  // @tg: implements:: [[openspec:settings#Focus settings]]
+  private focusDefinitions(): SettingDefinitionGroup {
+    const number = (key: FocusNumberKey, name: string, desc: string): SettingDefinition => ({
+      id: key,
+      name,
+      desc,
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.inputEl.type = "number";
+          text.inputEl.min = String(FOCUS_RANGES[key][0]);
+          text.inputEl.max = String(FOCUS_RANGES[key][1]);
+          text.setValue(String(this.plugin.settings[key]));
+          text.inputEl.addEventListener("change", () => void this.commitFocusNumber(key, text.inputEl));
+        }),
+    });
+    const items: SettingDefinition[] = [
+      {
+        name: tr("settings.focusMode"),
+        desc: tr("settings.focusModeDesc"),
+        control: {
+          type: "dropdown",
+          key: "focusMode",
+          defaultValue: DEFAULT_SETTINGS.focusMode,
+          options: { countdown: tr("settings.focusModeCountdown"), stopwatch: tr("settings.focusModeStopwatch") },
+        },
+      },
+      number("focusLength", tr("settings.focusLength"), tr("settings.focusLengthDesc")),
+      number("shortBreak", tr("settings.shortBreak"), tr("settings.shortBreakDesc")),
+      number("longBreak", tr("settings.longBreak"), tr("settings.longBreakDesc")),
+      number("longBreakAfter", tr("settings.longBreakAfter"), tr("settings.longBreakAfterDesc")),
+      { name: tr("settings.autoStartBreaks"), desc: tr("settings.autoStartBreaksDesc"), control: { type: "toggle", key: "autoStartBreaks" } },
+      { name: tr("settings.focusSound"), desc: tr("settings.focusSoundDesc"), control: { type: "toggle", key: "focusSound" } },
+    ];
+    // Phones have no status bar, and a plugin cannot notify while Obsidian's mobile app is in the background
+    if (!Platform.isMobile) {
+      items.push(
+        { name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } },
+        { name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } }
+      );
+    }
+    items.push({
+      id: "focusLogFile",
+      name: tr("settings.focusLogFile"),
+      desc: trHtml("settings.focusLogFileDesc"),
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.setPlaceholder(this.initialFocusLogFile()).setValue(this.plugin.settings.focusLogFile);
+          text.inputEl.addEventListener("change", () => void this.commitFocusLogFile(text.inputEl));
+        }),
+    });
+    return { type: "group", heading: tr("settings.focusHeading"), items };
+  }
+
+  /** A focus length, break length or session count: within its range, else a notice and the previous value */
+  private async commitFocusNumber(key: FocusNumberKey, input: HTMLInputElement) {
+    const [min, max] = FOCUS_RANGES[key];
+    const v = Number(input.value.trim());
+    if (!Number.isInteger(v) || v < min || v > max) {
+      new Notice(tr("settings.focusRangeInvalid", { min, max }));
+      input.value = String(this.plugin.settings[key]);
+      return;
+    }
+    if (v === this.plugin.settings[key]) return;
+    this.plugin.settings[key] = v;
+    await this.plugin.saveSettings();
+  }
+
+  /** The focus log path chosen on first launch: next to the Chinese folders where those are used */
+  private initialFocusLogFile(): string {
+    return this.plugin.settings.folder === LEGACY_DEFAULT_FOLDERS.folder ? CHINESE_FOCUS_LOG_FILE : DEFAULT_SETTINGS.focusLogFile;
+  }
+
+  /**
+   * The focus log file: cleaned like a list name, with `.md` added if it has no extension; empty restores the initial
+   * path. The old file is neither moved nor changed; statistics read the new one.
+   */
+  // @tg: implements:: [[openspec:settings#Focus log file setting]]
+  private async commitFocusLogFile(input: HTMLInputElement) {
+    const segments = input.value
+      .split("/")
+      .map((seg) => seg.trim().replace(/[\\:*?"<>|]/g, "_"))
+      .filter((seg) => seg && seg !== "." && seg !== "..");
+    let value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
+    if (!/\.[^/.]+$/.test(value)) value += ".md";
+    input.value = value;
+    if (value === this.plugin.settings.focusLogFile) return;
+    this.plugin.settings.focusLogFile = value;
+    await this.plugin.saveSettings();
+    await this.plugin.store.load();
+    this.plugin.store.trigger("update");
+  }
+
+  /** List icon / color property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance */
+=======
+  /** List property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance and defaults */
+>>>>>>>
+  // @tg: implements:: [[openspec:settings#List property names]]
+  // @tg: implements:: [[openspec:settings#List goal property name]]
+  private async commitPropertyName(key: ListPropertyKey, input: HTMLInputElement) {
+    const s = this.plugin.settings;
+    const current = s[key] || DEFAULT_SETTINGS[key];
+    const value = input.value.trim() || DEFAULT_SETTINGS[key];
+    if (value === current) {
+      input.value = value;
+      return;
+    }
+    const others = LIST_PROPERTY_KEYS.filter((k) => k !== key).map((k) => (s[k] || DEFAULT_SETTINGS[k]).toLowerCase());
+    if (!isValidPropertyName(value) || others.includes(value.toLowerCase())) {
+      new Notice(tr("settings.propertyInvalid"));
+      input.value = current;
+      return;
+    }
+    input.value = value;
+    s[key] = value;
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
+  }
+
+  /** Save the settings and redraw the view after a change to the grouping rules */
+  private saveGroupingRules() {
+    void (async () => {
+      await this.plugin.saveSettings();
+      this.plugin.store.trigger("update");
+    })();
+  }
+
+  /**
+   * Grouping rules: the "Task groups" heading with its description, then a list with one row per rule (its header,
+   * match expression and an "Enabled" toggle). Obsidian 1.13 and later move and delete rules with the list's drag
+   * handle and delete button and add one with its "+" button; older versions get "Move up", "Move down" and "Delete"
+   * buttons and an "Add group" row (see `renderSettingDefinitions`). Texts are saved as they are typed; rows are
+   * rendered again when rules are added, moved or deleted.
+   */
+  // @tg: implements:: [[openspec:settings#Grouping rule settings]]
+  private groupingDefinitions(): SettingDefinitionItem[] {
+    const rules = this.plugin.settings.groupingRules;
+    const changed = () => {
+      this.saveGroupingRules();
+      this.refresh();
+    };
+
+    const ruleDefinition = (rule: GroupingRule, i: number): SettingDefinition => ({
+      // Rows are told apart by position: a moved rule is rendered again in its new place
+      id: `rule-${i}`,
+      name: "",
+      searchable: false,
+      render: (row) => {
+        // No visible name: the fields start at the left edge. Screen readers still hear the rule's number.
+        row.setClass("sx-group-rule");
+        row.settingEl.setAttr("role", "group");
+        row.settingEl.setAttr("aria-label", tr("settings.groupRuleName", { n: i + 1 }));
+        // The hint is a line of its own below the fields, always shown and only turned red for an unsupported match, so
+        // the row keeps its layout. (Obsidian's own `.setting-item.is-invalid` would rewrap the controls, so the row itself
+        // is never marked.)
+        const hint = row.settingEl.createDiv({ cls: "sx-group-hint", text: tr("settings.groupMatchHint") });
+        const showValidity = (input: HTMLInputElement) => {
+          const bad = !!rule.match.trim() && !parseGroupMatch(rule.match);
+          input.toggleClass("is-invalid", bad);
+          hint.toggleClass("is-invalid", bad);
+        };
+        row.addText((text) => {
+          text.setPlaceholder(tr("settings.groupHeaderPlaceholder")).setValue(rule.header);
+          text.inputEl.setAttr("aria-label", tr("settings.groupHeader"));
+          text.inputEl.addClass("sx-group-header-input");
+          text.onChange((v) => {
+            rule.header = v;
+            this.saveGroupingRules();
+          });
+        });
+        row.addText((text) => {
+          text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(rule.match);
+          text.inputEl.setAttr("aria-label", tr("settings.groupMatch"));
+          text.inputEl.addClass("sx-group-match-input");
+          const setMatch = (v: string) => {
+            rule.match = v;
+            showValidity(text.inputEl);
+            this.saveGroupingRules();
+          };
+          text.onChange(setMatch);
+          showValidity(text.inputEl);
+          // Suggest the tags of the tasks (and their parents, which match nested tags too); picking one fills in `#tag`.
+          // The rule is updated directly: a synthetic "input" event would reach the closing suggester and keep it from
+          // suggesting again.
+          new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+            multi: false,
+            parents: true,
+            onPick: (tag) => {
+              text.setValue(`#${tag}`);
+              setMatch(`#${tag}`);
+            },
+          });
+        });
+        row.addToggle((toggle) => {
+          toggle.setValue(rule.enabled).setTooltip(tr("settings.groupEnabled"));
+          toggle.onChange((v) => {
+            rule.enabled = v;
+            this.saveGroupingRules();
+          });
+        });
+        // Obsidian 1.13 and later keep the row's element when they render the list again, clearing only its controls
+        return () => hint.remove();
+      },
+    });
+
+    return [
+      { type: "group", heading: tr("settings.groupsHeading"), items: [groupDescription(tr("settings.groupsDesc"))] },
+      {
+        type: "list",
+        id: "grouping-rules",
+        items: rules.map(ruleDefinition),
+        onReorder: (from, to) => {
+          const [rule] = rules.splice(from, 1);
+          rules.splice(to, 0, rule);
+          changed();
+        },
+        onDelete: (i) => {
+          rules.splice(i, 1);
+          changed();
+        },
+        emptyState: tr("settings.groupAddDesc"),
+        addItem: {
+          name: tr("settings.groupAdd"),
+          action: () => {
+            rules.push({ enabled: true, header: "", match: "" });
+            changed();
+            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-group-header-input");
+            inputs[inputs.length - 1]?.focus();
+          },
+        },
+      },
+    ];
+  }
+
+  /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
+  // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]] {reviewed: "fp:8bb9ac1b393f"}
+  // @tg: implements:: [[openspec:settings#Quick add settings and help]] {reviewed: "fp:8bb9ac1b393f"}
+  private keywordDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.quickAddHeading"),
+      items: [
+        groupDescription(trHtml("settings.quickAddDesc")),
+        ...QUICK_ADD_LANGS.map(
+          (l): SettingDefinition => ({
+            name: tr(`settings.quickAddLang.${l}`),
+            desc: quickAddLanguageDesc(l),
+            control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
+          })
+        ),
+      ],
+    };
+  }
+
+  /** "Quirks & workarounds": toggles for workarounds of Obsidian behavior */
+  // @tg: implements:: [[openspec:settings#Quirks and workarounds]]
+  private quirkDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.quirksHeading"),
+      items: [
+        groupDescription(tr("settings.quirksDesc")),
+        {
+          name: tr("settings.stableSuggestPopups"),
+          desc: tr("settings.stableSuggestPopupsDesc"),
+          control: {
+            type: "dropdown",
+            key: "stableSuggestPopups",
+            defaultValue: DEFAULT_SETTINGS.stableSuggestPopups,
+            options: platformChoiceOptions(),
+          },
+        },
+      ],
+    };
+  }
+}
+
+/** Dropdown options of a `PlatformChoice` setting, in the order of `PLATFORM_CHOICES` */
+function platformChoiceOptions(): Record<PlatformChoice, string> {
+  const label: Record<PlatformChoice, string> = {
+    on: tr("settings.platformOn"),
+    desktop: tr("settings.platformDesktop"),
+    mobile: tr("settings.platformMobile"),
+    off: tr("settings.platformOff"),
+  };
+  return Object.fromEntries(PLATFORM_CHOICES.map((c) => [c, label[c]])) as Record<PlatformChoice, string>;
+}
