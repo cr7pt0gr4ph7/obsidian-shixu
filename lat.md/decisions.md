@@ -3743,3 +3743,15 @@ Quick add reads `due`, `by`, `deadline`; `截止`, `前`, `之前`; `bis`, `fäl
 Elsewhere the word stays in the title, so `Stand by the door` keeps its `by`.
 
 The keyword's neighbor counts as a date only when the whole text is a date in a form quick add already knows, with nothing else in it ([[src/parser/quickAdd.ts#takeDeadline]]); the rest of the text is parsed as before, so one text may give both a date and a deadline. A time belongs to the task.
+
+## Links are opaque to quick add and tags
+
+Quick add parses only the text around wikilinks, Markdown links and addresses. A keyword inside a link is part of the note's name or of the link's text, and taking it out would point the link at another note.
+
+- motivated_by:: [[constraints#Wikilink target syntax]] {weight: secondary}
+
+Links are hidden from the parser before it runs ([[src/links.ts#maskLinks]]) instead of each pattern avoiding them, so a new keyword or format cannot reach into a link. The character that stands for a link is not whitespace and cannot be in a tag, so words next to a link are recognized as they are next to a `[`.
+
+Reading a task line hides links the same way when it takes out tags ([[src/tags.ts#extractTags]]). Otherwise a link like `[[Note #Heading]]` would survive quick add and break when the file is read again.
+
+An incomplete link, such as an unclosed `[[`, is ordinary text.
