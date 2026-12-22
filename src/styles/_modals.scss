@@ -153,9 +153,14 @@
 
 .sx-appear-colors {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-  justify-items: center;
+  // The columns of the icons below
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px 8px;
+  @include phone {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    justify-items: center;
+  }
 }
 
 .modal .sx-appear-colors button.sx-appear-swatch,
@@ -611,6 +616,11 @@
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--background-modifier-border);
+}
+
+.sx-appear-defaults > .sx-add-field {
+  // In a column a field keeps its own height
+  flex: none;
 }
 
 .sx-appear-defaults-title {

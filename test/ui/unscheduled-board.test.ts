@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/unscheduled-board/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
@@ -35,7 +35,7 @@ describe("unscheduled board", () => {
     await h.type(h.$(".sx-search") as HTMLInputElement, "meeting");
     expect(sections(h)).toEqual(["Work"]);
     await h.type(h.$(".sx-search") as HTMLInputElement, "nothing matches");
-    expect(text(h.board)).toContain("No unscheduled tasks");
+    expect(text(h.board)).toContain("No matches");
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Grouped by list]]
@@ -75,7 +75,7 @@ describe("unscheduled board", () => {
   it("opens the list menu of Work from the ⋯ button of its group heading", async () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1" }, settings: UNDATED });
     const work = h.$$(".sx-list-section").find((s) => text(s.querySelector(".sx-col-name")) === "Work")!;
-    await h.click(work.querySelector(".sx-list-sec-head .sx-col-more")!);
+    await h.click(work.querySelector(".sx-list-sec-head .sx-sec-more-btn")!);
     expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
   });
 
@@ -160,5 +160,43 @@ describe("deadline-only tasks in Unscheduled", () => {
   it("offers the toggle only in Unscheduled", async () => {
     const h = await setup({ files: FILES, settings: { defaultSection: "all" } });
     expect(toggle(h)).toBeNull();
+  });
+
+  describe("dragging", () => {
+    const group = (h: Harness, name: string) => h.$(`.sx-list-section[data-list='${name}']`)!;
+    const marked = (h: Harness) => h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into");
+
+    // @tg: verifies:: [[openspec:unscheduled-board#Dragging in Unscheduled#Drop on a heading]]
+    it("moves a task dropped on a group's heading to that list", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: UNDATED });
+      const drag = await h.dragAcross(h.row("a"), group(h, "Work").querySelector(".sx-list-sec-head")!);
+      expect(marked(h)).toEqual([group(h, "Work")]);
+      await drag.drop();
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a"]);
+      expect(h.lines("Home")).toEqual(["- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:unscheduled-board#Dragging in Unscheduled#Drop between rows]]
+    it("places a task dropped between two rows there", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] v\n- [ ] w" }, settings: UNDATED });
+      ["v", "w"].forEach((t, i) => vi.spyOn(h.row(t), "getBoundingClientRect").mockReturnValue({ top: 100 + i * 50, height: 40, bottom: 140 + i * 50 } as DOMRect));
+      const drag = await h.dragAcross(h.row("a"), [group(h, "Work").querySelector(".sx-list-sec-body")!, 145]);
+      expect(marked(h)).toEqual([h.row("w")]);
+      expect(h.row("w").classList).toContain("is-drop-before");
+      await drag.drop();
+      expect(h.lines("Work")).toEqual(["- [ ] v", "- [ ] a", "- [ ] w"]);
+    });
+
+    // @tg: verifies:: [[openspec:unscheduled-board#Dragging in Unscheduled#Subtask over a group]]
+    it("refuses a subtask on the heading and between the rows", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub", Work: "- [ ] w" }, settings: UNDATED });
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      for (const part of [".sx-list-sec-head", ".sx-list-sec-body"]) {
+        const drag = await h.dragAcross(h.row("sub"), group(h, "Work").querySelector(part)!);
+        expect(marked(h)).toEqual([]);
+        await drag.drop();
+      }
+      expect(h.lines("Work")).toEqual(["- [ ] w"]);
+    });
   });
 });

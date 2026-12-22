@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { css, MEMOS, setup, settle, text, type Harness } from "./harness";
+import { css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
 import { DEFAULT_DELETED, deletedFile, flush, openSection } from "./history";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
@@ -104,6 +104,18 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: section === "My day" ? "all" : "day" } });
       await h.runCommand(id);
       expect(h.$(".sx-rail-item.is-active .sx-rail-label")?.textContent).toBe(section);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Waiting for, Goals and the history sections]]
+    it.each([
+      ["Open Waiting for", "Waiting for"],
+      ["Open Goals", "Goals"],
+      ["Open recently deleted", "Recently deleted"],
+      ["Open activity", "Activity"],
+    ])("%s opens %s", async (command, section) => {
+      const h = await setup({ files: { Home: "- [ ] a" } });
+      await h.runCommand(command);
+      expect(h.$(".sx-title")?.textContent).toBe(section);
     });
 
     // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Unscheduled, Recurring and Memos]]
@@ -1521,6 +1533,46 @@ describe("main view", () => {
     });
   });
 
+  describe("keyboard shortcuts on shared boards", () => {
+    const opened = (h: Harness) => (h.$(".sx-detail .sx-detail-title") as HTMLTextAreaElement | null)?.value;
+
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Task shown on several days]]
+    it("walks once through a task shown on several day cards", async () => {
+      const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-05 📅 2026-12-06\n- [ ] last 📅 2026-12-06" } });
+      expect(h.$$(".sx-day-card .sx-task").length).toBe(3);
+      h.root.focus();
+      const seen = [];
+      for (let i = 0; i < 3; i++) {
+        await h.press("ArrowDown", {}, h.root);
+        seen.push(opened(h));
+      }
+      expect(seen).toEqual(["trip", "last", "trip"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Space on the day progress bar]]
+    it("leaves Space to a focused progress bar", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] b 📅 2026-12-05 ✅ 2026-12-05" } });
+      h.root.focus();
+      await h.press("ArrowDown", {}, h.root);
+      expect(opened(h)).toBe("a");
+      const bar = h.$(".sx-day-progress")!;
+      await h.press(" ", {}, bar);
+      expect(bar.getAttribute("aria-expanded")).toBe("true");
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-05");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Search#Focus with slash]]
+    it("shows and focuses the search box of the phone header on /", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, coarse: true, width: 400 });
+      const wrap = () => h.$(".sx-header .sx-search-wrap")!;
+      expect(css(wrap()).display).toBe("none");
+      h.root.focus();
+      await h.press("/", {}, h.root);
+      expect(css(wrap()).display).not.toBe("none");
+      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+    });
+  });
+
   describe("keyboard shortcuts with Alt", () => {
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Alt with an arrow key does not select]]
     it("moves the selected task with Alt+Down instead of selecting the next one", async () => {
@@ -1570,6 +1622,36 @@ describe("main view", () => {
       await h.press("Escape");
       await h.advance(0);
       expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes a menu only]]
+    it("ends nothing when it closes an open menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      const menu = document.body.appendChild(document.createElement("div"));
+      menu.className = "menu";
+      await settle();
+      // As Obsidian's menus do: gone on Escape before the view sees the key, and the key goes on
+      window.addEventListener("keydown", () => menu.remove(), { capture: true, once: true });
+      await h.press("Escape", {}, h.root);
+      expect(menu.isConnected).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      await h.press("Escape", {}, h.root);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape clears the search of a section]]
+    it("clears the search of Memos, Recently deleted and Activity", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", "Shixu/Memos/One.md": "1" } });
+      for (const label of ["Memos", "Recently deleted", "Activity"]) {
+        await h.click(h.railItem(label));
+        const box = () => h.$(".sx-header .sx-search") as HTMLInputElement;
+        await h.type(box(), "one");
+        await h.blur(box());
+        h.root.focus();
+        await h.press("Escape", {}, h.root);
+        expect([label, box().value]).toEqual([label, ""]);
+      }
     });
 
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape in a field]]
@@ -1880,6 +1962,14 @@ describe("main view", () => {
       expect(h.$("[data-scroll-key='col:Work']")!.scrollTop).toBe(80);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Stable scroll and focus#Another section starts at the top]]
+    it("shows another section from its top", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      h.board.scrollTop = 900;
+      await h.click(h.railItem("Unscheduled"));
+      expect(h.board.scrollTop).toBe(0);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Stable scroll and focus#Memo list and sidebar keep their scroll]]
     it("keeps the scroll positions of the memo list and the sidebar across a redraw", async () => {
       const h = await setup({
@@ -1983,6 +2073,35 @@ describe("main view", () => {
     });
   });
 
+  describe("visible keyboard focus", () => {
+    // @tg: verifies:: [[openspec:main-view#Visible keyboard focus#Focused controls]]
+    it("outlines the header's buttons, card buttons and completion circles with the keyboard focus", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 1200 });
+      for (const el of [h.$(".sx-header button.sx-btn")!, h.$(".sx-sec-add-btn")!, h.$(".sx-circle", h.row("a"))!]) {
+        expect(css(el).outlineStyle).not.toBe("solid");
+        el.focus();
+        expect(css(el).outlineStyle).toBe("solid");
+        expect(css(el).outlineWidth).toBe("2px");
+        el.blur();
+      }
+    });
+  });
+
+  describe("names of icon buttons", () => {
+    // @tg: verifies:: [[openspec:main-view#Header#Names of the date buttons]]
+    it("names ‹ and › after the day, week or month they go to", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
+      const names = () => h.$$(".sx-header button").filter((b) => /^[‹›]$/.test(text(b))).map((b) => b.getAttribute("aria-label"));
+      expect(names()).toEqual(["Previous day", "Next day"]);
+      await h.click(h.railItem("My week"));
+      expect(names()).toEqual(["Previous week", "Next week"]);
+      await h.click(h.railItem("My month"));
+      expect(names()).toEqual(["Previous month", "Next month"]);
+      await h.click(h.railItem("Schedule"));
+      expect(names()).toEqual(["Previous day", "Next day"]);
+    });
+  });
+
   describe("menu buttons for context menus", () => {
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
     it("gives sidebar entries, task rows and list headers a ⋯ button", async () => {
@@ -1990,7 +2109,7 @@ describe("main view", () => {
       expect(h.$(".sx-rail-list-item .sx-rail-more")).not.toBeNull();
       expect(h.$(".sx-rail-tags .sx-rail-item .sx-rail-more")).not.toBeNull();
       expect(h.$(".sx-task-more", h.row("a"))).not.toBeNull();
-      expect(h.$(".sx-list-sec-head .sx-col-more")).not.toBeNull();
+      expect(h.$(".sx-list-sec-head .sx-sec-more-btn")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
@@ -2009,7 +2128,6 @@ describe("main view", () => {
       const head = h.$$(".sx-col-head").find((el) => text(el).includes("Daily"))!;
       expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
       expect(h.$(".sx-sec-more-btn", head)).toBeNull();
-      expect(h.$(".sx-col-more", head)).toBeNull();
       await h.contextmenu(head);
       expect(h.menu.titles()).toEqual(["New task"]);
     });
@@ -2111,6 +2229,17 @@ describe("main view", () => {
       expect(h.$(".sx-header-add")!.getAttribute("aria-label")).toBe("New task (N, Alt+N)");
       expect(h.$(".sx-header .sx-search")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
       expect(h.$(".sx-mobile-search-btn")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Search box in the other sections]]
+    it("names only / on the search of the sections that Search tasks leaves for All", async () => {
+      const h = await setup({ files: { Home: "" }, hotkeys: { "search-tasks": ["Mod+Shift+F"] } });
+      const tips: Record<string, string | null> = {};
+      for (const label of ["Recently deleted", "Activity", "Memos", "Goals"]) {
+        await h.click(h.railItem(label));
+        tips[label] = h.$(".sx-header .sx-search")!.getAttribute("aria-label");
+      }
+      expect(tips).toEqual({ "Recently deleted": "Search (/)", Activity: "Search (/)", Memos: "Search (/)", Goals: "Search (/)" });
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey on a control without a fixed key]]
@@ -2411,5 +2540,107 @@ describe("main view: Recently deleted and Activity", () => {
     expect(h.$(".sx-header .sx-search")).not.toBeNull();
     expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
     expect(h.$(".sx-header .sx-header-add")).toBeNull();
+  });
+});
+
+describe("filter pills in the matrix", () => {
+  // @tg: verifies:: [[openspec:main-view#Filter pills#Pills in the matrix]]
+  it("shows a pill for every filter the tag selector does not show", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #x", Work: "- [ ] b #x\n- [ ] c" }, settings: { defaultSection: "matrix" } });
+    h.ctx.filters = [
+      { kind: "tag", value: "x", negated: false },
+      { kind: "list", value: "Work", negated: false },
+    ];
+    h.ctx.render();
+    expect(h.$$<HTMLSelectElement>(".sx-quad-filter-sel")[1].value).toBe("x");
+    expect(h.$$(".sx-filterbar .sx-filter-pill.is-active").map(text)).toEqual(["All", "Work ×"]);
+    expect(h.titles()).toEqual(["b"]);
+    await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+    expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+  });
+
+  // @tg: verifies:: [[openspec:matrix-board#Matrix filters#Number of matching tasks]]
+  it("counts the tasks the quadrants show", async () => {
+    const h = await setup({ files: { Work: "- [ ] work plan\n- [ ] Report" }, settings: { defaultSection: "matrix" } });
+    h.ctx.quadListFilter = "Work";
+    h.ctx.query = "work";
+    h.ctx.render();
+    expect(h.titles()).toEqual(["work plan"]);
+    expect(text(h.$(".sx-quad-match-cnt"))).toContain("1");
+  });
+});
+
+describe("nothing matches the search or filters", () => {
+  const files = { Home: "- [ ] a\n- [ ] w [waiting::Bob]\n- [ ] d 📅 2026-12-05" };
+  const empties = (h: Harness) => h.$$(".sx-empty").map((e) => text(e));
+  async function searchIn(defaultSection: string, extra: Partial<Parameters<typeof setup>[0]> = {}) {
+    const h = await setup({ files, settings: { defaultSection } as never, ...extra });
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    return h;
+  }
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Search without a match in All]]
+  it("says No matches in All", async () => {
+    expect(empties(await searchIn("all"))).toEqual(["No matches"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Boards with an empty text]]
+  it.each([["unscheduled"], ["waiting"], ["matrix"], ["recurring"]])("says No matches in %s", async (section) => {
+    const h = await setup({ files });
+    h.ctx.setSection(section as never);
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    expect(empties(h).length).toBeGreaterThan(0);
+    expect(new Set(empties(h))).toEqual(new Set(["No matches"]));
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters]]
+  it("says No matches while a quick filter or a chosen context hides everything", async () => {
+    const h = await setup({ files, settings: { defaultSection: "all", contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" }] } });
+    expect(empties(h)).toEqual([]);
+    h.ctx.quickFilter = "urgent";
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+    h.ctx.quickFilter = "all";
+    await h.ctx.setActiveContext({ kind: "context", name: "Work" });
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Filtered day of My month]]
+  it("tells a filtered day of My month from a free one", async () => {
+    const h = await searchIn("month");
+    const day = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
+    const shown = (d: string) => [text(day(d).querySelector(".sx-col-count")), text(day(d).querySelector(".sx-empty"))];
+    expect(shown("2026-12-05")).toEqual(["No matches", "No matches"]);
+    expect(shown("2026-12-06")).toEqual(["Free", "No tasks on this day"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Goals and memos]]
+  it("says No matches in Goals and Memos", async () => {
+    const h = await setup({ files: { ...files, [`${GOALS}/Ship v2.md`]: "", [`${MEMOS}/Meeting.md`]: "x" } });
+    h.ctx.setSection("goals");
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+    h.ctx.query = "";
+    h.ctx.setSection("memos");
+    h.ctx.memoQuery = "zzz";
+    h.ctx.render();
+    expect(empties(h)[0]).toBe("No matches");
+  });
+});
+
+describe("completed matches of My day", () => {
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Completed match hidden on the board]]
+  it("lists a hidden completed match under Matches in other views, unless the done list shows it", async () => {
+    const h = await setup({ files: { Home: "- [x] Pay invoice 📅 2026-12-05 ✅ 2026-12-05" } });
+    h.ctx.query = "invoice";
+    h.ctx.render();
+    await settle();
+    expect(h.$$(".sx-other-match-title").map(text)).toEqual(["Pay invoice"]);
+    await h.click(h.$(".sx-day-progress")!);
+    expect(h.$$(".sx-other-match-title")).toHaveLength(0);
   });
 });

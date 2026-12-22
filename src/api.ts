@@ -4,7 +4,7 @@
 import { isValidTag } from "./tags";
 import { addDays, fmtDate, parseDate, today } from "./parser/dates";
 import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "./entry";
-import { isUnscheduled, walkTasks, type AddTaskDefaults, type ListInfo, type TaskNode, type TaskStatus, type TaskStore } from "./store";
+import { isUnscheduled, planDate, walkTasks, type AddTaskDefaults, type ListInfo, type TaskNode, type TaskStatus, type TaskStore } from "./store";
 import { SECTION_NAMES, type Section, type SectionName } from "./view/sections";
 
 /** The status of a task as the API names it; later versions may add values */
@@ -246,10 +246,11 @@ function dateRange(v: unknown): [string, string] {
   return fail("invalid", `Malformed date filter: ${JSON.stringify(v)}`);
 }
 
-/** Whether a task's date, or its range from start date to date, covers a day of [from, to] */
+/** Whether a task's date (a deadline-only task's deadline), or its range from start date to date, covers a day of [from, to] */
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 function coversRange(t: TaskNode, [from, to]: [string, string]): boolean {
-  let start = t.startDate ?? t.due;
-  let end = t.due ?? t.startDate;
+  let start = t.startDate ?? planDate(t);
+  let end = planDate(t) ?? t.startDate;
   if (!start || !end) return false;
   if (start > end) start = end = t.due!;
   return start <= to && end >= from;

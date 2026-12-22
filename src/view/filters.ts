@@ -90,6 +90,25 @@ export function anyFilterActive(ctx: ShixuViewContext): boolean {
   return false;
 }
 
+/** Keep the list filters in step with a list that was renamed to `to`, or deleted (null) */
+// @tg: implements:: [[openspec:main-view#List filter]]
+export function followListInFilters(ctx: ShixuViewContext, from: string, to: string | null) {
+  if (ctx.quadListFilter === from) ctx.quadListFilter = to ?? "";
+  if (!ctx.filters.some((f) => f.kind === "list" && f.value === from)) return;
+  ctx.filters = ctx.filters.flatMap((f) => (f.kind !== "list" || f.value !== from ? [f] : to === null ? [] : [{ ...f, value: to }]));
+}
+
+/**
+ * What a board, card or column without tasks shows: `text`, or "No matches" while a search, a filter or the chosen
+ * context narrows the board, so that a filtered board does not read as an empty one
+ */
+// @tg: implements:: [[openspec:main-view#Nothing matches the search or filters]]
+export function emptyState(ctx: ShixuViewContext, text: string): { text: string; icon?: string } {
+  const quick = (ctx.section === "all" || ctx.section === "single-list") && ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites";
+  const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.section === "matrix" && anyFilterActive(ctx)) || !!ctx.activeChoice();
+  return narrowed ? { text: tr("history.noMatches"), icon: "search" } : { text };
+}
+
 /** Remove every filter of the current board's filter bar, the search included (except in "Statistics", which ignores it) */
 // @tg: implements:: [[openspec:main-view#Removing all filters]]
 export function clearAllFilters(ctx: ShixuViewContext) {
@@ -122,6 +141,9 @@ export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: st
       if (f.negated ? namesGoal(ctx, t, listName, f.value) : !hasGoalDeep(ctx, t, listName, f.value)) return false;
     } else if (f.kind === "tag") {
       if (f.negated ? (t.tags || []).includes(f.value) : !hasTagDeep(t, f.value)) return false;
+    } else if (!ctx.store.list(f.value)) {
+      // The list was renamed or deleted outside the view: the filter has nothing to act on
+      continue;
     } else if (f.negated) {
       if (listName === f.value) return false;
     } else {

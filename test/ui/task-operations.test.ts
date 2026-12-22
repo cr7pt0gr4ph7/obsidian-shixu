@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-operations/spec.md
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { TASKS, settle, setup, text } from "./harness";
+import { GOALS, TASKS, settle, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 
@@ -1484,6 +1484,32 @@ describe("task operations", () => {
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.file("Home")).toBe(before);
       expect(h.$(".sx-undo-btn")).toBeNull();
+    });
+  });
+
+  describe("batch bar without a selection", () => {
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Nothing selected]]
+    it("disables every action until a task is selected", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch", h.header));
+      const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".sx-batch-acts > *");
+      expect(actions()).toHaveLength(8);
+      expect(actions().filter((el) => !el.disabled)).toEqual([]);
+      await h.click(line(h.row("a")));
+      expect(actions().filter((el) => el.disabled)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Views without rows to select]]
+    it("hides the bar in the timeline and in Goals and keeps the other views' selection", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all", weekLayout: "board" } });
+      await h.click(h.button("Batch", h.header));
+      await h.click(line(h.row("a")));
+      await h.click(h.railItem("My week"));
+      expect(h.$(".sx-batchbar")).toBeNull();
+      await h.click(h.railItem("Goals"));
+      expect(h.$(".sx-batchbar")).toBeNull();
+      await h.click(h.railItem("All"));
+      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
     });
   });
 

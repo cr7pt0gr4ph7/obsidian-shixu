@@ -28,7 +28,7 @@ function availableIn(opts: { section?: Section; select?: string; batch?: string[
   return new Set(COMMANDS.filter((c) => commandAvailable(c, ctx)).map((c) => c.id));
 }
 
-const ANYWHERE = ["open-unscheduled", "open-recurring", "open-memos", "open-what-now", "search-tasks", "report-copy-weekly", "report-copy-monthly", "focus-pause", "focus-stop", "focus-last"];
+const ANYWHERE = ["open-unscheduled", "open-recurring", "open-memos", "open-waiting", "open-goals", "open-recently-deleted", "open-activity", "open-what-now", "search-tasks", "report-copy-weekly", "report-copy-monthly", "focus-pause", "focus-stop", "focus-last"];
 
 describe("command availability", () => {
   it("offers the commands available everywhere without a view, and nothing else", () => {
@@ -46,7 +46,11 @@ describe("command availability", () => {
     ["day", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout", "view-paste"]],
     ["week", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout", "view-paste"]],
     ["month", ["view-paste"]],
+    ["waiting", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
     ["memos", []],
+    ["goals", []],
+    ["deleted", []],
+    ["activity", []],
     ["stats", []],
   ] as [Section, string[]][])("in %s offers the view commands of its controls", (section, extra) => {
     const got = [...availableIn({ section })].filter((id) => id.startsWith("view-"));
@@ -73,6 +77,8 @@ describe("command availability", () => {
     ["an open task in My day", { select: "open", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
     ["a shelved task in My week", { select: "shelved", section: "week" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
     ["an open task in Recurring", { select: "open", section: "recurring" }, [...ALWAYS, "mark-failed", "move-to-list"]],
+    ["an open task in Waiting for", { select: "open", section: "waiting" }, [...ALWAYS, "mark-failed", "move-to-list"]],
+    ["an open task in Goals", { select: "open", section: "goals" }, [...ALWAYS, "mark-failed", "move-to-list"]],
     ["a subtask in My day", { select: "sub", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
     ["a subtask in My month", { select: "sub", section: "month" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
     ["the only list's task", { select: "a", lists: { Inbox: "- [ ] a" } }, [...ALWAYS, ...MOVES, "mark-failed"]],

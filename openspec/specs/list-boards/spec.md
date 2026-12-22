@@ -27,7 +27,7 @@ The list layout SHALL show one collapsible section per list in list order, with 
 "List appearance"), name, number of open tasks, a `+` button (new task in this list), a `⋯` menu and
 the list menu on right-click. Clicking the section header SHALL collapse or expand it for the session.
 While a context (or "Unassigned") is chosen, or a search, tag or quick filter (other than "All" and
-"Favorites") is active, lists without matching tasks SHALL be hidden. Each section SHALL accept dropped tasks, which move to that list.
+"Favorites") is active, lists without matching tasks SHALL be hidden, and "No matches" SHALL be shown when no list is left. Each section SHALL accept dropped tasks, which move to that list.
 
 #### Scenario: Filter hides empty lists
 - **GIVEN** only the list `Work` has important tasks

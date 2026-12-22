@@ -611,11 +611,36 @@ describe("contexts", () => {
   });
 
   describe("context menu", () => {
+    // @tg: verifies:: [[openspec:contexts#Context menu#Move with the menu]]
+    it("moves a context with Move up and Move down", async () => {
+      const ERRANDS: TaskContext = { name: "Errands", tags: [], color: "purple", icon: "layers" };
+      const h = await setup({ settings: { contexts: [WORK, HOME, ERRANDS] } });
+      const choose = async (name: string, item: string) => {
+        await h.click(contextItem(h, name).querySelector(".sx-rail-more")!);
+        await h.chooseMenu(item);
+      };
+      await choose("Errands", "Move up");
+      expect(contextLabels(h)).toEqual(["Work", "Errands", "Home"]);
+      await choose("Work", "Move down");
+      await choose("Work", "Move down");
+      expect(contextLabels(h)).toEqual(["Errands", "Home", "Work"]);
+      expect(h.saved.contexts.map((c: TaskContext) => c.name)).toEqual(["Errands", "Home", "Work"]);
+      await choose("Work", "Move down");
+      expect(contextLabels(h)).toEqual(["Errands", "Home", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context menu#No move entries in a sorted order]]
+    it("offers no move entries while the contexts are sorted", async () => {
+      const h = await setup({ settings: { contexts: [WORK, HOME], contextSort: "name" } });
+      await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
+      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
+    });
+
     // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
     it("opens the Edit context dialog with the name and tags", async () => {
       const h = await setup({ settings: { contexts: [{ ...WORK, tags: [{ tag: "work", includeSubtags: false }] }] } });
       await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
-      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
+      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Move up", "Move down", "Delete context"]);
       await h.chooseMenu("Edit context");
       expect(h.modal.titleEl.textContent).toBe("Edit context");
       expect(nameField(h).value).toBe("Work");

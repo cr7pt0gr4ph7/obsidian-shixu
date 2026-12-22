@@ -61,7 +61,7 @@ describe("list boards", () => {
       for (const head of h.$$(".sx-list-section > .sx-list-sec-head")) {
         expect(h.$(".sx-list-ic", head)).not.toBeNull();
         expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
-        expect(h.$(".sx-col-more", head)).not.toBeNull();
+        expect(h.$(".sx-sec-more-btn", head)).not.toBeNull();
       }
       expect(h.$$(".sx-list-sec-head .sx-col-name").map(text)).toEqual(["Inbox", "Work", "Home"]);
       expect(h.$$(".sx-list-sec-head .sx-col-count").map(text)).toEqual(["2", "1", "1"]);
@@ -89,7 +89,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#List layout#Section menu]]
     it("opens the list menu from ⋯ and from a right-click on the header", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
-      await h.click(h.$(".sx-col-more", head(h, "Home"))!);
+      await h.click(h.$(".sx-sec-more-btn", head(h, "Home"))!);
       await h.chooseMenu("Rename list");
       expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Home");
       h.modal.close();
@@ -193,7 +193,7 @@ describe("list boards", () => {
         expect(text(h.$(".sx-col-name", head))).toBe(name);
         expect(text(h.$(".sx-col-count", head))).toBe(count);
         expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
-        expect(h.$(".sx-col-more", head)).not.toBeNull();
+        expect(h.$(".sx-sec-more-btn", head)).not.toBeNull();
       }
       expect(text(cols[cols.length - 1])).toBe("New list");
     });
@@ -205,7 +205,7 @@ describe("list boards", () => {
       await h.contextmenu(head);
       expect(h.menu.titles()[0]).toBe("New task");
       expect(h.menu.titles()).toContain("Rename list");
-      await h.click(h.$(".sx-col-more", head)!);
+      await h.click(h.$(".sx-sec-more-btn", head)!);
       expect(h.menu.titles()).toContain("Rename list");
     });
 

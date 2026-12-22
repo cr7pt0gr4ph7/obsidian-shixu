@@ -69,6 +69,10 @@
     color: #f8fafc;
     border-bottom-color: rgba(255, 255, 255, 0.07) !important;
   }
+  &:focus,
+  .theme-dark &:focus {
+    border-bottom-color: var(--sx-primary) !important;
+  }
 }
 
 @include phone {
@@ -191,6 +195,9 @@
     height: 40px !important;
     padding: 0 11px !important;
     font-size: 14px !important;
+    &[type="date"] {
+      padding-inline: $date-icon-room 4px !important;
+    }
   }
 }
 

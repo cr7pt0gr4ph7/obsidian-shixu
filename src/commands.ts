@@ -11,7 +11,7 @@ import type { ListInfo, TaskNode, TaskStore } from "./store";
 import type { ShixuViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
 import { ListPickerModal } from "./view/modals/listPicker";
-import { adjacentSection, type Section } from "./view/sections";
+import { adjacentSection, isHistorySection, type Section } from "./view/sections";
 import {
   batchCanShelve,
   batchComplete,
@@ -130,6 +130,10 @@ export const COMMANDS: readonly CommandDef[] = [
   openSection("open-unscheduled", () => tr("command.openUnscheduled"), "unscheduled"),
   openSection("open-recurring", () => tr("command.openRecurring"), "recurring"),
   openSection("open-memos", () => tr("command.openMemos"), "memos"),
+  openSection("open-waiting", () => tr("command.openWaiting"), "waiting"),
+  openSection("open-goals", () => tr("command.openGoals"), "goals"),
+  openSection("open-recently-deleted", () => tr("command.openRecentlyDeleted"), "deleted"),
+  openSection("open-activity", () => tr("command.openActivity"), "activity"),
   {
     scope: "anywhere",
     id: "open-what-now",
@@ -148,8 +152,9 @@ export const COMMANDS: readonly CommandDef[] = [
     async run(host) {
       const view = await host.activate();
       if (!view) return;
-      // "Memos", "Goals" and "Statistics" have no task search
-      if (view.ctx.section === "memos" || view.ctx.section === "goals" || view.ctx.section === "stats") view.ctx.setSection("all");
+      // "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" have no task search
+      const s = view.ctx.section;
+      if (s === "memos" || s === "goals" || s === "stats" || isHistorySection(s)) view.ctx.setSection("all");
       focusSearch(view.ctx);
     },
   },

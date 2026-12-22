@@ -16,6 +16,7 @@
   import { matchesQuery } from "../filters";
 
   // @tg: implements:: [[openspec:recurring-board#Recurring board]]
+  // @tg: implements:: [[openspec:recurring-board#Dragging in Recurring]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const buckets = $derived.by(() => {

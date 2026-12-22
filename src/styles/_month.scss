@@ -265,16 +265,22 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-right: 4px;
-  padding-bottom: 120px;
+  // Reaches into the gap at its left and the board's padding at its right, so that its edges don't cut off the shadows
+  // of the day cards
+  margin: 0 calc(var(--scrollbar-width) - 20px) 0 -16px;
+  padding: 0 calc(24px - var(--scrollbar-width)) 120px 16px;
   @include view-phone {
+    margin: 0 !important;
     overflow: visible !important;
     flex: 1 !important;
     min-height: 0 !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    // The cards are as wide as the calendar above: the room for their shadows is outside, and a scrollbar takes none
+    margin-inline: -2px;
     padding: 2px 2px 96px !important;
+    scrollbar-width: none;
     position: relative;
   }
 }

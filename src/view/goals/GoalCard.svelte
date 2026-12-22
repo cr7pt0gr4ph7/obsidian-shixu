@@ -7,8 +7,9 @@
   import type { GoalFigures, WorkItem } from "../../goalStats";
   import { listColorClass, listColorVar } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
-  import { taskMeta } from "../task/row";
+  import { icon, longPress, tooltip } from "../attach";
+  import { isPopping, toggleFromCircle } from "../task/checkPop";
+  import { openTaskMenu, taskMeta } from "../task/row";
   import { extendGoal, newTaskForGoal, openGoalMenu, openGoalNote, setGoalState } from "./actions";
 
   // @tg: implements:: [[openspec:goals#Goal card]]
@@ -45,7 +46,15 @@
 
   function complete(ev: MouseEvent, item: WorkItem) {
     ev.stopPropagation();
-    void ctx.store.toggle(item.task.id);
+    void toggleFromCircle(ctx, item.task.id, (ev.currentTarget as HTMLElement).closest<HTMLElement>(".sx-goal-task") ?? undefined);
+  }
+
+  // The rows have the task's menu; the goal's is on the rest of the card
+  // @tg: implements:: [[openspec:goals#Next tasks of a goal]]
+  function openItemMenu(ev: MouseEvent, item: WorkItem) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openTaskMenu(ctx, ev, item.task, item.list);
   }
 
   // @tg: implements:: [[openspec:goals#Open a goal's tasks]]
@@ -60,7 +69,7 @@
     ctx.setSection("single-list");
   }
 
-  // A long press (500 ms) opens the goal menu on touch devices; moving the finger cancels it
+  // A long press (500 ms) opens the goal menu on touch devices, except on a task row, which has its own; moving the finger cancels it
   // @tg: implements:: [[openspec:goals#Goals section on phones]]
   let lpTimer: number | null = null;
   let lpX = 0;
@@ -70,7 +79,7 @@
     lpTimer = null;
   }
   function ontouchstart(ev: TouchEvent) {
-    if (ev.touches.length !== 1) return;
+    if (ev.touches.length !== 1 || (ev.target as HTMLElement).closest(".sx-goal-task")) return;
     lpX = ev.touches[0].clientX;
     lpY = ev.touches[0].clientY;
     lpTimer = window.setTimeout(() => {
@@ -146,18 +155,26 @@
         {#each shown as item (item.task.id)}
           {@const meta = taskMeta(item.task)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="sx-task sx-goal-task" data-id={item.task.id}>
+          <div
+            class="sx-task sx-goal-task"
+            data-id={item.task.id}
+            oncontextmenu={(ev) => openItemMenu(ev, item)}
+            {@attach longPress((pos) => openTaskMenu(ctx, pos, item.task, item.list))}
+          >
             <div class="sx-task-line" onclick={() => openItem(item)}>
               <button
                 class="sx-circle {listColorClass(ctx.store.colorOf(item.list.name))}"
+                class:is-popping={isPopping(item.task.id)}
                 style:--sx-c={listColorVar(ctx.store.colorOf(item.list.name))}
                 aria-label={tr("common.complete")}
                 onclick={(ev) => complete(ev, item)}
-              ></button>
+              >{isPopping(item.task.id) ? "✓" : ""}</button>
               <div class="sx-task-text"><div class="sx-task-title"><span class="sx-title-text">{item.task.title}</span></div></div>
               <div class="sx-task-meta">
                 {#if meta.date}<span class={meta.date.cls}>{meta.date.text}</span>{/if}<span class="sx-task-list">{item.list.name}</span>
               </div>
+              <!-- svelte-ignore a11y_consider_explicit_label -->
+              <button class="sx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openItemMenu(ev, item)}></button>
             </div>
           </div>
         {/each}

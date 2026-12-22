@@ -31,10 +31,16 @@
   align-items: center;
   gap: 10px;
   padding: 11px 20px;
+  // As high as with buttons, also in "Statistics", which has none
+  min-height: 51px;
   flex-wrap: wrap;
   background: rgba(245, 245, 247, 0.80);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  // The backdrop filter makes the header a stacking context: without a z-index, the search box of the phone header and
+  // the list below the search box would lie under the board. Above the detail drawer (480), below the sidebar drawer
+  position: relative;
+  z-index: 485;
   border-bottom: 1px solid rgba(0, 0, 0, 0.055);
   .theme-dark & {
     background: rgba(20, 21, 24, 0.80);
@@ -135,7 +141,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 7px 20px 2px;
+  // The filter icon at the start hangs into the left padding, so that wrapped lines start below the first pill
+  padding: 7px 20px 2px 50px;
   flex-wrap: wrap;
   background: rgba(245, 245, 247, 0.72);
   backdrop-filter: blur(12px);
@@ -145,7 +152,7 @@
     background: rgba(20, 21, 24, 0.72);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
-  @include phone {
+  @include view-phone {
     // The filter bar likewise supports smooth single-row horizontal scrolling
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -211,7 +218,10 @@
   height: 24px;
   min-height: 24px;
   padding: 0;
-  margin: 0 2px 0 0;
+  margin: 0 2px 0 -30px;
+  @include phone {
+    margin-left: 0;
+  }
   background: transparent;
   box-shadow: none;
   color: var(--text-faint);
@@ -317,7 +327,13 @@
   margin: 0;
   flex: 0 0 17px;
   cursor: pointer;
-  accent-color: var(--sx-primary);
+}
+
+// Obsidian draws checkboxes itself and fills them with `--checkbox-color`, its own accent color by default. The rows'
+// batch checkboxes have a setting for their color (below)
+.sx-root input[type="checkbox"]:not(.sx-batch-chk) {
+  --checkbox-color: var(--sx-primary);
+  --checkbox-color-hover: var(--sx-primary-hover);
 }
 
 // A row checkbox is drawn in its task's list color, like the completion circle it replaces (a failed task's in
@@ -462,6 +478,13 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
+  // Not as wide as the longest list or goal name, and not wider than the bar
+  select {
+    max-width: min(160px, 100%);
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
 }
 
 .sx-root button.sx-filter-reset {
@@ -676,4 +699,18 @@
   white-space: nowrap;
   color: var(--sx-primary);
   background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+}
+
+// In a narrow card header the chip gives way before the card's name, and both before the buttons
+.sx-root :is(.sx-list-sec-head, .sx-col-head):has(> .sx-batch-chip) > .sx-col-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sx-root :is(.sx-list-sec-head, .sx-col-head, .sx-day-card-head) > .sx-batch-chip {
+  flex: 0 99999 auto;
+  min-width: 24px;
+  margin-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

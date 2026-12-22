@@ -84,6 +84,13 @@ describe("task lists", () => {
       expect(listLabels(h)).toEqual(["C", "A", "B"]);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#List order#Drag a list down]]
+    it("places a list dragged down after the one it is dropped on", async () => {
+      const h = await setup({ files: { A: "", B: "", C: "" }, settings: ALL });
+      await h.drag(railEntry(h, "A"), railEntry(h, "B"));
+      expect(listLabels(h)).toEqual(["B", "A", "C"]);
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List order]]
     it("puts lists missing from the saved order after it by name and moves lists with the menu", async () => {
       const h = await setup({ files: { A: "", B: "", C: "", D: "" }, settings: { ...ALL, listOrder: ["C", "A"] } });
@@ -180,6 +187,46 @@ describe("task lists", () => {
       await prompt(h, "Private/Home");
       expect(h.notices.at(-1)).toBe('A list named "Private/Home" already exists');
       expect(h.vault.has(`${TASKS}/Work.md`)).toBe(true);
+    });
+  });
+
+  describe("filters on a renamed or deleted list", () => {
+    const files = { Home: "- [ ] h 📅 2026-12-05", Work: "- [ ] w 📅 2026-12-05" };
+    const pills = (h: Harness) => h.$$(".sx-filterbar .sx-filter-pill.is-active").map(text);
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list renamed]]
+    it("renames the list filter with the list", async () => {
+      const h = await setup({ files, settings: { daySpan: 1 } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.render();
+      await listMenu(h, "Work", "Rename list");
+      await prompt(h, "Job");
+      expect(pills(h)).toEqual(["Job ×"]);
+      expect(h.titles()).toEqual(["w"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list deleted]]
+    it("drops the filters of a deleted list", async () => {
+      const h = await setup({ files, settings: { defaultSection: "matrix" } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.quadListFilter = "Work";
+      h.ctx.render();
+      await listMenu(h, "Work", "Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.ctx.quadListFilter).toBe("");
+      expect(h.titles()).toEqual(["h"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list gone from the vault]]
+    it("ignores a filter on a list that no longer exists", async () => {
+      const h = await setup({ files, settings: { daySpan: 1 } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.render();
+      expect(h.titles()).toEqual(["w"]);
+      await h.store.renameList("Work", "Job");
+      h.ctx.render();
+      expect(h.titles().sort()).toEqual(["h", "w"]);
     });
   });
 
@@ -612,7 +659,7 @@ describe("task lists", () => {
       const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
-      await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-col-more")!);
+      await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-sec-more-btn")!);
       expect(h.menu.titles()).toEqual(expected);
       await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
       expect(h.menu.titles()).toEqual(expected);

@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/what-now/spec.md (the "What now?" screen), and the parts of main-view, mobile, commands
 // and settings it changes. Today is Tuesday 2026-12-22, 10:00, unless a test says otherwise.
 import { describe, expect, it } from "vitest";
-import { Harness, SetupOptions, setup, text } from "./harness";
+import { css, Harness, SetupOptions, setup, text } from "./harness";
 
 const NOW = "2026-12-22T10:00";
 const PHONE = { coarse: true, width: 400 };
@@ -97,7 +97,7 @@ describe("what now", () => {
   describe("the screen", () => {
     // @tg: verifies:: [[openspec:what-now#What now screen#One task and nothing else]]
     it("shows one task with its reason and buttons, and nothing of the board", async () => {
-      const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
+      const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" }, { width: 1200 });
       await openScreen(h);
       expect(title(h)).toBe("Report");
       expect(why(h)).toBe("Important");
@@ -107,6 +107,7 @@ describe("what now", () => {
       expect(h.byText(".sx-whatnow button", "Close")).toBeTruthy();
       // The screen covers the sidebar, the header and the board: none of them is part of it, and it names no count
       expect(screen(h)!.querySelector(".sx-rail, .sx-header, .sx-task")).toBeNull();
+      expect(Number(css(screen(h)!).zIndex)).toBeGreaterThan(Number(css(h.$(".sx-header")!).zIndex));
       expect(text(screen(h))).not.toContain("Tidy desk");
       expect(text(screen(h))).not.toMatch(/\d+ tasks?/);
     });

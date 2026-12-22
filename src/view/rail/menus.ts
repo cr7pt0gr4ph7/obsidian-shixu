@@ -4,11 +4,12 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { ConfirmModal } from "../modals/confirm";
 import { ContextModal } from "../modals/context";
-import { deleteContext } from "../../contexts";
+import { deleteContext, moveContext } from "../../contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
+import { followListInFilters } from "../filters";
 import { pasteFromClipboard } from "../task/clipboard";
 import { menuShortcut } from "../widgets";
 
@@ -44,7 +45,7 @@ export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo)
         confirmText: tr("common.delete"),
         danger: true,
         onConfirm: async () => {
-          await ctx.store.deleteList(l.name);
+          if (await ctx.store.deleteList(l.name)) followListInFilters(ctx, l.name, null);
           if (ctx.activeListName === l.name) {
             ctx.activeListName = null;
             ctx.section = "all";
@@ -83,9 +84,8 @@ function promptRenameList(ctx: ShixuViewContext, oldName: string) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
-      await ctx.store.renameList(oldName, name);
+      if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
       if (ctx.activeListName === oldName) ctx.activeListName = name;
-      if (ctx.quadListFilter === oldName) ctx.quadListFilter = name;
       if (ctx.lastAddList === oldName) ctx.lastAddList = name;
       new Notice(tr("view.renamedTo", { name }));
     },
@@ -120,6 +120,19 @@ export function openContextDialog(ctx: ShixuViewContext, name: string | null) {
 export function openContextMenu(ctx: ShixuViewContext, ev: MouseEvent, name: string) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
+  // As in the menu of a list, but only while the contexts are shown in the order these change
+  if ((ctx.store.getSettings().contextSort ?? "manual") === "manual") {
+    const move = async (delta: number) => {
+      const s = ctx.store.getSettings();
+      const to = s.contexts[s.contexts.findIndex((c) => c.name === name) + delta];
+      if (!to) return;
+      moveContext(s, name, to.name);
+      await ctx.saveSettings();
+      ctx.refresh();
+    };
+    menu.addItem((m) => m.setTitle(tr("view.moveUp")).setIcon("arrow-up").onClick(() => void move(-1)));
+    menu.addItem((m) => m.setTitle(tr("view.moveDown")).setIcon("arrow-down").onClick(() => void move(1)));
+  }
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("view.deleteContext")).setIcon("trash-2").onClick(() => {

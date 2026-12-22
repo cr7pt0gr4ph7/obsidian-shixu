@@ -169,7 +169,7 @@
   color: var(--sx-primary);
 }
 
-@include phone {
+@include view-phone {
   .sx-memo-side .sx-rail-item {
     white-space: nowrap;
   }
@@ -447,17 +447,6 @@
 }
 
 .sx-rail-list-item {
-  position: relative;
-  &.is-drop-before::before {
-    content: "";
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    top: -1px;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--sx-primary);
-  }
   &.is-drag-over {
     background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
     color: var(--sx-primary);
@@ -823,9 +812,14 @@
   }
 }
 
-// "My contexts": a dragged context shows where it will land, above the entry when moved up, below it when moved down
+// "My lists" and "My contexts": a line shows where the dragged entry will land, above the entry under the pointer when
+// moved up, below it when moved down
+.sx-rail-list-item,
 .sx-rail-context-item {
   position: relative;
+  &.is-dragging {
+    opacity: 0.4;
+  }
   &.is-drop-before::before,
   &.is-drop-after::after {
     content: "";
