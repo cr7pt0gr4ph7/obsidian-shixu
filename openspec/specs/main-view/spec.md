@@ -13,7 +13,8 @@ rollover and how the view keeps scroll and focus when it updates.
 The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Shixu view, and
 commands that open it on a given section: "Open My day", "Open All tasks", "Open Eisenhower
 matrix", "Open My week", "Open My month", "Open schedule timeline", "Open statistics & review",
-"Open Unscheduled", "Open Recurring" and "Open Memos".
+"Open Unscheduled", "Open Recurring", "Open Memos", "Open Waiting for", "Open Goals", "Open recently
+deleted" and "Open activity".
 Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
 active, focused tab, so that keys such as Escape act on it.
 
@@ -38,6 +39,10 @@ the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL o
 #### Scenario: Commands for Unscheduled, Recurring and Memos
 - **WHEN** the user runs "Open Unscheduled", "Open Recurring" or "Open Memos"
 - **THEN** the Shixu view shows "Unscheduled", "Recurring" or "Memos", respectively
+
+#### Scenario: Commands for Waiting for, Goals and the history sections
+- **WHEN** the user runs "Open Waiting for", "Open Goals", "Open recently deleted" or "Open activity"
+- **THEN** the Shixu view shows "Waiting for", "Goals", "Recently deleted" or "Activity", respectively
 
 #### Scenario: Only one view
 - **GIVEN** the Shixu view is open in a tab
@@ -998,7 +1003,8 @@ mouse button. The button MAY be shown only on hover or focus where the item is o
 entries, task rows, timed tasks). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
 The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
-since their menu also holds "Paste" (see task-clipboard "Clipboard controls"). On phones, where long-press is the gesture, row buttons MAY be hidden.
+since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
+timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
 - **THEN** sidebar lists and tags, task rows, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu

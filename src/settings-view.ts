@@ -299,6 +299,7 @@ export class ShixuSettingTab extends PluginSettingTab {
                 month: tr("common.myMonth"),
                 unscheduled: tr("common.unscheduled"),
                 recurring: tr("common.recurring"),
+                waiting: tr("view.waitingFor"),
                 memos: tr("common.memos"),
                 goals: tr("goals.goals"),
                 stats: tr("common.statistics"),

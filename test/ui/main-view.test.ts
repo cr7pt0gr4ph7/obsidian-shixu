@@ -106,6 +106,18 @@ describe("main view", () => {
       expect(h.$(".sx-rail-item.is-active .sx-rail-label")?.textContent).toBe(section);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Waiting for, Goals and the history sections]]
+    it.each([
+      ["Open Waiting for", "Waiting for"],
+      ["Open Goals", "Goals"],
+      ["Open recently deleted", "Recently deleted"],
+      ["Open activity", "Activity"],
+    ])("%s opens %s", async (command, section) => {
+      const h = await setup({ files: { Home: "- [ ] a" } });
+      await h.runCommand(command);
+      expect(h.$(".sx-title")?.textContent).toBe(section);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Unscheduled, Recurring and Memos]]
     it.each([
       ["Open Unscheduled", "Unscheduled"],

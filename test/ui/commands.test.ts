@@ -715,3 +715,21 @@ describe("commands", () => {
     });
   });
 });
+
+describe("search and paste in the history sections", () => {
+  // @tg: verifies:: [[openspec:commands#Search tasks command#In Recently deleted]]
+  it.each(["Recently deleted", "Activity"])("Search tasks switches from %s to All", async (section) => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.click(h.railItem(section));
+    await h.runCommand("Search tasks");
+    expect(h.$(".sx-title")?.textContent).toBe("All");
+    expect(document.activeElement?.classList).toContain("sx-search");
+  });
+
+  // @tg: verifies:: [[openspec:commands#View commands#Recently deleted and Activity]]
+  it.each(["Recently deleted", "Activity"])("offers no batch, hide completed or paste command in %s", async (section) => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.click(h.railItem(section));
+    for (const id of ["view-toggle-batch-mode", "view-toggle-hide-completed", "view-paste"]) expect(h.available(id)).toBe(false);
+  });
+});

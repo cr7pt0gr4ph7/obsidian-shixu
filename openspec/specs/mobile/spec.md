@@ -86,7 +86,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 
 The `⋯` button SHALL open a menu with the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Board
-layout" or "List layout" ("My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
+layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
@@ -114,6 +114,11 @@ batch mode nor the groups entry.
 - **GIVEN** "All" is shown on a phone
 - **WHEN** the user chooses "Batch edit" in `⋯`
 - **THEN** batch mode starts, and the menu then offers "Exit batch mode"
+
+#### Scenario: Board layout of All from the menu
+- **GIVEN** "All" is shown in the list layout on a phone
+- **WHEN** the user chooses "Board layout" in `⋯`
+- **THEN** the kanban layout is shown, and the menu then offers "List layout"
 
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone

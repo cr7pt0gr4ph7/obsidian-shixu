@@ -29,6 +29,10 @@ working.
 | `open-unscheduled` | Open Unscheduled |
 | `open-recurring` | Open Recurring |
 | `open-memos` | Open Memos |
+| `open-waiting` | Open Waiting for |
+| `open-goals` | Open Goals |
+| `open-recently-deleted` | Open recently deleted |
+| `open-activity` | Open activity |
 | `quick-add` | Quick add task |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
@@ -126,7 +130,7 @@ bound hotkeys to commands.
 
 "Search tasks" SHALL open the Shixu view as the section commands do and focus the header's search
 box with its text selected; in the phone layout it SHALL open the search first. The shown section
-SHALL stay, except in "Memos", "Goals" and "Statistics", which have no task search: there the view SHALL
+SHALL stay, except in "Memos", "Goals", "Statistics", "Recently deleted" and "Activity", which have no task search: there the view SHALL
 switch to "All".
 
 #### Scenario: Search from a note
@@ -138,6 +142,11 @@ switch to "All".
 - **GIVEN** no Shixu view is open and "Default view" is "My day"
 - **WHEN** the user runs "Search tasks"
 - **THEN** the view opens on "My day" with the focus in the search box
+
+#### Scenario: In Recently deleted
+- **GIVEN** the Shixu view shows "Recently deleted", whose search box looks through the deleted tasks
+- **WHEN** the user runs "Search tasks"
+- **THEN** the view shows "All" with the focus in the search box
 
 #### Scenario: In Statistics
 - **GIVEN** the Shixu view shows "Statistics", which has no search box
@@ -172,8 +181,9 @@ While the Shixu view is the active tab, these commands SHALL act like the contro
 completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch between list and board
 layout" like the layout switch of "All"; "Undo last change" like the "Undo" button; "Toggle
 sidebar" as sidebar "Hiding the sidebar" describes. A command whose control the shown section does
-not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals" and "Statistics",
-"Toggle batch mode" in "My month", "Schedule", "Memos", "Goals" and "Statistics", "Switch between list and
+not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals", "Statistics",
+"Recently deleted" and "Activity", "Toggle batch mode" in these sections, in "Schedule" and in the board layout of "My day"
+and "My week", "Switch between list and
 board layout" outside "All", and "Undo last change" while there is nothing to undo.
 
 #### Scenario: New task with section defaults
@@ -207,6 +217,10 @@ board layout" outside "All", and "Undo last change" while there is nothing to un
 - **GIVEN** the user just deleted the task `Pay rent`
 - **WHEN** the user runs "Undo last change"
 - **THEN** `Pay rent` is restored
+
+#### Scenario: Recently deleted and Activity
+- **GIVEN** "Recently deleted" or "Activity" is shown
+- **THEN** the command palette offers none of "Toggle hide completed", "Toggle batch mode" and "Paste tasks"
 
 #### Scenario: Controls the section lacks
 - **GIVEN** "Statistics" is shown and nothing can be undone
@@ -380,7 +394,7 @@ press of Alt+↑ and Alt+↓ does (see task-operations "Moving tasks with the ke
 "Changing priority with the keyboard"), for the selected task or, in batch mode, for the ticked
 tasks, with batch mode kept. They SHALL be available for an open selected task on boards where the
 keys move it (a subtask on every board), and in batch mode on boards where the keys move tasks; not
-in "Recurring", "My month" and "Schedule" except for a selected subtask. "Cut selected tasks" and
+in "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week" except for a selected subtask. "Cut selected tasks" and
 "Copy selected tasks" SHALL do what "Cut" and "Copy" in the task menu do (see task-clipboard
 "Clipboard controls"), for the selected task or the ticked tasks. "Paste tasks" SHALL paste as the
 paste key does (see task-clipboard "Paste target"), reading the clipboard as a menu entry does, and

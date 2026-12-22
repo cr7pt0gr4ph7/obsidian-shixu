@@ -327,6 +327,17 @@ describe("mobile", () => {
       expect(h.$(".sx-batchbar")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout of All from the menu]]
+    it("switches the layout of All from the menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Board layout");
+      expect(h.$(".sx-col")).not.toBeNull();
+      expect(h.saved.boardLayout).toBe("kanban");
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("List layout");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day from the menu]]
     it("opens the timetable preview from ⋯ in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule" } });
