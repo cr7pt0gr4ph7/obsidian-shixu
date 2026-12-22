@@ -195,7 +195,7 @@ set on the pasted tasks what a drop there sets:
 Everything else SHALL stay as it is. A new task that the target gives no list SHALL go to the list
 of the task it was copied from, while that is known, and otherwise to the list "New task" would
 preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "Activity" tasks SHALL NOT be pasted: the notice
-"Tasks can't be pasted here" SHALL be shown.
+"Tasks can't be pasted here" SHALL be shown, and task menus there SHALL NOT offer "Paste".
 
 #### Scenario: Paste into a day
 - **GIVEN** today is 2026-12-18, "My day" shows a task b on 2026-12-19, and the user cut the task a of the list `Work` dated 2026-12-18
@@ -256,6 +256,10 @@ preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "
 - **GIVEN** "Goals", "Recently deleted" or "Activity" is shown and the user copied a task
 - **WHEN** the user presses Ctrl+V
 - **THEN** nothing changes and the notice "Tasks can't be pasted here" is shown
+
+#### Scenario: No Paste in task menus without a target
+- **WHEN** the user opens the menu of a task in "Recurring" or "Goals"
+- **THEN** it offers "Cut" and "Copy", but no "Paste"
 
 #### Scenario: Board without a target
 - **GIVEN** "Recurring" is shown and the user copied a task

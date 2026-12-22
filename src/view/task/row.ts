@@ -31,7 +31,7 @@ import {
 import { isWaiting } from "../../dependencies";
 import { BlockedByModal, WaitingForModal } from "../modals/dependencies";
 import { samePerson } from "./waiting";
-import { copyToClipboard, pasteFromClipboard } from "./clipboard";
+import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./clipboard";
 import { menuMoves, moveSelection } from "./keyMove";
 import { menuShortcut } from "../widgets";
 import { TextPromptModal } from "../modals/prompt";
@@ -351,5 +351,7 @@ export function addViewMenuItems(ctx: ShixuViewContext, menu: Menu, t: TaskNode)
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
+  if (canPasteHere(ctx)) {
+    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
+  }
 }
