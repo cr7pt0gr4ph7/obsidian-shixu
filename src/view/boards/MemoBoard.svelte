@@ -4,6 +4,7 @@
   import { fmtDate, humanDate } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { icon } from "../attach";
+  import { isCoarsePointer } from "../mobile";
   import type { ShixuViewContext } from "../context.svelte";
   import Empty from "../Empty.svelte";
   import { matchesName, parseQuery, withoutErrors } from "../../query";
@@ -32,6 +33,8 @@
   });
 
   let dragOver: string | null = $state(null);
+  /** Path of the memo being dragged */
+  let dragging: string | null = $state(null);
 
   async function selectCategory(value: string | null) {
     await flushMemo(ctx);
@@ -111,11 +114,14 @@
       <div
         class="sx-memo-item"
         class:is-selected={ctx.selectedMemo === f.path}
-        draggable="true"
+        class:is-dragging={dragging === f.path}
+        draggable={isCoarsePointer() ? undefined : "true"}
         ondragstart={(ev) => {
           ev.dataTransfer?.setData("text/shixu-memo", f.path);
           if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+          dragging = f.path;
         }}
+        ondragend={() => (dragging = null)}
         onclick={() => void selectMemo(f)}
       >
         <div class="sx-memo-title">{f.basename}</div>

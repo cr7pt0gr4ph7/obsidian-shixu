@@ -101,7 +101,7 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 tasks, a pin button and a `⋯` menu button (both shown on hover; a pinned entry always shows its pin).
 Clicking a list SHALL show it; clicking its icon SHALL open "List appearance"; right-click or `⋯`
 SHALL open the list menu. In the manual order (see "List and tag sort order") lists SHALL be
-draggable to reorder them, and tasks dropped on a list SHALL move to it. The group header SHALL
+draggable to reorder them (not on touch devices, see mobile "Touch gestures"), and tasks dropped on a list SHALL move to it. The group header SHALL
 have buttons for search, tree display, the sort order and "New list".
 
 #### Scenario: Open a list

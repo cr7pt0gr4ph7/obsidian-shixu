@@ -63,13 +63,20 @@ creating a file. The file and its folder SHALL be created when the first task is
 
 Lists SHALL be ordered by the saved list order; lists not in it SHALL follow, sorted by name. The
 user SHALL be able to reorder lists by dragging them in the sidebar or by dragging kanban column
-headers onto another list, and with the list menu items "Move up / left" and "Move down / right".
+headers onto another list, and with the list menu items "Move up / left" and "Move down / right". A
+dropped list SHALL take the place of the one it is dropped on: before it when moved up, after it when
+moved down (see task-rows "Drop indicators" for the line shown there).
 The new order SHALL be saved in the settings.
 
 #### Scenario: Drag a list in the sidebar
 - **GIVEN** the lists are ordered A, B, C
 - **WHEN** the user drags C onto A in the sidebar
 - **THEN** the order becomes C, A, B and is kept after a restart
+
+#### Scenario: Drag a list down
+- **GIVEN** the lists are ordered A, B, C
+- **WHEN** the user drags A onto B in the sidebar
+- **THEN** the order becomes B, A, C
 
 #### Scenario: Lists not in the saved order
 - **GIVEN** the saved list order is `Work`, `Home` and the lists `Zoo` and `Errands` are not in it

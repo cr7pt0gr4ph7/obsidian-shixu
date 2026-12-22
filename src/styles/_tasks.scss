@@ -3,7 +3,8 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-task.is-dragging {
+// Its content only: over the row itself the line above it is shown at full strength
+.sx-task.is-dragging > * {
   opacity: 0.4;
 }
 
@@ -19,7 +20,7 @@
     left: 8px;
     right: 8px;
     top: -2px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -35,7 +36,7 @@
     left: 8px;
     right: 8px;
     bottom: -2px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -51,7 +52,7 @@
     left: 16px;
     right: 16px;
     top: 4px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -592,7 +593,7 @@ $task-two-rows-max: 480px;
     left: 8px;
     right: 8px;
     top: 0;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -858,6 +859,26 @@ $task-two-rows-max: 480px;
   @include card-surface;
   &.is-drag-over {
     @include drop-highlight;
+  }
+  // A dragged list lands before or after this one: a line in the middle of the gap, outside the clipped card. The tinted
+  // heading shows which section is meant while its far edge is scrolled out of view
+  &.is-drop-before,
+  &.is-drop-after {
+    position: relative;
+    overflow: visible;
+    > .sx-list-sec-head {
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+      background: color-mix(in srgb, var(--sx-primary) 10%, var(--sx-card));
+    }
+  }
+  &.is-drop-before::before {
+    @include drop-line;
+    top: -10px;
+  }
+  &.is-drop-after::after {
+    @include drop-line;
+    bottom: -10px;
   }
   .theme-dark & {
     @include card-surface-dark;

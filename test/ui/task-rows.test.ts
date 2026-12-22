@@ -909,6 +909,64 @@ describe("task rows", () => {
       expect(marks(h)).toEqual([]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#List dragged down]]
+    it("shows the line of a dragged list on the side it lands on", async () => {
+      const h = await setup({ files: { A: "", B: "", C: "" }, settings: { listOrder: ["A", "B", "C"] } });
+      const side = (name: string) => [...h.railItem(name).classList].filter((c) => c.startsWith("is-drop-"));
+      const order = () => h.railLabels(".sx-rail-lists .sx-rail-item");
+      let drag = await h.dragAcross(h.railItem("A"), h.railItem("B"), h.railItem("C"));
+      expect(h.railItem("A").classList).toContain("is-dragging");
+      expect([side("B"), side("C")]).toEqual([[], ["is-drop-after"]]);
+      await drag.drop();
+      expect(order()).toEqual(["B", "C", "A"]);
+      expect(side("C")).toEqual([]);
+      drag = await h.dragAcross(h.railItem("A"), h.railItem("B"));
+      expect(side("B")).toEqual(["is-drop-before"]);
+      // Onto the entry's own label the line stays
+      await drag.cancel();
+      drag = await h.dragAcross(h.railItem("A"), h.railItem("B"), h.$(".sx-rail-label", h.railItem("B"))!);
+      expect(side("B")).toEqual(["is-drop-before"]);
+      await drag.drop();
+      expect(order()).toEqual(["A", "B", "C"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Side of a column or section]]
+    it("shows a line beside the column or section a dragged list lands next to", async () => {
+      const files = { A: "", B: "", C: "" };
+      const kanban = await setup({ files, settings: { defaultSection: "all", boardLayout: "kanban" } });
+      const col = (n: string) => kanban.$(`.sx-col[data-list='${n}']`)!;
+      const head = (n: string) => col(n).querySelector(".sx-col-head")!;
+      let drag = await kanban.dragAcross(head("A"), col("B"));
+      expect(marks(kanban)).toEqual(["B:is-drop-after"]);
+      await drag.cancel();
+      expect(marks(kanban)).toEqual([]);
+      drag = await kanban.dragAcross(head("C"), col("B"));
+      expect(marks(kanban)).toEqual(["B:is-drop-before"]);
+      await drag.drop();
+      expect(kanban.$$(".sx-col[data-list]").map((c) => c.dataset.list)).toEqual(["A", "C", "B"]);
+
+      const list = await setup({ files, settings: { defaultSection: "all" } });
+      const section = list.$(".sx-list-section[data-list='B']")!;
+      drag = await list.dragAcross(list.railItem("A"), section);
+      expect(marks(list)).toEqual(["B:is-drop-after"]);
+      await drag.cancel();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Dropped where it already is]]
+    it("changes nothing and shows no notice when a task is dropped where it already is", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::2]" } });
+      const before = h.vault.writes;
+      await h.drag(h.row("a"), h.railItem("Home"));
+      await h.click(h.railItem("My month"));
+      await h.drag(h.row("a"), h.$$(".sx-hm-cell:not(.is-out)").find((c) => /^5/.test(c.textContent!.trim()))!);
+      await h.click(h.railItem("Matrix"));
+      await h.drag(h.row("a"), h.$(".sx-quad-card.q4")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::2]"]);
+      expect(h.vault.writes).toBe(before);
+      expect(h.notices).toEqual([]);
+      expect(h.store.canUndo).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
     it("drops a subtask after the last subtask from the lower half of its line", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  - [ ] s" }, settings: { defaultSection: "all" } });

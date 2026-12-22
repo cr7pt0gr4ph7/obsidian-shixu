@@ -107,6 +107,8 @@
       await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { due: data.dStr, time: hourStr }), (n) => tr("view.scheduledTasksFor", { count: n, hourStr }), { keepBatch: true });
       return;
     }
+    const t = ctx.store.find(taskId)?.task;
+    if (t && t.due === data.dStr && t.time === hourStr && !t.proposed) return;
     await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
     new Notice(tr("view.scheduledFor", { hourStr }));
   }

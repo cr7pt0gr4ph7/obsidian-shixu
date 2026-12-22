@@ -385,7 +385,7 @@ offer it.
 ### Requirement: Dragging tasks
 
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
-list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
+list sections and columns, rows and end zones of list boards, day cards and calendar days, the hours and "All day" strips of the timeline, schedule
 hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
 where it would become a top-level task. While a task is dragged over a
 target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled on touch devices.
@@ -407,23 +407,32 @@ selection").
 
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
-- **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, a day card, a calendar day, a schedule hour slot or a matrix quadrant
+- **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, the right half of a top-level task's row, a day card, a calendar day, an hour or "All day" strip of the timeline, a schedule hour slot or a matrix quadrant
 
 ### Requirement: Drop indicators
 
 While a task, a list or a memo is dragged, the place where it would land if released SHALL be
 marked, on every board and in the light and dark themes: a line where it would be inserted between
-rows or sidebar lists, an outline around a task row that a dragged subtask would join as its last
+rows, sidebar lists, contexts, list sections or kanban columns, an outline around a task row that a dragged subtask would join as its last
 subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
 "Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
-hour slot, sidebar list or memo category that takes the drop as a whole. Only the innermost place
+hour slot, hour or "All day" strip of the timeline, sidebar list or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
 task SHALL show the line above that row, and dropping it there SHALL change nothing. The mark SHALL go
 away when the pointer leaves the place, and when the item is dropped or the drag is cancelled.
 
+The line of a dragged list SHALL be on the side of the list under the pointer where the dragged one lands:
+before it (above a sidebar entry or section, left of a kanban column) when the list is moved up, after it when
+it is moved down, also below the last one. As that side can be out of view, the heading of the section or
+column SHALL be tinted as well. While it is dragged, a task, list, context or memo SHALL be dimmed where it is,
+but not the line above it.
+
+A task dropped where it already is (on its own list in the sidebar, its own date in "My month", its own quadrant,
+or the date and time it has in "Schedule") SHALL stay unchanged, with no notice and no undo step.
+
 In the body of a card whose open tasks have a manual order (the day cards of "My day" and "My week",
-the list sections of "All" and of a single list, and kanban columns), a dragged task SHALL always land
+the list sections of "All", of a single list and of "Unscheduled", and kanban columns), a dragged task SHALL always land
 between two of the card's open tasks, never on the card as a whole: outside a row it goes before the
 first open task whose middle is below the pointer, after the last open task (the line below it, or on
 the list's end zone) when there is none, or at the top of a body without open tasks. The card's header
@@ -438,12 +447,12 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 
 #### Scenario: Subtask over another day card
 - **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
-- **WHEN** the user drags `a` over the row of `c`, then over the row of `C`, then over an empty part of tomorrow's card
+- **WHEN** the user drags `a` over the row of `c`, then over the row of `C`, then over the header of tomorrow's card
 - **THEN** a line is shown above `c`, then `C` is outlined, then tomorrow's card is highlighted, each time with no other mark
 
 #### Scenario: Today's card in the dark theme
 - **GIVEN** the dark theme and a task of tomorrow
-- **WHEN** the user drags it over today's card in "My day"
+- **WHEN** the user drags it over the header of today's card in "My day"
 - **THEN** today's card is outlined in the accent color
 
 #### Scenario: Calendar day
@@ -491,6 +500,23 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 #### Scenario: Refused place
 - **WHEN** the user drags a subtask over the list `Home` in the sidebar
 - **THEN** `Home` is not highlighted
+
+#### Scenario: List dragged down
+- **GIVEN** the lists A, B, C in the manual order
+- **WHEN** the user drags A over C in the sidebar
+- **THEN** a line is shown below C, and dropping A there makes the order B, C, A
+- **WHEN** the user drags A over B, which now comes before it
+- **THEN** a line is shown above B
+
+#### Scenario: Side of a column or section
+- **GIVEN** the lists A, B, C in "All"
+- **WHEN** the user drags the header of the column A over the column B, or the sidebar entry of A over the section B in the list layout
+- **THEN** a line is shown to the right of the column B, or below the section B, and B is not outlined
+
+#### Scenario: Dropped where it already is
+- **GIVEN** the task `a 📅 2026-12-05` in the list `Home`, in quadrant Ⅳ
+- **WHEN** the user drops it on `Home` in the sidebar, on December 5 in the calendar of "My month", or on quadrant Ⅳ
+- **THEN** `Home.md` is not changed, no notice is shown and there is nothing to undo
 
 #### Scenario: Memo category
 - **WHEN** the user drags a memo over the category "Ideas"
