@@ -290,6 +290,12 @@ describe("calendar events", () => {
       expect(h.notices.at(-1)).toBe("Calendars refreshed");
     });
 
+    it("asks the server every time instead of an HTTP cache", async () => {
+      const h = await withFeed();
+      await h.runCommand("Refresh calendars");
+      expect(requestUrlMock.headers.at(-1)).toEqual({ "Cache-Control": "no-cache" });
+    });
+
     it("refreshes from the Refresh button in the settings", async () => {
       const h = await withFeed();
       requestUrlMock.calls.length = 0;
@@ -706,6 +712,32 @@ describe("calendar events", () => {
       await h.click(event(h, "Review"));
       await h.click(event(h, "Review"));
       expect(h.$(".sx-event-details")).toBeNull();
+    });
+
+    it("lands under its event when an ancestor moves fixed elements", async () => {
+      const h = await withFeed();
+      await show(h, "Schedule");
+      // A transformed ancestor 90 px right and 50 px down becomes the containing block of the fixed panel
+      const orig = Element.prototype.getBoundingClientRect;
+      const box = (left: number, top: number, width: number, height: number) =>
+        ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
+      Element.prototype.getBoundingClientRect = function (this: Element) {
+        if (this.classList.contains("sx-event-details")) {
+          const st = (this as HTMLElement).style;
+          return box(parseFloat(st.left) + 90, parseFloat(st.top) + 50, 320, 200);
+        }
+        if (this.classList.contains("sx-event")) return box(200, 300, 400, 30);
+        return orig.call(this);
+      };
+      try {
+        await h.click(event(h, "Review"));
+        await settle();
+        const p = h.$(".sx-event-details")!;
+        expect(p.style.left).toBe("110px");
+        expect(p.style.top).toBe("286px");
+      } finally {
+        Element.prototype.getBoundingClientRect = orig;
+      }
     });
 
     it("opens with Enter on the event", async () => {

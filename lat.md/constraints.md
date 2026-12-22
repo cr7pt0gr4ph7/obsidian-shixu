@@ -279,6 +279,7 @@ The drop area hints are placed with the row's window coordinates and then shifte
 
 - constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
 - constrains:: [[src/view/task/dragDrop.ts#showDropHints]] {strength: must}
+- constrains:: [[openspec:calendar-events#Event details]] {strength: must, note: "the details panel measures where it landed once and corrects for it"}
 
 ## Obsidian URIs come from anywhere
 

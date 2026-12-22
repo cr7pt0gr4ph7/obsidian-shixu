@@ -74,9 +74,10 @@
 
 ## 6. Check in Obsidian
 
-- [ ] 6.1 In a real Obsidian instance, add a feed from a local test server and a vault `.ics` file,
+- [x] 6.1 In a real Obsidian instance, add a feed from a local test server and a vault `.ics` file,
       and check the four boards, offline start from the cache, and the secrets toggle.
-      (Not done in this change: no Obsidian instance was available; covered by the jsdom UI tests.)
+      (Done in Obsidian 1.15.1: found and fixed the feed rows' layout in the native settings, the details
+      panel's position, and stale answers from Electron's HTTP cache.)
 
 ## 7. Traceability and docs
 

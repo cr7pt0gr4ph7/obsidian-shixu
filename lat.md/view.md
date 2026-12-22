@@ -130,7 +130,7 @@ While a feed exists and the events button is on, the planning boards show the [[
 
 "Schedule" puts all-day events at the top of "All day / no time" and a timed event in the row of its start hour ([[decisions#An event sits in the row of its start hour]]); the day cards of "My day" and "My week" and the stream cards of "My month" show one line under the header ("3 events · 09:30 Standup · …") that expands to a row per event; the timeline layout of "My day" and "My week" shows them in its hour cells and all-day strip. Days with events only get a stream card in "My month", whose calendar stays tasks-only.
 
-A click opens a details panel (`src/view/calendar/EventDetails.svelte`) with "Create task", which opens "New task" with "Prepare for …", the event's day and its start time. Events cannot be dragged, selected or dropped on. Boards read them through [[src/view/calendar/events.ts#boardEvents]], which also applies the search ([[decisions#The search filters events, tag and list filters do not]]).
+A click opens a details panel (`src/view/calendar/EventDetails.svelte`) with "Create task", which opens "New task" with "Prepare for …", the event's day and its start time. The panel is `position: fixed`, so it measures where its containing block starts and subtracts that ([[constraints#Fixed overlays are not placed against the window]]). Events cannot be dragged, selected or dropped on. Boards read them through [[src/view/calendar/events.ts#boardEvents]], which also applies the search ([[decisions#The search filters events, tag and list filters do not]]).
 
 - defines:: [[openspec:calendar-events#Event appearance]]
 - defines:: [[openspec:calendar-events#Events in Schedule]]

@@ -24,6 +24,8 @@ export function requireApiVersion(version: string) {
 type Res = { status: number; text: string };
 export const requestUrlMock = {
   calls: [] as string[],
+  /** The headers of each request, in the order of `calls` */
+  headers: [] as Record<string, string>[],
   responses: new Map<string, Res | (() => Res | Promise<Res>)>(),
   offline: false,
   respond(url: string, text: string, status = 200) {
@@ -31,13 +33,15 @@ export const requestUrlMock = {
   },
   reset() {
     this.calls.length = 0;
+    this.headers.length = 0;
     this.responses.clear();
     this.offline = false;
   },
 };
-export function requestUrl(req: string | { url: string; throw?: boolean }) {
+export function requestUrl(req: string | { url: string; throw?: boolean; headers?: Record<string, string> }) {
   const url = typeof req === "string" ? req : req.url;
   requestUrlMock.calls.push(url);
+  requestUrlMock.headers.push(typeof req === "string" ? {} : (req.headers ?? {}));
   const r = requestUrlMock.offline ? undefined : requestUrlMock.responses.get(url);
   if (!r) return Promise.reject(new Error(`net::ERR_INTERNET_DISCONNECTED ${url}`));
   return Promise.resolve(typeof r === "function" ? r() : r).then((res) => ({ status: res.status, text: res.text, headers: {}, arrayBuffer: new ArrayBuffer(0), json: null }));

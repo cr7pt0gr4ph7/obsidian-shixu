@@ -196,7 +196,7 @@ Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kep
 
 The plugin-owned store of calendar feeds: it fetches each feed with `requestUrl` (or reads its vault file), parses it, keeps a cache file per feed and tells the views when events change.
 
-The parsing is in `src/calendar/` ([[src/calendar/ics.ts#parseFeed]], [[src/calendar/ics.ts#occurrencesBetween]], time zones in [[src/calendar/zones.ts]]), the per-day placement in [[src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[src/main.ts#ShixuPlugin]]). Errors are kept per feed as translated texts without the address.
+The parsing is in `src/calendar/` ([[src/calendar/ics.ts#parseFeed]], [[src/calendar/ics.ts#occurrencesBetween]], time zones in [[src/calendar/zones.ts]]), the per-day placement in [[src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[src/main.ts#ShixuPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
 
 Code: [[src/calendar/store.ts#CalendarStore]]; the view reads it as `ctx.calendar`.
 

@@ -310,7 +310,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.calendar = new CalendarStore({
       feeds: () => this.settings.calendarFeeds,
       fetch: async (url) => {
-        const res = await requestUrl({ url, method: "GET", throw: false });
+        // A refresh asks the server every time: Electron's HTTP cache would otherwise answer for a feed that sends
+        // Last-Modified but no caching rules, also while the server is unreachable
+        const res = await requestUrl({ url, method: "GET", throw: false, headers: { "Cache-Control": "no-cache" } });
         return { status: res.status, text: res.status < 400 ? res.text : "" };
       },
       readVaultFile: async (path) => {

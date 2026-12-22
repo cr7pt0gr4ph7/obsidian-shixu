@@ -224,6 +224,8 @@
 // Phones: the panel spans the screen's width at the bottom
 @include phone-or(".sx-rail-drawer") {
   .sx-event-details {
+    // Read by EventDetails.svelte: the panel is placed here, not from its event
+    --sx-ev-placed: css;
     left: 8px !important;
     right: 8px;
     top: auto !important;
@@ -248,22 +250,32 @@
   }
 }
 
-// "Calendars" settings: one row per feed with its status below
-.sx-settings .sx-feed-row {
+// "Calendars" settings: one row per feed with its status below. Not scoped to `.sx-settings`: Obsidian 1.13 and
+// later render the definitions themselves, without the class (as for `.sx-group-rule`).
+.sx-feed-row {
   flex-wrap: wrap;
+  align-items: center;
+  row-gap: var(--size-4-1);
   .setting-item-info {
     display: none;
   }
   .setting-item-control {
     flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 8px;
+    @include phone {
+      flex-wrap: wrap;
+    }
   }
   .sx-feed-name-input {
     flex: 0 1 180px;
+    min-width: 80px;
   }
   .sx-feed-source-text {
     flex: 1 1 auto;
+    text-align: start;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -280,7 +292,7 @@
   }
 }
 
-.sx-settings .sx-feed-status {
+.sx-feed-row .sx-feed-status {
   flex: 1 1 100%;
   order: 10;
   font-size: var(--font-ui-smaller);

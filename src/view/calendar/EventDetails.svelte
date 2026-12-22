@@ -45,7 +45,27 @@
     const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
     const top = below + 220 > vh && r.top > 240 ? Math.max(8, r.top - 6 - 220) : below;
     const left = Math.max(8, Math.min(r.left, vw - 328));
-    return { top: `${Math.round(top)}px`, left: `${Math.round(left)}px` };
+    // A transformed or contained ancestor (Obsidian's workspace) becomes the containing block of a fixed element:
+    // subtract its origin, measured below, so the panel still lands at these viewport coordinates
+    return { top: `${Math.round(top - origin.y)}px`, left: `${Math.round(left - origin.x)}px`, want: { top, left } };
+  });
+
+  // Where `top: 0; left: 0` of the fixed panel is in the viewport (0, 0 without a transformed ancestor). Measured
+  // once per opened event, from a panel that has a layout: it never chases its own result.
+  let origin = $state({ x: 0, y: 0 });
+  let measuredFor: string | null = null;
+  $effect(() => {
+    if (!panel || !position || !open) return;
+    if (measuredFor === open.event.key) return;
+    // Phones place the panel with CSS (`!important`)
+    if (getComputedStyle(panel).getPropertyValue("--sx-ev-placed").trim() === "css") return;
+    const r = panel.getBoundingClientRect();
+    if (!r.width && !r.height) return; // no layout (hidden, or a DOM without one)
+    measuredFor = open.event.key;
+    // The style holds the wanted place minus the old origin, so this is the origin whatever the old one was
+    const x = Math.round(r.left - parseFloat(panel.style.left));
+    const y = Math.round(r.top - parseFloat(panel.style.top));
+    if (Math.abs(x - origin.x) > 1 || Math.abs(y - origin.y) > 1) origin = { x, y };
   });
 
   // Escape and a click outside close the panel; a click on its event toggles it (see `toggleEventDetails`)
