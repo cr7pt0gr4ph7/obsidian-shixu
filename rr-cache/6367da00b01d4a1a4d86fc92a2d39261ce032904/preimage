@@ -1,0 +1,64 @@
+<script lang="ts">
+  // Root component of the main view, mounted into the view's content element
+  import type { ShixuViewContext } from "./context.svelte";
+  import Rail from "./rail/Rail.svelte";
+  import RailResizer from "./rail/RailResizer.svelte";
+  import { clampRailWidth, setRailWidth } from "./rail/rail";
+  import Header from "./header/Header.svelte";
+  import FocusChip from "./header/FocusChip.svelte";
+  import BatchBar from "./header/BatchBar.svelte";
+  import Body from "./Body.svelte";
+  import HintHost from "./hints/HintHost.svelte";
+  import RailHandle from "./rail/RailHandle.svelte";
+  import { isHistorySection } from "./sections";
+<<<<<<<
+  import EventDetails from "./calendar/EventDetails.svelte";
+=======
+  import WhatNow from "./whatnow/WhatNow.svelte";
+>>>>>>>
+
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
+  let { ctx }: { ctx: ShixuViewContext } = $props();
+
+  const sidebarShown = $derived.by(() => {
+    void ctx.rev;
+    return ctx.sidebarShown();
+  });
+
+  $effect(() => {
+    void ctx.rev;
+    void sidebarShown;
+    setRailWidth(ctx.contentEl, clampRailWidth(ctx.store.getSettings().railWidth));
+  });
+
+  // Usage hints about the view: not while a dialog covers the view
+  const hintCanShow = () => !document.querySelector(".modal-container") && !ctx.whatNow;
+  // The "Batch" button is in the `⋯` menu from the third collapse step of the header on (see header/fit.ts)
+  const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".sx-header.sx-cmp-more") });
+</script>
+
+{#if ctx.mobileNavOpen}
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
+{/if}
+{#if sidebarShown}
+  <Rail {ctx} />
+  <RailResizer {ctx} />
+{:else}
+  <RailHandle {ctx} />
+{/if}
+<div class="sx-main">
+  <Header {ctx} />
+  <FocusChip {ctx} />
+  <Body {ctx} />
+  <!-- Above the batch bar, so a card never covers it -->
+  <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
+  <EventDetails {ctx} />
+  {#if ctx.batchMode && ctx.section !== "memos" && ctx.section !== "stats" && !isHistorySection(ctx.section)}
+    <BatchBar {ctx} />
+  {/if}
+</div>
+<!-- "What now?": a layer over the sidebar, the header and the board, which stay as they were below it -->
+{#if ctx.whatNow}
+  <WhatNow {ctx} />
+{/if}
