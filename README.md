@@ -68,7 +68,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
-* **Natural-Language Quick Add**: Type dates, times, priorities, repeat rules, and `#tags` with real-time parsed preview.
+* **Natural-Language Quick Add**: Type dates, times, priorities, repeat rules, and `#tags` with real-time parsed preview. Text inside links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) is left as it is.
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
@@ -439,7 +439,7 @@ Notes:
 
 * **极速新建与顺手好用的详情抽屉**：
 
-  * 支持自然语言智能解析与实时预览；
+  * 支持自然语言智能解析与实时预览（`[[链接]]`、`[文字](地址)` 与网址中的内容保持原样）；
 
   * 新建窗口内置 **「✓ 创建并完成」** 按钮，补录当天已完成事项一步到位；
 

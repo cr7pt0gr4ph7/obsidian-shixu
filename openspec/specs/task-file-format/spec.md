@@ -272,7 +272,8 @@ Tags SHALL follow Obsidian's rules: `#` at the start of the text or after whites
 the longest run of characters that are not whitespace, not General or Supplemental Punctuation
 (U+2000–U+206F, U+2E00–U+2E7F) and not one of ``'!"#$%&()*+,.:;<=>?@^`{|}~[]\``. Purely numeric
 tags SHALL NOT be tags. Letters of any script, digits, emoji, `_`, `-` and `/` SHALL be allowed.
-A tag SHALL be recorded once per task even if it appears several times.
+A tag SHALL be recorded once per task even if it appears several times. A `#` inside a wikilink, a
+Markdown link or an address with a scheme SHALL NOT start a tag, and the link SHALL stay as written.
 
 #### Scenario: Tag ends at punctuation
 - **WHEN** the plugin reads `- [ ] a #tag, more`
@@ -305,6 +306,10 @@ A tag SHALL be recorded once per task even if it appears several times.
 #### Scenario: Tag at the start
 - **WHEN** the plugin reads `- [ ] #urgent call`
 - **THEN** the task has the tag `urgent`
+
+#### Scenario: `#` inside a link
+- **WHEN** the plugin reads `- [ ] a [[Note #Heading]] [b #c](https://example.com) #tag`
+- **THEN** the only tag is `tag` and the title is `a [[Note #Heading]] [b #c](https://example.com)`
 
 ### Requirement: Subtasks and note lines
 
