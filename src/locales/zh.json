@@ -1395,7 +1395,7 @@
     "confirmClear": "移除活动记录中的所有条目？此操作无法撤销。",
     "cleared": "活动记录已清空",
     "revertDone_other": "已还原 {{count}} 条事项",
-    "revertPartly_other": "已还原 {{reverted}} 条事项，{{count}} 条未找到或已被更改",
+    "revertPartly_other": "已还原 {{count}} 条事项，{{missed}} 条未找到或已被更改",
     "revertNone_other": "未还原：{{count}} 条事项未找到或已被更改",
     "notFound": "未找到事项：「{{title}}」",
     "listNotFound": "未找到清单：「{{title}}」",

@@ -70,7 +70,7 @@ export function revertLogEntry(ctx: ShixuViewContext, entry: LogEntry) {
   const run = async () => {
     const { reverted, missed } = await ctx.store.revertEntry(entry);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
-    else if (missed) new Notice(t("activity.revertPartly", { reverted, count: missed }));
+    else if (missed) new Notice(t("activity.revertPartly", { count: reverted, missed }));
     else new Notice(t("activity.revertDone", { count: reverted }));
     await ctx.loadHistory();
   };
