@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-links/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Menu } from "obsidian";
 import type { TaskNode } from "../../src/store";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
@@ -294,6 +295,33 @@ describe("task links", () => {
       }
       await h.contextmenu(line(h.row("a")));
       expect(h.menu.items.map((i) => i.title)).not.toContain("Convert to link");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Menu button of a subtask or link]]
+    it("opens the menus of a subtask and a link from their ⋯ buttons", async () => {
+      const h = await setup({ files: { Home: "- [ ] t [link::[[Plan]]]\n  - [ ] A" }, settings: { defaultSection: "all" } });
+      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .sx-task-line")!);
+      const more = (sel: string) => h.$(`${sel} .sx-sub-more`, h.detail!)!;
+      expect(more(".sx-subtask").getAttribute("aria-label")).toBe("More options");
+      await h.click(more(".sx-subtask:not(.sx-link-row)"));
+      expect(h.menu.titles()).toContain("Convert to link");
+      h.menu.hide();
+      await h.click(more(".sx-link-row"));
+      expect(h.menu.titles()).toContain("Convert to subtask");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Long-press a subtask]]
+    it("opens the task menu of a subtask on a long-press", async () => {
+      const h = await setup({ files: { Home: "- [ ] t\n  - [ ] A" }, settings: { defaultSection: "all" }, coarse: true });
+      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .sx-task-line")!);
+      await h.touch(h.$(".sx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toContain("Convert to link");
+      h.menu.hide();
+      const shown = vi.spyOn(Menu.prototype, "showAtPosition");
+      h.$(".sx-subtask input[type=text]", h.detail!)!.focus();
+      await h.touch(h.$(".sx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(shown).not.toHaveBeenCalled();
+      shown.mockRestore();
     });
 
     // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Right-click a subtask]]

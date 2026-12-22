@@ -4,6 +4,7 @@ import { mount, unmount } from "svelte";
 import { tr } from "../../i18n";
 import type { TaskStore } from "../../store";
 import { isImeEvent } from "../ime";
+import { updateViewTitles } from "../widgets";
 import { TodayPanelContext } from "./context.svelte";
 import TodayPanel from "./TodayPanel.svelte";
 import type { FocusTimer } from "../../focus/timer";
@@ -79,7 +80,7 @@ export class TodayPanelView extends ItemView {
     await this.unmountApp();
     this.contentEl.empty();
     this.app_ = mount(TodayPanel, { target: this.contentEl, props: { ctx: this.ctx } });
-    (this.leaf as { updateHeader?: () => void }).updateHeader?.();
+    updateViewTitles(this);
   }
 
   private async unmountApp() {

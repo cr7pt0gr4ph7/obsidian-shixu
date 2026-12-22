@@ -5,7 +5,7 @@
 // width, and read computed styles.
 import { describe, expect, it } from "vitest";
 import { Menu } from "obsidian";
-import { css, Harness, setup, text } from "./harness";
+import { css, Harness, MEMOS, setup, text } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
@@ -53,6 +53,16 @@ describe("mobile", () => {
       expect(h.$(".sx-mobile-backdrop")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Search button in Memos]]
+    it("shows the search box of Memos after tapping its search button", async () => {
+      const h = await setup({ files: { Home: "", [`${MEMOS}/Plan.md`]: "x", [`${MEMOS}/Trip.md`]: "y" }, settings: { defaultSection: "memos" }, ...PHONE });
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(false);
+      await h.click(h.$(".sx-mobile-search-btn", h.header)!);
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
+      await h.type(h.$<HTMLInputElement>(".sx-search", h.header)!, "trip");
+      expect(h.$$(".sx-memo-title").map(text)).toEqual(["Trip"]);
+    });
+
     // @tg: verifies:: [[openspec:mobile#Phone layout#Search button]]
     it("shows and focuses the search box after tapping the search button", async () => {
       const h = await setup({ files: { Home: "- [ ] dishes 📅 2026-12-05\n- [ ] report 📅 2026-12-05" }, ...PHONE });
@@ -61,6 +71,11 @@ describe("mobile", () => {
       expect(wrap.classList).toContain("is-mobile-open");
       expect(shown(wrap)).toBe(true);
       expect(h.$(".sx-mobile-search-btn")!.classList).toContain("is-on");
+      // Over the board: the header is a stacking context (backdrop filter), so it needs a z-index itself
+      const header = css(h.$(".sx-header")!);
+      expect(header.position).toBe("relative");
+      expect(Number(header.zIndex)).toBeGreaterThan(480);
+      expect(Number(header.zIndex)).toBeLessThan(490);
       const input = h.$(".sx-search", wrap) as HTMLInputElement;
       expect(document.activeElement).toBe(input);
       await h.type(input, "dish");
@@ -186,6 +201,16 @@ describe("mobile", () => {
       expect(css(h.$(".sx-rail")!).position).toBe("absolute");
     });
 
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Filter bar in a narrow view]]
+    it("keeps the filter bar on one line that scrolls sideways", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, width: 1400 });
+      const bar = h.$(".sx-filterbar")!;
+      expect(css(bar).flexWrap).toBe("wrap");
+      narrow(h);
+      expect(css(bar).flexWrap).toBe("nowrap");
+      expect(css(bar).overflowX).toBe("auto");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Phone layout#Detail drawer in a narrow view]]
     it("lets the detail drawer cover the view with a Back button", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1400 });
@@ -235,7 +260,7 @@ describe("mobile", () => {
         "Back to today",
         "Next day",
         "Today only",
-        "✓ 3 days",
+        "3 days",
         "7 days",
         "Board layout",
         "Copy daily report",
@@ -339,6 +364,17 @@ describe("mobile", () => {
       expect(h.$(".sx-batchbar")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout of All from the menu]]
+    it("switches the layout of All from the menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Board layout");
+      expect(h.$(".sx-col")).not.toBeNull();
+      expect(h.saved.boardLayout).toBe("kanban");
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("List layout");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day from the menu]]
     it("opens the timetable preview from ⋯ in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, ...PHONE, now: "2026-12-21T08:00", settings: { defaultSection: "schedule" } });
@@ -365,6 +401,25 @@ describe("mobile", () => {
       expect(h.menu.titles()).toContain("Re-fit from now");
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Chosen entry in the menu]]
+    it("marks the chosen day span with the menu's check mark", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const checked = async () => {
+        await h.click(h.$(".sx-mobile-more-btn")!);
+        return h.menu.items.filter((i) => i.checked).map((i) => i.title);
+      };
+      expect(await checked()).toEqual(["3 days"]);
+      await h.chooseMenu("7 days");
+      expect(await checked()).toEqual(["7 days"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
+    it("offers the sort in My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "month" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Change sort (current: Priority first)");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu]]
     it("offers navigation, day span, Completed only, report, Hide completed, sort, batch and undo per section", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
@@ -375,7 +430,7 @@ describe("mobile", () => {
         "Back to today",
         "Next day",
         "Today only",
-        "✓ 3 days",
+        "3 days",
         "7 days",
         "Board layout",
         "Copy daily report",
@@ -405,7 +460,7 @@ describe("mobile", () => {
       expect(h.menu.titles().filter(Boolean)).toEqual(expect.arrayContaining(["Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report"]));
       await h.chooseMenu("Completed only");
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles()).toContain("✓ Completed only");
+      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Completed only"]);
     });
   });
 
@@ -481,6 +536,17 @@ describe("mobile", () => {
       expect(matrix.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
     });
 
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#No dragging of sidebar entries on touch]]
+    it("doesn't drag lists, contexts, kanban columns and memos on a touch device", async () => {
+      const contexts = [{ name: "At work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }];
+      const h = await setup({ files: { Home: "- [ ] h", Work: "", "Shixu/Memos/Note.md": "x" }, ...PHONE, settings: { defaultSection: "all", boardLayout: "kanban", contexts } });
+      expect(h.railItem("Home").draggable).toBe(false);
+      expect(h.railItem("At work").draggable).toBe(false);
+      for (const head of h.$$<HTMLElement>(".sx-col[data-list] .sx-col-head")) expect(head.draggable).toBe(false);
+      await h.click(h.railItem("Memos"));
+      expect(h.$$<HTMLElement>(".sx-memo-item").map((m) => m.draggable)).toEqual([false]);
+    });
+
     // @tg: verifies:: [[openspec:mobile#Touch gestures]]
     it("closes the sidebar drawer with a left swipe, opens the task menu on long press and disables dragging", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
@@ -511,6 +577,13 @@ describe("mobile", () => {
       await h.advance(0);
       expect(h.detail).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > typed"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Long subtask in a narrow drawer]]
+    it("lets a long subtask title shrink to the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] a very long title of a subtask that does not fit" }, ...PHONE });
+      await h.click(taskLine(h, "a"));
+      expect(css(h.$(".sx-subtask input[type=text]", h.detail!)!).minWidth).toBe("0px");
     });
 
     // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Full screen drawer]]
@@ -578,6 +651,15 @@ describe("mobile: Recently deleted and Activity", () => {
     expect(titles.slice(0, 2)).toEqual(["What now?", "Empty recently deleted"]);
     expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
     expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Nothing in the menu]]
+  it("offers only What now in an empty Recently deleted with nothing to undo", async () => {
+    const h = await withKept([]);
+    await h.click(h.railItem("Recently deleted"));
+    await flush(h);
+    await h.click(h.$(".sx-header .sx-mobile-more-btn")!);
+    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["What now?"]);
   });
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Restore on a phone]]

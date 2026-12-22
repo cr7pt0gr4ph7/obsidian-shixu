@@ -36,6 +36,27 @@ export function tooltip(text: string | null | undefined, options?: TooltipOption
   };
 }
 
+/**
+ * A {@link tooltip} with the full name of a sidebar row, only while the row's label is cut off ("…"). Measured when the
+ * pointer enters, just before Obsidian looks for a tooltip
+ */
+// @tg: implements:: [[openspec:sidebar#Names cut off in the sidebar]]
+export function cutOffTooltip(text: string, options?: TooltipOptions): Attachment<HTMLElement> {
+  return (el) => {
+    let remove: ReturnType<Attachment<HTMLElement>>;
+    const measure = () => {
+      if (remove) remove();
+      const label = el.querySelector<HTMLElement>(".sx-rail-label");
+      remove = label && label.scrollWidth > label.clientWidth ? tooltip(text, options)(el) : undefined;
+    };
+    el.addEventListener("pointerenter", measure);
+    return () => {
+      if (remove) remove();
+      el.removeEventListener("pointerenter", measure);
+    };
+  };
+}
+
 /** Swipe-to-close gesture of a mobile drawer */
 // @tg: implements:: [[openspec:mobile#Touch gestures]]
 export function swipeClose(dir: "left" | "right", onClose: () => void): Attachment<HTMLElement> {

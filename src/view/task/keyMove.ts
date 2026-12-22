@@ -7,6 +7,7 @@ import { humanDate, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { TaskNode } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
+import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";
 import { batchSelection } from "./batchSelect";
 
@@ -29,7 +30,10 @@ export function quadrantOf(t: TaskNode): number {
 }
 
 /** Boards whose tasks have no manual order: the keys show a notice there (subtasks still move among their siblings) */
-const UNORDERED = new Set(["recurring", "month", "schedule"]);
+const UNORDERED = new Set(["recurring", "month", "schedule", "waiting", "goals"]);
+
+/** Whether the shown board has no manual order; the timeline of "My day" and "My week" places tasks by their time */
+const isUnordered = (ctx: ShixuViewContext) => UNORDERED.has(ctx.section) || ctx.planBoard();
 
 /** The undo group of a run of keyboard moves of these tasks (see `TaskStore.groupUndo`) */
 function undoGroup(ids: string[]): string {
@@ -81,7 +85,7 @@ export function keyMoveApplies(ctx: ShixuViewContext, t: TaskNode): boolean {
 
 /** Whether the board moves top-level tasks with Alt+↑/↓ (reordering them, or changing the quadrant in "Matrix") */
 export function boardMoves(ctx: ShixuViewContext): boolean {
-  return !UNORDERED.has(ctx.section) && ctx.section !== "stats" && ctx.section !== "memos";
+  return !isUnordered(ctx) && ctx.section !== "stats" && ctx.section !== "memos" && !isHistorySection(ctx.section);
 }
 
 /**
@@ -92,7 +96,7 @@ export function boardMoves(ctx: ShixuViewContext): boolean {
 export function menuMoves(ctx: ShixuViewContext, t: TaskNode): boolean {
   if (t.status !== " ") return false;
   if (ctx.store.parentOf(t.id)) return true;
-  if (UNORDERED.has(ctx.section) || ctx.section === "matrix") return false;
+  if (isUnordered(ctx) || ctx.section === "matrix") return false;
   return !!rowOf(ctx, t.id)?.closest(ORDERED_CARD);
 }
 
@@ -114,7 +118,7 @@ export async function moveSelection(ctx: ShixuViewContext, dir: MoveDir, { id, r
     if (ctx.store.parentOf(t.id)) return moveSubtask(ctx, t, dir);
   }
   if (ctx.section === "matrix") return moveQuadrant(ctx, hits.map((h) => h.task), dir, repeat);
-  if (UNORDERED.has(ctx.section)) {
+  if (isUnordered(ctx)) {
     new Notice(tr("view.cannotReorderHere"));
     return;
   }

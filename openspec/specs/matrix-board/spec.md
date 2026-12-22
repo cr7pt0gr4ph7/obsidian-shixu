@@ -12,7 +12,7 @@ quadrant, and changing a task's priority by dragging it between quadrants.
 "Matrix" SHALL show the top-level tasks of all lists in four quadrants: Ⅰ "Important & urgent", Ⅱ
 "Important, not urgent", Ⅲ "Urgent, not important" and Ⅳ "Neither important nor urgent", each with its number of open
 tasks, a `+` button and a zoom button, sorted by the current sort mode. An empty quadrant SHALL show
-"No tasks". A quadrant title that doesn't fit its header SHALL stay on one line and end in "…", with the
+"No tasks" (while filtering see main-view "Nothing matches the search or filters"). A quadrant title that doesn't fit its header SHALL stay on one line and end in "…", with the
 full title as its tooltip, so the count and the buttons stay visible. In batch mode each quadrant's
 "select all" checkbox (see task-rows) SHALL take the place of its number Ⅰ–Ⅳ; in an empty quadrant it
 SHALL be shown grayed out and disabled.
@@ -95,11 +95,17 @@ The matrix SHALL have its own filter bar with: a list selector ("All lists" or o
 selector ("All tags" or a tag with its open count; shared with the tag filter), date pills "All",
 "Today" (on today or overdue and open), "This week" (overlapping the current Monday–Sunday week, or
 overdue and open), "This month" (overlapping the current month), "Postponed" (open and postponed or
-overdue), "Dated" and "No date", and a date input that shows the tasks on a chosen day.
+overdue), "Dated" and "No date", and a date input that shows the tasks on a chosen day. While one of them is
+active, the bar SHALL show how many tasks the quadrants show.
 
 #### Scenario: Only one list
 - **WHEN** the user picks the list `Work`
 - **THEN** the quadrants only show tasks of `Work`
+
+#### Scenario: Number of matching tasks
+- **GIVEN** the list `Work` has the tasks `work plan` and `Report`, and the list selector is on `Work`
+- **WHEN** the user searches for `work`
+- **THEN** the quadrants show `work plan` only and the filter bar says that 1 task matches
 
 #### Scenario: Tag selector
 - **GIVEN** three open tasks tagged `#work`

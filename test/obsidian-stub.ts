@@ -559,11 +559,16 @@ export class View extends Component {
 
 export class ItemView extends View {
   contentEl!: HTMLElement;
+  /** Not in the public API: the title in the pane's header */
+  titleEl!: HTMLElement;
   constructor(leaf: any) {
     super(leaf);
     if (typeof document !== "undefined") {
       const header = document.createElement("div");
       header.className = "view-header";
+      this.titleEl = document.createElement("div");
+      this.titleEl.className = "view-header-title";
+      header.append(this.titleEl);
       this.contentEl = document.createElement("div");
       this.contentEl.className = "view-content";
       this.containerEl.append(header, this.contentEl);

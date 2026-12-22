@@ -5,7 +5,8 @@
 
 // The panel is a column: its header, then the day cards, which scroll
 .sx-root.sx-today-root {
-  flex-direction: column;
+  // Also on phones, where `.sx-root` is a row
+  flex-direction: column !important;
   overflow: hidden;
   padding: 0;
 }
@@ -105,6 +106,8 @@
   height: min(720px, 90vh);
   padding: 0;
   overflow: hidden;
+  // Obsidian's close button (`.modal-close-button` in older versions)
+  > .modal-header-button,
   .modal-close-button {
     // The details have a close button of their own
     display: none;

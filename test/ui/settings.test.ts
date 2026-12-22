@@ -186,6 +186,7 @@ describe("settings", () => {
         "month",
         "unscheduled",
         "recurring",
+        "waiting",
         "memos",
         "goals",
         "stats",
@@ -199,6 +200,7 @@ describe("settings", () => {
         "My month",
         "Unscheduled",
         "Recurring",
+        "Waiting for",
         "Memos",
         "Goals",
         "Statistics",
@@ -208,6 +210,14 @@ describe("settings", () => {
       await h.closeView();
       await h.openView();
       expect(text(h.$(".sx-title"))).toContain("Matrix");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Section names in saved settings#Waiting for as the default view]]
+    it("opens Waiting for once it is the default view", async () => {
+      const h = await setup({ files: { Home: "" }, open: false });
+      await h.change(settingsTab(h).select("Default view"), "waiting");
+      await h.openView();
+      expect(text(h.$(".sx-title"))).toBe("Waiting for");
     });
 
     // @tg: verifies:: [[openspec:settings#Section names in saved settings#Old name is still understood]]

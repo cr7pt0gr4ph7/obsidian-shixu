@@ -489,6 +489,31 @@ describe("sidebar", () => {
       expect(rows[1].querySelector<HTMLElement>(".sx-rail-left")!.style.getPropertyValue("--sx-depth")).toBe("1");
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Names cut off in the sidebar#Tag group without a tag of its own]]
+    it("gives a nested tag its path as tooltip and a group row without a tag none", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #project/a" }, settings: { tagTreeView: true } });
+      expect(h.$$(".sx-rail-tags .sx-rail-item").map((r) => r.getAttribute("aria-label"))).toEqual([null, "#project/a"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Names cut off in the sidebar#Long list name]]
+    it("shows the full name of a list only while it is cut off", async () => {
+      const h = await setup({ files: { "A list with a long name": "", Home: "" } });
+      const [long, home] = h.$$(".sx-rail-lists .sx-rail-list-item");
+      // jsdom has no layout
+      const width = (row: HTMLElement, scroll: number) => {
+        const el = row.querySelector(".sx-rail-label")!;
+        Object.defineProperty(el, "scrollWidth", { value: scroll, configurable: true });
+        Object.defineProperty(el, "clientWidth", { value: 80, configurable: true });
+      };
+      width(long, 140);
+      width(home, 80);
+      for (const row of [long, home]) row.dispatchEvent(new Event("pointerenter"));
+      expect([long, home].map((r) => r.getAttribute("aria-label"))).toEqual(["A list with a long name", null]);
+      width(long, 80);
+      long.dispatchEvent(new Event("pointerenter"));
+      expect(long.getAttribute("aria-label")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:sidebar#Tag tree display]]
     it("puts tags without children before groups and collapses groups", async () => {
       const h = await setup({ files: { Home: "- [ ] a #area/x\n- [ ] b #solo\n- [ ] c #area/y" }, settings: { tagTreeView: true } });

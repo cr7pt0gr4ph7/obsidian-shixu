@@ -41,8 +41,7 @@ export function purgeDeleted(ctx: ShixuViewContext, entry: DeletedEntry | null) 
 }
 
 /** The context menu of a row of "Recently deleted" */
-export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: MouseEvent) {
-  ev.preventDefault();
+export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: MouseEvent | { x: number; y: number }) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t("deleted.restore")).setIcon("undo-2").onClick(() => void restoreDeleted(ctx, entry)));
   menu.addItem((m) => {
@@ -52,7 +51,10 @@ export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: 
   });
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(t("deleted.deleteForever")).setIcon("trash-2").onClick(() => purgeDeleted(ctx, entry)));
-  menu.showAtMouseEvent(ev);
+  if ("pageX" in ev) {
+    ev.preventDefault();
+    menu.showAtMouseEvent(ev);
+  } else menu.showAtPosition(ev);
 }
 
 /** The empty message of "Recently deleted", naming the retention period */
@@ -70,7 +72,7 @@ export function revertLogEntry(ctx: ShixuViewContext, entry: LogEntry) {
   const run = async () => {
     const { reverted, missed } = await ctx.store.revertEntry(entry);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
-    else if (missed) new Notice(t("activity.revertPartly", { reverted, count: missed }));
+    else if (missed) new Notice(t("activity.revertPartly", { count: reverted, missed }));
     else new Notice(t("activity.revertDone", { count: reverted }));
     await ctx.loadHistory();
   };
@@ -106,7 +108,7 @@ export function openFromLog(ctx: ShixuViewContext, entry: LogEntry, rec: LogTask
     ctx.setSection("deleted");
     return;
   }
-  if (kind === "add-list" || kind === "rename-list") {
+  if (kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;

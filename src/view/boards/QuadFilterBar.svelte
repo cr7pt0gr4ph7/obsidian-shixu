@@ -35,8 +35,8 @@
     const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     let n = 0;
     for (const l of ctx.store.lists) {
-      if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
-      for (const t of l.tasks) if ((!hideDone || t.status === " ") && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) n++;
+      if (data.listValue && l.name !== data.listValue) continue;
+      for (const t of l.tasks) if ((!hideDone || t.status === " ") && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name, false)) n++;
     }
     return n;
   });

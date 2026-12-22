@@ -138,7 +138,8 @@ also while "Show usage hints" is off, and an open card of that hint SHALL close.
 The plugin SHALL show a hint about batch mode when the user makes the same change to three different
 tasks one after the other, one task at a time, with at most one minute between two of them. A change
 counts when batch mode offers it: completing or failing a task other than with its circle,
-rescheduling to "Today" or "Tomorrow", moving to a list (from the menu or by dragging), deleting,
+rescheduling to "Today" or "Tomorrow", moving to a list (both from the menu or by dragging, also in the
+timeline), deleting,
 shelving and unshelving; it is the same change when the action and its target (the list, the day)
 are equal. Other actions in between, such as opening tasks or switching lists, SHALL NOT interrupt
 the series; a different change, entering batch mode, or an undo, SHALL. Tasks SHALL count as
@@ -164,6 +165,10 @@ at hand; only "Don't show again", the pacing and the limit of three showings kee
 #### Scenario: Moves by dragging
 - **WHEN** the user drags three tasks onto the list `Work` in the sidebar, one after the other
 - **THEN** the batch actions hint is shown, naming "Move to Work"
+
+#### Scenario: Reschedules in the timeline
+- **WHEN** the user drags three tasks onto tomorrow's column of the timeline, one after the other
+- **THEN** the batch actions hint is shown, naming "Tomorrow"
 
 #### Scenario: Different changes don't count
 - **WHEN** the user moves one task to `Work`, one to `Home` and one to `Work`

@@ -654,9 +654,11 @@ Drag and drop listeners are added and removed directly instead of through an `Ab
 
 ## Two-row task rows by row width
 
-A task row moves its meta information below the title when the row itself is at most 480 pixels wide, not only when the window is phone sized.
+A task row moves its meta information below the title when the row itself is at most 480 pixels wide, or when both don't fit beside each other, not only when the window is phone sized.
 
 On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.sx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
+
+In a wider row many tags, a long list name and a date could still squeeze the title to one letter per line. The line is therefore a wrapping flex box in which the title asks for its own width, up to 40% of the row (`40cqw` of the same container): if the meta information doesn't fit beside that, it wraps below the title. A row with a short title, or with little meta information, stays on one line.
 
 <option outcome="rejected">
 
@@ -666,7 +668,7 @@ A container on each board body (column, card, quadrant): fewer containers, but e
 
 <option outcome="rejected">
 
-Let the meta information shrink and wrap on the title's line: rows get uneven heights and the meta still takes width from the title.
+Let the meta information shrink and wrap on the title's line: the meta still takes width from the title. It moves below the title as a whole instead.
 
 </option>
 
@@ -727,9 +729,15 @@ Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
 - Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `sx-tlb-more`.
+- Task rows on goal cards, with the task's menu; the rest of the card has the goal's.
+- Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
+- Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
+
+- Day headings of the timeline: over the count on hover or focus, since a 120 pixel column has no room for a third button.
 
 The column headers of "Recurring" have no `⋯`: their menu holds only "New task", which is the `+` button in the header itself.
 
@@ -3400,7 +3408,7 @@ A column can be 120 pixels wide, too narrow for meta information, subtasks and i
 
 <consequence kind="bad">
 
-No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode.
+No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode. Opening a board that already has this layout keeps batch mode for the other views and shows no batch bar.
 
 </consequence>
 
@@ -3571,7 +3579,9 @@ Days are level-2 headings, oldest first, and entries follow in the order of the 
 
 Every store operation that pushes an undo step also logs its change after making it: the kind, the tasks and the values before and after.
 
-The undo step keeps that description, so that undoing it can be logged as "Undone: …". Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
+An operation names the kind and the tasks in its call of [[src/store.ts#TaskStore#pushUndo]], which compares the tasks before and after the change and logs it. Operations that record more (a completion's next occurrence) log by hand. A test reads the store's source and fails when an operation does neither.
+
+The undo step keeps that description, so that undoing it can be logged as "Undone: …". A run of keyboard moves shares one step: a change equal to the last one logged for it is not logged again, and the step keeps the first, which its label names. Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
 
 The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[src/history/describe.ts#phraseOf]]).
 

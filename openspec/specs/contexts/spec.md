@@ -296,7 +296,7 @@ memo count SHALL stay the same.
 ### Requirement: Reorder contexts
 
 While the sort order is manual, contexts SHALL be reordered by dragging their entries in "My
-contexts". A context dropped on
+contexts", and with "Move up" and "Move down" in their menu (see "Context menu"). A context dropped on
 another SHALL take its place: before it when moved up, after it when moved down. While dragging,
 a line SHALL show where the context will land. The order SHALL be saved and SHALL also apply to the
 context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target.
@@ -356,13 +356,25 @@ SHALL be draggable only in the manual order. "Unassigned" SHALL stay last.
 ### Requirement: Context menu
 
 Right-clicking a context or clicking its `⋯` button SHALL open a menu with "Edit context", which
-opens the "Edit context" dialog, and "Delete context", which asks for confirmation and then removes
+opens the "Edit context" dialog, "Move up" and "Move down", which swap the context with the one above
+or below it (offered only in the manual order, see "Context sort order"), and "Delete context", which asks for confirmation and then removes
 the context. Deleting the chosen context SHALL clear the choice. Deleting a context SHALL NOT change
 any task.
 
 #### Scenario: Edit from the menu
 - **WHEN** the user right-clicks `Work` and chooses "Edit context"
 - **THEN** the "Edit context" dialog opens with the name `Work` and its tags
+
+#### Scenario: Move with the menu
+- **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
+- **WHEN** the user chooses "Move up" in the menu of `Errands`
+- **THEN** the order becomes `Work`, `Errands`, `Home`
+- **WHEN** the user chooses "Move down" in the menu of `Work`, then again
+- **THEN** the order becomes `Errands`, `Home`, `Work`, and "Move down" once more changes nothing
+
+#### Scenario: No move entries in a sorted order
+- **GIVEN** the contexts are sorted alphabetically
+- **THEN** the menu of a context offers "Edit context" and "Delete context" only
 
 #### Scenario: Delete the chosen context
 - **GIVEN** `Work` is chosen

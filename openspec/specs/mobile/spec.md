@@ -17,7 +17,8 @@ main-view "Header stays on one line", judged at the width it has beside the side
 SHALL become the drawer only when, in addition, the view is at most 760 pixels wide; otherwise it
 stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
 layout together once the header fits beside the sidebar again. The rest of the view's phone
-styles (boards, task groups and the detail drawer) SHALL apply whenever the view is at most 760
+styles (boards, their filter bar, task groups and the detail drawer) SHALL apply whenever the view is
+at most 760
 pixels wide, in a window of any width, so a Shixu view placed in a sidebar or a narrow pane looks as
 it does on a phone. Dialogs SHALL keep following the window width; task rows follow their own width
 (see task-rows).
@@ -33,7 +34,12 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 #### Scenario: Search button
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps the search button
-- **THEN** the search box is shown
+- **THEN** the search box is shown over the board
+
+#### Scenario: Search button in Memos
+- **GIVEN** "Memos" is shown and the view is 400 pixels wide
+- **WHEN** the user taps the search button
+- **THEN** the search box is shown and typing in it filters the memos
 
 #### Scenario: Backdrop closes the drawer
 - **GIVEN** the sidebar drawer is open on a phone
@@ -72,6 +78,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **WHEN** "My day" is shown
 - **THEN** the header is the phone header, the sidebar is a drawer and the day cards are laid out as on a phone 320 pixels wide
 
+#### Scenario: Filter bar in a narrow view
+- **GIVEN** the window is 1400 pixels wide and the Shixu view is 400 pixels wide
+- **WHEN** "All" is shown
+- **THEN** its filter bar is a single line that scrolls sideways, as on a phone
+
 #### Scenario: Detail drawer in a narrow view
 - **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
 - **WHEN** the user clicks a task
@@ -87,15 +98,15 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 The `⋯` button SHALL open a menu that starts with "What now?" (see what-now "Opening What now"),
 followed by the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Board
-layout" or "List layout" ("My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
+layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
 planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
-controls") and undo; right after "What now?", while a focus session exists, its entries (see
-"Focus timer on phones"). In the board layout of "My day" and "My week" the menu SHALL offer neither
+controls") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
+phones"). The chosen day span and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -112,12 +123,31 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My month
 - **WHEN** the user opens `⋯` in "My month" on a phone
-- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only" and "Copy monthly report"
+- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report" and "Change sort (current: …)"
+
+#### Scenario: Chosen entry in the menu
+- **GIVEN** "My day" shows 3 days on a phone
+- **WHEN** the user opens `⋯`
+- **THEN** "3 days" has the check mark, and "Today only" and "7 days" have none
+
+#### Scenario: Nothing in the menu
+- **GIVEN** "Recently deleted" is empty on a phone and there is nothing to undo
+- **THEN** the `⋯` menu holds only "What now?"
 
 #### Scenario: Batch mode from the menu
 - **GIVEN** "All" is shown on a phone
 - **WHEN** the user chooses "Batch edit" in `⋯`
 - **THEN** batch mode starts, and the menu then offers "Exit batch mode"
+
+#### Scenario: Deadline-only tasks from the menu
+- **GIVEN** "Unscheduled" is shown on a phone and the list `Home` holds `- [ ] a 🗓️ 2026-12-31`
+- **WHEN** the user chooses "Show deadline-only tasks" in `⋯`
+- **THEN** `a` is shown, and the menu then offers "Hide deadline-only tasks"
+
+#### Scenario: Board layout of All from the menu
+- **GIVEN** "All" is shown in the list layout on a phone
+- **WHEN** the user chooses "Board layout" in `⋯`
+- **THEN** the kanban layout is shown, and the menu then offers "List layout"
 
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone
@@ -153,7 +183,8 @@ batch mode nor the groups entry.
 
 On touch devices, swiping the sidebar drawer to the left SHALL close it and swiping the detail drawer
 to the right SHALL close it (horizontal movement over 65 pixels and clearly larger than vertical);
-long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
+long-pressing a task SHALL open its menu; dragging tasks, lists, kanban columns, contexts and memos
+SHALL be disabled (their menus, and a memo's "Move to category" selector, move them instead).
 
 #### Scenario: Vertical scroll is not a swipe
 - **WHEN** the user scrolls the detail drawer vertically
@@ -182,6 +213,10 @@ long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
 - **WHEN** the user presses and moves a task row
 - **THEN** the task is not dragged to another list, day or quadrant
 
+#### Scenario: No dragging of sidebar entries on touch
+- **GIVEN** a touch device, the lists and contexts in their manual order
+- **THEN** the lists and contexts of the sidebar, the kanban column headers and the memos cannot be dragged
+
 ### Requirement: Detail drawer on phones
 
 On phones the detail drawer SHALL be shown full screen with a "Back" button and its footer buttons
@@ -191,6 +226,11 @@ kept visible above the mobile toolbar.
 - **WHEN** the user taps "‹ Back" in the drawer
 - **THEN** pending edits are saved and the drawer closes
 
+#### Scenario: Long subtask in a narrow drawer
+- **GIVEN** the view is 390 pixels wide and a task has a subtask whose title is longer than the drawer
+- **WHEN** the task is open in the drawer
+- **THEN** the title is cut off, the subtask's `×` is in view and the drawer does not scroll sideways
+
 #### Scenario: Full screen drawer
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps a task
@@ -199,8 +239,8 @@ kept visible above the mobile toolbar.
 ### Requirement: Focus timer on phones
 
 On phones the focus chip SHALL be a bar of its own below the header, with the time, the title and the
-"Pause" or "Resume" and "Stop" buttons. The `⋯` menu SHALL offer "Pause focus" or "Resume focus" and
-"Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
+"Pause" or "Resume" and "Stop" buttons. The `⋯` menu of the task boards SHALL offer "Pause focus" or
+"Resume focus" and "Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
 task and the detail drawer. No status bar item and no system notification SHALL be shown.
 
 #### Scenario: Bar below the header

@@ -101,7 +101,7 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 tasks, a pin button and a `⋯` menu button (both shown on hover; a pinned entry always shows its pin).
 Clicking a list SHALL show it; clicking its icon SHALL open "List appearance"; right-click or `⋯`
 SHALL open the list menu. In the manual order (see "List and tag sort order") lists SHALL be
-draggable to reorder them, and tasks dropped on a list SHALL move to it. The group header SHALL
+draggable to reorder them (not on touch devices, see mobile "Touch gestures"), and tasks dropped on a list SHALL move to it. The group header SHALL
 have buttons for search, tree display, the sort order and "New list".
 
 #### Scenario: Open a list
@@ -413,6 +413,23 @@ saved in the settings, and double-clicking the border SHALL restore the default 
 - **GIVEN** the user resized the sidebar to 260 pixels
 - **WHEN** Obsidian restarts
 - **THEN** the sidebar is 260 pixels wide
+
+### Requirement: Names cut off in the sidebar
+
+An entry of "My lists", "Tags" or "My favorites" whose name doesn't fit its row SHALL show the full
+name in a tooltip. In tree display an entry below a folder or tag group SHALL show its full path, e.g.
+`#project/a`, whether or not its name is cut off. A group row whose name fits SHALL have no tooltip.
+
+#### Scenario: Long list name
+- **GIVEN** a list whose name is cut off in the sidebar
+- **WHEN** the user points at it
+- **THEN** a tooltip shows the full name
+- **WHEN** the user points at a list whose name fits
+- **THEN** no tooltip is shown
+
+#### Scenario: Tag group without a tag of its own
+- **GIVEN** tree display is on and the tag `project/a`, but no tag `project`
+- **THEN** `a` has the tooltip "#project/a" and the group row `project` has none
 
 ### Requirement: Settings button
 

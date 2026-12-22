@@ -46,11 +46,15 @@ without the view. The title input SHALL have focus.
 
 ### Requirement: Dialog fields
 
-The dialog SHALL have: the title with live parsing preview; a growing note field; date presets
+The dialog SHALL have: the title, with a placeholder while it is empty and live parsing preview; a growing note field; date presets
 "Today", "Tomorrow", "In 2 days", "Next Monday" (the coming Monday, 1–7 days ahead) and "No date";
 start date, due date and time inputs, with "N days" shown for a range; the four priority pills; the
 list input (in the list's color) with list suggestions; the repeat selector; and a tags input with
 tag suggestions that completes the tag under the cursor.
+
+#### Scenario: Empty title
+- **WHEN** the dialog opens without a title
+- **THEN** the title input shows the placeholder "Title of the new task"
 
 #### Scenario: Next Monday
 - **GIVEN** today is Monday 2026-12-07

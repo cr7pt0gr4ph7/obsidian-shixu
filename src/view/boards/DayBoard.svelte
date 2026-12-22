@@ -151,7 +151,10 @@
     }
   }
 
-  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => [...d.rows, ...d.doneRows]), ...visibleShelvedRows(ctx)]);
+  // Completed tasks count as shown by the first card's done list only while it is open: "Matches in other views" lists them otherwise
+  // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  const doneListOpen = $derived(!timeline && ctx.dayProgressExpanded);
+  reportBoardTasks(() => ctx, () => [...days.flatMap((d) => (d.i === 0 && doneListOpen ? [...d.rows, ...d.doneRows] : d.rows)), ...visibleShelvedRows(ctx)]);
 </script>
 
 {#if timeline}

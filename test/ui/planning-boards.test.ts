@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
-import { TASKS, settle, setup, text } from "./harness";
+import { css, TASKS, settle, setup, text } from "./harness";
 import type { TaskContext } from "../../src/contexts";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
@@ -729,6 +729,61 @@ describe("planning boards", () => {
       await h.click(tlRow(h, "09:00").querySelector(".sx-tl-event .sx-circle")!);
       expect(h.lines("Home")).toEqual(["- [x] ev 📅 2026-12-05 ⏰ 09:00 ✅ 2026-12-05"]);
     });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Empty slot while filtering]]
+    it("presets the tag filter when a slot is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, settings: { defaultSection: "schedule" } });
+      h.ctx.activeTag = "work";
+      h.ctx.render();
+      await h.click(tlRow(h, "15:00").querySelector(".sx-tl-slot")!);
+      expect(h.modal.contentEl.querySelector<HTMLInputElement>(".sx-add-tag-inp")!.value).toBe("#work");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Selected event]]
+    it("steps through untimed tasks and events with the arrow keys and marks the selected event", async () => {
+      const h = await setup({ files: { Home: "- [ ] Lunch 📅 2026-12-05 ⏰ 12:00\n- [ ] Standup 📅 2026-12-05 ⏰ 09:00\n- [ ] Read 📅 2026-12-05" }, settings: { defaultSection: "schedule" } });
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.ctx.store.find(h.ctx.selectedId!)?.task.title).toBe("Read");
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Standup"]);
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Lunch"]);
+      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Lunch");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions]]
+    it("opens the focused event with Enter", async () => {
+      const h = await setup({ files: { Home: "- [ ] ev 📅 2026-12-05 ⏰ 09:00" }, settings: { defaultSection: "schedule" } });
+      await h.press("Enter", {}, h.$<HTMLElement>(".sx-tl-event")!);
+      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Task menu of an event]]
+    it("opens the task menu of an event on right-click and from its ⋯ button", async () => {
+      const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" } });
+      await h.contextmenu(h.$(".sx-tl-event")!);
+      const titles = h.menu.titles();
+      expect(titles).toContain("Delete");
+      h.menu.hide();
+      const more = h.$<HTMLElement>(".sx-tl-event .sx-tlb-more")!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      await h.click(more);
+      expect(h.menu.titles()).toEqual(titles);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Long-press on an event]]
+    it("opens the task menu of an event on a long-press on a touch device", async () => {
+      const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" }, coarse: true });
+      await h.touch(h.$<HTMLElement>(".sx-tl-event")!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toContain("Delete");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule timeline#Open tasks counted]]
+    it("counts only the open tasks without a time", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] b 📅 2026-12-05 ✅ 2026-12-05" }, settings: { defaultSection: "schedule", hideDoneByView: { tasks: false, plan: false, month: false } } });
+      expect(h.titles(h.$(".sx-timeline-allday-body")!)).toEqual(["a", "b"]);
+      expect(text(h.$(".sx-timeline-allday-head .sx-col-count"))).toBe("1");
+    });
   });
 
   describe("planning board layouts", () => {
@@ -817,7 +872,7 @@ describe("planning boards", () => {
         "Wed · Dec 16",
         "Thu · Dec 17",
         "Fri · Dec 18",
-        "Sat · Dec 19 (today)",
+        "Sat · Dec 19",
         "Sun · Dec 20",
       ]);
       expect(h.$$(".sx-tlb-head.is-today").map((c) => c.dataset.date)).toEqual(["2026-12-19"]);
@@ -828,6 +883,8 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Column headings of My day]]
     it("heads the columns of My day Today, Tomorrow and In 2 days with their dates", async () => {
       const h = await setup({ files: { Home: "" }, settings: DAY_BOARD, now: "2026-12-19T10:00" });
+      // A line may end only between the label and the date
+      expect(tlHead(h, "2026-12-21").querySelector(".sx-tlb-head-title")!.textContent!.split(" ")).toEqual(["In\u00a02\u00a0days\u00a0·", "Dec\u00a021\u00a0Mon"]);
       expect(tlHeads(h).map((c) => text(c.querySelector(".sx-tlb-head-title")))).toEqual(["Today · Dec 19 Sat", "Tomorrow · Dec 20 Sun", "In 2 days · Dec 21 Mon"]);
     });
 
@@ -1196,6 +1253,24 @@ describe("planning boards", () => {
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-16 📅 2026-12-18/);
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Drop on its own bar]]
+    it("lets the pointer through the bars to the strip's days while a task is dragged", async () => {
+      const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00", width: 1300 });
+      const bar = tlBar(h, "Trip")!;
+      expect(css(bar).pointerEvents).not.toBe("none");
+      bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-14']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      const drag = await h.dragAcross(bar, tlStrip(h, "2026-12-15"));
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(css(bar).pointerEvents).toBe("none");
+      expect(tlStrip(h, "2026-12-15").classList).toContain("is-drag-over");
+      await drag.drop();
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-15 📅 2026-12-17/);
+      expect(css(tlBar(h, "Trip")!).pointerEvents).not.toBe("none");
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Timed multi-day task]]
     it("moves a timed multi-day task by the days between the columns and sets the hour", async () => {
       const h = await setup({ files: { Home: "- [ ] Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00" });
@@ -1503,6 +1578,15 @@ describe("planning boards: motivation", () => {
       expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
       expect(lineText(card)).toBe("Day complete · 1 done");
       expect(line(card)!.compareDocumentPosition(h.row("Holiday", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
+    it("leaves a day-off task out of the open number in My week and My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: MON, settings: { ...OFF, defaultSection: "week" } });
+      expect(text(h.$(".sx-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1");
+      await h.click(h.railItem("My month"));
+      expect(text(h.$(".sx-month-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1 open");
+      expect(h.$(".sx-hm-cell.is-selected")!.getAttribute("aria-label")).toContain("1");
     });
 
     it.each([

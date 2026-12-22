@@ -1,5 +1,6 @@
 // Goals: goal chips on task rows, goal pills of the goal inputs, and the "Goals" section with its cards
 @use "breakpoints" as *;
+@use "mixins" as *;
 
 // ---------- Chips on task rows ----------
 
@@ -104,9 +105,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--background-primary);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  @include card-surface;
+  .theme-dark & {
+    @include card-surface-dark;
+  }
   &.is-past {
     opacity: 0.8;
   }
@@ -156,6 +158,9 @@
 .sx-goal-add,
 .sx-goal-more {
   flex: none;
+  --icon-size: 14px;
+  // As light as the buttons in the other card headings
+  color: var(--sx-meta-ink);
 }
 
 .sx-goal-neglected {
@@ -261,6 +266,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+// "New goal" / "Edit goal" dialog
+.sx-goal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .sx-goal-period-row {

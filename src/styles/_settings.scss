@@ -149,11 +149,29 @@
 // "Rest days": seven toggles, Monday to Sunday, each after the weekday's short name
 .sx-rest-days .setting-item-control {
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 4px 12px;
+}
+
+.sx-rest-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// "List figures in all lists": the three buttons go below the text where they would squeeze it
+.sx-list-figures-actions {
+  flex-wrap: wrap;
+  row-gap: var(--size-4-2);
+  .setting-item-info {
+    flex: 1 1 260px;
+  }
+  .setting-item-control {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
 }
 
 .sx-rest-day-label {
-  margin-left: 6px;
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }

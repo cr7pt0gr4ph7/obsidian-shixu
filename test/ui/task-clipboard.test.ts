@@ -439,6 +439,46 @@ describe("task clipboard", () => {
       expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] a [urgent::yes]"]);
     });
 
+    // @tg: verifies:: [[openspec:task-clipboard#Paste target#Paste from a day heading of the timeline]]
+    it("dates a cut task from the menu of a day heading of the timeline", async () => {
+      const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-21" }, settings: { defaultSection: "week", weekLayout: "board" }, now: "2026-12-21T10:00" });
+      h.ctx.selectedId = h.store.lists[0].tasks[0].id;
+      h.ctx.render();
+      await cut(h);
+      const head = h.$(".sx-tlb-head[data-date='2026-12-26']")!;
+      await h.contextmenu(head);
+      const titles = h.menu.titles();
+      expect(titles).toEqual(["New task", "Paste (Ctrl+V)"]);
+      h.menu.hide();
+      await h.click(h.$(".sx-sec-more-btn", head)!);
+      expect(h.menu.titles()).toEqual(titles);
+      await h.chooseMenu("Paste (Ctrl+V)");
+      expect(h.lines("Work")[0]).toContain("📅 2026-12-26");
+    });
+
+    // @tg: verifies:: [[openspec:task-clipboard#Paste target#Goals and the history sections]]
+    it.each(["Goals", "Recently deleted", "Activity"])("refuses to paste in %s", async (section) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await select(h, "a");
+      await copy(h);
+      await h.click(h.railItem(section));
+      h.root.focus();
+      await paste(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(h.notices).toContain("Tasks can't be pasted here");
+    });
+
+    // @tg: verifies:: [[openspec:task-clipboard#Paste target#No Paste in task menus without a target]]
+    it.each([
+      ["recurring", ".sx-task"],
+      ["goals", ".sx-goal-task"],
+    ])("offers no Paste in the task menu in %s", async (defaultSection, row) => {
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [goal::[[G]]]\n- [ ] b [goal::[[G]]]", "Shixu/Goals/G.md": "" }, settings: { defaultSection } as never });
+      await h.contextmenu(h.$(row)!.querySelector(".sx-task-line")!);
+      expect(h.menu.titles()).toContain("Copy (Ctrl+C)");
+      expect(h.menu.titles()).not.toContain("Paste (Ctrl+V)");
+    });
+
     // @tg: verifies:: [[openspec:task-clipboard#Paste target#Board without a target]]
     it("refuses to paste in Recurring", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "recurring" } });

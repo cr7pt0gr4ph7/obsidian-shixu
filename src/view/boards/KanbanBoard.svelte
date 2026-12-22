@@ -57,16 +57,17 @@
 
   {#each data.cols as c (c.list.name)}
     {@const l = c.list}
+    {@const onMenu = (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openListMenu(ctx, ev, l);
+    }}
     {@const onAdd = () => ctx.openContextAddModal({ defaultList: l.name })}
     <div class="sx-col" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="sx-col-head"
-        oncontextmenu={(ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          openListMenu(ctx, ev, l);
-        }}
+        oncontextmenu={onMenu}
         {@attach columnDrag(ctx, l.name)}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `col:${l.name}`)} />
@@ -82,16 +83,7 @@
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={c.open} />
         <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
-        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} {onAdd} />
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <span
-          class="sx-col-more"
-          onclick={(ev) => {
-            ev.stopPropagation();
-            openListMenu(ctx, ev, l);
-          }}
-          {@attach icon("ellipsis")}
-        ></span>
+        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} {onAdd} onMore={onMenu} />
       </div>
       <div class="sx-col-body" data-scroll-key="col:{l.name}" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
       <!-- Pinned below the scrolling tasks -->

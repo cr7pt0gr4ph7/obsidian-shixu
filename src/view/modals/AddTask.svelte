@@ -407,7 +407,7 @@
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="sx-add-editor-card">
-  <input class="sx-add-title-inp" type="text" placeholder="" bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
+  <input class="sx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
   <SmartPreview text={title} />
   {#if links.length}
     <div class="sx-add-links">

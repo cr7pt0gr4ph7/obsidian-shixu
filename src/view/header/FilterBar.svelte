@@ -47,6 +47,14 @@
     ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
   );
 
+  // The matrix's tag selector shows the first tag filtered for; pills show the other filters
+  // @tg: implements:: [[openspec:main-view#Filter pills]]
+  const matrixExtra = $derived.by(() => {
+    void ctx.rev;
+    const selected = ctx.allTags().some((item) => item.tag === ctx.activeTag) ? ctx.activeTag : null;
+    return ctx.filters.filter((f) => f.kind !== "tag" || f.negated || f.value !== selected);
+  });
+
   // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:39687d596084"}
   function setQuick(key: QuickFilter) {
     ctx.quickFilter = key;
@@ -128,7 +136,7 @@
     {/if}
   </div>
 {:else if ctx.section === "matrix"}
-  <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
+  <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="sx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
 {:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
        ("Statistics" applies the tag, list and goal filters but not the search) -->

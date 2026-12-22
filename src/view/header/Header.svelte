@@ -254,14 +254,14 @@
         withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
       )}
     {:else if ctx.section === "month"}
-      {@render navBtn("‹", () => moveMonth(ctx, -1))}
+      {@render navBtn("‹", () => moveMonth(ctx, -1), tr("view.previousMonth"))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
-      {@render navBtn("›", () => moveMonth(ctx, 1))}
+      {@render navBtn("›", () => moveMonth(ctx, 1), tr("view.nextMonth"))}
       {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
     {:else if ctx.section === "day"}
-      {@render navBtn("‹", () => movePlan(ctx, -1))}
+      {@render navBtn("‹", () => movePlan(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
-      {@render navBtn("›", () => movePlan(ctx, 1))}
+      {@render navBtn("›", () => movePlan(ctx, 1), tr("common.nextDay"))}
       <div class="sx-seg-group">
         {#each [1, 3, 7] as const as sp (sp)}
           {@const label = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp })}
@@ -279,14 +279,14 @@
       {@render planLayoutBtn()}
       {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
     {:else if ctx.section === "week"}
-      {@render navBtn("‹", () => movePlan(ctx, -7))}
+      {@render navBtn("‹", () => movePlan(ctx, -7), tr("view.previousWeek"))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
-      {@render navBtn("›", () => movePlan(ctx, 7))}
+      {@render navBtn("›", () => movePlan(ctx, 7), tr("view.nextWeek"))}
       {@render planLayoutBtn()}
     {:else if ctx.section === "schedule"}
-      {@render navBtn("‹", () => moveSchedule(ctx, -1))}
+      {@render navBtn("‹", () => moveSchedule(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => moveSchedule(ctx, null))}
-      {@render navBtn("›", () => moveSchedule(ctx, 1))}
+      {@render navBtn("›", () => moveSchedule(ctx, 1), tr("common.nextDay"))}
     {/if}
 
     {#if ctx.section === "deleted"}
@@ -299,7 +299,7 @@
       {/if}
     {/if}
     {#if isHistorySection(ctx.section) && info.canUndo}
-      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
     {/if}
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
@@ -354,7 +354,7 @@
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
+      <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
       {#if ctx.section === "month"}
         <label class="sx-toggle sx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
@@ -417,7 +417,15 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
-      <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-search-btn"
+        class:is-on={ctx.mobileSearchOpen || !!ctx.memoQuery}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        onclick={toggleMobileSearch}
+        {@attach icon("search")}
+      ></button>
+      <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query note={memoNote} />
       {@render whatNowBtn()}
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
@@ -429,9 +437,9 @@
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
-        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
       {/if}
       {@render whatNowBtn()}
       {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
@@ -444,7 +452,7 @@
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="sx-mobile-more-btn"

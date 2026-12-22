@@ -5,7 +5,7 @@
   import { localStamp, daysLeft } from "../../history/file";
   import { entryDay, entryKey, type DeletedEntry } from "../../history/deleted";
   import { humanDate } from "../../parser/dates";
-  import { icon, tooltip } from "../attach";
+  import { icon, longPress, tooltip } from "../attach";
   import Empty from "../Empty.svelte";
   import type { ShixuViewContext } from "../context.svelte";
   import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "../history";
@@ -68,7 +68,12 @@
         <div class="sx-history-day-head">{d.day}</div>
         {#each d.rows as r (r.key)}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="sx-history-row sx-deleted-row" data-title={r.title} oncontextmenu={(ev) => openDeletedMenu(ctx, r.entry, ev)}>
+          <div
+            class="sx-history-row sx-deleted-row"
+            data-title={r.title}
+            oncontextmenu={(ev) => openDeletedMenu(ctx, r.entry, ev)}
+            {@attach longPress((pos) => openDeletedMenu(ctx, r.entry, pos))}
+          >
             <div class="sx-history-main">
               <div class="sx-history-title">{r.title}</div>
               <div class="sx-history-meta">
@@ -87,6 +92,11 @@
               >
               <button class="sx-btn sx-purge-btn" {@attach tooltip(tr("deleted.deleteForever"))} onclick={() => purgeDeleted(ctx, r.entry)}
                 ><span class="sx-btn-ic" {@attach icon("trash-2")}></span><span class="sx-btn-label">{tr("deleted.deleteForever")}</span></button
+              >
+              <!-- "Restore to list" is only in the menu, so it needs its button (see "Menu button for every context menu") -->
+              <!-- svelte-ignore a11y_consider_explicit_label -->
+              <button class="sx-btn sx-deleted-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openDeletedMenu(ctx, r.entry, ev)}
+                ><span class="sx-btn-ic" {@attach icon("ellipsis")}></span></button
               >
             </div>
           </div>
