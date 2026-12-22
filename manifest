@@ -3,3 +3,4 @@ options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limi
 pr 91 d361e293d104644bc4794c80c9bc2baf2ff49193
 pr 118 eb6756761e2f3c06ef87472a6af3f979065bfb7f
 pr 119 dbed7e5061bf4ae7c8db77793a30ca8e07e99a23
+pr 120 c95c6b070ba06fd7f237efa8e791f084e01fa492
