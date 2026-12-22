@@ -53,6 +53,15 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 
 Assign both a **Start Date (`🛫`)** and a **Due Date (`📅`)** to any task. Shixu automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
 
+### 🌱 Gentle Motivation (no points, no badges)
+
+Optional encouragement under **Settings → Motivation**, worked out from your task lists alone:
+
+* **Day complete**: when no task that ends today is open and at least one is done, today's card in **My Day** shows one quiet line, e.g. `Day complete · 7 done`, with a check mark drawn once. It looks at the whole day, whatever filter or context is chosen. The day progress bar leaves out failed tasks and multi-day tasks that continue after today, so it reaches 100% on a finished day.
+* **A streak that allows rest**: weekdays chosen under **Rest days** neither break the streak nor are needed for it, and **Allow one missed day a week** forgives one slip per week (Monday to Sunday). The streak card says "Resting today" or "1 day bridged this week", and **Statistics** shows `Longest streak: 21 days · Best day: 9`. From 18:00, today's card reminds you of a streak of 3 days or more that a completion today would keep (with its own toggle).
+* **Days off**: set a **Day-off tag**, e.g. `off`, and write `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`. Every day the task covers counts as a rest day. The task stays on its days, is never moved to today and doesn't count as work. Overdue tasks moved to today after a vacation are not counted as postponed for its days, so `[postponed::N]` counts only the days you were not off.
+* **Daily goal**: choose 1 to 10 tasks a day. A small ring in today's card header fills with the top-level tasks completed today and closes at the goal; **My Month** marks the days that reached it, and the streak card names the goal streak ("Goal reached 4 days in a row"). Past days follow the goal as it is set now.
+
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
 * **Natural-Language Quick Add**: Type dates, times, priorities, repeat rules, and `#tags` with real-time parsed preview.
@@ -409,6 +418,16 @@ Notes:
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
 * **多天持续任务**：同时设置开始日期（`🛫`）与截止日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
+
+* **温和的激励（没有积分和徽章）**：在 **设置 → 激励** 中开启，一切都根据事项清单计算：
+
+  * **今日已完成**：今天没有到期的未完成事项且至少完成一项时，“我的一天”中今天的卡片显示一行“今日已完成 · 共 7 项”，勾号只绘制一次；不受筛选和情境影响。进度条不再计入失败的事项和今天之后才结束的多天事项，完成的一天会显示 100%。
+
+  * **允许休息的连续记录**：「休息日」中选择的星期几既不中断也不要求连续；开启「每周允许中断一天」后，每周（周一至周日）可以有一天不完成。连续卡片会显示“今天休息”或“本周已跳过 1 天”，统计复盘还会显示“最长连续 21 天 · 单日最多 9 项”。18:00 以后，若已连续 3 天以上且今天还没完成事项，今天的卡片会提醒你（可单独关闭）。
+
+  * **休息日标签**：设置「休息日标签」（如 `off`）后写下 `- [ ] 休假 #off 🛫 2026-12-24 📅 2026-12-31`，它覆盖的每一天都算休息日。这样的事项留在原来的日子、不会被顺延到今天，也不算作工作量；休假后顺延到今天的过期事项不会把休假的日子计入 `[顺延::N]`。
+
+  * **每日目标**：可选每天 1 至 10 项。今天卡片标题旁的小圆环随今天完成的顶层事项填充，达成时闭合；“我的一月”标记达成目标的日子，连续卡片显示“连续 4 天达成目标”。过去的日子按当前设置的目标判断。
 
 * **极速新建与顺手好用的详情抽屉**：
 
