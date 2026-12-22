@@ -20,7 +20,7 @@ export interface TimetableBlock extends Row {
 export interface TimetableProposal {
   blocks: TimetableBlock[];
   notFit: Row[];
-  /** Ids of every task planned by the preview: placed, not fitting or removed */
+  /** Ids of every task planned by the preview: placed, not fitting or removed, and blocked or waiting tasks whose proposed time goes */
   planned: Set<string>;
 }
 
@@ -33,15 +33,20 @@ export function scheduleDay(ctx: ShixuViewContext): { date: string; isToday: boo
 
 /**
  * The tasks to place, in the order "All day / no time" lists them: open top-level tasks listed for the day without a
- * time or with a proposed one, except shelved tasks and multi-day tasks that end after the day
+ * time or with a proposed one, except shelved, blocked and waiting tasks and multi-day tasks that end after the day
  */
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
 export function fitCandidates(ctx: ShixuViewContext, date: string, isToday: boolean): Row[] {
-  const rows = rowsForDay(ctx, date, isToday).filter(
+  const rows = planRows(ctx, date, isToday).filter(({ task: t }) => !ctx.store.onHold(t));
+  return sortDayRows(ctx, rows);
+}
+
+/** Open top-level tasks listed for the day without a time or with a proposed one, not shelved and not ending later */
+function planRows(ctx: ShixuViewContext, date: string, isToday: boolean): Row[] {
+  return rowsForDay(ctx, date, isToday).filter(
     ({ list, task: t }) =>
       t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name, false)
   );
-  return sortDayRows(ctx, rows);
 }
 
 /** Whether the day has an open task with a proposed time ("Re-fit") */
@@ -84,6 +89,8 @@ export function computeTimetable(ctx: ShixuViewContext): TimetableProposal | nul
   const opts = planningOptions(ctx.store.getSettings());
   const candidates = fitCandidates(ctx, date, isToday);
   const planned = new Set(candidates.map((r) => r.task.id));
+  // A blocked or waiting task's proposed time is no busy time, and "Apply" removes it like a removed block
+  for (const r of planRows(ctx, date, isToday)) if (r.task.proposed && ctx.store.onHold(r.task)) planned.add(r.task.id);
   // Fixed tasks: every other open task of the day with a time, whether or not a filter hides it
   const busy = rowsForDay(ctx, date, isToday)
     .filter((r) => r.task.status === " " && r.task.time && !planned.has(r.task.id))

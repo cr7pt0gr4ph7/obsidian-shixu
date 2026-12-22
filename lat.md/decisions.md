@@ -3281,3 +3281,18 @@ Without lengths per task every block, and every fixed task's busy time, has the 
 </consequence>
 
 - motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary, note: "every move must also be a menu item, so the rule has to be predictable"}
+
+## Blocked and waiting tasks are not planned
+
+"Fit my day" leaves out tasks that are blocked by an open task or wait for someone, as auto-postpone does; a proposed time such a task already has is no busy time, and "Apply" removes it.
+
+A block in the timetable says "work on this now", which a task that cannot be done yet does not allow. Asked for by the user. The same store test decides it in both places ([[src/store.ts#TaskStore#onHold]]).
+
+<option id="place-anyway" outcome="rejected">
+
+Placing them like any other task: the timetable would fill with work that has to wait, and the user would have to take each block out by hand.
+
+</option>
+
+- motivated_by:: [[decisions#Blocked and waiting tasks keep their date]] {weight: primary}
+- motivated_by:: [[decisions#First fit for the timetable]]

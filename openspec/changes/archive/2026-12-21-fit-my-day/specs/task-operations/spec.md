@@ -5,7 +5,7 @@
 Applying a timetable preview (see planning-boards "Timetable preview") SHALL give every task with a
 block the block's start as its time and mark the time as proposed (see task-file-format "Proposed
 time marker"). Open tasks of the shown day whose proposed time has no block any more (removed from
-the preview or not fitting) SHALL lose their time and the marker. Dates, postponed counts and manual
+the preview, not fitting, or blocked or waiting) SHALL lose their time and the marker. Dates, postponed counts and manual
 order SHALL NOT change. The whole operation SHALL be one undo step labeled with the number of tasks
 that got a time, and a notice SHALL state that number.
 
@@ -23,6 +23,11 @@ that got a time, and a notice SHALL state that number.
 - **GIVEN** today is 2026-12-21, "Auto-postpone overdue tasks" is off, and a preview proposes 09:00 for `- [ ] a 📅 2026-12-18`
 - **WHEN** the user clicks "Apply"
 - **THEN** the line becomes `- [ ] a 📅 2026-12-18 ⏰ 09:00 [proposed::yes]`
+
+#### Scenario: Blocked task loses its proposed time
+- **GIVEN** today is 2026-12-21 and the list `Work` holds the open tasks `- [ ] a 📅 2026-12-21 ^a1` and `- [ ] b 📅 2026-12-21 ⏰ 10:10 [proposed::yes] [blockedBy::[[Work#^a1]]]`
+- **WHEN** the user clicks "Re-fit from now" and then "Apply"
+- **THEN** the line of `b` becomes `- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]`
 
 #### Scenario: Re-fit removes a time that no longer fits
 - **GIVEN** today is 2026-12-21 and the line `- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]`

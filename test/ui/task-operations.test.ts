@@ -1966,6 +1966,18 @@ describe("fit my day: task operations", () => {
       expect(h.notices.at(-1)).toBe("Scheduled 1 task");
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#Blocked task loses its proposed time]]
+    it("removes the proposed time of a blocked task", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] a 📅 2026-12-21 ^a1\n- [ ] b 📅 2026-12-21 ⏰ 10:10 [proposed::yes] [blockedBy::[[Work#^a1]]]" },
+        now: `${DAY}T08:40`,
+      });
+      await fit(h);
+      expect(text(h.$(".sx-fit-btn"))).toBe("Re-fit from now");
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 09:00 [proposed::yes] ^a1", "- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable]]
     it("removes the proposed time of a task that no longer fits", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21" }, now: `${DAY}T17:20` });

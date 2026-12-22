@@ -1328,6 +1328,25 @@ describe("fit my day", () => {
       expect(h.$(".sx-fit-notfit")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Blocked and waiting tasks left out]]
+    it("leaves out blocked and waiting tasks", async () => {
+      const h = await schedule("", {
+        files: { Work: "- [ ] a 📅 2026-12-21 ^a1\n- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]\n- [ ] c 📅 2026-12-21 [waiting::[[Alice]]] [since::2026-12-20]" },
+      });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule]]
+    it("does not count the proposed time of a blocked task as busy", async () => {
+      const h = await schedule("", {
+        files: { Work: "- [ ] a 📅 2026-12-21 ^a1\n- [ ] b 📅 2026-12-21 ⏰ 09:00 [proposed::yes] [blockedBy::[[Work#^a1]]]" },
+      });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Last day of a multi-day task]]
     it("places a multi-day task on its last day", async () => {
       const h = await schedule("- [ ] m 🛫 2026-12-20 📅 2026-12-23", { now: "2026-12-23T08:00" });

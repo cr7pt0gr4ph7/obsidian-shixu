@@ -45,7 +45,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 
 ### 🪄 Fit My Day
 
-The **Fit my day** button in the Schedule's **All day / no time** area proposes a timetable for the shown day in one press. It places the day's open tasks without a time in the free parts of your working hours, around the tasks that already have a time, in the board's sort order (**Priority first**: important and urgent first; **Manual**: the day's own order from My Day), each with a default length and a break after it.
+The **Fit my day** button in the Schedule's **All day / no time** area proposes a timetable for the shown day in one press. It places the day's open tasks without a time in the free parts of your working hours, around the tasks that already have a time, in the board's sort order (**Priority first**: important and urgent first; **Manual**: the day's own order from My Day), each with a default length and a break after it. Shelved, blocked and waiting tasks are left out.
 
 The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
 

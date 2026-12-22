@@ -90,6 +90,8 @@ The button in the head of "Schedule"'s "All day / no time" proposes times for th
 
 The placement is first fit in the board's sort order ([[decisions#The sort mode steers the timetable]], [[decisions#First fit for the timetable]]): [[src/planning.ts#placeTasks]] takes the tasks with their lengths, the busy time of the fixed tasks, the working periods, the break and the earliest start, and returns a start per task and the tasks that did not fit. It is pure, so lengths from an estimate field or events from a feed only change what is passed in. The settings come from [[src/planning.ts#planningOptions]] ([[settings#Settings#Day planning]]).
 
+Shelved, blocked and waiting tasks are left out ([[decisions#Blocked and waiting tasks are not planned]]).
+
 The preview is view state (`ctx.timetable`: the day, the earliest start and the user's moves and removals), not a saved plan. `src/view/boards/timetable.ts` computes the proposal from the current lists every time they change, so a file edited meanwhile is planned again with the user's moves kept ([[constraints#Vault files change outside the plugin]]). Another day or section closes it. Blocks are dashed, in the row of their start hour, with their range as text; a menu on each block ("Earlier", "Later", "Morning", "Afternoon", "Not today") does everything dragging does, and a tap opens it on touch devices ([[constraints#Touch devices and small screens]]). Outside a preview, events with a proposed time get the same dashed outline.
 
 - defines:: [[openspec:planning-boards#Fit my day button]]

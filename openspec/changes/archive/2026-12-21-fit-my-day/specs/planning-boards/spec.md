@@ -38,11 +38,13 @@ The plugin SHALL propose times by this rule, using the settings "Working hours",
 length" and "Break between tasks" (see settings "Day planning settings"):
 
 - Tasks to place: the open top-level tasks listed for the shown day that have no time or a
-  proposed time, except shelved tasks and multi-day tasks whose date is after the shown day. They
+  proposed time, except shelved tasks, blocked and waiting tasks (see the capabilities
+  `task-dependencies` and `waiting-for`) and multi-day tasks whose date is after the shown day. They
   SHALL be taken in the order "All day / no time" lists tasks in the current sort mode.
 - Fixed tasks: every open top-level task of the shown day with a time that is not proposed,
   whether or not a filter hides it. Each SHALL count as busy from its time for the default task
-  length. Completed and failed tasks SHALL NOT count as busy.
+  length. Completed and failed tasks, and the proposed time of a blocked or waiting task, SHALL NOT
+  count as busy.
 - Each task to place SHALL get the earliest start, on a multiple of 5 minutes, at which its whole
   length lies within one working period, overlaps no fixed task and no block placed before it, and
   starts at least the break after the end of any fixed task or placed block that ends before it. A
@@ -94,6 +96,11 @@ length" and "Break between tasks" (see settings "Day planning settings"):
 - **GIVEN** today is 2026-12-21 and the open tasks `- [ ] s 📅 2026-12-21 [shelved::yes]` and `- [ ] m 🛫 2026-12-20 📅 2026-12-23`
 - **WHEN** the user clicks "Fit my day"
 - **THEN** neither `s` nor `m` gets a proposed time or is listed under "Did not fit"
+
+#### Scenario: Blocked and waiting tasks left out
+- **GIVEN** today is 2026-12-21 and the list `Work` holds the open tasks `- [ ] a 📅 2026-12-21 ^a1`, `- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]` and `- [ ] c 📅 2026-12-21 [waiting::[[Alice]]] [since::2026-12-20]`
+- **WHEN** the user clicks "Fit my day"
+- **THEN** only `a` gets a proposed time, and neither `b` nor `c` is listed under "Did not fit"
 
 #### Scenario: Last day of a multi-day task
 - **GIVEN** today is 2026-12-23 and the open task `- [ ] m 🛫 2026-12-20 📅 2026-12-23`

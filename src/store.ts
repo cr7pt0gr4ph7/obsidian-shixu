@@ -1627,8 +1627,8 @@ export class TaskStore extends Events {
     return !!p.block && ids.has(p.block.toLowerCase()) && this.deps.resolvePath(p.path, source.path) === target.path;
   }
 
-  /** Whether a task is blocked or waiting, which keeps it out of automatic postponing */
-  private onHold(t: TaskNode): boolean {
+  /** Whether a task is blocked or waiting, which keeps it out of automatic postponing and of "Fit my day" */
+  onHold(t: TaskNode): boolean {
     return isWaiting(t) || this.deps.isBlocked(t);
   }
 
