@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard, task-dependencies, waiting-for]
 ---
 # Task lifecycle
 
@@ -91,6 +91,8 @@ Quick add also knows `next weekend` / `下周末`, the same day as `next saturda
 
 When the lists first load after Obsidian starts and when the day changes, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
 
+Shelved, blocked and waiting tasks keep their date: a task that could not be done collects no postponed days for it ([[decisions#Blocked and waiting tasks keep their date]]).
+
 It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
 Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
@@ -98,6 +100,17 @@ Because the plugin postpones overdue tasks as it starts, an overdue repeating ta
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 - defines:: [[openspec:main-view#Day rollover]]
 - -contradicts:: [[openspec:recurrence#Next occurrence date]] {reason: "overdue repeating tasks are moved to today before completion, so their next date is counted from today", ticket: "bugs-to-fix.md"}
+
+## Blockers and waiting
+
+"Blocked by…" and "Waiting for…" in the menu of an open task, and the matching rows of the detail drawer, make a task wait for another task or for people; "Follow up" and "Answer received" handle waiting tasks.
+
+Picking a blocker writes its block id, if it has none, and the link in one undo step, also across two lists ([[src/store.ts#TaskStore#addBlocker]]). The suggestions are the open top-level tasks, the task's own list first, without the task, its parent, its blockers and the tasks it blocks ([[src/store.ts#TaskStore#blockerCandidates]]). The first person sets the since date to today; "Follow up" gives a date and nothing else, "Answer received" removes both fields. Completing, failing or deleting the last open blocker of a task shows "… is now unblocked" ([[decisions#Follow up sets a date and nothing else]]).
+
+- defines:: [[openspec:task-dependencies#Choosing blockers]]
+- defines:: [[openspec:task-dependencies#Notice when a task is unblocked]]
+- defines:: [[openspec:waiting-for#Marking a task as waiting]]
+- defines:: [[openspec:waiting-for#Follow up and answer received]]
 
 ## Moving and reordering
 

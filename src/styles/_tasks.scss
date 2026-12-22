@@ -1205,6 +1205,72 @@ $task-two-rows-max: 480px;
   }
 }
 
+// ---------- Blocked and waiting tasks ----------
+
+// The lock of a blocked task and the hourglass of a waiting task, at the start of the row's meta
+.sx-root .sx-meta-lock,
+.sx-root .sx-meta-waiting-ic {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.sx-root .sx-meta-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sx-root .sx-meta-parent {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The "Waiting for" board: one card per person; the cards stack in one column, as wide as the board
+.sx-root .sx-waiting-card-head {
+  .sx-waiting-person {
+    color: inherit;
+    text-decoration: none;
+  }
+  a.sx-waiting-person:hover {
+    text-decoration: underline;
+  }
+}
+
+.sx-root .sx-waiting-card-info {
+  // Follows the name without the heading's gap; the text starts with " · "
+  margin-left: -8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: pre;
+}
+
+// Suggestions of the blocker and person inputs
+.sx-task-suggestion,
+.sx-person-suggestion {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sx-task-suggestion-list,
+.sx-person-suggestion-hint {
+  margin-left: auto;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
 // A cut task until it is pasted (see task/clipboard.ts): dimmed, with a dashed frame
 .sx-task.is-cut > .sx-task-line {
   opacity: 0.45;

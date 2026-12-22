@@ -331,6 +331,22 @@ export class TaskHost {
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
   }
 
+  /** Open a note at a line (0-based), placing the cursor there: a blocker in a note outside the lists */
+  // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]]
+  async openNoteAt(path: string, line: number) {
+    const f = this.app.vault.getAbstractFileByPath(path);
+    if (!(f instanceof TFile)) return;
+    const leaf = this.app.workspace.getLeaf(false);
+    await leaf.openFile(f, { active: true, eState: { line } });
+    const view = leaf.view;
+    if (view instanceof MarkdownView && view.getMode() === "source") {
+      const pos = { line, ch: 0 };
+      view.editor.setCursor(pos);
+      view.editor.scrollIntoView({ from: pos, to: pos }, true);
+      view.editor.focus();
+    }
+  }
+
   /** Open the task's list file, placing the cursor on and scrolling to the task's line */
   // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
   async openTaskInFile(id: string) {

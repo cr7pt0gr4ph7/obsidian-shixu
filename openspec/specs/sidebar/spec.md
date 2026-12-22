@@ -37,7 +37,7 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled" and "Recurring" are listed under Tasks, "Memos" under Notes, "My day", "My week", "My month" and "Goals" under Planning, and "Statistics" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for" are listed under Tasks, "Memos" under Notes, "My day", "My week", "My month" and "Goals" under Planning, and "Statistics" under Insights
 
 #### Scenario: Open Goals
 - **WHEN** the user clicks "Goals"
@@ -48,8 +48,8 @@ The sidebar SHALL list the sections under their group headings and mark the show
 Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
-— open tasks with neither date nor start date; "My day" — open tasks on today or overdue;
-"Recurring" — open repeating tasks; "Memos" — the number of memos; "Goals" — the number of active
+— open tasks with neither date nor start date; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
+"Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos; "Goals" — the number of active
 goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 #### Scenario: Count of My day
@@ -74,6 +74,14 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 #### Scenario: Sections without a count
 - **THEN** "My week", "My month" and "Statistics" never show a badge
+
+#### Scenario: My day counts actionable tasks only
+- **GIVEN** today is 2026-12-05, the list `Work` with the open tasks `- [ ] a 📅 2026-12-05 ^a1`, `- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]` and `- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]`
+- **THEN** "My day" shows the badge 1
+
+#### Scenario: Count of Waiting for
+- **GIVEN** the open task `- [ ] a [waiting::[[Alice]]]`, an open task `p` with the open subtask `  - [ ] s [waiting::Bob]` and the completed task `- [x] d [waiting::[[Alice]]] ✅ 2026-12-05`
+- **THEN** "Waiting for" shows the badge 2
 
 #### Scenario: Goal count
 - **GIVEN** the goal folder holds 3 active goals, 1 reached goal and 1 dropped goal

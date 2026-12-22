@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [settings, localization]
+openspec: [settings, localization, task-dependencies, waiting-for]
 ---
 # Settings and language
 
@@ -28,7 +28,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields", the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
+"Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
 
 "Subtask indentation" ("2 spaces", "4 spaces" or "1 tab") defaults to "1 tab", unlike the two spaces the plugin wrote before it existed. Installs without a saved value get the tab as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 

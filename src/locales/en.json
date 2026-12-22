@@ -130,7 +130,11 @@
     "todaySuffix": " · Today",
     "tomorrow": "Tomorrow",
     "unscheduled": "Unscheduled",
-    "urgent": "Urgent"
+    "urgent": "Urgent",
+    "unblockedOne": "{{title}} is now unblocked",
+    "unblockedMany_one": "{{count}} task is now unblocked",
+    "unblockedMany_other": "{{count}} tasks are now unblocked",
+    "add": "Add"
   },
   "dashboard": {
     "cardsView": "Active",
@@ -193,7 +197,10 @@
       "shelved": "shelved",
       "urgent": "urgent",
       "yes": "yes",
-      "goal": "goal"
+      "goal": "goal",
+      "blockedBy": "blockedBy",
+      "since": "since",
+      "waiting": "waiting"
     },
     "memoFolder": "Shixu/Memos",
     "taskFolder": "Shixu/Tasks",
@@ -554,7 +561,13 @@
     "statusBarClickDesc": "What a click on the status bar item opens.",
     "statusBarClickPanel": "Today panel",
     "statusBarClickDay": "My day",
-    "statusBarMobileNote": "Phones have no status bar, so these settings have no effect here."
+    "statusBarMobileNote": "Phones have no status bar, so these settings have no effect here.",
+    "fieldBlockedBy": "Blocked-by field",
+    "fieldBlockedByDesc": "Links to the tasks a task is blocked by. Written as <code>[name::[[List#^id]], [[Other#^id]]]</code>, or as <code>⛔[[List#^id]]</code> with emoji shorthands.",
+    "fieldWaiting": "Waiting field",
+    "fieldWaitingDesc": "The people a task waits for, as links to their notes or plain names. Written as <code>[name::[[Alice]], Bob]</code>.",
+    "fieldSince": "Since field",
+    "fieldSinceDesc": "The day since when a task waits, next to the waiting field. Written as <code>[name::2026-12-10]</code>."
   },
   "stats": {
     "chartTitle": {
@@ -740,7 +753,12 @@
     "linkListGoals": "Link list \"{{list}}\" to goals",
     "editGoal": "Edit goal \"{{name}}\"",
     "linkGoalTasks_one": "Link {{count}} task to \"{{name}}\"",
-    "linkGoalTasks_other": "Link {{count}} tasks to \"{{name}}\""
+    "linkGoalTasks_other": "Link {{count}} tasks to \"{{name}}\"",
+    "addBlocker": "add a blocker to \"{{title}}\"",
+    "removeBlocker": "remove a blocker of \"{{title}}\"",
+    "waiting": "mark \"{{title}}\" as waiting",
+    "answerReceived": "end the waiting of \"{{title}}\"",
+    "followUp": "follow up on \"{{title}}\""
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -1011,7 +1029,34 @@
     "couldNotReadClipboard": "Could not read the clipboard",
     "cannotReorderHere": "Tasks can't be reordered on this board",
     "selectTasksOfOneCard": "Select tasks of one card to move them",
-    "sortModeManual": "Sort mode: Manual"
+    "sortModeManual": "Sort mode: Manual",
+    "blockedByTip": "Blocked by {{titles}}",
+    "waitingToday": "today",
+    "waitingDaysShort_one": "{{count}} d",
+    "waitingDaysShort_other": "{{count}} d",
+    "blockedByMenu": "Blocked by…",
+    "waitingForMenu": "Waiting for…",
+    "followUp": "Follow up",
+    "answerReceived": "Answer received",
+    "blockedByTitle": "Choose a task that \"{{title}}\" is blocked by",
+    "waitingForTitle": "Who is \"{{title}}\" waiting for?",
+    "searchTasks": "Search open tasks",
+    "personPlaceholder": "Name or note",
+    "plainName": "Name",
+    "blockedBy": "Blocked by",
+    "blocks": "Blocks",
+    "waitingFor": "Waiting for",
+    "notFound": "Not found",
+    "circular": "Circular",
+    "addBlocker": "Add a blocker",
+    "addPerson": "Add a person",
+    "since": "Since",
+    "actionable": "Actionable",
+    "waitingTaskCount_one": "{{count}} task",
+    "waitingTaskCount_other": "{{count}} tasks",
+    "waitingOldest_one": "oldest {{count}} day",
+    "waitingOldest_other": "oldest {{count}} days",
+    "noWaitingTasks": "Nobody to wait for. Choose \"Waiting for…\" in a task's menu to mark a task as waiting."
   },
   "goals": {
     "days_one": "{{count}} day",

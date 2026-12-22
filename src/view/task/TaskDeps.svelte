@@ -1,0 +1,119 @@
+<script lang="ts">
+  // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
+  // "Waiting for" (people, the person input, the since date and "Answer received")
+  import type { Attachment } from "svelte/attachments";
+  import { tr } from "../../i18n";
+  import { isImeEvent } from "../ime";
+  import type { ListInfo, TaskNode } from "../../store";
+  import type { TaskHost } from "../host.svelte";
+  import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
+  import { addPerson } from "./row";
+  import { peopleOf } from "./waiting";
+
+  // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
+  // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
+  let { ctx, list, task }: { ctx: TaskHost; list: ListInfo; task: TaskNode } = $props();
+
+  const info = $derived.by(() => {
+    void ctx.rev;
+    return {
+      open: task.status === " ",
+      blockers: ctx.store.deps.blockers(task).map((b) => ({ ...b })),
+      blocks: ctx.store.deps.blocks(task).map((d) => ({ id: d.task.id, title: d.task.title, done: d.task.status !== " " })),
+      people: peopleOf(ctx, task, list),
+      since: task.since,
+    };
+  });
+
+  /** Open a blocker: a task in a list in the drawer, a task in another note in its file at its line */
+  function openBlocker(b: (typeof info.blockers)[number]) {
+    if (b.target?.kind === "task") ctx.selectTask(b.target.task.id);
+    else if (b.target?.kind === "note") void ctx.openNoteAt(b.target.path, b.target.line);
+  }
+
+  const blockerInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new BlockerSuggest(ctx.app, el, ctx.store, { taskId: () => task.id, onPick: (id) => void ctx.store.addBlocker(task.id, id) });
+    return () => s.close();
+  };
+
+  let personSuggest: PersonSuggest | null = null;
+  const personInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new PersonSuggest(ctx.app, el, ctx.store, {
+      sourcePath: () => list.path,
+      current: () => task.waiting || [],
+      onPick: (entry) => void addPerson(ctx, task.id, entry),
+    });
+    personSuggest = s;
+    return () => {
+      s.close();
+      personSuggest = null;
+    };
+  };
+
+  // Enter in these inputs belongs to them, not to the drawer's "Enter saves and closes"
+  function stopEnter(ev: KeyboardEvent) {
+    if (ev.key === "Enter" && !isImeEvent(ev) && !ev.ctrlKey && !ev.metaKey) ev.stopPropagation();
+    if (ev.key === "Escape" && personSuggest?.consumes(ev)) ev.stopPropagation();
+  }
+
+  function onSince(ev: Event) {
+    const v = (ev.currentTarget as HTMLInputElement).value || null;
+    void ctx.store.setWaitingSince(task.id, v);
+  }
+</script>
+
+{#if info.open || info.blockers.length}
+  <div class="sx-detail-label">{tr("view.blockedBy")}</div>
+  <div class="sx-detail-deps sx-field-tag-box sx-deps-blockers">
+    {#each info.blockers as b (b.link)}
+      <span class="sx-dep-chip" class:is-done={!!b.target && !b.open} class:is-unknown={!b.target} data-link={b.link}>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <span class="sx-dep-chip-label" onclick={() => openBlocker(b)}>{b.label}</span>
+        {#if !b.target}<span class="sx-dep-chip-note">{tr("view.notFound")}</span>{:else if b.circular}<span class="sx-dep-chip-note">{tr("view.circular")}</span>{/if}
+        {#if info.open}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <span class="sx-tag-rm sx-dep-rm" onclick={() => void ctx.store.removeBlocker(task.id, b.link)}>×</span>
+        {/if}
+      </span>
+    {/each}
+    {#if info.open}
+      <input class="sx-tag-input sx-blocker-input" type="text" placeholder={tr("view.addBlocker")} data-focus-key="blocker-input" onkeydown={stopEnter} {@attach blockerInput} />
+    {/if}
+  </div>
+{/if}
+{#if info.blocks.length}
+  <div class="sx-detail-label">{tr("view.blocks")}</div>
+  <div class="sx-detail-deps sx-field-tag-box sx-deps-blocks">
+    {#each info.blocks as d (d.id)}
+      <span class="sx-dep-chip" class:is-done={d.done}>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <span class="sx-dep-chip-label" onclick={() => ctx.selectTask(d.id)}>{d.title}</span>
+      </span>
+    {/each}
+  </div>
+{/if}
+{#if info.open || info.people.length}
+  <div class="sx-detail-label">{tr("view.waitingFor")}</div>
+  <div class="sx-detail-deps sx-field-tag-box sx-deps-people">
+    {#each info.people as p (p.key)}
+      <span class="sx-dep-chip sx-person-chip" class:has-note={!!p.path}>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <span class="sx-dep-chip-label" onclick={() => p.path && ctx.openFile(p.path)}>{p.display}</span>
+        {#if info.open}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <span class="sx-tag-rm sx-dep-rm" onclick={() => void ctx.store.removeWaiting(task.id, p.entry)}>×</span>
+        {/if}
+      </span>
+    {/each}
+    {#if info.open}
+      <input class="sx-tag-input sx-person-input" type="text" placeholder={tr("view.addPerson")} data-focus-key="person-input" onkeydown={stopEnter} {@attach personInput} />
+    {/if}
+  </div>
+  {#if info.open && info.people.length}
+    <div class="sx-detail-row sx-waiting-since">
+      <span class="sx-add-field-cap">{tr("view.since")}</span>
+      <input class="sx-field-date sx-since-input" type="date" value={info.since || ""} data-focus-key="since" onchange={onSince} />
+      <button class="sx-btn sx-btn-xs sx-answer-btn" data-focus-key="answer" onclick={() => void ctx.store.answerReceived(task.id)}>{tr("view.answerReceived")}</button>
+    </div>
+  {/if}
+{/if}

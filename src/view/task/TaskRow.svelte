@@ -14,6 +14,8 @@
   import { goalChips } from "../goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
+  import { isWaiting } from "../../dependencies";
+  import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
@@ -25,6 +27,7 @@
     inlineDropList,
     contextDate,
     dayIds,
+    parentTitle,
   }: {
     ctx: TaskHost;
     list: ListInfo;
@@ -36,6 +39,8 @@
     contextDate?: string;
     /** Tasks of the day card this row is in, in display order (drag to reorder) */
     dayIds?: string[];
+    /** Title of the task's parent, shown in the meta of a subtask listed on its own (the "Waiting for" board) */
+    parentTitle?: string;
   } = $props();
 
   // The store changes tasks in place: copy the fields on every update so the row follows them
@@ -84,8 +89,30 @@
   const tags = $derived(showTags ? t.tags : []);
   /** Whether a click on a tag or list name sets a filter (not in the Today panel) */
   const filters = $derived(ctx.tagsClickable());
+  // The lock of a blocked task with the titles of its open blockers, and the hourglass of a waiting task
+  // @tg: implements:: [[openspec:task-dependencies#Lock mark on blocked rows]] {reviewed: "fp:e24298354cff"}
+  // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]] {reviewed: "fp:e24298354cff"}
+  const lockTip = $derived.by(() => {
+    void ctx.rev;
+    if (task.status !== " " || !ctx.store.deps.isBlocked(task)) return null;
+    return tr("view.blockedByTip", { titles: ctx.store.deps.openBlockers(task).map((b) => b.label).join(tr("common.listSeparator")) });
+  });
+  const waitingText = $derived.by(() => {
+    void ctx.rev;
+    return isWaiting(task) ? waitingLabel(ctx, task, list) : null;
+  });
   const hasMeta = $derived(
-    t.note.length > 0 || !open || tags.length > 0 || goals.length > 0 || showList || !!meta.repeat || !!meta.date || meta.postponed > 0
+    t.note.length > 0 ||
+      !open ||
+      tags.length > 0 ||
+      goals.length > 0 ||
+      showList ||
+      !!meta.repeat ||
+      !!meta.date ||
+      meta.postponed > 0 ||
+      !!lockTip ||
+      !!waitingText ||
+      !!parentTitle
   );
 
   // Dragging rows (in batch mode: the batch selection), where the host allows it
@@ -373,7 +400,9 @@
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
       <div class="sx-task-meta">
-        {#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
+        {#if lockTip}<span class="sx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
+            class="sx-meta-waiting"><span class="sx-meta-waiting-ic" {@attach icon("hourglass")}></span>{waitingText}</span
+          >{/if}{#if parentTitle}<span class="sx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-static={!filters}
               class:is-negating={filters && ctx.negating()}

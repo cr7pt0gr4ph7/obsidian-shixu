@@ -48,15 +48,45 @@ export interface FieldNames {
   order: string;
   /** The inline field that links a task to a goal, `[goal::[[Ship v2]]]` */
   goal: string;
+  /** The tasks a task is blocked by (`[blockedBy::[[List#^id]]]`) */
+  blockedBy: string;
+  /** The people a task waits for (`[waiting::[[Alice]], Bob]`) */
+  waiting: string;
+  /** The day since when a task waits (`[since::2026-12-10]`) */
+  since: string;
   yes: string;
 }
 
 /** Chinese field names hard-coded by older versions */
-export const LEGACY_FIELD_NAMES: FieldNames = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", yes: "是" };
+export const LEGACY_FIELD_NAMES: FieldNames = {
+  important: "重要",
+  urgent: "紧急",
+  shelved: "搁置",
+  postponed: "顺延",
+  order: "排序",
+  goal: "目标",
+  blockedBy: "受阻于",
+  waiting: "等待",
+  since: "始于",
+  yes: "是",
+};
 /** Built-in English field names */
-export const ENGLISH_FIELD_NAMES: FieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", yes: "yes" };
+// @tg: implements:: [[openspec:task-dependencies#Blocked-by field name]] {reviewed: "fp:0434b65cefc0"}
+// @tg: implements:: [[openspec:waiting-for#Waiting field names]] {reviewed: "fp:0434b65cefc0"}
+export const ENGLISH_FIELD_NAMES: FieldNames = {
+  important: "important",
+  urgent: "urgent",
+  shelved: "shelved",
+  postponed: "postponed",
+  order: "order",
+  goal: "goal",
+  blockedBy: "blockedBy",
+  waiting: "waiting",
+  since: "since",
+  yes: "yes",
+};
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal", "blockedBy", "waiting", "since"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -287,6 +317,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       postponed: tr("defaults.fields.postponed"),
       order: tr("defaults.fields.order"),
       goal: tr("defaults.fields.goal"),
+      blockedBy: tr("defaults.fields.blockedBy"),
+      waiting: tr("defaults.fields.waiting"),
+      since: tr("defaults.fields.since"),
       yes: tr("defaults.fields.yes"),
     };
   },

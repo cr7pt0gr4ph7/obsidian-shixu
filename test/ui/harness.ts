@@ -216,9 +216,9 @@ export class Harness {
     // keep the vault
     (app as { vault: unknown }).vault = this.app.vault;
     (app as { fileManager: unknown }).fileManager = this.app.fileManager;
+    (app as { metadataCache: unknown }).metadataCache = this.app.metadataCache;
     // and the hotkeys the user bound
     app.hotkeyManager = this.app.hotkeyManager;
-    (app as { metadataCache: unknown }).metadataCache = this.app.metadataCache;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();

@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
 import { isUnscheduled, taskCoversDate } from "../../store";
 import type { Section } from "../sections";
 import type { ShixuViewContext } from "../context.svelte";
+import { waitingCount } from "../task/waiting";
 
 const RAIL_MIN_WIDTH = 150;
 const RAIL_MAX_WIDTH = 480;
@@ -75,8 +76,9 @@ export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", 
 }
 
 /** Badge count of a section entry (open tasks), or null for none */
-// @tg: implements:: [[openspec:sidebar#Section counts]] {reviewed: "fp:977d95778383"}
+// @tg: implements:: [[openspec:sidebar#Section counts]] {reviewed: "fp:815eaecc68d0"}
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
+// @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:e0bd02eb8519"}
 export function sectionCount(ctx: ShixuViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
@@ -94,9 +96,11 @@ export function sectionCount(ctx: ShixuViewContext, key: Section): number | null
     case "unscheduled":
       return each(isUnscheduled);
     case "day":
-      return each((t) => taskCoversDate(t, now) || !!(t.due && t.due < now));
+      return each((t) => (taskCoversDate(t, now) || !!(t.due && t.due < now)) && ctx.store.deps.isActionable(t));
     case "recurring":
       return each((t) => !!t.repeat);
+    case "waiting":
+      return waitingCount(ctx);
     case "memos":
       return ctx.store.memoFiles().length;
     case "goals":

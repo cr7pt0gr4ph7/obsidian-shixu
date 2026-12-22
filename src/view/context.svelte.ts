@@ -89,6 +89,8 @@ export class ShixuViewContext extends TaskHost {
   quadListFilter: string = $state(""); // "" = 全部清单
   quadDateFilter: QuadDateFilter = $state("all");
   quadCustomDate: string = $state("");
+  /** The matrix's toggle "Actionable": only tasks that are neither blocked nor waiting */
+  quadActionable = $state(false);
   monthCursor = $state.raw(new Date());
   monthSelectedDate: string = $state(today());
   monthOnlyDone = $state(false);

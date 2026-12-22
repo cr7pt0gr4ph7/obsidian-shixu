@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, list-figures]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for]
 ---
 # Data model
 
@@ -227,6 +227,32 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 - defines:: [[openspec:task-operations#Shelving tasks]]
 - defines:: [[openspec:task-file-format#Shelved marker]]
 
+## Blocker
+
+A task that another task waits on. The blocked task links to the blocker's block id, `[blockedBy::[[Work#^inv1]]]` or `⛔[[Work#^inv1]]`; the blocker can be in any list or in any note of the vault.
+
+Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[src/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
+
+- defines:: [[openspec:task-dependencies#Blocked-by links in a task line]]
+- defines:: [[openspec:task-dependencies#Writing blocked-by links]]
+- defines:: [[openspec:task-dependencies#Blockers and blocked tasks]]
+- defines:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+
+## Waiting for a person
+
+An open task that waits for one or more people: `[waiting::[[Alice]], Bob] [since::2026-12-10]`, each person a link to their note or a plain name, with the day the waiting began.
+
+The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[src/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
+
+- defines:: [[openspec:waiting-for#Waiting fields in a task line]]
+- defines:: [[openspec:waiting-for#People]]
+
+## Actionable task
+
+An open task that is neither blocked nor waiting: one the user can work on now. The quick filter and the matrix toggle "Actionable" and the badge of "My day" use this one rule.
+
+- defines:: [[openspec:task-dependencies#Actionable tasks]]
+
 ## Tag
 
 A `#tag` in a task's line, following Obsidian's tag rules: letters of any script, digits, `_`, `-` and `/`, but not purely numeric. `/` nests tags into a tree.
@@ -271,7 +297,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields for important, urgent, shelved, postponed, order and goal, and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless configured for another field.
+The keys of the inline fields (important, urgent, shelved, postponed, order, goal, blocked-by, waiting, since) and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
 
 The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
@@ -280,6 +306,8 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 - defines:: [[openspec:settings#Initial goal settings]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]
 - defines:: [[openspec:settings#Markdown field settings]]
+- defines:: [[openspec:task-dependencies#Blocked-by field name]]
+- defines:: [[openspec:waiting-for#Waiting field names]]
 
 ## Favorites
 

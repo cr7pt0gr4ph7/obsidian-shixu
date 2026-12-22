@@ -7,7 +7,7 @@ import { matchesDeep, type QueryList } from "../query";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
 
-export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat";
+export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat" | "actionable";
 
 export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }>(() => [
   { key: "all", label: tr("common.all") },
@@ -16,6 +16,7 @@ export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
+  { key: "actionable", label: tr("view.actionable") },
   { key: "favorites", label: tr("common.favorites") },
 ]);
 
@@ -85,7 +86,7 @@ export function anyFilterActive(ctx: ShixuViewContext): boolean {
   if (ctx.section === "stats") return ctx.filters.length > 0;
   if (ctx.query || ctx.filters.length) return true;
   if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
-  if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all";
+  if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.quadActionable;
   return false;
 }
 
@@ -99,6 +100,7 @@ export function clearAllFilters(ctx: ShixuViewContext) {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";
+    ctx.quadActionable = false;
   }
 }
 
@@ -148,6 +150,7 @@ export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]
+// @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:1ab1e207b051"}
 export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
   if ((ctx.section !== "all" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
@@ -162,6 +165,8 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
       return (t.postponed > 0 || overdueDays(t.due, now) > 0) && t.status === " ";
     case "repeat":
       return !!t.repeat;
+    case "actionable":
+      return ctx.store.deps.isActionable(t);
     default:
       return true;
   }

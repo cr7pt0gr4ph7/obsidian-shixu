@@ -205,7 +205,7 @@ board layout" outside "All", and "Undo last change" while there is nothing to un
 ### Requirement: Section cycling
 
 "Next section" and "Previous section" SHALL show the section after or before the shown one in the
-sidebar's order ("All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Memos", "My day", "My
+sidebar's order ("All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My
 week", "My month", "Goals", "Statistics"), wrapping around at the ends. From a single list's section, "Next
 section" SHALL show "All" and "Previous section" SHALL show "Statistics". Pending edits SHALL be
 saved as when a section is chosen in the sidebar.

@@ -1,0 +1,417 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/waiting-for/spec.md, and for the scenarios about waiting tasks that the change
+// "blocked-and-waiting-tasks" added to task-rows, sidebar and main-view
+import { describe, expect, it } from "vitest";
+import type { TaskNode } from "../../src/store";
+import type { Harness, SetupOptions } from "./harness";
+import { css, setup, text } from "./harness";
+
+/** The All view, showing completed tasks; overdue dates are kept as they are written */
+const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
+const FILLER = "zz";
+const FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", blockedBy: "blockedBy", yes: "yes" };
+
+function boot(files: Record<string, string>, opts: SetupOptions = {}) {
+  return setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
+}
+
+/** Read `content` in the list Home, save Home through the view, and return its task lines */
+async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
+  const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
+  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  return h.lines("Home").filter((l) => !l.includes(FILLER));
+}
+
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+
+function task(h: Harness, title: string): TaskNode {
+  let hit: TaskNode | null = null;
+  const walk = (ts: TaskNode[]) => ts.forEach((t) => (t.title === title && !hit ? (hit = t) : null, walk(t.children)));
+  for (const l of h.store.lists) walk(l.tasks);
+  if (!hit) throw new Error(`No task "${title}"`);
+  return hit;
+}
+
+const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
+const suggestionNames = () => suggestions().map((e) => text(e.querySelector(".sx-person-suggestion-name")));
+
+async function pick(h: Harness, name: string) {
+  const item = suggestions().find((e) => text(e.querySelector(".sx-person-suggestion-name")) === name);
+  if (!item) throw new Error(`No suggestion "${name}" (have: ${suggestionNames().join(", ")})`);
+  item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+  await h.advance(0);
+}
+
+/** Open "Waiting for…" for the task `title` and type `typed` into its input */
+async function openWaitingFor(h: Harness, title: string, typed = ""): Promise<HTMLInputElement> {
+  await h.contextmenu(line(h.row(title)));
+  await h.chooseMenu("Waiting for…");
+  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".sx-person-input")!;
+  await h.type(input, typed);
+  return input;
+}
+
+async function openDrawer(h: Harness, title: string) {
+  await h.click(line(h.row(title)));
+  return h.detail!;
+}
+
+const mark = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".sx-meta-waiting");
+const cards = (h: Harness) => h.$$(".sx-waiting-card");
+const heading = (card: HTMLElement) => text(card.querySelector(".sx-waiting-card-head"));
+const people = (d: HTMLElement) => [...d.querySelectorAll<HTMLElement>(".sx-deps-people .sx-dep-chip-label")].map((e) => text(e));
+
+describe("waiting for", () => {
+  describe("waiting fields in a task line", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#One person as a link]]
+    it("reads a person as a link and the since date", async () => {
+      const h = await boot({ Work: "- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]" });
+      expect(h.titles()).toEqual(["Budget figures"]);
+      expect(task(h, "Budget figures")).toMatchObject({ waiting: ["[[Alice]]"], since: "2026-12-10" });
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Several people, links and plain names]]
+    it("reads several people, links and plain names", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[People/Alice|Al]],Bob Smith]" });
+      expect(task(h, "a")).toMatchObject({ waiting: ["[[People/Alice|Al]]", "Bob Smith"], since: null });
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Round trip]]
+    it("writes the fields back as they were read", async () => {
+      const l = "- [ ] a 📅 2026-12-20 [order::1] [waiting::[[Alice]], Bob] [since::2026-12-10]";
+      expect(await roundTrip(l)).toEqual([l]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Canonical form]]
+    it("writes the fields in their canonical form and place", async () => {
+      expect(await roundTrip("- [ ] a [since::2026-12-3] [waiting:: [[Alice]],Bob ] 📅 2026-12-20")).toEqual([
+        "- [ ] a 📅 2026-12-20 [waiting::[[Alice]], Bob] [since::2026-12-03]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Since without waiting stays in the title]]
+    it("leaves a since field without a person, and an empty waiting field, in the title", async () => {
+      const lines = ["- [ ] Job [since::2020-01-01]", "- [ ] a [waiting::] [since::2026-12-10]"];
+      const h = await boot({ Home: `${lines.join("\n")}\n- [ ] ${FILLER}` });
+      expect(h.titles().slice(0, 2)).toEqual(["Job [since::2020-01-01]", "a [waiting::] [since::2026-12-10]"]);
+      expect(h.$$(".sx-meta-waiting")).toEqual([]);
+      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      expect(h.lines("Home").slice(0, 2)).toEqual(lines);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Completed task is not waiting]]
+    it("keeps the fields of a completed task, which is not waiting", async () => {
+      const l = "- [x] a [waiting::[[Alice]]] ✅ 2026-12-12";
+      const h = await boot({ Home: `${l}\n- [ ] ${FILLER}` });
+      expect(h.store.deps.isActionable(task(h, "a"))).toBe(false);
+      await h.click(h.$(".sx-done-head")!);
+      expect(mark(h, "a")).toBeNull();
+      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      expect(h.lines("Home")[0]).toBe(l);
+    });
+  });
+
+  describe("waiting field names", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Waiting field names#Built-in names are always read]]
+    it("reads the built-in names next to the configured ones", async () => {
+      const h = await boot({ Work: "- [ ] a [Waiting::Bob] [始于::2026-12-10]\n- [ ] b [等待::Bob] [from::2026-12-10]" }, { settings: { fieldNames: { ...FIELDS, waiting: "ask", since: "from" } } });
+      for (const t of ["a", "b"]) expect(task(h, t)).toMatchObject({ waiting: ["Bob"], since: "2026-12-10" });
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting field names#Written with the configured names]]
+    it("writes the configured names", async () => {
+      expect(await roundTrip("- [ ] a [waiting::Bob] [since::2026-12-10]", { settings: { fieldNames: { ...FIELDS, waiting: "ask", since: "from" } } })).toEqual([
+        "- [ ] a [ask::Bob] [from::2026-12-10]",
+      ]);
+    });
+  });
+
+  describe("people", () => {
+    // @tg: verifies:: [[openspec:waiting-for#People#Same note through different links]]
+    it("treats links that resolve to the same note as one person", async () => {
+      const h = await boot({ "People/Alice.md": "", Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] b [waiting::[[People/Alice|Al]]]" }, { settings: { defaultSection: "waiting" } });
+      expect(cards(h)).toHaveLength(1);
+      expect(h.titles(cards(h)[0])).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#People#Plain name and link]]
+    it("treats a plain name and a link with the same name as one person", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::alice]\n- [ ] b [waiting::[[Alice]]]" }, { settings: { defaultSection: "waiting" } });
+      expect(cards(h)).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#People#Different people]]
+    it("tells different people apart", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] b [waiting::Bob]" }, { settings: { defaultSection: "waiting" } });
+      expect(cards(h)).toHaveLength(2);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#People]]
+    it("shows a person by the link's alias", async () => {
+      const h = await boot({ "People/Alice.md": "", Work: "- [ ] a [waiting::[[People/Alice|Al]]]" });
+      expect(text(mark(h, "a"))).toBe("Al");
+    });
+  });
+
+  describe("marking a task as waiting", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Wait for a person with a note]]
+    it("adds a link to the picked note and today as the since date", async () => {
+      const h = await boot({ "People/Alice.md": "", Work: "- [ ] Budget figures" }, { now: "2026-12-10T10:00" });
+      await openWaitingFor(h, "Budget figures", "Ali");
+      await pick(h, "Alice");
+      expect(h.lines("Work")).toEqual(["- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]"]);
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Wait for a plain name]]
+    it("adds the typed text as a plain name", async () => {
+      const h = await boot({ Work: "- [ ] a" }, { now: "2026-12-10T10:00" });
+      const input = await openWaitingFor(h, "a", "Bob");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Second person keeps the since date]]
+    it("keeps the since date when another person is added", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]" }, { now: "2026-12-15T10:00" });
+      const input = await openWaitingFor(h, "a", "Bob");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::[[Alice]], Bob] [since::2026-12-10]"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Known people first]]
+    it("suggests the people other tasks wait for before the notes", async () => {
+      const h = await boot({ "Alice.md": "", "Bobsled.md": "", Work: "- [ ] a\n- [ ] b [waiting::Bob]" });
+      await openWaitingFor(h, "a", "bo");
+      expect(suggestionNames()).toEqual(["Bob", "Bobsled", "bo"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Same person not added twice]]
+    it("does not add a person twice", async () => {
+      const h = await boot({ "Alice.md": "", Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]" });
+      const input = await openWaitingFor(h, "a", "Alice");
+      expect(suggestionNames()).not.toContain("Alice");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::[[Alice]]] [since::2026-12-10]"]);
+    });
+  });
+
+  describe("follow up and answer received", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Follow up and answer received#Follow up tomorrow]]
+    it("sets the date without touching the people, the since date or the postponed count", async () => {
+      const h = await boot({ Work: "- [ ] a 📅 2026-12-15 [waiting::[[Alice]]] [since::2026-12-10]" }, { now: "2026-12-19T10:00" });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Follow up", "Tomorrow");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20 [waiting::[[Alice]]] [since::2026-12-10]"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Follow up and answer received#Follow up on a task without a date]]
+    it("gives a task without a date the date a week from today", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::Bob] [since::2026-12-10]" }, { now: "2026-12-19T10:00" });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Follow up", "Next week");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-26 [waiting::Bob] [since::2026-12-10]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Follow up and answer received#Answer received]]
+    it("removes the waiting and since fields", async () => {
+      const h = await boot({ Work: "- [ ] a 📅 2026-12-20 [waiting::[[Alice]], Bob] [since::2026-12-10]" });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Answer received");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20 [waiting::[[Alice]], Bob] [since::2026-12-10]"]);
+    });
+  });
+
+  describe("waiting in the detail drawer", () => {
+    const FILES = { "Alice.md": "", Work: "- [ ] a [waiting::[[Alice]], Bob] [since::2026-12-10]" };
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#People as chips]]
+    it("shows the people as chips, the since date and Answer received", async () => {
+      const h = await boot(FILES);
+      const d = await openDrawer(h, "a");
+      expect(people(d)).toEqual(["Alice", "Bob"]);
+      expect(d.querySelector<HTMLInputElement>(".sx-since-input")!.value).toBe("2026-12-10");
+      expect(d.querySelector(".sx-answer-btn")).not.toBeNull();
+      await h.click(d.querySelector(".sx-deps-people .sx-dep-chip-label")!);
+      expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain("Alice.md");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Change the since date]]
+    it("saves a changed since date", async () => {
+      const h = await boot(FILES);
+      const d = await openDrawer(h, "a");
+      await h.change(d.querySelector<HTMLInputElement>(".sx-since-input")!, "2026-12-08");
+      expect(h.lines("Work")[0]).toContain("[since::2026-12-08]");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Remove one person]]
+    it("removes one person with the chip's × button", async () => {
+      const h = await boot(FILES);
+      const d = await openDrawer(h, "a");
+      await h.click(d.querySelectorAll(".sx-deps-people .sx-dep-rm")[1]);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::[[Alice]]] [since::2026-12-10]"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Remove the last person]]
+    it("removes the since date with the last person", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]" });
+      const d = await openDrawer(h, "a");
+      await h.click(d.querySelector(".sx-deps-people .sx-dep-rm")!);
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+      expect(h.detail!.querySelector(".sx-since-input")).toBeNull();
+      expect(h.detail!.querySelector(".sx-answer-btn")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Task that does not wait]]
+    it("shows only the input for a task that does not wait", async () => {
+      const h = await boot({ Work: "- [ ] a" }, { now: "2026-12-10T10:00" });
+      const d = await openDrawer(h, "a");
+      expect(people(d)).toEqual([]);
+      expect(d.querySelector(".sx-deps-people .sx-person-input")).not.toBeNull();
+      expect(d.querySelector(".sx-since-input")).toBeNull();
+      await h.type(d.querySelector<HTMLInputElement>(".sx-person-input")!, "Bob");
+      await h.press("Enter", {}, d.querySelector<HTMLInputElement>(".sx-person-input")!);
+      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
+      expect(h.detail).not.toBeNull();
+    });
+  });
+
+  describe("waiting mark on rows", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Waiting mark on rows#Mark with age]]
+    it("shows an hourglass with the person and the days waited", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]\n- [ ] b [waiting::Bob] [since::2026-12-19]" }, { now: "2026-12-19T10:00" });
+      expect(mark(h, "a")!.querySelector(".sx-meta-waiting-ic")!.getAttribute("data-icon")).toBe("hourglass");
+      expect(text(mark(h, "a"))).toBe("Alice · 9 d");
+      expect(text(mark(h, "b"))).toBe("Bob · today");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting mark on rows#Several people without a since date]]
+    it("lists several people without an age when there is no since date", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::[[Alice]], Bob]" });
+      expect(text(mark(h, "a"))).toBe("Alice, Bob");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting mark on rows#Completed task]]
+    it("shows no mark on a completed task", async () => {
+      const h = await boot({ Work: "- [x] a [waiting::[[Alice]]] ✅ 2026-12-12" });
+      await h.click(h.$(".sx-done-head")!);
+      expect(mark(h, "a")).toBeNull();
+    });
+  });
+
+  describe("waiting for board", () => {
+    const WAITING = { defaultSection: "waiting" as const };
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Cards by person]]
+    it("shows one card per person, the longest waiting first", async () => {
+      const h = await boot(
+        { Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]\n- [ ] b [waiting::[[Alice]]] [since::2026-12-15]\n- [ ] c [waiting::[[Alice]], Bob] [since::2026-12-17]" },
+        { now: "2026-12-19T10:00", settings: WAITING }
+      );
+      expect(cards(h).map(heading)).toEqual(["Alice · 3 tasks · oldest 9 days", "Bob · 1 task · oldest 2 days"]);
+      expect(h.titles(cards(h)[0])).toEqual(["a", "b", "c"]);
+      expect(h.titles(cards(h)[1])).toEqual(["c"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Waiting subtask]]
+    it("lists a waiting subtask with the title of its task", async () => {
+      const h = await boot({ Work: "- [ ] Trip\n  - [ ] Ask for leave [waiting::Bob] [since::2026-12-18]" }, { now: "2026-12-19T10:00", settings: WAITING });
+      expect(cards(h).map(heading)).toEqual(["Bob · 1 task · oldest 1 day"]);
+      expect(h.titles(cards(h)[0])).toEqual(["Ask for leave"]);
+      expect(text(line(h.row("Ask for leave")).querySelector(".sx-meta-parent"))).toBe("Trip");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Completed tasks are left out]]
+    it("leaves completed tasks out", async () => {
+      const h = await boot({ Work: "- [x] d [waiting::Bob] ✅ 2026-12-12\n- [ ] e [waiting::Carol]" }, { settings: WAITING });
+      expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Open the person's note]]
+    it("opens the person's note from the card's heading", async () => {
+      const h = await boot({ "People/Alice.md": "", Work: "- [ ] a [waiting::[[Alice]]]" }, { settings: WAITING });
+      await h.click(cards(h)[0].querySelector("a.sx-waiting-person")!);
+      expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain("People/Alice.md");
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Task without a since date]]
+    it("lists tasks without a since date last", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::Bob]\n- [ ] b [waiting::Bob] [since::2026-12-18]" }, { now: "2026-12-19T10:00", settings: WAITING });
+      expect(h.titles(cards(h)[0])).toEqual(["b", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Nobody to wait for]]
+    it("explains how to mark a task as waiting when nobody is waited for", async () => {
+      const h = await boot({ Work: "- [ ] a" }, { settings: WAITING });
+      expect(text(h.$(".sx-empty"))).toContain('"Waiting for…" in a task\'s menu');
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Answer received on the board]]
+    it("drops the card once its only task's answer is received", async () => {
+      const h = await boot({ Work: "- [ ] a [waiting::Bob]\n- [ ] b [waiting::Carol]" }, { settings: WAITING });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Answer received");
+      expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board]]
+    it("applies the search and the list filter", async () => {
+      const h = await boot({ Work: "- [ ] report [waiting::Bob]", Home: "- [ ] keys [waiting::Carol]" }, { settings: WAITING });
+      await h.type(h.$(".sx-search") as HTMLInputElement, "keys");
+      expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
+    });
+  });
+
+  describe("waiting for board on phones", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board on phones#One column]]
+    it("stacks the cards in one column, opened from the sidebar drawer", async () => {
+      const h = await setup({ files: { Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-01]\n- [ ] b [waiting::Bob]" }, coarse: true, width: 400 });
+      await h.click(h.$(".sx-mobile-menu-btn")!);
+      await h.click(h.railItem("Waiting for"));
+      expect(text(h.$(".sx-header .sx-title"))).toBe("Waiting for");
+      const wrap = h.$(".sx-waiting-board")!;
+      expect(css(wrap).flexDirection).toBe("column");
+      expect(css(wrap).width).toBe("100%");
+      expect(cards(h).map((c) => text(c.querySelector(".sx-waiting-person")))).toEqual(["Alice", "Bob"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Waiting for board on phones#Follow up by long-press]]
+    it("offers Follow up in the long-press menu", async () => {
+      const h = await setup({ files: { Work: "- [ ] a [waiting::Bob] [since::2026-12-10]" }, coarse: true, now: "2026-12-19T10:00", settings: { defaultSection: "waiting" } });
+      await h.touch(line(h.row("a")), { x: 10, y: 10 }, { x: 10, y: 10 }, 500);
+      await h.chooseMenu("Follow up", "Today");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-19 [waiting::Bob] [since::2026-12-10]"]);
+    });
+  });
+});
+
+describe("waiting tasks elsewhere", () => {
+  // @tg: verifies:: [[openspec:task-rows#Task menu#Menu of a waiting task]]
+  it("offers Follow up and Answer received in the menu of a waiting task", async () => {
+    const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] b" });
+    await h.contextmenu(line(h.row("a")));
+    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Blocked by…", "Waiting for…", "Follow up", "Answer received"]));
+    expect(h.menuItem("Follow up").submenu!.titles()).toEqual(["Today", "Tomorrow", "Next week"]);
+    await h.contextmenu(line(h.row("b")));
+    expect(h.menu.titles()).not.toContain("Follow up");
+    expect(h.menu.titles()).not.toContain("Answer received");
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Section counts#Count of Waiting for]]
+  it("counts open waiting tasks and subtasks in the badge of Waiting for", async () => {
+    const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] p\n  - [ ] s [waiting::Bob]\n- [x] d [waiting::[[Alice]]] ✅ 2026-12-05" });
+    expect(text(h.railItem("Waiting for").querySelector(".sx-rail-badge"))).toBe("2");
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Group headings]]
+  it("lists Waiting for under Tasks and switches to it", async () => {
+    const h = await boot({ Work: "- [ ] a [waiting::Bob]" });
+    await h.click(h.railItem("Waiting for"));
+    expect(h.railItem("Waiting for").classList).toContain("is-active");
+    expect(cards(h)).toHaveLength(1);
+  });
+});

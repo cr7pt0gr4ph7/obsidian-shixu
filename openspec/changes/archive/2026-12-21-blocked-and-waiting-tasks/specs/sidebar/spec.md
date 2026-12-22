@@ -1,0 +1,53 @@
+## MODIFIED Requirements
+
+### Requirement: Section entries and counts
+
+The sidebar SHALL list the sections under their group headings and mark the shown section.
+
+#### Scenario: Switch section
+- **WHEN** the user clicks "Matrix"
+- **THEN** the matrix is shown and its entry is marked active
+
+#### Scenario: Group headings
+- **WHEN** the sidebar is shown
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" under Insights
+
+### Requirement: Section counts
+
+Entries
+SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
+"Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
+— open tasks with neither date nor start date; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
+"Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos. "My week", "My month" and
+"Statistics" SHALL show no count.
+
+#### Scenario: Count of My day
+- **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
+- **THEN** "My day" shows the badge 3
+
+#### Scenario: Counts of the task sections
+- **GIVEN** today is 2026-12-18 and the open top-level tasks `A` (important, no date), `B` (dated today at `⏰ 09:00`), `C` (`🔁 every week`, dated 2026-12-20) and `D` (start date 2026-12-22 only), and a completed task `E` without a date
+- **THEN** "All" shows 4, "Matrix" 1, "Schedule" 1, "Unscheduled" 1 and "Recurring" 1
+
+#### Scenario: Subtasks are not counted
+- **GIVEN** an open task with two open subtasks
+- **THEN** "All" counts it as 1
+
+#### Scenario: Memo count
+- **GIVEN** the memo folder holds 5 memos
+- **THEN** "Memos" shows 5
+
+#### Scenario: Zero hidden
+- **GIVEN** no open task is recurring
+- **THEN** "Recurring" shows no badge
+
+#### Scenario: Sections without a count
+- **THEN** "My week", "My month" and "Statistics" never show a badge
+
+#### Scenario: My day counts actionable tasks only
+- **GIVEN** today is 2026-12-05, the list `Work` with the open tasks `- [ ] a 📅 2026-12-05 ^a1`, `- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]` and `- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]`
+- **THEN** "My day" shows the badge 1
+
+#### Scenario: Count of Waiting for
+- **GIVEN** the open task `- [ ] a [waiting::[[Alice]]]`, an open task `p` with the open subtask `  - [ ] s [waiting::Bob]` and the completed task `- [x] d [waiting::[[Alice]]] ✅ 2026-12-05`
+- **THEN** "Waiting for" shows the badge 2

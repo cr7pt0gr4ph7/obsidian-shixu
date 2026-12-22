@@ -86,7 +86,7 @@ describe("sidebar", () => {
         else if (el.classList.contains("sx-rail-item")) groups[group].push(label(el));
       }
       expect(groups).toEqual({
-        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring"],
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month", "Goals"],
         Insights: ["Statistics"],

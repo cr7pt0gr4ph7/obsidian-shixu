@@ -16,6 +16,7 @@
   import GoalBoard from "./goals/GoalBoard.svelte";
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
+  import WaitingBoard from "./boards/WaitingBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
@@ -23,7 +24,7 @@
   import FilterBar from "./header/FilterBar.svelte";
   import { filterBarOverlay } from "./header/overlay";
 
-  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:4d8127031cea"}
+  // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:6ccf0d09d068"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   let board: HTMLElement;
@@ -39,6 +40,7 @@
         return kanban ? "" : "sx-single-col-board";
       case "single-list":
       case "unscheduled":
+      case "waiting":
       case "schedule":
       case "day":
       case "week":
@@ -145,6 +147,8 @@
       <UndatedBoard {ctx} />
     {:else if ctx.section === "recurring"}
       <RepeatBoard {ctx} />
+    {:else if ctx.section === "waiting"}
+      <WaitingBoard {ctx} />
     {:else if ctx.section === "matrix"}
       <QuadrantBoard {ctx} />
     {:else if ctx.section === "schedule"}

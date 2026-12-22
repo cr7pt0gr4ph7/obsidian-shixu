@@ -128,7 +128,10 @@
     "todaySuffix": " · 今天",
     "tomorrow": "明天",
     "unscheduled": "待排期",
-    "urgent": "紧急"
+    "urgent": "紧急",
+    "unblockedOne": "「{{title}}」现已解除阻塞",
+    "unblockedMany_other": "{{count}} 条事项现已解除阻塞",
+    "add": "添加"
   },
   "dashboard": {
     "cardsView": "进行中",
@@ -191,7 +194,10 @@
       "shelved": "搁置",
       "urgent": "紧急",
       "yes": "是",
-      "goal": "目标"
+      "goal": "目标",
+      "blockedBy": "受阻于",
+      "since": "始于",
+      "waiting": "等待"
     },
     "memoFolder": "时序/备忘录",
     "taskFolder": "时序/事项",
@@ -544,7 +550,13 @@
     "statusBarClickDesc": "点击状态栏项目时打开的内容。",
     "statusBarClickPanel": "今日面板",
     "statusBarClickDay": "我的一天",
-    "statusBarMobileNote": "手机没有状态栏，因此这些设置在此不起作用。"
+    "statusBarMobileNote": "手机没有状态栏，因此这些设置在此不起作用。",
+    "fieldBlockedBy": "“受阻于”字段名",
+    "fieldBlockedByDesc": "事项被哪些事项阻塞的链接。写作 <code>[字段名::[[清单#^id]], [[其他#^id]]]</code>，开启表情符号简写时写作 <code>⛔[[清单#^id]]</code>。",
+    "fieldWaiting": "“等待”字段名",
+    "fieldWaitingDesc": "事项在等待的人，写作人物笔记的链接或纯文本名字。写作 <code>[字段名::[[Alice]], Bob]</code>。",
+    "fieldSince": "“始于”字段名",
+    "fieldSinceDesc": "事项从哪一天开始等待，与“等待”字段一起写入。写作 <code>[字段名::2026-12-10]</code>。"
   },
   "stats": {
     "chartTitle": {
@@ -713,7 +725,12 @@
     "linkListGoals": "关联清单「{{list}}」与目标",
     "editGoal": "编辑目标「{{name}}」",
     "linkGoalTasks_one": "将 {{count}} 个任务关联到「{{name}}」",
-    "linkGoalTasks_other": "将 {{count}} 个任务关联到「{{name}}」"
+    "linkGoalTasks_other": "将 {{count}} 个任务关联到「{{name}}」",
+    "addBlocker": "为「{{title}}」添加阻塞事项",
+    "removeBlocker": "移除「{{title}}」的阻塞事项",
+    "waiting": "将「{{title}}」标记为等待中",
+    "answerReceived": "结束「{{title}}」的等待",
+    "followUp": "跟进「{{title}}」"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -959,7 +976,31 @@
     "couldNotReadClipboard": "无法读取剪贴板",
     "cannotReorderHere": "此视图中的事项不能调整顺序",
     "selectTasksOfOneCard": "请只选择同一卡片中的事项再移动",
-    "sortModeManual": "排序方式：手动"
+    "sortModeManual": "排序方式：手动",
+    "blockedByTip": "受阻于 {{titles}}",
+    "waitingToday": "今天",
+    "waitingDaysShort_other": "{{count}} 天",
+    "blockedByMenu": "受阻于…",
+    "waitingForMenu": "等待…",
+    "followUp": "跟进",
+    "answerReceived": "已收到回复",
+    "blockedByTitle": "选择阻塞「{{title}}」的事项",
+    "waitingForTitle": "「{{title}}」在等待谁？",
+    "searchTasks": "搜索未完成的事项",
+    "personPlaceholder": "名字或笔记",
+    "plainName": "名字",
+    "blockedBy": "受阻于",
+    "blocks": "阻塞",
+    "waitingFor": "等待中",
+    "notFound": "未找到",
+    "circular": "循环",
+    "addBlocker": "添加阻塞事项",
+    "addPerson": "添加人",
+    "since": "始于",
+    "actionable": "可执行",
+    "waitingTaskCount_other": "{{count}} 项事项",
+    "waitingOldest_other": "最久 {{count}} 天",
+    "noWaitingTasks": "没有在等待的人。在事项菜单中选择「等待…」即可将事项标记为等待中。"
   },
   "goals": {
     "days_one": "{{count}} 天",

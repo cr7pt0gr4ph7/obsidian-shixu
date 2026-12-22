@@ -159,12 +159,13 @@ describe("main view", () => {
     it("lists the sections grouped in the sidebar, plus one entry per list, and opens on My day by default", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { defaultSection: undefined } });
       expect(h.$$(".sx-rail > .sx-rail-group:not(.sx-rail-group-row)").map((g) => g.textContent)).toEqual(["Tasks", "Notes", "Planning", "Insights"]);
-      expect(h.railLabels(".sx-rail-item").slice(0, 11)).toEqual([
+      expect(h.railLabels(".sx-rail-item").slice(0, 12)).toEqual([
         "All",
         "Matrix",
         "Schedule",
         "Unscheduled",
         "Recurring",
+        "Waiting for",
         "Memos",
         "My day",
         "My week",
@@ -187,7 +188,7 @@ describe("main view", () => {
         else if (current && el.classList.contains("sx-rail-item")) groups[current].push(el.querySelector(".sx-rail-label")!.textContent!);
       }
       expect(groups).toEqual({
-        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring"],
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month", "Goals"],
         Insights: ["Statistics"],

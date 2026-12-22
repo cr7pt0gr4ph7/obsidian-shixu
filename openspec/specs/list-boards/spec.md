@@ -139,7 +139,7 @@ icon in the header.
 
 The list boards SHALL show the quick filters "All", "Today" (tasks on today, including multi-day
 tasks covering it), "Postponed" (open tasks that were postponed or are overdue), "Important", "Urgent",
-"Recurring" and — in "All" only — "Favorites" (only pinned lists; with none pinned an empty state is
+"Recurring", "Actionable" (open tasks that are neither blocked nor waiting, see "Actionable tasks" in `task-dependencies`) and — in "All" only — "Favorites" (only pinned lists; with none pinned an empty state is
 shown). Quick filters SHALL apply to top-level tasks, and choosing one SHALL clear the tag filter.
 
 #### Scenario: Postponed filter
@@ -183,6 +183,11 @@ shown). Quick filters SHALL apply to top-level tasks, and choosing one SHALL cle
 - **GIVEN** the tag filter `#work` is active
 - **WHEN** the user picks "Urgent"
 - **THEN** the tag filter is cleared and all urgent tasks are shown
+
+#### Scenario: Actionable filter
+- **GIVEN** the list `Work` with the open tasks `- [ ] a ^a1`, `- [ ] b [blockedBy::[[Work#^a1]]]` and `- [ ] c [waiting::[[Alice]]]`, and the completed task `- [x] d ✅ 2026-12-05`
+- **WHEN** the user picks "Actionable"
+- **THEN** only `a` is shown
 
 ### Requirement: Tag pills
 
