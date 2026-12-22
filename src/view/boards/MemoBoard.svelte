@@ -122,7 +122,7 @@
         <div class="sx-memo-meta">{categoryLabel(memoCategory(ctx, f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime)))}</div>
       </div>
     {:else}
-      <Empty text={tr("view.noMemos")} />
+      {#if ctx.memoQuery.trim()}<Empty text={tr("history.noMatches")} icon="search" />{:else}<Empty text={tr("view.noMemos")} />{/if}
     {/each}
   </div>
 

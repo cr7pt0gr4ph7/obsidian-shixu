@@ -7,6 +7,7 @@
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import { groupRows } from "../../grouping";
+  import { emptyState } from "../filters";
   import { taskDropEnd } from "./dragDrop";
   import { visibleGroupRows } from "./group";
   import TaskRow from "./TaskRow.svelte";
@@ -61,7 +62,7 @@
 
 {#if !openRows.length && !doneRows.length}
   <!-- The "Add task" line is enough to show that the card has no tasks -->
-  {#if !addRow && !addRowBelow}<Empty text={tr("common.noTasks")} />{/if}
+  {#if !addRow && !addRowBelow}<Empty {...emptyState(ctx, tr("common.noTasks"))} />{/if}
 {:else}
   {#each openItems as it (it.kind === "row" ? it.row.task.id : it.key)}
     {#if it.kind === "row"}

@@ -686,7 +686,8 @@ no other board SHALL show it.
 With a tag set under "Day-off tag" (see settings, "Streak settings"), a top-level task that has
 exactly that tag, is open or completed and has a date SHALL be a day-off task, and every day it
 appears on by its dates (see "Tasks on a day") SHALL be a day off. A day-off task SHALL be shown as
-a row on those days like any task. It SHALL NOT count in the number of open tasks of a day card, in
+a row on those days like any task. It SHALL NOT count in the number of open tasks of a day (in "My day",
+"My week", their timeline, the Today panel, "Schedule" and the cards and calendar of "My month"), in
 the day progress or in "Day complete". Without a tag set, no task SHALL be a day-off task.
 
 #### Scenario: Vacation
@@ -700,6 +701,10 @@ the day progress or in "Day complete". Without a tag set, no task SHALL be a day
 #### Scenario: Not counted in the card
 - **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [x] a 📅 2026-12-21 ✅ 2026-12-21`
 - **THEN** today's card shows the open number 0, the progress bar reads `1/1 (100%)` and "Day complete · 1 done" is shown above the row of `Holiday`
+
+#### Scenario: Not counted on the other boards
+- **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [ ] a 📅 2026-12-21`
+- **THEN** the card of 2026-12-21 in "My week" and in the Today panel shows the open number 1, and in "My month" it shows "1 open"
 
 #### Scenario: Failed day-off task
 - **GIVEN** the day-off tag is `off` and the task `- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10`

@@ -17,6 +17,7 @@
   import { groupRowIds } from "../task/group";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
+  import { emptyState } from "../filters";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:cb9857b6d5b0"}
@@ -60,6 +61,8 @@
 <div class="sx-stream-wrap" data-scroll-key="all:list">
   {#if empty}
     <Empty text={tr("view.noPinnedLists")} icon="pin" />
+  {:else if !sections.length && ctx.store.lists.length}
+    <Empty {...emptyState(ctx, tr("common.noTasks"))} />
   {/if}
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}

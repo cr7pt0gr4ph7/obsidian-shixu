@@ -7,7 +7,7 @@
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import TaskRow from "../task/TaskRow.svelte";
-  import { listRef, matchesFilters } from "../filters";
+  import { emptyState, listRef, matchesFilters } from "../filters";
   import { matchesDeep } from "../../query";
   import { waitingCards } from "../task/waiting";
 
@@ -56,7 +56,7 @@
       </div>
     </div>
   {:else}
-    <Empty text={tr("view.noWaitingTasks")} />
+    <Empty {...emptyState(ctx, tr("view.noWaitingTasks"))} />
   {/each}
   <OtherMatches {ctx} />
 </div>

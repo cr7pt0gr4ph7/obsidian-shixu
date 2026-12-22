@@ -1551,6 +1551,15 @@ describe("planning boards: motivation", () => {
       expect(line(card)!.compareDocumentPosition(h.row("Holiday", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
+    it("leaves a day-off task out of the open number in My week and My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: MON, settings: { ...OFF, defaultSection: "week" } });
+      expect(text(h.$(".sx-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1");
+      await h.click(h.railItem("My month"));
+      expect(text(h.$(".sx-month-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1 open");
+      expect(h.$(".sx-hm-cell.is-selected")!.getAttribute("aria-label")).toContain("1");
+    });
+
     it.each([
       // @tg: verifies:: [[openspec:planning-boards#Days off#Failed day-off task]]
       ["a failed task", "- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10"],

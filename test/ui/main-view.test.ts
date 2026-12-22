@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { css, MEMOS, setup, settle, text, type Harness } from "./harness";
+import { css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
 import { DEFAULT_DELETED, deletedFile, flush, openSection } from "./history";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
@@ -2410,5 +2410,107 @@ describe("main view: Recently deleted and Activity", () => {
     expect(h.$(".sx-header .sx-search")).not.toBeNull();
     expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
     expect(h.$(".sx-header .sx-header-add")).toBeNull();
+  });
+});
+
+describe("filter pills in the matrix", () => {
+  // @tg: verifies:: [[openspec:main-view#Filter pills#Pills in the matrix]]
+  it("shows a pill for every filter the tag selector does not show", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #x", Work: "- [ ] b #x\n- [ ] c" }, settings: { defaultSection: "matrix" } });
+    h.ctx.filters = [
+      { kind: "tag", value: "x", negated: false },
+      { kind: "list", value: "Work", negated: false },
+    ];
+    h.ctx.render();
+    expect(h.$$<HTMLSelectElement>(".sx-quad-filter-sel")[1].value).toBe("x");
+    expect(h.$$(".sx-filterbar .sx-filter-pill.is-active").map(text)).toEqual(["All", "Work ×"]);
+    expect(h.titles()).toEqual(["b"]);
+    await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+    expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
+  });
+
+  // @tg: verifies:: [[openspec:matrix-board#Matrix filters#Number of matching tasks]]
+  it("counts the tasks the quadrants show", async () => {
+    const h = await setup({ files: { Work: "- [ ] work plan\n- [ ] Report" }, settings: { defaultSection: "matrix" } });
+    h.ctx.quadListFilter = "Work";
+    h.ctx.query = "work";
+    h.ctx.render();
+    expect(h.titles()).toEqual(["work plan"]);
+    expect(text(h.$(".sx-quad-match-cnt"))).toContain("1");
+  });
+});
+
+describe("nothing matches the search or filters", () => {
+  const files = { Home: "- [ ] a\n- [ ] w [waiting::Bob]\n- [ ] d 📅 2026-12-05" };
+  const empties = (h: Harness) => h.$$(".sx-empty").map((e) => text(e));
+  async function searchIn(defaultSection: string, extra: Partial<Parameters<typeof setup>[0]> = {}) {
+    const h = await setup({ files, settings: { defaultSection } as never, ...extra });
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    return h;
+  }
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Search without a match in All]]
+  it("says No matches in All", async () => {
+    expect(empties(await searchIn("all"))).toEqual(["No matches"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Boards with an empty text]]
+  it.each([["unscheduled"], ["waiting"], ["matrix"], ["recurring"]])("says No matches in %s", async (section) => {
+    const h = await setup({ files });
+    h.ctx.setSection(section as never);
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    expect(empties(h).length).toBeGreaterThan(0);
+    expect(new Set(empties(h))).toEqual(new Set(["No matches"]));
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters]]
+  it("says No matches while a quick filter or a chosen context hides everything", async () => {
+    const h = await setup({ files, settings: { defaultSection: "all", contexts: [{ name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" }] } });
+    expect(empties(h)).toEqual([]);
+    h.ctx.quickFilter = "urgent";
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+    h.ctx.quickFilter = "all";
+    await h.ctx.setActiveContext({ kind: "context", name: "Work" });
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Filtered day of My month]]
+  it("tells a filtered day of My month from a free one", async () => {
+    const h = await searchIn("month");
+    const day = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
+    const shown = (d: string) => [text(day(d).querySelector(".sx-col-count")), text(day(d).querySelector(".sx-empty"))];
+    expect(shown("2026-12-05")).toEqual(["No matches", "No matches"]);
+    expect(shown("2026-12-06")).toEqual(["Free", "No tasks on this day"]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Nothing matches the search or filters#Goals and memos]]
+  it("says No matches in Goals and Memos", async () => {
+    const h = await setup({ files: { ...files, [`${GOALS}/Ship v2.md`]: "", [`${MEMOS}/Meeting.md`]: "x" } });
+    h.ctx.setSection("goals");
+    h.ctx.query = "zzz";
+    h.ctx.render();
+    expect(empties(h)).toEqual(["No matches"]);
+    h.ctx.query = "";
+    h.ctx.setSection("memos");
+    h.ctx.memoQuery = "zzz";
+    h.ctx.render();
+    expect(empties(h)[0]).toBe("No matches");
+  });
+});
+
+describe("completed matches of My day", () => {
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#Completed match hidden on the board]]
+  it("lists a hidden completed match under Matches in other views, unless the done list shows it", async () => {
+    const h = await setup({ files: { Home: "- [x] Pay invoice 📅 2026-12-05 ✅ 2026-12-05" } });
+    h.ctx.query = "invoice";
+    h.ctx.render();
+    await settle();
+    expect(h.$$(".sx-other-match-title").map(text)).toEqual(["Pay invoice"]);
+    await h.click(h.$(".sx-day-progress")!);
+    expect(h.$$(".sx-other-match-title")).toHaveLength(0);
   });
 });

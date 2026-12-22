@@ -377,6 +377,11 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 - **WHEN** the user types `invoice` in "My day"
 - **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through, after the day cards
 
+#### Scenario: Completed match hidden on the board
+- **GIVEN** "Hide completed" is on and the task `Pay invoice` was completed today
+- **WHEN** the user types `invoice` in "My day" while the list below the progress bar is closed
+- **THEN** "Matches in other views (1)" lists `Pay invoice`
+
 #### Scenario: Board with some matches
 - **GIVEN** the task `Send invoice` is due today and the task `Check invoice` has no date
 - **WHEN** the user types `invoice` in "My day"
@@ -462,6 +467,9 @@ On "My day", "My week" and "My month" the row of an open top-level task SHALL sh
 list after its tags. Clicking the list name SHALL filter all task boards to the tasks of that list,
 like clicking a tag chip filters them by the tag; clicking it again while it is the only filter SHALL
 clear the filter. A new task SHALL get the filtered list as its list where no other list applies.
+Renaming a list in the view SHALL rename the filter with it, deleting the list SHALL remove the
+filter, and a filter on a list that no longer exists SHALL NOT hide any task. The matrix's list
+selector SHALL behave the same.
 
 #### Scenario: List name after the tags
 - **GIVEN** "My day" is shown and the task `- [ ] a #x 📅 2026-12-05` is in the list `Home`
@@ -478,6 +486,21 @@ clear the filter. A new task SHALL get the filtered list as its list where no ot
 - **GIVEN** the list filter `Work` is the only filter
 - **WHEN** the user clicks `Work` on a task row again
 - **THEN** the list filter is cleared
+
+#### Scenario: Filtered list renamed
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the user renames `Work` to `Job`
+- **THEN** the pill reads `Job ×` and the tasks of `Job` are shown
+
+#### Scenario: Filtered list deleted
+- **GIVEN** the matrix's list selector is on `Work` and the list filter `Work` is active
+- **WHEN** the user deletes the list `Work`
+- **THEN** no filter is active and the matrix shows the tasks of the other lists
+
+#### Scenario: Filtered list gone from the vault
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the file of `Work` is renamed outside the view
+- **THEN** "My day" shows the tasks of all lists
 
 #### Scenario: New task in the filtered list
 - **GIVEN** "My week" is shown, filtered to the list `Work`
@@ -558,7 +581,8 @@ read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
 Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
 tag and `List ×` for a list (`-#tag ×` and `-List ×` when negated); clicking a pill SHALL remove only
 that filter. In the list boards the tag pills of the most used tags show their filters; pills for the
-other active filters SHALL follow them. On hover, a pill that removes a filter SHALL show the tooltip
+other active filters SHALL follow them. In the matrix the tag selector shows the first tag filter; pills
+for the other active filters SHALL follow the matrix filters. On hover, a pill that removes a filter SHALL show the tooltip
 "Remove 'filter' filter", with the filter as the pill shows it or the search text.
 
 #### Scenario: Pill per filter
@@ -575,10 +599,46 @@ other active filters SHALL follow them. On hover, a pill that removes a filter S
 - **GIVEN** "All" is shown, filtered by the tag pill `#x`
 - **THEN** the pill `#x` has the tooltip "Remove '#x' filter", and the other tag pills have none
 
+#### Scenario: Pills in the matrix
+- **GIVEN** the filters `#x` and `Work` are active
+- **WHEN** "Matrix" is shown
+- **THEN** its tag selector shows `#x`, and the pill `Work ×` follows the matrix filters
+- **WHEN** the user clicks `Work ×`
+- **THEN** only the filter `#x` stays active
+
 #### Scenario: List pill in the list boards
 - **GIVEN** the list filter `Work` is active
 - **WHEN** "All" is shown
 - **THEN** a pill `Work ×` follows the tag pills
+
+### Requirement: Nothing matches the search or filters
+
+While a search, a tag, list, goal or quick filter, a filter of the matrix or a chosen context narrows
+a board, a board, column, quadrant or card that would otherwise say that it has no tasks SHALL show
+"No matches" instead. A day of "My month" SHALL show "No matches" in place of "Free" and "No tasks on
+this day" only when it has tasks that are filtered out. "Goals" and "Memos" SHALL show "No matches"
+while their search matches nothing. A card that shows the line "Add task" SHALL show no text.
+
+#### Scenario: Search without a match in All
+- **GIVEN** "All" is shown in the list layout
+- **WHEN** the user searches for `zzz`, which no task mentions
+- **THEN** "No matches" is shown
+
+#### Scenario: Boards with an empty text
+- **GIVEN** an undated task and a task that waits for `Bob`
+- **WHEN** the user searches for `zzz` in "Unscheduled", "Waiting for", "Matrix" and "Recurring"
+- **THEN** each of them shows "No matches" and none says that there are no tasks
+
+#### Scenario: Filtered day of My month
+- **GIVEN** December 5 has one open task and December 6 has none
+- **WHEN** the user searches for `zzz` in "My month" with December 5 selected
+- **THEN** the card of December 5 shows "No matches" and that of December 6 "Free"
+
+#### Scenario: Goals and memos
+- **GIVEN** the goal `Ship v2` and the memo `Meeting`
+- **WHEN** the user searches for `zzz` in "Goals", then in "Memos"
+- **THEN** both show "No matches"
+
 
 ### Requirement: Removing all filters
 

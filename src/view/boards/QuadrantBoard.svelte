@@ -16,7 +16,7 @@
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
-  import { matchesQuery } from "../filters";
+  import { emptyState, matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
   import { taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
@@ -35,10 +35,11 @@
   const quads = $derived.by(() => {
     void ctx.rev;
     const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
+    const onlyList = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
       const rows: { list: ListInfo; task: TaskNode }[] = [];
       for (const l of ctx.store.lists) {
-        if (ctx.quadListFilter && l.name !== ctx.quadListFilter) continue;
+        if (onlyList && l.name !== onlyList) continue;
         for (const t of l.tasks) {
           if ((!hideDone || t.status === " ") && q.test(t) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name, false)) rows.push({ list: l, task: t });
         }
@@ -95,7 +96,7 @@
         {#each rows as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} />
         {:else}
-          <Empty text={tr("common.noTasks")} />
+          <Empty {...emptyState(ctx, tr("common.noTasks"))} />
         {/each}
       </div>
     </div>
