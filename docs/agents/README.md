@@ -8,6 +8,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`unit-tests.md`](unit-tests.md) | You need to run, fix or add unit tests (`npm test`). |
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
 | [`screenshots.md`](screenshots.md) | You open or update a pull request that changes the user interface: it needs screenshots. |
+| [`stacked-pull-requests.md`](stacked-pull-requests.md) | You open pull requests that build on each other: create a GitHub stack, or they merge into the wrong branch. |
 | [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
 | [`obsidian-notices.md`](obsidian-notices.md) | You want a link or button (e.g. "Undo") in an Obsidian `Notice`. |
 | [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
@@ -92,6 +93,18 @@ What it covers:
   mouse, and the window starts in the mobile layout.
 - **Publishing:** commit to the attachments branch from a worktree (never
   force-push it) and link the images by commit in the description.
+
+## Stacking pull requests
+
+[`stacked-pull-requests.md`](stacked-pull-requests.md) creates a GitHub stack for pull requests that build on each
+other. Chained base branches alone are not a stack: merging such pull requests puts them into each other's branches
+instead of `v2`.
+
+What it covers:
+
+- **Creating:** open the pull requests from bottom to top, then `POST …/stacks` with their numbers, and check the result.
+- **Changing:** add pull requests on top, take a stack apart, rebase the upper branches after a change below.
+- **Merging:** what GitHub merges and retargets, and how to check that the changes reached `v2`.
 
 ## Working on the Svelte view
 
