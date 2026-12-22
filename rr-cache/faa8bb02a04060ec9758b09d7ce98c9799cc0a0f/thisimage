@@ -33,7 +33,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **My Day** (`我的一天`) | Your daily command center | `Today / 3 Days / 7 Days` stacked cards, completion progress bar, auto-postpone overdue tasks, one-click **Copy Daily Report** |
 | **All & Custom Lists** (`全部 / 我的清单`) | Organize by project or area | Draggable list order, 16 icons × 12 colors, **List / Kanban** dual layout, quick filters (`Today / Postponed / Important / Urgent / Recurring / #Tag`) |
 | **Eisenhower Matrix** (`四象限`) | Prioritize by impact & urgency | Unified 4-quadrant semantic palette (Q1 Rose, Q2 Amber, Q3 Sky, Q4 Slate), filter by List / `#Tag` / Date, single-quadrant zoom |
-| **Hourly Schedule** (`日程`) | Time-block your day | `07:00–23:00` timeline with live current-time line, All-Day strip, desktop drag-to-schedule |
+| **Hourly Schedule** (`日程`) | Time-block your day | `07:00–23:00` timeline with live current-time line, All-Day strip, desktop drag-to-schedule, **Fit my day** |
 | **My Week** (`我的一周`) | See the week at a glance | Clean single-column 7-day vertical stream with multi-day task continuation |
 | **My Month** (`我的一月`) | Track consistency over time | 5-level GitHub-style **green completion heatmap** + independent continuous day stream + `Completed only` filter + one-click **Copy Monthly Report** |
 | **Unscheduled** (`待排期`) | Triage your backlog | Surface tasks without dates and schedule them in one click |
@@ -48,6 +48,14 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 >>>>>>>
 
 ## 🔥 Standout Capabilities
+
+### 🪄 Fit My Day
+
+The **Fit my day** button in the Schedule's **All day / no time** area proposes a timetable for the shown day in one press. It places the day's open tasks without a time in the free parts of your working hours, around the tasks that already have a time, in the board's sort order (**Priority first**: important and urgent first; **Manual**: the day's own order from My Day), each with a default length and a break after it. Shelved, blocked and waiting tasks are left out.
+
+The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
+
+A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Day planning**.
 
 ### 📅 Multi-Day Continuous Tasks
 
@@ -112,6 +120,7 @@ color: "#2563eb"
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[postponed::N]` | Number of days the task was auto-postponed |
+| `[proposed::yes]` | The task's `⏰` time was proposed by **Fit my day** (written only by **Apply**; older plugin versions show it as part of the title) |
 | `🛫 YYYY-MM-DD` | Start Date (pair with `📅` for multi-day tasks) |
 | `📅 YYYY-MM-DD` | Due Date (choose `⏳` instead under **Settings → Markdown fields → Date emoji**; both are always recognized) |
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
@@ -338,7 +347,9 @@ if (!api) {
 
 * **Default Sort Mode**: `Priority first`, `Date first`, or `Manual` (drag-and-drop order). In **My Day** and **My Week**, dragging a task onto another task of the same day moves it there (dropping it on the day card moves it to the end) and switches to manual sorting; the day's open tasks are then numbered with an `[order::n]` field. Tasks without that field are listed after the numbered ones. A task has one position, shared by every day it appears on. To go back to the automatic order, use the **Reset manual order** button next to a day's `+` button (shown while the day has numbered tasks) or the same item in the day header's right-click menu.
 
-* **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus.
+* **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus. A time proposed by **Fit my day** is removed when its task is moved; a time you chose stays.
+
+* **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
 
 * **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/shixu/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
 
@@ -411,7 +422,7 @@ Notes:
 
   * **四象限**：统一语义色系（Q1 玫红 / Q2 琥珀 / Q3 天蓝 / Q4 灰蓝，绿色专用于已完成与热力图），支持按清单、标签、日期筛选与单象限放大聚焦。
 
-  * **日程时间轴**：`07:00–23:00` 小时级时间轴、实时当前时间线、全天任务区、桌面端拖拽排程。
+  * **日程时间轴**：`07:00–23:00` 小时级时间轴、实时当前时间线、全天任务区、桌面端拖拽排程；**「安排今天」** 一键在工作时间的空闲时段为未定时间的事项建议时间，预览可调整，「应用」后写入 `⏰ 10:10 [建议::是]`（日期变更时自动移除建议时间；旧版本插件会把该字段显示为标题文字）。
 
   * **我的一周 & 我的一月**：单列 7 天垂直流 + 类 GitHub **5 阶绿色月度热力图** + 独立滚动日程流 +「仅看已完成」+ **一键复制 Markdown 月报**。
 
