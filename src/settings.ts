@@ -6,6 +6,7 @@ import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 import type { RailSort } from "./sidebarSort";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
+import type { Retention } from "./history/file";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -330,6 +331,14 @@ export interface ShixuSettings {
   streakReminder: boolean;
   /** Number of top-level tasks to complete each day (1 to 10); 0 for no daily goal */
   dailyGoal: number;
+  /** How long deleted tasks are kept for "Recently deleted" */
+  keepDeletedTasks: Retention;
+  /** Path of the deleted tasks file; empty: `deleted-tasks.md` in the plugin's folder */
+  deletedTasksFile: string;
+  /** How long the entries of the activity log are kept */
+  keepActivityLog: Retention;
+  /** Path of the activity log; empty: `activity-log.md` in the plugin's folder */
+  activityLogFile: string;
 }
 
 export type StatusBarClick = "panel" | "day";
@@ -474,6 +483,10 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   dayOffTag: "",
   streakReminder: true,
   dailyGoal: 0,
+  keepDeletedTasks: "30",
+  deletedTasksFile: "",
+  keepActivityLog: "30",
+  activityLogFile: "",
 };
 
 /** The highest daily goal that can be chosen */

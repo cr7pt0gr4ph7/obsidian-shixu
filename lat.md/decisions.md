@@ -11,6 +11,8 @@ All tasks and memos live in ordinary Markdown files in the vault; the plugin kee
 
 The focus timer is a third, transient kind of state: a session that runs or waits is kept in the device's local storage until it ends, see [[decisions#Running timer kept on the device]]. All recorded time is Markdown: the spent time on the task line and the session in the focus log.
 
+Two more Markdown files, the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]], lie in the plugin's own folder by default.
+
 Tasks stay readable and editable in any Markdown editor, sync with the vault and survive uninstalling the plugin. In exchange every feature must be expressible in a task line, and the files can change under the plugin at any time.
 
 <option id="markdown-files" outcome="chosen">
@@ -407,7 +409,7 @@ Inverse operations per action: less memory, but every new operation needs a corr
 
 <consequence kind="bad">
 
-List creation, renaming and deletion, settings and auto-postpone are outside the history, because they change file names or settings rather than list content.
+List creation, renaming and deletion, settings and auto-postpone are outside the history, because they change file names or settings rather than list content. They are still logged; see [[decisions#Activity log next to the undo steps]].
 
 </consequence>
 
@@ -3398,3 +3400,207 @@ Dragged from a day of its range, a multi-day task moves by the days between the 
 Two rescheduling behaviors for multi-day tasks, board and list layout.
 
 </consequence>
+
+## Deleted tasks in a Markdown file
+
+Tasks deleted in the plugin are kept in one Markdown file, by default `deleted-tasks.md` in the plugin's own folder. A setting moves it, for example into the vault so that it syncs.
+
+The default keeps deleted tasks out of search, the graph and other plugins' queries, and creates no file among the user's notes. The plugin folder now holds this file besides `data.json`, which amends [[decisions#Plain Markdown as the only data store]].
+
+<option id="deleted-in-data-json" outcome="rejected">
+
+`data.json`: every deletion would rewrite the settings file, and on synced vaults a stale device could overwrite settings.
+
+</option>
+
+<option id="deleted-in-database" outcome="rejected">
+
+A per-device database (IndexedDB, localStorage): not readable and not portable.
+
+</option>
+
+<option id="deleted-in-task-folder" outcome="rejected">
+
+A file in the task folder by default: it would appear among the user's notes and in sync history on every installation.
+
+</option>
+
+<consequence kind="bad">
+
+The default file is per device under Obsidian Sync, is removed when the plugin is uninstalled and cannot be opened in Obsidian's editor. The setting's description says so.
+
+</consequence>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[constraints#Plugin folder is per device]]
+
+## Deleted tasks kept verbatim
+
+An entry holds the task's lines as the list file codec writes them, in a fenced `markdown` code block under a heading with the time and a `list::` line (and `parent::` for a subtask).
+
+Restoring parses the block with the normal parser, so every field survives without a second format. Inside a code block the lines are no tasks for the Tasks plugin, Dataview or Obsidian's task counts when the file lies in the vault.
+
+<option outcome="rejected">
+
+Task lines with extra fields such as `[deleted::…]`: deleted open tasks would show up as open tasks in other plugins.
+
+</option>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
+- motivated_by:: [[constraints#Inline field syntax]]
+
+## History files read on demand
+
+The deleted tasks file and the activity log are read through `app.vault.adapter` whenever their section is shown and right before each change, and written back whole; no copy stays in memory.
+
+Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[src/history/file.ts#AdapterFile]].
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+- motivated_by:: [[decisions#Ignore own writes when syncing]]
+
+## Expired history entries removed with the next write
+
+Entries older than the retention period are hidden at once, and dropped from the file only when the plugin writes it for another reason. Opening the view never writes a file.
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {note: "no file changes without a user action"}
+
+## Undo changes the deleted tasks file by entry
+
+The undo step of a deletion remembers the entries it added and removes them if they are still there; the undo step of a restore puts the entry back. List files are still restored by snapshot.
+
+A snapshot of the whole deleted tasks file would bring back entries the user has since removed with "Delete forever" or "Empty".
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
+
+## Restored tasks go to the end of their list
+
+"Restore" appends the task to the top-level tasks of its list; a subtask goes under the first task titled like its parent. No position is stored.
+
+- motivated_by:: [[decisions#Task identity from content]] {weight: primary}
+- motivated_by:: [[decisions#Text outside tasks stays in place]]
+
+## Missing list created again on restore
+
+If the list of a kept task is gone, "Restore" creates it as "New list" does and says so; "Restore to list" picks another list up front.
+
+<option outcome="rejected">
+
+Always asking for a list: it adds a dialog to the common case.
+
+</option>
+
+- motivated_by:: [[decisions#New lists from the list input right away]]
+
+## Keeping before deleting
+
+A task is added to the deleted tasks file first and removed from its list after. If the file cannot be written, the task is still deleted, with a warning, because undo covers it in the running session.
+
+- motivated_by:: [[decisions#Optimistic saves with rollback]]
+
+## Activity log as a Markdown file
+
+The activity log is a Markdown file like the deleted tasks file: the same default folder, the same kind of path setting, read on demand, with expired days dropped on the next write.
+
+A log is written far more often than the deleted tasks file, which makes `data.json` an even worse place for it.
+
+- motivated_by:: [[decisions#Deleted tasks in a Markdown file]] {weight: primary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
+
+## Log lines in fixed English words
+
+Each entry is a list item with the time, an English word for the kind of change, the title in double quotes (or a number of tasks) and inline fields with the values before and after. The "Activity" section translates them.
+
+Devices with different interface languages that share the file agree, switching the language leaves no old entries in another language, and the fields carry what "Revert" needs without a second, hidden record. Titles escape `"` and `\`, field values escape `]`.
+
+<option outcome="rejected">
+
+Localized sentences in the file: not parsable across languages.
+
+</option>
+
+<option outcome="rejected">
+
+A sentence for people plus a JSON record for the plugin: two things to keep in step.
+
+</option>
+
+- motivated_by:: [[constraints#Inline field syntax]] {weight: primary}
+
+## Log entries appended in time order
+
+Days are level-2 headings, oldest first, and entries follow in the order of the changes. Appending merges best when two devices write the same file; the section reverses the order for display.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+## Activity log next to the undo steps
+
+Every store operation that pushes an undo step also logs its change after making it: the kind, the tasks and the values before and after.
+
+The undo step keeps that description, so that undoing it can be logged as "Undone: …". Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
+
+The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[src/history/describe.ts#phraseOf]]).
+
+<option outcome="rejected">
+
+Deriving the undo label from the structured description: it would have changed every existing label for no gain to the user.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Revert as guarded inverse operations
+
+"Revert" sets back three kinds of change after a restart: a date (with the postponed count), a status and a list. A task is touched only when its list, from the entry, holds a task with the logged title that still has the value the change gave it.
+
+Undo still restores file snapshots; "Revert" is a separate, smaller feature, because snapshots cannot safely be kept across restarts (deferred change `persistent-undo`). Code: [[src/store.ts#TaskStore#revertEntry]].
+
+<option outcome="rejected">
+
+Reverting every kind of entry: edits and reorders have no safe inverse once the file has changed.
+
+</option>
+
+<consequence kind="bad">
+
+A task that was renamed or moved since cannot be reverted, and with two tasks of the same title in a list the first matching one is taken.
+
+</consequence>
+
+- -contradicts:: [[decisions#Undo by file snapshots]] {reason: "Revert is a narrow inverse operation, which that decision rejected for undo"}
+- motivated_by:: [[decisions#Task identity from content]] {weight: primary}
+
+## Revert offered by kind
+
+Whether an entry offers "Revert" depends on its kind and fields only ([[src/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
+
+Checking every visible entry against the lists on each render would cost time for no gain.
+
+- motivated_by:: [[decisions#Revert as guarded inverse operations]]
+
+## Completing a repeating task is not revertible
+
+Completing a repeating task that got its next occurrence is logged with a `next::` field and offers no "Revert"; in a batch such tasks are skipped.
+
+Reverting would have to find and delete the copy.
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]] {weight: primary}
+
+## Reverting auto-postpone turns it off
+
+"Revert" on an auto-postpone entry first asks to turn off "Auto-postpone overdue tasks", and does so before reverting.
+
+With the setting on, the reverted tasks are overdue and would be postponed again the next time the view opens.
+
+<option outcome="rejected">
+
+Remembering reverted tasks so auto-postpone skips them: hidden per-task state that a task line cannot express.
+
+</option>
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary}
+
+## The log never blocks a change
+
+A change does not wait for the log and succeeds when the log cannot be written; the first failed write of a session shows a notice.
+
+- motivated_by:: [[decisions#Optimistic saves with rollback]]

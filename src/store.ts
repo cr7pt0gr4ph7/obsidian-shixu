@@ -14,6 +14,11 @@ import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
 import { formatDuration, parseDuration } from "./duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
 import { copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
+import { ActivityLog, DeletedTasks } from "./history/stores";
+import type { DeletedEntry } from "./history/deleted";
+import { logRecords, type LogEntry } from "./history/log";
+import { localStamp } from "./history/file";
+import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -140,7 +145,17 @@ interface UndoEntry {
   snapshots: { path: string; name: string; content: string }[];
   /** Set for a step that the next change of the same group extends instead of adding a step (see `groupUndo`) */
   group?: string;
+  /** Run after the snapshots are restored, e.g. to take kept tasks out of "Recently deleted" again */
+  onUndo?: (() => Promise<unknown>)[];
+  /** The logged change, for the log entry of its undo */
+  log?: LogDraft;
 }
+
+/** An activity log entry before it gets its time */
+export type LogDraft = Omit<LogEntry, "time">;
+
+/** A task and its list */
+type Hit = { list: ListInfo; task: TaskNode };
 
 /** A task completed in the file that the view still shows as open until its checking animation ends */
 interface HeldCompletion {
@@ -1623,8 +1638,20 @@ export class TaskStore extends Events {
   /** Called with the ids of the tasks about to be deleted (with their subtasks), before they are removed */
   onRemove: ((ids: Set<string>) => void) | null = null;
 
-  constructor(public app: App, public getSettings: () => ShixuSettings) {
+  /** "Recently deleted": the deleted tasks file */
+  readonly deleted: DeletedTasks;
+  /** The activity log */
+  readonly activity: ActivityLog;
+
+  constructor(
+    public app: App,
+    public getSettings: () => ShixuSettings,
+    /** The plugin's own folder, which holds the deleted tasks file and the activity log by default */
+    public pluginDir = ".obsidian/plugins/shixu"
+  ) {
     super();
+    this.deleted = new DeletedTasks(this);
+    this.activity = new ActivityLog(this);
   }
 
   /** Every update may change which tasks are blocked */
@@ -1784,7 +1811,7 @@ export class TaskStore extends Events {
     return false;
   }
 
-  private markSelfWrite(path: string) {
+  markSelfWrite(path: string) {
     this.selfWriteTimestamps.set(normalizePath(path), Date.now());
   }
 
@@ -1795,7 +1822,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Undo]]
   // @tg: implements:: [[openspec:task-operations#Undo of keyboard moves]]
-  private pushUndo(label: string, lists: ListInfo[]) {
+  private pushUndo(label: string, lists: ListInfo[]): UndoEntry {
     const unique = [...new Set(lists)];
     const group = this.undoGroup;
     const top = this.undoStack[this.undoStack.length - 1];
@@ -1805,7 +1832,7 @@ export class TaskStore extends Events {
       const fresh = unique.filter((l) => !top.snapshots.some((s) => s.path === l.path));
       top.snapshots.push(...fresh.map((l) => ({ path: l.path, name: l.name, content: l.pending ?? l.source ?? this.formatListFile(l) })));
       for (const l of fresh) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), top]);
-      return;
+      return top;
     }
     const snapshots = unique.map((l) => ({
       path: l.path,
@@ -1818,6 +1845,32 @@ export class TaskStore extends Events {
     this.undoStack.push(entry);
     if (this.undoStack.length > 30) this.undoStack.shift();
     for (const l of unique) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), entry]);
+    return entry;
+  }
+
+  /**
+   * Add an entry to the activity log for a change just made (and remember it in the change's undo step). The change
+   * never waits for the log or fails with it; a failed write is reported once per session (`"log-failed"`)
+   */
+  // @tg: implements:: [[openspec:activity-log#Logging changes]]
+  private log(draft: LogDraft, undo?: UndoEntry) {
+    if (undo) undo.log = draft;
+    void this.activity.append(draft).catch(() => {
+      if (this.activity.failureReported) return;
+      this.activity.failureReported = true;
+      this.trigger("log-failed");
+    });
+  }
+
+  /** Resolves once the writes to the activity log and the deleted tasks file started so far are done */
+  async whenHistorySaved(): Promise<void> {
+    await this.activity.file.settled();
+    await this.deleted.file.settled();
+  }
+
+  /** A batch entry for `hits`: `fields` for the entry, `taskFields` for each task */
+  private batchDraft(kind: string, hits: Hit[], fields: Record<string, string>, taskFields: (h: Hit) => Record<string, string>): LogDraft {
+    return { kind, title: null, count: hits.length, fields, tasks: hits.map((h) => ({ title: h.task.title, fields: taskFields(h) })) };
   }
 
   // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:56cf56eaf362"}
@@ -1840,6 +1893,11 @@ export class TaskStore extends Events {
       await this.readLists();
     });
     hintEvents.trigger("undo.done", {});
+    for (const hook of entry.onUndo ?? []) await hook().catch(() => {});
+    if (entry.log) {
+      const { kind, title, count, fields } = entry.log;
+      this.log({ kind: "undo", title, count, fields: { of: kind, ...pickFields(fields, ["list", "to", "parent"]) }, tasks: [] });
+    }
     this.trigger("update");
     return entry.label;
   }
@@ -2118,8 +2176,15 @@ export class TaskStore extends Events {
     const skipMemo = memo !== folder && isInFolder(memo, folder);
     const skipGoal = goal !== folder && isInFolder(goal, folder);
     const focusLog = this.focusLogPath;
+    const history = this.historyPaths();
     const files = this.app.vault.getMarkdownFiles().filter((f) => {
-      return isInFolder(f.path, folder) && !(skipMemo && isInFolder(f.path, memo)) && !(skipGoal && isInFolder(f.path, goal)) && f.path !== focusLog;
+      return (
+        isInFolder(f.path, folder) &&
+        !(skipMemo && isInFolder(f.path, memo)) &&
+        !(skipGoal && isInFolder(f.path, goal)) &&
+        f.path !== focusLog &&
+        !history.has(f.path)
+      );
     });
     const prefix = isRootFolder(folder) ? "" : folder + "/";
     return files.map((file) => ({ file, name: file.path.slice(prefix.length).replace(/\.md$/i, "") }));
@@ -2146,9 +2211,17 @@ export class TaskStore extends Events {
     const goal = this.goalFolder;
     const skipTasks = tasks !== memo && isInFolder(tasks, memo);
     const skipGoal = goal !== memo && isInFolder(goal, memo);
+    const history = this.historyPaths();
     return this.app.vault
       .getMarkdownFiles()
-      .filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipGoal && isInFolder(f.path, goal)));
+      .filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipGoal && isInFolder(f.path, goal)) && !history.has(f.path));
+  }
+
+  /** The deleted tasks file and the activity log, which are neither lists nor memos wherever they are */
+  // @tg: implements:: [[openspec:recently-deleted#Deleted tasks file]]
+  // @tg: implements:: [[openspec:activity-log#Activity log file]]
+  historyPaths(): Set<string> {
+    return new Set([normalizePath(this.deleted.path), normalizePath(this.activity.path)]);
   }
 
   /** Goal notes: Markdown files under the goal folder (at any depth), skipping task and memo folders nested inside */
@@ -2446,12 +2519,15 @@ export class TaskStore extends Events {
     const daysOff = this.dayOffDates();
     let totalCount = 0;
     this.deps.invalidate();
+    const tasks: LogDraft["tasks"] = [];
     for (const l of this.lists) {
       let changed = false;
       walkTasks(l.tasks, (t, parent) => {
         if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t) && !(parent === null && isDayOffTask(t, tag))) {
           const days = postponedDays(t.due, now, daysOff);
-          t.postponed = (t.postponed || 0) + days;
+          const before = t.postponed || 0;
+          tasks.push({ title: t.title, fields: { list: l.name, from: t.due, postponed: `${before} → ${before + days}` } });
+          t.postponed = before + days;
           dropProposedTime(t, now);
           t.due = now;
           changed = true;
@@ -2460,7 +2536,10 @@ export class TaskStore extends Events {
       });
       if (changed) await this.persist(l, false);
     }
-    if (totalCount > 0) this.trigger("update");
+    if (totalCount > 0) {
+      this.log({ kind: "autopostpone", title: null, count: totalCount, fields: { to: now }, tasks });
+      this.trigger("update");
+    }
     return totalCount;
   }
 
@@ -2480,13 +2559,16 @@ export class TaskStore extends Events {
       if (has) affected.push(l);
     }
     if (!affected.length) return 0;
-    this.pushUndo(tr("undo.postponeOverdue"), affected);
+    const undo = this.pushUndo(tr("undo.postponeOverdue"), affected);
     let count = 0;
+    const tasks: LogDraft["tasks"] = [];
     for (const l of affected) {
       walkTasks(l.tasks, (t, parent) => {
         if (overdue(t, parent) && t.due) {
           const days = overdueDays(t.due, now);
-          t.postponed = (t.postponed || 0) + days;
+          const before = t.postponed || 0;
+          tasks.push({ title: t.title, fields: { list: l.name, from: t.due, postponed: `${before} → ${before + days}` } });
+          t.postponed = before + days;
           dropProposedTime(t, now);
           t.due = now;
           count++;
@@ -2494,6 +2576,7 @@ export class TaskStore extends Events {
       });
       await this.persist(l, false);
     }
+    this.log({ kind: "postpone-overdue", title: null, count, fields: { to: now }, tasks }, undo);
     this.trigger("update");
     return count;
   }
@@ -2763,6 +2846,7 @@ export class TaskStore extends Events {
     s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
     await this.saveSettings();
     await this.load();
+    this.log({ kind: "add-list", title: safe, count: null, fields: {}, tasks: [] });
     this.trigger("update");
     return safe;
   }
@@ -2774,6 +2858,7 @@ export class TaskStore extends Events {
     await this.whenSaved();
     const list = this.list(name);
     if (!list) return false;
+    const taskCount = list.tasks.length;
     const file = this.app.vault.getAbstractFileByPath(list.path);
     await this.writes.track(async () => {
       if (file) {
@@ -2788,6 +2873,7 @@ export class TaskStore extends Events {
       await this.saveSettings();
       await this.load();
     });
+    this.log({ kind: "delete-list", title: name, count: null, fields: { tasks: String(taskCount) }, tasks: [] });
     this.trigger("update");
     return true;
   }
@@ -2830,6 +2916,7 @@ export class TaskStore extends Events {
       }
       await this.load();
     });
+    this.log({ kind: "rename-list", title: safe, count: null, fields: { from: oldName }, tasks: [] });
     this.trigger("update");
     return true;
   }
@@ -2891,7 +2978,7 @@ export class TaskStore extends Events {
         tags: sp.tags,
       });
     }
-    this.pushUndo(tr("undo.add", { title: node.title }), [list]);
+    const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list]);
     if (parentId) {
       const parent = findTask(list.tasks, parentId);
       if (parent) parent.children.push(node);
@@ -2899,6 +2986,7 @@ export class TaskStore extends Events {
     } else {
       list.tasks.push(node);
     }
+    this.log({ kind: "add", title: node.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
     await this.persist(list);
     return node.id;
   }
@@ -2911,7 +2999,8 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
-    this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
+    const undo = this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list]);
+    this.log({ kind: "edit", title: patch.title?.trim() || t.title, count: null, fields: { list: hit.list.name }, tasks: [] }, undo);
     applyPatch(t, patch);
     await this.persist(hit.list, emit);
   }
@@ -3025,20 +3114,33 @@ export class TaskStore extends Events {
         : fail
           ? tr("undo.markFailed", { title: t.title })
           : tr("undo.complete", { title: t.title });
-    this.pushUndo(actionName, [hit.list]);
+    const undo = this.pushUndo(actionName, [hit.list]);
+    const fields: Record<string, string> = { list: hit.list.name, from: statusWord(t.status) };
+    let kind = "reopen";
     if (t.status !== " ") {
+      if (t.completedAt) fields.completed = t.completedAt;
       t.status = " ";
       t.completedAt = null;
     } else {
+      kind = fail ? "fail" : "complete";
       // A focus session on the task ends here: its time is recorded with the status change
       const focused = this.onClose?.(t) ?? 0;
       if (focused > 0) t.spent = (t.spent || 0) + focused;
       t.status = fail ? "-" : "x";
       t.completedAt = completedAt || today();
       if (!fail && t.repeat) {
-        this.spawnNextRepeatIfNeeded(hit.list, t);
+        const next = this.spawnNextRepeatIfNeeded(hit.list, t);
+        if (next) fields.next = next;
       }
     }
+    fields.to = statusWord(t.status);
+    if (fields.next) {
+      // Keep the order of the fields readable: next after to
+      const next = fields.next;
+      delete fields.next;
+      fields.next = next;
+    }
+    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
     const hold = holdOpenMs !== undefined && t.status !== " ";
     const saved = this.persist(hit.list, !hold);
     if (hold) {
@@ -3053,19 +3155,168 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Deleting tasks]]
   // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
   async remove(id: string) {
     this.releaseHolds();
+    const first = this.find(id);
+    if (!first) return;
+    const kept = await this.keepDeleted([first]);
+    // The task may have changed while it was kept
     const hit = this.find(id);
     if (!hit) return;
     await this.reportUnblocked(async () => {
       const links = this.blockerLinksTo([hit.task], hit.list, null);
-      this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list, ...links.lists]);
+      const undo = this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list, ...links.lists]);
+      this.forgetOnUndo(undo, kept);
       this.onRemove?.(subtreeIdSet([hit.task]));
       removeTask(hit.list.tasks, id);
       links.apply();
+      this.log({ kind: "delete", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }, undo);
       for (const l of links.lists) if (l !== hit.list) await this.persist(l, false);
       await this.persist(hit.list);
     });
+  }
+
+  /** The entry of the deleted tasks file for a task about to be deleted */
+  private deletedEntry(h: Hit): DeletedEntry {
+    const { day, time } = localStamp();
+    const parent = h.list.tasks.includes(h.task) ? null : this.parentOf(h.task.id);
+    return { time: `${day} ${time}`, list: h.list.name, parent: parent?.title ?? null, lines: serializeTask(h.task).split("\n") };
+  }
+
+  /**
+   * Keep tasks about to be deleted in the deleted tasks file, unless keeping is off. Returns the entries written; if
+   * the file cannot be written, none, after telling the plugin (`"keep-failed"`)
+   */
+  // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
+  private async keepDeleted(hits: Hit[]): Promise<DeletedEntry[]> {
+    if (this.deleted.retention === "off" || !hits.length) return [];
+    const entries = hits.map((h) => this.deletedEntry(h));
+    try {
+      await this.deleted.add(entries);
+      return entries;
+    } catch {
+      this.trigger("keep-failed");
+      return [];
+    }
+  }
+
+  /** Undoing the deletion takes its entries out of the deleted tasks file again, if they are still there */
+  // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]]
+  private forgetOnUndo(undo: UndoEntry, kept: DeletedEntry[]) {
+    if (kept.length) undo.onUndo = [...(undo.onUndo ?? []), () => this.deleted.remove(kept)];
+  }
+
+  /**
+   * Restore a kept task: append it with its subtasks and note to the list it was deleted from (created again if it is
+   * gone) or to `listName`; a subtask deleted on its own goes under the first task titled like its parent. Removes its
+   * entry from the deleted tasks file. Returns the list and whether it was created, or null if nothing was restored
+   */
+  // @tg: implements:: [[openspec:recently-deleted#Restoring a deleted task]]
+  async restoreDeleted(entry: DeletedEntry, listName?: string): Promise<{ list: string; created: boolean } | null> {
+    this.releaseHolds();
+    const nodes = parseMarkdown(entry.lines.join("\n"));
+    if (!nodes.length) return null;
+    let name = listName ?? entry.list;
+    let list = this.list(name);
+    let created = false;
+    if (!list) {
+      const made = await this.addList(name);
+      list = made ? this.list(made) : undefined;
+      if (!list || !made) return null;
+      name = made;
+      created = true;
+    }
+    const undo = this.pushUndo(tr("undo.restore", { title: nodes[0].title }), [list]);
+    let parent: TaskNode | null = null;
+    if (!listName && entry.parent) {
+      walkTasks(list.tasks, (t) => {
+        if (!parent && t.title === entry.parent) parent = t;
+      });
+    }
+    if (parent) (parent as TaskNode).children.push(...nodes);
+    else list.tasks.push(...nodes);
+    await this.persist(list);
+    await this.deleted.remove([entry]).catch(() => 0);
+    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]]
+    undo.onUndo = [() => this.deleted.putBack([entry])];
+    this.log({ kind: "restore", title: nodes[0].title, count: null, fields: { list: name }, tasks: [] }, undo);
+    return { list: name, created };
+  }
+
+  /** Remove kept tasks from the deleted tasks file for good (not undoable); null: all of them ("Empty") */
+  // @tg: implements:: [[openspec:recently-deleted#Removing deleted tasks for good]]
+  async purgeDeleted(entries: DeletedEntry[] | null): Promise<number> {
+    let count: number;
+    if (entries) {
+      count = await this.deleted.remove(entries);
+    } else {
+      count = (await this.deleted.entries()).length;
+      await this.deleted.empty();
+    }
+    if (count) this.log({ kind: "purge", title: null, count, fields: {}, tasks: [] });
+    this.trigger("update");
+    return count;
+  }
+
+  /**
+   * "Revert" of a log entry: set the date (with the postponed count), the status or the list of each of its tasks back
+   * to the value before the change, if the task is found by list and title and still has the value the change gave it.
+   * One undo step, logged. Returns how many tasks were reverted and how many were not found or changed since
+   */
+  // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
+  async revertEntry(e: LogEntry): Promise<{ reverted: number; missed: number }> {
+    this.releaseHolds();
+    const kind = revertKind(e);
+    const records = logRecords(e);
+    if (!kind) return { reverted: 0, missed: records.length };
+    const plans: { rec: (typeof records)[number]; hit: Hit; target?: ListInfo }[] = [];
+    const claimed = new Set<TaskNode>();
+    for (const rec of records) {
+      const f = rec.fields;
+      if (f.next) continue;
+      const list = this.list(kind === "list" ? f.to : f.list);
+      if (!list) continue;
+      let found: TaskNode | null = null;
+      const matches = (t: TaskNode) =>
+        !claimed.has(t) &&
+        t.title === rec.title &&
+        (kind === "date" ? (t.due ?? "none") === f.to : kind === "status" ? statusWord(t.status) === f.to : true);
+      if (kind === "list") found = list.tasks.find(matches) ?? null;
+      else
+        walkTasks(list.tasks, (t) => {
+          if (!found && matches(t)) found = t;
+        });
+      if (!found) continue;
+      const target = kind === "list" ? this.list(f.from) : undefined;
+      if (kind === "list" && (!target || target === list)) continue;
+      claimed.add(found);
+      plans.push({ rec, hit: { list, task: found }, target });
+    }
+    const missed = records.length - plans.length;
+    if (!plans.length) return { reverted: 0, missed };
+    const affected = [...new Set(plans.flatMap((p) => (p.target ? [p.hit.list, p.target] : [p.hit.list])))];
+    const label = phraseOf(e.kind, e.title, e.count, e.fields);
+    const undo = this.pushUndo(tr("undo.revert", { label }), affected);
+    for (const { rec, hit, target } of plans) {
+      const f = rec.fields;
+      const t = hit.task;
+      if (kind === "date") {
+        t.due = f.from === "none" ? null : f.from;
+        const before = f.postponed?.split("→")[0]?.trim();
+        if (before !== undefined && /^\d+$/.test(before)) t.postponed = Number(before);
+      } else if (kind === "status") {
+        t.status = statusOfWord(f.from);
+        t.completedAt = t.status === " " ? null : f.completed || today();
+      } else if (target) {
+        const d = detachTask(hit.list.tasks, t.id);
+        if (d) target.tasks.push(d);
+      }
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.log({ kind: "revert", title: e.title, count: e.count, fields: { of: e.kind, ...pickFields(e.fields, ["list", "to", "parent"]) }, tasks: [] }, undo);
+    this.trigger("update");
+    return { reverted: plans.length, missed };
   }
 
   /** Move a task to a day; a shelved task is taken off the shelf (and keeps its postponed count when moved to its own date) */
@@ -3076,8 +3327,10 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
-    this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
+    const undo = this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
+    const before = { due: t.due, postponed: t.postponed || 0 };
     rescheduleTask(t, dateStr);
+    this.log(rescheduleDraft(hit.list, t, before), undo);
     await this.persist(hit.list);
   }
 
@@ -3140,7 +3393,7 @@ export class TaskStore extends Events {
     }
 
     const links = target === hit.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target);
-    this.pushUndo(
+    const undo = this.pushUndo(
       target === hit.list
         ? tr("undo.reorder", { title: hit.task.title })
         : tr("undo.move", { title: hit.task.title, targetName }),
@@ -3150,6 +3403,12 @@ export class TaskStore extends Events {
     if (!detached) return null;
     links.apply();
     for (const l of links.lists) if (l !== hit.list && l !== target) await this.persist(l, false);
+    this.log(
+      target === hit.list
+        ? { kind: "reorder", title: detached.title, count: null, fields: { list: target.name }, tasks: [] }
+        : { kind: "move", title: detached.title, count: null, fields: { from: hit.list.name, to: target.name }, tasks: [] },
+      undo
+    );
 
     if (beforeTaskId) {
       const idx = target.tasks.findIndex((x) => x.id === beforeTaskId);
@@ -3200,9 +3459,15 @@ export class TaskStore extends Events {
     }
 
     const links = hit.list === target.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target.list);
-    this.pushUndo(
+    const undo = this.pushUndo(
       from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
       [hit.list, target.list, ...links.lists]
+    );
+    this.log(
+      from === target.task
+        ? { kind: "reorder", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }
+        : { kind: "move-subtask", title: hit.task.title, count: null, fields: { list: target.list.name, parent: target.task.title }, tasks: [] },
+      undo
     );
     const detached = detachTask(hit.list.tasks, id);
     if (!detached) return false;
@@ -3235,8 +3500,8 @@ export class TaskStore extends Events {
     const top = hit.list.tasks.find((t) => t === parent || !!findTask(t.children, parent.id));
     if (!top) return null;
     const index = parent.children.indexOf(hit.task);
-    this.pushUndo(tr("undo.moveToNewTask", { title: hit.task.title }), [hit.list]);
-    const entry = this.undoStack[this.undoStack.length - 1];
+    const entry = this.pushUndo(tr("undo.moveToNewTask", { title: hit.task.title }), [hit.list]);
+    this.log({ kind: "move-to-new-task", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }, entry);
     const detached = detachTask(hit.list.tasks, id);
     if (!detached) return null;
     const node: TaskNode = {
@@ -3289,7 +3554,8 @@ export class TaskStore extends Events {
     const parent = this.find(move.parentId);
     const sub = this.find(move.subId);
     if (!hit || !parent || !sub || parent.list !== hit.list || sub.list !== hit.list || findTask(sub.task.children, move.parentId)) return false;
-    this.pushUndo(tr("undo.moveSubtask", { title: sub.task.title, parent: parent.task.title }), [hit.list]);
+    const undo = this.pushUndo(tr("undo.moveSubtask", { title: sub.task.title, parent: parent.task.title }), [hit.list]);
+    this.log({ kind: "move-subtask", title: sub.task.title, count: null, fields: { list: hit.list.name, parent: parent.task.title }, tasks: [] }, undo);
     const detached = detachTask(hit.list.tasks, move.subId);
     if (!detached) return false;
     parent.task.children.splice(Math.min(move.index, parent.task.children.length), 0, detached);
@@ -3314,7 +3580,8 @@ export class TaskStore extends Events {
     const rest = siblings.filter((x) => x !== hit.task);
     const to = rest.findIndex((x) => x.id === targetId) + (after ? 1 : 0);
     if (to === from) return false;
-    this.pushUndo(tr("undo.reorder", { title: hit.task.title }), [hit.list]);
+    const undo = this.pushUndo(tr("undo.reorder", { title: hit.task.title }), [hit.list]);
+    this.log({ kind: "reorder", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }, undo);
     siblings.splice(from, 1);
     siblings.splice(to, 0, hit.task);
     await this.persist(hit.list, true);
@@ -3346,8 +3613,10 @@ export class TaskStore extends Events {
       if (h && h.task.order !== i + 1) changes.push({ ...h, order: i + 1 });
     });
     const affected = [...new Set([hit.list, ...changes.map((c) => c.list)])];
-    this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
+    const undo = this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
+    const before = { due: hit.task.due, postponed: hit.task.postponed || 0 };
     rescheduleTask(hit.task, dateStr);
+    this.log(rescheduleDraft(hit.list, hit.task, before), undo);
     for (const c of changes) c.task.order = c.order;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
@@ -3370,7 +3639,8 @@ export class TaskStore extends Events {
     if (!changes.length) return false;
     const moved = this.find(id);
     const affected = [...new Set(changes.map((c) => c.list))];
-    this.pushUndo(tr("undo.reorder", { title: moved ? moved.task.title : "" }), affected);
+    const undo = this.pushUndo(tr("undo.reorder", { title: moved ? moved.task.title : "" }), affected);
+    if (moved) this.log({ kind: "reorder", title: moved.task.title, count: null, fields: { list: moved.list.name }, tasks: [] }, undo);
     for (const c of changes) c.task.order = c.order;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
@@ -3386,7 +3656,8 @@ export class TaskStore extends Events {
       .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.order !== null && x.task.order !== undefined);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.resetOrder", { count: hits.length }), affected);
+    const undo = this.pushUndo(tr("undo.resetOrder", { count: hits.length }), affected);
+    this.log(this.batchDraft("reset-order", hits, {}, (h) => ({ list: h.list.name })), undo);
     for (const h of hits) h.task.order = null;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
@@ -3627,16 +3898,16 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
   // @tg: implements:: [[openspec:task-operations#Next occurrence keeps goals]]
   // @tg: implements:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
-  private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode) {
-    if (!t.repeat) return;
+  private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode): string | null {
+    if (!t.repeat) return null;
     const baseDate = t.due || today();
     const next = nextOccurrence(t.repeat, baseDate);
-    if (!next) return;
+    if (!next) return null;
     const siblings = findSiblingsOf(list.tasks, t) || list.tasks;
     const alreadyExists = siblings.some(
       (x) => x !== t && x.status === " " && x.title === t.title && x.due === next && x.repeat === t.repeat
     );
-    if (alreadyExists) return;
+    if (alreadyExists) return null;
     const createdAt = this.createdDate();
     const cloneSub = (c: TaskNode): TaskNode => {
       const children = c.children.map(cloneSub);
@@ -3676,6 +3947,7 @@ export class TaskStore extends Events {
     const idx = siblings.indexOf(t);
     if (idx >= 0) siblings.splice(idx + 1, 0, copy);
     else siblings.push(copy);
+    return next;
   }
 
   // ---------- Blockers and waiting ----------
@@ -4224,15 +4496,24 @@ export class TaskStore extends Events {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.completeTasks", { count: hits.length }), affected);
+    const undo = this.pushUndo(tr("undo.completeTasks", { count: hits.length }), affected);
     const now = today();
+    const nexts = new Map<TaskNode, string>();
     for (const h of hits) {
       const focused = this.onClose?.(h.task) ?? 0;
       if (focused > 0) h.task.spent = (h.task.spent || 0) + focused;
       h.task.status = "x";
       h.task.completedAt = now;
-      if (h.task.repeat) this.spawnNextRepeatIfNeeded(h.list, h.task);
+      const next = h.task.repeat ? this.spawnNextRepeatIfNeeded(h.list, h.task) : null;
+      if (next) nexts.set(h.task, next);
     }
+    this.log(
+      this.batchDraft("complete", hits, { to: "done" }, (h) => {
+        const next = nexts.get(h.task);
+        return next ? { list: h.list.name, from: "open", next } : { list: h.list.name, from: "open" };
+      }),
+      undo
+    );
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
@@ -4249,7 +4530,8 @@ export class TaskStore extends Events {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
+    const undo = this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
+    this.log(this.batchDraft("fail", hits, { to: "failed" }, (h) => ({ list: h.list.name, from: "open" })), undo);
     const now = today();
     for (const h of hits) {
       const focused = this.onClose?.(h.task) ?? 0;
@@ -4269,7 +4551,15 @@ export class TaskStore extends Events {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status !== " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
+    const undo = this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
+    this.log(
+      this.batchDraft("reopen", hits, { to: "open" }, (h) => ({
+        list: h.list.name,
+        from: statusWord(h.task.status),
+        ...(h.task.completedAt ? { completed: h.task.completedAt } : {}),
+      })),
+      undo
+    );
     for (const h of hits) {
       h.task.status = " ";
       h.task.completedAt = null;
@@ -4285,20 +4575,24 @@ export class TaskStore extends Events {
     const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.rescheduleTasks", { count: hits.length }), affected);
+    const undo = this.pushUndo(tr("undo.rescheduleTasks", { count: hits.length }), affected);
     const now = today();
+    const tasks: LogDraft["tasks"] = [];
     for (const h of hits) {
       const t = h.task;
+      const before = { due: t.due ?? "none", postponed: t.postponed || 0 };
       if (t.shelved && t.due === dateStr) {
         t.shelved = false;
-        continue;
+      } else {
+        t.shelved = false;
+        dropProposedTime(t, dateStr);
+        if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
+        else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
+        t.due = dateStr;
       }
-      t.shelved = false;
-      dropProposedTime(t, dateStr);
-      if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-      else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
-      t.due = dateStr;
+      tasks.push({ title: t.title, fields: { list: h.list.name, from: before.due, postponed: `${before.postponed} → ${t.postponed || 0}` } });
     }
+    this.log({ kind: "reschedule", title: null, count: hits.length, fields: { to: dateStr }, tasks }, undo);
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
@@ -4347,7 +4641,14 @@ export class TaskStore extends Events {
       hits.length === 1
         ? tr(shelved ? "undo.shelve" : "undo.unshelve", { title: hits[0].task.title })
         : tr(shelved ? "undo.shelveTasks" : "undo.unshelveTasks", { count: hits.length });
-    this.pushUndo(label, affected);
+    const undo = this.pushUndo(label, affected);
+    const kind = shelved ? "shelve" : "unshelve";
+    this.log(
+      hits.length === 1
+        ? { kind, title: hits[0].task.title, count: null, fields: { list: hits[0].list.name }, tasks: [] }
+        : this.batchDraft(kind, hits, {}, (h) => ({ list: h.list.name })),
+      undo
+    );
     for (const h of hits) h.task.shelved = shelved;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
@@ -4552,7 +4853,8 @@ export class TaskStore extends Events {
     if (!hits.length) return 0;
     const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, target));
     const affected = [...new Set([...hits.map((h) => h.list), target, ...links.flatMap((x) => x.lists)])];
-    this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
+    const undo = this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
+    this.log(this.batchDraft("move", hits, { to: target.name }, (h) => ({ from: h.list.name })), undo);
     for (const h of hits) {
       const d = detachTask(h.list.tasks, h.task.id);
       if (d) target.tasks.push(d);
@@ -4565,14 +4867,19 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
   async batchDelete(ids: string[]) {
     this.releaseHolds();
+    const kept = await this.keepDeleted(this.outermostHits(ids));
+    // The tasks may have changed while they were kept
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     return this.reportUnblocked(async () => {
       const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, null));
       const affected = [...new Set([...hits.map((h) => h.list), ...links.flatMap((x) => x.lists)])];
-      this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
+      const undo = this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
+      this.forgetOnUndo(undo, kept);
+      this.log(this.batchDraft("delete", hits, {}, (h) => ({ list: h.list.name })), undo);
       this.onRemove?.(subtreeIdSet(hits.map((h) => h.task)));
       for (const h of hits) removeTask(h.list.tasks, h.task.id);
       for (const x of links) x.apply();
@@ -4581,4 +4888,22 @@ export class TaskStore extends Events {
       return hits.length;
     });
   }
+}
+
+/** The fields among `keys` that `fields` has */
+function pickFields(fields: Record<string, string>, keys: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of keys) if (fields[k] !== undefined) out[k] = fields[k];
+  return out;
+}
+
+/** The log entry of a rescheduled task: its date and postponed count before and after */
+function rescheduleDraft(list: ListInfo, t: TaskNode, before: { due: string | null; postponed: number }): LogDraft {
+  return {
+    kind: "reschedule",
+    title: t.title,
+    count: null,
+    fields: { list: list.name, from: before.due ?? "none", to: t.due ?? "none", postponed: `${before.postponed} → ${t.postponed || 0}` },
+    tasks: [],
+  };
 }

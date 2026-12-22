@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
+openspec: [recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
 ---
 # The Shixu view
 
@@ -21,9 +21,9 @@ On opening it loads the lists and shows the default section. Sections are keyed 
 
 ## Section
 
-One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals" and "Statistics" are not task boards.
+One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" are not task boards.
 
-The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month", "Goals") and Insights ("Statistics"), plus one section per list. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month", "Goals") and Insights ("Statistics"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (under Insights) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
 
 - defines:: [[openspec:main-view#Sections]]
 
@@ -170,6 +170,25 @@ The period is a week, month, quarter, year or custom range, the current month un
 
 - defines:: [[openspec:statistics-and-reports#KPI cards]]
 - defines:: [[openspec:statistics-and-reports#Trend chart]]
+
+### Recently deleted
+
+The kept tasks of the [[data-model#Deleted tasks file]], grouped by day of deletion, newest first, each row with "Restore" and "Delete forever".
+
+A row shows the title, its date, its list in the list's color (plain when the list is gone), its number of subtasks, a subtask's parent and the days left.
+
+Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[src/view/history.ts]].
+
+- defines:: [[openspec:recently-deleted#Recently deleted section]]
+
+### Activity
+
+The [[data-model#Activity log]], grouped by day, newest first: each entry's time, a translated sentence ("Completed "Send invoice"", "Moved 12 tasks to Work") and its list. Batch entries are collapsed and expand to their tasks with their values before and after.
+
+Clicking a title opens the task in the detail drawer if its list still holds a task with that title; a deleted task's entry opens "Recently deleted". Date, status and list changes offer "Revert". The search box finds entries by their text and by their tasks' titles. Code: `ActivityBoard.svelte`, [[src/history/describe.ts#describeEntry]].
+
+- defines:: [[openspec:activity-log#Activity section]]
+- defines:: [[openspec:activity-log#Opening a task from the log]]
 - defines:: [[openspec:statistics-and-reports#Statistics period]]
 - defines:: [[openspec:statistics-and-reports#Period summary]]
 - defines:: [[openspec:statistics-and-reports#Year heatmap]]
@@ -189,6 +208,8 @@ The streak skips rest days, days off and, if allowed, one missed day a week, wit
 
 The left column of the view: the sections with their open-task counts, then "My contexts", "My favorites", "My lists" and "Tags", each collapsible; lists and tags are searchable. Lists and tags can be shown as trees by `/`.
 
+"Recently deleted" counts the kept tasks it shows instead; "Activity" has no count.
+
 In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
 Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. On phones the sidebar becomes a drawer.
@@ -200,6 +221,7 @@ In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `
 Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position.
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
+- defines:: [[openspec:sidebar#Section counts]]
 - defines:: [[openspec:sidebar#My lists]]
 - defines:: [[openspec:sidebar#List tree display]]
 - defines:: [[openspec:sidebar#Tag tree display]]
@@ -249,6 +271,8 @@ The bar above the board: the section title and the controls that apply to it, su
 - defines:: [[openspec:main-view#Header stays on one line]]
 
 The search box is `src/view/header/SearchBox.svelte`; its problem line and operator list hang below it, so the header keeps its height ([[src/view/header/searchQuery.ts#shownProblem]]).
+
+"Recently deleted" and "Activity" show only "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same actions.
 
 The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
@@ -560,6 +584,8 @@ The "Add task" line is shown on phones too; its field gets a send button, since 
 
 - defines:: [[openspec:mobile#Phone layout]]
 - defines:: [[openspec:mobile#Mobile overflow menu]]
+- defines:: [[openspec:mobile#Recently deleted on phones]]
+- defines:: [[openspec:activity-log#Clearing the log]]
 - defines:: [[openspec:mobile#Touch gestures]]
 - defines:: [[openspec:mobile#Focus timer on phones]]
 
@@ -622,6 +648,8 @@ Commands that open the view, "Quick add task", "Search tasks" and the report com
 The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[src/view/task/keyMove.ts#moveSelection]], [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
 
 The focus timer's commands follow the same rules: "Start focus on selected task" (`task-start-focus`) is a task command for an open task that is not the focused one, while "Pause or resume focus", "Stop focus" and "Start focus on last task" (`focus-*`) work anywhere, the view closed included, but only while there is something for them to act on.
+
+"Next section" and "Previous section" skip "Recently deleted" and "Activity", which are not in the cycle the spec lists; from them, the cycle starts over as from a list ([[src/view/sections.ts#adjacentSection]]).
 
 Code: the table [[src/commands.ts#COMMANDS]], its availability check [[src/commands.ts#commandAvailable]] and the target of the task commands [[src/commands.ts#taskTarget]].
 

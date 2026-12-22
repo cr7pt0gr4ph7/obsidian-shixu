@@ -250,3 +250,11 @@ Obsidian mobile also shows no status bar. A desktop that sleeps behaves the same
 `data.json` is synced as a whole and the last writer wins, so state that changes often on one device can be overwritten by a settings change on another. Source: Obsidian Sync and file-based sync tools.
 
 - constrains:: [[openspec:focus-timer#Timer kept per device]] {strength: must, source: "Obsidian Sync"}
+
+## Plugin folder is per device
+
+Obsidian removes a plugin's folder when the plugin is uninstalled, and Obsidian Sync syncs only fixed files of it. Files the plugin keeps there are lost on uninstall and not shared between devices. Source: Obsidian plugin and Sync behavior.
+
+- constrains:: [[openspec:recently-deleted#Deleted tasks file]] {strength: must}
+- constrains:: [[openspec:settings#History settings]] {strength: must, note: "the path descriptions say so"}
+- constrains:: [[openspec:activity-log#Activity log file]] {strength: must}

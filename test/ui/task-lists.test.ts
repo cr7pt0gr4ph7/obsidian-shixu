@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text, TASKS } from "./harness";
+import { deletedFile } from "./history";
 import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "all" as const };
@@ -1072,5 +1073,26 @@ describe("task lists", () => {
       expect(h.file("Website")).toBe(files[`${TASKS}/Website.md`]);
       expect(linked(h)).toEqual([]);
     });
+  });
+});
+
+describe("task lists and the history files", () => {
+  // @tg: verifies:: [[openspec:task-lists#List discovery#Deleted tasks file in the task folder]]
+  it("does not read the deleted tasks file in the task folder as a list", async () => {
+    const h = await setup({
+      settings: { folder: "Tasks", deletedTasksFile: "Tasks/Deleted.md" },
+      files: { "Tasks/Inbox.md": "# Inbox\n\n- [ ] a\n", "Tasks/Deleted.md": deletedFile([["2026-12-04 10:00", "Inbox", ["- [ ] gone"]]]) },
+    });
+    expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
+    expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox"]);
+  });
+
+  // @tg: verifies:: [[openspec:activity-log#Activity log file#Log file in the task folder]]
+  it("does not read the activity log in the task folder as a list", async () => {
+    const h = await setup({
+      settings: { folder: "Tasks", activityLogFile: "Tasks/Log.md" },
+      files: { "Tasks/Inbox.md": "# Inbox\n\n- [ ] a\n", "Tasks/Log.md": "# Activity log\n\n## 2026-12-04\n\n- 10:00 add \"a\" [list:: Inbox]\n" },
+    });
+    expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
   });
 });

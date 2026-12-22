@@ -5,8 +5,9 @@
   import { tr } from "../../i18n";
   import { withShortcut, type CommandShortcut, type HeaderCommand } from "../shortcuts";
   import { ListAppearanceModal } from "../modals/appearance";
-  import { SECTIONS } from "../sections";
+  import { SECTIONS, isHistorySection } from "../sections";
   import { GoalDialogModal } from "../goals/goalDialog";
+  import { clearLog, logHasEntries, purgeDeleted } from "../history";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
@@ -71,7 +72,13 @@
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
     return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.shixu");
   });
-  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals");
+  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && !isHistorySection(ctx.section));
+
+  // @tg: implements:: [[openspec:main-view#Header search and toggles]]
+  function setHistoryQuery(v: string) {
+    ctx.historyQuery = v;
+    ctx.render();
+  }
 
   // How many collapse steps fitLayout() applied; only used for tooltips, the layout follows the classes it sets
   let headerEl = $state<HTMLElement>();
@@ -274,6 +281,18 @@
       {@render navBtn("›", () => moveSchedule(ctx, 1))}
     {/if}
 
+    {#if ctx.section === "deleted"}
+      {#if ctx.deletedEntries.length}
+        {@render iconBtn("sx-btn sx-empty-deleted-btn sx-collapsible", "trash-2", tr("deleted.empty"), () => purgeDeleted(ctx, null))}
+      {/if}
+    {:else if ctx.section === "activity"}
+      {#if logHasEntries(ctx)}
+        {@render iconBtn("sx-btn sx-clear-log-btn sx-collapsible", "eraser", tr("activity.clearLog"), () => clearLog(ctx))}
+      {/if}
+    {/if}
+    {#if isHistorySection(ctx.section) && info.canUndo}
+      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+    {/if}
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
         {@render iconBtn(
@@ -394,6 +413,23 @@
         {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
       {/if}
       {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
+    {:else if isHistorySection(ctx.section)}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-search-btn"
+        class:is-on={ctx.mobileSearchOpen || !!ctx.historyQuery}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        onclick={toggleMobileSearch}
+        {@attach icon("search")}
+      ></button>
+      <SearchBox value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-more-btn"
+        {@attach tooltip(tr("view.moreOptions"))}
+        onclick={(ev) => openMobileMoreMenu(ctx, ev)}
+        {@attach icon("ellipsis")}
+      ></button>
     {/if}
   </div>
 </div>

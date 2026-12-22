@@ -2,6 +2,16 @@
 // that host the real ShixuView. Only what the plugin calls is implemented.
 import { Events, MarkdownView, normalizePath, Scope, TAbstractFile, TFile, TFolder, View } from "obsidian";
 
+/** Whether a path lies in a hidden folder (one whose name starts with a dot), which the vault does not index */
+function isHidden(path: string): boolean {
+  return path.split("/").some((seg) => seg.startsWith("."));
+}
+
+/** A path above the first hidden folder (the vault root or a visible folder), which exists for the adapter */
+function isHiddenRoot(path: string): boolean {
+  return !isHidden(path);
+}
+
 function parentPath(path: string): string {
   const i = path.lastIndexOf("/");
   return i < 0 ? "/" : path.slice(0, i);
@@ -24,8 +34,57 @@ export class FakeVault extends Events {
     this.entries.set("/", this.root);
   }
 
+  /** Obsidian's configuration folder; files in it (and in other hidden folders) are only reached through the adapter */
+  configDir = ".obsidian";
+  /** Files and folders in hidden folders, which the vault does not index: path → content (null for a folder) */
+  hidden = new Map<string, string | null>();
+  /** Paths in hidden folders written by the adapter, in order */
+  hiddenWrites: string[] = [];
+  /** Paths the adapter cannot write (to test failed writes) */
+  unwritable = new Set<string>();
+
   adapter = {
-    exists: async (p: string) => this.entries.has(normalizePath(p) || "/"),
+    exists: async (p: string) => {
+      const path = normalizePath(p) || "/";
+      return this.entries.has(path) || this.hidden.has(path);
+    },
+    read: async (p: string) => {
+      const path = normalizePath(p);
+      if (isHidden(path)) {
+        const c = this.hidden.get(path);
+        if (c === undefined || c === null) throw new Error(`ENOENT: ${path}`);
+        return c;
+      }
+      const c = this.contents.get(path);
+      if (c === undefined) throw new Error(`ENOENT: ${path}`);
+      return c;
+    },
+    write: async (p: string, data: string) => {
+      const path = normalizePath(p);
+      if (this.unwritable.has(path)) throw new Error(`EACCES: ${path}`);
+      if (isHidden(path)) {
+        if (this.hidden.get(parentPath(path)) !== null && !isHiddenRoot(parentPath(path))) throw new Error(`ENOENT: ${parentPath(path)}`);
+        this.hidden.set(path, data);
+        this.hiddenWrites.push(path);
+        return;
+      }
+      // Like Obsidian's file watcher: the vault picks up the change and triggers its events
+      const f = this.entries.get(path);
+      if (f instanceof TFile) await this.modify(f, data);
+      else await this.create(path, data);
+    },
+    mkdir: async (p: string) => {
+      const path = normalizePath(p);
+      if (isHidden(path)) {
+        let cur = "";
+        for (const seg of path.split("/")) {
+          cur = cur ? `${cur}/${seg}` : seg;
+          if (!this.hidden.has(cur)) this.hidden.set(cur, null);
+        }
+        return;
+      }
+      this.ensureFolder(path);
+    },
   };
 
   getRoot() {
@@ -141,6 +200,19 @@ export class FakeVault extends Events {
     const f = this.addFileEntry(normalizePath(path), content);
     f.stat.mtime = mtime;
     return f;
+  }
+
+  /** Add a file in a hidden folder (e.g. the plugin's folder), with its folders */
+  seedHidden(path: string, content: string) {
+    const p = normalizePath(path);
+    const parent = parentPath(p);
+    if (isHidden(parent)) void this.adapter.mkdir(parent);
+    this.hidden.set(p, content);
+  }
+
+  /** Content of a file in a hidden folder, or undefined */
+  hiddenText(path: string): string | undefined {
+    return this.hidden.get(normalizePath(path)) ?? undefined;
   }
 
   seedFolder(path: string) {

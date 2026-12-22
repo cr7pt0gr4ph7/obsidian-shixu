@@ -76,7 +76,9 @@
     "focusStart": "对选中的事项开始专注",
     "focusPause": "暂停或继续专注",
     "focusStop": "停止专注",
-    "focusLast": "对上一个事项开始专注"
+    "focusLast": "对上一个事项开始专注",
+    "openRecentlyDeleted": "打开最近删除",
+    "openActivity": "打开活动记录"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -156,7 +158,9 @@
     "dayComplete_other": "今日已完成 · 共 {{count}} 项",
     "streakAtRisk_other": "已连续 {{count}} 天 · 今天完成一项即可延续",
     "dailyGoalProgress": "每日目标：已完成 {{done}}/{{goal}} 项",
-    "dailyGoalReached": "已达成每日目标"
+    "dailyGoalReached": "已达成每日目标",
+    "recentlyDeleted": "最近删除",
+    "activity": "活动记录"
   },
   "dashboard": {
     "cardsView": "进行中",
@@ -662,7 +666,21 @@
     "breakMinutesDesc": "每条事项之后、下一条建议事项之前留出的分钟数，0 到 60。",
     "minutesInvalid": "请输入 {{min}} 到 {{max}} 之间的整数分钟",
     "fieldProposed": "建议时间字段",
-    "fieldProposedDesc": "标记由“安排今天”建议的时间：“重新安排”会再次规划它，事项日期改变时会将其移除。写作 <code>[name::是]</code>。"
+    "fieldProposedDesc": "标记由“安排今天”建议的时间：“重新安排”会再次规划它，事项日期改变时会将其移除。写作 <code>[name::是]</code>。",
+    "history": "历史",
+    "keepDeletedTasks": "保留已删除事项",
+    "keepDeletedTasksDesc": "在插件中删除的事项在「最近删除」中保留多久，期间可以恢复。关闭：删除的事项立即移除。",
+    "deletedTasksFile": "已删除事项文件",
+    "deletedTasksFileDesc": "保存已删除事项的 Markdown 文件。留空：使用插件文件夹中的文件，它不属于库中的笔记，卸载插件时会被移除，也不是所有同步工具都会同步它。填写库中的路径可让它与笔记放在一起。",
+    "keepActivityLog": "保留活动记录",
+    "keepActivityLogDesc": "在插件中做的更改在「活动记录」中保留多久。记录中会重复事项标题，包括已从「最近删除」中移除的事项，直到过期为止。关闭：不记录任何内容。",
+    "activityLogFile": "活动记录文件",
+    "activityLogFileDesc": "活动记录的 Markdown 文件。留空：使用插件文件夹中的文件，它不属于库中的笔记，卸载插件时会被移除，也不是所有同步工具都会同步它。填写库中的路径可让它与笔记放在一起。",
+    "retention7": "7 天",
+    "retention30": "30 天",
+    "retention90": "90 天",
+    "retentionForever": "永久",
+    "retentionOff": "关闭"
   },
   "stats": {
     "chartTitle": {
@@ -857,7 +875,10 @@
     "answerReceived": "结束「{{title}}」的等待",
     "followUp": "跟进「{{title}}」",
     "recordFocus": "记录「{{title}}」的专注时间",
-    "fitMyDay_other": "安排今天（{{count}} 条事项）"
+    "fitMyDay_other": "安排今天（{{count}} 条事项）",
+    "restore": "恢复「{{title}}」",
+    "revert": "还原{{label}}",
+    "autoPostpone_other": "自动顺延 {{count}} 条事项到今天"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -1294,5 +1315,86 @@
     "startBreak": "开始休息",
     "breakReady": "休息 {{time}}",
     "statusBarTooltip": "单击打开专注的事项，右键暂停或停止"
+  },
+  "history": {
+    "deletedTasksHeading": "已删除的事项",
+    "activityLogHeading": "活动记录",
+    "notKept": "事项已删除，但未能保存到「最近删除」",
+    "logFailed": "无法写入活动记录",
+    "noMatches": "没有匹配的条目"
+  },
+  "deleted": {
+    "restore": "恢复",
+    "restoreToList": "恢复到清单",
+    "deleteForever": "永久删除",
+    "empty": "清空",
+    "emptyMenu": "清空最近删除",
+    "emptyMessage_other": "删除的事项会显示在这里，保留 {{count}} 天。",
+    "emptyMessageForever": "删除的事项会显示在这里，保留到你手动移除为止。",
+    "emptyMessageOff": "不保留删除的事项：「保留已删除事项」已关闭。",
+    "daysLeft_other": "剩余 {{count}} 天",
+    "subtasks_other": "{{count}} 个子事项",
+    "subtaskOf": "「{{parent}}」的子事项",
+    "restoredTo": "已恢复到「{{list}}」",
+    "restoredToNewList": "已恢复到「{{list}}」，该清单已重新创建",
+    "confirmTitle": "永久移除",
+    "confirmRemove_other": "永久移除 {{count}} 条已删除的事项？",
+    "confirmRemoveDesc": "此操作无法撤销。",
+    "removed_other": "已永久移除 {{count}} 条已删除的事项"
+  },
+  "activity": {
+    "add": "添加了「{{title}}」",
+    "edit": "编辑了「{{title}}」",
+    "complete": "完成了「{{title}}」",
+    "completeTasks_other": "完成了 {{count}} 条事项",
+    "fail": "将「{{title}}」标记为失败",
+    "failTasks_other": "将 {{count}} 条事项标记为失败",
+    "reopen": "重新打开了「{{title}}」",
+    "reopenTasks_other": "重新打开了 {{count}} 条事项",
+    "reschedule": "改期了「{{title}}」",
+    "rescheduleTasks_other": "将 {{count}} 条事项改期到 {{to}}",
+    "move": "将「{{title}}」移到 {{to}}",
+    "moveTasks_other": "将 {{count}} 条事项移到 {{to}}",
+    "reorder": "调整了「{{title}}」的顺序",
+    "resetOrder_other": "重置了 {{count}} 条事项的手动排序",
+    "shelve": "将「{{title}}」放入搁置区",
+    "shelveTasks_other": "将 {{count}} 条事项放入搁置区",
+    "unshelve": "将「{{title}}」移出搁置区",
+    "unshelveTasks_other": "将 {{count}} 条事项移出搁置区",
+    "delete": "删除了「{{title}}」",
+    "deleteTasks_other": "删除了 {{count}} 条事项",
+    "moveSubtask": "将「{{title}}」移到「{{parent}}」下",
+    "moveToNewTask": "将「{{title}}」移为新事项",
+    "autopostpone_other": "自动将 {{count}} 条事项顺延到今天",
+    "postponeOverdue_other": "将 {{count}} 条过期事项顺延到今天",
+    "purge_other": "永久移除了 {{count}} 条已删除的事项",
+    "addList": "创建了清单「{{title}}」",
+    "renameList": "将清单「{{from}}」重命名为「{{title}}」",
+    "deleteList_other": "删除了清单「{{title}}」（{{count}} 条事项）",
+    "restore": "将「{{title}}」恢复到 {{list}}",
+    "undone": "已撤销：{{label}}",
+    "reverted": "已还原：{{label}}",
+    "noDate": "无日期",
+    "fromList": "来自 {{list}}",
+    "revert": "还原",
+    "clearLog": "清空记录",
+    "emptyMessage": "在插件中做的更改会显示在这里。",
+    "confirmClearTitle": "清空记录",
+    "confirmClear": "移除活动记录中的所有条目？此操作无法撤销。",
+    "cleared": "活动记录已清空",
+    "revertDone_other": "已还原 {{count}} 条事项",
+    "revertPartly_other": "已还原 {{reverted}} 条事项，{{count}} 条未找到或已被更改",
+    "revertNone_other": "未还原：{{count}} 条事项未找到或已被更改",
+    "notFound": "未找到事项：「{{title}}」",
+    "listNotFound": "未找到清单：「{{title}}」",
+    "autoPostponeTitle": "还原自动顺延",
+    "autoPostponeMessage": "关闭「自动顺延过期事项」？否则这些事项会在下次打开视图时再次被顺延。",
+    "autoPostponeConfirm": "关闭并还原",
+    "tasksCount_other": "{{count}} 条事项",
+    "status": {
+      "open": "未完成",
+      "done": "已完成",
+      "failed": "已失败"
+    }
   }
 }

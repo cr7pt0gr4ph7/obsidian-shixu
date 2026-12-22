@@ -56,6 +56,8 @@ import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
 import { createApi, type ApiHandle, type ShixuApi } from "./api";
 
+import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
+
 export default class ShixuPlugin extends Plugin implements CommandHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
@@ -98,7 +100,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
 
-    this.store = new TaskStore(this.app, () => this.settings);
+    this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
     // "Saving changes to tasks…" while writes to the list files take long, also when the Shixu view is not open
     const showSaving = savingNotice();
@@ -109,6 +111,11 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
+    // The deleted tasks file or the activity log could not be written; the change itself was made
+    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
+    this.registerEvent(this.store.on("keep-failed", () => new Notice(tr("history.notKept"))));
+    // @tg: implements:: [[openspec:activity-log#Logging changes]]
+    this.registerEvent(this.store.on("log-failed", () => new Notice(tr("history.logFailed"))));
 
     // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:56f06a359b3f"}
     this.registerEvent(
@@ -501,6 +508,10 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     settings.dayOffTag = typeof loaded.dayOffTag === "string" && isValidTag(loaded.dayOffTag.replace(/^#/, "")) ? loaded.dayOffTag.replace(/^#/, "") : "";
     settings.streakReminder = loaded.streakReminder !== false;
     settings.dailyGoal = toDailyGoal(loaded.dailyGoal);
+    settings.keepDeletedTasks = toRetention(loaded.keepDeletedTasks);
+    settings.keepActivityLog = toRetention(loaded.keepActivityLog);
+    settings.deletedTasksFile = typeof loaded.deletedTasksFile === "string" ? normalizeFilePath(loaded.deletedTasksFile) : "";
+    settings.activityLogFile = typeof loaded.activityLogFile === "string" ? normalizeFilePath(loaded.activityLogFile) : "";
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));

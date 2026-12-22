@@ -9,6 +9,8 @@ import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
 import { fitButtonState, openTimetable } from "../boards/timetable";
+import { isHistorySection } from "../sections";
+import { clearLog, logHasEntries, purgeDeleted } from "../history";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -246,6 +248,24 @@ function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
 // @tg: implements:: [[openspec:planning-boards#Fit my day button]]
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
+
+  // "Recently deleted" and "Activity": emptying, and undo
+  // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]
+  // @tg: implements:: [[openspec:activity-log#Clearing the log]]
+  if (isHistorySection(ctx.section)) {
+    if (ctx.section === "deleted" && ctx.deletedEntries.length) {
+      menu.addItem((m) => m.setTitle(tr("deleted.emptyMenu")).setIcon("trash-2").onClick(() => purgeDeleted(ctx, null)));
+    }
+    if (ctx.section === "activity" && logHasEntries(ctx)) {
+      menu.addItem((m) => m.setTitle(tr("activity.clearLog")).setIcon("eraser").onClick(() => clearLog(ctx)));
+    }
+    if (ctx.store.canUndo) {
+      menu.addSeparator();
+      menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: ctx.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void ctx.doUndo()));
+    }
+    menu.showAtMouseEvent(ev);
+    return;
+  }
 
   // The focus session: pause or resume, and stop (skip during a break)
   const focus = ctx.focus?.display();

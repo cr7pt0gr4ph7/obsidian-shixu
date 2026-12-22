@@ -352,7 +352,8 @@ describe("commands", () => {
         seen.push(h.ctx.section === "month" ? "My month" : title(h));
       }
       expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Goals", "Statistics"]);
-      expect(h.railLabels().slice(0, 12)).toEqual(seen);
+      // "Recently deleted" and "Activity" are in the sidebar but not in the cycle
+      expect(h.railLabels().filter((l) => l !== "Recently deleted" && l !== "Activity").slice(0, 12)).toEqual(seen);
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling#From a list]]

@@ -17,6 +17,8 @@
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
   import WaitingBoard from "./boards/WaitingBoard.svelte";
+  import DeletedBoard from "./boards/DeletedBoard.svelte";
+  import ActivityBoard from "./boards/ActivityBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
@@ -57,6 +59,9 @@
         return "sx-stats-board";
       case "goals":
         return "sx-single-col-board sx-goals-board";
+      case "deleted":
+      case "activity":
+        return "sx-single-col-board sx-history-board";
       default:
         return "";
     }
@@ -69,10 +74,10 @@
 
   // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view). Turning batch mode on
   // closes it, but "Edit details" in a row's menu opens it in batch mode too, over the kept selection. In
-  // "Statistics" a task opens from the completed log
+  // "Statistics" a task opens from the completed log, in "Activity" from the log; "Recently deleted" has none
   // @tg: implements:: [[openspec:task-rows#Edit details in batch mode]]
   // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
-  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos");
+  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "deleted");
   const hit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
@@ -181,6 +186,10 @@
       <StatsBoard {ctx} />
     {:else if ctx.section === "goals"}
       <GoalBoard {ctx} />
+    {:else if ctx.section === "deleted"}
+      <DeletedBoard {ctx} />
+    {:else if ctx.section === "activity"}
+      <ActivityBoard {ctx} />
     {/if}
   </div>
   {#if belowBoard}<OtherMatches {ctx} />{/if}

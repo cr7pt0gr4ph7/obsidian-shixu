@@ -16,6 +16,7 @@
   import type { ShixuViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
   import type { ContextChoice } from "../../contexts";
+  import { isHistorySection } from "../sections";
 
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
@@ -128,7 +129,7 @@
   </div>
 {:else if ctx.section === "matrix"}
   <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} /></div>
-{:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && (ctx.query || ctx.filters.length)}
+{:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
        ("Statistics" applies the tag, list and goal filters but not the search) -->
   <div class="sx-filterbar">

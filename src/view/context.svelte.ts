@@ -12,6 +12,8 @@ import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
 import { TaskNode, TaskStore } from "../store";
 import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
+import type { DeletedEntry } from "../history/deleted";
+import type { LogDay } from "../history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
@@ -206,6 +208,16 @@ export class ShixuViewContext extends TaskHost {
   /** The date for which the check mark of "Day complete" was shown (drawn or not), so it is drawn at most once a day */
   dayCompleteSeen: string | null = null;
 
+  /** The kept tasks of "Recently deleted" (not expired), oldest first; read anew by `loadHistory` */
+  deletedEntries: DeletedEntry[] = $state.raw([]);
+  /** The days of the activity log (not expired), oldest first; read by `loadHistory` while "Activity" is shown */
+  logDays: LogDay[] = $state.raw([]);
+  /** Search of "Recently deleted" and "Activity" */
+  historyQuery = $state("");
+  /** Expanded batch entries of "Activity", by key */
+  readonly expandedLogEntries = new SvelteSet<string>();
+  private historyToken = 0;
+
   /**
    * Right after switching boards: task groups mount only the first rows of the board (FIRST_PAINT_ROWS),
    * and the rest once that frame is painted, so the new board shows up without waiting for hundreds of rows
@@ -253,6 +265,7 @@ export class ShixuViewContext extends TaskHost {
     this.deferRowsUntilPainted();
     // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
     if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
+    if (sec !== this.section) this.historyQuery = "";
     this.section = sec;
     this.timetable = null;
     this.addRowKey = null;
@@ -261,6 +274,22 @@ export class ShixuViewContext extends TaskHost {
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
     this.refresh();
+    void this.loadHistory();
+  }
+
+  /**
+   * Read the deleted tasks file (for the sidebar badge and "Recently deleted") and, while "Activity" is shown, the
+   * activity log; never cached, so changes from outside the plugin show up
+   */
+  // @tg: implements:: [[openspec:recently-deleted#Deleted tasks file changed outside the plugin]]
+  // @tg: implements:: [[openspec:activity-log#Activity section]]
+  async loadHistory(): Promise<void> {
+    const token = ++this.historyToken;
+    const showLog = this.section === "activity";
+    const [deleted, days] = await Promise.all([this.store.deleted.entries(), showLog ? this.store.activity.days() : Promise.resolve(null)]);
+    if (token !== this.historyToken) return;
+    this.deletedEntries = deleted;
+    if (days) this.logDays = days;
   }
 
   /** Show the section of a list */

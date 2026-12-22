@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { css, MEMOS, setup, settle, text, type Harness } from "./harness";
+import { DEFAULT_DELETED, deletedFile, flush, openSection } from "./history";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
 
@@ -159,19 +160,21 @@ describe("main view", () => {
     it("lists the sections grouped in the sidebar, plus one entry per list, and opens on My day by default", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { defaultSection: undefined } });
       expect(h.$$(".sx-rail > .sx-rail-group:not(.sx-rail-group-row)").map((g) => g.textContent)).toEqual(["Tasks", "Notes", "Planning", "Insights"]);
-      expect(h.railLabels(".sx-rail-item").slice(0, 12)).toEqual([
+      expect(h.railLabels(".sx-rail-item").slice(0, 14)).toEqual([
         "All",
         "Matrix",
         "Schedule",
         "Unscheduled",
         "Recurring",
         "Waiting for",
+        "Recently deleted",
         "Memos",
         "My day",
         "My week",
         "My month",
         "Goals",
         "Statistics",
+        "Activity",
       ]);
       expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Home", "Work"]);
       expect(h.$(".sx-title")?.textContent).toBe("My day");
@@ -188,10 +191,10 @@ describe("main view", () => {
         else if (current && el.classList.contains("sx-rail-item")) groups[current].push(el.querySelector(".sx-rail-label")!.textContent!);
       }
       expect(groups).toEqual({
-        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month", "Goals"],
-        Insights: ["Statistics"],
+        Insights: ["Statistics", "Activity"],
       });
     });
 
@@ -2342,5 +2345,70 @@ describe("main view", () => {
       await h.advance(30);
       expect(h.modal.contentEl.querySelectorAll(".sx-goal-pill-name").length).toBe(0);
     });
+  });
+});
+
+describe("main view: Recently deleted and Activity", () => {
+  /** Labels of the header's buttons and toggles, and whether it has a search box */
+  const headerControls = (h: Awaited<ReturnType<typeof setup>>) => ({
+    buttons: h.$$(".sx-header .sx-nav button").map((b) => text(b)),
+    search: !!h.$(".sx-header .sx-search"),
+    sort: !!h.$(".sx-header .sx-sort"),
+    hideDone: !!h.$(".sx-header .sx-hide-done-btn"),
+    add: !!h.$(".sx-header .sx-header-add"),
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Sections#Recently deleted is not a default view]]
+  it("does not offer Recently deleted or Activity as default view", async () => {
+    const h = await setup();
+    const tab = h.app.__settingTabs[0];
+    document.body.appendChild(tab.containerEl);
+    tab.display();
+    const item = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Default view")!;
+    const options = [...item.querySelector("select")!.options].map((o) => o.text);
+    expect(options).not.toContain("Recently deleted");
+    expect(options).not.toContain("Activity");
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header#Header of Recently deleted]]
+  it("shows the title, Empty and the search box in the header of Recently deleted", async () => {
+    const h = await setup({ open: false });
+    h.vault.seedHidden(DEFAULT_DELETED, deletedFile([["2026-12-04 10:00", "Home", ["- [ ] a"]]]));
+    await h.openView();
+    await openSection(h, "Recently deleted");
+    expect(text(h.$(".sx-title"))).toBe("Recently deleted");
+    expect(headerControls(h)).toEqual({ buttons: ["Empty"], search: true, sort: false, hideDone: false, add: false });
+    expect(h.queryByText(".sx-header button", /^(Batch|Groups)$/)).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header search and toggles#Recently deleted header]]
+  it("shows only the search box on the right of the header of Recently deleted", async () => {
+    const h = await setup();
+    await openSection(h, "Recently deleted");
+    expect(h.$(".sx-header .sx-search")).not.toBeNull();
+    expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
+    expect(h.$(".sx-header .sx-header-add")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header#Header of Activity]]
+  it("shows the title, Clear log and the search box in the header of Activity", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+    await h.store.toggle(h.store.lists[0].tasks[0].id);
+    await flush(h);
+    await openSection(h, "Activity");
+    expect(text(h.$(".sx-title"))).toBe("Activity");
+    const c = headerControls(h);
+    expect(c.buttons.filter((b) => b !== "Undo")).toEqual(["Clear log"]);
+    expect({ ...c, buttons: undefined }).toEqual({ buttons: undefined, search: true, sort: false, hideDone: false, add: false });
+    expect(h.queryByText(".sx-header button", /^(Batch|Groups)$/)).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header search and toggles#Activity header]]
+  it("shows only the search box on the right of the header of Activity", async () => {
+    const h = await setup();
+    await openSection(h, "Activity");
+    expect(h.$(".sx-header .sx-search")).not.toBeNull();
+    expect(h.$(".sx-header .sx-hide-done-btn")).toBeNull();
+    expect(h.$(".sx-header .sx-header-add")).toBeNull();
   });
 });

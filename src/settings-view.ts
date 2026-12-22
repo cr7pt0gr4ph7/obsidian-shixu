@@ -46,6 +46,7 @@ import {
   planningOptions,
 } from "./planning";
 import type ShixuPlugin from "./main";
+import { normalizeFilePath, type Retention } from "./history/file";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
@@ -129,6 +130,8 @@ export class ShixuSettingTab extends PluginSettingTab {
     allowMissedDay: () => this.plugin.store.trigger("update"),
     streakReminder: () => this.plugin.store.trigger("update"),
     dailyGoal: () => this.plugin.store.trigger("update"),
+    keepDeletedTasks: () => this.plugin.store.trigger("update"),
+    keepActivityLog: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -360,6 +363,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.focusDefinitions(),
       this.keywordDefinitions(),
       this.quirkDefinitions(),
+      this.historyDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -1257,6 +1261,54 @@ export class ShixuSettingTab extends PluginSettingTab {
     };
   }
 
+  /**
+   * "History": how long deleted tasks and the activity log are kept, and their files. A path is saved only when its
+   * input is left or Enter is pressed; empty means the default file in the plugin's folder
+   */
+  // @tg: implements:: [[openspec:settings#History settings]]
+  private historyDefinitions(): SettingDefinitionGroup {
+    const retention = (key: "keepDeletedTasks" | "keepActivityLog", name: string, desc: string): SettingDefinition => ({
+      name,
+      desc,
+      control: { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: retentionOptions() },
+    });
+    const path = (key: "deletedTasksFile" | "activityLogFile", name: string, desc: string, placeholder: () => string): SettingDefinition => ({
+      id: key,
+      name,
+      desc,
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
+          const save = () => {
+            const value = normalizeFilePath(text.getValue());
+            text.setValue(value);
+            if (value === this.plugin.settings[key]) return;
+            this.plugin.settings[key] = value;
+            void (async () => {
+              await this.plugin.saveSettings();
+              // The old file may have been a list or a memo, the new one no longer is: read the lists again
+              await this.plugin.store.load();
+              this.plugin.store.trigger("update");
+            })();
+          };
+          text.inputEl.addEventListener("change", save);
+          text.inputEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") save();
+          });
+        }),
+    });
+    return {
+      type: "group",
+      heading: tr("settings.history"),
+      items: [
+        retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
+        path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
+        retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
+        path("activityLogFile", tr("settings.activityLogFile"), tr("settings.activityLogFileDesc"), () => this.plugin.store.activity.defaultPath),
+      ],
+    };
+  }
+
   /** "Quirks & workarounds": toggles for workarounds of Obsidian behavior */
   // @tg: implements:: [[openspec:settings#Quirks and workarounds]]
   private quirkDefinitions(): SettingDefinitionGroup {
@@ -1278,6 +1330,17 @@ export class ShixuSettingTab extends PluginSettingTab {
       ],
     };
   }
+}
+
+/** Dropdown options of "Keep deleted tasks" and "Keep activity log" */
+function retentionOptions(): Record<Retention, string> {
+  return {
+    "7": tr("settings.retention7"),
+    "30": tr("settings.retention30"),
+    "90": tr("settings.retention90"),
+    forever: tr("settings.retentionForever"),
+    off: tr("settings.retentionOff"),
+  };
 }
 
 /** Dropdown options of a `PlatformChoice` setting, in the order of `PLATFORM_CHOICES` */

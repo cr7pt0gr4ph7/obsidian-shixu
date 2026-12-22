@@ -101,6 +101,8 @@ export class ShixuView extends ItemView {
       this.ctx.store.on("update", () => {
         checkCut(this.ctx);
         this.render();
+        // After the writes the change started, so the history files are read as they end up
+        void this.ctx.store.whenHistorySaved().then(() => this.ctx.loadHistory());
       })
     );
     // The focus timer belongs to the plugin: the view follows its changes, and only the chip follows its ticks
@@ -151,6 +153,7 @@ export class ShixuView extends ItemView {
     if (this.ctx.section === "day" || this.ctx.section === "week") this.ctx.needScrollToToday = true;
     if (this.ctx.section === "schedule") this.ctx.needScrollScheduleToNow = true;
     await this.loadTasks();
+    await this.ctx.loadHistory();
     this.contentEl.empty();
     this.contentEl.classList.add("sx-root");
     this.ctx.deferRowsUntilPainted();

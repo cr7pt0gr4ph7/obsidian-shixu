@@ -40,6 +40,8 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Shixu/Memos`, or `时序/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Analytics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
+| **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
+| **Activity** (`活动记录`) | See what changed, and when | Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
 
 ## 🔥 Standout Capabilities
 
@@ -344,6 +346,8 @@ if (!api) {
 
 * **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus. A time proposed by **Fit my day** is removed when its task is moved; a time you chose stays.
 
+* **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/shixu/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
+
 * **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
 
 ### 🌐 Interface Language
@@ -442,6 +446,8 @@ Notes:
   * 详情窗口将 **备注与子任务置顶**，备注框默认单行高度、随字数**自动伸缩**；左上角彩色清单胶囊点击即可直接切换所属清单；底部 **「完成 / 失败 / 打开文件 / 删除」** 固定吸底不随滚动消失；
 
   * 柔和低饱和色块区分日期、重复、标签与备注，视觉层次清爽不刺眼。
+
+* **最近删除与活动记录**：在插件中删除的事项会保留在「最近删除」中（默认 30 天，可在设置「历史」中调整），可连同子事项与备注一起恢复；「活动记录」按天列出插件做过的每项更改（包括自动顺延），日期、状态与清单的更改可在重启后「还原」。两者都是可读的 Markdown 文件，默认位于插件文件夹中，也可移入库中。
 
 * **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
 

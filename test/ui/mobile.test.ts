@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { Menu } from "obsidian";
 import { css, Harness, setup, text } from "./harness";
+import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
 const PHONE = { coarse: true, width: 400 };
@@ -529,5 +530,64 @@ describe("mobile", () => {
       await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
       expect(h.$$(".sx-detail-btns button", h.detail!).map(text)).toEqual(["Complete", "Failed", "Open file", "Delete"]);
     });
+  });
+});
+
+describe("mobile: Recently deleted and Activity", () => {
+  const PHONE_ = { coarse: true, width: 400 };
+  async function withKept(titles: string[]) {
+    const h = await setup({ ...PHONE_, open: false, files: { Home: "" } });
+    h.vault.seedHidden(DEFAULT_DELETED, deletedFile(titles.map((t, i): [string, string, string[]] => [`2026-12-04 1${i}:00`, "Home", [`- [ ] ${t}`]])));
+    await h.openView();
+    await flush(h);
+    return h;
+  }
+
+  // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Open from the drawer]]
+  it("closes the drawer and shows Recently deleted", async () => {
+    const h = await withKept(["a"]);
+    await h.click(h.$(".sx-mobile-menu-btn")!);
+    await h.click(h.railItem("Recently deleted"));
+    await flush(h);
+    expect(h.$(".sx-rail")!.classList).not.toContain("is-mobile-open");
+    expect(text(h.$(".sx-title"))).toBe("Recently deleted");
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Menu in Recently deleted]]
+  it("offers Empty recently deleted and undo in the ⋯ menu, and no sort, batch or groups entries", async () => {
+    const h = await withKept(["a", "b"]);
+    await h.click(h.railItem("Recently deleted"));
+    await flush(h);
+    await h.click(h.byText("button", "Restore", h.$$(".sx-deleted-row")[0]));
+    await flush(h);
+    await h.click(h.$(".sx-header .sx-mobile-more-btn")!);
+    const titles = Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title);
+    expect(titles[0]).toBe("Empty recently deleted");
+    expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
+    expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Restore on a phone]]
+  it("restores with the Restore button, which is shown without hovering", async () => {
+    const h = await withKept(["a"]);
+    await h.click(h.railItem("Recently deleted"));
+    await flush(h);
+    const btn = h.byText("button", "Restore", h.$$(".sx-deleted-row")[0]);
+    expect(css(btn).display).not.toBe("none");
+    expect(css(h.$(".sx-deleted-row .sx-history-actions")!).display).not.toBe("none");
+    await h.click(btn);
+    await flush(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a"]);
+  });
+
+  // @tg: verifies:: [[openspec:activity-log#Clearing the log#Clear on a phone]]
+  it("offers Clear log in the ⋯ menu of Activity", async () => {
+    const h = await setup({ ...PHONE_, open: false });
+    h.vault.seedHidden(DEFAULT_LOG, '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n');
+    await h.openView();
+    await h.click(h.railItem("Activity"));
+    await flush(h);
+    await h.click(h.$(".sx-header .sx-mobile-more-btn")!);
+    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toContain("Clear log");
   });
 });
