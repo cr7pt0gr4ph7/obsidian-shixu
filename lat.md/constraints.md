@@ -18,6 +18,8 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
 - constrains:: [[openspec:task-clipboard#Cutting tasks]] {strength: must, note: "a pending cut ends when one of its tasks can no longer be found"}
 - constrains:: [[decisions#A cut changes nothing until it is pasted]] {strength: must}
+- constrains:: [[openspec:focus-timer#Recording spent time]] {strength: must, note: "the list in memory can be stale when a session ends"}
+- constrains:: [[openspec:focus-timer#Finding the focused task]] {strength: must}
 
 ## Obsidian tag syntax
 
@@ -46,6 +48,7 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 - constrains:: [[openspec:task-file-format#Status and field attributes]] {strength: must, source: "Dataview inline fields"}
 - constrains:: [[openspec:settings#Validating field names]] {strength: must}
 - constrains:: [[openspec:search-query#Fields in square brackets]] {strength: must, note: "[name::value] in a query splits at the first colon"}
+- constrains:: [[openspec:task-file-format#Time fields]] {strength: must}
 
 ## Obsidian keymap runs first
 
@@ -98,6 +101,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:statistics-and-reports#Trend chart]] {strength: must}
 - constrains:: [[openspec:statistics-and-reports#Year heatmap]] {strength: must}
 - constrains:: [[openspec:statistics-and-reports#Log selection]] {strength: must}
+- constrains:: [[openspec:mobile#Focus timer on phones]] {strength: must}
 
 ## System clipboard access
 
@@ -224,3 +228,20 @@ An Obsidian block id is `^` followed by letters, digits and `-` at the end of a 
 
 - constrains:: [[openspec:task-file-format#Block ids written on request]] {strength: must}
 - constrains:: [[openspec:task-file-format#Block ids at the end of task lines]] {strength: must}
+
+## No background execution on phones
+
+Obsidian's mobile app is suspended when the screen is locked or another app is in front: timers do not fire, no sound can be played and a plugin cannot schedule a notification. Source: Obsidian mobile app.
+
+Obsidian mobile also shows no status bar. A desktop that sleeps behaves the same way for the duration of its sleep.
+
+- constrains:: [[openspec:focus-timer#Return after a missed end]] {strength: must, source: "Obsidian mobile"}
+- constrains:: [[openspec:focus-timer#End of a countdown]] {strength: must}
+- constrains:: [[openspec:focus-timer#Status bar item]] {strength: must}
+- constrains:: [[openspec:mobile#Focus timer on phones]] {strength: must}
+
+## Plugin settings sync as one file
+
+`data.json` is synced as a whole and the last writer wins, so state that changes often on one device can be overwritten by a settings change on another. Source: Obsidian Sync and file-based sync tools.
+
+- constrains:: [[openspec:focus-timer#Timer kept per device]] {strength: must, source: "Obsidian Sync"}

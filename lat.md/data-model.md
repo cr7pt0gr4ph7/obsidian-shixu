@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer]
 ---
 # Data model
 
@@ -110,7 +110,7 @@ If the memo folder lies inside the task folder, its files are memos, not lists, 
 
 One line of a list's task section, starting with `-` and an optional status box, followed by the title and attributes. Tasks nest: a task can hold subtasks and a note.
 
-The title is what remains of the line after the plugin has removed every attribute it recognizes. A block id at the end of the line (`^id`, which links like `[[List#^id]]` point to) is kept apart from the title and always written last, so the links keep working. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter and manual order.
+The title is what remains of the line after the plugin has removed every attribute it recognizes. A block id at the end of the line (`^id`, which links like `[[List#^id]]` point to) is kept apart from the title and always written last, so the links keep working. A task carries: status, title, tags, created date, start date, date, time, repeat rule, the important and urgent flags, completion date, postponed counter, manual order and the two time fields ([[data-model#Time fields]]).
 
 - defines:: [[openspec:task-file-format#Task lines]]
 - defines:: [[openspec:task-file-format#Date attributes in a task line]]
@@ -297,7 +297,9 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields (important, urgent, shelved, postponed, order, goal, blocked-by, waiting, since) and the word for "yes". Configurable; the built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
+The keys of the inline fields (important, urgent, shelved, postponed, order, goal, blocked-by, waiting, since, estimate, spent) and the word for "yes". Configurable.
+
+The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
 
 The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
@@ -308,6 +310,43 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:task-dependencies#Blocked-by field name]]
 - defines:: [[openspec:waiting-for#Waiting field names]]
+
+## Time fields
+
+A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.
+
+Several ways to write a duration are read and one is written ([[src/duration.ts#parseDuration]], [[src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
+
+The next occurrence of a repeating task keeps the estimate and starts with no spent time; the completed task keeps both.
+
+- defines:: [[openspec:task-file-format#Time fields]]
+- defines:: [[openspec:task-rows#Time on rows]]
+- defines:: [[openspec:task-detail#Time in the drawer]]
+- defines:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
+- defines:: [[openspec:planning-boards#Planned time of a day]]
+
+## Focus session
+
+A stretch of focused work on one task, timed on one device: a countdown of the focus length or a stopwatch, which can be paused, followed by a short or long break after a countdown that ended at its time.
+
+At most one session or break exists on a device. It belongs to a task, kept as a reference that finds the task again after a restart ([[src/store.ts#TaskRef]]). When it ends, its whole minutes are added to the task's spent time and appended to the focus log; less than a minute is recorded nowhere. See [[architecture#Focus timer]].
+
+- defines:: [[openspec:focus-timer#Starting focus]]
+- defines:: [[openspec:focus-timer#Timer modes]]
+- defines:: [[openspec:focus-timer#One timer at a time]]
+- defines:: [[openspec:focus-timer#Pausing and stopping]]
+- defines:: [[openspec:focus-timer#Breaks]]
+- defines:: [[openspec:focus-timer#Recording spent time]]
+
+## Focus log
+
+A Markdown file of the vault (`Shixu/Focus log.md` by default) with one list line per recorded session: `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`.
+
+The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[src/focus/log.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
+
+- defines:: [[openspec:focus-timer#Focus log]]
+- defines:: [[openspec:task-lists#Focus log file is not a list]]
+- defines:: [[openspec:settings#Focus log file setting]]
 
 ## Favorites
 

@@ -55,7 +55,11 @@
     "cut": "剪切所选事项",
     "copy": "复制所选事项",
     "paste": "粘贴事项",
-    "openTodayPanel": "打开今日面板"
+    "openTodayPanel": "打开今日面板",
+    "focusStart": "对选中的事项开始专注",
+    "focusPause": "暂停或继续专注",
+    "focusStop": "停止专注",
+    "focusLast": "对上一个事项开始专注"
   },
   "common": {
     "aListNamedAlreadyExists": "已存在清单「{{name}}」",
@@ -197,7 +201,9 @@
       "goal": "目标",
       "blockedBy": "受阻于",
       "since": "始于",
-      "waiting": "等待"
+      "waiting": "等待",
+      "estimate": "预计",
+      "spent": "耗时"
     },
     "memoFolder": "时序/备忘录",
     "taskFolder": "时序/事项",
@@ -212,7 +218,8 @@
       "active": "进行中",
       "reached": "已达成",
       "dropped": "已放弃"
-    }
+    },
+    "focusLogFile": "时序/专注记录.md"
   },
   "figures": {
     "keep": "保留",
@@ -298,7 +305,15 @@
     "defaultInDays_other": "{{count}} 天后",
     "defaultNone": "无",
     "defaultTags": "默认标签",
-    "defaultWeekdays": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+    "defaultWeekdays": [
+      "周日",
+      "周一",
+      "周二",
+      "周三",
+      "周四",
+      "周五",
+      "周六"
+    ],
     "icon": "图标",
     "listAppearance": "清单外观",
     "subtasksToTopLevelTitle": "将子任务变为顶级任务？",
@@ -556,7 +571,35 @@
     "fieldWaiting": "“等待”字段名",
     "fieldWaitingDesc": "事项在等待的人，写作人物笔记的链接或纯文本名字。写作 <code>[字段名::[[Alice]], Bob]</code>。",
     "fieldSince": "“始于”字段名",
-    "fieldSinceDesc": "事项从哪一天开始等待，与“等待”字段一起写入。写作 <code>[字段名::2026-12-10]</code>。"
+    "fieldSinceDesc": "事项从哪一天开始等待，与“等待”字段一起写入。写作 <code>[字段名::2026-12-10]</code>。",
+    "fieldEstimate": "“预计”字段名",
+    "fieldEstimateDesc": "事项的预计时长，在详情面板中填写，写作 <code>[字段名::2h]</code>。",
+    "fieldSpent": "“耗时”字段名",
+    "fieldSpentDesc": "事项已花费的时间，由专注计时累加，写作 <code>[字段名::1h30m]</code>。",
+    "focusHeading": "专注",
+    "focusMode": "默认模式",
+    "focusModeDesc": "新专注的计时方式：从专注时长倒数，或正计时直到手动停止。",
+    "focusModeCountdown": "倒计时",
+    "focusModeStopwatch": "正计时",
+    "focusLength": "专注时长",
+    "focusLengthDesc": "倒计时的分钟数（1–180），也用于换算详情中输入的番茄数。",
+    "shortBreak": "短休息",
+    "shortBreakDesc": "倒计时结束后的休息分钟数（1–60）。",
+    "longBreak": "长休息",
+    "longBreakDesc": "长休息的分钟数（1–120）。",
+    "longBreakAfter": "长休息间隔",
+    "longBreakAfterDesc": "每天每完成这么多次倒计时后进行一次长休息（2–12）。",
+    "autoStartBreaks": "自动开始休息",
+    "autoStartBreaksDesc": "关闭后，只有选择「开始休息」时才开始休息。",
+    "focusSound": "提示音",
+    "focusSoundDesc": "倒计时或休息结束时播放提示音。",
+    "focusNotification": "系统通知",
+    "focusNotificationDesc": "Obsidian 在后台时，倒计时结束后显示系统通知。",
+    "focusStatusBar": "在状态栏显示计时",
+    "focusStatusBarDesc": "在 Obsidian 状态栏中显示正在进行的专注。",
+    "focusLogFile": "专注记录文件",
+    "focusLogFileDesc": "每次专注都会作为一行追加到此文件，例如 <code>- 2026-12-19 09:30 25m [[工作]] 写报告</code>。统计只读取此文件；更改后不会移动旧文件。",
+    "focusRangeInvalid": "请输入 {{min}} 到 {{max}} 之间的整数"
   },
   "stats": {
     "chartTitle": {
@@ -689,7 +732,16 @@
     "yearReviewGenerated": "已生成年度回顾",
     "yearStreak_other": "- **最长连续**：{{count}} 天（{{from}} ~ {{to}}）",
     "yearSummary": "- **完成**：{{done}} 项 | **活跃天数**：{{active}} 天 | **未完成**：{{failed}} 项",
-    "yearTagsHeading": "### 🏷️ 常用标签"
+    "yearTagsHeading": "### 🏷️ 常用标签",
+    "focusedSuffix": " | **专注**：{{time}}",
+    "spentSuffix": "（{{time}}）",
+    "focusedTime": "专注时间",
+    "focusedToday": "今天",
+    "focusedThisWeek": "本周",
+    "focusedLastWeek": "上周：{{time}}",
+    "focusedByList": "近 30 天 · 按清单",
+    "focusedByTag": "近 30 天 · 按标签",
+    "noTag": "无标签"
   },
   "undo": {
     "add": "添加「{{title}}」",
@@ -730,7 +782,8 @@
     "removeBlocker": "移除「{{title}}」的阻塞事项",
     "waiting": "将「{{title}}」标记为等待中",
     "answerReceived": "结束「{{title}}」的等待",
-    "followUp": "跟进「{{title}}」"
+    "followUp": "跟进「{{title}}」",
+    "recordFocus": "记录「{{title}}」的专注时间"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -1000,7 +1053,14 @@
     "actionable": "可执行",
     "waitingTaskCount_other": "{{count}} 项事项",
     "waitingOldest_other": "最久 {{count}} 天",
-    "noWaitingTasks": "没有在等待的人。在事项菜单中选择「等待…」即可将事项标记为等待中。"
+    "noWaitingTasks": "没有在等待的人。在事项菜单中选择「等待…」即可将事项标记为等待中。",
+    "timeTooltip": "已用时间 / 预计时长",
+    "timeRow": "时间",
+    "estimate": "预计",
+    "spent": "已用",
+    "timeTotal": "含子事项共 {{time}}",
+    "invalidDuration": "请输入时长，例如 45m、1h30m 或 3 个番茄",
+    "plannedTime": "计划 {{time}}"
   },
   "goals": {
     "days_one": "{{count}} 天",
@@ -1101,5 +1161,32 @@
     "allDone": "{{done}}/{{total}} ✓",
     "overdue_one": "{{count}} 项逾期",
     "overdue_other": "{{count}} 项逾期"
+  },
+  "focus": {
+    "logHeading": "专注记录",
+    "break": "休息",
+    "finished": "专注结束：「{{title}}」{{time}}",
+    "finishedTitle": "专注结束",
+    "breakOver": "休息结束",
+    "notFound": "找不到「{{title}}」：{{time}} 仅记入专注记录",
+    "awayTitle": "你离开期间",
+    "awayCountdown": "「{{title}}」的专注在 Obsidian 关闭或处于后台时结束（{{time}}）。",
+    "awayStopwatch": "「{{title}}」的正计时已运行 {{time}}。",
+    "keepRunning": "继续计时",
+    "keep": "保留 {{time}}",
+    "setTime": "设定时长",
+    "discard": "丢弃",
+    "awayShort": "你离开期间…",
+    "pause": "暂停",
+    "resume": "继续",
+    "stop": "停止",
+    "skipBreak": "跳过休息",
+    "startFocus": "开始专注",
+    "stopFocus": "停止专注",
+    "pauseFocus": "暂停专注",
+    "resumeFocus": "继续专注",
+    "startBreak": "开始休息",
+    "breakReady": "休息 {{time}}",
+    "statusBarTooltip": "单击打开专注的事项，右键暂停或停止"
   }
 }

@@ -24,6 +24,8 @@ It registers a second view type, the [[view#Today panel]], and owns the [[view#S
 
 Its `queries` field offers the query functions to other plugins as `app.plugins.plugins.shixu.queries` ([[src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
+It owns the [[architecture#Focus timer]]: it creates the timer with its device-local storage, hooks it into the store, adds its commands and, on desktop, its status bar item, and restores it once the lists are loaded.
+
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
 Code: [[src/main.ts#ShixuPlugin]]; initial settings in [[src/settings.ts#resolveInitialSettings]]; the settings tab in [[src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[src/settings-compat.ts#renderSettingPages]] and [[src/settings-compat.ts#renderSettingDefinitions]].
@@ -51,6 +53,8 @@ It also keeps the text each list file had when the store last read or wrote it. 
 While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[src/store.ts#TaskStore#updateAllListFigures]], [[src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
 It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[src/goals.ts]]. See [[goals]].
+
+It reads and appends the focus log ([[src/store.ts#TaskStore#readFocusLog]], [[src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
 
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
@@ -148,6 +152,8 @@ The statistics board and the Markdown report builders read the store and compute
 
 `computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
+The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[src/stats.ts#computeFocusStats]]).
+
 Code: [[src/stats.ts#computeStats]] (shown by `src/view/boards/StatsBoard.svelte` and its parts in `src/view/boards/stats/`), [[src/stats.ts#completionDay]], [[src/stats.ts#comparisonRange]], [[src/stats.ts#buildDailyMarkdownReport]], [[src/stats.ts#buildWeeklyMarkdownReport]], [[src/stats.ts#buildMonthlyMarkdownReport]], [[src/stats.ts#buildYearReviewMarkdown]], [[src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
@@ -167,6 +173,16 @@ A module apart from the view and the store, in `src/hints/`, that reads the even
 The events are typed in [[src/hints/events.ts#HintEventMap]] and reach [[src/hints/manager.ts#HintManager]] through `plugin.hints.events`, or [[src/hints/index.ts#hintEvents]] from code without the plugin (the view, the store), which does nothing while no plugin is loaded. Hints are defined in [[src/hints/definitions.ts#HINTS]] with detectors from `src/hints/detectors.ts`; their saved statuses are in the `hints` setting ([[src/hints/state.ts#HintSettings]]). The view's part is `src/view/hints/`: the card and its hosts, and the helpers that report task changes and choices of lists and tags.
 
 Realizes: [[view#Usage hints]].
+
+## Focus timer
+
+The service that runs focus sessions and breaks, owned by the plugin rather than the view. It keeps its state in the device's local storage and ticks once a second.
+
+On a tick it ends a countdown or break that reached zero, or notices a missed end or a long suspension and waits for the "While you were away" dialog ([[src/focus/away.ts#AwayModal]]). It follows its task through the store's updates, records ended sessions through the store and tells the views of every change; only the chip and the drawer follow its ticks.
+
+Code: [[src/focus/timer.ts#FocusTimer]], the status bar item [[src/focus/statusBar.ts#FocusStatusBar]], sound and notification in [[src/focus/effects.ts#defaultEffects]]; the chip `src/view/header/FocusChip.svelte` and the drawer's `src/view/task/FocusControls.svelte` read it through the view context.
+
+Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kept on the device]], [[decisions#One status bar item for Shixu]], [[decisions#Always ask after a missed end]], [[decisions#Only the header chip ticks]], [[openspec:focus-timer#Timer outside the view]], [[openspec:focus-timer#Timer kept per device]], [[openspec:focus-timer#Status bar item]].
 
 ## Localization
 

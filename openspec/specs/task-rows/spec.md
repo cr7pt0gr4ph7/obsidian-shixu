@@ -277,7 +277,8 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
-complete" or "Reopen"; "Mark failed" (open tasks); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
+complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
+session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
 tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Move up" and "Move down" (open tasks, on boards
 where Alt+↑/↓ reorder the task; see task-operations "Moving tasks with the keyboard"); "Cut", "Copy"
 and "Paste" (see task-clipboard "Clipboard controls"); for open tasks "Blocked by…" (see `task-dependencies`) and "Waiting for…", and for open waiting tasks also "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In the
@@ -294,7 +295,7 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Move up (Alt+↑)", "Move down (Alt+↓)", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Paste (Ctrl+V)", "Blocked by…", "Waiting for…", "Edit details", "Open file" and "Delete"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Move up (Alt+↑)", "Move down (Alt+↓)", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Paste (Ctrl+V)", "Blocked by…", "Waiting for…", "Edit details", "Open file" and "Delete"
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -346,6 +347,13 @@ selection").
 #### Scenario: Menu of a waiting task
 - **WHEN** the user right-clicks the row of the open task `- [ ] a [waiting::[[Alice]]]`
 - **THEN** the menu also offers "Follow up" and "Answer received"
+
+#### Scenario: Menu of the focused task
+- **GIVEN** a focus session runs for the task `Write report`
+- **WHEN** the user opens the menu of `Write report`
+- **THEN** the menu offers "Stop focus" in place of "Start focus"
+- **WHEN** the user chooses it
+- **THEN** the session stops and its time is recorded
 
 ### Requirement: Moving a subtask to a new task
 
@@ -1003,3 +1011,54 @@ SHALL ask for a name, create the goal and link it.
 - **GIVEN** the reached goal `Ship v1`, the active goal `Ship v2` and the task `- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01`
 - **WHEN** the user opens "Goals" in the task menu
 - **THEN** the submenu offers `Ship v1` with a check mark, `Ship v2` and "New goal"
+
+### Requirement: Time on rows
+
+A row whose task has spent time or an estimate SHALL show them in its meta as `<spent> / <estimate>`
+(`1h30m / 2h`), as the spent time alone when there is no estimate, and as `– / <estimate>` when
+nothing is spent. For a task with subtasks the spent time shown SHALL be its own plus that of its
+subtasks, and the estimate its own or, if it has none, the sum of its subtasks' estimates. Spent time
+above the estimate SHALL be highlighted. Completed and failed tasks SHALL show their time as well.
+
+#### Scenario: Spent and estimate
+- **WHEN** the row of `- [ ] Write report [estimate::2h] [spent::1h30m]` is shown
+- **THEN** its meta shows `1h30m / 2h`
+
+#### Scenario: Spent only
+- **WHEN** the row of `- [ ] a [spent::45m]` is shown
+- **THEN** its meta shows `45m`
+
+#### Scenario: Estimate only
+- **WHEN** the row of `- [ ] a [estimate::1h]` is shown
+- **THEN** its meta shows `– / 1h`
+
+#### Scenario: Over the estimate
+- **WHEN** the row of `- [ ] a [estimate::1h] [spent::1h20m]` is shown
+- **THEN** `1h20m / 1h` is highlighted
+
+#### Scenario: Time of subtasks
+- **GIVEN** `- [ ] p [spent::10m]` with the subtasks `- [ ] c [spent::20m] [estimate::30m]` and `- [ ] d [estimate::1h]`
+- **THEN** the row of `p` shows `30m / 1h30m`, and the row of `c` shows `20m / 30m`
+
+#### Scenario: No time
+- **WHEN** the row of `- [ ] a` is shown
+- **THEN** its meta shows no time
+
+### Requirement: Focus marker on rows
+
+The row of the task of the running or paused focus session SHALL be marked at its circle; if that
+task is a subtask, the row of its top-level task SHALL be marked as well. The marker SHALL NOT show
+the running time, and other rows SHALL be unchanged.
+
+#### Scenario: Focused task
+- **GIVEN** a focus session runs for `Write report`
+- **THEN** the row of `Write report` is marked on every board that shows it, and no other row is
+
+#### Scenario: Focused subtask in a collapsed row
+- **GIVEN** a focus session runs for `Outline`, a subtask of `Write report`, whose subtasks are collapsed
+- **THEN** the row of `Write report` is marked
+
+#### Scenario: Marker removed
+- **GIVEN** the row of `Write report` is marked
+- **WHEN** the session is stopped
+- **THEN** the row is no longer marked

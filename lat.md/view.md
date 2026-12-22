@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for]
+openspec: [main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer]
 ---
 # The Shixu view
 
@@ -304,6 +304,8 @@ The "Subtasks" heading collapses its section from a chevron after the label, and
 
 Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
 
+The "Time" row holds "Estimate" and "Spent", saved when their input is left, the total with subtasks beside its heading, and the focus controls: "Start focus" for an open task, or the running time with "Pause" or "Resume" and "Stop" while the shown task is the focused one.
+
 Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓; open and completed subtasks each keep their own order, and a move rewrites the file through [[src/store.ts#TaskStore#reorderSibling]].
 
 - defines:: [[openspec:task-detail#Opening and closing]]
@@ -311,6 +313,7 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Completing on another day]]
 - defines:: [[openspec:task-detail#Reordering subtasks]]
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
+- defines:: [[openspec:task-detail#Focus controls in the drawer]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
 
 Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
@@ -389,7 +392,9 @@ The order of tasks on every board: "Priority first", "Date first" or "Manual". O
 
 ## Keyboard
 
-The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Alt+`↑`/`↓` move, Space complete, Ctrl/Cmd+X, C and V cut, copy and paste, Ctrl/Cmd+Z undo, and a layered Escape.
+The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Alt+`↑`/`↓` move, Space complete, `F` focus, Ctrl/Cmd+X, C and V cut, copy and paste, Ctrl/Cmd+Z undo, and a layered Escape.
+
+`F` starts focus on the selected open task, or pauses and resumes the session if that task is the focused one; the focus buttons name it in their tooltips.
 
 Escape cancels a pending cut before it leaves batch mode. Cut, copy and paste come as clipboard events, not keys ([[decisions#Clipboard events instead of key handlers]]).
 
@@ -482,11 +487,14 @@ The search box opens from the header's search button and spans the row below the
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
 
+The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
+
 The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
 
 - defines:: [[openspec:mobile#Phone layout]]
 - defines:: [[openspec:mobile#Mobile overflow menu]]
 - defines:: [[openspec:mobile#Touch gestures]]
+- defines:: [[openspec:mobile#Focus timer on phones]]
 
 ## Today panel
 
@@ -511,11 +519,14 @@ On the desktop the plugin shows today's progress in Obsidian's status bar, such 
 
 It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[src/today.ts#todaySummary]], [[src/today.ts#statusBarText]] and [[src/main.ts#ShixuPlugin#updateStatusBar]].
 
+While a focus session or break exists and "Show timer in status bar" is on, the same item shows the timer instead (`18:42 · Write report`, `Break 04:12`): a click opens the focused task, or the "While you were away" dialog, and its context menu pauses, stops or skips the break. Today's progress comes back when the session ends; see [[decisions#One status bar item for Shixu]].
+
 - defines:: [[openspec:status-bar#Today's progress in the status bar]]
 - defines:: [[openspec:status-bar#Next timed task in the status bar]]
 - defines:: [[openspec:status-bar#Overdue tasks in the status bar]]
 - defines:: [[openspec:status-bar#Status bar item stays up to date]]
 - defines:: [[openspec:status-bar#Clicking the status bar item]]
+- defines:: [[openspec:focus-timer#Status bar item]]
 
 ## Report
 
@@ -525,11 +536,15 @@ The year in review summarizes a year shown in "Statistics" (totals, streak, best
 
 The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
 
+When the focus log holds sessions in the report's period, its summary line ends with the focused time, and completed tasks with spent time show it in parentheses.
+
 - defines:: [[openspec:statistics-and-reports#Daily report]]
 - defines:: [[openspec:statistics-and-reports#Weekly report]]
 - defines:: [[openspec:statistics-and-reports#Monthly report]]
 - defines:: [[openspec:statistics-and-reports#Year in review]]
 - defines:: [[openspec:statistics-and-reports#Clipboard failure]]
+- defines:: [[openspec:statistics-and-reports#Focused time in reports]]
+- defines:: [[openspec:statistics-and-reports#Focused time in statistics]]
 
 ## Commands
 
@@ -538,6 +553,8 @@ The plugin's entries in Obsidian's command palette, to which users bind hotkeys.
 Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Shixu view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
 
 The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[src/view/task/keyMove.ts#moveSelection]], [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
+
+The focus timer's commands follow the same rules: "Start focus on selected task" (`task-start-focus`) is a task command for an open task that is not the focused one, while "Pause or resume focus", "Stop focus" and "Start focus on last task" (`focus-*`) work anywhere, the view closed included, but only while there is something for them to act on.
 
 Code: the table [[src/commands.ts#COMMANDS]], its availability check [[src/commands.ts#commandAvailable]] and the target of the task commands [[src/commands.ts#taskTarget]].
 

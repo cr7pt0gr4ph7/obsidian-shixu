@@ -71,6 +71,9 @@
   });
   // In batch mode only the batch selection is highlighted, not the task open in the detail drawer
   const selected = $derived(ctx.isBatchMode() ? ctx.inBatch(t.id) : t.id === ctx.selectedId);
+  // The focused task's row and its top-level task's row are marked at the circle (no running time: only the chip ticks)
+  // @tg: implements:: [[openspec:task-rows#Focus marker on rows]]
+  const focused = $derived(ctx.focusIds.has(t.id));
   const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
@@ -110,6 +113,7 @@
       !!meta.repeat ||
       !!meta.date ||
       meta.postponed > 0 ||
+      !!meta.time ||
       !!lockTip ||
       !!waitingText ||
       !!parentTitle
@@ -348,7 +352,13 @@
         onclick={onBatchCheckboxClick}
       />
     {:else}
-      <button class="sx-circle {listColorClass(color)}" class:is-popping={popping} style:--sx-c={listColorVar(color)} onclick={toggleDone} oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
+      <button
+        class="sx-circle {listColorClass(color)}"
+        class:is-popping={popping}
+        class:is-focused={focused}
+        style:--sx-c={listColorVar(color)}
+        onclick={toggleDone}
+        oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}
 
     <div class="sx-task-text">
@@ -422,7 +432,7 @@
               >{meta.date.text}</span
             >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
             >{meta.completed}</span
-          >{/if}
+          >{/if}{#if meta.time}<span class="sx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
       </div>
     {/if}
 

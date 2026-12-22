@@ -58,6 +58,10 @@ working.
 | `task-cut` | Cut selected tasks |
 | `task-copy` | Copy selected tasks |
 | `view-paste` | Paste tasks |
+| `task-start-focus` | Start focus on selected task |
+| `focus-pause` | Pause or resume focus |
+| `focus-stop` | Stop focus |
+| `focus-last` | Start focus on last task |
 
 #### Scenario: Commands in the palette
 - **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
@@ -84,7 +88,9 @@ The commands whose id starts with `open`, and "Quick add task", "Search tasks" a
 commands SHALL be available everywhere in Obsidian. The commands whose id starts with `view-` SHALL
 be available only while the Shixu view is the active tab; those whose id starts with `task-` only
 while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
-(for batch mode see "Task commands in batch mode"). A command that is not available SHALL NOT be
+(for batch mode see "Task commands in batch mode"). The commands whose id starts with `focus-` SHALL be
+available everywhere in Obsidian while the focus timer has something for them to act on (see focus-timer
+"Pausing and stopping" and "Breaks"). A command that is not available SHALL NOT be
 offered in the command palette and its hotkey SHALL do nothing in the plugin. The view's fixed keys
 (see main-view "Keyboard shortcuts" and "Escape key") SHALL keep working whether or not the user
 bound hotkeys to commands.

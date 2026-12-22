@@ -470,8 +470,9 @@ between two lines of an indented code block (lines indented by four or more spac
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
 date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
-shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
-failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
+shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
+waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
+"Time fields"; each only when more than zero), and `✅` completion date (`❌` for failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
 SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
 
 #### Scenario: Round trip
@@ -501,6 +502,11 @@ SHALL be indented per level as chosen in "Subtask indentation", notes before sub
 - **GIVEN** "Subtask indentation" is "2 spaces"
 - **WHEN** the plugin reads and writes `- [ ] p` with the tab-indented subtask `- [ ] c`
 - **THEN** the subtask is written as `  - [ ] c`
+
+#### Scenario: Time fields before the completion date
+- **GIVEN** the default English field names
+- **WHEN** the plugin reads and writes `- [x] a ✅ 2026-12-05 [spent::45m] [order::2] [estimate::1h]`
+- **THEN** the written line is `- [x] a [order::2] [estimate::1h] [spent::45m] ✅ 2026-12-05`
 
 ### Requirement: Block ids at the end of task lines
 
@@ -567,10 +573,10 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 
 ### Requirement: Configurable field names
 
-The names used for the important, urgent, shelved, postponed and order fields and the word for "yes" SHALL
+The names used for the important, urgent, shelved, postponed, order, estimate and spent fields and the word for "yes" SHALL
 be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
-built-in English name (`important`, `urgent`, `shelved`, `postponed`, `order`) and Chinese name
-(`重要`, `紧急`, `搁置`, `顺延`, `排序`), case-insensitively, except built-in names that are configured for another field: a
+built-in English name (`important`, `urgent`, `shelved`, `postponed`, `order`, `estimate`, `spent`) and Chinese name
+(`重要`, `紧急`, `搁置`, `顺延`, `排序`, `预计`, `耗时`), case-insensitively, except built-in names that are configured for another field: a
 configured name SHALL only be recognized for the field it is configured for.
 
 #### Scenario: Built-in names are always read
@@ -597,6 +603,11 @@ configured name SHALL only be recognized for the field it is configured for.
   for "yes" is `是`
 - **WHEN** an urgent task that is not important is saved and the list is read again
 - **THEN** the line contains `[重要::是]` and the task is urgent and not important
+
+#### Scenario: Built-in names of the time fields
+- **GIVEN** the estimate field is named `plan` and the spent field is named `used`
+- **WHEN** the plugin reads and writes `- [ ] a [预计::2h] [spent::30m]`
+- **THEN** the task has an estimate of 2 hours and 30 minutes spent, and is written as `- [ ] a [plan::2h] [used::30m]`
 
 ### Requirement: Field values and renaming
 
@@ -919,3 +930,38 @@ reading.
 - **GIVEN** a list file contains `- [ ] a [goal::[[Ship v2]]]`
 - **WHEN** the user turns "Use emoji shorthands" on
 - **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🎯[[Ship v2]]`
+
+### Requirement: Time fields
+
+The plugin SHALL read and remove two time attributes of a task line: `[estimate::<duration>]`, the
+planned length of the task, and `[spent::<duration>]`, the time spent on it. It SHALL write a
+duration in whole minutes as hours and minutes without spaces (`45m`, `2h`, `1h30m`). It SHALL also
+read `90m`, `1.5h`, `1h 30m`, `1:30` and a plain number of minutes (`90`). A field whose value is not
+a duration SHALL stay part of the title. A duration SHALL always be stored as time, never as a
+number of pomodoros or as an end time.
+
+#### Scenario: Estimate and spent time
+- **WHEN** the plugin reads `- [ ] Write report [estimate::2h] [spent::1h30m]`
+- **THEN** the task is titled `Write report`, has an estimate of 120 minutes and 90 minutes spent
+
+#### Scenario: Other ways to write a duration
+- **WHEN** the plugin reads `- [ ] a [spent::90m]`, `- [ ] b [spent::1.5h]`, `- [ ] c [spent::1h 30m]`, `- [ ] d [spent::1:30]` and `- [ ] e [spent::90]`
+- **THEN** each task has 90 minutes spent
+- **WHEN** the list is saved
+- **THEN** each line ends with `[spent::1h30m]`
+
+#### Scenario: Canonical durations
+- **WHEN** tasks with 45, 120 and 150 minutes spent are written
+- **THEN** their fields are `[spent::45m]`, `[spent::2h]` and `[spent::2h30m]`
+
+#### Scenario: Value that is not a duration
+- **WHEN** the plugin reads `- [ ] a [spent::a lot]`
+- **THEN** the task has no spent time and its title is `a [spent::a lot]`
+
+#### Scenario: Zero is not written
+- **WHEN** the plugin reads and writes `- [ ] a [spent::0m] [estimate::0]`
+- **THEN** the written line is `- [ ] a`
+
+#### Scenario: Subtasks have their own time
+- **WHEN** the plugin reads `- [ ] p [spent::10m]` with the subtask `  - [ ] c [spent::20m]`
+- **THEN** `p` has 10 minutes spent and `c` has 20

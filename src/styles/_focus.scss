@@ -1,0 +1,178 @@
+// Focus timer: the chip below the header (a bar of its own on phones), the drawer's focus controls, the planned
+// time of a day card, the "Focused time" card and the "While you were away" dialog.
+
+@use "breakpoints" as *;
+
+.sx-root .sx-focus-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: calc(100% - 40px);
+  // Lined up with the header's content (its padding)
+  margin: 0 20px 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-primary, var(--interactive-accent)) 12%, transparent);
+  color: var(--text-normal);
+  font-size: 13px;
+  min-width: 0;
+
+  &.is-break {
+    background: color-mix(in srgb, var(--sx-green, #16a34a) 14%, transparent);
+  }
+
+  &.is-paused .sx-focus-clock {
+    opacity: 0.6;
+  }
+
+  .sx-focus-ic {
+    display: inline-flex;
+    flex: none;
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  // Inline text, not flex: flex items would drop the spaces around " · "
+  .sx-focus-text {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .sx-focus-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  button.sx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+
+  .sx-btn-ic svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  // Phones: a bar of its own across the view, below the header
+  @include phone {
+    align-self: stretch;
+    max-width: none;
+    border-radius: 8px;
+    margin: 0 8px 6px;
+  }
+}
+
+.sx-detail .sx-detail-focus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+
+  .sx-detail-focus-clock {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    min-width: 48px;
+    &.is-paused {
+      opacity: 0.6;
+    }
+  }
+
+  button.sx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sx-btn-ic svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-detail .sx-field-time {
+  width: 100%;
+}
+
+.sx-detail .sx-detail-time-total.is-over {
+  color: rgba(220, 38, 38, 0.72);
+}
+
+.sx-root .sx-day-planned {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sx-meta-ink, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-away-modal {
+  .sx-away-set {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 4px;
+  }
+  .sx-away-input {
+    flex: 1;
+  }
+  .sx-away-btns {
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .sx-away-discard {
+    margin-right: auto;
+  }
+}
+
+.status-bar-item.sx-status-focus {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-root .sx-focus-stats {
+  .sx-focus-stats-top {
+    display: flex;
+    gap: 24px;
+    margin: 8px 0 12px;
+  }
+  .sx-focus-stat-label {
+    font-size: 12px;
+    color: var(--sx-meta-ink, var(--text-muted));
+    margin-bottom: 2px;
+  }
+  .sx-focus-stat-val {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .sx-focus-stat-sub {
+    font-size: 12px;
+    color: var(--sx-meta-ink, var(--text-muted));
+  }
+  .sx-focus-stats-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .sx-focus-stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+    font-size: 13px;
+  }
+  .sx-focus-stat-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--sx-meta-ink, var(--text-muted));
+  }
+}

@@ -1,4 +1,4 @@
-import { App, Notice, Platform, PluginSettingTab, SearchComponent, requireApiVersion } from "obsidian";
+import { App, Notice, Platform, PluginSettingTab, SearchComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
@@ -19,6 +19,10 @@ import {
   GOAL_STATE_KEYS,
   GoalNames,
   isValidStateWord,
+  FOCUS_RANGES,
+  FocusNumberKey,
+  CHINESE_FOCUS_LOG_FILE,
+  LEGACY_DEFAULT_FOLDERS,
 } from "./settings";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
@@ -106,6 +110,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     batchCheckboxListColor: () => this.plugin.store.trigger("update"),
     // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
     batchSelectionScope: () => this.plugin.store.trigger("update"),
+    focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
   };
 
   getControlValue(key: string): unknown {
@@ -329,6 +334,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       ...this.groupingDefinitions(),
       this.todayDefinitions(),
       this.fieldDefinitions(),
+      this.focusDefinitions(),
       this.keywordDefinitions(),
       this.quirkDefinitions(),
       {
@@ -447,7 +453,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.estimate, defaults.spent, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
       tr("common.listSeparator")
     );
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
@@ -459,6 +465,8 @@ export class ShixuSettingTab extends PluginSettingTab {
       { key: "blockedBy", name: tr("settings.fieldBlockedBy"), desc: trHtml("settings.fieldBlockedByDesc") },
       { key: "waiting", name: tr("settings.fieldWaiting"), desc: trHtml("settings.fieldWaitingDesc") },
       { key: "since", name: tr("settings.fieldSince"), desc: trHtml("settings.fieldSinceDesc") },
+      { key: "estimate", name: tr("settings.fieldEstimate"), desc: trHtml("settings.fieldEstimateDesc") },
+      { key: "spent", name: tr("settings.fieldSpent"), desc: trHtml("settings.fieldSpentDesc") },
       { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
     ];
     const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
@@ -784,6 +792,102 @@ export class ShixuSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /**
+   * "Focus": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
+   * focus log file. Numbers are checked against their ranges when the input is left. Changes apply to the next session.
+   */
+  // @tg: implements:: [[openspec:settings#Focus settings]]
+  private focusDefinitions(): SettingDefinitionGroup {
+    const number = (key: FocusNumberKey, name: string, desc: string): SettingDefinition => ({
+      id: key,
+      name,
+      desc,
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.inputEl.type = "number";
+          text.inputEl.min = String(FOCUS_RANGES[key][0]);
+          text.inputEl.max = String(FOCUS_RANGES[key][1]);
+          text.setValue(String(this.plugin.settings[key]));
+          text.inputEl.addEventListener("change", () => void this.commitFocusNumber(key, text.inputEl));
+        }),
+    });
+    const items: SettingDefinition[] = [
+      {
+        name: tr("settings.focusMode"),
+        desc: tr("settings.focusModeDesc"),
+        control: {
+          type: "dropdown",
+          key: "focusMode",
+          defaultValue: DEFAULT_SETTINGS.focusMode,
+          options: { countdown: tr("settings.focusModeCountdown"), stopwatch: tr("settings.focusModeStopwatch") },
+        },
+      },
+      number("focusLength", tr("settings.focusLength"), tr("settings.focusLengthDesc")),
+      number("shortBreak", tr("settings.shortBreak"), tr("settings.shortBreakDesc")),
+      number("longBreak", tr("settings.longBreak"), tr("settings.longBreakDesc")),
+      number("longBreakAfter", tr("settings.longBreakAfter"), tr("settings.longBreakAfterDesc")),
+      { name: tr("settings.autoStartBreaks"), desc: tr("settings.autoStartBreaksDesc"), control: { type: "toggle", key: "autoStartBreaks" } },
+      { name: tr("settings.focusSound"), desc: tr("settings.focusSoundDesc"), control: { type: "toggle", key: "focusSound" } },
+    ];
+    // Phones have no status bar, and a plugin cannot notify while Obsidian's mobile app is in the background
+    if (!Platform.isMobile) {
+      items.push(
+        { name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } },
+        { name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } }
+      );
+    }
+    items.push({
+      id: "focusLogFile",
+      name: tr("settings.focusLogFile"),
+      desc: trHtml("settings.focusLogFileDesc"),
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.setPlaceholder(this.initialFocusLogFile()).setValue(this.plugin.settings.focusLogFile);
+          text.inputEl.addEventListener("change", () => void this.commitFocusLogFile(text.inputEl));
+        }),
+    });
+    return { type: "group", heading: tr("settings.focusHeading"), items };
+  }
+
+  /** A focus length, break length or session count: within its range, else a notice and the previous value */
+  private async commitFocusNumber(key: FocusNumberKey, input: HTMLInputElement) {
+    const [min, max] = FOCUS_RANGES[key];
+    const v = Number(input.value.trim());
+    if (!Number.isInteger(v) || v < min || v > max) {
+      new Notice(tr("settings.focusRangeInvalid", { min, max }));
+      input.value = String(this.plugin.settings[key]);
+      return;
+    }
+    if (v === this.plugin.settings[key]) return;
+    this.plugin.settings[key] = v;
+    await this.plugin.saveSettings();
+  }
+
+  /** The focus log path chosen on first launch: next to the Chinese folders where those are used */
+  private initialFocusLogFile(): string {
+    return this.plugin.settings.folder === LEGACY_DEFAULT_FOLDERS.folder ? CHINESE_FOCUS_LOG_FILE : DEFAULT_SETTINGS.focusLogFile;
+  }
+
+  /**
+   * The focus log file: cleaned like a list name, with `.md` added if it has no extension; empty restores the initial
+   * path. The old file is neither moved nor changed; statistics read the new one.
+   */
+  // @tg: implements:: [[openspec:settings#Focus log file setting]]
+  private async commitFocusLogFile(input: HTMLInputElement) {
+    const segments = input.value
+      .split("/")
+      .map((seg) => seg.trim().replace(/[\\:*?"<>|]/g, "_"))
+      .filter((seg) => seg && seg !== "." && seg !== "..");
+    let value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
+    if (!/\.[^/.]+$/.test(value)) value += ".md";
+    input.value = value;
+    if (value === this.plugin.settings.focusLogFile) return;
+    this.plugin.settings.focusLogFile = value;
+    await this.plugin.saveSettings();
+    await this.plugin.store.load();
+    this.plugin.store.trigger("update");
   }
 
   /** List property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance and defaults */

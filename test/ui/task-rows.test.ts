@@ -392,6 +392,7 @@ describe("task rows", () => {
       expect(h.menu.titles()).toEqual([
         "Mark complete",
         "Mark failed",
+        "Start focus",
         "Move to today",
         "Move to tomorrow",
         "Postpone one week",

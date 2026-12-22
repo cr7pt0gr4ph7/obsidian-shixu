@@ -619,7 +619,8 @@ with defaults from the current section; Shift+`N` opens the "Add task" field of 
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
 previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
-selected task; Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
+selected task; `F` starts focus on the selected open task, or pauses and resumes the session if that
+task is the focused one (see focus-timer "Starting focus"); Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
 SHALL be ignored.
@@ -682,6 +683,23 @@ SHALL be ignored.
 - **GIVEN** the sort mode is "Manual", the list `Home` shows a, b, c and a is selected
 - **WHEN** the user presses Alt+`↓`
 - **THEN** a is still the selected task and is shown below b
+
+#### Scenario: Start focus with F
+- **GIVEN** the open task `Write report` is selected and no focus session is running
+- **WHEN** the user presses `F`
+- **THEN** a focus session runs for `Write report`
+
+#### Scenario: Pause with F
+- **GIVEN** a focus session runs for the selected task
+- **WHEN** the user presses `F`
+- **THEN** the session is paused
+- **WHEN** the user presses `F` again
+- **THEN** the session runs again
+
+#### Scenario: F on a completed task
+- **GIVEN** a completed task is selected
+- **WHEN** the user presses `F`
+- **THEN** nothing happens
 
 ### Requirement: Escape key
 
@@ -1077,3 +1095,30 @@ the goals of the positive goal filters chosen, in addition to the other context 
 - **GIVEN** "My week" is filtered to `-◎ Ship v2`
 - **WHEN** the user presses `N`
 - **THEN** "New task" opens with no goal chosen
+
+### Requirement: Focus chip in the header
+
+While a focus session or break exists, the view SHALL show a chip right below the header in every
+section, outside the header row so that the header's collapse steps (see "Header stays on one line")
+do not change, with the same time and title as the status bar item (see focus-timer "Status bar
+item") and buttons for "Pause" or "Resume" and "Stop" ("Skip break" during a break, "Start break"
+while a break waits to be started, "While you were away…" while a session waits for that dialog).
+Clicking the title SHALL open the focused task in the detail drawer. Only the chip SHALL change every
+second. The buttons SHALL name their shortcut in the tooltip where one exists.
+
+#### Scenario: Chip of a running session
+- **GIVEN** a countdown for `Write report` has 18 minutes and 42 seconds left
+- **WHEN** the user switches from "My day" to "Matrix"
+- **THEN** the header of both shows `18:42 · Write report` with "Pause" and "Stop"
+
+#### Scenario: Open the focused task
+- **WHEN** the user clicks the title in the chip
+- **THEN** the focused task is shown in the detail drawer
+
+#### Scenario: Pause from the chip
+- **WHEN** the user clicks "Pause" in the chip
+- **THEN** the session is paused and the button reads "Resume"
+
+#### Scenario: No chip while idle
+- **GIVEN** no session or break exists
+- **THEN** the header shows no chip

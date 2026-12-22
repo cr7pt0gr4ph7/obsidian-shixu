@@ -11,6 +11,7 @@ import { onGlobalKey } from "./keyboard";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
+import type { FocusTimer } from "../focus/timer";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
 
@@ -28,10 +29,11 @@ export class ShixuView extends ItemView {
     store: TaskStore,
     private loadTasks: () => Promise<void>,
     saveSettings: () => Promise<void>,
-    openSettings: () => void
+    openSettings: () => void,
+    focus: FocusTimer | null = null
   ) {
     super(leaf);
-    this.ctx = new ShixuViewContext(this.app, this.contentEl, store, saveSettings, openSettings);
+    this.ctx = new ShixuViewContext(this.app, this.contentEl, store, saveSettings, openSettings, focus);
     // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
     // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes,
     // and in an "Add task" field the task is added
@@ -98,6 +100,8 @@ export class ShixuView extends ItemView {
         this.render();
       })
     );
+    // The focus timer belongs to the plugin: the view follows its changes, and only the chip follows its ticks
+    this.register(this.ctx.followFocus());
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;

@@ -36,6 +36,7 @@ import { batchSelection } from "./view/task/batchSelect";
 import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
 import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
 import { ShixuView } from "./view/view";
+import type { FocusTimer } from "./focus/timer";
 
 /** What the commands need from the plugin */
 export interface CommandHost {
@@ -45,6 +46,8 @@ export interface CommandHost {
   ensureTasksLoaded(): Promise<void>;
   /** Open (or reveal) the Shixu view, make it the active tab and show `section`; resolves to the view */
   activate(section?: Section): Promise<ShixuView | null>;
+  /** The plugin's focus timer */
+  focus: FocusTimer;
 }
 
 /** What the task commands act on: the task in the detail drawer, the ticked tasks of batch mode, or nothing */
@@ -66,12 +69,13 @@ export function taskTarget(ctx: ShixuViewContext): TaskTarget {
   return hit ? { kind: "task", task: hit.task, list: hit.list } : null;
 }
 
-/** A command available everywhere in Obsidian */
+/** A command available everywhere in Obsidian (while `available` says so) */
 interface AnywhereCommand {
   scope: "anywhere";
   id: string;
   name: () => string;
-  run(host: CommandHost): Promise<unknown>;
+  available?(host: CommandHost): boolean;
+  run(host: CommandHost): Promise<unknown> | unknown;
 }
 
 /** A command available while the Shixu view is the active tab (and `available` says so) */
@@ -300,6 +304,42 @@ export const COMMANDS: readonly CommandDef[] = [
     batch: { run: (ctx) => copyToClipboard(ctx, false) },
   },
   { scope: "view", id: "view-paste", name: () => tr("command.paste"), available: canPasteHere, run: (ctx) => pasteFromClipboard(ctx) },
+
+  // ---------- Focus timer ----------
+  // The timer belongs to the plugin: pausing, stopping and starting on the last task work with the view closed too
+  // @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
+  {
+    scope: "task",
+    id: "task-start-focus",
+    name: () => tr("command.focusStart"),
+    single: { available: (ctx, t) => !!ctx.focus && t.status === " " && ctx.focus.taskId !== t.id, run: (ctx, t) => ctx.focus?.start(t.id) },
+  },
+  // @tg: implements:: [[openspec:focus-timer#Pausing and stopping]] {confidence: partial}
+  {
+    scope: "anywhere",
+    id: "focus-pause",
+    name: () => tr("command.focusPause"),
+    available: (host) => !!host.focus.session && !host.focus.state.away,
+    run: (host) => host.focus.togglePause(),
+  },
+  {
+    scope: "anywhere",
+    id: "focus-stop",
+    name: () => tr("command.focusStop"),
+    available: (host) => host.focus.active && !host.focus.state.away,
+    run: (host) => host.focus.stop(),
+  },
+  // @tg: implements:: [[openspec:focus-timer#Breaks]] {confidence: partial}
+  {
+    scope: "anywhere",
+    id: "focus-last",
+    name: () => tr("command.focusLast"),
+    available: (host) => host.focus.canStartLast(),
+    run: async (host) => {
+      await host.ensureTasksLoaded();
+      await host.focus.startLast();
+    },
+  },
 ];
 
 /** Whether a view or task command is available in the view `ctx` (commands available everywhere always are) */
@@ -336,7 +376,19 @@ export async function runInView(def: ViewCommand | TaskCommand, ctx: ShixuViewCo
 export function obsidianCommands(host: CommandHost): Command[] {
   return COMMANDS.map((def): Command => {
     const name = def.name();
-    if (def.scope === "anywhere") return { id: def.id, name, callback: () => void def.run(host) };
+    if (def.scope === "anywhere") {
+      const available = def.available;
+      if (!available) return { id: def.id, name, callback: () => void def.run(host) };
+      return {
+        id: def.id,
+        name,
+        checkCallback: (checking: boolean) => {
+          if (!available(host)) return false;
+          if (!checking) void def.run(host);
+          return true;
+        },
+      };
+    }
     return {
       id: def.id,
       name,

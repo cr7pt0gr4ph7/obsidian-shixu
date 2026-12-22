@@ -2,7 +2,7 @@
   // Statistics board: KPI cards and open tasks by quadrant for the present, then the period bar, the chart or year
   // heatmap, the "Completed by" card and the completed log of the chosen period
   import { tr } from "../../i18n";
-  import { computeStats } from "../../stats";
+  import { computeFocusStats, computeStats } from "../../stats";
   import { icon, tooltip } from "../attach";
   import type { ShixuViewContext } from "../context.svelte";
   import { matchesFilters } from "../filters";
@@ -31,6 +31,11 @@
       logLimit: ctx.statsLogLimit,
     });
   });
+  // @tg: implements:: [[openspec:statistics-and-reports#Focused time in statistics]]
+  const focus = $derived.by(() => {
+    void ctx.rev;
+    return computeFocusStats(ctx.store.focusEntries);
+  });
 </script>
 
 <div class="sx-stats" data-scroll-key="stats:main">
@@ -57,6 +62,37 @@
       </div>
     {/each}
   </div>
+
+  {#if focus}
+    <div class="sx-stats-card sx-focus-stats">
+      <div class="sx-stats-card-title">{tr("stats.focusedTime")}</div>
+      <div class="sx-focus-stats-top">
+        <div class="sx-focus-stat sx-focus-stat-today">
+          <div class="sx-focus-stat-label">{tr("stats.focusedToday")}</div>
+          <div class="sx-focus-stat-val">{focus.today}</div>
+        </div>
+        <div class="sx-focus-stat sx-focus-stat-week">
+          <div class="sx-focus-stat-label">{tr("stats.focusedThisWeek")}</div>
+          <div class="sx-focus-stat-val">{focus.thisWeek}</div>
+          <div class="sx-focus-stat-sub">{tr("stats.focusedLastWeek", { time: focus.lastWeek })}</div>
+        </div>
+      </div>
+      <div class="sx-focus-stats-cols">
+        <div class="sx-focus-stats-col sx-focus-by-list">
+          <div class="sx-focus-stat-label">{tr("stats.focusedByList")}</div>
+          {#each focus.lists as l (l.name)}
+            <div class="sx-focus-stat-row"><span class="sx-focus-stat-name">{l.name}</span><span class="sx-focus-stat-time">{l.time}</span></div>
+          {/each}
+        </div>
+        <div class="sx-focus-stats-col sx-focus-by-tag">
+          <div class="sx-focus-stat-label">{tr("stats.focusedByTag")}</div>
+          {#each focus.tags as g (g.tag ?? "")}
+            <div class="sx-focus-stat-row"><span class="sx-focus-stat-name">{g.tag === null ? tr("stats.noTag") : `#${g.tag}`}</span><span class="sx-focus-stat-time">{g.time}</span></div>
+          {/each}
+        </div>
+      </div>
+    </div>
+  {/if}
 
   <div class="sx-stats-card">
     <div class="sx-stats-card-title">{tr("stats.openTasksByQuadrant")}</div>

@@ -12,6 +12,7 @@ import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
 import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import { AddTaskModal } from "./modals/addTask";
 import type { ViewFilter } from "./filters";
+import type { FocusTimer } from "../focus/timer";
 
 /** Options of the "New task" dialog opened from a host (the "Add task" line's hand-over) */
 export interface AddModalOptions {
@@ -62,11 +63,64 @@ export class TaskHost {
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
   addRowHandOver: (() => void) | null = null;
 
-  constructor(app: App, contentEl: HTMLElement, store: TaskStore) {
+  /** The plugin's focus timer (null in tests that need none) */
+  readonly focus: FocusTimer | null;
+  /** Bumped when the timer's state changes (start, pause, stop, a renamed task), not on its ticks */
+  focusRev = $state(0);
+  /** The time of the timer's last tick: only the header chip and the drawer's focus controls read it */
+  focusNow = $state(Date.now());
+  /** The focused task and its top-level task, whose rows are marked */
+  focusIds: ReadonlySet<string> = $state.raw(new Set());
+
+  constructor(app: App, contentEl: HTMLElement, store: TaskStore, focus: FocusTimer | null = null) {
     this.app = app;
     this.contentEl = contentEl;
     this.store = store;
+    this.focus = focus;
   }
+
+  /**
+   * Follow the plugin's focus timer: its changes update the marked rows, its ticks only the chip and the drawer's
+   * controls. Returns the function that stops following it.
+   */
+  followFocus(): () => void {
+    const focus = this.focus;
+    if (!focus) return () => {};
+    const refs = [focus.on("change", () => this.syncFocus()), focus.on("tick", () => (this.focusNow = Date.now()))];
+    this.syncFocus();
+    return () => refs.forEach((r) => focus.offref(r));
+  }
+
+  /** Follow a change of the focus timer: the rows to mark and what the chip and the drawer show */
+  // @tg: implements:: [[openspec:task-rows#Focus marker on rows]] {confidence: partial}
+  // @tg: implements:: [[decisions#Only the header chip ticks]]
+  syncFocus() {
+    const id = this.focus?.taskId ?? null;
+    const ids = new Set<string>();
+    if (id) {
+      ids.add(id);
+      const hit = this.store.find(id);
+      if (hit) ids.add(this.store.topLevelOf(hit.list, hit.task).id);
+    }
+    const same = ids.size === this.focusIds.size && [...ids].every((x) => this.focusIds.has(x));
+    if (!same) this.focusIds = ids;
+    this.focusNow = Date.now();
+    this.focusRev++;
+  }
+
+  /** Start focus on a task, or pause and resume its session if it is the focused one */
+  async focusTask(id: string) {
+    const focus = this.focus;
+    if (!focus) return;
+    if (focus.taskId === id && !focus.state.away) focus.togglePause();
+    else await focus.start(id);
+  }
+
+  /** Offer the "While you were away" dialog again (the plugin shows it on the timer's "away" event) */
+  showFocusAway() {
+    this.focus?.trigger("away");
+  }
+
 
   /** The list of the previous new task, shared by every host (the store keeps it) */
   get lastAddList(): string | null {

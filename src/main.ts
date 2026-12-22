@@ -1,4 +1,4 @@
-import { EventRef, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, setTooltip } from "obsidian";
+import { EventRef, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, normalizePath, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
@@ -12,7 +12,20 @@ import { TextPromptModal } from "./view/modals/prompt";
 import { createListDashboard, dashboardPath } from "./dashboard";
 import { copyDailyReport } from "./view/header/actions";
 import { obsidianCommands, type CommandHost } from "./commands";
-import { DEFAULT_SETTINGS, STATUS_BAR_CLICKS, ShixuSettings, resolveInitialSettings, toPlatformChoice, validNeglectDays, type StatusBarClick } from "./settings";
+import {
+  DEFAULT_SETTINGS,
+  FOCUS_RANGES,
+  STATUS_BAR_CLICKS,
+  ShixuSettings,
+  resolveInitialSettings,
+  toPlatformChoice,
+  validNeglectDays,
+  type StatusBarClick,
+} from "./settings";
+import { FocusTimer, type FocusState } from "./focus/timer";
+import { FocusStatusBar } from "./focus/statusBar";
+import { AwayModal } from "./focus/away";
+import { defaultEffects } from "./focus/effects";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -68,6 +81,10 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
   private statusBarEl: HTMLElement | null = null;
   /** Usage hints: feature code reports events with `hints.events.trigger(name, data)` */
   hints!: HintManager;
+  /** The focus timer: owned by the plugin, shown by the views and the status bar item */
+  focus!: FocusTimer;
+  private focusStatusBar: FocusStatusBar | null = null;
+  private awayModal: AwayModal | null = null;
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
@@ -106,17 +123,18 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
         })
       );
     }
+    this.setupFocusTimer();
     this.apiHandle = createApi(this);
     this.api = this.apiHandle.api;
 
     this.registerView(
       VIEW_TYPE_SHIXU,
-      (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings())
+      (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus)
     );
 
     this.registerView(
       VIEW_TYPE_TODAY,
-      (leaf) => new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"))
+      (leaf) => new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus)
     );
 
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
@@ -139,6 +157,12 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
+      // The focus log changed (by hand or by sync): read its sessions again for statistics and reports
+      const focusLog = this.store.focusLogPath;
+      if (file.path === focusLog || oldPath === focusLog) {
+        void this.store.readFocusLog().then(() => this.store.trigger("update"));
+        return;
+      }
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
@@ -159,7 +183,10 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
     // and check for a new day every minute
     this.app.workspace.onLayoutReady(() => {
-      void this.ensureTasksLoaded().then(() => this.updateStatusBar());
+      void this.ensureTasksLoaded().then(() => {
+        this.focus.restore();
+        this.updateStatusBar();
+      });
       void this.adoptOpenViews();
     });
     this.currentDay = today();
@@ -170,6 +197,82 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
         this.updateStatusBar();
       }, 60000)
     );
+  }
+
+  /**
+   * The focus timer, its device-local storage, the status bar item (desktop only), the store's hooks for completing
+   * and deleting the focused task, and the one-second tick
+   */
+  // @tg: implements:: [[openspec:focus-timer#Timer outside the view]]
+  // @tg: implements:: [[openspec:focus-timer#Timer kept per device]]
+  private setupFocusTimer() {
+    const key = "shixu-focus";
+    const app = this.app as unknown as { loadLocalStorage?(k: string): unknown; saveLocalStorage?(k: string, v: unknown): void };
+    this.focus = new FocusTimer(
+      this.store,
+      () => this.settings,
+      {
+        load: () => {
+          try {
+            if (app.loadLocalStorage) return app.loadLocalStorage(key);
+            const raw = window.localStorage?.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+          } catch {
+            return null;
+          }
+        },
+        save: (value: FocusState) => {
+          const plain = value.session || value.pendingBreak || value.last || value.count.n ? JSON.parse(JSON.stringify(value)) : null;
+          try {
+            if (app.saveLocalStorage) app.saveLocalStorage(key, plain);
+            else if (plain) window.localStorage?.setItem(key, JSON.stringify(plain));
+            else window.localStorage?.removeItem(key);
+          } catch {
+            // Storage unavailable: the timer still runs until Obsidian closes
+          }
+        },
+      },
+      defaultEffects(Platform.isMobile)
+    );
+    this.store.onClose = (task) => this.focus.onTaskClosed(task);
+    this.store.onRemove = (ids) => this.focus.onTasksRemoved(ids);
+    this.registerEvent(this.store.on("update", () => this.focus.followStore()));
+    this.registerEvent(this.focus.on("away", () => this.showAway()));
+    // The timer shares Shixu's one status bar item with today's progress (desktop only, see `updateStatusBar`)
+    this.focusStatusBar = new FocusStatusBar(this.focus, {
+      enabled: () => this.settings.focusStatusBar !== false,
+      open: () => void this.openFocusedTask(),
+      showAway: () => this.showAway(),
+    });
+    this.registerEvent(this.focus.on("change", () => this.updateStatusBar()));
+    this.registerEvent(this.focus.on("tick", () => this.updateStatusBar()));
+    this.registerInterval(window.setInterval(() => void this.focus.tick(), 1000));
+  }
+
+  /** Show the status bar item again after its setting changed */
+  refreshFocusStatusBar() {
+    this.updateStatusBar();
+  }
+
+  /** The "While you were away" dialog for the session waiting for it (once at a time) */
+  showAway() {
+    if (!this.focus.state.away || this.awayModal) return;
+    const modal = new AwayModal(this.app, this.focus, () => this.settings.focusLength);
+    const close = modal.onClose.bind(modal);
+    modal.onClose = () => {
+      close();
+      if (this.awayModal === modal) this.awayModal = null;
+    };
+    this.awayModal = modal;
+    modal.open();
+  }
+
+  /** Open the view with the focused task in the detail drawer */
+  async openFocusedTask() {
+    await this.activate();
+    const id = this.focus.taskId;
+    const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)[0]?.view;
+    if (id && view instanceof ShixuView) view.ctx.selectedId = id;
   }
 
   /** The plugin's commands, with names in the interface language */
@@ -381,6 +484,14 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     settings.statusBarClick = STATUS_BAR_CLICKS.includes(loaded.statusBarClick as StatusBarClick) ? loaded.statusBarClick! : DEFAULT_SETTINGS.statusBarClick;
     settings.todayPanelDaySpan = [1, 3, 7].includes(loaded.todayPanelDaySpan as number) ? loaded.todayPanelDaySpan! : DEFAULT_SETTINGS.todayPanelDaySpan;
     settings.hints = normalizeHintSettings(loaded.hints);
+    settings.focusMode = loaded.focusMode === "stopwatch" ? "stopwatch" : "countdown";
+    for (const key of Object.keys(FOCUS_RANGES) as (keyof typeof FOCUS_RANGES)[]) {
+      const [min, max] = FOCUS_RANGES[key];
+      const v = Number(loaded[key]);
+      settings[key] = Number.isInteger(v) && v >= min && v <= max ? v : DEFAULT_SETTINGS[key];
+    }
+    for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
+    if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));
@@ -574,7 +685,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
   /** What a click on the status bar item opens, as the setting chooses */
   // @tg: implements:: [[openspec:status-bar#Clicking the status bar item]] {reviewed: "fp:41fccc3cacd9"}
   private onStatusBarClick() {
-    if (this.settings.statusBarClick === "day") void this.activate("day");
+    if (this.focusStatusBar?.text()) this.focusStatusBar.click();
+    else if (this.settings.statusBarClick === "day") void this.activate("day");
     else void this.openTodayPanel();
   }
 
@@ -585,8 +697,11 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
   // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
   // @tg: implements:: [[openspec:status-bar#Status bar item stays up to date]]
   // @tg: implements:: [[decisions#Status bar item with a chosen click action]]
+  // @tg: implements:: [[openspec:focus-timer#Status bar item]] {confidence: partial}
   updateStatusBar() {
-    if (Platform.isMobile || this.settings.statusBarProgress === false || this.firstLoad === null) {
+    // While a focus session or break exists the item shows the timer in place of today's progress
+    const focusText = this.focusStatusBar?.text() ?? "";
+    if (Platform.isMobile || (!focusText && (this.settings.statusBarProgress === false || this.firstLoad === null))) {
       this.removeStatusBar();
       return;
     }
@@ -596,12 +711,25 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       el.setAttribute("role", "button");
       el.tabIndex = 0;
       el.addEventListener("click", () => this.onStatusBarClick());
+      el.addEventListener("contextmenu", (ev: MouseEvent) => {
+        if (!this.focusStatusBar?.text()) return;
+        ev.preventDefault();
+        this.focusStatusBar.menu().showAtMouseEvent(ev);
+      });
       el.addEventListener("keydown", (ev: KeyboardEvent) => {
         if (ev.key !== "Enter" && ev.key !== " ") return;
         ev.preventDefault();
         this.onStatusBarClick();
       });
       this.statusBarEl = el;
+    }
+    this.statusBarEl.toggleClass("sx-status-focus", !!focusText);
+    if (focusText) {
+      this.statusBarEl.toggleClass("is-hidden", false);
+      this.statusBarEl.style.display = "";
+      if (this.statusBarEl.textContent !== focusText) this.statusBarEl.setText(focusText);
+      setTooltip(this.statusBarEl, tr("focus.statusBarTooltip"), { placement: "top" });
+      return;
     }
     const d = new Date();
     const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;

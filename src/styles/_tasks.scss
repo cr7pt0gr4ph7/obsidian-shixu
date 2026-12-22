@@ -313,6 +313,11 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
+// The task of the running or paused focus session: a ring around its circle (static, so rows never tick)
+.sx-root button.sx-circle.is-focused:not(.clickable-icon) {
+  box-shadow: 0 0 0 2px var(--background-primary, #fff), 0 0 0 4px color-mix(in srgb, var(--sx-c, var(--sx-primary)) 70%, transparent);
+}
+
 // Checking a task: the circle fills and pops, and the check mark grows in, before the task is completed (checkPop.ts)
 .sx-root button.sx-circle.is-popping:not(.clickable-icon) {
   background-color: var(--sx-c, var(--sx-primary));
@@ -1082,6 +1087,16 @@ $task-two-rows-max: 480px;
 
 .sx-root .sx-meta-od {
   color: rgba(217, 119, 6, 0.62);
+}
+
+// Spent time and estimate (`1h30m / 2h`), highlighted when more is spent than estimated
+.sx-root .sx-meta-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-root .sx-meta-time.is-over {
+  color: rgba(220, 38, 38, 0.72);
+  font-weight: 600;
 }
 
 .theme-dark .sx-root .sx-task-title,

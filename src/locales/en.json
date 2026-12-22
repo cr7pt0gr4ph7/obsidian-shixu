@@ -55,7 +55,11 @@
     "cut": "Cut selected tasks",
     "copy": "Copy selected tasks",
     "paste": "Paste tasks",
-    "openTodayPanel": "Open Today panel"
+    "openTodayPanel": "Open Today panel",
+    "focusStart": "Start focus on selected task",
+    "focusPause": "Pause or resume focus",
+    "focusStop": "Stop focus",
+    "focusLast": "Start focus on last task"
   },
   "common": {
     "aListNamedAlreadyExists": "A list named \"{{name}}\" already exists",
@@ -200,7 +204,9 @@
       "goal": "goal",
       "blockedBy": "blockedBy",
       "since": "since",
-      "waiting": "waiting"
+      "waiting": "waiting",
+      "estimate": "estimate",
+      "spent": "spent"
     },
     "memoFolder": "Shixu/Memos",
     "taskFolder": "Shixu/Tasks",
@@ -215,7 +221,8 @@
       "active": "active",
       "reached": "reached",
       "dropped": "dropped"
-    }
+    },
+    "focusLogFile": "Shixu/Focus log.md"
   },
   "figures": {
     "keep": "Keep",
@@ -306,7 +313,15 @@
     "defaultInDays_other": "In {{count}} days",
     "defaultNone": "None",
     "defaultTags": "Default tags",
-    "defaultWeekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "defaultWeekdays": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
     "icon": "Icon",
     "listAppearance": "List appearance",
     "subtasksToTopLevelTitle": "Turn subtasks into top-level tasks?",
@@ -567,7 +582,35 @@
     "fieldWaiting": "Waiting field",
     "fieldWaitingDesc": "The people a task waits for, as links to their notes or plain names. Written as <code>[name::[[Alice]], Bob]</code>.",
     "fieldSince": "Since field",
-    "fieldSinceDesc": "The day since when a task waits, next to the waiting field. Written as <code>[name::2026-12-10]</code>."
+    "fieldSinceDesc": "The day since when a task waits, next to the waiting field. Written as <code>[name::2026-12-10]</code>.",
+    "fieldEstimate": "Estimate field",
+    "fieldEstimateDesc": "The planned length of a task, entered in the detail drawer. Written as <code>[name::2h]</code>.",
+    "fieldSpent": "Spent time field",
+    "fieldSpentDesc": "The time spent on a task, added up by the focus timer. Written as <code>[name::1h30m]</code>.",
+    "focusHeading": "Focus",
+    "focusMode": "Default mode",
+    "focusModeDesc": "How a new focus session runs: down from the focus length, or up until you stop it.",
+    "focusModeCountdown": "Countdown",
+    "focusModeStopwatch": "Stopwatch",
+    "focusLength": "Focus length",
+    "focusLengthDesc": "Minutes of a countdown (1 to 180). Also converts pomodoros typed into the detail drawer.",
+    "shortBreak": "Short break",
+    "shortBreakDesc": "Minutes of the break after a countdown (1 to 60).",
+    "longBreak": "Long break",
+    "longBreakDesc": "Minutes of the long break (1 to 120).",
+    "longBreakAfter": "Long break after",
+    "longBreakAfterDesc": "A long break follows every this many completed countdowns of a day (2 to 12).",
+    "autoStartBreaks": "Start breaks automatically",
+    "autoStartBreaksDesc": "When off, a break starts only when you choose \"Start break\".",
+    "focusSound": "Sound",
+    "focusSoundDesc": "Play a short sound when a countdown or break ends.",
+    "focusNotification": "System notification",
+    "focusNotificationDesc": "Show a system notification when a countdown ends while Obsidian is in the background.",
+    "focusStatusBar": "Show timer in status bar",
+    "focusStatusBarDesc": "Show the running session in Obsidian's status bar.",
+    "focusLogFile": "Focus log file",
+    "focusLogFileDesc": "Every focus session is added to this file as one line, e.g. <code>- 2026-12-19 09:30 25m [[Work]] Write report</code>. Statistics read only this file; changing it doesn't move the old one.",
+    "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}"
   },
   "stats": {
     "chartTitle": {
@@ -705,7 +748,16 @@
     "yearStreak_one": "- **Longest streak**: {{count}} day ({{from}} ~ {{to}})",
     "yearStreak_other": "- **Longest streak**: {{count}} days ({{from}} ~ {{to}})",
     "yearSummary": "- **Done**: {{done}} | **Active days**: {{active}} | **Failed**: {{failed}}",
-    "yearTagsHeading": "### 🏷️ Top tags"
+    "yearTagsHeading": "### 🏷️ Top tags",
+    "focusedSuffix": " | **Focused**: {{time}}",
+    "spentSuffix": " ({{time}})",
+    "focusedTime": "Focused time",
+    "focusedToday": "Today",
+    "focusedThisWeek": "This week",
+    "focusedLastWeek": "Last week: {{time}}",
+    "focusedByList": "Last 30 days by list",
+    "focusedByTag": "Last 30 days by tag",
+    "noTag": "No tag"
   },
   "undo": {
     "add": "add \"{{title}}\"",
@@ -758,7 +810,8 @@
     "removeBlocker": "remove a blocker of \"{{title}}\"",
     "waiting": "mark \"{{title}}\" as waiting",
     "answerReceived": "end the waiting of \"{{title}}\"",
-    "followUp": "follow up on \"{{title}}\""
+    "followUp": "follow up on \"{{title}}\"",
+    "recordFocus": "record focus on \"{{title}}\""
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -1056,7 +1109,14 @@
     "waitingTaskCount_other": "{{count}} tasks",
     "waitingOldest_one": "oldest {{count}} day",
     "waitingOldest_other": "oldest {{count}} days",
-    "noWaitingTasks": "Nobody to wait for. Choose \"Waiting for…\" in a task's menu to mark a task as waiting."
+    "noWaitingTasks": "Nobody to wait for. Choose \"Waiting for…\" in a task's menu to mark a task as waiting.",
+    "timeTooltip": "Time spent / estimate",
+    "timeRow": "Time",
+    "estimate": "Estimate",
+    "spent": "Spent",
+    "timeTotal": "{{time}} with subtasks",
+    "invalidDuration": "Enter a time such as 45m, 1h30m or 3 pomodoros",
+    "plannedTime": "{{time}} planned"
   },
   "goals": {
     "days_one": "{{count}} day",
@@ -1157,5 +1217,32 @@
     "allDone": "{{done}}/{{total}} ✓",
     "overdue_one": "{{count}} overdue",
     "overdue_other": "{{count}} overdue"
+  },
+  "focus": {
+    "logHeading": "Focus log",
+    "break": "Break",
+    "finished": "Focus finished: {{time}} on \"{{title}}\"",
+    "finishedTitle": "Focus finished",
+    "breakOver": "Break over",
+    "notFound": "Couldn't find \"{{title}}\": {{time}} was added to the focus log only",
+    "awayTitle": "While you were away",
+    "awayCountdown": "The focus session on \"{{title}}\" ended while Obsidian was closed or in the background ({{time}}).",
+    "awayStopwatch": "The stopwatch for \"{{title}}\" has been running for {{time}}.",
+    "keepRunning": "Keep running",
+    "keep": "Keep {{time}}",
+    "setTime": "Set time",
+    "discard": "Discard",
+    "awayShort": "While you were away…",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "skipBreak": "Skip break",
+    "startFocus": "Start focus",
+    "stopFocus": "Stop focus",
+    "pauseFocus": "Pause focus",
+    "resumeFocus": "Resume focus",
+    "startBreak": "Start break",
+    "breakReady": "Break {{time}}",
+    "statusBarTooltip": "Click to open the focused task, right-click to pause or stop"
   }
 }

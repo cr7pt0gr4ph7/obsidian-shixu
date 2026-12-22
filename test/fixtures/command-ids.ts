@@ -45,4 +45,8 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["task-cut", "Cut selected tasks"],
   ["task-copy", "Copy selected tasks"],
   ["view-paste", "Paste tasks"],
+  ["task-start-focus", "Start focus on selected task"],
+  ["focus-pause", "Pause or resume focus"],
+  ["focus-stop", "Stop focus"],
+  ["focus-last", "Start focus on last task"],
 ];
