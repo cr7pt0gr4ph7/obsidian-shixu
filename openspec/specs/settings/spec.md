@@ -215,8 +215,8 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
-- **THEN** the field names of the interface language and the property names `icon`, `color`,
-  `default-date` and `default-tags` are restored
+- **THEN** the confirmation lists every name it restores, and the field names and goal names of the interface
+  language and the list property names `icon`, `color`, `goal`, `default-date` and `default-tags` are restored
 
 #### Scenario: Field inputs
 - **WHEN** the user opens "Field names"

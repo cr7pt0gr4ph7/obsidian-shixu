@@ -699,13 +699,19 @@ The drawer SHALL have a date input "Deadline" below the date inputs. It SHALL be
 other date inputs (see "Saving date and time inputs"); emptying it SHALL remove the deadline. It
 SHALL change nothing else about the task: not its date, start date or postponed count. The quick
 date buttons SHALL not change the deadline, and "Clear" SHALL remove the start date and the date
-and keep the deadline. For a deadline-only task "Clear" SHALL not be offered, and a quick date
+and keep the deadline. The labels of the date and the deadline SHALL differ in every interface
+language. For a deadline-only task "Clear" SHALL not be offered, and a quick date
 button SHALL give the task that day as its date.
 
 #### Scenario: Set a deadline
 - **GIVEN** the task `- [ ] Report 📅 2026-12-08`
 - **WHEN** the user enters 2026-12-11 in "Deadline" and leaves the input
 - **THEN** the task is saved as `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
+
+#### Scenario: Labels in Chinese
+- **GIVEN** the interface is Chinese
+- **WHEN** the user opens a task
+- **THEN** the date input is labelled "日期" and the deadline input "截止日期"
 
 #### Scenario: Deadline on an undated task
 - **GIVEN** the task `- [ ] Tax return`

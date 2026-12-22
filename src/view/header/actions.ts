@@ -360,7 +360,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
-          .setIcon("list")
+          .setIcon("folder")
           .onClick(() => void toggleRowLists(ctx))
       );
     }
