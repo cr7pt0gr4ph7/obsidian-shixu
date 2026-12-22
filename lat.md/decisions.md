@@ -652,9 +652,11 @@ Drag and drop listeners are added and removed directly instead of through an `Ab
 
 ## Two-row task rows by row width
 
-A task row moves its meta information below the title when the row itself is at most 480 pixels wide, not only when the window is phone sized.
+A task row moves its meta information below the title when the row itself is at most 480 pixels wide, or when both don't fit beside each other, not only when the window is phone sized.
 
 On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.sx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
+
+In a wider row many tags, a long list name and a date could still squeeze the title to one letter per line. The line is therefore a wrapping flex box in which the title asks for its own width, up to 40% of the row (`40cqw` of the same container): if the meta information doesn't fit beside that, it wraps below the title. A row with a short title, or with little meta information, stays on one line.
 
 <option outcome="rejected">
 
@@ -664,7 +666,7 @@ A container on each board body (column, card, quadrant): fewer containers, but e
 
 <option outcome="rejected">
 
-Let the meta information shrink and wrap on the title's line: rows get uneven heights and the meta still takes width from the title.
+Let the meta information shrink and wrap on the title's line: the meta still takes width from the title. It moves below the title as a whole instead.
 
 </option>
 

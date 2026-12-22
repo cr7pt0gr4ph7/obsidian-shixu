@@ -230,6 +230,10 @@
 }
 
 .sx-bar-lbl {
+  // Fixed, so that days without a label have bars of the same scale and base line
+  flex: none;
+  height: 12px;
+  line-height: 12px;
   font-size: 10px;
   color: var(--sx-meta-ink);
   white-space: nowrap;
@@ -285,10 +289,6 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-    &:focus-visible {
-      outline: 2px solid var(--sx-primary);
-      outline-offset: 1px;
-    }
   }
   button.sx-bar-col {
     height: 100%;
@@ -565,6 +565,8 @@
 .sx-root button.sx-done-log-row {
   display: flex;
   align-items: center;
+  // Obsidian centers the content of buttons
+  justify-content: flex-start;
   gap: 8px;
   &:hover .sx-done-log-title {
     text-decoration: underline;
@@ -575,22 +577,11 @@
   align-self: flex-start;
 }
 
-// On a phone the counts of a list row go on a line of their own below its name and bar
 .sx-root button.sx-list-stat-row {
   @include phone {
-    flex-wrap: wrap;
-    row-gap: 4px;
     .sx-list-stat-left {
       flex: 0 0 96px !important;
       width: 96px !important;
-    }
-    .sx-list-stat-track {
-      flex: 1 1 0 !important;
-      min-width: 60px;
-    }
-    .sx-list-stat-meta {
-      flex: 1 0 100% !important;
-      text-align: left !important;
     }
   }
 }
