@@ -107,6 +107,8 @@ export class ShixuView extends ItemView {
         void this.ctx.store.whenHistorySaved().then(() => this.ctx.loadHistory());
       })
     );
+    // Calendar events: the boards follow every change of the feeds
+    if (this.ctx.calendar) this.registerEvent(this.ctx.calendar.on("update", () => this.render()));
     // The focus timer belongs to the plugin: the view follows its changes, and only the chip follows its ticks
     this.register(this.ctx.followFocus());
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it

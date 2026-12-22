@@ -100,7 +100,8 @@ followed by the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Board
 layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
-tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
+tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Hide events" / "Show events"
+("My day", "My week", "My month" and "Schedule", while a calendar feed exists), "Show
 deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
@@ -178,6 +179,16 @@ batch mode nor the groups entry.
 - **GIVEN** "Matrix" is shown on a phone
 - **WHEN** the user opens `⋯`
 - **THEN** the first entry is "What now?", and choosing it shows the "What now?" screen
+
+#### Scenario: Events from the menu
+- **GIVEN** a calendar feed exists and "Schedule" is shown on a phone with events visible
+- **WHEN** the user chooses "Hide events" in `⋯`
+- **THEN** the events are hidden, and the menu then offers "Show events"
+
+#### Scenario: No feed
+- **GIVEN** no calendar feed exists
+- **WHEN** the user opens `⋯` in "My day" on a phone
+- **THEN** the menu offers neither "Hide events" nor "Show events"
 
 ### Requirement: Touch gestures
 

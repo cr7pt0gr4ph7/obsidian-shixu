@@ -3,7 +3,7 @@
 ### Requirement: View preferences
 
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
-group, the "All" layout, the day span of "My day", list and tag tree display, collapsed sidebar
+group, the "All" layout, the layouts of "My day" and "My week", the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
 earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows show tags and lists, and whether calendar events are shown.
 
@@ -21,6 +21,11 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 - **GIVEN** the user resized the sidebar, showed lists as a tree, reordered the lists, changed the color and icon of `Work` and pinned `Work` and `#urgent`
 - **WHEN** Obsidian restarts
 - **THEN** the sidebar has the same width, tree display, list order, appearance of `Work` and favorites
+
+#### Scenario: Planning board layouts survive a restart
+- **GIVEN** the user chose the board layout in "My week" and left "My day" in the list layout
+- **WHEN** Obsidian restarts
+- **THEN** "My week" shows the timeline and "My day" shows day cards
 
 #### Scenario: Events choice survives a restart
 - **GIVEN** the user chose "Hide events" in "My day"

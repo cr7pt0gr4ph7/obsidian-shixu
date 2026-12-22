@@ -17,6 +17,7 @@
   import { timelineDrag, timelineDropTarget } from "../task/dragDrop";
   import { buildTimeline, FIRST_HOUR, LAST_HOUR, STRIP_CHIP_LIMIT, type TimelineDay } from "./timeline";
   import ShelfCard from "./ShelfCard.svelte";
+  import EventRow from "../calendar/EventRow.svelte";
 
   type Item = { list: ListInfo; task: TaskNode; id: string; color: string; status: string; time: string | null; title: string };
 
@@ -225,6 +226,7 @@
       {#each data.columns as col, i (col.d)}
         {@const shown = limited ? col.chips.slice(0, STRIP_CHIP_LIMIT) : col.chips}
         <div class="sx-tlb-chips" data-date={col.d} style:grid-column={i + 1} style:grid-row={data.lanes + 1} {@attach timelineDropTarget(ctx, col.d, null, stripLayer(i))}>
+          {#each (days[i]?.events ?? []).filter((e) => e.hour === null) as e (e.key)}<EventRow {ctx} event={e} variant="chip" />{/each}
           {#each shown as it, j (it.id)}
             {@render item(it, "chip", col.d, i * 10000 + 100 + j)}
           {/each}
@@ -253,6 +255,8 @@
           {@attach timelineDropTarget(ctx, col.d, h)}
         >
           {#if today && nowHour}<div class="sx-tlb-nowline" style:top={now.top}></div>{/if}
+          <!-- Calendar events in the row of their start hour, before the tasks -->
+          {#each (days[i]?.events ?? []).filter((e) => e.hour !== null && Math.max(FIRST_HOUR, Math.min(LAST_HOUR, e.hour)) === h) as e (e.key)}<EventRow {ctx} event={e} variant="slot" />{/each}
           {#each col.hours[hi].items as it, k (it.id)}
             {@render item(it, "event", col.d, i * 10000 + 1000 + hi * 100 + k)}
           {/each}

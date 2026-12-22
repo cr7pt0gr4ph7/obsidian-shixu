@@ -12,6 +12,7 @@
   import RailHandle from "./rail/RailHandle.svelte";
   import { isHistorySection } from "./sections";
   import WhatNow from "./whatnow/WhatNow.svelte";
+  import EventDetails from "./calendar/EventDetails.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -56,6 +57,7 @@
   <Body {ctx} />
   <!-- Above the batch bar, so a card never covers it -->
   <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
+  <EventDetails {ctx} />
   {#if ctx.batchMode && !noBatch}
     <BatchBar {ctx} />
   {/if}

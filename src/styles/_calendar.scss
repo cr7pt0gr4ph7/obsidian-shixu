@@ -1,0 +1,311 @@
+// Calendar events on the planning boards: event rows and chips, the event line of day cards, the details panel, the
+// events button's warning mark and the "Calendars" settings rows. An event takes its feed's color from `--sx-ev`.
+@use "breakpoints" as *;
+
+.sx-event {
+  --sx-ev-c: var(--sx-ev, var(--sx-primary));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--sx-ev-c);
+  background: color-mix(in srgb, var(--sx-ev-c) 8%, var(--sx-card));
+  color: color-mix(in srgb, var(--sx-ev-c) 70%, var(--text-normal));
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  z-index: 3;
+  &:hover,
+  &.is-open {
+    background: color-mix(in srgb, var(--sx-ev-c) 16%, var(--sx-card));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sx-ev-c);
+    outline-offset: 1px;
+  }
+  .theme-dark & {
+    color: color-mix(in srgb, var(--sx-ev-c) 55%, var(--text-normal));
+    background: color-mix(in srgb, var(--sx-ev-c) 14%, var(--sx-card));
+  }
+}
+
+.sx-event-ic {
+  flex: none;
+  display: inline-flex;
+  color: var(--sx-ev-c);
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.sx-event-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.sx-event-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sx-event-span {
+  flex: none;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+// In the rows of the planning boards: as tall as a task row's line
+.sx-event-row,
+.sx-event-line {
+  margin: 2px 0;
+}
+
+.sx-event-slot {
+  margin: 2px 0;
+}
+
+.sx-event-chip {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+}
+
+// The event line under a day card's header
+.sx-event-line-wrap {
+  padding: 0 12px 4px;
+}
+
+.sx-event-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--sx-muted);
+  cursor: pointer;
+  &:hover {
+    background: color-mix(in srgb, var(--sx-muted) 12%, transparent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sx-primary);
+  }
+}
+
+.sx-event-line-ic {
+  flex: none;
+  display: inline-flex;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-event-line-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sx-event-list {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0 2px;
+}
+
+// The details panel, next to the event
+.sx-event-details {
+  --sx-ev-c: var(--sx-ev, var(--sx-primary));
+  position: fixed;
+  z-index: var(--layer-popover, 30);
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sx-border);
+  border-top: 3px solid var(--sx-ev-c);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s, 0 4px 16px rgba(0, 0, 0, 0.15));
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  .theme-dark & {
+    background: var(--background-secondary);
+  }
+}
+
+.sx-event-details-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sx-event-details-ic {
+  color: var(--sx-ev-c);
+  display: inline-flex;
+  padding-top: 2px;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.sx-event-details-title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.sx-root button.sx-event-details-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.sx-event-details-when {
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-event-details-location,
+.sx-event-details-feed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sx-muted);
+}
+
+.sx-event-details-row-ic {
+  display: inline-flex;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.sx-event-details-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sx-ev-c);
+}
+
+.sx-event-details-feed span:last-child {
+  color: var(--sx-ev-c);
+}
+
+.sx-event-details-desc {
+  color: var(--sx-muted);
+  white-space: pre-wrap;
+  max-height: 7.5em;
+  overflow: hidden;
+}
+
+.sx-event-details-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+// Phones: the panel spans the screen's width at the bottom
+@include phone-or(".sx-rail-drawer") {
+  .sx-event-details {
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: calc(8px + var(--safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
+}
+
+// The events button: a small dot while a feed's last refresh failed
+.sx-header .sx-view-toggles button.sx-events-btn {
+  position: relative;
+  &.has-warning::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-orange, #e8912d);
+  }
+}
+
+// "Calendars" settings: one row per feed with its status below
+.sx-settings .sx-feed-row {
+  flex-wrap: wrap;
+  .setting-item-info {
+    display: none;
+  }
+  .setting-item-control {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .sx-feed-name-input {
+    flex: 0 1 180px;
+  }
+  .sx-feed-source-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .sx-feed-color {
+    flex: none;
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+}
+
+.sx-settings .sx-feed-status {
+  flex: 1 1 100%;
+  order: 10;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  padding-top: 4px;
+  &.is-error {
+    color: var(--text-error);
+  }
+}
+
+.sx-feed-modal {
+  .sx-feed-modal-label {
+    font-size: var(--font-ui-small);
+    color: var(--text-muted);
+    margin: 8px 0 4px;
+  }
+  .sx-feed-hint {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+    margin-top: 4px;
+    &.is-invalid {
+      color: var(--text-error);
+    }
+  }
+  input.is-invalid {
+    border-color: var(--text-error);
+  }
+}

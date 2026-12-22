@@ -85,6 +85,15 @@ export class FakeVault extends Events {
       }
       this.ensureFolder(path);
     },
+    // The calendar cache deletes its files in the plugin's folder
+    remove: async (p: string) => {
+      const path = normalizePath(p);
+      if (isHidden(path)) this.hidden.delete(path);
+      else {
+        const f = this.entries.get(path);
+        if (f) await this.delete(f);
+      }
+    },
   };
 
   getRoot() {
@@ -532,6 +541,20 @@ export class FakeApp {
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
   /** `obsidian://<action>` handlers the plugin registered, by action */
   __protocolHandlers = new Map<string, (params: Record<string, string>) => unknown>();
+  /** Obsidian's secret storage on this device (1.11.4 and later; kept across restarts, see the harness) */
+  secretStorage = {
+    secrets: new Map<string, string>(),
+    getSecret(id: string): string | null {
+      return this.secrets.get(id) || null;
+    },
+    setSecret(id: string, value: string) {
+      if (value) this.secrets.set(id, value);
+      else this.secrets.delete(id);
+    },
+    listSecrets(): string[] {
+      return [...this.secrets.keys()];
+    },
+  };
   /** Obsidian's per-vault local storage on this device (kept across restarts, see the harness) */
   __localStorage = new Map<string, unknown>();
   loadLocalStorage(key: string): unknown {

@@ -1,7 +1,7 @@
 // UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Shixu view
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
-import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, type FakeEditor } from "obsidian";
+import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, type FakeEditor } from "obsidian";
 import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
 import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
@@ -43,6 +43,8 @@ export interface SetupOptions {
    * `{ "view-toggle-batch-mode": ["Alt+B"] }`; null: Obsidian has no hotkey manager the plugin can read
    */
   hotkeys?: Record<string, string[]> | null;
+  /** Answers of `requestUrl` by address (status 200), e.g. calendar feeds; without one a request fails as offline */
+  responses?: Record<string, string | { status: number; text: string } | (() => { status: number; text: string } | Promise<{ status: number; text: string }>)>;
 }
 
 export const BASE_SETTINGS: Partial<ShixuSettings> = {
@@ -222,6 +224,7 @@ export class Harness {
     app.hotkeyManager = this.app.hotkeyManager;
     // Local storage stays on the device
     app.__localStorage = this.app.__localStorage;
+    app.secretStorage = this.app.secretStorage;
     this.app = app;
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();
@@ -670,6 +673,8 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   clipboard.failing = false;
   clipboard.unreadable = false;
   Notice.shown.length = 0;
+  requestUrlMock.reset();
+  for (const [url, r] of Object.entries(opts.responses ?? {})) requestUrlMock.responses.set(url, typeof r === "string" ? { status: 200, text: r } : r);
   Menu.last = null;
   for (const m of [...Modal.openModals]) m.close();
   document.body.replaceChildren();

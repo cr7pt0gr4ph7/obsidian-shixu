@@ -1,4 +1,4 @@
-import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, normalizePath, setTooltip } from "obsidian";
+import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
@@ -61,12 +61,16 @@ import { createApi, type ApiHandle, type ShixuApi } from "./api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
 import { handleShixuLink, type LinkHost } from "./uri";
 import type { CaptureHost } from "./captureUi";
+import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
+import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
 
 export default class ShixuPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
+  /** Calendar feeds and their events, shown read-only on the planning boards */
+  calendar!: CalendarStore;
   /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
   api!: ShixuApi;
   private apiHandle: ApiHandle | null = null;
@@ -140,12 +144,17 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       );
     }
     this.setupFocusTimer();
+    this.setupCalendars();
     this.apiHandle = createApi(this);
     this.api = this.apiHandle.api;
 
     this.registerView(
       VIEW_TYPE_SHIXU,
-      (leaf) => new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus)
+      (leaf) => {
+        const view = new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
+        view.ctx.calendar = this.calendar;
+        return view;
+      }
     );
 
     this.registerView(
@@ -178,6 +187,13 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.register(() => this.removeStatusBar());
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
+      // A vault file that a calendar feed reads changed: read it again
+      // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
+      for (const feed of this.settings.calendarFeeds) {
+        if (feed.enabled && sourceKind(feed.source) === "file" && (normalizePath(feed.source) === file.path || normalizePath(feed.source) === oldPath)) {
+          void this.calendar.refreshFeed(feed);
+        }
+      }
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
       // The focus log changed (by hand or by sync): read its sessions again for statistics and reports
       const focusLog = this.store.focusLogPath;
@@ -208,6 +224,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       void this.ensureTasksLoaded().then(() => {
         this.focus.restore();
         this.updateStatusBar();
+        // Calendars after the tasks, so a board is shown before the feeds are read
+        void this.calendar.loadCache().then(() => this.refreshCalendars(false));
       });
       void this.adoptOpenViews();
     });
@@ -217,6 +235,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       window.setInterval(() => {
         void this.checkDayRollover();
         this.updateStatusBar();
+        this.refreshCalendarsIfDue(true);
       }, 60000)
     );
   }
@@ -269,6 +288,86 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.registerEvent(this.focus.on("change", () => this.updateStatusBar()));
     this.registerEvent(this.focus.on("tick", () => this.updateStatusBar()));
     this.registerInterval(window.setInterval(() => void this.focus.tick(), 1000));
+  }
+
+  /**
+   * The calendar store with its access to the network (Obsidian's `requestUrl`), the vault, the cache files in the
+   * plugin's folder and Obsidian's secret storage, and the refresh when the window becomes visible again
+   */
+  // @tg: implements:: [[openspec:calendar-events#Event cache]]
+  // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
+  // @tg: implements:: [[openspec:calendar-events#Events on phones]] {confidence: partial}
+  private setupCalendars() {
+    const adapter = this.app.vault.adapter as unknown as {
+      exists(p: string): Promise<boolean>;
+      read(p: string): Promise<string>;
+      write(p: string, data: string): Promise<void>;
+      remove(p: string): Promise<void>;
+      mkdir(p: string): Promise<void>;
+    };
+    const dir = normalizePath(`${this.manifest.dir ?? `${this.app.vault.configDir ?? ".obsidian"}/plugins/${this.manifest.id}`}/calendar-cache`);
+    const file = (id: string) => `${dir}/${id}.json`;
+    this.calendar = new CalendarStore({
+      feeds: () => this.settings.calendarFeeds,
+      fetch: async (url) => {
+        const res = await requestUrl({ url, method: "GET", throw: false });
+        return { status: res.status, text: res.status < 400 ? res.text : "" };
+      },
+      readVaultFile: async (path) => {
+        const f = this.app.vault.getAbstractFileByPath(normalizePath(path));
+        return f instanceof TFile ? this.app.vault.read(f) : null;
+      },
+      cache: {
+        read: async (id) => {
+          if (!(await adapter.exists(file(id)))) return null;
+          const v = JSON.parse(await adapter.read(file(id))) as CacheEntry;
+          return v && typeof v.text === "string" ? v : null;
+        },
+        write: async (id, entry) => {
+          if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
+          await adapter.write(file(id), JSON.stringify(entry));
+        },
+        remove: async (id) => {
+          if (await adapter.exists(file(id))) await adapter.remove(file(id));
+        },
+      },
+      secrets: () => this.secretStorage(),
+    });
+    // Back in the foreground (also the phone app): refresh when the last refresh is more than 30 minutes old
+    this.registerDomEvent(document, "visibilitychange", () => {
+      if (document.visibilityState === "visible") this.refreshCalendarsIfDue(false);
+    });
+  }
+
+  /** Obsidian's secret storage, from 1.11.4 on; null before */
+  // @tg: implements:: [[openspec:calendar-events#Feed URLs as secrets]]
+  secretStorage(): { get(name: string): string | null; set(name: string, value: string): void } | null {
+    const storage = (this.app as unknown as { secretStorage?: { getSecret(id: string): string | null; setSecret(id: string, v: string): void } }).secretStorage;
+    if (!requireApiVersion("1.11.4") || !storage) return null;
+    return { get: (name) => storage.getSecret(name), set: (name, value) => storage.setSecret(name, value) };
+  }
+
+  /** Refresh the feeds when the last refresh is 30 minutes old; with `viewOnly`, only while a Shixu view is open */
+  private refreshCalendarsIfDue(viewOnly: boolean) {
+    if (this.firstLoad === null || !this.settings.calendarFeeds.some((f) => f.enabled)) return;
+    if (viewOnly && this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU).length === 0) return;
+    if (Date.now() - this.calendar.lastRefresh < REFRESH_INTERVAL) return;
+    void this.refreshCalendars(false);
+  }
+
+  /**
+   * Refresh every enabled feed. A refresh the user asked for says that the calendars were refreshed or names the
+   * feeds that failed; one in the background shows no notice.
+   */
+  // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
+  // @tg: implements:: [[openspec:calendar-events#Feed errors]]
+  async refreshCalendars(manual: boolean): Promise<void> {
+    const failed = await this.calendar.refreshAll();
+    this.settingTab?.refreshCalendarStatus();
+    if (!manual) return;
+    if (!this.settings.calendarFeeds.some((f) => f.enabled)) new Notice(tr("calendar.noFeeds"));
+    else if (failed.length) new Notice(tr("calendar.refreshFailed", { names: failed.join(", ") }));
+    else new Notice(tr("calendar.refreshed"));
   }
 
   /** Show the status bar item again after its setting changed */
@@ -377,6 +476,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
         })();
       },
     });
+    add({ id: "refresh-calendars", name: tr("calendar.refreshCommand"), callback: () => void this.refreshCalendars(true) });
     // The commands added later: section, search and report commands, and those for the view and its selected task
     for (const command of obsidianCommands(this)) add(command);
   }
@@ -558,6 +658,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     settings.keepActivityLog = toRetention(loaded.keepActivityLog);
     settings.deletedTasksFile = typeof loaded.deletedTasksFile === "string" ? normalizeFilePath(loaded.deletedTasksFile) : "";
     settings.activityLogFile = typeof loaded.activityLogFile === "string" ? normalizeFilePath(loaded.activityLogFile) : "";
+    settings.calendarFeeds = normalizeFeeds(loaded.calendarFeeds);
+    settings.storeFeedUrlsAsSecrets = loaded.storeFeedUrlsAsSecrets === true;
+    settings.showEvents = loaded.showEvents !== false;
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));

@@ -20,6 +20,8 @@
   import { dayProgress } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
+  import EventLine from "../calendar/EventLine.svelte";
+  import { boardEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -30,6 +32,8 @@
     const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
     const monday = addDays(base, -((base.getDay() + 6) % 7));
     const hideDone = ctx.hideDone();
+    // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
+    const events = boardEvents(ctx, fmtDate(monday), fmtDate(addDays(monday, 6)));
     return Array.from({ length: 7 }, (_, i) => {
       const dateObj = addDays(monday, i);
       const d = fmtDate(dateObj);
@@ -47,6 +51,7 @@
         planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
+        events: events.get(d) ?? [],
       };
     });
   });
@@ -78,6 +83,7 @@
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
+      <EventLine {ctx} date={day.d} events={day.events} />
       <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
         {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
         <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />

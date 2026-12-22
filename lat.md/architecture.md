@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [search-query]
+openspec: [search-query, calendar-events]
 ---
 # Architecture
 
@@ -191,6 +191,16 @@ On a tick it ends a countdown or break that reached zero, or notices a missed en
 Code: [[src/focus/timer.ts#FocusTimer]], the status bar item [[src/focus/statusBar.ts#FocusStatusBar]], sound and notification in [[src/focus/effects.ts#defaultEffects]]; the chip `src/view/header/FocusChip.svelte` and the drawer's `src/view/task/FocusControls.svelte` read it through the view context.
 
 Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kept on the device]], [[decisions#One status bar item for Shixu]], [[decisions#Always ask after a missed end]], [[decisions#Only the header chip ticks]], [[openspec:focus-timer#Timer outside the view]], [[openspec:focus-timer#Timer kept per device]], [[openspec:focus-timer#Status bar item]].
+
+## Calendar store
+
+The plugin-owned store of calendar feeds: it fetches each feed with `requestUrl` (or reads its vault file), parses it, keeps a cache file per feed and tells the views when events change.
+
+The parsing is in `src/calendar/` ([[src/calendar/ics.ts#parseFeed]], [[src/calendar/ics.ts#occurrencesBetween]], time zones in [[src/calendar/zones.ts]]), the per-day placement in [[src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[src/main.ts#ShixuPlugin]]). Errors are kept per feed as translated texts without the address.
+
+Code: [[src/calendar/store.ts#CalendarStore]]; the view reads it as `ctx.calendar`.
+
+Realizes: [[decisions#Calendar events are not tasks]], [[decisions#Feeds are settings, events a disposable cache]], [[decisions#Parse feeds with ical.js]], [[decisions#Event times in the device's time zone]], [[decisions#Refresh without background work]], [[openspec:calendar-events#Refreshing feeds]], [[openspec:calendar-events#Event cache]], [[openspec:calendar-events#Feed errors]], [[openspec:calendar-events#Event times]].
 
 ## Localization
 

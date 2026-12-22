@@ -17,6 +17,7 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["update-list-figures", "Update list figures"],
   ["create-list-dashboard", "Create list dashboard"],
   ["copy-daily-report", "Copy daily report"],
+  ["refresh-calendars", "Refresh calendars"],
   ["open-unscheduled", "Open Unscheduled"],
   ["open-recurring", "Open Recurring"],
   ["open-memos", "Open Memos"],

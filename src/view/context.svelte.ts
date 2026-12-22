@@ -28,6 +28,8 @@ import type { Goal } from "../goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "../stats";
 import type { BlockMove } from "../planning";
 import type { WhatNowScreen } from "./whatnow/screen";
+import type { CalendarStore } from "../calendar/store";
+import type { DayEvent } from "../calendar/days";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -123,6 +125,12 @@ export class ShixuViewContext extends TaskHost {
   needScrollScheduleToNow = $state(false);
   planOffset = $state(0);
   scheduleOffset = $state(0);
+  /** Calendar feeds and their events (set by the plugin; null in tests that need none) */
+  calendar: CalendarStore | null = $state.raw(null);
+  /** The calendar event whose details are open, with the element it was opened from */
+  eventDetails: { event: DayEvent; anchor: HTMLElement } | null = $state.raw(null);
+  /** Day cards whose event line is expanded (by date; not saved) */
+  readonly expandedEventLines = new SvelteSet<string>();
   /** The open "Fit my day" preview of the Schedule board, or null */
   timetable: TimetablePreview | null = $state(null);
   /** The "What now?" screen while it is shown, a layer above the sidebar, the header and the board (see `whatnow/`) */

@@ -16,6 +16,8 @@
   import { dateDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { moveMonth } from "../header/actions";
+  import EventLine from "../calendar/EventLine.svelte";
+  import { boardEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
   // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}
@@ -99,12 +101,15 @@
       cells.push({ d, ds, doneN, openN, goalReached, level: doneN === 0 ? 0 : doneN === 1 ? 1 : doneN === 2 ? 2 : doneN <= 4 ? 3 : 4 });
     }
 
+    // Calendar events of the month: they add cards and lines to the stream, never anything to the calendar
+    // @tg: implements:: [[openspec:calendar-events#Events in My month]]
+    const events = ctx.monthOnlyDone ? new Map() : boardEvents(ctx, `${monthPrefix}01`, `${monthPrefix}${pad(daysInMonth)}`);
     // Feed: all dates this month with tasks + the selected day and the two days around it, keeping the context above and below continuous
     const selDateObj = parseDateOrToday(selected);
     const prevDs = fmtDate(addDays(selDateObj, -1));
     const nextDs = fmtDate(addDays(selDateObj, 1));
     const feed = cells
-      .filter((c) => byDay.has(c.ds) || c.ds === selected || c.ds === prevDs || c.ds === nextDs)
+      .filter((c) => byDay.has(c.ds) || (events.get(c.ds)?.length ?? 0) > 0 || c.ds === selected || c.ds === prevDs || c.ds === nextDs)
       .map(({ ds }) => {
         const dObj = parseDateOrToday(ds);
         const raw = byDay.get(ds) || [];
@@ -112,20 +117,19 @@
         const doneN = rows.filter((r) => r.task.status === "x").length;
         const openN = rows.filter((r) => r.task.status === " " && !isDayOffTask(r.task, dayOffTag)).length;
         const noMatches = !rows.length && (raw.length > 0 || hiddenDays.has(ds));
-        const badge =
-          doneN > 0
-            ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "")
-            : openN > 0
-              ? tr("view.badgeOpen", { openN })
-              : noMatches
-                ? tr("history.noMatches")
-                : tr("view.free");
+        const dayEvents = events.get(ds) ?? [];
+        const taskBadge =
+          doneN > 0 ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "") : openN > 0 ? tr("view.badgeOpen", { openN }) : "";
+        const eventBadge = dayEvents.length ? tr("calendar.eventCount", { count: dayEvents.length }) : "";
+        // @tg: implements:: [[openspec:planning-boards#My month day stream]]
+        const badge = [taskBadge, eventBadge].filter(Boolean).join(" · ") || (noMatches ? tr("history.noMatches") : tr("view.free"));
         return {
           ds,
           title: `${fmtMonthDay(dObj)} ${weekdayShort(dObj.getDay())}${ds === todayStr ? tr("common.todaySuffix") : ""}`,
           rows,
           badge,
           emptyText: noMatches ? tr("history.noMatches") : tr("view.noTasksOnThisDay"),
+          events: dayEvents,
         };
       });
 
@@ -211,8 +215,9 @@
           <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} onMore={onMenu} />
         </div>
+        <EventLine {ctx} date={day.ds} events={day.events} />
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={day.emptyText} />
+          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={day.events.length ? "" : day.emptyText} />
         </div>
       </div>
     {/each}

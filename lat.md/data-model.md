@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows]
+openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows, calendar-events]
 ---
 # Data model
 
@@ -403,6 +403,26 @@ The next occurrence of a repeating task keeps the estimate and starts with no sp
 - defines:: [[openspec:task-detail#Time in the drawer]]
 - defines:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
 - defines:: [[openspec:planning-boards#Planned time of a day]]
+
+## Calendar feed
+
+A calendar the user subscribed to in the settings: a name, a source (an `https`, `http` or `webcal` address, or a `.ics` file in the vault), a color and an "Enabled" switch, saved in `calendarFeeds`.
+
+An address may be kept in Obsidian's secret storage instead, under the secret name `shixu-calendar-<id>` ([[decisions#Feed addresses where the user chooses]]). Code: [[src/calendar/feeds.ts#CalendarFeed]], [[src/calendar/feeds.ts#sourceKind]].
+
+- defines:: [[openspec:calendar-events#Calendar feeds]]
+- defines:: [[openspec:calendar-events#Feed sources]]
+
+### Calendar event
+
+One occurrence of a feed's event on one day, read-only: title, location, description, start and end or an all-day range, shown on the planning boards in the feed's color but never a task.
+
+A recurring event yields one occurrence per day it happens; an event that spans days appears on each with its part of the time ("until 01:00") or as all-day for the days in between ([[src/calendar/days.ts#eventsOnDay]]). Events whose identifier ends in `@shixu-tasks` are the plugin's own export and are skipped. See [[decisions#Calendar events are not tasks]].
+
+- defines:: [[openspec:calendar-events#Events on a day]]
+- defines:: [[openspec:calendar-events#Recurring events]]
+- defines:: [[openspec:calendar-events#Events from the plugin's own export]]
+- defines:: [[openspec:calendar-events#Events are not tasks]]
 
 ## Focus session
 
