@@ -1,7 +1,7 @@
 // Left navigation sidebar: helpers shared by its components (counts, collapsed groups, width, keeping an entry in place)
 import { today } from "../../parser/dates";
 import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
-import { isUnscheduled, taskCoversDate } from "../../store";
+import { isUnscheduled, planDate, taskCoversDate } from "../../store";
 import type { Section } from "../sections";
 import type { ShixuViewContext } from "../context.svelte";
 import { waitingCount } from "../task/waiting";
@@ -96,7 +96,7 @@ export function sectionCount(ctx: ShixuViewContext, key: Section): number | null
     case "unscheduled":
       return each(isUnscheduled);
     case "day":
-      return each((t) => (taskCoversDate(t, now) || !!(t.due && t.due < now)) && ctx.store.deps.isActionable(t));
+      return each((t) => (taskCoversDate(t, now) || (planDate(t) ?? now) < now) && ctx.store.deps.isActionable(t));
     case "recurring":
       return each((t) => !!t.repeat);
     case "waiting":

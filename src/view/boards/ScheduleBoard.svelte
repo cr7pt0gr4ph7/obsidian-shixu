@@ -4,7 +4,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { AddTaskModal } from "../modals/addTask";
-  import { taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
+  import { planDate, taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -63,7 +63,7 @@
       for (const t of l.tasks) {
         if (hideDone && t.status !== " ") continue;
         if (!matchesQuery(ctx, t, l.name, false)) continue;
-        const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
+        const matchDay = taskCoversDate(t, dStr) || (isToday && (planDate(t) ?? dStr) < dStr && t.status === " ");
         if (!matchDay) continue;
         // While a preview plans a task again, its proposed time is shown only as its block
         if (t.time && !proposal?.planned.has(t.id)) {

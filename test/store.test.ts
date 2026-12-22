@@ -469,12 +469,12 @@ describe("TaskStore moveToNewTask", () => {
 
   // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a subtask to a new task]]
   it("inserts a copy of the parent with the subtask right after its task", async () => {
-    const { store, written, id } = setup("- [ ] p #work [重要::是] 📅 2026-12-05 ^blk\n  > note\n  - [ ] a\n  - [ ] b\n    - [ ] b1\n- [ ] q\n");
+    const { store, written, id } = setup("- [ ] p #work [重要::是] 📅 2026-12-05 🗓️ 2026-12-09 ^blk\n  > note\n  - [ ] a\n  - [ ] b\n    - [ ] b1\n- [ ] q\n");
     const newId = await store.moveToNewTask(id("b"));
     expect(newId).toBeTruthy();
     expect(store.lists[0].tasks.map((t) => t.title)).toEqual(["p", "p", "q"]);
     const n = store.find(newId!)!.task;
-    expect(n).toMatchObject({ important: true, due: "2026-12-05", tags: ["work"], note: ["note"] });
+    expect(n).toMatchObject({ important: true, due: "2026-12-05", deadline: "2026-12-09", tags: ["work"], note: ["note"] });
     expect(n.blockId).toBeUndefined();
     expect(n.children.map((c) => c.title)).toEqual(["b"]);
     expect(n.children[0].children.map((c) => c.title)).toEqual(["b1"]);
@@ -569,11 +569,11 @@ describe("date emoji 📅 / ⏳: both are recognized, the selected one takes pre
     expect(serializeTask(line)).toBe("- [ ] D ⏳ 2026-12-10");
   });
 
-  it("prefers the selected emoji when both are present", () => {
+  it("prefers the selected emoji when both are present, and reads 📅 beside ⏳ as the deadline", () => {
     setDayEmoji("⏳");
     const line = parse("- [ ] E 🛫 2026-12-08 📅 2026-12-12 ⏳ 2026-12-10");
-    expect(line).toMatchObject({ startDate: "2026-12-08", due: "2026-12-10", title: "E 📅 2026-12-12" });
-    expect(serializeTask(line)).toBe("- [ ] E 📅 2026-12-12 🛫 2026-12-08 ⏳ 2026-12-10");
+    expect(line).toMatchObject({ startDate: "2026-12-08", due: "2026-12-10", deadline: "2026-12-12", title: "E" });
+    expect(serializeTask(line)).toBe("- [ ] E 🛫 2026-12-08 ⏳ 2026-12-10 🗓️ 2026-12-12");
   });
 
   it("ends non-standard repeat rules at ⏳", () => {

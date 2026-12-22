@@ -615,7 +615,7 @@ describe("task detail", () => {
       await open(h, "a");
       const card = h.$(".sx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
-      expect(h.$$(".sx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Time", "Repeat"]);
+      expect(h.$$(".sx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Deadline", "Time", "Repeat"]);
       expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
@@ -1473,5 +1473,52 @@ describe("task detail", () => {
       await open(h, "a");
       expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
+  });
+});
+
+describe("deadline input", () => {
+  const boot = (content: string, now = "2026-12-05") => setup({ files: { Home: content }, now: `${now}T10:00`, settings: { ...ALL, autoPostpone: false } });
+
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Set a deadline]]
+  it("saves a deadline entered in Deadline", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-08");
+    await open(h, "Report");
+    await h.change(field(h, "deadline"), "2026-12-11");
+    expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Deadline on an undated task]]
+  it("gives an undated task only a deadline", async () => {
+    const h = await boot("- [ ] Tax return");
+    await open(h, "Tax return");
+    await h.change(field(h, "deadline"), "2026-12-31");
+    expect(h.lines("Home")).toEqual(["- [ ] Tax return 🗓️ 2026-12-31"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Remove the deadline]]
+  it("removes the deadline when the input is emptied", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11");
+    await open(h, "Report");
+    expect(field(h, "deadline").value).toBe("2026-12-11");
+    await h.change(field(h, "deadline"), "");
+    expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-08"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Clear keeps the deadline]]
+  it("keeps the deadline when the dates are cleared", async () => {
+    const h = await boot("- [ ] Report 🛫 2026-12-07 📅 2026-12-08 🗓️ 2026-12-11");
+    await open(h, "Report");
+    await h.click(h.button("Clear", d(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Report 🗓️ 2026-12-11"]);
+    expect(h.queryByText(".sx-detail-quick button", "Clear", d(h))).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Quick date button on a deadline-only task]]
+  it("gives a deadline-only task a date from a quick date button", async () => {
+    const h = await boot("- [ ] Tax return 🗓️ 2026-12-31");
+    await open(h, "Tax return");
+    expect(h.queryByText(".sx-detail-quick button", "Clear", d(h))).toBeNull();
+    await h.click(h.button("Tomorrow", d(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-06 🗓️ 2026-12-31"]);
   });
 });

@@ -162,8 +162,9 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       const caps = [...m(h).querySelectorAll(".sx-add-date-grid .sx-add-field-cap")].map((c) => text(c));
-      expect(caps).toHaveLength(3);
-      expect(dates(h)).toHaveLength(2);
+      // Start date, due date, deadline and time
+      expect(caps).toHaveLength(4);
+      expect(dates(h)).toHaveLength(3);
       expect(m(h).querySelector(".sx-add-date-grid input[type=time]")).not.toBeNull();
       expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
     });
@@ -203,7 +204,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Work: "red" } } });
       await openDialog(h);
       expect(presets(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Today", "Tomorrow", "In 2 days", "Next Monday", "No date"]);
-      expect(dates(h)).toHaveLength(2);
+      expect(dates(h)).toHaveLength(3);
       expect(m(h).querySelector("input[type=time]")).not.toBeNull();
       expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
       expect([...(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
@@ -923,5 +924,49 @@ describe("new task dialog", () => {
         expect(tasksOf(h, "Errands")).toEqual(["- [ ] one #out 📅 2026-12-18", "- [ ] two #out 📅 2026-12-18"]);
       });
     });
+  });
+});
+
+describe("deadline in the dialog", () => {
+  const deadline = (h: Harness) => m(h).querySelector(".sx-field-deadline") as HTMLInputElement;
+  async function create(h: Harness, t: string, preset: string | null, dl: string) {
+    await openDialog(h);
+    await h.type(title(h), t);
+    if (preset) await h.click(presets(h).find((p) => text(p.querySelector(".sx-pill-label")) === preset)!);
+    await h.change(deadline(h), dl);
+    await h.click(h.button("Create task", m(h)));
+  }
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Deadline in the dialog#Date and deadline]]
+  it("creates the task with its date and the deadline", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await openDialog(h);
+    expect(deadline(h).value).toBe("");
+    h.modal.close();
+    await create(h, "Report", "Tomorrow", "2026-12-11");
+    expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-06 🗓️ 2026-12-11"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Deadline in the dialog#Deadline without a date]]
+  it("creates a deadline-only task with No date", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await create(h, "Tax return", "No date", "2026-12-31");
+    expect(h.lines("Home")).toEqual(["- [ ] Tax return 🗓️ 2026-12-31"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Deadline in the dialog#Deadline typed in the title]]
+  it("prefers a deadline typed in the title", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await create(h, "Report due friday", null, "2026-12-31");
+    expect(h.store.list("Home")!.tasks[0]).toMatchObject({ title: "Report", deadline: "2026-12-11" });
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Deadline in the dialog]]
+  it("keeps the deadline when a date preset is picked", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await openDialog(h);
+    await h.change(deadline(h), "2026-12-11");
+    for (const p of presets(h)) await h.click(p);
+    expect(deadline(h).value).toBe("2026-12-11");
   });
 });

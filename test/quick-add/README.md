@@ -62,6 +62,7 @@ are rejected.
 | --- | --- |
 | `title` | the input, trimmed (nothing was removed, or only keywords were typed) |
 | `due` | none; otherwise `YYYY-MM-DD` |
+| `deadline` | none; otherwise `YYYY-MM-DD` |
 | `time` | none; otherwise `"HH:MM"` (quote it) |
 | `repeat` | none; otherwise the rule, e.g. `every 2 weeks` |
 | `important`, `urgent` | `false` |

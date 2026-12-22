@@ -1066,6 +1066,7 @@ $task-two-rows-max: 480px;
 .sx-root .sx-task-list,
 .sx-root .sx-meta-rep,
 .sx-root .sx-meta-due,
+.sx-root .sx-meta-deadline,
 .sx-root .sx-done-head,
 .sx-root .sx-sub-done-toggle {
   font-size: 10.5px;
@@ -1087,6 +1088,19 @@ $task-two-rows-max: 480px;
 
 .sx-root .sx-meta-od {
   color: rgba(217, 119, 6, 0.62);
+}
+
+// The deadline mark ("Due Fri"): amber shortly before the deadline, red once it has passed
+.sx-root .sx-meta-deadline.is-warn {
+  color: rgba(217, 119, 6, 0.85);
+  opacity: 1;
+  font-weight: 500;
+}
+
+.sx-root .sx-meta-deadline.is-overdue {
+  color: rgba(220, 38, 38, 0.72);
+  opacity: 1;
+  font-weight: 500;
 }
 
 // Spent time and estimate (`1h30m / 2h`), highlighted when more is spent than estimated

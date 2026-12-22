@@ -49,6 +49,8 @@ In the timeline, an empty hour gives its day and hour, the empty part of a day's
 
 The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
 
+A deadline typed in the text (`due friday`, `周五前`) is the task's deadline and leaves the place's date in place: `Report due friday` on Monday's card is dated Monday with the deadline on Friday. In the "New task" dialog it wins over the "Deadline" input, which the date presets don't change.
+
 Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its default date when neither the text nor the place gives one and the place is not "Unscheduled", and its default tags, combined ignoring case. The "New task" dialog fills them into its fields, where the user can remove them, and takes out what it filled in when another list is chosen; elsewhere [[src/store.ts#TaskStore#addTask]] applies them. They act once, on new top-level tasks: moving, subtasks, next occurrences, imports and lines typed into the file get none.
 
 - defines:: [[openspec:main-view#Context defaults for new tasks]]
@@ -58,6 +60,8 @@ Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its d
 - defines:: [[openspec:new-task-dialog#List defaults in the dialog]]
 - defines:: [[openspec:task-operations#Adding a task]]
 - defines:: [[openspec:task-operations#List defaults apply to new top-level tasks only]]
+- defines:: [[openspec:quick-add-parsing#Deadlines]]
+- defines:: [[openspec:new-task-dialog#Deadline in the dialog]]
 
 ## Editing a task
 
@@ -72,15 +76,20 @@ Date and time inputs save only when they are left, so a half-typed date is never
 
 Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
 
+The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline.
+
 Completing or failing the task of a running focus session ends the session and adds its time to the task in the same step; deleting it keeps the session in the focus log only.
 
 - defines:: [[openspec:task-operations#Completing, failing and reopening]]
 - defines:: [[openspec:task-operations#Next occurrence of repeating tasks]]
+- defines:: [[openspec:task-operations#Deadline of the next occurrence]]
 - defines:: [[openspec:focus-timer#Closing or deleting the focused task]]
 
 ## Rescheduling
 
 Giving a task another date: from the task menu, the drawer's quick date buttons, a drop on a day, a task of a day, a calendar day or an hour slot, or a batch action. Moving later adds to the postponed counter; moving earlier resets it.
+
+None of them moves a [[data-model#Task dates#Deadline]], also when the new date is after it. A deadline-only task gets the day as its date and keeps its deadline; as for any first date, this is no postponement.
 
 Every one of them removes a [[data-model#Task dates#Proposed time]] together with its mark; a chosen time stays. A drop on an hour slot sets a time of the user's choice, so it keeps the time it sets and only drops the mark.
 
@@ -88,6 +97,8 @@ Every one of them removes a [[data-model#Task dates#Proposed time]] together wit
 - defines:: [[openspec:task-operations#Proposed times belong to their day]]
 - defines:: [[openspec:task-detail#Quick date buttons]]
 - defines:: [[openspec:planning-boards#Schedule interactions]]
+- defines:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
+- defines:: [[openspec:task-operations#Planning a deadline-only task]]
 
 "This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[src/parser/dates.ts#nextSaturday]], so they always pick the same day.
 
@@ -102,6 +113,8 @@ When the lists first load after Obsidian starts and when the day changes, every 
 Shelved, blocked and waiting tasks keep their date: a task that could not be done collects no postponed days for it ([[decisions#Blocked and waiting tasks keep their date]]).
 
 Day-off tasks keep their dates, and days off are not added to a moved task's counter ([[decisions#Days off are not postponed days]]).
+
+Only the date moves: a task keeps its deadline, also once the date passes it, and a deadline-only task is never moved.
 
 It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step, but it is logged, and "Revert" on its entry sets the dates back after turning the setting off ([[decisions#Reverting auto-postpone turns it off]]). A proposed time of a moved task is removed with its mark, also outside the undo history, since the user did not choose it; a chosen time stays. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 

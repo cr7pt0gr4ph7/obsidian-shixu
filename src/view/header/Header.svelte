@@ -34,6 +34,7 @@
     hasTaskGroups,
     toggleGroupTasks,
     toggleRowTags,
+    toggleDeadlineOnly,
     toggleRowLists,
     rowsShowLists,
   } from "./actions";
@@ -62,6 +63,7 @@
       hideDone: ctx.hideDone(),
       groupTasks: ctx.groupTasks(),
       showTags: ctx.showRowTags(),
+      showDeadlineOnly: ctx.store.getSettings().showDeadlineOnly === true,
       showLists: ctx.showRowLists(),
       canUndo: ctx.store.canUndo,
     };
@@ -374,6 +376,17 @@
         onclick={() => void toggleRowTags(ctx)}
         {@attach icon("tag")}
       ></button>
+      {#if ctx.section === "unscheduled"}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button
+          class="sx-btn sx-deadline-only-btn"
+          class:is-on={info.showDeadlineOnly}
+          {@attach tooltip(info.showDeadlineOnly ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly"))}
+          aria-pressed={info.showDeadlineOnly}
+          onclick={() => void toggleDeadlineOnly(ctx)}
+          {@attach icon("calendar-clock")}
+        ></button>
+      {/if}
       {#if rowsShowLists(ctx)}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button

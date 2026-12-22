@@ -116,6 +116,7 @@ describe("settings", () => {
         "Mark goals as neglected after",
         "Default sort order",
         "Auto-postpone overdue tasks",
+        "Warn before a deadline",
         "Show usage hints",
       ]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
@@ -2474,5 +2475,46 @@ describe("history settings", () => {
     await h.store.toggle(h.store.lists[0].tasks[0].id);
     await flush(h);
     expect(h.vault.text("Shixu/Log.md")).toContain('complete "a"');
+  });
+});
+
+describe("deadline settings", () => {
+  // @tg: verifies:: [[openspec:settings#Deadline warning setting#Default]]
+  it("warns 2 days before a deadline in a new installation", async () => {
+    const h = await setup({ files: {}, rawData: undefined, open: false });
+    const t = settingsTab(h);
+    expect(t.input("Warn before a deadline").value).toBe("2");
+    expect(section(t.el, "General")).toContain("Warn before a deadline");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Deadline warning setting#Change the warning]]
+  it("highlights a deadline in the open view after the warning is raised", async () => {
+    const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-05 🗓️ 2026-12-10" }, settings: { defaultSection: "all" } });
+    const mark = () => h.$(".sx-meta-deadline", h.row("Report"))!;
+    expect(mark().classList).not.toContain("is-warn");
+    const t = settingsTab(h);
+    await h.change(t.input("Warn before a deadline"), "5");
+    expect(h.saved.deadlineWarnDays).toBe(5);
+    expect(mark().classList).toContain("is-warn");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Deadline warning setting#Invalid input]]
+  it("ignores input that is not a whole number from 0 to 30", async () => {
+    const h = await setup({ files: { Home: "" } });
+    const t = settingsTab(h);
+    for (const v of ["-1", "abc", "31", "1.5"]) {
+      await h.change(t.input("Warn before a deadline"), v);
+      expect(t.input("Warn before a deadline").value).toBe("2");
+    }
+    expect(h.saved.deadlineWarnDays ?? 2).toBe(2);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Date emoji hint for deadlines#Hint shown]]
+  it("names 🗓️ and recommends ⏳ for the Tasks plugin in the Date emoji description", async () => {
+    const h = await setup({ files: { Home: "" } });
+    const t = settingsTab(h);
+    const desc = text(t.setting("Date emoji").querySelector(".setting-item-description"));
+    expect(desc).toContain("🗓️");
+    expect(desc).toContain("⏳ Scheduled date if your vault also uses the Tasks plugin");
   });
 });

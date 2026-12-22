@@ -22,6 +22,7 @@ import {
   toPlatformChoice,
   toRestDays,
   validNeglectDays,
+  validDeadlineWarnDays,
   type StatusBarClick,
 } from "./settings";
 import { FocusTimer, type FocusState } from "./focus/timer";
@@ -476,6 +477,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
     settings.goalNames = Object.assign({}, loaded.goalNames || DEFAULT_SETTINGS.goalNames);
     settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
+    settings.deadlineWarnDays = validDeadlineWarnDays(loaded.deadlineWarnDays);
+    settings.showDeadlineOnly = loaded.showDeadlineOnly === true;
     settings.emojiShorthands = loaded.emojiShorthands === true;
     settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = loaded.groupTasks === true;

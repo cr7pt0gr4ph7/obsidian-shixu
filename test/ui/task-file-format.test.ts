@@ -1085,3 +1085,90 @@ describe("task file format", () => {
     });
   });
 });
+
+describe("deadlines in task lines", () => {
+  /** Read `content` and save it through the view (completing a filler task); the task lines without the filler */
+  async function roundTrip(content: string, settings: SetupOptions["settings"] = {}) {
+    const h = await boot(`${content}\n- [ ] ${FILLER}`, { settings });
+    await h.click(h.$(".sx-circle", h.row(FILLER))!);
+    return { h, lines: h.lines("Home").filter((l) => !l.includes(FILLER)) };
+  }
+  const first = (h: Harness): TaskNode => h.store.list("Home")!.tasks[0];
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Deadline only]]
+  it("reads and writes a deadline without a date", async () => {
+    const { h, lines } = await roundTrip("- [ ] Tax return 🗓️ 2026-12-31");
+    expect(first(h)).toMatchObject({ title: "Tax return", due: null, deadline: "2026-12-31" });
+    expect(lines).toEqual(["- [ ] Tax return 🗓️ 2026-12-31"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Without the variation selector]]
+  it("reads 🗓 without the variation selector and space, and writes 🗓️ with a space", async () => {
+    const { h, lines } = await roundTrip("- [ ] a \u{1F5D3}2026-12-31");
+    expect(first(h).deadline).toBe("2026-12-31");
+    expect(lines).toEqual(["- [ ] a 🗓️ 2026-12-31"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Deadline with the scheduled emoji]]
+  it("writes the date with ⏳ before the deadline when ⏳ is selected", async () => {
+    const { lines } = await roundTrip("- [ ] a ⏳ 2026-12-08 🗓️ 2026-12-11", { dayEmoji: "⏳" });
+    expect(lines).toEqual(["- [ ] a ⏳ 2026-12-08 🗓️ 2026-12-11"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Deadline with the due emoji]]
+  it("writes the date with 📅 before the deadline when 📅 is selected", async () => {
+    const { lines } = await roundTrip("- [ ] a ⏳ 2026-12-08 🗓️ 2026-12-11");
+    expect(lines).toEqual(["- [ ] a 📅 2026-12-08 🗓️ 2026-12-11"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#No space after date emojis]]
+  it("follows Space after date emojis", async () => {
+    const { lines } = await roundTrip("- [ ] a 🗓️ 2026-12-11", { insertSpaceAfterDateEmoji: false });
+    expect(lines).toEqual(["- [ ] a 🗓️2026-12-11"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Completed task keeps its deadline]]
+  it("keeps the deadline of a completed task", async () => {
+    const { lines } = await roundTrip("- [x] a 📅 2026-12-08 🗓️ 2026-12-11 ✅ 2026-12-09");
+    expect(lines).toEqual(["- [x] a 📅 2026-12-08 🗓️ 2026-12-11 ✅ 2026-12-09"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute]]
+  it("keeps a second deadline in the title and reads deadlines of subtasks", async () => {
+    const { h, lines } = await roundTrip("- [ ] a 🗓️ 2026-12-11 🗓️ 2026-12-12\n  - [ ] s 🗓️ 2026-12-10");
+    expect(first(h)).toMatchObject({ title: "a 🗓️ 2026-12-12", deadline: "2026-12-11" });
+    expect(first(h).children[0].deadline).toBe("2026-12-10");
+    expect(lines).toEqual(["- [ ] a 🗓️ 2026-12-12 🗓️ 2026-12-11", "  - [ ] s 🗓️ 2026-12-10"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Date and deadline]]
+  it("reads a date and a deadline", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11");
+    expect(first(h)).toMatchObject({ title: "Report", due: "2026-12-08", deadline: "2026-12-11" });
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Due emoji beside the scheduled emoji]]
+  it("reads 📅 beside ⏳ as the deadline when ⏳ is selected and writes it as 🗓️", async () => {
+    const { h, lines } = await roundTrip("- [ ] a ⏳ 2026-12-02 📅 2026-12-04", { dayEmoji: "⏳" });
+    expect(first(h)).toMatchObject({ title: "a", due: "2026-12-02", deadline: "2026-12-04" });
+    expect(lines).toEqual(["- [ ] a ⏳ 2026-12-02 🗓️ 2026-12-04"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Due emoji beside the scheduled emoji and a deadline]]
+  it("keeps 📅 in the title when the line also has a 🗓️ deadline", async () => {
+    const h = await boot("- [ ] a ⏳ 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04", { settings: { dayEmoji: "⏳" } });
+    expect(first(h)).toMatchObject({ title: "a 📅 2026-12-03", due: "2026-12-02", deadline: "2026-12-04" });
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Both emojis present]]
+  it("keeps ⏳ in the title beside 📅 when 📅 is selected, without a deadline", async () => {
+    const h = await boot("- [ ] a 📅 2026-12-01 ⏳ 2026-12-02");
+    expect(first(h)).toMatchObject({ title: "a ⏳ 2026-12-02", due: "2026-12-01", deadline: null });
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Deadline after the date]]
+  it("writes the deadline after the date and before the time", async () => {
+    const { lines } = await roundTrip("- [ ] t 🗓️ 2026-12-11 ⏰ 10:00 📅 2026-12-08");
+    expect(lines).toEqual(["- [ ] t 📅 2026-12-08 🗓️ 2026-12-11 ⏰ 10:00"]);
+  });
+});

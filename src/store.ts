@@ -27,7 +27,10 @@ export interface TaskNode {
   status: TaskStatus;
   createdAt: string | null;
   startDate: string | null;
+  /** The date: the day the task is planned for (`📅` or `⏳`, by the date emoji setting) */
   due: string | null;
+  /** The deadline (`🗓️`): the day the task must be done by; only editing it moves it */
+  deadline: string | null;
   time: string | null;
   repeat: string | null;
   important: boolean;
@@ -97,6 +100,7 @@ export interface ListPropertyChanges {
 export interface AddTaskDefaults {
   startDate?: string | null;
   due?: string | null;
+  deadline?: string | null;
   time?: string | null;
   repeat?: string | null;
   important?: boolean;
@@ -312,6 +316,16 @@ export function getFieldNames(): FieldNames {
 /** Date emojis that can be selected for writing (see `DayEmoji`) */
 export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
 
+/** The deadline emoji, written with the variation selector (Dataview reads it with and without) */
+export const EMOJI_DEADLINE = "\u{1F5D3}\uFE0F";
+/** A `🗓️` date in a task line, with or without the variation selector and the space */
+const DEADLINE_RE = /\u{1F5D3}\uFE0F?\s*(\d{4}-\d{1,2}-\d{1,2})/u;
+/** `YYYY-M-D` as `YYYY-MM-DD` */
+const normDate = (d: string) => {
+  const p = d.split("-");
+  return `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
+};
+
 let dayEmoji: DayEmoji = "📅";
 
 /** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */
@@ -365,6 +379,7 @@ export function blankNode(): TaskNode {
     createdAt: null,
     startDate: null,
     due: null,
+    deadline: null,
     time: null,
     repeat: null,
     important: false,
@@ -563,6 +578,10 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 // @tg: implements:: [[openspec:task-file-format#Time fields]] {confidence: partial}
 // @tg: implements:: [[decisions#Time fields as inline fields]]
 // @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
+// @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
+// @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
+// @tg: implements:: [[decisions#Deadline as a second date with its own emoji]]
+// @tg: implements:: [[decisions#Due emoji beside the scheduled emoji is the deadline]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -638,14 +657,29 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(sm[0], "");
   }
 
+  // The deadline: the first `🗓️` date (with or without the variation selector); a second one stays in the title
+  const dlm = DEADLINE_RE.exec(rest);
+  if (dlm) {
+    node.deadline = normDate(dlm[1]);
+    rest = rest.replace(dlm[0], "");
+  }
+
   // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
   const dateRe = (e: string) => new RegExp(`${e}\\s*(\\d{4}-\\d{1,2}-\\d{1,2})`, "u");
   const otherEmoji = DAY_EMOJIS.find((e) => e !== dayEmoji)!;
-  const dm = dateRe(dayEmoji).exec(rest) || dateRe(otherEmoji).exec(rest);
+  const selected = dateRe(dayEmoji).exec(rest);
+  const dm = selected || dateRe(otherEmoji).exec(rest);
   if (dm) {
-    const p = dm[1].split("-");
-    node.due = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
+    node.due = normDate(dm[1]);
     rest = rest.replace(dm[0], "");
+  }
+  // With `⏳` selected, a `📅` beside the `⏳` date is the deadline the Tasks plugin wrote in place of `🗓️`
+  if (selected && dayEmoji === "⏳" && !node.deadline) {
+    const due = dateRe("📅").exec(rest);
+    if (due) {
+      node.deadline = normDate(due[1]);
+      rest = rest.replace(due[0], "");
+    }
   }
 
   const tm = /⏰\s*(\d{1,2}:\d{2})/.exec(rest);
@@ -662,7 +696,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(rmStd[0], "");
   } else {
     // A custom rule runs up to the next attribute marker or tag; the tag stays in the line to be read as a tag
-    const rmFallback = /🔁\s*([^📅⏳🛫⏰✅❌⛔[]+)/u.exec(rest);
+    const rmFallback = /🔁\s*([^📅⏳🗓🛫⏰✅❌⛔[]+)/u.exec(rest);
     if (rmFallback) {
       const tagAt = firstTagIndex(rmFallback[1]);
       const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
@@ -843,6 +877,8 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
 // @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
 // @tg: implements:: [[openspec:task-links#Links among subtasks]]
+// @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
+// @tg: implements:: [[decisions#The date follows the date emoji next to a deadline]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
   // Links before all subtasks fit on the task line; as soon as one follows a subtask, each is a line of its own
@@ -857,6 +893,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.createdAt) s += date("➕", t.createdAt);
   if (t.startDate) s += date("🛫", t.startDate);
   if (t.due) s += date(dayEmoji, t.due);
+  if (t.deadline) s += date(EMOJI_DEADLINE, t.deadline);
   if (t.time) s += date("⏰", t.time);
   if (t.repeat) s += ` 🔁 ${t.repeat}`;
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
@@ -1364,6 +1401,28 @@ interface ListFile {
   name: string;
 }
 
+/** Whether a task has a deadline but neither a date nor a start date: it is placed by its deadline */
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
+export function isDeadlineOnly(t: TaskNode): boolean {
+  return !t.due && !t.startDate && !!t.deadline;
+}
+
+/**
+ * The day a task is planned by, for placing, sorting, filtering and counting it: its date, else the deadline of a
+ * deadline-only task. The deadline of a task with a date or a start date never counts here.
+ */
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
+// @tg: implements:: [[decisions#Deadline-only tasks sit on their deadline]]
+export function planDate(t: TaskNode): string | null {
+  return t.due || (t.startDate ? null : t.deadline || null);
+}
+
+/** Whether an open task's deadline is before `now`: it is overdue whatever its date is */
+// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
+export function deadlinePassed(t: TaskNode, now = today()): boolean {
+  return t.status === " " && !!t.deadline && t.deadline < now;
+}
+
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
 // @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
@@ -1372,6 +1431,7 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   }
   if (t.due) return t.due === dateStr;
   if (t.startDate) return t.startDate === dateStr;
+  if (t.deadline) return t.deadline === dateStr;
   return false;
 }
 
@@ -1416,17 +1476,19 @@ export function postponedDays(from: string, now: string, daysOff: Set<string>): 
   return count;
 }
 
-/** Whether a task is unscheduled: it has neither a date (📅/⏳) nor a start date (🛫) */
+/** Whether a task is unscheduled: it has neither a date (📅/⏳), a start date (🛫) nor a deadline (🗓️) */
 // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
 // @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
+// @tg: implements:: [[openspec:sidebar#Section counts]]
 export function isUnscheduled(t: TaskNode): boolean {
-  return !t.due && !t.startDate;
+  return !t.due && !t.startDate && !t.deadline;
 }
 
 export function priorityOf(t: TaskNode): number {
   return (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
 }
 
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMode = "smart"): T[] {
   if (mode === "manual") {
     return [...rows].sort((a, b) => {
@@ -1439,7 +1501,7 @@ export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMod
     const ta = a.task, tb = b.task;
     const sa = ta.status === " " ? 0 : 1, sb = tb.status === " " ? 0 : 1;
     if (sa !== sb) return sa - sb;
-    const da = ta.due || "9999-12-31", db = tb.due || "9999-12-31";
+    const da = planDate(ta) || "9999-12-31", db = planDate(tb) || "9999-12-31";
     const pa = priorityOf(ta), pb = priorityOf(tb);
     if (mode === "time") {
       if (da !== db) return da.localeCompare(db);
@@ -1563,7 +1625,7 @@ function rescheduleTask(t: TaskNode, dateStr: string) {
 
 /** A title taken as it is, in the shape of `parseSmartInput`'s result */
 function literalInput(title: string) {
-  return { title: title.trim(), due: null, time: null, repeat: null, important: false, urgent: false, tags: [] as string[] };
+  return { title: title.trim(), due: null, deadline: null as string | null, time: null, repeat: null, important: false, urgent: false, tags: [] as string[] };
 }
 
 /**
@@ -1571,6 +1633,7 @@ function literalInput(title: string) {
  * date or moving it to today or earlier resets the counter
  */
 // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
+// @tg: implements:: [[openspec:task-operations#Planning a deadline-only task]]
 function countPostponed(t: TaskNode, due: string | null) {
   if (due === t.due) return;
   if (!due) {
@@ -2512,6 +2575,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   // @tg: implements:: [[decisions#Blocked and waiting tasks keep their date]]
   // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
+  // @tg: implements:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
   async applyAutoPostpone(): Promise<number> {
     this.releaseHolds();
     const now = today();
@@ -2952,6 +3016,7 @@ export class TaskStore extends Events {
       createdAt: this.createdDate(),
       startDate: finalStart,
       due: finalDue,
+      deadline: p.deadline ?? defaults?.deadline ?? null,
       time: p.time ?? defaults?.time ?? null,
       repeat: p.repeat ?? defaults?.repeat ?? null,
       important: p.important || !!defaults?.important,
@@ -2970,6 +3035,7 @@ export class TaskStore extends Events {
         status: sub.done ? "x" : " ",
         createdAt: node.createdAt,
         due: sp.due,
+        deadline: sp.deadline ?? null,
         time: sp.time,
         repeat: sp.repeat,
         important: sp.important,
@@ -2994,6 +3060,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Editing a task]]
   // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
   // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
+  // @tg: implements:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
   async update(id: string, patch: Partial<TaskNode>, emit = true) {
     this.releaseHolds();
     const hit = this.find(id);
@@ -3511,6 +3578,7 @@ export class TaskStore extends Events {
       createdAt: this.createdDate(),
       startDate: parent.startDate,
       due: parent.due,
+      deadline: parent.deadline,
       time: parent.time,
       repeat: parent.repeat,
       important: parent.important,
@@ -3898,14 +3966,25 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Next occurrence of repeating tasks]]
   // @tg: implements:: [[openspec:task-operations#Next occurrence keeps goals]]
   // @tg: implements:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
+  // @tg: implements:: [[openspec:task-operations#Deadline of the next occurrence]]
+  // @tg: implements:: [[decisions#Repeats keep the distance to the deadline]]
   private spawnNextRepeatIfNeeded(list: ListInfo, t: TaskNode): string | null {
     if (!t.repeat) return null;
-    const baseDate = t.due || today();
+    // A deadline-only task repeats from its deadline and stays deadline-only; otherwise the deadline keeps its distance
+    const deadlineOnly = isDeadlineOnly(t);
+    const baseDate = deadlineOnly ? t.deadline! : t.due || today();
     const next = nextOccurrence(t.repeat, baseDate);
     if (!next) return null;
+    const nextDue = deadlineOnly ? null : next;
+    const nextDeadline = deadlineOnly ? next : t.deadline ? fmtDate(addDays(parseDate(next)!, diffDays(baseDate, t.deadline))) : null;
     const siblings = findSiblingsOf(list.tasks, t) || list.tasks;
     const alreadyExists = siblings.some(
-      (x) => x !== t && x.status === " " && x.title === t.title && x.due === next && x.repeat === t.repeat
+      (x) =>
+        x !== t &&
+        x.status === " " &&
+        x.title === t.title &&
+        x.repeat === t.repeat &&
+        (deadlineOnly ? !x.due && x.deadline === next : x.due === next)
     );
     if (alreadyExists) return null;
     const createdAt = this.createdDate();
@@ -3928,7 +4007,8 @@ export class TaskStore extends Events {
       ...blankNode(),
       createdAt,
       title: t.title,
-      due: next,
+      due: nextDue,
+      deadline: nextDeadline,
       // A proposed time belongs to its day
       time: t.proposed ? null : t.time,
       repeat: t.repeat,

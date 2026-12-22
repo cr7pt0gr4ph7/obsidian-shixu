@@ -47,10 +47,37 @@ export interface TaskMeta {
   date: { cls: string; text: string } | null;
   /** Days postponed or overdue */
   postponed: number;
+  /** The deadline mark of an open task with a deadline: its text, tooltip and highlight */
+  deadline: { text: string; tip: string; state: "" | "warn" | "overdue" } | null;
   /** For completed and failed tasks: "Completed <date>" */
   completed: string | null;
   /** Spent time and estimate, with those of the subtasks (`1h30m / 2h`); `over` when more is spent than estimated */
   time: { text: string; over: boolean } | null;
+}
+
+/**
+ * The deadline mark: "Due <relative date>", a warning from `warnDays` days before the deadline (0: never) or when the
+ * task's date is after it, and "Overdue N days" once it has passed
+ */
+// @tg: implements:: [[openspec:task-rows#Deadline mark]]
+// @tg: implements:: [[decisions#Deadline shown as a row mark only]]
+export function deadlineMark(t: TaskNode, warnDays: number, now = today()): TaskMeta["deadline"] {
+  if (t.status !== " " || !t.deadline) return null;
+  const tip = tr("view.deadlineTip", { date: t.deadline });
+  const left = diffDays(now, t.deadline);
+  if (left < 0) return { text: tr("view.deadlineOverdue", { count: -left }), tip, state: "overdue" };
+  const warn = (warnDays > 0 && left <= warnDays) || (!!t.due && t.due > t.deadline);
+  return { text: deadlineText(t.deadline, left, now), tip, state: warn ? "warn" : "" };
+}
+
+/** "Due today", "Due tomorrow", "Due Fri" within a week, else "Due 12/31 Thu" (with the year in another year) */
+function deadlineText(deadline: string, left: number, now: string): string {
+  if (left === 0) return tr("view.deadlineDueToday");
+  if (left === 1) return tr("view.deadlineDueTomorrow");
+  const d = parseDate(deadline)!;
+  const md = d.getFullYear() === parseDate(now)?.getFullYear() ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  const date = left < 7 ? weekdayShort(d.getDay()) : `${md} ${weekdayShort(d.getDay())}`;
+  return tr("view.deadlineDue", { date });
 }
 
 /** Secondary info of a task row; `contextDate` is the day the row is shown for (multi-day tasks show "day n of m") */
@@ -58,7 +85,7 @@ export interface TaskMeta {
 // @tg: implements:: [[openspec:task-rows#Row meta information]]
 // @tg: implements:: [[openspec:task-rows#Meta of completed tasks]]
 // @tg: implements:: [[openspec:task-rows#Time on rows]] {confidence: partial}
-export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
+export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskMeta {
   const time = timeLabel(taskTime(t));
   if (t.status !== " ") {
     const d = parseDate(t.completedAt);
@@ -67,6 +94,7 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
       repeat: null,
       date: null,
       postponed: 0,
+      deadline: null,
       completed: (t.status === "x" ? tr("view.completedPrefix") : tr("view.failedPrefix")) + (t.completedAt ? `${t.completedAt}${wd}` : ""),
       time,
     };
@@ -93,6 +121,7 @@ export function taskMeta(t: TaskNode, contextDate?: string): TaskMeta {
     repeat: t.repeat ? "↻ " + humanRepeat(t.repeat) : null,
     date,
     postponed: t.postponed || overdueDays(t.due),
+    deadline: deadlineMark(t, warnDays),
     completed: null,
     time,
   };

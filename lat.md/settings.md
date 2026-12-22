@@ -34,6 +34,13 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
+"Warn before a deadline", after "Auto-postpone overdue tasks", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is ignored ([[src/settings.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
+
+The description of "Date emoji" says that the date is the day a task is planned for, that the deadline is always `🗓️`, and that with `📅` the Tasks plugin reads both as its due date, so `⏳` is the choice for vaults that also use it (the exception under [[constraints#Tasks plugin task format]]).
+
+- defines:: [[openspec:settings#Deadline warning setting]]
+- defines:: [[openspec:settings#Date emoji hint for deadlines]]
+
 "Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
 
 "Subtask indentation" ("2 spaces", "4 spaces" or "1 tab") defaults to "1 tab", unlike the two spaces the plugin wrote before it existed. Installs without a saved value get the tab as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
@@ -118,7 +125,7 @@ The settings also keep automatic list colors, and colors and icons saved by earl
 
 The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or board), each on its own and independent of the "All" layout.
 
-The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards.
+The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
 The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 

@@ -139,7 +139,8 @@ treat the remaining text (with runs of whitespace collapsed) as the title:
 | --- | --- |
 | `➕ YYYY-MM-DD` | created date |
 | `🛫 YYYY-MM-DD` | start date |
-| `📅 YYYY-MM-DD` or `⏳ YYYY-MM-DD` | date (due date) |
+| `📅 YYYY-MM-DD` or `⏳ YYYY-MM-DD` | date (the day the task is planned for) |
+| `🗓️ YYYY-MM-DD` | deadline |
 | `⏰ H:MM` / `HH:MM` | time |
 | `🔁 <rule>` | repeat rule |
 
@@ -163,6 +164,10 @@ treat the remaining text (with runs of whitespace collapsed) as the title:
 #### Scenario: Whitespace collapsed
 - **WHEN** the plugin reads `- [ ] Buy   milk 📅 2026-12-03   today`
 - **THEN** the title is `Buy milk today`
+
+#### Scenario: Date and deadline
+- **WHEN** the plugin reads `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
+- **THEN** the title is `Report`, the date is 2026-12-08 and the deadline is 2026-12-11
 
 ### Requirement: Status and field attributes
 
@@ -470,7 +475,7 @@ between two lines of an indented code block (lines indented by four or more spac
 
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
-date, the date with the selected date emoji, `⏰` time, `🔁` repeat rule, important, urgent,
+date, the date with the selected date emoji, the `🗓️` deadline, `⏰` time, `🔁` repeat rule, important, urgent,
 shelved, the proposed time marker, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
 waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
 "Time fields"; each only when more than zero), and `✅` completion date (`❌` for failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
@@ -508,6 +513,10 @@ SHALL be indented per level as chosen in "Subtask indentation", notes before sub
 - **GIVEN** the default English field names
 - **WHEN** the plugin reads and writes `- [x] a ✅ 2026-12-05 [spent::45m] [order::2] [estimate::1h]`
 - **THEN** the written line is `- [x] a [order::2] [estimate::1h] [spent::45m] ✅ 2026-12-05`
+
+#### Scenario: Deadline after the date
+- **WHEN** the plugin reads and writes `- [ ] t 🗓️ 2026-12-11 ⏰ 10:00 📅 2026-12-08`
+- **THEN** the written line is `- [ ] t 📅 2026-12-08 🗓️ 2026-12-11 ⏰ 10:00`
 
 ### Requirement: Block ids at the end of task lines
 
@@ -716,12 +725,24 @@ On a task without a time the marker SHALL be ignored when reading and SHALL NOT 
 
 The plugin SHALL write task dates with the selected date emoji, `📅` (default, "due date") or `⏳`
 ("scheduled date", as in the Tasks plugin). Both SHALL be recognized when reading. When a line
-contains both, the selected emoji SHALL win and the other one SHALL stay in the title verbatim.
+contains both, the selected emoji SHALL win and the other one SHALL stay in the title verbatim, with
+one exception: when the selected emoji is `⏳` and the line has no `🗓️` deadline, a `📅` date next to
+the `⏳` date SHALL be read as the task's deadline (the Tasks plugin rewrites `🗓️` as `📅`).
 
 #### Scenario: Both emojis present
-- **GIVEN** the selected date emoji is `⏳`
+- **GIVEN** the selected date emoji is `📅`
 - **WHEN** the plugin reads `- [ ] a 📅 2026-12-01 ⏳ 2026-12-02`
-- **THEN** the date is 2026-12-02 and the title is `a 📅 2026-12-01`
+- **THEN** the date is 2026-12-01 and the title is `a ⏳ 2026-12-02`
+
+#### Scenario: Due emoji beside the scheduled emoji
+- **GIVEN** the selected date emoji is `⏳`
+- **WHEN** the plugin reads and writes `- [ ] a ⏳ 2026-12-02 📅 2026-12-04`
+- **THEN** the date is 2026-12-02, the deadline is 2026-12-04, and the written line is `- [ ] a ⏳ 2026-12-02 🗓️ 2026-12-04`
+
+#### Scenario: Due emoji beside the scheduled emoji and a deadline
+- **GIVEN** the selected date emoji is `⏳`
+- **WHEN** the plugin reads `- [ ] a ⏳ 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04`
+- **THEN** the date is 2026-12-02, the deadline is 2026-12-04 and the title is `a 📅 2026-12-03`
 
 #### Scenario: Default date emoji
 - **GIVEN** a new installation
@@ -995,3 +1016,38 @@ number of pomodoros or as an end time.
 #### Scenario: Subtasks have their own time
 - **WHEN** the plugin reads `- [ ] p [spent::10m]` with the subtask `  - [ ] c [spent::20m]`
 - **THEN** `p` has 10 minutes spent and `c` has 20
+
+### Requirement: Deadline attribute
+
+A task MAY have a deadline in addition to, or without, its date. The plugin SHALL read it from
+`🗓️ YYYY-MM-DD`, with or without the variation selector (U+FE0F) after `🗓` and with or without a
+space before the date, and SHALL write it as `🗓️`, following "Space after date emojis". The date
+emoji setting SHALL NOT change how the deadline is written. Subtasks MAY have a deadline too. A
+second `🗓️` date in a line SHALL stay in the title.
+
+#### Scenario: Deadline only
+- **WHEN** the plugin reads and writes `- [ ] Tax return 🗓️ 2026-12-31`
+- **THEN** the task has no date, the deadline is 2026-12-31 and the written line is identical
+
+#### Scenario: Without the variation selector
+- **WHEN** the plugin reads and writes `- [ ] a 🗓2026-12-31` (no U+FE0F, no space)
+- **THEN** the deadline is 2026-12-31 and the written line is `- [ ] a 🗓️ 2026-12-31`
+
+#### Scenario: Deadline with the scheduled emoji
+- **GIVEN** the selected date emoji is `⏳`
+- **WHEN** a task with the date 2026-12-08 and the deadline 2026-12-11 is written
+- **THEN** the line contains `⏳ 2026-12-08 🗓️ 2026-12-11`
+
+#### Scenario: Deadline with the due emoji
+- **GIVEN** the selected date emoji is `📅`
+- **WHEN** a task with the date 2026-12-08 and the deadline 2026-12-11 is written
+- **THEN** the line contains `📅 2026-12-08 🗓️ 2026-12-11`
+
+#### Scenario: No space after date emojis
+- **GIVEN** "Space after date emojis" is off
+- **WHEN** a task with the deadline 2026-12-11 is written
+- **THEN** the line contains `🗓️2026-12-11`
+
+#### Scenario: Completed task keeps its deadline
+- **WHEN** the plugin reads and writes `- [x] a 📅 2026-12-08 🗓️ 2026-12-11 ✅ 2026-12-09`
+- **THEN** the written line is identical

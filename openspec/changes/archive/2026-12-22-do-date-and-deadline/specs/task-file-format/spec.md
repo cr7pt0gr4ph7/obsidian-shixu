@@ -114,9 +114,10 @@ the `⏳` date SHALL be read as the task's deadline (the Tasks plugin rewrites `
 When saving a list the plugin SHALL write each task as
 `- [<status>] <title>` followed, in this order, by: its tags (`#tag`), `➕` created date, `🛫` start
 date, the date with the selected date emoji, the `🗓️` deadline, `⏰` time, `🔁` repeat rule, important, urgent,
-shelved, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), and `✅` completion date (`❌` for
-failed tasks). Note lines SHALL be written as `  > text` and subtasks SHALL be indented by two
-spaces per level, notes before subtasks.
+shelved, the proposed time marker, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
+waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
+"Time fields"; each only when more than zero), and `✅` completion date (`❌` for failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
+SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
 
 #### Scenario: Round trip
 - **WHEN** the plugin reads and writes `- [ ] a #t ➕ 2026-12-01 📅 2026-12-03 ⏰ 09:30 🔁 every month [important::yes]`
@@ -136,14 +137,22 @@ spaces per level, notes before subtasks.
 - **THEN** the written line is `- [-] f ❌ 2026-12-05`
 
 #### Scenario: Notes before subtasks
-- **GIVEN** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
+- **GIVEN** "Subtask indentation" is "2 spaces"
+- **AND** a task `p` with the note line `n` and the subtask `c`, which has the subtask `d`
 - **WHEN** the list is written
 - **THEN** the lines are `- [ ] p`, `  > n`, `  - [ ] c` and `    - [ ] d`
 
 #### Scenario: Tab indentation is normalized
+- **GIVEN** "Subtask indentation" is "2 spaces"
 - **WHEN** the plugin reads and writes `- [ ] p` with the tab-indented subtask `- [ ] c`
 - **THEN** the subtask is written as `  - [ ] c`
+
+#### Scenario: Time fields before the completion date
+- **GIVEN** the default English field names
+- **WHEN** the plugin reads and writes `- [x] a ✅ 2026-12-05 [spent::45m] [order::2] [estimate::1h]`
+- **THEN** the written line is `- [x] a [order::2] [estimate::1h] [spent::45m] ✅ 2026-12-05`
 
 #### Scenario: Deadline after the date
 - **WHEN** the plugin reads and writes `- [ ] t 🗓️ 2026-12-11 ⏰ 10:00 📅 2026-12-08`
 - **THEN** the written line is `- [ ] t 📅 2026-12-08 🗓️ 2026-12-11 ⏰ 10:00`
+

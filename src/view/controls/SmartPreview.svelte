@@ -4,9 +4,10 @@
   import { tr } from "../../i18n";
   import { humanDate, humanRepeat } from "../../parser/dates";
   import { parseSmartInput } from "../../parser/quickAdd";
-  import { getDayEmoji } from "../../store";
+  import { EMOJI_DEADLINE, getDayEmoji } from "../../store";
 
   // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]
+  // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
   let { text }: { text: string } = $props();
 
   const chips = $derived.by(() => {
@@ -15,6 +16,7 @@
     const p = parseSmartInput(v);
     const out: { text: string; cls: string }[] = [];
     if (p.due) out.push({ text: `${getDayEmoji()} ${humanDate(p.due)}`, cls: "sx-chip-date" });
+    if (p.deadline) out.push({ text: `${EMOJI_DEADLINE} ${humanDate(p.deadline)}`, cls: "sx-chip-deadline" });
     if (p.time) out.push({ text: `⏰ ${p.time}`, cls: "sx-chip-time" });
     if (p.repeat) out.push({ text: `🔁 ${humanRepeat(p.repeat)}`, cls: "sx-chip-repeat" });
     if (p.important && p.urgent) out.push({ text: tr("common.importantUrgent"), cls: "sx-chip-q1" });

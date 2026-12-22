@@ -2189,3 +2189,46 @@ describe("fit my day", () => {
     });
   });
 });
+
+describe("deadlines on the planning boards", () => {
+  const onDays = (h: Harness, title: string, labels: string[]) => labels.map((l) => bodyTitles(cardFor(h, l)).includes(title));
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Task with a date and a deadline]]
+  it("shows a task with a date and a deadline on its date only", async () => {
+    const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11" }, settings: { daySpan: 7 } });
+    expect(onDays(h, "Report", ["Dec 8", "Dec 9", "Dec 10", "Dec 11"])).toEqual([true, false, false, false]);
+    await h.click(h.railItem("My week"));
+    await h.click(navBtn(h, "›"));
+    expect(onDays(h, "Report", ["Dec 8", "Dec 9", "Dec 10", "Dec 11"])).toEqual([true, false, false, false]);
+    await h.click(h.railItem("My month"));
+    expect(text(h.$(".sx-month-day-card[data-date='2026-12-08'] .sx-day-card-body"))).toContain("Report");
+    expect(h.$(".sx-month-day-card[data-date='2026-12-11']")?.textContent ?? "").not.toContain("Report");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Deadline-only task]]
+  it("shows a deadline-only task on the day of its deadline", async () => {
+    const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-11" }, settings: { daySpan: 7 } });
+    expect(onDays(h, "Tax return", ["Today", "Dec 10", "Dec 11"])).toEqual([false, false, true]);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Multi-day task with a deadline]]
+  it("shows a multi-day task with a deadline from its start date to its date", async () => {
+    const h = await setup({ files: { Home: "- [ ] Draft 🛫 2026-12-08 📅 2026-12-09 🗓️ 2026-12-11" }, settings: { daySpan: 7 } });
+    expect(onDays(h, "Draft", ["Dec 8", "Dec 9", "Dec 10", "Dec 11"])).toEqual([true, true, false, false]);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Passed deadline on today]]
+  it("shows a deadline-only task whose deadline passed on today only", async () => {
+    const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-15" }, now: "2026-12-18T10:00", settings: { daySpan: 3 } });
+    expect(bodyTitles(cardFor(h, "Today"))).toEqual(["Tax return"]);
+    expect(bodyTitles(cardFor(h, "Tomorrow"))).toEqual([]);
+    // Auto-postpone leaves it alone
+    expect(h.lines("Home")).toEqual(["- [ ] Tax return 🗓️ 2026-12-15"]);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day]]
+  it("shows a deadline-only task in Schedule on its deadline", async () => {
+    const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-05 ⏰ 10:00\n- [ ] Report 📅 2026-12-06 🗓️ 2026-12-05 ⏰ 11:00" }, settings: { defaultSection: "schedule" } });
+    expect(h.$$(".sx-tl-event .sx-tl-title").map(text)).toEqual(["Tax return"]);
+  });
+});

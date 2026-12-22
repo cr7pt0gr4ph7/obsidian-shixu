@@ -47,7 +47,6 @@ SHALL be saved like the other view preferences and SHALL NOT change the sidebar 
 - **WHEN** a task has `🛫 2026-12-08` but no date
 - **THEN** it is not shown in "Unscheduled" and not counted in its sidebar badge
 
-
 #### Scenario: Deadline-only task hidden by default
 - **GIVEN** a new installation and the tasks `- [ ] a` and `- [ ] Tax return 🗓️ 2026-12-31`
 - **THEN** "Unscheduled" shows `a` only, and its sidebar badge shows 1

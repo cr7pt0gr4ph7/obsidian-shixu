@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log]
+openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows]
 ---
 # Data model
 
@@ -162,13 +162,29 @@ Hiding completed tasks hides both completed and failed tasks.
 
 ## Task dates
 
-A task has up to four dates: created (`➕`), start (`🛫`), date (`📅` or `⏳`) and completion (`✅`/`❌`). The date is the one every board plans by; a time (`⏰`) refines it.
+A task has up to five dates: created (`➕`), start (`🛫`), date (`📅` or `⏳`), deadline (`🗓️`) and completion (`✅`/`❌`). The date is the one every board plans by; a time (`⏰`) refines it.
 
-"The date" is the due date or scheduled date, depending on the selected date emoji; both mean the same to the plugin. See [[decisions#Tasks plugin emoji syntax with inline fields]].
+"The date" is the day the task is planned for, written as due date or scheduled date depending on the selected date emoji; both mean the same to the plugin. See [[decisions#Tasks plugin emoji syntax with inline fields]].
 
 - defines:: [[openspec:task-file-format#Date attributes in a task line]]
 - defines:: [[openspec:task-file-format#Selectable date emoji]]
 - defines:: [[openspec:task-file-format#Created date]]
+
+### Deadline
+
+The day a task must be done by, written `🗓️ YYYY-MM-DD` after the date. Only editing it moves it: auto-postpone, the menu, quick dates, drops and batch actions change the date alone. See [[decisions#Deadline as a second date with its own emoji]].
+
+A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[src/store.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
+
+Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
+
+With `⏳` selected, a `📅` next to the `⏳` date is read as the deadline, since the Tasks plugin writes the deadline that way ([[decisions#Due emoji beside the scheduled emoji is the deadline]]).
+
+- defines:: [[openspec:task-file-format#Deadline attribute]]
+- defines:: [[openspec:task-operations#Deadline-only tasks]]
+- defines:: [[openspec:task-operations#Overdue by deadline]]
+- defines:: [[openspec:task-operations#Deadline of the next occurrence]]
+- defines:: [[openspec:task-rows#Deadline mark]]
 
 ### Proposed time
 
@@ -196,6 +212,8 @@ Dropped in the timeline, a multi-day task keeps its length: its start date moves
 
 An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
+A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Postponed" filters and in "Statistics" ([[src/store.ts#deadlinePassed]]).
+
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
 
@@ -209,7 +227,9 @@ A day-off task is a marker, not work: it is shown as a row on its days, but not 
 
 ### Unscheduled task
 
-A task with neither a date (`📅`/`⏳`) nor a start date (`🛫`). The "Unscheduled" board lists them for triage, its sidebar count counts the open ones, and the matrix shows them under "No date".
+A task with neither a date (`📅`/`⏳`), a start date (`🛫`) nor a deadline (`🗓️`). The "Unscheduled" board lists them for triage, its sidebar counts the open ones, and the matrix shows them under "No date".
+
+Deadline-only tasks are not unscheduled; the board lists them only with its toggle "Show deadline-only tasks".
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
 - defines:: [[openspec:sidebar#Section counts]]
@@ -221,7 +241,9 @@ All three use the one predicate [[src/store.ts#isUnscheduled]].
 
 The number of days a task has been pushed back, kept in `[postponed::N]`. Moving a task to a later date adds the difference; giving it no date, or a date today or earlier, resets it.
 
-Rows and the detail drawer show it as "Postponed N days"; the quick filter and matrix filter "Postponed" also include overdue tasks.
+Rows and the detail drawer show it as "Postponed N days"; the quick filter and matrix filter "Postponed" also include overdue tasks and tasks whose deadline has passed.
+
+It counts moves of the date only: setting, changing or removing a [[data-model#Task dates#Deadline]] leaves it as it is.
 
 Auto-postpone adds only the overdue days that are not days off, so a task left open through a vacation is not counted as postponed for it ([[decisions#Days off are not postponed days]]).
 

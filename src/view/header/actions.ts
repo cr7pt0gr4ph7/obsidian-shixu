@@ -109,6 +109,15 @@ export async function toggleRowTags(ctx: ShixuViewContext) {
   ctx.render();
 }
 
+/** "Unscheduled": also list the tasks with only a deadline, saved like the other view preferences */
+// @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
+export async function toggleDeadlineOnly(ctx: ShixuViewContext) {
+  const s = ctx.store.getSettings();
+  s.showDeadlineOnly = !s.showDeadlineOnly;
+  await ctx.saveSettings();
+  ctx.render();
+}
+
 // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
 export async function toggleRowLists(ctx: ShixuViewContext) {
   ctx.store.getSettings().showRowLists = !ctx.showRowLists();
@@ -355,6 +364,15 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
           .onClick(() => void toggleRowLists(ctx))
       );
     }
+  }
+  if (ctx.section === "unscheduled") {
+    const on = ctx.store.getSettings().showDeadlineOnly === true;
+    menu.addItem((m) =>
+      m
+        .setTitle(on ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly"))
+        .setIcon("calendar-clock")
+        .onClick(() => void toggleDeadlineOnly(ctx))
+    );
   }
   if (hasTaskGroups(ctx)) {
     menu.addItem((m) =>

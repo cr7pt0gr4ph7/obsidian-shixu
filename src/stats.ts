@@ -3,7 +3,7 @@
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
 import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "./parser/dates";
 import { tr } from "./i18n";
-import { isDayOffTask, TaskNode, TaskStore } from "./store";
+import { deadlinePassed, isDayOffTask, planDate, TaskNode, TaskStore } from "./store";
 import { formatDuration, taskTime } from "./duration";
 import { focusedMinutes, type FocusEntry } from "./focus/log";
 
@@ -511,6 +511,8 @@ const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
 // @tg: implements:: [[openspec:statistics-and-reports#Personal records]]
 // @tg: implements:: [[openspec:statistics-and-reports#Goal streak]]
+// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsData {
   const now = opts.now ?? today();
   const period = opts.period ?? periodContaining("month", now);
@@ -546,8 +548,9 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
       if (t.status === " ") {
         totalOpen++;
         row.open++;
-        if (t.due && t.due <= now) openToday++;
-        if (t.postponed > 0 || overdueDays(t.due, now) > 0) overdueCount++;
+        const plan = planDate(t);
+        if (plan && plan <= now) openToday++;
+        if (t.postponed > 0 || overdueDays(t.due, now) > 0 || deadlinePassed(t, now)) overdueCount++;
         if (t.important && t.urgent) quadCounts[0]++;
         else if (t.important) quadCounts[1]++;
         else if (t.urgent) quadCounts[2]++;
@@ -822,8 +825,8 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   for (const l of store.lists) {
     for (const t of l.tasks) {
       if (t.status === "x" && completionDay(t) === now) doneToday.push({ list: l.name, t });
-      else if (t.status === " " && t.due && t.due <= now) openToday.push({ list: l.name, t });
-      else if (t.status === " " && t.due === tomorrow) nextTomorrow.push({ list: l.name, t });
+      else if (t.status === " " && (planDate(t) ?? "9999") <= now) openToday.push({ list: l.name, t });
+      else if (t.status === " " && planDate(t) === tomorrow) nextTomorrow.push({ list: l.name, t });
     }
   }
 
@@ -853,6 +856,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
 export function buildWeeklyMarkdownReport(store: TaskStore): string {
@@ -874,7 +878,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
         if (!doneByList.has(l.name)) doneByList.set(l.name, []);
         doneByList.get(l.name)?.push({ t, day });
         totalDone++;
-      } else if (t.status === " " && t.due && t.due > weekEnd && t.due <= nextWeekEnd) {
+      } else if (t.status === " " && (planDate(t) ?? "") > weekEnd && (planDate(t) ?? "") <= nextWeekEnd) {
         nextWeekPlan.push({ list: l.name, t });
       }
     }
@@ -898,7 +902,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore): string {
 
   lines.push("", tr("stats.weeklyNextHeading"));
   if (!nextWeekPlan.length) lines.push(tr("stats.nothingScheduled"));
-  else for (const x of nextWeekPlan) lines.push(tr("stats.nextWeekItem", { list: x.list, title: x.t.title, due: x.t.due }));
+  else for (const x of nextWeekPlan) lines.push(tr("stats.nextWeekItem", { list: x.list, title: x.t.title, due: planDate(x.t) }));
 
   return lines.join("\n");
 }

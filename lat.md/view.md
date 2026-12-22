@@ -135,7 +135,9 @@ Quadrant titles stay on one line and end in "…" when the header is too narrow,
 
 ### Unscheduled
 
-The board for triage: top-level tasks with neither a date nor a start date, grouped by list.
+The board for triage: top-level tasks with neither a date, a start date nor a deadline, grouped by list.
+
+The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
 
@@ -295,7 +297,9 @@ The steps, in order: "Report", sort, "Groups", "Undo" and "Batch" show only thei
 
 ## Task row
 
-How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, postponed). Rows open the detail drawer, have a menu and can be dragged.
+How a task appears on every board: a completion circle in its list's color, the title with wikilinks, a subtask count and meta information (tags, repeat, date, deadline, postponed). Rows open the detail drawer, have a menu and can be dragged.
+
+The deadline mark follows the date, see [[data-model#Task dates#Deadline]].
 
 On the planning boards the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
 
@@ -380,6 +384,10 @@ It overlays the board without narrowing it and saves pending edits whenever it c
 The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
 Right-clicking "Complete" of an open task opens a menu with "Completed yesterday" and "Completed on…"; the latter opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]. The popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
+
+Below the start date and date, a "Deadline" input sets or removes the deadline and changes nothing else. "Clear" removes the start date and date and keeps the deadline.
+
+- defines:: [[openspec:task-detail#Deadline input]]
 
 The "Time" row holds "Estimate" and "Spent", saved when their input is left, the total with subtasks beside its heading, and the focus controls: "Start focus" for an open task, or the running time with "Pause" or "Resume" and "Stop" while the shown task is the focused one.
 
