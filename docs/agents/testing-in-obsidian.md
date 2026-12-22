@@ -130,12 +130,26 @@ Run it from a directory where `require('playwright')` resolves (put it in
 Inside `w.evaluate(...)`, Obsidian's `app` global is available, e.g.
 `app.plugins.plugins.shixu` is the plugin instance and `.store` its task store.
 
-The open view can hold a **different** `TaskStore` and settings object than
-`app.plugins.plugins.shixu` (seen after enabling the plugin as below: the view
-kept the instance that was loaded first). Test data written through the plugin's
-store still shows up, because it goes through the vault files, but a setting
-changed on `app.plugins.plugins.shixu.settings` does not reach the view. Change
-the view's state through the view, or better, by clicking the UI:
+On `v2` and branches based on it (since
+[cr7pt0gr4ph7/obsidian-shixu#98](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/98)),
+`app.plugins.plugins.shixu.api` is the plugin API for scripts (`addTask`,
+`tasks`, `complete`, `update`, `open`, …; see "API for Scripts" in the README).
+Prefer it to the store for test data and checks: its calls show up in the open
+view at once, and they stay the same between versions. Every function except
+`on` returns a promise. The query language's functions are a separate object,
+`app.plugins.plugins.shixu.queries`.
+
+On older branches the open view can hold a **different** `TaskStore` and
+settings object than `app.plugins.plugins.shixu` (seen after enabling the plugin
+as below: the view kept the instance that was loaded first). Test data written
+through the plugin's store still shows up, because it goes through the vault
+files, but a setting changed on `app.plugins.plugins.shixu.settings` does not
+reach the view. Since #98, a plugin that loads rebuilds every open Shixu view
+whose store is not its own, so the view and the plugin share one store and one
+settings object. This was checked only against the fake Obsidian of the UI tests,
+not in real Obsidian. If you see differing stores on such a branch (compare
+`view.ctx.store === app.plugins.plugins.shixu.store`), tell the user. Either way,
+changing the view's state through the view, or better, by clicking the UI, works:
 
 ```js
 const view = app.workspace.getLeavesOfType('shixu-view')[0].view;

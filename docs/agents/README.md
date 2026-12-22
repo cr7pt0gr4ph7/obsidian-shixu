@@ -65,8 +65,10 @@ What it covers:
 - **Obsidian quirks:** its keymap handles keys on `window` before the plugin
   sees them, so hotkeys bound to commands need the view's own `Scope`. Escape
   switches away from non-navigation views. `revealLeaf` doesn't activate a leaf.
-  The view can hold a different store and settings object than the plugin
-  instance. Task ids change after a reload.
+  On older branches the view can hold a different store and settings object
+  than the plugin instance; on `v2` the plugin rebuilds such views when it
+  loads, and `plugin.api` is the stable way to create and read test data. Task
+  ids change after a reload.
 - **Cleanup and limits:** stop only the process you started, keep test files
   out of the repository, and tell the user which checks ran in real Obsidian.
   macOS and mobile aren't covered.
