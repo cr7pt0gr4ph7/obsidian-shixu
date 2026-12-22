@@ -414,6 +414,23 @@ saved in the settings, and double-clicking the border SHALL restore the default 
 - **WHEN** Obsidian restarts
 - **THEN** the sidebar is 260 pixels wide
 
+### Requirement: Names cut off in the sidebar
+
+An entry of "My lists", "Tags" or "My favorites" whose name doesn't fit its row SHALL show the full
+name in a tooltip. In tree display an entry below a folder or tag group SHALL show its full path, e.g.
+`#project/a`, whether or not its name is cut off. A group row whose name fits SHALL have no tooltip.
+
+#### Scenario: Long list name
+- **GIVEN** a list whose name is cut off in the sidebar
+- **WHEN** the user points at it
+- **THEN** a tooltip shows the full name
+- **WHEN** the user points at a list whose name fits
+- **THEN** no tooltip is shown
+
+#### Scenario: Tag group without a tag of its own
+- **GIVEN** tree display is on and the tag `project/a`, but no tag `project`
+- **THEN** `a` has the tooltip "#project/a" and the group row `project` has none
+
 ### Requirement: Settings button
 
 A gear button at the bottom of the sidebar, always visible, SHALL open Obsidian's settings on the

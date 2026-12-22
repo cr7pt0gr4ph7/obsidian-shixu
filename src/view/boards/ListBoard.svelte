@@ -64,16 +64,17 @@
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
     {@const collapsed = ctx.collapsedGroups.has(`all:${l.name}`)}
+    {@const onMenu = (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openListMenu(ctx, ev, l);
+    }}
     <div class="sx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
         class="sx-list-sec-head"
         onclick={() => toggle(l.name)}
-        oncontextmenu={(ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          openListMenu(ctx, ev, l);
-        }}
+        oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `all:${l.name}`)} />
         <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
@@ -88,15 +89,7 @@
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
         <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
-        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} />
-        <span
-          class="sx-col-more"
-          onclick={(ev) => {
-            ev.stopPropagation();
-            openListMenu(ctx, ev, l);
-          }}
-          {@attach icon("ellipsis")}
-        ></span>
+        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} onMore={onMenu} />
       </div>
       {#if !collapsed}
         <div class="sx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>

@@ -817,7 +817,7 @@ describe("planning boards", () => {
         "Wed · Dec 16",
         "Thu · Dec 17",
         "Fri · Dec 18",
-        "Sat · Dec 19 (today)",
+        "Sat · Dec 19",
         "Sun · Dec 20",
       ]);
       expect(h.$$(".sx-tlb-head.is-today").map((c) => c.dataset.date)).toEqual(["2026-12-19"]);
@@ -828,6 +828,8 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Column headings of My day]]
     it("heads the columns of My day Today, Tomorrow and In 2 days with their dates", async () => {
       const h = await setup({ files: { Home: "" }, settings: DAY_BOARD, now: "2026-12-19T10:00" });
+      // A line may end only between the label and the date
+      expect(tlHead(h, "2026-12-21").querySelector(".sx-tlb-head-title")!.textContent!.split(" ")).toEqual(["In\u00a02\u00a0days\u00a0·", "Dec\u00a021\u00a0Mon"]);
       expect(tlHeads(h).map((c) => text(c.querySelector(".sx-tlb-head-title")))).toEqual(["Today · Dec 19 Sat", "Tomorrow · Dec 20 Sun", "In 2 days · Dec 21 Mon"]);
     });
 

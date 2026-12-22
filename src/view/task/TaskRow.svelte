@@ -371,6 +371,7 @@
         class:is-popping={popping}
         class:is-focused={focused}
         style:--sx-c={listColorVar(color)}
+        aria-label={open ? tr("common.complete") : tr("common.reopen")}
         onclick={toggleDone}
         oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}

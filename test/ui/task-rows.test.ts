@@ -35,6 +35,24 @@ describe("task rows", () => {
       expect(h.$(".sx-circle", h.row("failed"))!.textContent).toBe("✕");
       expect(text(h.$(".sx-task-prog", h.row("open")))).toBe("1/3");
     });
+
+    // @tg: verifies:: [[openspec:task-rows#Row content#Name of the circle]]
+    it("names the circle Complete, and Reopen for a completed task", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] open\n- [x] done ✅ 2026-12-04" },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h.$(".sx-done-head")!);
+      expect(["open", "done"].map((t) => h.$(".sx-circle", h.row(t))!.getAttribute("aria-label"))).toEqual(["Complete", "Reopen"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row content#Much meta information in a wide row]]
+    it("lets the meta information of a wide row wrap below the title", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #one #two 📅 2026-12-05" }, settings: { defaultSection: "all" }, width: 1200 });
+      // jsdom has no layout: the line may wrap, and the title asks for its own width instead of for none
+      expect(css(h.$(".sx-task-line", h.row("a"))!).flexWrap).toBe("wrap");
+      expect(css(h.$(".sx-task-text", h.row("a"))!).flexBasis).toBe("auto");
+    });
   });
 
   describe("meta information", () => {

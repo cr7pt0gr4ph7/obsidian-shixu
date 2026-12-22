@@ -5,9 +5,10 @@
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon, tooltip } from "../attach";
+  import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -51,31 +52,23 @@
 <div class="sx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
+    {@const onMenu = (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openListMenu(ctx, ev, l);
+    }}
     <div class="sx-list-section" data-list={l.name}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="sx-list-sec-head"
-        oncontextmenu={(ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          openListMenu(ctx, ev, l);
-        }}
+        oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `undated:${l.name}`)} />
         <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
         <span class="sx-col-name">{l.name}</span>
         <ColCount n={s.open} />
         <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <span
-          class="sx-col-more"
-          {@attach tooltip(tr("view.moreOptions"))}
-          onclick={(ev) => {
-            ev.stopPropagation();
-            openListMenu(ctx, ev, l);
-          }}
-          {@attach icon("ellipsis")}
-        ></span>
+        <SectionAdd onMore={onMenu} />
       </div>
       <div class="sx-list-sec-body">
         <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />

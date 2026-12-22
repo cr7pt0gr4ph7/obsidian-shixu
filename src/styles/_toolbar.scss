@@ -31,6 +31,8 @@
   align-items: center;
   gap: 10px;
   padding: 11px 20px;
+  // As high as with buttons, also in "Statistics", which has none
+  min-height: 51px;
   flex-wrap: wrap;
   background: rgba(245, 245, 247, 0.80);
   backdrop-filter: blur(18px) saturate(140%);
@@ -135,7 +137,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 7px 20px 2px;
+  // The filter icon at the start hangs into the left padding, so that wrapped lines start below the first pill
+  padding: 7px 20px 2px 50px;
   flex-wrap: wrap;
   background: rgba(245, 245, 247, 0.72);
   backdrop-filter: blur(12px);
@@ -211,7 +214,10 @@
   height: 24px;
   min-height: 24px;
   padding: 0;
-  margin: 0 2px 0 0;
+  margin: 0 2px 0 -30px;
+  @include phone {
+    margin-left: 0;
+  }
   background: transparent;
   box-shadow: none;
   color: var(--text-faint);
@@ -317,7 +323,13 @@
   margin: 0;
   flex: 0 0 17px;
   cursor: pointer;
-  accent-color: var(--sx-primary);
+}
+
+// Obsidian draws checkboxes itself and fills them with `--checkbox-color`, its own accent color by default. The rows'
+// batch checkboxes have a setting for their color (below)
+.sx-root input[type="checkbox"]:not(.sx-batch-chk) {
+  --checkbox-color: var(--sx-primary);
+  --checkbox-color-hover: var(--sx-primary-hover);
 }
 
 // A row checkbox is drawn in its task's list color, like the completion circle it replaces (a failed task's in
@@ -462,6 +474,11 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  // Not as wide as the longest list or goal name
+  select {
+    max-width: 160px;
+    text-overflow: ellipsis;
+  }
 }
 
 .sx-root button.sx-filter-reset {

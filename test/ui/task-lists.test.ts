@@ -612,7 +612,7 @@ describe("task lists", () => {
       const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
-      await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-col-more")!);
+      await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-sec-more-btn")!);
       expect(h.menu.titles()).toEqual(expected);
       await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
       expect(h.menu.titles()).toEqual(expected);

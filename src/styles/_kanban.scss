@@ -110,6 +110,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
+  // As high as a heading with buttons, also without them (the column of all tasks)
+  min-height: 45px;
   border-bottom: 1px solid color-mix(in srgb, var(--sx-border) 75%, transparent);
   font-weight: 600;
   font-size: 13.5px;
@@ -147,23 +149,6 @@
   .theme-dark & {
     color: #8b93a5;
   }
-}
-
-.sx-col-more {
-  cursor: pointer;
-  color: var(--sx-meta-ink);
-  display: flex;
-  padding: 3px;
-  border-radius: 6px;
-  &:hover {
-    background: var(--sx-hover);
-    color: var(--text-normal);
-  }
-}
-
-.sx-list-sec-head .sx-col-more,
-.sx-col-head .sx-col-more {
-  margin-left: 2px;
 }
 
 .sx-col-body {

@@ -40,7 +40,7 @@
       return {
         d,
         isToday,
-        title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}${isToday ? tr("view.todaySuffix") : ""}`,
+        title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}`,
         rows,
         open: rows.filter((r) => r.task.status === " ").length,
         planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
@@ -71,7 +71,7 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="sx-day-card-head" oncontextmenu={onMenu}>
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-        <span class="sx-day-card-title">{day.title}</span>
+        <span class="sx-day-card-title">{day.title}{day.isToday ? tr("view.todaySuffix") : ""}</span>
         <ColCount n={day.open} />
         {#if day.planned}<span class="sx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />

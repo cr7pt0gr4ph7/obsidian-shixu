@@ -7,7 +7,7 @@
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
+  import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
   import { reportMove, reportNav } from "../hints/report";
@@ -115,7 +115,7 @@
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
-  {@attach tooltip(depth > 0 ? list.name : undefined, { placement: "right" })}
+  {@attach (depth > 0 ? tooltip : cutOffTooltip)(list.name, { placement: "right" })}
   draggable={reorderable ? "true" : undefined}
   {ondragstart}
   {ondragend}
