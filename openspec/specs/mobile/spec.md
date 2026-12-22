@@ -91,7 +91,10 @@ only" and the monthly report ("My month"), "Hide/Show completed", the sort mode,
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
-planning-boards "Fit my day button") and undo. In the board layout of "My day" and "My week" the menu SHALL offer neither
+planning-boards "Fit my day button"), "Show deadline-only tasks" / "Hide deadline-only tasks"
+("Unscheduled"), "Paste" while tasks can be pasted and undo. The chosen day span and an active
+"Completed only" SHALL have the menu's check mark. A `⋯` button whose menu would be empty SHALL NOT be
+shown. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -108,7 +111,16 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My month
 - **WHEN** the user opens `⋯` in "My month" on a phone
-- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only" and "Copy monthly report"
+- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report" and "Change sort (current: …)"
+
+#### Scenario: Chosen entry in the menu
+- **GIVEN** "My day" shows 3 days on a phone
+- **WHEN** the user opens `⋯`
+- **THEN** "3 days" has the check mark, and "Today only" and "7 days" have none
+
+#### Scenario: Nothing in the menu
+- **GIVEN** "Recently deleted" is empty on a phone and there is nothing to undo
+- **THEN** the header shows no `⋯` button
 
 #### Scenario: Batch mode from the menu
 - **GIVEN** "All" is shown on a phone
@@ -185,8 +197,8 @@ kept visible above the mobile toolbar.
 ### Requirement: Focus timer on phones
 
 On phones the focus chip SHALL be a bar of its own below the header, with the time, the title and the
-"Pause" or "Resume" and "Stop" buttons. The `⋯` menu SHALL offer "Pause focus" or "Resume focus" and
-"Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
+"Pause" or "Resume" and "Stop" buttons. The `⋯` menu of the task boards SHALL offer "Pause focus" or
+"Resume focus" and "Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
 task and the detail drawer. No status bar item and no system notification SHALL be shown.
 
 #### Scenario: Bar below the header

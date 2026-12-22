@@ -912,7 +912,6 @@
     "close": "关闭",
     "completedCount": "已完成 ({{n}})",
     "completedOnly": "仅已完成",
-    "completedOnlyChecked": "✓ 仅看已完成",
     "completedOnlyMenu": "仅看已完成",
     "completedOnMenu": "完成于…",
     "completedOnTitle": "完成日期",

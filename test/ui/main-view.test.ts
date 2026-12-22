@@ -2190,6 +2190,17 @@ describe("main view", () => {
       expect(h.$(".sx-mobile-search-btn")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
     });
 
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Search box in the other sections]]
+    it("names the hotkey on the search of the history sections, and only / in Memos and Goals", async () => {
+      const h = await setup({ files: { Home: "" }, hotkeys: { "search-tasks": ["Mod+Shift+F"] } });
+      const tips: Record<string, string | null> = {};
+      for (const label of ["Recently deleted", "Activity", "Memos", "Goals"]) {
+        await h.click(h.railItem(label));
+        tips[label] = h.$(".sx-header .sx-search")!.getAttribute("aria-label");
+      }
+      expect(tips).toEqual({ "Recently deleted": "Search (/, Ctrl+Shift+F)", Activity: "Search (/, Ctrl+Shift+F)", Memos: "Search (/)", Goals: "Search (/)" });
+    });
+
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey on a control without a fixed key]]
     it("names the user's hotkey alone on Batch and nothing on a toggle whose command has none", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" }, hotkeys: { "view-toggle-batch-mode": ["Alt+B"] } });

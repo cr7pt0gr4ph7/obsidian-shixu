@@ -1002,7 +1002,10 @@ or alone if the control has no fixed key: the `+` button ("New task in current s
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
 layout switch ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
-daily report"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
+daily report"). The search box of "Recently deleted" and "Activity" and the "Undo" button of the
+sections without tasks SHALL name them as well. In "Memos" and "Goals" the search box SHALL name only
+`/`, since "Search tasks" leaves these sections for "All". The hotkey SHALL be written
+with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
 make the user's hotkeys available, only the fixed keys SHALL be named.
@@ -1028,6 +1031,10 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 #### Scenario: User hotkey after the fixed key
 - **GIVEN** the user bound Alt+N to "Shixu: New task in current section" and Ctrl+Shift+F to "Shixu: Search tasks"
 - **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+Shift+F)"
+
+#### Scenario: Search box in the other sections
+- **GIVEN** the user bound Ctrl+Shift+F to "Shixu: Search tasks"
+- **THEN** the search box has the tooltip "Search (/, Ctrl+Shift+F)" in "Recently deleted" and "Activity", and "Search (/)" in "Memos" and "Goals"
 
 #### Scenario: User hotkey on a control without a fixed key
 - **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode"

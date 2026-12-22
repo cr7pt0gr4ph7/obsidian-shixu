@@ -522,7 +522,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | Control | Fixed key | Command |
 | --- | --- | --- |
 | `+` button | `N` | `view-new-task` |
-| search box, phone search button | `/` | `search-tasks` |
+| search box, phone search button | `/` | `search-tasks`; not in "Memos" and "Goals", which the command leaves for "All" |
 | "Undo" | Ctrl+Z | `view-undo` |
 | "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
 | "Hide completed" toggle | – | `view-toggle-hide-completed` |

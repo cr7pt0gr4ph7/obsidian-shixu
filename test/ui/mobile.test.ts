@@ -234,7 +234,7 @@ describe("mobile", () => {
         "Back to today",
         "Next day",
         "Today only",
-        "✓ 3 days",
+        "3 days",
         "7 days",
         "Board layout",
         "Copy daily report",
@@ -353,6 +353,25 @@ describe("mobile", () => {
       expect(h.menu.titles()).toContain("Re-fit from now");
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Chosen entry in the menu]]
+    it("marks the chosen day span with the menu's check mark", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const checked = async () => {
+        await h.click(h.$(".sx-mobile-more-btn")!);
+        return h.menu.items.filter((i) => i.checked).map((i) => i.title);
+      };
+      expect(await checked()).toEqual(["3 days"]);
+      await h.chooseMenu("7 days");
+      expect(await checked()).toEqual(["7 days"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
+    it("offers the sort in My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "month" }, ...PHONE });
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Change sort (current: Priority first)");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu]]
     it("offers navigation, day span, Completed only, report, Hide completed, sort, batch and undo per section", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
@@ -362,7 +381,7 @@ describe("mobile", () => {
         "Back to today",
         "Next day",
         "Today only",
-        "✓ 3 days",
+        "3 days",
         "7 days",
         "Board layout",
         "Copy daily report",
@@ -392,7 +411,7 @@ describe("mobile", () => {
       expect(h.menu.titles().filter(Boolean)).toEqual(expect.arrayContaining(["Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report"]));
       await h.chooseMenu("Completed only");
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles()).toContain("✓ Completed only");
+      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Completed only"]);
     });
   });
 
@@ -565,6 +584,16 @@ describe("mobile: Recently deleted and Activity", () => {
     expect(titles[0]).toBe("Empty recently deleted");
     expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
     expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Nothing in the menu]]
+  it("shows no ⋯ button in an empty Recently deleted with nothing to undo", async () => {
+    const h = await withKept([]);
+    await h.click(h.railItem("Recently deleted"));
+    await flush(h);
+    expect(h.$(".sx-header .sx-mobile-more-btn")).toBeNull();
+    await h.click(h.railItem("All"));
+    expect(h.$(".sx-header .sx-mobile-more-btn")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Restore on a phone]]

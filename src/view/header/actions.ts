@@ -250,6 +250,10 @@ function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
   );
 }
 
+function addSortItem(menu: Menu, ctx: ShixuViewContext) {
+  menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
+}
+
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
@@ -298,7 +302,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addSeparator();
     for (const sp of [1, 3, 7] as const) {
       const lbl = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp });
-      menu.addItem((m) => m.setTitle((ctx.daySpan() === sp ? "✓ " : "") + lbl).onClick(() => setDaySpan(ctx, sp)));
+      menu.addItem((m) => m.setTitle(lbl).setIcon("calendar-range").setChecked(ctx.daySpan() === sp).onClick(() => setDaySpan(ctx, sp)));
     }
     menu.addSeparator();
     addLayoutItem(menu, ctx);
@@ -315,7 +319,7 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("view.nextMonthMenu")).setIcon("chevron-right").onClick(() => moveMonth(ctx, 1)));
     menu.addSeparator();
     menu.addItem((m) =>
-      m.setTitle(ctx.monthOnlyDone ? tr("view.completedOnlyChecked") : tr("view.completedOnlyMenu")).onClick(() => {
+      m.setTitle(tr("view.completedOnlyMenu")).setIcon("circle-check").setChecked(ctx.monthOnlyDone).onClick(() => {
         ctx.monthOnlyDone = !ctx.monthOnlyDone;
         ctx.render();
       })
@@ -342,14 +346,17 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       m.setTitle(ctx.hideDone() ? tr("view.showCompleted") : tr("common.hideCompleted")).setIcon("eye").onClick(() => setHideDone(ctx, !ctx.hideDone()))
     );
     if (ctx.section !== "schedule") {
-      menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
+      addSortItem(menu, ctx);
       if (!ctx.planBoard()) {
         menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
       }
     }
   }
   if (ctx.section !== "memos" && ctx.section !== "stats") {
-    if (ctx.section === "month") menu.addSeparator();
+    if (ctx.section === "month") {
+      menu.addSeparator();
+      addSortItem(menu, ctx);
+    }
     menu.addItem((m) =>
       m
         .setTitle(ctx.showRowTags() ? tr("view.hideTags") : tr("view.showTags"))

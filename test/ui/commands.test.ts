@@ -146,6 +146,15 @@ describe("commands", () => {
       expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
     });
 
+    // @tg: verifies:: [[openspec:commands#Search tasks command#Search in Activity]]
+    it("focuses the search of Activity without leaving it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await h.click(h.railItem("Activity"));
+      await h.runCommand("Search tasks");
+      expect(title(h)).toBe("Activity");
+      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+    });
+
     // @tg: verifies:: [[openspec:commands#Search tasks command]]
     it("selects the text in the search box", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice" }, settings: ALL });

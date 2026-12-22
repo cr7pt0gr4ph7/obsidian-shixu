@@ -304,7 +304,8 @@ language, ending in a "Syntax help" entry. Choosing an operator, with a click, a
 arrow keys and Enter, SHALL write its name and colon into the box and keep the focus there.
 "Syntax help" SHALL open the search syntax documentation. The list SHALL close when the box holds
 text, loses focus, or on Escape. It SHALL NOT be shown in "Memos". While an input method editor is
-composing, Enter and the arrow keys SHALL be left to it.
+composing, Enter and the arrow keys SHALL be left to it. Tab in the box SHALL go to the control after the
+box, not into the list.
 
 #### Scenario: List of operators
 - **GIVEN** the interface is English and "All" is shown

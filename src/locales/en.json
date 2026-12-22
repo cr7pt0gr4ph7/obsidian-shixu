@@ -950,7 +950,6 @@
     "close": "Close",
     "completedCount": "Completed ({{n}})",
     "completedOnly": "Completed only",
-    "completedOnlyChecked": "✓ Completed only",
     "completedOnlyMenu": "Completed only",
     "completedOnMenu": "Completed on…",
     "completedOnTitle": "Completed on",
