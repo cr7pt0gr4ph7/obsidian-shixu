@@ -468,15 +468,23 @@
 
   /** The task menu of a subtask row */
   // @tg: implements:: [[openspec:task-detail#Menu of a subtask row]]
-  function openSubMenu(ev: MouseEvent, id: string) {
+  function openSubMenu(ev: MouseEvent | { x: number; y: number }, id: string) {
     const sub = task.children.find((c) => c.id === id);
     if (!sub) return;
-    ev.preventDefault();
-    ev.stopPropagation();
+    if ("pageX" in ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
     // Save a title being edited first, so the menu acts on what the row shows
     const active = document.activeElement;
-    if (active instanceof HTMLElement && (ev.currentTarget as HTMLElement).contains(active)) active.blur();
+    if (active instanceof HTMLElement && active.dataset.focusKey === `sub-title:${id}`) active.blur();
     openTaskMenu(ctx, ev, sub, list);
+  }
+
+  /** A long press opens the menu too, except in a title being edited, where it selects text */
+  function pressSub(pos: { x: number; y: number }, id: string) {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement && active.dataset.focusKey === `sub-title:${id}`)) openSubMenu(pos, id);
   }
 
   // ---------- List, tags and actions ----------
@@ -631,10 +639,12 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id} oncontextmenu={(ev) => openSubMenu(ev, c.id)}>
+  <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id} oncontextmenu={(ev) => openSubMenu(ev, c.id)} {@attach longPress((pos) => pressSub(pos, c.id))}>
     <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-sub-more" data-focus-key="sub-more:{c.id}" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openSubMenu(ev, c.id)} {@attach icon("ellipsis")}></button>
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
   </div>
 {/snippet}
@@ -650,6 +660,8 @@
       {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
       onclick={() => openLink(l)}>{l.label}</button
     >
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-sub-more" data-focus-key="{key}:more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openLinkMenu(ev, l)} {@attach icon("ellipsis")}></button>
     <!-- svelte-ignore a11y_consider_explicit_label -->
     <button class="sx-link-rm" {@attach tooltip(tr("links.removeLink"))} onclick={() => void ctx.store.removeLink(task.id, l.target)} {@attach icon("x")}></button>
   </div>

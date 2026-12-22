@@ -100,12 +100,12 @@
         >
           <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
           <span class="sx-day-card-title">{card.title}</span>
-          <ColCount n={card.rows.length} />
+          <ColCount n={card.progress.open} />
         </div>
       {:else}
         <div class="sx-day-card-head">
           <span class="sx-day-card-title">{card.title}</span>
-          <ColCount n={card.rows.length} />
+          <ColCount n={card.progress.open} />
         </div>
       {/if}
 

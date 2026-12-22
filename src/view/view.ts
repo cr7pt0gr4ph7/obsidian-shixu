@@ -9,9 +9,11 @@ import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
+import { watchMenus } from "./menuWatch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
+import { updateViewTitles } from "./widgets";
 import type { FocusTimer } from "../focus/timer";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
@@ -110,6 +112,8 @@ export class ShixuView extends ItemView {
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
+    const menus = (this.ctx.menuWatch = watchMenus(this.contentEl.ownerDocument));
+    this.register(() => menus.stop());
     // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
     // Hotkeys change only in Obsidian's settings: look them up again when the view becomes active
     this.ctx.refreshHotkeys();
@@ -202,8 +206,7 @@ export class ShixuView extends ItemView {
     // After mounting, as in onOpen: component handlers run first
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
-    // The tab's title (getDisplayText); `updateHeader` is not in Obsidian's public API, so only if it exists
-    (this.leaf as { updateHeader?: () => void }).updateHeader?.();
+    updateViewTitles(this);
   }
 
   /** Save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */

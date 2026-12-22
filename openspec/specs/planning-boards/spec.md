@@ -127,7 +127,9 @@ current sort mode.
 ### Requirement: Day cards
 
 In "My day", cards after the first SHALL be collapsible. Each card SHALL be a drop target: tasks from
-other days are rescheduled to it, tasks of the same day are moved to its end.
+other days are rescheduled to it. A task dropped on the card's header SHALL be moved to the end of the day
+if it is on that day already; in the card's body it SHALL be placed where the line shows (see task-rows
+"Drop indicators").
 
 #### Scenario: Drop on a later day
 - **WHEN** the user drops a task of today on the card of tomorrow
@@ -144,7 +146,7 @@ other days are rescheduled to it, tasks of the same day are moved to its end.
 
 #### Scenario: Drop on the same day
 - **GIVEN** the tasks `A` and `B` on today, in this order
-- **WHEN** the user drops `A` on today's card
+- **WHEN** the user drops `A` on the header of today's card
 - **THEN** `A` is moved after `B`
 
 #### Scenario: Reschedule notice
@@ -417,7 +419,7 @@ Selecting a day SHALL scroll its card to the middle of the stream without scroll
 ### Requirement: Month reports and drops
 
 Days in the calendar and day cards in the stream SHALL accept dropped tasks, which are rescheduled to
-that day. The header's "Report" button SHALL copy the shown month's report (see
+that day; a task that has the date already SHALL stay unchanged. The header's "Report" button SHALL copy the shown month's report (see
 statistics-and-reports).
 
 #### Scenario: Drop on a calendar day
@@ -439,10 +441,15 @@ statistics-and-reports).
 time" area for the day's tasks without a time and an hourly timeline from 07:00 to 23:00. Timed tasks
 SHALL be placed in their hour, with times before 07:00 shown at 07:00 and after 23:00 at 23:00, sorted
 by time, earliest first. Each event SHALL show a completion circle, its time and title, in its list's color.
+The number next to "All day / no time" SHALL count the open tasks listed there (see also "Days off").
 
 #### Scenario: Untimed task
 - **WHEN** a task today has no time
 - **THEN** it is listed under "All day / no time"
+
+#### Scenario: Open tasks counted
+- **GIVEN** "Hide completed" is off, with an open and a completed task without a time today
+- **THEN** both are listed under "All day / no time" and the number next to it is 1
 
 #### Scenario: Early task
 - **WHEN** a task today has `⏰ 06:30`
@@ -486,9 +493,12 @@ it when opened.
 
 ### Requirement: Schedule interactions
 
-Clicking an empty hour slot SHALL open "New task" with that day and hour. Dropping a task on an hour
+Clicking an empty hour slot SHALL open "New task" with that day and hour, and otherwise the same
+defaults as `N` (the tag, list and goals filtered for). Dropping a task on an hour
 slot SHALL set its date to the shown day and its time to the full hour, with a notice. Clicking an
-event SHALL open it in the detail drawer and its circle SHALL complete or reopen it.
+event, or pressing Enter while it has the focus, SHALL open it in the detail drawer and its circle
+SHALL complete or reopen it. The event of the task open in the drawer SHALL be marked as selected, and
+`↑` and `↓` SHALL step through the tasks without a time and then the events, from top to bottom.
 
 #### Scenario: Drag to schedule
 - **WHEN** the user drops an untimed task on the 14:00 slot
@@ -498,6 +508,16 @@ event SHALL open it in the detail drawer and its circle SHALL complete or reopen
 - **GIVEN** "Schedule" shows 2026-12-19
 - **WHEN** the user clicks the empty part of the 15:00 slot
 - **THEN** "New task" opens with the date 2026-12-19 and the time 15:00
+
+#### Scenario: Empty slot while filtering
+- **GIVEN** the tag filter `#work` is active in "Schedule"
+- **WHEN** the user clicks the empty part of the 15:00 slot
+- **THEN** "New task" opens with the tag `work` chosen
+
+#### Scenario: Selected event
+- **GIVEN** "Schedule" shows the untimed task `Read` and the events `Standup ⏰ 09:00` and `Lunch ⏰ 12:00`, and `Read` is selected
+- **WHEN** the user presses `↓` twice
+- **THEN** `Lunch` is open in the detail drawer and its event is marked as selected
 
 #### Scenario: Drop notice and full hour
 - **WHEN** the user drops a task with `⏰ 09:20` on the 16:00 slot
@@ -510,6 +530,23 @@ event SHALL open it in the detail drawer and its circle SHALL complete or reopen
 #### Scenario: Complete from the timeline
 - **WHEN** the user clicks the circle of an open event
 - **THEN** the task is completed, and clicking the circle again reopens it
+
+### Requirement: Task menu of a schedule event
+
+Right-clicking or long-pressing an event of "Schedule" SHALL open the task menu, as on the rows under
+"All day / no time". On hover or focus an event SHALL show a `⋯` button that opens the same menu.
+
+#### Scenario: Task menu of an event
+- **WHEN** the user right-clicks the event `Standup ⏰ 09:30`
+- **THEN** the task menu of `Standup` opens
+- **WHEN** the user hovers the event
+- **THEN** it shows a `⋯` button that opens the same menu
+
+#### Scenario: Long-press on an event
+- **GIVEN** a touch device
+- **WHEN** the user long-presses the event `Standup ⏰ 09:30`
+- **THEN** the task menu of `Standup` opens
+
 
 ### Requirement: Planned time of a day
 
@@ -657,7 +694,8 @@ no other board SHALL show it.
 With a tag set under "Day-off tag" (see settings, "Streak settings"), a top-level task that has
 exactly that tag, is open or completed and has a date SHALL be a day-off task, and every day it
 appears on by its dates (see "Tasks on a day") SHALL be a day off. A day-off task SHALL be shown as
-a row on those days like any task. It SHALL NOT count in the number of open tasks of a day card, in
+a row on those days like any task. It SHALL NOT count in the number of open tasks of a day (in "My day",
+"My week", their timeline, the Today panel, "Schedule" and the cards and calendar of "My month"), in
 the day progress or in "Day complete". Without a tag set, no task SHALL be a day-off task.
 
 #### Scenario: Vacation
@@ -671,6 +709,10 @@ the day progress or in "Day complete". Without a tag set, no task SHALL be a day
 #### Scenario: Not counted in the card
 - **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [x] a 📅 2026-12-21 ✅ 2026-12-21`
 - **THEN** today's card shows the open number 0, the progress bar reads `1/1 (100%)` and "Day complete · 1 done" is shown above the row of `Holiday`
+
+#### Scenario: Not counted on the other boards
+- **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [ ] a 📅 2026-12-21`
+- **THEN** the card of 2026-12-21 in "My week" and in the Today panel shows the open number 1, and in "My month" it shows "1 open"
 
 #### Scenario: Failed day-off task
 - **GIVEN** the day-off tag is `off` and the task `- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10`
@@ -1161,8 +1203,10 @@ layout SHALL end batch mode.
 
 In the board layout the plugin SHALL show one column per day, side by side, under a heading with the
 day's label (in "My day" the date with "Today", "Tomorrow" or "In 2 days" where it applies, in "My
-week" weekday and date), the number of the day's open tasks and a `+` button for a new task on that
-day. Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
+week" weekday and date; a heading too wide for its column SHALL break between label or weekday and
+date, never within them), the number of the day's open tasks and a `+` button for a new task on that
+day. A `⋯` button, shown on hover or focus, and a right-click on the heading SHALL open a menu with "New task"
+and "Paste" (see task-clipboard "Clipboard controls"). Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
 strip") and one row per hour from 07:00 to 23:00 with the hour's label on the left (see "Timeline
 hours"). Which task is shown on which day SHALL follow "Tasks on a day", without shelved tasks. The
 search, the tag and list filters and "Hide completed" SHALL apply to every column; a column without
@@ -1335,7 +1379,8 @@ opens the same menu.
 ### Requirement: Timeline drops
 
 In the board layout chips, bars and events SHALL be draggable, and every hour of every day and every
-day's part of the "All day" strip SHALL be a drop target. Dropping a task on an hour SHALL set its
+day's part of the "All day" strip SHALL be a drop target, also where a multi-day bar lies over it: the
+day under the pointer takes the task, not the bar. Dropping a task on an hour SHALL set its
 date to that day and its time to the full hour; a task whose time is already in that hour SHALL keep
 its minutes. Dropping a task on a day's "All day" strip SHALL set its date to that day and remove
 its time. The postponed count SHALL change as for a drop on a day card (task-operations
@@ -1386,6 +1431,11 @@ by the same number of days. Its time SHALL change as in "Timeline drops".
 - **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
 - **WHEN** the user drags it from Tuesday's column to Thursday's "All day" strip
 - **THEN** the task reads `🛫 2026-12-16 📅 2026-12-18`
+
+#### Scenario: Drop on its own bar
+- **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
+- **WHEN** the user drags it from Monday's column to Tuesday's, where the bar itself lies
+- **THEN** Tuesday's "All day" strip is marked, and dropping it there makes the task read `🛫 2026-12-15 📅 2026-12-17`
 
 #### Scenario: Timed multi-day task
 - **GIVEN** the task `Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00`

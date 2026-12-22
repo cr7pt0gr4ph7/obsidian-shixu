@@ -4,7 +4,7 @@
 
 On phones "Recently deleted" SHALL be reachable from the sidebar drawer like the other sections.
 Its `⋯` menu SHALL offer "Empty recently deleted" (while deleted tasks are kept) and undo, and none
-of the other secondary actions. Each row SHALL show its "Restore" and "Delete forever" buttons
+of the other secondary actions. Each row SHALL show its "Restore", "Delete forever" and `⋯` buttons
 without hovering.
 
 #### Scenario: Open from the drawer

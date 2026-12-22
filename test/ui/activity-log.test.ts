@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/activity-log/spec.md (change activity-log)
 import { describe, expect, it } from "vitest";
+import { parseMarkdown } from "../../src/store";
 import { Harness, setup, text } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";
 
@@ -137,6 +138,84 @@ describe("activity log", () => {
       await openActivity(h);
       expect(entries(h)).toHaveLength(0);
       expect(log(h)).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Every undoable change]]
+    describe("every undoable change and its undo", () => {
+      type Case = [name: string, run: (h: Harness) => Promise<unknown>, sentence: string, undone: string, line: string | RegExp];
+      const cases: Case[] = [
+        ["edit through the API", (h) => h.plugin.api.update("Home#a", { title: "z" }), 'Edited "z"', 'edit "z"', 'edit "z" [list:: Home]'],
+        ["date through the API", (h) => h.plugin.api.update("Home#a", { date: "2026-12-12" }), 'Rescheduled "a"', 'reschedule "a"', 'reschedule "a" [list:: Home] [from:: 2026-12-10] [to:: 2026-12-12] [postponed:: 0 → 2]'],
+        ["list through the API", (h) => h.plugin.api.update("Home#a", { list: "Work" }), 'Moved "a" to Work', 'move "a" to "Work"', 'move "a" [from:: Home] [to:: Work]'],
+        ["fields and list through the API", (h) => h.plugin.api.update("Home#a", { date: "2026-12-12", list: "Work" }), 'Edited "a"', 'edit "a"', 'edit "a" [list:: Work] [from:: Home] [date:: 2026-12-10 → 2026-12-12] [postponed:: 0 → 2]'],
+        ["status through the API", (h) => h.plugin.api.setStatus("Home#a", "failed"), 'Marked "a" as failed', 'mark "a" as failed', 'fail "a" [list:: Home] [from:: open] [to:: failed]'],
+        ["block id through the API", (h) => h.plugin.api.pin("Home#a"), 'Gave "a" a block id', 'give "a" a block id', 'pin "a" [list:: Home]'],
+        ["drop in the timeline", (h) => h.store.dropInTimeline(id(h, "a"), "2026-12-12", 9), 'Rescheduled "a"', 'reschedule "a"', 'reschedule "a" [list:: Home] [from:: 2026-12-10] [to:: 2026-12-12] [postponed:: 0 → 2]'],
+        ["another hour in the timeline", (h) => h.store.dropInTimeline(id(h, "a"), "2026-12-10", 9), 'Rescheduled "a"', 'reschedule "a"', 'reschedule "a" [list:: Home]\n'],
+        ["block moved within its list", (h) => h.store.moveBlock([id(h, "a"), id(h, "b")], "Home"), "Reordered 2 tasks", "reorder 2 tasks", 'reorder 2 tasks\n  - "a" [list:: Home]\n  - "b" [list:: Home]'],
+        ["block moved to another list", (h) => h.store.moveBlock([id(h, "a")], "Work"), 'Moved "a" to Work', 'move "a" to "Work"', 'move "a" [from:: Home] [to:: Work]'],
+        ["day order of a block", (h) => h.store.reorderDayBlock([id(h, "a"), id(h, "b")], [id(h, "a")]), 'Reordered "a"', 'reorder "a"', 'reorder "a" [list:: Home]'],
+        ["priority with the keyboard", (h) => h.store.batchSetPriority([id(h, "a"), id(h, "b")], () => ({ important: true, urgent: false })), "Edited 2 tasks", "edit 2 tasks", "edit 2 tasks"],
+        ["cut and paste", (h) => h.store.pasteTasks({ cutIds: [id(h, "a")], list: "Work", date: "2026-12-12" }), 'Pasted "a"', 'paste "a"', 'paste "a" [list:: Work] [from:: Home] [date:: 2026-12-10 → 2026-12-12] [postponed:: 0 → 2]'],
+        ["copy and paste", (h) => h.store.pasteTasks({ newTasks: parseMarkdown("- [ ] n 📅 2026-12-01\n- [ ] m"), list: "Work", date: "2026-12-12" }), "Pasted 2 tasks", "paste 2 tasks", 'paste 2 tasks\n  - "n" [list:: Work]\n  - "m" [list:: Work]'],
+        ["added blocker", (h) => h.store.addBlocker(id(h, "a"), id(h, "w")), 'Added a blocker to "a"', 'add a blocker to "a"', 'add-blocker "a" [list:: Home]'],
+        ["removed blocker", (h) => h.store.removeBlocker(id(h, "full"), "Work#^w1"), 'Removed a blocker of "full"', 'remove a blocker of "full"', 'remove-blocker "full"'],
+        ["waiting", (h) => h.store.addWaiting(id(h, "a"), "Bob"), 'Marked "a" as waiting', 'mark "a" as waiting', 'waiting "a"'],
+        ["person removed", (h) => h.store.removeWaiting(id(h, "full"), "Bob"), 'Edited "full"', 'edit "full"', 'edit "full"'],
+        ["since date", (h) => h.store.setWaitingSince(id(h, "full"), "2026-12-02"), 'Edited "full"', 'edit "full"', 'edit "full"'],
+        ["answer received", (h) => h.store.answerReceived(id(h, "full")), 'Ended the waiting of "full"', 'end the waiting of "full"', 'answer-received "full"'],
+        ["follow up", (h) => h.store.followUp(id(h, "a"), "2026-12-12"), 'Followed up on "a"', 'follow up on "a"', 'follow-up "a" [list:: Home] [date:: 2026-12-10 → 2026-12-12]'],
+        ["added link", (h) => h.store.addLink(id(h, "a"), "[[X]]"), 'Added a link to "a"', 'add a link to "a"', 'add-link "a"'],
+        ["removed link", (h) => h.store.removeLink(id(h, "full"), "[[Note]]"), 'Removed a link from "full"', 'remove a link from "full"', 'remove-link "full"'],
+        ["subtask to link", (h) => h.store.convertToLink(id(h, "[[Sub]]")), 'Converted "[[Sub]]" to a link', 'convert "[[Sub]]" to a link', "convert-to-link"],
+        ["link to subtask", (h) => h.store.convertToSubtask(id(h, "full"), "[[Note]]"), 'Converted a link of "full" to a subtask', 'convert a link of "full" to a subtask', "convert-to-subtask"],
+        ["order of subtasks and links", (h) => h.store.reorderItem(id(h, "full"), id(h, "s2"), id(h, "[[Sub]]"), false), 'Reordered "s2"', 'reorder "s2"', 'reorder "s2" [list:: Home]'],
+        ["goals of a list", (h) => h.store.setListGoals("Home", [h.store.goals[0]]), 'Changed the goals of list "Home"', 'link list "Home" to goals', 'link-list-goals "Home"'],
+        ["goal of a selection", (h) => h.store.batchAddGoal([id(h, "a")], h.store.goals[0]), 'Linked 1 task to "Ship"', 'link 1 task to "Ship"', 'link-goal 1 task [goal:: Ship]\n  - "a" [list:: Home]'],
+        ["focus time", (h) => h.store.addSpent(h.store.refOf(h.store.lists[0], h.store.find(id(h, "a"))!.task), 25), 'Recorded focus on "a"', 'record focus on "a"', 'record-focus "a" [list:: Home] [time:: 25m]'],
+        ["Fit my day", (h) => h.store.applyTimetable(new Map([[id(h, "a"), "09:00"]]), []), "Fit my day: 1 task", "fit my day (1 task)", 'fit-my-day 1 task\n  - "a" [list:: Home]'],
+        ["selection dropped on a list", (h) => h.store.batchMoveTo([id(h, "a"), id(h, "b"), id(h, "w")], "Work", null), "Moved 2 tasks to Work", 'move 2 tasks to "Work"', 'move 2 tasks [to:: Work]\n  - "a" [from:: Home]\n  - "b" [from:: Home]'],
+        ["selection dropped among subtasks", (h) => h.store.batchMoveSubtasks([id(h, "[[Sub]]"), id(h, "s2")], id(h, "a"), null), 'Moved 2 tasks under "a"', 'move 2 subtasks under "a"', "move-subtask 2 tasks [parent:: a]"],
+        ["selection dropped on a task", (h) => h.store.nestTasks([id(h, "b")], id(h, "a")), 'Moved "b" under "a"', 'move "b" under "a"', 'move-subtask "b" [list:: Home] [parent:: a]'],
+        ["selection dropped on a day", (h) => h.store.batchRescheduleIntoDay([id(h, "a"), id(h, "b")], "2026-12-12", [], null), "Rescheduled 2 tasks to 2026-12-12", "reschedule 2 tasks", 'reschedule 2 tasks [to:: 2026-12-12]\n  - "a" [list:: Home] [from:: 2026-12-10] [postponed:: 0 → 2]\n  - "b" [list:: Home] [from:: none]'],
+        ["selection dropped on an hour", (h) => h.store.batchUpdate([id(h, "a"), id(h, "b")], { due: "2026-12-12", time: "09:00" }), "Edited 2 tasks", "edit 2 tasks", '  - "a" [list:: Home] [date:: 2026-12-10 → 2026-12-12] [postponed:: 0 → 2]'],
+      ];
+      it.each(cases)("%s", async (_, run, sentence, undone, line) => {
+        const h = await setup({
+          files: {
+            Home: "- [ ] a 📅 2026-12-10\n- [ ] b\n- [ ] full [blockedBy::[[Work#^w1]]] [waiting::Bob] [since::2026-12-01] [link::[[Note]]]\n  - [ ] [[Sub]]\n  - [ ] s2",
+            Work: "- [ ] w ^w1",
+            "Shixu/Goals/Ship.md": "",
+          },
+          settings: LIST,
+        });
+        const before = h.file("Home");
+        await run(h);
+        await flush(h);
+        await openActivity(h);
+        expect(entryTexts(h).map((t) => t.slice(6))).toEqual([sentence]);
+        expect(log(h)).toContain(line);
+        await h.store.undo();
+        await flush(h);
+        expect(h.file("Home")).toBe(before);
+        expect(entryTexts(h).map((t) => t.slice(6))).toEqual([`Undone: ${undone}`, sentence]);
+      });
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Run of keyboard moves]]
+    it("logs a run of keyboard moves without repeating the same entry", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }, settings: LIST });
+      const a = id(h, "a");
+      const move = (list: string, after?: string) => h.store.groupUndo("run", () => h.store.moveBlock([a], list, { after }));
+      await move("Home", id(h, "b"));
+      await move("Home", id(h, "c"));
+      await move("Work");
+      await flush(h);
+      await h.store.undo();
+      await flush(h);
+      await openActivity(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+      expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Undone: reorder "a"', 'Moved "a" to Work', 'Reordered "a"']);
     });
 
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Logging is off]]
@@ -375,6 +454,31 @@ describe("activity log", () => {
       await flush(h);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-05"]);
       expect(h.notices.at(-1)).toBe("Reverted 3 tasks, 1 not found or changed since");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a multi-day task]]
+    it("sets the start date back with the date of a task dragged in the timeline", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🛫 2026-12-10 📅 2026-12-12" }, settings: LIST });
+      await h.store.dropInTimeline(id(h, "a"), "2026-12-22", null);
+      expect(h.lines("Home")).toEqual(["- [ ] a 🛫 2026-12-20 📅 2026-12-22 [postponed::10]"]);
+      await flush(h);
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, 'Rescheduled "a"')));
+      await flush(h);
+      expect(h.lines("Home")).toEqual(["- [ ] a 🛫 2026-12-10 📅 2026-12-12"]);
+      expect(h.notices).toContain("Reverted 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#One of two tasks is gone]]
+    it("uses the singular for one reverted task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: LIST });
+      await h.store.batchMoveTo([id(h, "a"), id(h, "b")], "Work", null);
+      await h.store.remove(id(h, "b"));
+      await flush(h);
+      await openActivity(h);
+      await h.click(h.byText("button", "Revert", entry(h, "Moved 2 tasks to Work")));
+      await flush(h);
+      expect(h.notices).toContain("Reverted 1 task, 1 not found or changed since");
     });
 
     // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a completion]]

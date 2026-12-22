@@ -160,7 +160,7 @@ Changing priority by dropping on a matrix quadrant is also a move in this sense:
 
 Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does, and "Move up" and "Move down" in the task menu do the same; see [[decisions#Keyboard moves do what a drop does]].
 
-At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month" and "Schedule" answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[src/store.ts#TaskStore#moveBlock]], [[src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[src/store.ts#TaskStore#batchSetPriority]].
+At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the timeline answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[src/store.ts#TaskStore#moveBlock]], [[src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[src/store.ts#TaskStore#batchSetPriority]].
 
 - defines:: [[openspec:task-operations#Moving tasks with the keyboard]]
 - defines:: [[openspec:task-operations#Keyboard moves across cards]]
@@ -312,9 +312,9 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 
 Every change the plugin makes to tasks and lists is added to the [[data-model#Activity log]]; a batch action and one run of auto-postpone are one entry each.
 
-That is each undoable task change, auto-postpone, restoring and removing deleted tasks, creating, renaming and deleting lists, undo and "Revert".
+That is each undoable change to a task or list, whether made in the view, with the keyboard or through the plugin API, auto-postpone, restoring and removing deleted tasks, creating, renaming and deleting lists, undo and "Revert".
 
-Changes made outside the plugin, and changes to settings, memos, list appearance, list order and favorites, are not logged; with "Keep activity log" set to "Off" nothing is. See [[decisions#Activity log next to the undo steps]] and [[decisions#The log never blocks a change]].
+Changes made outside the plugin, and changes to settings, memos, goal notes, list appearance, list order and favorites, are not logged; with "Keep activity log" set to "Off" nothing is. See [[decisions#Activity log next to the undo steps]] and [[decisions#The log never blocks a change]].
 
 - defines:: [[openspec:activity-log#Logging changes]]
 

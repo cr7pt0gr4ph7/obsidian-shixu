@@ -7,13 +7,16 @@
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import TaskRow from "../task/TaskRow.svelte";
-  import { listRef, matchesFilters } from "../filters";
+  import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
+  import { emptyState, listRef, matchesFilters } from "../filters";
   import { matchesDeep } from "../../query";
   import { waitingCards } from "../task/waiting";
 
   // @tg: implements:: [[openspec:waiting-for#Waiting for board]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:waiting-for#Waiting for board on phones]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:34eeddf9ecc6"}
+  // @tg: implements:: [[openspec:waiting-for#Dragging in Waiting for]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const cards = $derived.by(() => {
@@ -40,6 +43,7 @@
   {#each cards as c (c.person.key)}
     <div class="sx-list-section sx-waiting-card" data-person={c.person.key}>
       <div class="sx-list-sec-head sx-waiting-card-head">
+        <SelectAll {ctx} ids={c.rows.map((r) => r.task.id)} />
         <span class="sx-col-head-ic" {@attach icon("hourglass")}></span>
         <span class="sx-col-name"
           >{#if c.person.path}<a class="sx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
@@ -48,6 +52,7 @@
               }}>{c.person.display}</a
             >{:else}<span class="sx-waiting-person">{c.person.display}</span>{/if}</span
         ><span class="sx-waiting-card-info">{info(c)}</span>
+        <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
       </div>
       <div class="sx-list-sec-body">
         {#each c.rows as r (r.task.id)}
@@ -56,7 +61,7 @@
       </div>
     </div>
   {:else}
-    <Empty text={tr("view.noWaitingTasks")} />
+    <Empty {...emptyState(ctx, tr("view.noWaitingTasks"))} />
   {/each}
   <OtherMatches {ctx} />
 </div>

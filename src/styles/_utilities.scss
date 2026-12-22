@@ -8,6 +8,19 @@
   cursor: pointer;
 }
 
+// Keyboard focus of every control in the view and its dialogs. Obsidian marks it with a box shadow, which most controls
+// here replace or remove; an outline is free on all of them. Fields and the details have a focus glow of their own
+// @tg: implements:: [[openspec:main-view#Visible keyboard focus]]
+:is(.sx-root, .sx-modal) :is(button, select, a[href], input[type="checkbox"], [role="button"], [role="link"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--sx-primary);
+  outline-offset: 1px;
+}
+
+// As wide as its card, which would cut an outline outside it off at the sides
+.sx-root .sx-day-progress[role="button"][tabindex]:focus-visible {
+  outline-offset: -2px;
+}
+
 .menu-item.is-disabled.sx-menu-item-hint {
   // Disabled menu items still need to respond to hover to show the tooltip explaining why
   pointer-events: auto;

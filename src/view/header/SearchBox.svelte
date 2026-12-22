@@ -182,7 +182,9 @@
   />
   <button class="sx-search-clear" class:sx-hidden={!text.trim()} {@attach tooltip(tr("view.clear"))} onclick={clear}>×</button>
   {#if opsShown}
-    <div class="sx-search-ops" role="listbox" aria-label={tr("query.operatorList")}>
+    <!-- Not a Tab stop: browsers put scrollable elements in the Tab order, and the list closes when the box loses the focus -->
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <div class="sx-search-ops" role="listbox" tabindex="-1" aria-label={tr("query.operatorList")} onmousedown={(ev) => ev.preventDefault()}>
       {#each OPERATOR_LIST as name, i (name)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div

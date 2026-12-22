@@ -147,7 +147,7 @@ Saving any setting redraws the status bar item and the Today panel ([[src/main.t
 
 ### Section names
 
-"Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month`, `goals` and `stats`, which are also the view's internal section keys.
+"Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals` and `stats`, which are also the view's internal section keys.
 
 [[src/view/sections.ts#toSectionName]] reads a name saved by an earlier version (`list`, `quadrant`, `undated`, `repeat`, `memo`) as its new name when the settings are loaded, and an unknown name as unset ("My day"). The new name reaches `data.json` with the next save of the settings; loading alone writes nothing. See [[decisions#Readable section names]].
 

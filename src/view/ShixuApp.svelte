@@ -21,6 +21,13 @@
     return ctx.sidebarShown();
   });
 
+  // Sections without selectable task rows show no batch bar; their batch selections in other views are kept
+  // @tg: implements:: [[openspec:task-rows#Batch mode]]
+  const noBatch = $derived.by(() => {
+    void ctx.rev;
+    return ctx.section === "memos" || ctx.section === "stats" || ctx.section === "goals" || isHistorySection(ctx.section) || ctx.planBoard();
+  });
+
   $effect(() => {
     void ctx.rev;
     void sidebarShown;
@@ -49,7 +56,7 @@
   <Body {ctx} />
   <!-- Above the batch bar, so a card never covers it -->
   <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
-  {#if ctx.batchMode && ctx.section !== "memos" && ctx.section !== "stats" && !isHistorySection(ctx.section)}
+  {#if ctx.batchMode && !noBatch}
     <BatchBar {ctx} />
   {/if}
 </div>

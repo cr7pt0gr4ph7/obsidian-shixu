@@ -12,7 +12,7 @@ Defines the "Unscheduled" section: tasks with neither a date nor a start date, g
 a deadline (`🗓️`), by the same rule as its sidebar count (see sidebar "Section counts") and the
 matrix's "No date" filter, grouped by list, each group with the list's icon, name, number of open tasks and a `⋯`
 button; the `⋯` button and a right-click on the heading SHALL open the list menu. Lists without such
-tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown. The search, the tag,
+tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown (while filtering see main-view "Nothing matches the search or filters"). The search, the tag,
 list and goal filters and the chosen context apply as on every task board (see main-view "Search",
 "Tag filter", "List filter" and "Goal filter", and contexts "Chosen context narrows every board").
 
@@ -73,3 +73,27 @@ SHALL be saved like the other view preferences and SHALL NOT change the sidebar 
 - **GIVEN** the user turned "Show deadline-only tasks" on
 - **WHEN** Obsidian restarts
 - **THEN** the toggle is still on
+
+### Requirement: Dragging in Unscheduled
+
+The groups of "Unscheduled" SHALL take dragged tasks as the list sections of "All" do: on the heading the
+task is moved to that list, and on a row, between two rows or below the last one it is placed there in the
+list (see task-rows "Drop indicators", list-boards "Drag and drop in list boards" and task-operations "Manual
+order within lists"). A dragged list SHALL be placed next to the group's list. A task dropped on a group SHALL
+stay unscheduled.
+
+#### Scenario: Drop on a heading
+- **GIVEN** the undated tasks `a` and `b` in `Home` and `w` in `Work`
+- **WHEN** the user drags `a` over the heading of `Work`
+- **THEN** the group `Work` is outlined
+- **WHEN** the user drops it there
+- **THEN** `Work.md` lists `w`, `a`
+
+#### Scenario: Drop between rows
+- **GIVEN** the undated tasks `a` in `Home` and `v`, `w` in `Work`
+- **WHEN** the user drags `a` into the gap between `v` and `w`
+- **THEN** a line is shown above `w`, and dropping `a` there places it between them in `Work.md`
+
+#### Scenario: Subtask over a group
+- **WHEN** the user drags a subtask over the heading of a group or between its rows
+- **THEN** nothing is marked, and dropping it there changes nothing

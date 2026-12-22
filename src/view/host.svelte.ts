@@ -148,6 +148,11 @@ export class TaskHost {
 
   // ---------- Answers and actions that differ between hosts ----------
 
+  /** Whether Shift+N opens the "Add task" field of a card */
+  hasAddRowKey(): boolean {
+    return false;
+  }
+
   /** Whether batch mode is on */
   isBatchMode(): boolean {
     return false;

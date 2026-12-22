@@ -34,7 +34,7 @@
   flex-direction: column;
   gap: 14px;
   padding: calc(14px + var(--sx-filterbar-h, 0px)) var(--sx-tlb-pad-x) 28px;
-  @include phone {
+  @include view-phone {
     --sx-tlb-label-w: 44px;
     --sx-tlb-pad-x: 10px;
     padding-bottom: 96px;
@@ -86,8 +86,11 @@
 
 .sx-tlb-head {
   display: flex;
+  // Where a part of the title doesn't fit beside the count and `+`, they go below it
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  align-content: center;
+  gap: 2px 6px;
   min-width: 0;
   padding: 8px 8px 8px 10px;
   border-left: 1px solid var(--sx-tlb-line);
@@ -99,16 +102,28 @@
   }
 }
 
-// Up to two lines, so that weekday and date fit a narrow column next to the count and `+`
+// The `⋯` button lies over the count on hover or focus, left of the `+`, so it takes no width from the title
+.sx-root .sx-tlb-head > button.sx-sec-more-btn:not(.clickable-icon) {
+  position: absolute;
+  right: 34px;
+  opacity: 0;
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  @include phone {
+    display: none;
+  }
+}
+
+.sx-root .sx-tlb-head:hover > button.sx-sec-more-btn:not(.clickable-icon),
+.sx-root .sx-tlb-head:focus-within > button.sx-sec-more-btn:not(.clickable-icon) {
+  opacity: 1;
+}
+
+// In a narrow column it breaks, but only between its parts (TimelineBoard.svelte): "In 2 days ·" and "Dec 24 Thu"
 .sx-tlb-head-title {
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  min-width: min-content;
   line-height: 1.25;
-  overflow-wrap: anywhere;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--sx-title-ink);
@@ -271,9 +286,6 @@
   &.is-dragging {
     opacity: 0.4;
   }
-  &:focus-visible {
-    @include focus-glow;
-  }
 }
 
 .sx-root .sx-tlb-item > button.sx-circle {
@@ -344,12 +356,15 @@
   }
 }
 
+.sx-root .sx-tl-event:hover > button.sx-tlb-more,
+.sx-root .sx-tl-event:focus-within > button.sx-tlb-more,
 .sx-root .sx-tlb-item:hover > button.sx-tlb-more,
 .sx-root .sx-tlb-item:focus-within > button.sx-tlb-more {
   opacity: 1;
 }
 
 @include phone {
+  .sx-root .sx-tl-event > button.sx-tlb-more,
   .sx-root .sx-tlb-item > button.sx-tlb-more {
     display: none !important;
   }
@@ -371,6 +386,10 @@
     border-bottom-right-radius: 0;
   }
   > .sx-tlb-title {
+    pointer-events: none;
+  }
+  // The strip's days below a bar take a dragged task
+  .is-task-dragged & {
     pointer-events: none;
   }
 }

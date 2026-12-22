@@ -1,4 +1,5 @@
 // "Recently deleted" and "Activity": rows by day, read-only, with their buttons always visible (touch devices)
+@use "breakpoints" as *;
 @use "mixins" as *;
 
 .sx-history {
@@ -95,7 +96,6 @@ button.sx-log-open {
     text-decoration: underline;
   }
   &:focus-visible {
-    outline: 2px solid var(--sx-primary);
     border-radius: 4px;
   }
 }
@@ -135,7 +135,7 @@ button.sx-log-open {
   align-items: baseline;
 }
 
-@media (max-width: 560px) {
+@include view-phone {
   .sx-history-row {
     flex-wrap: wrap;
   }

@@ -10,7 +10,7 @@
   align-self: flex-start;
   max-width: calc(100% - 40px);
   // Lined up with the header's content (its padding)
-  margin: 0 20px 6px;
+  margin: 6px 20px;
   padding: 3px 4px 3px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--sx-primary, var(--interactive-accent)) 12%, transparent);
@@ -63,11 +63,11 @@
   }
 
   // Phones: a bar of its own across the view, below the header
-  @include phone {
+  @include view-phone {
     align-self: stretch;
     max-width: none;
     border-radius: 8px;
-    margin: 0 8px 6px;
+    margin: 6px 8px;
   }
 }
 

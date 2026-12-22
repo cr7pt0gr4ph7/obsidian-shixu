@@ -6,6 +6,7 @@
   import { DEFAULT_SETTINGS } from "../../settings";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon } from "../attach";
+  import Empty from "../Empty.svelte";
   import GoalCard from "./GoalCard.svelte";
   import { GoalDialogModal } from "./goalDialog";
 
@@ -43,6 +44,7 @@
       <button class="sx-btn-primary sx-goals-new" onclick={newGoal}>{tr("goals.newGoal")}</button>
     </div>
   {:else}
+    {#if !data.active.length && !data.past.length}<Empty text={tr("history.noMatches")} icon="search" />{/if}
     {#each data.active as c (c.goal.path)}
       <GoalCard {ctx} goal={c.goal} figures={c.figures} />
     {/each}

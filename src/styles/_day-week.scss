@@ -183,10 +183,6 @@
   flex: 1;
 }
 
-.sx-month-day-card.is-today .sx-day-card-title {
-  color: var(--sx-primary);
-}
-
 .sx-root .sx-day-card-title {
   font-size: 12.5px;
   font-weight: 500;
@@ -196,12 +192,14 @@
   }
 }
 
-.sx-root .sx-day-card.is-today .sx-day-card-title {
+.sx-root .sx-day-card.is-today .sx-day-card-title,
+.sx-root .sx-month-day-card.is-today .sx-day-card-title {
   color: #2563eb;
   font-weight: 600;
 }
 
-.theme-dark .sx-root .sx-day-card.is-today .sx-day-card-title {
+.theme-dark .sx-root .sx-day-card.is-today .sx-day-card-title,
+.theme-dark .sx-root .sx-month-day-card.is-today .sx-day-card-title {
   color: #60a5fa;
 }
 

@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { RailGroupKey } from "../../settings";
   import type { ShixuViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
+  import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openTagMenu } from "./menus";
   import { reportNav } from "../hints/report";
@@ -78,7 +78,7 @@
   class:sx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
-  {@attach tooltip(label !== tag ? `#${tag}` : undefined, { placement: "right" })}
+  {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { placement: "right" })}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
 >

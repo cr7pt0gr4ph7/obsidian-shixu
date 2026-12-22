@@ -57,14 +57,15 @@
 <div class="sx-batchbar">
   <span class="sx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
   <div class="sx-batch-acts">
-    <button class="sx-btn-primary sx-btn-xs" onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
+    <button class="sx-btn-primary sx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
       {tr("common.complete")}
     </button>
-    <button class="sx-btn sx-btn-xs" onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
+    <button class="sx-btn sx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
       {tr("common.today")}
     </button>
     <button
       class="sx-btn sx-btn-xs"
+      disabled={!selection.length}
       onclick={() => run((ids) => ctx.store.batchPostpone(ids, tomorrow()), (n) => tr("view.movedTasksToTomorrow", { count: n }), { action: "reschedule", value: "tomorrow" })}
     >
       {tr("common.tomorrow")}
@@ -84,12 +85,12 @@
         {allShelved ? tr("view.unshelve") : tr("view.shelve")}
       </button>
     {/if}
-    <select class="sx-btn sx-btn-xs" onchange={onMove}>
+    <select class="sx-btn sx-btn-xs" disabled={!selection.length} onchange={onMove}>
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}
     </select>
     {#if goals.length}
-      <select class="sx-btn sx-btn-xs sx-batch-goal" onchange={onGoal}>
+      <select class="sx-btn sx-btn-xs sx-batch-goal" disabled={!selection.length} onchange={onGoal}>
         <option value="">{tr("goals.batchGoal")}</option>
         {#each goals as name (name)}<option value={name}>{name}</option>{/each}
       </select>
@@ -100,7 +101,7 @@
     <button class="sx-btn sx-btn-xs sx-batch-copy" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.copy"), "Mod+C"))} onclick={() => void copyToClipboard(ctx, false)}>
       {tr("view.copy")}
     </button>
-    <button class="sx-btn sx-btn-xs sx-btn-danger" onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
+    <button class="sx-btn sx-btn-xs sx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
   </div>

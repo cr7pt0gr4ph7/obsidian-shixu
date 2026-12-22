@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import type { Harness } from "./harness";
-import { settle, setup, text } from "./harness";
+import { css, settle, setup, text } from "./harness";
 import { TaskDetailModal } from "../../src/view/modals/taskDetail";
 import { VIEW_TYPE_SHIXU } from "../../src/view/view";
 import type { TaskContext } from "../../src/contexts";
@@ -474,6 +474,14 @@ describe("today panel", () => {
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] Done thing/);
     });
 
+    // @tg: verifies:: [[openspec:today-panel#Adding tasks in the Today panel#Tooltip without a key]]
+    it("names no key in the tooltip of its line", async () => {
+      const h = await panel({ files: { Home: "" } });
+      expect(line(h)!.getAttribute("aria-label")).toBe("Add task");
+      await h.openView();
+      expect(h.$("button.sx-addrow", h.root)!.getAttribute("aria-label")).toBe("Add task (Shift+N)");
+    });
+
     it("does not open the field with Shift+N", async () => {
       const h = await panel({ files: { Home: "" } });
       h.panelRoot.focus();
@@ -576,6 +584,13 @@ describe("today panel", () => {
       }
     });
 
+    // @tg: verifies:: [[openspec:today-panel#Today panel on phones#Layout on a phone]]
+    it("keeps its header above the day cards at a phone's width", async () => {
+      const h = await panel({ coarse: true, width: 400, files: { Home: "- [ ] a 📅 2026-12-21" } });
+      expect(h.panelRoot.classList).toContain("sx-today-root");
+      expect(css(h.panelRoot).flexDirection).toBe("column");
+    });
+
     // @tg: verifies:: [[openspec:today-panel#Today panel on phones#Long-press a row]]
     it("opens the task menu on a long-press", async () => {
       const h = await panel({ coarse: true, files: { Home: "- [ ] a 📅 2026-12-21" } });
@@ -596,5 +611,14 @@ describe("today panel", () => {
         Platform.isMobile = false;
       }
     });
+  });
+});
+
+describe("open number of the Today panel", () => {
+  // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
+  it("leaves day-off tasks out", async () => {
+    const h = await panel({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: NOW, settings: { dayOffTag: "off" } });
+    expect(count(cards(h)[0])).toBe("1");
+    expect(todayRows(h).sort()).toEqual(["Holiday", "a"]);
   });
 });

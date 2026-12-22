@@ -189,12 +189,15 @@ with the same field, keys, live preview, list chip, hand-over to the "New task" 
 on phones. A task added there SHALL get the card's date, and the list of the list chip; the picked
 list SHALL be the one remembered for the next new task everywhere. The active tag and list filters
 of the Shixu view SHALL NOT be applied to tasks added in the panel. Shift+`N` SHALL NOT open the
-panel's field.
+panel's field, and the tooltip of the panel's line SHALL be "Add task", without the key.
 
 #### Scenario: Add for today
 - **GIVEN** today is 2026-12-21 and the user's previous new task went to the list `Errands`
 - **WHEN** the user clicks "Add task" on today's card in the panel, types `Buy bread` and presses Enter
 - **THEN** `- [ ] Buy bread 📅 2026-12-21` is added to `Errands`, its row is shown in the card and the field stays open and focused
+
+#### Scenario: Tooltip without a key
+- **THEN** the "Add task" line of the panel has the tooltip "Add task", and the one of "My day" "Add task (Shift+N)"
 
 #### Scenario: Change the list
 - **GIVEN** the field of today's card in the panel shows the chip `Errands`
@@ -260,7 +263,13 @@ On phones and tablets the command "Open Today panel" SHALL open the panel in the
 Obsidian. Its rows SHALL behave as task rows do on touch devices (long-press opens the task menu, no
 `⋯` button), the "Add task" line SHALL behave as on phones, and the details dialog SHALL be shown
 full screen. The panel SHALL NOT handle horizontal swipes, so Obsidian's own gesture closes the
-drawer.
+drawer. On a phone the panel SHALL have the same layout as in a sidebar: its header above the day cards,
+which take its whole width.
+
+#### Scenario: Layout on a phone
+- **GIVEN** the window is 400 pixels wide
+- **WHEN** the Today panel is shown
+- **THEN** its day cards are below its header
 
 #### Scenario: Open on a phone
 - **WHEN** the user runs "Open Today panel" on a phone
