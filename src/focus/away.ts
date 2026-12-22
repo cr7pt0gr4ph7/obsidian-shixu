@@ -35,19 +35,8 @@ export class AwayModal extends Modal {
     const msg = s.mode === "stopwatch" ? tr("focus.awayStopwatch", { title: s.task?.title ?? "", time: ran }) : tr("focus.awayCountdown", { title: s.task?.title ?? "", time: ran });
     this.contentEl.createDiv("sx-modal-msg").setText(msg);
 
-    const btns = this.contentEl.createDiv("sx-modal-btns sx-away-btns");
-    const button = (text: string, cls: string, run: () => unknown) => {
-      const b = btns.createEl("button", { cls, text });
-      b.addEventListener("click", () => {
-        this.close();
-        void run();
-      });
-      return b;
-    };
-    if (s.mode === "stopwatch") button(tr("focus.keepRunning"), "sx-btn sx-away-running", () => this.timer.keepRunning());
-    const keep = button(tr("focus.keep", { time: ran }), "sx-btn-primary sx-away-keep", () => this.timer.keepAway());
-
-    const set = btns.createDiv("sx-away-set");
+    // A time of one's own, then the choices: "Discard" on the left, keeping the session on the right
+    const set = this.contentEl.createDiv("sx-away-set");
     const input = set.createEl("input", { cls: "sx-away-input", type: "text", attr: { placeholder: "10m", "aria-label": tr("focus.setTime") } });
     const setBtn = set.createEl("button", { cls: "sx-btn sx-away-set-btn", text: tr("focus.setTime") });
     const commit = () => {
@@ -66,7 +55,19 @@ export class AwayModal extends Modal {
         commit();
       }
     });
+
+    const btns = this.contentEl.createDiv("sx-modal-btns sx-away-btns");
+    const button = (text: string, cls: string, run: () => unknown) => {
+      const b = btns.createEl("button", { cls, text });
+      b.addEventListener("click", () => {
+        this.close();
+        void run();
+      });
+      return b;
+    };
     button(tr("focus.discard"), "sx-btn sx-away-discard", () => this.timer.discardAway());
+    if (s.mode === "stopwatch") button(tr("focus.keepRunning"), "sx-btn sx-away-running", () => this.timer.keepRunning());
+    const keep = button(tr("focus.keep", { time: ran }), "sx-btn-primary sx-away-keep", () => this.timer.keepAway());
     window.setTimeout(() => keep.focus(), 30);
   }
 

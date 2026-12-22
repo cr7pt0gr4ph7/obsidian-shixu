@@ -464,7 +464,7 @@ describe("focus timer", () => {
       expect(h.modal.titleEl.textContent).toBe("While you were away");
       expect(h.modal.contentEl.textContent).toContain("Write report");
       const buttons = [...h.modal.contentEl.querySelectorAll("button")].map((b) => b.textContent);
-      expect(buttons).toEqual(["Keep 25m", "Set time", "Discard"]);
+      expect(buttons).toEqual(["Set time", "Discard", "Keep 25m"]);
       expect(h.lines("Work")).toEqual(["- [ ] Write report"]);
     });
 
@@ -533,7 +533,7 @@ describe("focus timer", () => {
       await h.restart();
       expect(h.modal.contentEl.textContent).toContain("3h12m");
       const buttons = [...h.modal.contentEl.querySelectorAll("button")].map((b) => b.textContent);
-      expect(buttons).toEqual(["Keep running", "Keep 3h12m", "Set time", "Discard"]);
+      expect(buttons).toEqual(["Set time", "Discard", "Keep running", "Keep 3h12m"]);
       await h.click(h.byText("button", "Keep running", h.modal.contentEl));
       await h.advance(MIN);
       expect(chip(h)).toContain("3:13:00 · Write report");
