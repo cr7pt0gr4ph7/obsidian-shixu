@@ -9,6 +9,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
 | [`screenshots.md`](screenshots.md) | You open or update a pull request that changes the user interface: it needs screenshots. |
 | [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
+| [`obsidian-notices.md`](obsidian-notices.md) | You want a link or button (e.g. "Undo") in an Obsidian `Notice`. |
 | [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
@@ -113,6 +114,19 @@ What it covers:
   (`PillGroup`, `SmartPreview`, `autoSize`).
 - **Attachments** for icons, swipe gestures and drag and drop; keyed blocks,
   focus restoring with `data-focus-key`, scrolling, and pitfalls seen so far.
+
+## Links and buttons in notices
+
+[`obsidian-notices.md`](obsidian-notices.md) records that an Obsidian `Notice` can
+contain clickable links and buttons, checked in real Obsidian 1.15.1.
+
+What it covers:
+
+- **How:** pass a `DocumentFragment` with an `<a>` or `<button>` and its click
+  handler (public API). HTML in a string is shown as text.
+- **Behavior:** a click runs the handler and closes the notice, unless the handler
+  calls `stopPropagation()`. Keyboard, timeout and hover are covered too.
+- **Pitfall:** `Notice.addButton` exists but is internal.
 
 ## Measuring and improving performance
 
