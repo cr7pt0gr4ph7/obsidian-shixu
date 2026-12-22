@@ -479,6 +479,17 @@ describe("mobile", () => {
       expect(matrix.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
     });
 
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#No dragging of sidebar entries on touch]]
+    it("doesn't drag lists, contexts, kanban columns and memos on a touch device", async () => {
+      const contexts = [{ name: "At work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }];
+      const h = await setup({ files: { Home: "- [ ] h", Work: "", "Shixu/Memos/Note.md": "x" }, ...PHONE, settings: { defaultSection: "all", boardLayout: "kanban", contexts } });
+      expect(h.railItem("Home").draggable).toBe(false);
+      expect(h.railItem("At work").draggable).toBe(false);
+      for (const head of h.$$<HTMLElement>(".sx-col[data-list] .sx-col-head")) expect(head.draggable).toBe(false);
+      await h.click(h.railItem("Memos"));
+      expect(h.$$<HTMLElement>(".sx-memo-item").map((m) => m.draggable)).toEqual([false]);
+    });
+
     // @tg: verifies:: [[openspec:mobile#Touch gestures]]
     it("closes the sidebar drawer with a left swipe, opens the task menu on long press and disables dragging", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });

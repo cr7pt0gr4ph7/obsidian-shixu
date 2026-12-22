@@ -9,6 +9,20 @@
   outline-offset: $offset;
 }
 
+// Line across the place where a dragged list would be inserted, next to a list section or kanban column (or a task next
+// to an event): the caller sets its side
+// @tg: implements:: [[openspec:task-rows#Drop indicators]]
+@mixin drop-line {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--sx-primary);
+  z-index: 5;
+}
+
 // Clean white panel with layered floating shadows and no coloured borders.
 @mixin card-surface {
   background: #ffffff;

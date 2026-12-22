@@ -81,6 +81,16 @@ describe("moving tasks with the keyboard", () => {
       expect(h.notices).toContain("Tasks can't be reordered on this board");
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Waiting for has no manual order]]
+    it("shows a notice and changes nothing in Waiting for", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [waiting::Bob]\n- [ ] b [waiting::Bob]" }, settings: { defaultSection: "waiting" } });
+      const before = h.file("Home");
+      await select(h, "a");
+      await altDown(h);
+      expect(h.file("Home")).toBe(before);
+      expect(h.notices).toContain("Tasks can't be reordered on this board");
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Completed task]]
     it("leaves a completed task where it is", async () => {
       const h = await setup({

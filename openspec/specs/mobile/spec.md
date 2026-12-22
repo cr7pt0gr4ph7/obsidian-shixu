@@ -147,7 +147,8 @@ batch mode nor the groups entry.
 
 On touch devices, swiping the sidebar drawer to the left SHALL close it and swiping the detail drawer
 to the right SHALL close it (horizontal movement over 65 pixels and clearly larger than vertical);
-long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
+long-pressing a task SHALL open its menu; dragging tasks, lists, kanban columns, contexts and memos
+SHALL be disabled (their menus, and a memo's "Move to category" selector, move them instead).
 
 #### Scenario: Vertical scroll is not a swipe
 - **WHEN** the user scrolls the detail drawer vertically
@@ -175,6 +176,10 @@ long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
 - **GIVEN** a touch device
 - **WHEN** the user presses and moves a task row
 - **THEN** the task is not dragged to another list, day or quadrant
+
+#### Scenario: No dragging of sidebar entries on touch
+- **GIVEN** a touch device, the lists and contexts in their manual order
+- **THEN** the lists and contexts of the sidebar, the kanban column headers and the memos cannot be dragged
 
 ### Requirement: Detail drawer on phones
 

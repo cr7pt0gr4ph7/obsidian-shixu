@@ -11,6 +11,7 @@
   import { listColorClass, listColorVar } from "../../store";
   import { moveContext } from "../../contexts";
   import { openContextDialog, openContextMenu } from "./menus";
+  import { isCoarsePointer } from "../mobile";
 
   let {
     ctx,
@@ -105,11 +106,14 @@
   class:is-drop-before={dropSide === "before"}
   class:is-drop-after={dropSide === "after"}
   data-rail-key="contexts:{name}"
-  draggable={draggable ? "true" : undefined}
+  draggable={draggable && !isCoarsePointer() ? "true" : undefined}
   {ondragstart}
   {ondragend}
   {ondragover}
-  ondragleave={() => (dropSide = null)}
+  ondragleave={(ev) => {
+    // Not when the pointer only moves onto the entry's icon, name or count
+    if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) dropSide = null;
+  }}
   {ondrop}
   {@attach tooltip(tip, { placement: "right" })}
   {onclick}

@@ -99,6 +99,45 @@
     @include drop-highlight;
     background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
   }
+  // A dragged column lands left or right of this one: a line in the middle of the gap (above or below it where the
+  // columns are stacked), and its heading tinted as in "All"
+  &.is-drop-before,
+  &.is-drop-after {
+    position: relative;
+    > .sx-col-head {
+      background: color-mix(in srgb, var(--sx-primary) 10%, var(--sx-card));
+    }
+  }
+  &.is-drop-before::before,
+  &.is-drop-after::after {
+    @include drop-line;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    height: auto;
+    @include view-phone {
+      left: 8px;
+      right: 8px;
+      width: auto;
+      height: 3px;
+    }
+  }
+  &.is-drop-before::before {
+    left: -8px;
+    right: auto;
+    @include view-phone {
+      top: -8px;
+      bottom: auto;
+    }
+  }
+  &.is-drop-after::after {
+    right: -8px;
+    left: auto;
+    @include view-phone {
+      bottom: -8px;
+      top: auto;
+    }
+  }
 }
 
 .sx-col-all {
