@@ -468,6 +468,17 @@ describe("task clipboard", () => {
       expect(h.notices).toContain("Tasks can't be pasted here");
     });
 
+    // @tg: verifies:: [[openspec:task-clipboard#Paste target#No Paste in task menus without a target]]
+    it.each([
+      ["recurring", ".sx-task"],
+      ["goals", ".sx-goal-task"],
+    ])("offers no Paste in the task menu in %s", async (defaultSection, row) => {
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [goal::[[G]]]\n- [ ] b [goal::[[G]]]", "Shixu/Goals/G.md": "" }, settings: { defaultSection } as never });
+      await h.contextmenu(h.$(row)!.querySelector(".sx-task-line")!);
+      expect(h.menu.titles()).toContain("Copy (Ctrl+C)");
+      expect(h.menu.titles()).not.toContain("Paste (Ctrl+V)");
+    });
+
     // @tg: verifies:: [[openspec:task-clipboard#Paste target#Board without a target]]
     it("refuses to paste in Recurring", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "recurring" } });
