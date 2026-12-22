@@ -4,7 +4,7 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { ConfirmModal } from "../modals/confirm";
 import { ContextModal } from "../modals/context";
-import { deleteContext } from "../../contexts";
+import { deleteContext, moveContext } from "../../contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
@@ -120,6 +120,19 @@ export function openContextDialog(ctx: ShixuViewContext, name: string | null) {
 export function openContextMenu(ctx: ShixuViewContext, ev: MouseEvent, name: string) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
+  // As in the menu of a list, but only while the contexts are shown in the order these change
+  if ((ctx.store.getSettings().contextSort ?? "manual") === "manual") {
+    const move = async (delta: number) => {
+      const s = ctx.store.getSettings();
+      const to = s.contexts[s.contexts.findIndex((c) => c.name === name) + delta];
+      if (!to) return;
+      moveContext(s, name, to.name);
+      await ctx.saveSettings();
+      ctx.refresh();
+    };
+    menu.addItem((m) => m.setTitle(tr("view.moveUp")).setIcon("arrow-up").onClick(() => void move(-1)));
+    menu.addItem((m) => m.setTitle(tr("view.moveDown")).setIcon("arrow-down").onClick(() => void move(1)));
+  }
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("view.deleteContext")).setIcon("trash-2").onClick(() => {
