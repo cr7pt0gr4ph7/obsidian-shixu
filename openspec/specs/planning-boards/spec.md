@@ -433,10 +433,15 @@ statistics-and-reports).
 time" area for the day's tasks without a time and an hourly timeline from 07:00 to 23:00. Timed tasks
 SHALL be placed in their hour, with times before 07:00 shown at 07:00 and after 23:00 at 23:00, sorted
 by time, earliest first. Each event SHALL show a completion circle, its time and title, in its list's color.
+The number next to "All day / no time" SHALL count the open tasks listed there (see also "Days off").
 
 #### Scenario: Untimed task
 - **WHEN** a task today has no time
 - **THEN** it is listed under "All day / no time"
+
+#### Scenario: Open tasks counted
+- **GIVEN** "Hide completed" is off, with an open and a completed task without a time today
+- **THEN** both are listed under "All day / no time" and the number next to it is 1
 
 #### Scenario: Early task
 - **WHEN** a task today has `⏰ 06:30`
@@ -480,9 +485,12 @@ it when opened.
 
 ### Requirement: Schedule interactions
 
-Clicking an empty hour slot SHALL open "New task" with that day and hour. Dropping a task on an hour
+Clicking an empty hour slot SHALL open "New task" with that day and hour, and otherwise the same
+defaults as `N` (the tag, list and goals filtered for). Dropping a task on an hour
 slot SHALL set its date to the shown day and its time to the full hour, with a notice. Clicking an
-event SHALL open it in the detail drawer and its circle SHALL complete or reopen it.
+event, or pressing Enter while it has the focus, SHALL open it in the detail drawer and its circle
+SHALL complete or reopen it. The event of the task open in the drawer SHALL be marked as selected, and
+`↑` and `↓` SHALL step through the tasks without a time and then the events, from top to bottom.
 
 #### Scenario: Drag to schedule
 - **WHEN** the user drops an untimed task on the 14:00 slot
@@ -492,6 +500,16 @@ event SHALL open it in the detail drawer and its circle SHALL complete or reopen
 - **GIVEN** "Schedule" shows 2026-12-19
 - **WHEN** the user clicks the empty part of the 15:00 slot
 - **THEN** "New task" opens with the date 2026-12-19 and the time 15:00
+
+#### Scenario: Empty slot while filtering
+- **GIVEN** the tag filter `#work` is active in "Schedule"
+- **WHEN** the user clicks the empty part of the 15:00 slot
+- **THEN** "New task" opens with the tag `work` chosen
+
+#### Scenario: Selected event
+- **GIVEN** "Schedule" shows the untimed task `Read` and the events `Standup ⏰ 09:00` and `Lunch ⏰ 12:00`, and `Read` is selected
+- **WHEN** the user presses `↓` twice
+- **THEN** `Lunch` is open in the detail drawer and its event is marked as selected
 
 #### Scenario: Drop notice and full hour
 - **WHEN** the user drops a task with `⏰ 09:20` on the 16:00 slot
@@ -504,6 +522,23 @@ event SHALL open it in the detail drawer and its circle SHALL complete or reopen
 #### Scenario: Complete from the timeline
 - **WHEN** the user clicks the circle of an open event
 - **THEN** the task is completed, and clicking the circle again reopens it
+
+### Requirement: Task menu of a schedule event
+
+Right-clicking or long-pressing an event of "Schedule" SHALL open the task menu, as on the rows under
+"All day / no time". On hover or focus an event SHALL show a `⋯` button that opens the same menu.
+
+#### Scenario: Task menu of an event
+- **WHEN** the user right-clicks the event `Standup ⏰ 09:30`
+- **THEN** the task menu of `Standup` opens
+- **WHEN** the user hovers the event
+- **THEN** it shows a `⋯` button that opens the same menu
+
+#### Scenario: Long-press on an event
+- **GIVEN** a touch device
+- **WHEN** the user long-presses the event `Standup ⏰ 09:30`
+- **THEN** the task menu of `Standup` opens
+
 
 ### Requirement: Planned time of a day
 

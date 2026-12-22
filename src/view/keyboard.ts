@@ -142,13 +142,13 @@ export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
 }
 
 /**
- * The tasks ↑ and ↓ step through, in order: the task rows of the board, or in the timeline its chips, bars and events
+ * The tasks ↑ and ↓ step through, in order: the task rows of the board (in Schedule also its events), or in the timeline its chips, bars and events
  * day by day (each day's "All day" strip first, then its hours), each task once
  */
 // @tg: implements:: [[openspec:planning-boards#Timeline clicks]]
 function navigableTasks(root: HTMLElement): HTMLElement[] {
   const timeline = root.querySelector(".sx-tlb");
-  if (!timeline) return [...root.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
+  if (!timeline) return [...root.querySelectorAll<HTMLElement>(".sx-task[data-id], .sx-tl-event[data-id]")];
   const items = [...timeline.querySelectorAll<HTMLElement>(".sx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder));
   const seen = new Set<string>();
   return items.filter((el) => {

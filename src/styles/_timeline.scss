@@ -344,12 +344,15 @@
   }
 }
 
+.sx-root .sx-tl-event:hover > button.sx-tlb-more,
+.sx-root .sx-tl-event:focus-within > button.sx-tlb-more,
 .sx-root .sx-tlb-item:hover > button.sx-tlb-more,
 .sx-root .sx-tlb-item:focus-within > button.sx-tlb-more {
   opacity: 1;
 }
 
 @include phone {
+  .sx-root .sx-tl-event > button.sx-tlb-more,
   .sx-root .sx-tlb-item > button.sx-tlb-more {
     display: none !important;
   }

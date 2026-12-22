@@ -94,6 +94,8 @@ The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shel
 
 Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
 
+The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[src/view/keyboard.ts]]).
+
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
@@ -101,6 +103,8 @@ Which task shows on which day follows one rule for all of them, including multi-
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Schedule interactions]]
+- defines:: [[openspec:planning-boards#Task menu of a schedule event]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
 
 #### Fit my day
