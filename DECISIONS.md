@@ -26,6 +26,8 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | U2-17 | The end of a kanban column outlines the whole column | Show the line where the task lands, as in list cards |
 | DD-14 | The timeline's day headings take no drops | Accept them: moves the task to that day and keeps its time |
 | DD-13 | A completed task dropped on another day gets a new date, but stays on the day it was completed | The drop changes the completion date, so the task appears on that day |
+| DD-7, U2-05 | A drop on an hour differs between Schedule and the timeline | Schedule behaves like the timeline: keeps the length and the minutes, takes the task off the shelf |
+| DD-16 | Dragging between Shixu and notes | Text dropped on the Shixu view acts like pasting it at that place. A task dropped on a note inserts a link to the task there; the task gets a block id if it has none |
 
 ### Actions and menus
 
@@ -42,6 +44,15 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | U2-34 | Tab leaves the open details for the sidebar behind them | Tab stays in the details |
 | U2-35 | Enter confirms deleting a list, which can't be undone: the file goes to the trash and its color, icon, place and pin are lost | Make deleting a list undoable, with its file, color, icon, place and pin. Enter still confirms |
 | D-25 | An invalid "Warn before a deadline" is reset without a word | Show a notice, as other number settings do |
+| B10, U2-08 | The batch bar and the selection menu offer different actions | A `⋯` in the bar opens the full selection menu. Goals are edited in the task details dialog, not in the menu |
+| B11 | Priority can't be set from the task menu | Leave it |
+| U3-19 | Sidebar entries can't be reached by keyboard | Tab and the up/down keys go to every visible entry. Enter and Space open it or expand and collapse it; where an entry can do both, Enter opens and Space expands or collapses |
+| U3-34 | Buttons of "New task" scroll out of view on phones | They stay visible at the bottom |
+| U3-10 | Task details leave the header visible on phones | Leave it (not selected); the spec needs correcting |
+| B27 | Date moves in the menu of a completed task | They change the completion date: "Move to today" and "Move to yesterday", with the message "Completion date set to <date>". "Postpone one week" is grayed out |
+| B27 | No shelve button in the details | Leave it. Document it as intentional and record the button as a rejected alternative: shelving is a temporary state, not really part of the task itself |
+| B25, U2-25 | Menus of contexts and tags | Add "New task" to contexts only. Add a "default list" option per context |
+| U2-32, U2-42 | The menu entry "Icon & color" opens "List appearance", which also sets defaults | The dialog's heading becomes "List details". The existing menu entries stay, and a new entry "Edit defaults" opens the dialog too. The default date can also be a specific date. The button names stay |
 
 ### Filters, search and API
 
@@ -73,6 +84,12 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | U1-25 | Boards have different widths | 820 px for all boards but Statistics |
 | D-17 | The list figure `shixu_next_due` ignores tasks with only a deadline | Count the deadline when a task has no date |
 | D-32 | 48 scenarios name no test | Link the tests that exist and write the missing ones |
+| C-05 | The sidebar number of My day and today's card differ | Card headings and the sidebar count all tasks, including blocked and waiting ones, but no shelved or day-off tasks, so both match. The progress bar counts actionable tasks only |
+| C-21 | Overdue tasks are missing in the sidebar number of Schedule | Count them |
+| C-36 | The status bar item disappears when only a continuing task is left | Hide only the 0/0 count; keep the next timed task and the overdue count |
+| D-03 | "Due date" is the planned date, "Due" the deadline | Call the planned date "Date"; "due" always means the deadline |
+| D-33 | After a list is renamed, "Revert" and "Restore" look for the old name | The entries keep the old name, but reverting and restoring follow the logged rename and use the new one |
+| U1-15 | The current-time line is behind tasks in Schedule, in front of them in the timeline | In front and half transparent in both |
 
 ### Drop effects for DD-9
 
@@ -99,41 +116,21 @@ Accepted. What a drop on the left half of a row would do:
 
 **[REMAINING.md](REMAINING.md) shows each of these with its options and a picture.**
 
-### Skipped: ignore for now
+### To be asked again with screenshots
 
 | ID | Question |
 | --- | --- |
 | U1-02, U3-33 | Faint dates, tags and list names on task rows |
-| DD-7, U2-05 | Schedule and the timeline treat a drop on an hour differently |
-| DD-16 | Dragging between Shixu and notes |
-| B10, U2-08 | The batch bar and the selection menu offer different actions |
-| B11 | A "Priority" submenu |
-| C-05 | What the sidebar number of My day counts |
-| C-21 | Overdue tasks in the sidebar number of Schedule |
-| C-36 | The status bar item on days with only a continuing task |
-| D-03 | "Due date" for the planned date, "Due" for the deadline |
-| D-33 | Activity and Recently deleted after a list is renamed |
 | C-35, U3-29 | Different done lists in My day and the Today panel |
 | U1-37 | Shelved tasks in Schedule |
-| U1-15 | The current-time line in Schedule and the timeline |
-| U3-19 | Sidebar entries by keyboard |
-| U3-10 | Task details leave the header visible on phones |
-| U3-34 | Buttons of "New task" scroll out of view on phones |
-| B23, U2-29, U2-31, U2-32, U2-42 | Different names for the same thing: date presets, "Next week", two "Time" headings, dialog titles and buttons |
-| U1-22 | Date formats per board |
-| D-30 | One Chinese word for "task" |
 
-### Offered, but not chosen
-
-- B27: shelve button in the details; no date moves in the menu of completed tasks
-- B25, U2-25: "New task" in the context and tag menus; pinning contexts
-
-### Asked again, still open
-
-Skipped or not selected in the second round.
+### Skipped: ignore for now
 
 | ID | Question |
 | --- | --- |
+| B23, U2-29, U2-31 | Different names for the same date: presets, "Next week", two "Time" headings |
+| U1-22 | Date formats per board |
+| D-30 | One Chinese word for "task" |
 | U1-17, U2-37 | The `⋯` of a row covers the end of the date |
 | U1-35 | Lighter row hover in the light theme |
 | U3-36 | Counts on tag groups |
