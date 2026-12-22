@@ -3115,18 +3115,32 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
   async setStatus(id: string, status: TaskStatus, completedAt?: string): Promise<boolean> {
-    if (this.held.has(id)) this.releaseHold(id);
-    this.releaseHolds();
-    const hit = this.find(id);
-    if (!hit || hit.task.status === status) return false;
-    const t = hit.task;
-    const label = status === " " ? "undo.reopen" : status === "-" ? "undo.markFailed" : "undo.complete";
-    this.pushUndo(tr(label, { title: t.title }), [hit.list]);
+    return this.reportUnblocked(async () => {
+      if (this.held.has(id)) this.releaseHold(id);
+      this.releaseHolds();
+      const hit = this.find(id);
+      if (!hit || hit.task.status === status) return false;
+      this.changeStatus(hit, status, completedAt);
+      await this.persist(hit.list);
+      return true;
+    });
+  }
+
+  /** Give a task another status, as one logged undo step; the caller saves its list */
+  private changeStatus({ list, task: t }: Hit, status: TaskStatus, completedAt?: string) {
+    const kind = status === " " ? "reopen" : status === "-" ? "fail" : "complete";
+    const undo = this.pushUndo(phraseOf(kind, t.title, null, {}), [list]);
+    const fields: Record<string, string> = { list: list.name, from: statusWord(t.status) };
+    if (t.status !== " " && t.completedAt) fields.completed = t.completedAt;
+    fields.to = statusWord(status);
+    // A focus session on the task ends here: its time is recorded with the status change
+    const focused = t.status === " " ? (this.onClose?.(t) ?? 0) : 0;
+    if (focused > 0) t.spent = (t.spent || 0) + focused;
     t.status = status;
     t.completedAt = status === " " ? null : completedAt || today();
-    if (status === "x" && t.repeat) this.spawnNextRepeatIfNeeded(hit.list, t);
-    await this.persist(hit.list);
-    return true;
+    const next = status === "x" && t.repeat ? this.spawnNextRepeatIfNeeded(list, t) : null;
+    if (next) fields.next = next;
+    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
   }
 
   /**
@@ -3159,6 +3173,7 @@ export class TaskStore extends Events {
    * Complete (or with `fail`, fail) an open task, or reopen a closed one; `completedAt` dates the completion on another
    * day than today. With `holdOpenMs`, a completed task is saved at once but shown as open until `releaseHold`.
    */
+  // @tg: implements:: [[openspec:focus-timer#Closing or deleting the focused task]] {confidence: partial}
   // @tg: implements:: [[openspec:task-operations#Completing, failing and reopening]]
   // @tg: implements:: [[openspec:focus-timer#Closing or deleting the focused task]] {confidence: partial}
   async toggle(id: string, fail = false, completedAt?: string, holdOpenMs?: number) {
@@ -3175,39 +3190,7 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
-    const actionName =
-      t.status !== " "
-        ? tr("undo.reopen", { title: t.title })
-        : fail
-          ? tr("undo.markFailed", { title: t.title })
-          : tr("undo.complete", { title: t.title });
-    const undo = this.pushUndo(actionName, [hit.list]);
-    const fields: Record<string, string> = { list: hit.list.name, from: statusWord(t.status) };
-    let kind = "reopen";
-    if (t.status !== " ") {
-      if (t.completedAt) fields.completed = t.completedAt;
-      t.status = " ";
-      t.completedAt = null;
-    } else {
-      kind = fail ? "fail" : "complete";
-      // A focus session on the task ends here: its time is recorded with the status change
-      const focused = this.onClose?.(t) ?? 0;
-      if (focused > 0) t.spent = (t.spent || 0) + focused;
-      t.status = fail ? "-" : "x";
-      t.completedAt = completedAt || today();
-      if (!fail && t.repeat) {
-        const next = this.spawnNextRepeatIfNeeded(hit.list, t);
-        if (next) fields.next = next;
-      }
-    }
-    fields.to = statusWord(t.status);
-    if (fields.next) {
-      // Keep the order of the fields readable: next after to
-      const next = fields.next;
-      delete fields.next;
-      fields.next = next;
-    }
-    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
+    this.changeStatus(hit, t.status !== " " ? " " : fail ? "-" : "x", completedAt);
     const hold = holdOpenMs !== undefined && t.status !== " ";
     const saved = this.persist(hit.list, !hold);
     if (hold) {

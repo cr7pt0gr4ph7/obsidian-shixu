@@ -337,6 +337,26 @@ describe("plugin API", () => {
       expect(t).toMatchObject({ status: "done", completedAt: "2026-12-05" });
     });
 
+    // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Complete the focused task]]
+    it("ends the focus session of a completed task and records its time, as one undo step", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Pay rent" } });
+      const hit = h.store.lists[0].tasks[0];
+      await h.plugin.focus.start(hit.id);
+      await h.advance(18 * 60_000);
+      await api.complete("Work#Pay rent");
+      expect(h.plugin.focus.active).toBe(false);
+      expect(h.lines("Work")).toEqual(["- [x] Pay rent [spent::18m] ✅ 2026-12-05"]);
+      await h.store.undo();
+      expect(h.lines("Work")).toEqual(["- [ ] Pay rent"]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Complete a blocker]]
+    it("shows the notice of a task unblocked by a completion", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Send invoice ^inv1\n- [ ] Book payment [blockedBy::[[Work#^inv1]]]" } });
+      await api.complete("Work#^inv1");
+      expect(h.notices).toContain("Book payment is now unblocked");
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Reopen]]
     it("reopens a completed task", async () => {
       const { h, api } = await start({ files: { Work: "- [x] Pay rent ✅ 2026-12-04" } });

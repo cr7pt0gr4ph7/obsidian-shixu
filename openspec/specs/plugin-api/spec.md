@@ -246,7 +246,8 @@ change the given fields of `title`, `list`, `date`, `startDate`, `time`, `repeat
 `urgent`, `shelved`, `tags` and `note`, where `null` removes a date, time or repeat rule and `list`
 moves the task to the end of that list. `remove(ref)` SHALL delete the task with its subtasks and
 note. Each call SHALL behave like the same change made in the view (see task-operations): a
-completed repeating task spawns its next occurrence, a changed date follows the postponed counter's
+completed repeating task spawns its next occurrence, completing or failing the focused task ends its focus
+session, a notice names tasks that are no longer blocked, a changed date follows the postponed counter's
 rules, and the call is one undo step. Each function SHALL return a promise of the task's object
 after the change (`remove`: of nothing). A task that is already in the asked state SHALL be returned
 unchanged without writing the file. An unknown field or a malformed value in `changes` SHALL be an
@@ -256,6 +257,16 @@ error (`invalid`) and SHALL change nothing.
 - **GIVEN** today is 2026-12-05 and `Work.md` holds `- [ ] Pay rent`
 - **WHEN** a script awaits `api.complete("Work#Pay rent")`
 - **THEN** the line reads `- [x] Pay rent ✅ 2026-12-05` and the result has `status: "done"` and `completedAt: "2026-12-05"`
+
+#### Scenario: Complete the focused task
+- **GIVEN** today is 2026-12-05 and a focus session on `- [ ] Pay rent` in `Work` has run for 18 minutes
+- **WHEN** a script awaits `api.complete("Work#Pay rent")`
+- **THEN** the line is `- [x] Pay rent [spent::18m] ✅ 2026-12-05`, no session is running, and one undo restores the line
+
+#### Scenario: Complete a blocker
+- **GIVEN** `Book payment` is blocked only by the open task `Send invoice`
+- **WHEN** a script completes `Send invoice`
+- **THEN** a notice says "Book payment is now unblocked"
 
 #### Scenario: Reopen
 - **GIVEN** the completed task `Pay rent`
