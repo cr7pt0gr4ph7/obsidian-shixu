@@ -1,0 +1,263 @@
+// "What now?": the header button, and the screen that covers the whole view with one suggested task.
+@use "breakpoints" as *;
+
+// The header button: icon and label, the label goes from the first collapse step on; it stays in the `⋯` step
+.sx-root .sx-header {
+  &.sx-cmp-btns .sx-whatnow-btn {
+    padding: 0 8px;
+    .sx-btn-label {
+      display: none;
+    }
+  }
+}
+
+// On phones the button is the first entry of the `⋯` menu, where the header has one
+@include phone-header {
+  .sx-header-right:has(.sx-mobile-more-btn) .sx-whatnow-btn {
+    display: none !important;
+  }
+}
+
+.sx-root:has(> .sx-whatnow) {
+  position: relative;
+}
+
+// The screen: a calm layer over the sidebar, the header, the focus chip, the board and the batch bar
+.sx-root > .sx-whatnow {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px 24px;
+  background: var(--sx-bg);
+  overflow: hidden;
+}
+
+.sx-whatnow {
+  .sx-wn-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .sx-wn-heading {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sx-muted);
+  }
+  .sx-wn-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .sx-wn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--sx-border);
+    background: var(--sx-card);
+    color: var(--text-normal);
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: none;
+    white-space: nowrap;
+    &.is-on {
+      border-color: var(--sx-primary);
+      background: var(--sx-primary-soft);
+      color: var(--sx-primary);
+    }
+  }
+  .sx-wn-context.is-on {
+    border-color: var(--sx-c, var(--sx-primary));
+    color: var(--sx-c, var(--sx-primary));
+  }
+  .sx-wn-chip-ic svg {
+    width: 13px;
+    height: 13px;
+  }
+  .sx-wn-chip-sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background: var(--sx-border);
+  }
+  // The card: its content scrolls, its buttons stay at the bottom
+  .sx-wn-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 640px;
+    min-height: 0;
+    max-height: 100%;
+    padding: 28px 28px 20px;
+    border-radius: 16px;
+    background: var(--sx-card);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 30px rgba(0, 0, 0, 0.06);
+  }
+  .sx-wn-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sx-wn-title {
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.3;
+    color: var(--sx-title-ink);
+    overflow-wrap: anywhere;
+  }
+  .sx-wn-why {
+    font-size: 14px;
+    color: var(--sx-primary);
+  }
+  .sx-wn-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--sx-muted);
+  }
+  .sx-wn-list {
+    color: var(--sx-c, var(--sx-muted));
+  }
+  .sx-wn-time.is-over {
+    color: var(--text-error);
+  }
+  .sx-wn-note {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-normal);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--sx-bg);
+  }
+  .sx-wn-subtasks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sx-wn-subtask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    &.is-done .sx-wn-subtask-title {
+      color: var(--sx-muted);
+      text-decoration: line-through;
+    }
+    &.is-next .sx-wn-subtask-title {
+      font-weight: 600;
+    }
+  }
+  .sx-wn-next {
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--sx-primary);
+    background: var(--sx-primary-soft);
+  }
+  .sx-wn-completed-toggle {
+    align-self: flex-start;
+    height: auto;
+    padding: 2px 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 12px;
+    color: var(--sx-muted);
+    cursor: pointer;
+  }
+  .sx-wn-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sx-wn-focus .sx-focus-chip {
+    margin: 0;
+  }
+  .sx-wn-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .sx-wn-message {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--sx-title-ink);
+  }
+  .sx-btn-ic svg {
+    width: 15px;
+    height: 15px;
+  }
+  .sx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  // The drawer opened from the screen floats above it, as over a board
+  > .sx-detail {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 376px;
+    max-width: 92vw;
+    z-index: 30;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.14);
+  }
+}
+
+// Phones: "‹ Back" at the top, the chips on one row that scrolls sideways, the buttons above the mobile toolbar
+@include view-phone {
+  .sx-root > .sx-whatnow {
+    gap: 10px;
+    padding: 10px 12px calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  .sx-whatnow {
+    .sx-wn-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sx-wn-card {
+      flex: 1;
+      padding: 18px 16px 14px;
+    }
+    .sx-wn-title {
+      font-size: 21px;
+    }
+    .sx-wn-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      .sx-btn {
+        justify-content: center;
+        height: 40px;
+      }
+    }
+    .sx-wn-back {
+      font-size: 15px;
+    }
+  }
+}

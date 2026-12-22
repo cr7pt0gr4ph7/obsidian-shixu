@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows]
+openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows]
 ---
 # Data model
 
@@ -324,6 +324,26 @@ A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[s
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:sidebar#Tags group]]
 - defines:: [[openspec:sidebar#Tag tree display]]
+
+## Skip
+
+A note that the user set a task aside on the "What now?" screen with "Not now" or, until a time, "Later today". It lives in the settings, never in the task line, and lasts until the day ends.
+
+Skips are saved as `whatNowSkips` in `data.json`: the day they belong to and, per skip, the task's list, title, date and created date, its block id if it has one, and the end time of "Later today" or none. A skip finds its task by the block id, otherwise by the other fields ([[src/whatNow.ts#skipMatches]]), so a renamed or moved task without a block id is offered again. The plugin writes no block id for a skip; see [[decisions#Skipped tasks found by content]] and [[decisions#Skips saved with the settings]].
+
+Loading drops malformed skips and those of another day ([[src/whatNow.ts#validSkips]]), and the day rollover empties the list. A skip changes no task and is no undo step ([[decisions#Skipping never changes the task]]).
+
+- defines:: [[openspec:what-now#Not now]]
+- defines:: [[openspec:what-now#Later today]]
+- defines:: [[openspec:what-now#Skips are remembered]]
+
+## Duration tag
+
+A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint reads it for tasks without an estimate.
+
+The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[src/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
+
+- defines:: [[openspec:what-now#Time hint]]
 
 ## Repeat rule
 

@@ -7,6 +7,7 @@ import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 import type { RailSort } from "./sidebarSort";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
 import type { Retention } from "./history/file";
+import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "./whatNow";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -329,6 +330,12 @@ export interface ShixuSettings {
   focusStatusBar: boolean;
   /** Vault path of the focus log, chosen on first launch */
   focusLogFile: string;
+  /** "What now?": whether the day's manual order comes before every rule or only breaks ties */
+  whatNowManualOrder: ManualOrderChoice;
+  /** "What now?": tags that stand for a length, for tasks without an estimate (rows as entered, invalid ones too) */
+  durationTags: DurationTag[];
+  /** "What now?": the tasks skipped with "Not now" and "Later today" on the day they were skipped; not in the settings tab */
+  whatNowSkips: WhatNowSkips;
   /** Show the line "Day complete · N done" in today's card of "My day" while today is complete */
   showDayComplete: boolean;
   /** Weekdays (0 = Sunday … 6 = Saturday, as `Date#getDay`) that neither end the streak nor are needed for it */
@@ -367,6 +374,14 @@ export const FOCUS_RANGES = {
 export type FocusNumberKey = keyof typeof FOCUS_RANGES;
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
+
+/** The duration tags of a new installation (see `src/whatNow.ts`) */
+export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
+  { tag: "5min", minutes: 5 },
+  { tag: "15min", minutes: 15 },
+  { tag: "30min", minutes: 30 },
+  { tag: "1h", minutes: 60 },
+];
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /**
@@ -488,6 +503,13 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   focusStatusBar: true,
   get focusLogFile() {
     return tr("defaults.focusLogFile");
+  },
+  whatNowManualOrder: "tie",
+  get durationTags() {
+    return DEFAULT_DURATION_TAGS.map((d) => ({ ...d }));
+  },
+  get whatNowSkips() {
+    return { day: "", skips: [] };
   },
   showDayComplete: true,
   restDays: [],

@@ -8,9 +8,12 @@ back to today, this week or this month / next), the day span and daily report ("
 layout" or "List layout" ("My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
+deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
-planning-boards "Fit my day button") and undo. In the board layout of "My day" and "My week" the menu SHALL offer neither
+planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
+controls") and undo; right after "What now?", while a focus session exists, its entries (see
+"Focus timer on phones"). In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -53,6 +56,11 @@ batch mode nor the groups entry.
 - **GIVEN** "My week" is shown in the list layout on a phone
 - **WHEN** the user chooses "Board layout" in `⋯`
 - **THEN** the timeline is shown, and the menu then offers "List layout" and neither "Batch edit" nor "Show groups" or "Hide groups"
+
+#### Scenario: Deadline-only tasks from the menu
+- **GIVEN** "Unscheduled" is shown on a phone and the list `Home` holds `- [ ] a 🗓️ 2026-12-31`
+- **WHEN** the user chooses "Show deadline-only tasks" in `⋯`
+- **THEN** `a` is shown, and the menu then offers "Hide deadline-only tasks"
 
 #### Scenario: What now from the menu
 - **GIVEN** "Matrix" is shown on a phone

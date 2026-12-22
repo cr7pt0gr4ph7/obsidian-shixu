@@ -1644,6 +1644,30 @@ describe("settings", () => {
     });
   });
 
+  describe("What now", () => {
+    // @tg: verifies:: [[openspec:settings#What now settings#Initial values]]
+    it("shows the manual order choice and the initial duration tags after Focus", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      const headings = t.headings();
+      expect(headings.indexOf("What now?")).toBe(headings.indexOf("Focus") + 1);
+      const order = t.select("Day's manual order");
+      expect(order.value).toBe("tie");
+      expect(text(order.selectedOptions[0])).toBe("Only as a tie-breaker");
+      expect([...order.options].map(text)).toEqual(["Only as a tie-breaker", "Always first"]);
+      const rows = [...t.el.querySelectorAll<HTMLElement>(".sx-duration-tag")].map((row) => [
+        (row.querySelector(".sx-duration-tag-input") as HTMLInputElement).value,
+        (row.querySelector(".sx-duration-minutes-input") as HTMLInputElement).value,
+      ]);
+      expect(rows).toEqual([
+        ["5min", "5"],
+        ["15min", "15"],
+        ["30min", "30"],
+        ["1h", "60"],
+      ]);
+    });
+  });
+
   describe("task groups", () => {
     /** The rows of the grouping rules: header and match inputs, Enabled toggle and buttons */
     const ruleRows = (el: HTMLElement) =>
@@ -1758,7 +1782,7 @@ describe("settings", () => {
   describe("setting definitions", () => {
     type Item = { type?: string; heading?: string; id?: string; name?: string; render?: unknown; control?: { key: string }; action?: unknown; items?: Item[] };
     const definitions = (h: Harness) => h.app.__settingTabs[0].getSettingDefinitions() as Item[];
-    const list = (h: Harness) => definitions(h).find((d) => d.type === "list") as Item & {
+    const list = (h: Harness) => definitions(h).find((d) => d.type === "list" && (d as { id?: string }).id === "grouping-rules") as Item & {
       onReorder(from: number, to: number): void;
       onDelete(i: number): void;
       addItem: { name: string; action(el: HTMLElement): void };
@@ -1781,6 +1805,8 @@ describe("settings", () => {
         "group:Today panel and status bar",
         "group:Markdown settings",
         "group:Focus",
+        "group:What now?",
+        "list:",
         "group:Quick add parsing",
         "group:Quirks & workarounds",
         "group:History",

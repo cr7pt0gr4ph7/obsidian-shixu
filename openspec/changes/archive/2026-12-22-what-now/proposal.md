@@ -53,8 +53,8 @@ later), an "in progress" status, and snoozing a task until another day.
 
 ### Modified Capabilities
 
-- `main-view`: the "What now?" button in the header and in its collapse steps, the key `W`, two new
-  levels of Escape, and the button's tooltip.
+- `main-view`: the "What now?" button in the header (also in "Statistics") and in its collapse steps, the
+  key `W`, two new levels of Escape, and the button's tooltip.
 - `mobile`: "What now?" as the first entry of the `⋯` menu.
 - `commands`: the command "What now?".
 - `settings`: the group "What now?".
@@ -74,7 +74,8 @@ later), an "in progress" status, and snoozing a task until another day.
   - [[openspec:settings#What now settings]]
 - Requirements modified: [[openspec:main-view#Keyboard shortcuts]],
   [[openspec:main-view#Escape key]], [[openspec:main-view#Header]],
-  [[openspec:main-view#Header stays on one line]], [[openspec:main-view#Shortcuts in tooltips]],
+  [[openspec:main-view#Header stays on one line]], [[openspec:main-view#Header search and toggles]],
+  [[openspec:main-view#Shortcuts in tooltips]],
   [[openspec:mobile#Mobile overflow menu]], [[openspec:commands#Commands and their ids]].
 - Requirements that stay as they are and that the change relies on:
   [[openspec:planning-boards#Tasks on a day]] and [[openspec:planning-boards#Days off]] (who is on

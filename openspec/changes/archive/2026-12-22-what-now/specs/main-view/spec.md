@@ -153,7 +153,8 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In every section
-the header SHALL also show the "What now?" button right before `+` (see what-now "Opening What now"). In the board layout of
+the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
+in the sections with tasks, right before "New goal" in "Goals", and last in the other sections. In the board layout of
 "My day" and "My week" (see planning-boards "Planning board layouts") the header SHALL show neither
 "Batch" nor "Groups".
 
@@ -204,8 +205,8 @@ the header SHALL also show the "What now?" button right before `+` (see what-now
 - **THEN** "Groups" is still on
 
 #### Scenario: What now button
-- **WHEN** "My day", "Matrix" or "Statistics" is shown
-- **THEN** the header shows the "What now?" button right before `+`
+- **WHEN** "My day" or "Matrix" is shown
+- **THEN** the header shows the "What now?" button right before `+`, and "Statistics" shows it as its last button
 
 ### Requirement: Header stays on one line
 
@@ -248,6 +249,48 @@ their tooltip.
 - **WHEN** the user drags the sidebar's border, narrowing or widening the header
 - **THEN** the header takes or drops collapse steps for the width it has with the sidebar's new width while the border is dragged and after it is released, never wrapping onto a second line
 
+### Requirement: Header search and toggles
+
+The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
+icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+"Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
+completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
+"Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
+lists button (`folder`, like the icon before a row's list name; only in "My day", "My week" and "My month", whose rows name their
+list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
+shown (completed tasks, tags, deadline-only tasks or list names) and gray otherwise; the border stays the same, and
+hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
+completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
+"Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
+possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. The "What now?" button
+(see "Header") is shown in every section, also in "Memos", "Goals" and "Statistics".
+
+#### Scenario: Statistics header
+- **WHEN** "Statistics" is shown
+- **THEN** the header shows only its title and the "What now?" button
+
+#### Scenario: Plus opens New task
+- **WHEN** the user clicks `+` in the header of "All"
+- **THEN** the "New task" dialog opens
+
+#### Scenario: Completed only in My month
+- **WHEN** "My month" is shown
+- **THEN** the header shows "Completed only" instead of "Hide completed"
+
+#### Scenario: Hide completed button
+- **GIVEN** completed tasks are shown
+- **THEN** the "Hide completed" button shows a blue checked box with the tooltip "Hide completed"
+- **WHEN** the user clicks it
+- **THEN** completed tasks are hidden and it shows a gray empty box with the tooltip "Show completed"
+
+#### Scenario: No lists button where rows name no list
+- **WHEN** "All" is shown
+- **THEN** the header shows the "Hide completed" and tags buttons, but no lists button
+
+#### Scenario: Memos header
+- **WHEN** "Memos" is shown
+- **THEN** the header shows the memos' own search box, but no "Hide completed", tags or lists button and no `+` button for tasks
+
 ### Requirement: Shortcuts in tooltips
 
 Every button or other control in the plugin's interface that has a keyboard shortcut SHALL name the
@@ -260,7 +303,7 @@ bound to that command in Obsidian's Hotkeys settings, after the fixed key and se
 or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
-layout switch ("Switch between list and board layout") the "Report" button of "My day" ("Copy
+layout switch of "All", "My day" and "My week" ("Switch between list and board layout"), the "Report" button of "My day" ("Copy
 daily report") and the "What now?" button ("What now?"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not

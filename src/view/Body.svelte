@@ -77,7 +77,8 @@
   // "Statistics" a task opens from the completed log, in "Activity" from the log; "Recently deleted" has none
   // @tg: implements:: [[openspec:task-rows#Edit details in batch mode]]
   // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
-  const drawerShown = $derived(!!ctx.selectedId && ctx.section !== "memos" && ctx.section !== "deleted");
+  // While the "What now?" screen is shown, the drawer opens above it, from the screen (see whatnow/WhatNow.svelte)
+  const drawerShown = $derived(!!ctx.selectedId && !ctx.whatNow && ctx.section !== "memos" && ctx.section !== "deleted");
   const hit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;

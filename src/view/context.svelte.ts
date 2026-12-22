@@ -26,6 +26,7 @@ import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "../stats";
 import type { BlockMove } from "../planning";
+import type { WhatNowScreen } from "./whatnow/screen";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -121,6 +122,8 @@ export class ShixuViewContext extends TaskHost {
   scheduleOffset = $state(0);
   /** The open "Fit my day" preview of the Schedule board, or null */
   timetable: TimetablePreview | null = $state(null);
+  /** The "What now?" screen while it is shown, a layer above the sidebar, the header and the board (see `whatnow/`) */
+  whatNow: WhatNowScreen | null = $state(null);
   readonly saveSettings: () => Promise<void>;
   readonly openSettings: () => void;
 
@@ -262,6 +265,9 @@ export class ShixuViewContext extends TaskHost {
   }
 
   setSection(sec: Section) {
+    // Choosing a section (by a command: the screen covers the sidebar) closes the "What now?" screen
+    // @tg: implements:: [[openspec:what-now#Leaving the screen]]
+    this.whatNow = null;
     this.deferRowsUntilPainted();
     // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
     if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
@@ -567,7 +573,8 @@ export class ShixuViewContext extends TaskHost {
 
   /** In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again */
   shelfOffered(): boolean {
-    return this.section === "day" || this.section === "week";
+    // The "What now?" screen offers the task menu a row has in "My day"
+    return this.section === "day" || this.section === "week" || !!this.whatNow;
   }
 
   private drag: RowDrag | null = null;
@@ -582,6 +589,7 @@ export class ShixuViewContext extends TaskHost {
   }
 
   batchMenu(id: string) {
+    if (this.whatNow) return null;
     return menuActsOnBatch(this, id) ? batchTaskMenu(this) : null;
   }
 

@@ -23,6 +23,8 @@ working.
 | `open-memos` | Open Memos |
 | `open-what-now` | What now? |
 | `quick-add` | Quick add task |
+| `update-list-figures` | Update list figures |
+| `create-list-dashboard` | Create list dashboard |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
 | `report-copy-weekly` | Copy weekly report |

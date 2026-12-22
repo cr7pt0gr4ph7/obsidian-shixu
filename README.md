@@ -55,6 +55,16 @@ The proposal is a preview of dashed blocks; nothing is written until you click *
 
 A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Day planning**.
 
+### 🎯 What Now?
+
+Too many rows to choose from? Press **What now?** in the header (the ✨ button, or `W`) and Shixu covers the view with **one task to do now**, a short line saying why it was picked ("Starts at 14:00 · Important", "Postponed 3 days") and four big buttons: **Done**, **Not now**, **Later today** and **Open**. It picks from today's open top-level tasks and from tasks whose deadline is today or past, leaving out shelved, blocked, waiting and day-off tasks; a task with subtasks marks its first open one as the **Next step**.
+
+* **Done** completes the task and pauses on "Done. Another?" with **Next**, **That's enough** and **Undo**.
+* **Not now** sets the task aside until tomorrow, **Later today** for two hours. Neither changes the task or its postponed count; **Start over** brings skipped tasks back.
+* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → What now?**). The context chips choose the same context as the sidebar.
+* **Start focus** runs the focus timer on the shown task. When nothing is left, the screen says why and offers to **Pull something from Unscheduled**.
+* Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → What now? → Day's manual order**: only as a tie-breaker, or always first), then the time and the file order.
+
 ### 📅 Multi-Day Continuous Tasks
 
 Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Shixu automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
@@ -190,14 +200,15 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
+| `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
 | `Ctrl/Cmd + X` / `C` / `V` | Cut, copy and paste tasks |
 | `Ctrl/Cmd + Z` | Undo last task action |
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
-| `Esc` | Cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
+| `Esc` | Close **What now?**, cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
 
 These keys work while the Shixu view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Shixu`); none has a hotkey by default, and their ids stay the same across versions:
 
-* **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
+* **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), What now?, Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
 * **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
 * **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
@@ -366,6 +377,8 @@ if (!api) {
 
 * **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/shixu/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
 
+* **What now?**: **Day's manual order** (only as a tie-breaker, the default, or always first) and the **Duration tags** that give tasks without an estimate a length for the time chips. Skipped tasks are kept in the plugin's settings file until the day ends.
+
 * **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
 
 ### 🌐 Interface Language
@@ -445,6 +458,8 @@ Notes:
 
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
+* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
+
 * **多天持续任务**：同时设置开始日期（`🛫`）与日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
 
 * **日期与截止日期**：日期（`📅`）是计划处理事项的那一天，改期或自动顺延时会变化；截止日期（`🗓️`）是事项必须完成的那一天，只有你能修改，临近时会高亮显示。
@@ -479,9 +494,9 @@ Notes:
 
 ### ⌨️ 快捷键与命令
 
-在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
 
-* **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
+* **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、现在做什么？、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
 * **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
 * **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、改期到今天 / 明天、顺延一周、搁置或取消搁置、移动到清单…（带搜索的清单选择器）、上移 / 下移、剪切、复制、删除。批量模式下不可用：标记失败、切换重要 / 紧急、开始专注、在文件中打开。
 

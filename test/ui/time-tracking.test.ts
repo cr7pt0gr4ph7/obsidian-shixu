@@ -487,7 +487,7 @@ describe("focus timer on phones", () => {
       await h.plugin.focus.start(task(h, "Write report").id);
       await h.advance(4 * MIN);
       await h.click(h.$(".sx-mobile-more-btn")!);
-      expect(h.menu.titles().slice(0, 2)).toEqual(["Pause focus", "Stop focus"]);
+      expect(h.menu.titles().filter(Boolean).slice(0, 3)).toEqual(["What now?", "Pause focus", "Stop focus"]);
       await h.chooseMenu("Stop focus");
       expect(h.plugin.focus.active).toBe(false);
       expect(h.lines("Home")).toEqual(["- [ ] Write report [spent::4m]"]);

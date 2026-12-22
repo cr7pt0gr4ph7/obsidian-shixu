@@ -29,6 +29,7 @@ working.
 | `open-unscheduled` | Open Unscheduled |
 | `open-recurring` | Open Recurring |
 | `open-memos` | Open Memos |
+| `open-what-now` | What now? |
 | `quick-add` | Quick add task |
 | `update-list-figures` | Update list figures |
 | `create-list-dashboard` | Create list dashboard |
@@ -83,6 +84,11 @@ working.
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese
 - **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
+
+#### Scenario: What now command
+- **GIVEN** a note is the active tab
+- **WHEN** the user runs "Shixu: What now?"
+- **THEN** the Shixu view becomes the active tab and shows the "What now?" screen
 
 ### Requirement: Command availability
 

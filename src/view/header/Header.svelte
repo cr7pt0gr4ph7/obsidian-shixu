@@ -38,6 +38,7 @@
     toggleRowLists,
     rowsShowLists,
   } from "./actions";
+  import { openWhatNow } from "../whatnow/screen";
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:13423c485998"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -219,6 +220,11 @@
     () => void togglePlanLayout(ctx),
     withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
   )}
+{/snippet}
+
+<!-- "What now?": in every section, right before `+`; icon only from the first collapse step, in the `⋯` menu on phones -->
+{#snippet whatNowBtn()}
+  {@render iconBtn("sx-btn sx-whatnow-btn", "sparkles", tr("whatNow.title"), () => void openWhatNow(ctx), withShortcut(tr("whatNow.title"), "W", cmd("open-what-now")))}
 {/snippet}
 
 <div class="sx-header" bind:this={headerEl}>
@@ -407,10 +413,12 @@
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}
       ></button>
+      {@render whatNowBtn()}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
+      {@render whatNowBtn()}
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
       <!-- svelte-ignore a11y_consider_explicit_label -->
@@ -425,6 +433,7 @@
       {#if info.canUndo}
         {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
       {/if}
+      {@render whatNowBtn()}
       {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
     {:else if isHistorySection(ctx.section)}
       <!-- svelte-ignore a11y_consider_explicit_label -->
@@ -443,6 +452,10 @@
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}
       ></button>
+      {@render whatNowBtn()}
+    {:else}
+      <!-- "Statistics" -->
+      {@render whatNowBtn()}
     {/if}
   </div>
 </div>
