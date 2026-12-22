@@ -8,8 +8,9 @@ groups:
       # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German sentence]]
       - input: "Bericht morgen um 15 Uhr wichtig #arbeit"
         expect: { title: Bericht, due: 2026-12-06, time: "15:00", important: true, tags: [arbeit] }
+      # "bis" next to a date is a deadline keyword (see deadlines.yaml)
       - input: Steuer bis monatsende dringend
-        expect: { title: Steuer bis, due: 2026-12-31, urgent: true }
+        expect: { title: Steuer, deadline: 2026-12-31, urgent: true }
       - input: Termin 24.12. um 9 Uhr
         expect: { title: Termin, due: 2026-12-24, time: "09:00" }
       - input: Ablesen jedes Jahr

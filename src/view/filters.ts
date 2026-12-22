@@ -1,7 +1,7 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
 import { tr, translatedTable } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
-import { taskCoversDate, TaskNode } from "../store";
+import { deadlinePassed, taskCoversDate, TaskNode } from "../store";
 import type { ShixuViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "../query";
 
@@ -150,6 +150,7 @@ export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]
+// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 // @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:1ab1e207b051"}
 export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
   if ((ctx.section !== "all" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
@@ -162,7 +163,7 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
     case "today":
       return taskCoversDate(t, now);
     case "overdue":
-      return (t.postponed > 0 || overdueDays(t.due, now) > 0) && t.status === " ";
+      return (t.postponed > 0 || overdueDays(t.due, now) > 0 || deadlinePassed(t, now)) && t.status === " ";
     case "repeat":
       return !!t.repeat;
     case "actionable":

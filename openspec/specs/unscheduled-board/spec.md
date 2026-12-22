@@ -8,11 +8,16 @@ Defines the "Unscheduled" section: tasks with neither a date nor a start date, g
 
 ### Requirement: Unscheduled board
 
-"Unscheduled" SHALL show the top-level tasks with neither a date (`📅`/`⏳`) nor a start date (`🛫`),
-by the same rule as its sidebar count (see sidebar "Section counts") and the matrix's "No date"
-filter, grouped by list, each group with the list's icon, name, number of open tasks and a `⋯`
+"Unscheduled" SHALL show the top-level tasks with neither a date (`📅`/`⏳`), a start date (`🛫`) nor
+a deadline (`🗓️`), by the same rule as its sidebar count (see sidebar "Section counts") and the
+matrix's "No date" filter, grouped by list, each group with the list's icon, name, number of open tasks and a `⋯`
 button; the `⋯` button and a right-click on the heading SHALL open the list menu. Lists without such
 tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown. The search applies.
+
+The board's toolbar SHALL have the toggle button "Show deadline-only tasks", off by default. While
+it is on, the board SHALL also show the open and completed top-level tasks that have a deadline but
+neither a date nor a start date, in the groups of their lists, with their deadline mark. The toggle
+SHALL be saved like the other view preferences and SHALL NOT change the sidebar count.
 
 #### Scenario: Task gets a date
 - **GIVEN** an undated task is shown in "Unscheduled"
@@ -47,3 +52,21 @@ tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown. 
 #### Scenario: Task with only a start date
 - **WHEN** a task has `🛫 2026-12-08` but no date
 - **THEN** it is not shown in "Unscheduled" and not counted in its sidebar badge
+
+#### Scenario: Deadline-only task hidden by default
+- **GIVEN** a new installation and the tasks `- [ ] a` and `- [ ] Tax return 🗓️ 2026-12-31`
+- **THEN** "Unscheduled" shows `a` only, and its sidebar badge shows 1
+
+#### Scenario: Show deadline-only tasks
+- **GIVEN** the tasks `- [ ] a` and `- [ ] Tax return 🗓️ 2026-12-31`
+- **WHEN** the user turns "Show deadline-only tasks" on
+- **THEN** "Unscheduled" shows `a` and `Tax return`, the latter with its deadline mark, and the sidebar badge still shows 1
+
+#### Scenario: Task with a date and a deadline stays hidden
+- **GIVEN** "Show deadline-only tasks" is on and the task `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
+- **THEN** it is not shown in "Unscheduled"
+
+#### Scenario: Toggle survives a restart
+- **GIVEN** the user turned "Show deadline-only tasks" on
+- **WHEN** Obsidian restarts
+- **THEN** the toggle is still on

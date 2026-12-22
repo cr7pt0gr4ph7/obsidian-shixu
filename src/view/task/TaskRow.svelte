@@ -66,7 +66,10 @@
     void ctx.rev;
     return ctx.store.colorOf(list.name);
   });
-  const meta = $derived(taskMeta(t, contextDate));
+  const meta = $derived.by(() => {
+    void ctx.rev;
+    return taskMeta(t, contextDate, ctx.store.getSettings().deadlineWarnDays ?? 2);
+  });
   const open = $derived(t.status === " ");
   const popping = $derived(isPopping(t.id));
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
@@ -122,6 +125,7 @@
       showList ||
       !!meta.repeat ||
       !!meta.date ||
+      !!meta.deadline ||
       meta.postponed > 0 ||
       !!meta.time ||
       !!lockTip ||
@@ -444,6 +448,11 @@
               onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
+            >{/if}{#if meta.deadline}<span
+              class="sx-meta-deadline"
+              class:is-warn={meta.deadline.state === "warn"}
+              class:is-overdue={meta.deadline.state === "overdue"}
+              {@attach tooltip(meta.deadline.tip)}>{meta.deadline.text}</span
             >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
             >{meta.completed}</span
           >{/if}{#if meta.time}<span class="sx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}

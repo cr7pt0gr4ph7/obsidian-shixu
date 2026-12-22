@@ -193,6 +193,12 @@ export function validNeglectDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;
 }
 
+/** A saved "Warn before a deadline" value: a whole number of days from 0 to 30, else the default */
+// @tg: implements:: [[openspec:settings#Deadline warning setting]]
+export function validDeadlineWarnDays(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 30 ? value : 2;
+}
+
 /** A goal state word must not be empty or span lines */
 // @tg: implements:: [[openspec:settings#Goal field and property name settings]]
 export function isValidStateWord(word: string): boolean {
@@ -215,6 +221,10 @@ export interface ShixuSettings {
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
   sortMode: SortMode;
   autoPostpone: boolean;
+  /** Highlight a task's deadline this many days before it (0: never) */
+  deadlineWarnDays: number;
+  /** "Unscheduled" also lists the tasks with only a deadline (header toggle "Show deadline-only tasks") */
+  showDeadlineOnly: boolean;
   /** "Fit my day": working periods, e.g. `09:00-12:30, 14:00-18:00` (see `parseWorkingHours`) */
   workingHours: string;
   /** "Fit my day": length in minutes of every task without a length */
@@ -427,6 +437,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   hideDoneByView: { tasks: true, plan: true, month: false },
   sortMode: "smart",
   autoPostpone: true,
+  deadlineWarnDays: 2,
+  showDeadlineOnly: false,
   workingHours: DEFAULT_WORKING_HOURS,
   defaultTaskMinutes: DEFAULT_TASK_MINUTES,
   breakMinutes: DEFAULT_BREAK_MINUTES,

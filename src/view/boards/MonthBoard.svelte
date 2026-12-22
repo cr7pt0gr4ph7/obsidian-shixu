@@ -3,7 +3,7 @@
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { isDayOffTask, type ListInfo, type TaskNode } from "../../store";
+  import { isDayOffTask, planDate, type ListInfo, type TaskNode } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -59,7 +59,7 @@
       for (const t of l.tasks) {
         if (!matchesQuery(ctx, t, l.name, false)) continue;
         if (t.status === "x") {
-          const bucketDate = t.completedAt || t.due;
+          const bucketDate = t.completedAt || planDate(t);
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
           push(bucketDate, l, t);
           doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
@@ -74,7 +74,7 @@
             }
           }
         } else {
-          const bucketDate = t.due || t.startDate;
+          const bucketDate = planDate(t) || t.startDate;
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
           push(bucketDate, l, t);
           if (t.status === " ") openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);

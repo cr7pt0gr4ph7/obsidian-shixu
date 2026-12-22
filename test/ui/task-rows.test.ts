@@ -2034,3 +2034,62 @@ describe("task rows", () => {
     });
   });
 });
+
+describe("deadline mark", () => {
+  const mark = (h: Harness, title: string) => h.$(".sx-meta-deadline", h.row(title));
+  const boot = (content: string, now = "2026-12-05", settings: Record<string, unknown> = {}) =>
+    setup({ files: { Home: content }, now: `${now}T10:00`, settings: { defaultSection: "all", autoPostpone: false, ...settings } });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Deadline far ahead]]
+  it("shows the date and the deadline, not highlighted", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11");
+    expect(text(h.$(".sx-meta-due", h.row("Report")))).toBe("Tue");
+    expect(text(mark(h, "Report"))).toBe("Due Fri");
+    expect(mark(h, "Report")!.classList).not.toContain("is-warn");
+    expect(mark(h, "Report")!.classList).not.toContain("is-overdue");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Deadline close]]
+  it("highlights a deadline within the warning period", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-09 🗓️ 2026-12-11", "2026-12-09");
+    expect(text(mark(h, "Report"))).toBe("Due Fri");
+    expect(mark(h, "Report")!.classList).toContain("is-warn");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Warning turned off]]
+  it("does not highlight with the warning set to 0", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-11 🗓️ 2026-12-11", "2026-12-11", { deadlineWarnDays: 0 });
+    expect(text(mark(h, "Report"))).toBe("Due today");
+    expect(mark(h, "Report")!.classList).not.toContain("is-warn");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Deadline passed]]
+  it("reads Overdue N days once the deadline has passed", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-14 🗓️ 2026-12-11 [postponed::6]", "2026-12-14");
+    expect(text(h.$(".sx-meta-od", h.row("Report")))).toBe("Postponed 6 days");
+    expect(text(mark(h, "Report"))).toBe("Overdue 3 days");
+    expect(mark(h, "Report")!.classList).toContain("is-overdue");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Planned after the deadline]]
+  it("highlights a deadline before the task's date", async () => {
+    const h = await boot("- [ ] Report 📅 2026-12-20 🗓️ 2026-12-18");
+    expect(text(mark(h, "Report"))).toBe("Due 12/18 Fri");
+    expect(mark(h, "Report")!.classList).toContain("is-warn");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Deadline-only task]]
+  it("shows the mark in place of a date, with the full date as its tooltip", async () => {
+    const h = await boot("- [ ] Tax return 🗓️ 2026-12-31");
+    expect(h.$(".sx-meta-due", h.row("Tax return"))).toBeNull();
+    expect(text(mark(h, "Tax return"))).toBe("Due 12/31 Thu");
+    expect(mark(h, "Tax return")!.getAttribute("aria-label")).toBe("Deadline: 2026-12-31");
+  });
+
+  // @tg: verifies:: [[openspec:task-rows#Deadline mark#Completed task]]
+  it("shows no mark on a completed task", async () => {
+    const h = await boot("- [x] Report 📅 2026-12-08 🗓️ 2026-12-11 ✅ 2026-12-09", "2026-12-05", { hideDoneByView: { tasks: false, plan: false, month: false } });
+    await h.click(h.$(".sx-done-head")!);
+    expect(mark(h, "Report")).toBeNull();
+  });
+});

@@ -365,11 +365,11 @@
 
 .sx-add-date-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 0.85fr;
+  // Start date and date, then deadline and time
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   @include phone {
-    // Mobile new task modal: start/end dates in 2 equal-width columns + time on its own row + 3 bottom
-    // buttons neatly on one row
+    // Mobile new task modal: the dates in 2 equal-width columns + 3 bottom buttons neatly on one row
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
@@ -404,9 +404,6 @@
 }
 
 @include phone {
-  .sx-add-time-col {
-    grid-column: 1 / -1 !important;
-  }
   .sx-modal-btns.sx-add-btns {
     display: grid !important;
     grid-template-columns: auto 0.72fr 1.18fr 1.1fr !important;

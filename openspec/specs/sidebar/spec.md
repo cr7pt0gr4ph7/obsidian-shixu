@@ -48,7 +48,7 @@ The sidebar SHALL list the sections under their group headings and mark the show
 Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
-— open tasks with neither date nor start date; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
+— open tasks with neither date, start date nor deadline; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
 "Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos; "Goals" — the number of active
 goals. "My week", "My month" and "Statistics" SHALL show no count.
 
@@ -90,6 +90,10 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 #### Scenario: No active goal
 - **GIVEN** every goal is reached or dropped
 - **THEN** "Goals" shows no badge
+
+#### Scenario: Deadline-only tasks in the counts
+- **GIVEN** today is 2026-12-18 and the open top-level tasks `- [ ] a 🗓️ 2026-12-18`, `- [ ] b 🗓️ 2026-12-15` and `- [ ] c 🗓️ 2026-12-31`
+- **THEN** "My day" shows 2 and "Unscheduled" shows no badge
 
 ### Requirement: My lists
 

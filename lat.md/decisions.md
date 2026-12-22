@@ -3604,3 +3604,138 @@ Remembering reverted tasks so auto-postpone skips them: hidden per-task state th
 A change does not wait for the log and succeeds when the log cannot be written; the first failed write of a session shows a notice.
 
 - motivated_by:: [[decisions#Optimistic saves with rollback]]
+
+## Deadline as a second date with its own emoji
+
+A task may carry a deadline (`🗓️`, Dataview's shorthand for `due`) next to its date (`📅` or `⏳` by "Date emoji"), which stays the day the task is planned for. No existing line changes its meaning.
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: secondary}
+
+The date keeps moving with auto-postpone and every reschedule, so a real deadline needs a place that does not. Dataview reads `🗓` with and without the variation selector, so the plugin writes `🗓️` and reads both. In the model the existing field keeps its name (`due` is the date) and the new one is `deadline` ([[src/store.ts#TaskNode]]).
+
+<option outcome="chosen">
+
+`🗓️` for the deadline, the date unchanged.
+
+</option>
+
+<option outcome="rejected">
+
+`📅` always the deadline and `⏳` always the day, as in the Tasks plugin: every file written with the default setting would stop being auto-postponed.
+
+</option>
+
+<option outcome="rejected">
+
+A deadline only when both `⏳` and `📅` are on a line: a lone `📅` stays ambiguous, and a deadline without a day cannot be written.
+
+</option>
+
+<option outcome="rejected">
+
+An inline field `[deadline::…]`: no other task tool reads it as a due date.
+
+</option>
+
+## The date follows the date emoji next to a deadline
+
+A task with both dates writes its date with the selected emoji, `📅 2026-12-08 🗓️ 2026-12-11` by default, rather than switching the date to `⏳` whenever a deadline is present.
+
+- -contradicts:: [[constraints#Tasks plugin task format]] {reason: "with 📅 selected the Tasks plugin sees two due dates, shows the date and drops the deadline when it rewrites the task; the Date emoji description recommends ⏳"}
+
+One emoji means one thing in a vault, whatever else the line holds. The cost is the exception recorded under [[constraints#Tasks plugin task format]].
+
+<option outcome="chosen">
+
+The selected emoji for the date, always.
+
+</option>
+
+<option outcome="rejected">
+
+`⏳` for the date of every task with a deadline: the same setting would write two different emojis for the date.
+
+</option>
+
+## Due emoji beside the scheduled emoji is the deadline
+
+With `⏳` selected, a `📅` date next to a `⏳` date on a line without `🗓️` is read as the deadline and written back as `🗓️`, because the Tasks plugin rewrites `🗓️` as `📅` when it edits a task.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
+
+With `📅` selected nothing changes: the other emoji stays in the title. The opposite reading, the same rule for both settings, is the deferred change `no-due-emoji-as-deadline`.
+
+<option outcome="chosen">
+
+`📅` beside `⏳` as the deadline, only with `⏳` selected.
+
+</option>
+
+<option outcome="rejected">
+
+Keep the `📅` in the title, as before: a deadline edited in the Tasks plugin would turn into title text.
+
+</option>
+
+## Deadline-only tasks sit on their deadline
+
+A task with a deadline and neither a date nor a start date is placed, sorted, filtered and counted by its deadline, and is not unscheduled.
+
+It is not auto-postponed; once its deadline has passed it shows on today. Moving it to a day gives it a date and keeps the deadline.
+
+- motivated_by:: [[data-model#Data model#Task dates#Overdue task]] {weight: primary}
+
+One helper says which day a task is planned by, [[src/store.ts#planDate]]; the boards, sorts, filters, counts and reports use it in place of the date. The sidebar count of "Unscheduled" and the matrix's "No date" leave these tasks out whatever the board's toggle says, so a count never depends on a view preference.
+
+<option outcome="chosen">
+
+On the day of the deadline, with "Show deadline-only tasks" in "Unscheduled".
+
+</option>
+
+<option outcome="rejected">
+
+Only in "Unscheduled": they would be invisible on the planning boards until planned.
+
+</option>
+
+<option outcome="rejected">
+
+Let a move change the deadline of a deadline-only task: a drag could then change a real deadline.
+
+</option>
+
+## Deadline shown as a row mark only
+
+The deadline appears as a mark in the task's row ("Due Fri", "Overdue 3 days"), highlighted a settable number of days before it; the task appears once, on its date, with no second entry on the deadline's day.
+
+The warning period is "Warn before a deadline" (2 days, 0 turns it off). A date after the deadline is highlighted too, since the plan already misses it. [[src/view/task/row.ts#deadlineMark]] computes the mark.
+
+<option outcome="chosen">
+
+A mark in the row.
+
+</option>
+
+<option outcome="deferred">
+
+A marker on the deadline's day in the planning boards.
+
+</option>
+
+## Repeats keep the distance to the deadline
+
+The next occurrence moves the date by the repeat rule and puts the deadline as many days from it as on the completed task; a deadline-only task repeats from its deadline and stays deadline-only.
+
+- motivated_by:: [[decisions#Next occurrence as a new copy]] {weight: primary}
+
+The distance is taken from the completed task's date, so a task postponed before completion gets its next deadline counted from the date it was done on. Richer repeat rules may later choose which date a rule counts from.
+
+## Quick-add deadline keywords only next to a date
+
+Quick add reads `due`, `by`, `deadline`; `截止`, `前`, `之前`; `bis`, `fällig (am)`, `frist` as a deadline only when a date directly follows the keyword (or, for `截止`, `前`, `之前`, directly precedes it).
+
+Elsewhere the word stays in the title, so `Stand by the door` keeps its `by`.
+
+The keyword's neighbor counts as a date only when the whole text is a date in a form quick add already knows, with nothing else in it ([[src/parser/quickAdd.ts#takeDeadline]]); the rest of the text is parsed as before, so one text may give both a date and a deadline. A time belongs to the task.

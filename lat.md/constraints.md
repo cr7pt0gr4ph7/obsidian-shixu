@@ -43,6 +43,12 @@ Shixu should stay readable by the Tasks plugin and by users who know it.
 - constrains:: [[openspec:task-file-format#Emoji shorthands for priority]] {strength: should}
 - constrains:: [[decisions#Tasks plugin emoji syntax with inline fields]] {strength: should}
 
+<exception id="deadline-with-due-emoji">
+
+With "📅 Due date" selected, a task with a date and a deadline (`📅 2026-12-08 🗓️ 2026-12-11`) has two dates that the Tasks plugin reads as due dates: it shows the first and drops the deadline when it rewrites the task. The description of "Date emoji" recommends "⏳ Scheduled date" for vaults that also use the Tasks plugin; see [[decisions#The date follows the date emoji next to a deadline]].
+
+</exception>
+
 ## Inline field syntax
 
 Dataview's inline fields are written `[key::value]`, so a field name cannot contain `[`, `]`, `::` or a line break. Source: Dataview inline field syntax.

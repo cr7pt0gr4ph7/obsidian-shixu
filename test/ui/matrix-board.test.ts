@@ -356,3 +356,14 @@ describe("matrix board", () => {
     });
   });
 });
+
+describe("deadline-only tasks in the matrix", () => {
+  // @tg: verifies:: [[openspec:matrix-board#Dated and undated filter#Deadline-only task]]
+  it("shows a deadline-only task with Dated, not with No date", async () => {
+    const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-31 [important::yes]\n- [ ] undated [important::yes]" }, settings: MATRIX });
+    await h.click(pill(h, "Dated"));
+    expect(h.titles(quad(h, "q2"))).toEqual(["Tax return"]);
+    await h.click(pill(h, "No date"));
+    expect(h.titles(quad(h, "q2"))).toEqual(["undated"]);
+  });
+});

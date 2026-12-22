@@ -7,6 +7,7 @@ import { QUICK_ADD_LANGS, type QuickAddLang } from "../../src/parser/quickAdd";
 export interface Parsed {
   title: string;
   due: string | null;
+  deadline: string | null;
   time: string | null;
   repeat: string | null;
   important: boolean;
@@ -43,7 +44,7 @@ const DEFAULT_TODAY = "2026-12-05"; // Saturday
 const FILE_KEYS = ["description", "today", "languages", "groups"];
 const GROUP_KEYS = ["name", "description", "today", "languages", "cases"];
 const CASE_KEYS = ["input", "today", "languages", "expect", "known_failure"];
-const EXPECT_KEYS: (keyof Parsed)[] = ["title", "due", "time", "repeat", "important", "urgent", "tags"];
+const EXPECT_KEYS: (keyof Parsed)[] = ["title", "due", "deadline", "time", "repeat", "important", "urgent", "tags"];
 
 type Obj = Record<string, unknown>;
 
@@ -72,9 +73,10 @@ function languages(where: string, v: unknown): QuickAddLang[] {
 
 function expected(where: string, input: string, v: unknown): Parsed {
   const e = checkKeys(where, v ?? {}, EXPECT_KEYS);
-  const out: Parsed = { title: input.trim(), due: null, time: null, repeat: null, important: false, urgent: false, tags: [] };
+  const out: Parsed = { title: input.trim(), due: null, deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [] };
   if ("title" in e) out.title = str(`${where}.title`, e.title);
   if ("due" in e) out.due = date(`${where}.due`, e.due);
+  if ("deadline" in e) out.deadline = date(`${where}.deadline`, e.deadline);
   if ("time" in e) {
     out.time = str(`${where}.time`, e.time);
     if (!/^\d{2}:\d{2}$/.test(out.time)) throw new Error(`${where}.time: expected HH:MM, got "${out.time}"`);

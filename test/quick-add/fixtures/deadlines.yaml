@@ -1,0 +1,63 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Deadlines]]
+description: Deadline keywords next to a date
+today: 2026-12-05        # Saturday
+languages: [zh, en]
+
+groups:
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Date and deadline in English]]
+  - name: Date and deadline in English
+    cases:
+      - input: Report monday due next friday
+        expect: { title: Report, due: 2026-12-07, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#English keywords]]
+  - name: English keywords
+    cases:
+      - input: [Report due friday, Report by friday, Report deadline 12/11]
+        expect: { title: Report, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Chinese keywords]]
+  - name: Chinese keywords
+    cases:
+      - input: [交报告 截止周五, 交报告 周五截止, 交报告 周五前, 交报告 周五之前]
+        expect: { title: 交报告, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Date and deadline in Chinese]]
+  - name: Date and deadline in Chinese
+    cases:
+      - input: 明天 写报告 周五前
+        expect: { title: 写报告, due: 2026-12-06, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#German keywords]]
+  - name: German keywords
+    languages: [de]
+    cases:
+      - input: [Bericht bis freitag, Bericht fällig am freitag, Bericht faellig freitag, Bericht frist 11.12.]
+        expect: { title: Bericht, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Keyword without a date]]
+  - name: Keyword without a date
+    cases:
+      - input: [Stand by the door, Pay membership dues]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Keyword not next to the date]]
+  - name: Keyword not next to the date
+    cases:
+      - input: Reply by email friday
+        expect: { title: Reply by email, due: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Time belongs to the task]]
+  - name: Time belongs to the task
+    cases:
+      - input: Report tomorrow 3pm due friday
+        expect: { title: Report, due: 2026-12-06, time: "15:00", deadline: 2026-12-11 }
+
+  - name: Keywords of languages that are off
+    cases:
+      - input: Bericht bis freitag
+        languages: [en]
+        expect: {}
+      - input: Report due friday
+        languages: [zh]
+        expect: {}

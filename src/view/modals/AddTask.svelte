@@ -181,6 +181,9 @@
   let due = $state(initialDue);
   let start = $state(initial.startDateStr ?? "");
   let time = $state(initial.timeStr || "");
+  // The date presets don't change the deadline
+  // @tg: implements:: [[openspec:new-task-dialog#Deadline in the dialog]]
+  let deadline = $state("");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
   // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:8be926af6add"}
@@ -278,6 +281,7 @@
     await store.addTask(list, v, undefined, {
       startDate: start || null,
       due: finalDue,
+      deadline: deadline || null,
       time: time || null,
       repeat: repeat || null,
       important,
@@ -401,6 +405,10 @@
     <div class="sx-add-field-col">
       <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
       <input class="sx-add-field sx-field-date" type="date" value={due} onchange={(ev) => (due = ev.currentTarget.value)} />
+    </div>
+    <div class="sx-add-field-col">
+      <span class="sx-add-field-cap">{tr("common.deadline")}</span>
+      <input class="sx-add-field sx-field-date sx-field-deadline" type="date" bind:value={deadline} />
     </div>
     <div class="sx-add-field-col sx-add-time-col">
       <span class="sx-add-field-cap">{tr("modal.timeOptional")}</span>

@@ -13,6 +13,8 @@ export const DEFAULT_QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
 interface ParsedInput {
   title: string;
   due: string | null;
+  /** A date given with a deadline keyword (`due friday`, `周五前`, `bis freitag`) */
+  deadline: string | null;
   time: string | null;
   repeat: string | null;
   important: boolean;
@@ -100,6 +102,16 @@ const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: str
   de: { weekdays: ["nächsten freitag", "diesen freitag", "kommenden freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
 };
 
+/**
+ * Deadline keywords per language: `before` the date (`due friday`, `截止周五`) or `after` it (`周五前`). They count only
+ * directly next to a date; elsewhere they stay in the title.
+ */
+const DEADLINE_KEYWORDS: Record<QuickAddLang, { before: string[]; after: string[]; examples: string[] }> = {
+  zh: { before: ["截止"], after: ["截止", "之前", "前"], examples: ["截止周五", "周五截止", "周五前", "周五之前"] },
+  en: { before: ["deadline", "due", "by"], after: [], examples: ["due friday", "by friday", "deadline 12/11"] },
+  de: { before: ["fällig am", "faellig am", "fällig", "faellig", "frist", "bis"], after: [], examples: ["bis freitag", "fällig am freitag", "frist 11.12."] },
+};
+
 let quickAddLangs: QuickAddLang[] = ["zh"];
 let keywords: QuickAddKeywords = mergeKeywords(quickAddLangs);
 
@@ -136,6 +148,7 @@ export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
     });
   });
   lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
+  lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.deadlines"), items: DEADLINE_KEYWORDS[l].examples.join(sep) }));
   return createFragment((frag) => {
     for (const line of lines) frag.createDiv({ text: line });
   });
@@ -169,7 +182,58 @@ const alt = (words: string[]) =>
 // @tg: implements:: [[openspec:quick-add-parsing#Priority]] {reviewed: "fp:07884dbab813"}
 // @tg: implements:: [[openspec:quick-add-parsing#Title fallback]] {reviewed: "fp:07884dbab813"}
 // @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]] {reviewed: "fp:07884dbab813"}
+// @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
+  const found = takeDeadline(raw.trim(), now);
+  const p = parseInput(found ? found.title : raw, now);
+  return { ...p.parsed, title: found && !p.rest ? found.title || raw.trim() : p.parsed.title, deadline: found?.deadline ?? null };
+}
+
+/**
+ * The first deadline keyword in `title` with a date directly next to it (the longest text that is a date and nothing
+ * else), and the title without both; null when there is none
+ */
+// @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
+// @tg: implements:: [[decisions#Quick-add deadline keywords only next to a date]]
+function takeDeadline(title: string, now: string): { deadline: string; title: string } | null {
+  const before = [...new Set(quickAddLangs.flatMap((l) => DEADLINE_KEYWORDS[l].before))];
+  const after = [...new Set(quickAddLangs.flatMap((l) => DEADLINE_KEYWORDS[l].after))];
+  const dateOnly = (text: string): string | null => {
+    if (!text.trim()) return null;
+    const { parsed: p, rest } = parseInput(text, now);
+    return !rest && p.due && !p.time && !p.repeat && !p.important && !p.urgent && !p.tags.length ? p.due : null;
+  };
+  const join = (a: string, b: string) => (a + " " + b).replace(/\s+/g, " ").trim();
+  if (before.length) {
+    for (const m of title.matchAll(new RegExp(`(^|\\s)(${alt(before)})`, "gi"))) {
+      const end = m.index! + m[0].length;
+      const tail = title.slice(end);
+      // A keyword ending in a Chinese character may be followed by the date directly, others need a space
+      if (!CJK_END.test(m[2]) && !/^\s/.test(tail)) continue;
+      const rest = tail.trimStart();
+      const offset = end + tail.length - rest.length;
+      const ends = [...rest.matchAll(/\s|$/g)].map((x) => x.index!).reverse();
+      for (const e of ends) {
+        const d = dateOnly(rest.slice(0, e));
+        if (d) return { deadline: d, title: join(title.slice(0, m.index), title.slice(offset + e)) };
+      }
+    }
+  }
+  if (after.length) {
+    for (const m of title.matchAll(new RegExp(`(${alt(after)})(?=\\s|$)`, "gi"))) {
+      const head = title.slice(0, m.index).trimEnd();
+      const starts = [0, ...[...head.matchAll(/\s/g)].map((x) => x.index! + 1)];
+      for (const st of starts) {
+        const d = dateOnly(head.slice(st));
+        if (d) return { deadline: d, title: join(head.slice(0, st), title.slice(m.index! + m[0].length)) };
+      }
+    }
+  }
+  return null;
+}
+
+/** Quick-add parsing without deadlines; `rest` is what is left of the text (empty when everything was recognized) */
+function parseInput(raw: string, now: string): { parsed: Omit<ParsedInput, "deadline">; rest: string } {
   let title = raw.trim();
   let due: string | null = null;
   let time: string | null = null;
@@ -430,5 +494,5 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   }, { concat: false });
 
   const finalTitle = title.trim() || raw.trim();
-  return { title: finalTitle, due, time, repeat, important, urgent, tags };
+  return { parsed: { title: finalTitle, due, time, repeat, important, urgent, tags }, rest: title.trim() };
 }

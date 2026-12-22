@@ -1187,3 +1187,12 @@ describe("sidebar: Recently deleted", () => {
     expect(badge(h.railItem("Recently deleted"))).toBeNull();
   });
 });
+
+describe("deadline-only tasks in the section counts", () => {
+  // @tg: verifies:: [[openspec:sidebar#Section counts#Deadline-only tasks in the counts]]
+  it("counts deadline-only tasks in My day by their deadline and not in Unscheduled", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-18\n- [ ] b 🗓️ 2026-12-15\n- [ ] c 🗓️ 2026-12-31" }, now: "2026-12-18T10:00" });
+    expect(badge(h.railItem("My day"))).toBe("2");
+    expect(badge(h.railItem("Unscheduled"))).toBeNull();
+  });
+});

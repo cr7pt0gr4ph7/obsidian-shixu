@@ -4,7 +4,7 @@ import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays
 import { tr } from "./i18n";
 import { matchesChoice, validChoice } from "./contexts";
 import type { ShixuSettings, SortMode } from "./settings";
-import { isDayOffTask, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
+import { isDayOffTask, planDate, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
 
 export interface DayRow {
   list: ListInfo;
@@ -23,7 +23,7 @@ export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolea
     for (const t of l.tasks) {
       if (skipShelved && t.shelved) continue;
       if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
-      else if (isToday && t.due && t.due < d && t.status === " " && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
+      else if (isToday && (planDate(t) ?? d) < d && t.status === " " && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
     }
   }
   return rows;
@@ -154,7 +154,7 @@ export function todaySummary(lists: readonly ListInfo[], settings: ShixuSettings
   for (const r of timed) if (!next || r.task.time! < next.time) next = { time: r.task.time!, title: linkText(r.task.title) };
   let overdue = 0;
   for (const l of lists) {
-    for (const t of l.tasks) if (t.status === " " && !t.shelved && t.due && t.due < todayStr && inContext(t) && !isDayOffTask(t, dayOffTag)) overdue++;
+    for (const t of l.tasks) if (t.status === " " && !t.shelved && (planDate(t) ?? todayStr) < todayStr && inContext(t) && !isDayOffTask(t, dayOffTag)) overdue++;
   }
   return { progress, next, overdue, tooltip: progressTooltip(dayTitle(todayStr, todayStr), progress) };
 }

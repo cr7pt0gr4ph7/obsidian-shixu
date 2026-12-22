@@ -116,3 +116,49 @@ describe("unscheduled board", () => {
     expect(h.railItem("Unscheduled").querySelector(".sx-rail-badge")?.textContent ?? null).toBe("1");
   });
 });
+
+describe("deadline-only tasks in Unscheduled", () => {
+  const badge = (h: Harness) => h.railItem("Unscheduled").querySelector(".sx-rail-badge")?.textContent ?? null;
+  const toggle = (h: Harness) => h.$(".sx-header .sx-deadline-only-btn") as HTMLButtonElement;
+  const FILES = { Home: "- [ ] a\n- [ ] Tax return 🗓️ 2026-12-31" };
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Deadline-only task hidden by default]]
+  it("hides deadline-only tasks in a new installation", async () => {
+    const h = await setup({ files: FILES, settings: UNDATED });
+    expect(h.titles(h.board)).toEqual(["a"]);
+    expect(badge(h)).toBe("1");
+    expect(toggle(h).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Show deadline-only tasks]]
+  it("shows them with their deadline mark when the toggle is on, without changing the badge", async () => {
+    const h = await setup({ files: FILES, settings: UNDATED });
+    await h.click(toggle(h));
+    expect(h.titles(h.board).sort()).toEqual(["Tax return", "a"]);
+    expect(text(h.$(".sx-meta-deadline", h.row("Tax return")))).toBe("Due 12/31 Thu");
+    expect(badge(h)).toBe("1");
+    expect(toggle(h).getAttribute("aria-pressed")).toBe("true");
+    expect(h.saved.showDeadlineOnly).toBe(true);
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Task with a date and a deadline stays hidden]]
+  it("does not show a task with a date and a deadline", async () => {
+    const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11" }, settings: { ...UNDATED, showDeadlineOnly: true } });
+    expect(h.queryRow("Report")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Toggle survives a restart]]
+  it("keeps the toggle after a restart", async () => {
+    const h = await setup({ files: FILES, settings: UNDATED });
+    await h.click(toggle(h));
+    await h.restart();
+    expect(toggle(h).getAttribute("aria-pressed")).toBe("true");
+    expect(h.titles(h.board).sort()).toEqual(["Tax return", "a"]);
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board]]
+  it("offers the toggle only in Unscheduled", async () => {
+    const h = await setup({ files: FILES, settings: { defaultSection: "all" } });
+    expect(toggle(h)).toBeNull();
+  });
+});

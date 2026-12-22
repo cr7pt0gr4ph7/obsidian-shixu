@@ -1,6 +1,6 @@
 <script lang="ts">
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
-  import { listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar, type TaskNode } from "../../store";
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
@@ -14,7 +14,7 @@
   import { groupRowIds } from "../task/group";
   import { openListMenu } from "../rail/menus";
   import { matchesQuery } from "../filters";
-  import { isUnscheduled } from "../../store";
+  import { isDeadlineOnly, isUnscheduled } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -22,10 +22,13 @@
   const sections = $derived.by(() => {
     void ctx.rev;
     const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
+    // "Show deadline-only tasks" adds the tasks with only a deadline (the sidebar count never does)
+    const withDeadlineOnly = ctx.store.getSettings().showDeadlineOnly === true;
+    const shown = (t: TaskNode) => isUnscheduled(t) || (withDeadlineOnly && isDeadlineOnly(t));
     return ctx.store.lists
       .map((l) => {
         const rows = ctx.sortRows(
-          l.tasks.filter((t) => isUnscheduled(t) && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
+          l.tasks.filter((t) => shown(t) && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
         );
         return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
       })

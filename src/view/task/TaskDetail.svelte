@@ -319,6 +319,11 @@
   const dueSave = saveOnLeave((inp) => {
     if ((inp.value || null) !== (task.due || null)) void ctx.store.update(task.id, { due: inp.value || null });
   });
+  // Only editing the deadline moves it: it changes nothing else about the task
+  // @tg: implements:: [[openspec:task-detail#Deadline input]]
+  const deadlineSave = saveOnLeave((inp) => {
+    if ((inp.value || null) !== (task.deadline || null)) void ctx.store.update(task.id, { deadline: inp.value || null });
+  });
   const timeSave = saveOnLeave((inp) => {
     if ((inp.value || null) !== (task.time || null)) void ctx.store.update(task.id, { time: inp.value || null });
   });
@@ -764,6 +769,19 @@
         <div class="sx-add-field-col">
           <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
           <input class="sx-field-date" type="date" value={t.due || ""} {@attach tooltip(tr("common.dueDate"), { placement: "top" })} data-focus-key="due" {@attach dueSave} />
+        </div>
+      </div>
+      <div class="sx-detail-row sx-detail-pair">
+        <div class="sx-add-field-col">
+          <span class="sx-add-field-cap">{tr("common.deadline")}</span>
+          <input
+            class="sx-field-date sx-field-deadline"
+            type="date"
+            value={t.deadline || ""}
+            {@attach tooltip(tr("common.deadlineTip"), { placement: "top" })}
+            data-focus-key="deadline"
+            {@attach deadlineSave}
+          />
         </div>
       </div>
       <div class="sx-detail-row sx-detail-pair">

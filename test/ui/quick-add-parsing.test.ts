@@ -607,3 +607,46 @@ describe("quick add parsing", () => {
     });
   });
 });
+
+describe("deadlines in quick add", () => {
+  // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Deadline on a day card]]
+  it("keeps the day of a day card as the date", async () => {
+    const h = await boot(["zh", "en"], { settings: { defaultSection: "week" } });
+    await h.click(h.byText(".sx-header button", "›"));
+    const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 7"))!;
+    await h.click(h.$$(".sx-sec-add-btn", card).at(-1)!);
+    await h.type(titleInput(h), "Report due friday");
+    await h.click(h.button("Create task", m(h)));
+    expect(h.store.list("Home")!.tasks[0]).toMatchObject({ title: "Report", due: "2026-12-07", deadline: "2026-12-11" });
+  });
+
+  // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Preview chip]]
+  it("shows a 🗓️ chip for a recognized deadline", async () => {
+    const h = await boot();
+    await openDialog(h);
+    await h.type(titleInput(h), "Report tomorrow due friday");
+    expect(chips(h)).toEqual(["📅 Tomorrow", "🗓️ Fri"]);
+  });
+
+  // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Keyword help]]
+  it("lists the deadline keywords in each language's keyword help", async () => {
+    const h = await boot(["zh", "en", "de"]);
+    const tab = h.app.__settingTabs[0];
+    document.body.appendChild(tab.containerEl);
+    tab.display();
+    const desc = (name: string) =>
+      text([...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name)!.querySelector(".setting-item-description"));
+    expect(desc("English")).toContain("due friday");
+    expect(desc("English")).toContain("by friday");
+    expect(desc("Chinese (中文)")).toContain("截止周五");
+    expect(desc("Chinese (中文)")).toContain("周五前");
+    expect(desc("German (Deutsch)")).toContain("bis freitag");
+  });
+
+  // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines]]
+  it("creates a task with the deadline typed in the add row", async () => {
+    const h = await boot();
+    await add(h, "Report due friday");
+    expect(h.lines("Home")).toEqual(["- [ ] Report 🗓️ 2026-12-11"]);
+  });
+});

@@ -2063,3 +2063,179 @@ describe("fit my day: task operations", () => {
     });
   });
 });
+
+describe("deadlines", () => {
+  const ALL = { defaultSection: "all" as const, sortMode: "time" as const, autoPostpone: false };
+
+  describe("deadline-only tasks", () => {
+    // @tg: verifies:: [[openspec:task-operations#Deadline-only tasks#Sorted by the deadline]]
+    it("sorts a deadline-only task by its deadline in Date first", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-12\n- [ ] b 🗓️ 2026-12-10\n- [ ] c 📅 2026-12-08 🗓️ 2026-12-20" }, settings: ALL });
+      expect(h.titles(h.board)).toEqual(["c", "b", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline-only tasks#Today filter]]
+    it("shows a deadline-only task due today under the quick filter Today, not a task dated later", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-18\n- [ ] b 📅 2026-12-20 🗓️ 2026-12-18" }, settings: ALL, now: "2026-12-18T10:00" });
+      await h.click(h.byText(".sx-filter-pill", "Today"));
+      expect(h.titles(h.board)).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline-only tasks#Next week's plan in the weekly report]]
+    it("lists a deadline-only task of next week in the weekly report's plan", async () => {
+      const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-23" }, settings: { defaultSection: "stats" }, now: "2026-12-18T10:00" });
+      await h.click(h.button("Copy weekly report"));
+      const report = h.clipboard.text;
+      const plan = report.slice(report.indexOf("Next week"));
+      expect(plan).toContain("Tax return");
+      expect(plan).toContain("2026-12-23");
+    });
+  });
+
+  describe("rescheduling keeps the deadline", () => {
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Auto-postpone keeps the deadline]]
+    it("moves only the date when auto-postponing", async () => {
+      const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11" }, now: "2026-12-10T08:00" });
+      expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-10 🗓️ 2026-12-11 [postponed::2]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Auto-postpone past the deadline]]
+    it("moves the date past the deadline", async () => {
+      const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-10 🗓️ 2026-12-11 [postponed::2]" }, now: "2026-12-14T08:00" });
+      expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-14 🗓️ 2026-12-11 [postponed::6]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Deadline-only task is not postponed]]
+    it("leaves a deadline-only task alone", async () => {
+      const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-11" }, now: "2026-12-14T08:00" });
+      expect(h.lines("Home")).toEqual(["- [ ] Tax return 🗓️ 2026-12-11"]);
+      expect(await h.store.applyAutoPostpone()).toBe(0);
+      expect(await h.store.postponeAllOverdue()).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Drop on a day keeps the deadline]]
+    it("moves only the date on a drop on a day", async () => {
+      const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11" }, settings: { defaultSection: "week", autoPostpone: false } });
+      await h.click(h.byText(".sx-header button", "›"));
+      const card = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      await h.drag(h.row("Report"), card("Dec 9"));
+      expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-09 🗓️ 2026-12-11 [postponed::1]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Editing the deadline keeps the postponed count]]
+    it("keeps the postponed count when the deadline is edited", async () => {
+      const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11 [postponed::3]" }, settings: ALL });
+      await h.click(h.row("Report").querySelector(".sx-task-line")!);
+      await h.change(h.$("[data-focus-key=deadline]", h.detail!) as HTMLInputElement, "2026-12-18");
+      expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-08 🗓️ 2026-12-18 [postponed::3]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
+    it("moves only the date with the batch actions", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-08 🗓️ 2026-12-11\n- [ ] b 🗓️ 2026-12-31" }, settings: ALL });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 🗓️ 2026-12-11", "- [ ] b 📅 2026-12-06 🗓️ 2026-12-31"]);
+    });
+  });
+
+  describe("planning a deadline-only task", () => {
+    // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Drop a deadline-only task on a day]]
+    it("gives a deadline-only task dropped on a day that date", async () => {
+      const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-11" }, settings: { defaultSection: "week", autoPostpone: false } });
+      await h.click(h.byText(".sx-header button", "›"));
+      const card = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      const titles = (label: string) => [...card(label).querySelectorAll(".sx-day-card-body > .sx-task .sx-title-text")].map(text);
+      expect(titles("Dec 11")).toEqual(["Tax return"]);
+      await h.drag(h.row("Tax return"), card("Dec 9"));
+      expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-09 🗓️ 2026-12-11"]);
+      expect(titles("Dec 9")).toEqual(["Tax return"]);
+      expect(titles("Dec 11")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Tomorrow from the menu]]
+    it("gives it tomorrow from the menu, without a postponed field", async () => {
+      const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-15" }, settings: { defaultSection: "all" }, now: "2026-12-18T10:00" });
+      await h.contextmenu(h.$(".sx-circle", h.row("Tax return"))!);
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-19 🗓️ 2026-12-15"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Drop on an hour slot]]
+    it("gives it the day and time of an hour slot", async () => {
+      const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-11" }, settings: { defaultSection: "all", autoPostpone: false } });
+      const dt = dragData();
+      fire(h.row("Tax return"), "dragstart", dt);
+      await h.click(h.railItem("Schedule"));
+      for (let i = 0; i < 4; i++) await h.click(h.byText(".sx-header button", "›"));
+      const slot = h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === "10:00")!.querySelector(".sx-tl-slot")!;
+      fire(slot, "dragover", dt);
+      fire(slot, "drop", dt);
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-09 🗓️ 2026-12-11 ⏰ 10:00"]);
+    });
+  });
+
+  describe("overdue by deadline", () => {
+    // @tg: verifies:: [[openspec:task-operations#Overdue by deadline#Postponed filter with a passed deadline]]
+    it("shows a task whose deadline passed under Postponed", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] b 📅 2026-12-20 🗓️ 2026-12-22" }, settings: ALL, now: "2026-12-18T10:00" });
+      await h.click(h.byText(".sx-filter-pill", "Postponed"));
+      expect(h.titles(h.board)).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Overdue by deadline#Completed task is not overdue]]
+    it("does not show a completed task with a passed deadline", async () => {
+      const h = await setup({
+        files: { Home: "- [x] a 🗓️ 2026-12-16 ✅ 2026-12-17\n- [ ] b" },
+        settings: { ...ALL, hideDoneByView: { tasks: false, plan: false, month: false } },
+        now: "2026-12-18T10:00",
+      });
+      await h.click(h.byText(".sx-filter-pill", "Postponed"));
+      expect(h.queryRow("a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Overdue by deadline]]
+    it("counts a passed deadline under Postponed in the matrix and in Statistics", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] b 📅 2026-12-20" }, settings: { defaultSection: "matrix", autoPostpone: false }, now: "2026-12-18T10:00" });
+      await h.click(h.byText(".sx-filter-pill", "Postponed"));
+      expect(h.titles(h.$(".sx-quad-card.q4")!)).toEqual(["a"]);
+      await h.click(h.railItem("Statistics"));
+      expect(h.root.textContent).toContain("1 postponed");
+    });
+  });
+
+  describe("next occurrence", () => {
+    async function completeAndGetNext(task: string, now: string) {
+      const h = await setup({ files: { Home: `- [ ] ${task}` }, settings: { defaultSection: "all", autoPostpone: false }, now: `${now}T10:00` });
+      await h.click(h.$(".sx-circle", h.row(task.split(" ")[0]))!);
+      return h.lines("Home").filter((l) => l.startsWith("- [ ] "));
+    }
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline of the next occurrence#Date and deadline move together]]
+    it("moves the deadline with the date", async () => {
+      expect(await completeAndGetNext("Report 📅 2026-12-08 🗓️ 2026-12-11 🔁 every week", "2026-12-08")).toEqual(["- [ ] Report 📅 2026-12-15 🗓️ 2026-12-18 🔁 every week"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline of the next occurrence#Distance is kept after postponing]]
+    it("keeps the distance of the completed task", async () => {
+      expect(await completeAndGetNext("Report 📅 2026-12-10 🗓️ 2026-12-11 🔁 every week [postponed::2]", "2026-12-10")).toEqual([
+        "- [ ] Report 📅 2026-12-17 🗓️ 2026-12-18 🔁 every week",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline of the next occurrence#Repeating deadline-only task]]
+    it("repeats a deadline-only task from its deadline", async () => {
+      expect(await completeAndGetNext("Rent 🗓️ 2026-12-31 🔁 every month", "2026-12-09")).toEqual(["- [ ] Rent 🗓️ 2027-01-31 🔁 every month"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Deadline of the next occurrence]]
+    it("creates no second copy when the next deadline-only occurrence exists", async () => {
+      const h = await setup({ files: { Home: "- [ ] Rent 🗓️ 2026-12-31 🔁 every month\n- [ ] Rent 🗓️ 2027-01-31 🔁 every month" }, settings: { defaultSection: "all" }, now: "2026-12-09T10:00" });
+      await h.click(h.$(".sx-circle", h.row("Rent"))!);
+      expect(h.lines("Home").filter((l) => l.startsWith("- [ ] "))).toEqual(["- [ ] Rent 🗓️ 2027-01-31 🔁 every month"]);
+    });
+  });
+});

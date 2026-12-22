@@ -263,6 +263,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
   // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:d9eaa6c83cb8"}
   // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]]
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
       {
@@ -350,6 +351,20 @@ export class ShixuSettingTab extends PluginSettingTab {
             name: tr("settings.autoPostponeOverdueTasks"),
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
+          },
+          {
+            id: "deadlineWarnDays",
+            name: tr("settings.deadlineWarnDays"),
+            desc: tr("settings.deadlineWarnDaysDesc"),
+            render: (setting) =>
+              void setting.addText((text) => {
+                text.inputEl.type = "number";
+                text.inputEl.min = "0";
+                text.inputEl.max = "30";
+                text.inputEl.addClass("sx-deadline-warn-days");
+                text.setValue(String(this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays));
+                text.inputEl.addEventListener("change", () => void this.commitDeadlineWarnDays(text.inputEl));
+              }),
           },
           this.hintDefinition(),
         ],
@@ -712,6 +727,22 @@ export class ShixuSettingTab extends PluginSettingTab {
 
   /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
   // @tg: implements:: [[openspec:settings#Neglected goals setting]]
+  /** Save "Warn before a deadline" if it is a whole number from 0 to 30; other input is ignored */
+  // @tg: implements:: [[openspec:settings#Deadline warning setting]]
+  private async commitDeadlineWarnDays(input: HTMLInputElement) {
+    const raw = input.value.trim();
+    const current = this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays;
+    if (!/^\d+$/.test(raw) || Number(raw) > 30) {
+      input.value = String(current);
+      return;
+    }
+    const n = Number(raw);
+    if (n === current) return;
+    this.plugin.settings.deadlineWarnDays = n;
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
+  }
+
   private async commitNeglectDays(input: HTMLInputElement) {
     const raw = input.value.trim();
     const n = Number(raw);
