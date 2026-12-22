@@ -259,8 +259,8 @@ A title can match several tasks of a list (subtasks included). Of several, the o
 | `list` | Tasks of that list. |
 | `tag` | Tasks with that tag (with or without `#`). |
 | `status` | `"open"` (default), `"done"`, `"failed"` or `"any"`. |
-| `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. |
-| `unscheduled` | `true`: tasks with neither date nor start date. |
+| `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. A task with only a deadline counts by its deadline. |
+| `unscheduled` | `true`: tasks with neither date, start date nor deadline. |
 | `important`, `urgent`, `shelved` | Tasks with that flag set (`true`) or not set (`false`). |
 | `text` | Tasks whose title, note, tags or list name contain the text, ignoring case. For the search box's query language, use `queries.queryTasks` (see `docs/internals/search.md`). |
 | `subtasks` | `true`: match subtasks too, and return them as results of their own (with `parent`). |
@@ -510,7 +510,7 @@ const today = await api.tasks({ date: "today" });
 | `lists()` | 清单名称，按侧边栏顺序。 |
 | `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
 | `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
-| `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（默认 `"open"`，`"any"` 为全部）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`）、`unscheduled`、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
+| `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（默认 `"open"`，`"any"` 为全部）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
 | `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |

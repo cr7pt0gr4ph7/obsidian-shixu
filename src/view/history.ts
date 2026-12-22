@@ -70,7 +70,7 @@ export function revertLogEntry(ctx: ShixuViewContext, entry: LogEntry) {
   const run = async () => {
     const { reverted, missed } = await ctx.store.revertEntry(entry);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
-    else if (missed) new Notice(t("activity.revertPartly", { reverted, count: missed }));
+    else if (missed) new Notice(t("activity.revertPartly", { count: reverted, missed }));
     else new Notice(t("activity.revertDone", { count: reverted }));
     await ctx.loadHistory();
   };
@@ -106,7 +106,7 @@ export function openFromLog(ctx: ShixuViewContext, entry: LogEntry, rec: LogTask
     ctx.setSection("deleted");
     return;
   }
-  if (kind === "add-list" || kind === "rename-list") {
+  if (kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;
