@@ -7,7 +7,7 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 
 - [Resolved](#resolved): decided, ready to be specified
 - [For later](#for-later): wanted, but not now
-- [Remaining](#remaining): skipped ("ignore for now"), unanswered or not asked yet
+- [Remaining](#remaining): skipped ("ignore for now") or not selected
 
 ## Resolved
 
@@ -15,7 +15,7 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 
 | ID | Question | Decision |
 | --- | --- | --- |
-| DD-9 | PR 118: "Insert as top-level task" is shown where the drop does nothing or something else | Give the drop a matching effect where it has none. Hide the hint where no effect makes sense. See the [proposal](#proposal-for-dd-9) |
+| DD-9 | PR 118: "Insert as top-level task" is shown where the drop does nothing or something else | Each board gets a matching effect, and the hint names it. See [Drop effects](#drop-effects-for-dd-9) |
 | new | A task disappears from view through an action where the user wouldn't expect it, e.g. a drop while a filter hides it | New requirement: a short notice says that the task is hidden and why. Actions that are meant to remove it, such as deleting, need no extra notice |
 | DD-2, U2-04 | Dragging in "My favorites" reorders "My lists" | Dragging reorders the favorites themselves, lists and tags |
 | DD-5, U2-06, C-20 | "All day / no time" in Schedule takes no drops | Add the drop: sets the shown day, removes the time |
@@ -25,6 +25,7 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | DD-12 | Moves without a notice | Dragging that switches the sort to "Manual" shows a notice. Not chosen: notices for drops on sections and columns, for "Today / Tomorrow" in the menu, and the task's name in "Deleted" |
 | U2-17 | The end of a kanban column outlines the whole column | Show the line where the task lands, as in list cards |
 | DD-14 | The timeline's day headings take no drops | Accept them: moves the task to that day and keeps its time |
+| DD-13 | A completed task dropped on another day gets a new date, but stays on the day it was completed | The drop changes the completion date, so the task appears on that day |
 
 ### Actions and menus
 
@@ -38,6 +39,9 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | D-19, B27 | "New task" lacks estimate, waiting for, blockers and links | Recognize them in quick add instead, so the dialog stays small |
 | U2-23 | Memos have no menu | Add right-click, long press and `⋯` |
 | U2-25 | "Edit goal" can't rename | Add the name to the dialog |
+| U2-34 | Tab leaves the open details for the sidebar behind them | Tab stays in the details |
+| U2-35 | Enter confirms deleting a list, which can't be undone: the file goes to the trash and its color, icon, place and pin are lost | Make deleting a list undoable, with its file, color, icon, place and pin. Enter still confirms |
+| D-25 | An invalid "Warn before a deadline" is reset without a word | Show a notice, as other number settings do |
 
 ### Filters, search and API
 
@@ -64,14 +68,19 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | D-09 | "Move to new task" doesn't copy estimate, links, waiting for, blockers and time spent | Keep the behavior; correct the spec |
 | D-18 | Pasted copies keep the time spent | Keep the behavior |
 | U3-08 | Statistics keeps the full sidebar in a narrow pane | The sidebar becomes a drawer once the board would get less than about 360 px |
+| C-25 | Matrix, Recurring and Waiting for don't show each task's list | Show it as in My day: clicking the name filters, the header button hides the names |
+| C-27 | List headings of Unscheduled only have `⋯` | Same as in "All": the icon opens "List appearance", `+` adds a task without a date, groups collapse |
+| U1-25 | Boards have different widths | 820 px for all boards but Statistics |
+| D-17 | The list figure `shixu_next_due` ignores tasks with only a deadline | Count the deadline when a task has no date |
+| D-32 | 48 scenarios name no test | Link the tests that exist and write the missing ones |
 
-### Proposal for DD-9
+### Drop effects for DD-9
 
-Asked for with the answer above, not confirmed yet. What a drop on the left half of a row would do:
+Accepted. What a drop on the left half of a row would do:
 
 | Board | Task or subtask dropped | Hint |
 | --- | --- | --- |
-| Recurring | Gets the column's repeat rule; a subtask becomes a top-level task | names the effect, not "Insert" |
+| Recurring | Gets the column's repeat rule; a subtask becomes a top-level task | names the effect, not "Insert", and says when an existing repeat rule is replaced |
 | Waiting for | Gets the card's person; a subtask becomes a top-level task | names the effect |
 | Shelf | Is shelved; a subtask becomes a top-level task | names the effect |
 | Matrix | Gets the quadrant's priority; a subtask becomes a top-level task. No position and no switch to "Manual" | names the effect |
@@ -84,6 +93,7 @@ Asked for with the answer above, not confirmed yet. What a drop on the left half
 - Renaming and deleting memo categories (B27)
 - One search for goals and task boards (with C-13)
 - An analysis of cut, copy and paste with its edge cases, such as cutting and pasting a task that blocks another one (with D-18)
+- One way to reset filters: either remove "Reset" from the Matrix or add it to every board, depending on tests with real users (C-24)
 
 ## Remaining
 
@@ -118,28 +128,15 @@ Asked for with the answer above, not confirmed yet. What a drop on the left half
 - B27: shelve button in the details; no date moves in the menu of completed tasks
 - B25, U2-25: "New task" in the context and tag menus; pinning contexts
 
-### Not answered
+### Asked again, still open
+
+Skipped or not selected in the second round.
 
 | ID | Question |
 | --- | --- |
-| C-25 | Show each task's list on Matrix, Recurring and Waiting for |
-| C-27 | List headings of Unscheduled with icon, `+` and collapsing, as in "All" |
-| C-24 | Drop "Reset" in the Matrix, which does nearly the same as the filter icon |
 | U1-17, U2-37 | The `⋯` of a row covers the end of the date |
-| U1-25 | One width for all boards but Statistics |
 | U1-35 | Lighter row hover in the light theme |
 | U3-36 | Counts on tag groups |
 | DD-14 | Grab cursor on draggable items |
-| U3-41 | `N` makes a goal or memo in Goals and Memos |
-| U2-34 | Tab leaves the open details |
-| U2-35 | Enter confirms a deletion |
-| D-25 | Notice for an invalid "Warn before a deadline" |
-
-### Not asked yet
-
-| ID | Question |
-| --- | --- |
-| D-17 | Tasks with only a deadline in the list figure `shixu_next_due` |
-| D-32 | Scenarios without a linked test |
+| U3-41 | `N` makes a goal or memo in Goals and Memos (not selected) |
 | U2-41 | The lone `+` in the "Task groups" settings |
-| DD-13 | A completed task dropped on a calendar day gets a new date but stays where it was |

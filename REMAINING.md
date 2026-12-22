@@ -1,6 +1,6 @@
 # Remaining questions, with pictures
 
-The product questions that are still open after the choice cards of 2026-12-22. Decided ones are in [DECISIONS.md](DECISIONS.md).
+The product questions that are still open after two rounds of choice cards on 2026-12-22. The numbers of answered questions are left out. Decided ones are in [DECISIONS.md](DECISIONS.md).
 Identifiers are those of the reports. The recommended option is **bold**.
 
 The pictures show the state with all fixes of pull requests #125 to #130, in Obsidian 1.15.1 with sample tasks. Phone pictures come from a
@@ -31,25 +31,13 @@ narrow desktop window, not from a phone.
   - [21. Menu of completed tasks](#q21) (B27)
   - [22. Shelving in the details](#q22) (B27)
   - [23. Menus of contexts and tags](#q23) (B25, U2-25)
-- **Not answered**
-  - [24. List names on more boards](#q24) (C-25)
-  - [25. List headings in Unscheduled](#q25) (C-27)
-  - [26. "Reset" in the Matrix](#q26) (C-24)
+- **Asked again, still open**
   - [27. The `⋯` covers the date](#q27) (U1-17, U2-37)
-  - [28. Board widths](#q28) (U1-25)
   - [29. Row hover in the light theme](#q29) (U1-35)
   - [30. Numbers on tag groups](#q30) (U3-36)
   - [31. Cursor on draggable items](#q31) (DD-14)
   - [32. The `N` key in Goals and Memos](#q32) (U3-41)
-  - [33. Tab leaves the open details](#q33) (U2-34)
-  - [34. Enter confirms a deletion](#q34) (U2-35)
-  - [35. Invalid number for the deadline warning](#q35) (D-25)
-- **Not asked yet**
-  - [36. A completed task dropped on a day](#q36) (DD-13)
   - [37. The `+` in the "Task groups" settings](#q37) (U2-41)
-  - [38. List figure `shixu_next_due`](#q38) (D-17)
-  - [39. Scenarios without a linked test](#q39) (D-32)
-  - [40. Drop behaviors for PR 118](#q40) (DD-9)
 
 ## Skipped: ignored for now
 
@@ -348,46 +336,9 @@ Lists offer "New task" and "Pin to favorites". Tags lack the first, contexts bot
 
 <img src="shots/remaining/context-menus.png" width="809" alt="Menus of contexts and tags">
 
-## Not answered
+## Asked again, still open
 
 From the last card round. Until you answer, they count as "ignore for now".
-
-<a id="q24"></a>
-### 24. List names on more boards
-
-`C-25`
-
-My day names each task's list. Matrix, Recurring and Waiting for don't, although they mix lists as well.
-
-- a) **Show it there too; a click filters by the list**
-- b) Leave it
-
-<img src="shots/remaining/list-names.png" width="880" alt="List names on more boards">
-
-<a id="q25"></a>
-### 25. List headings in Unscheduled
-
-`C-27`
-
-In "All", list headings have a clickable icon, a `+` and can be collapsed. In Unscheduled they only have `⋯`.
-
-- a) **Same headings as in "All"**
-- b) Icon and `+` only
-- c) Leave it
-
-<img src="shots/remaining/unscheduled-headings.png" width="880" alt="List headings in Unscheduled">
-
-<a id="q26"></a>
-### 26. "Reset" in the Matrix
-
-`C-24`
-
-"Reset" at the right clears the filters. The filter icon at the left of the same bar does so too, and also clears the search.
-
-- a) **Remove "Reset"**
-- b) Leave it
-
-<img src="shots/remaining/matrix-reset.png" width="880" alt="&quot;Reset&quot; in the Matrix">
 
 <a id="q27"></a>
 ### 27. The `⋯` covers the date
@@ -401,18 +352,6 @@ When you point at a row, its `⋯` button hides the end of the date or time.
 - c) Leave it
 
 <img src="shots/remaining/row-more.png" width="804" alt="The ⋯ covers the date">
-
-<a id="q28"></a>
-### 28. Board widths
-
-`U1-25`
-
-List boards are 800 px wide, Schedule 820, Goals 760, so the edges jump when you switch.
-
-- a) **800 px for all but Statistics**
-- b) Leave it
-
-<img src="shots/remaining/board-widths.png" width="880" alt="Board widths">
 
 <a id="q29"></a>
 ### 29. Row hover in the light theme
@@ -460,59 +399,6 @@ Rows, lists and memos can be dragged, but the cursor doesn't show it. (No pictur
 
 <img src="shots/remaining/n-key.png" width="880" alt="The N key in Goals and Memos">
 
-<a id="q33"></a>
-### 33. Tab leaves the open details
-
-`U2-34`
-
-From the last button of the details, Tab moves on to the status bar and then to the sidebar behind the details. Here it is on "My lists".
-
-- a) **Tab stays inside the details**
-- b) Leave it
-
-<img src="shots/remaining/tab-details.png" width="880" alt="Tab leaves the open details">
-
-<a id="q34"></a>
-### 34. Enter confirms a deletion
-
-`U2-35`
-
-The red button has the focus when the dialog opens, so Enter deletes.
-
-- a) **Focus "Cancel"**
-- b) Leave it
-
-<img src="shots/remaining/delete-focus.png" width="590" alt="Enter confirms a deletion">
-
-<a id="q35"></a>
-### 35. Invalid number for the deadline warning
-
-`D-25`
-
-The old value comes back without a word. Neighboring number settings show a notice.
-
-- a) **Show a notice**
-- b) Leave it
-
-<img src="shots/remaining/deadline-warning.png" width="617" alt="Invalid number for the deadline warning">
-
-## Not asked yet
-
-These weren't on any card.
-
-<a id="q36"></a>
-### 36. A completed task dropped on a day
-
-`DD-13`
-
-"Buy milk", completed on Dec 22, was dropped on Dec 24. The notice says "Rescheduled to In 2 days" and the file has the new date, but the task stays on the day it was completed.
-
-- a) **Refuse the drop for completed tasks**
-- b) Allow it, but say that the task stays on its completion day
-- c) Leave it
-
-<img src="shots/remaining/done-to-day.png" width="880" alt="A completed task dropped on a day">
-
 <a id="q37"></a>
 ### 37. The `+` in the "Task groups" settings
 
@@ -525,33 +411,3 @@ The `+` stands alone in a row, between the explanation and "Add a header with th
 - c) Leave it
 
 <img src="shots/remaining/task-groups-add.png" width="693" alt="The + in the &quot;Task groups&quot; settings">
-
-<a id="q38"></a>
-### 38. List figure `shixu_next_due`
-
-`D-17`
-
-It ignores tasks that have only a deadline. (No picture: it is a value in the list's note.)
-
-- a) **Count the deadline when a task has no date**
-- b) Leave it and say so in the documentation
-
-<a id="q39"></a>
-### 39. Scenarios without a linked test
-
-`D-32`
-
-48 scenarios in the specs name no test. Some may only lack the link. (No picture.)
-
-- a) **Go through them: link existing tests, write missing ones**
-- b) Leave it
-
-<a id="q40"></a>
-### 40. Drop behaviors for PR 118
-
-`DD-9`
-
-You asked for a recommendation; it is in [DECISIONS.md](DECISIONS.md#proposal-for-dd-9) and needs your yes. (No picture: not built yet.)
-
-- a) **Accept the proposal**
-- b) Change it
