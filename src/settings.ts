@@ -76,8 +76,8 @@ export function isValidFieldName(name: string): boolean {
   return !!name.trim() && !/[[\]\n\r]|::/.test(name);
 }
 
-/** Settings that name the frontmatter properties of a list's icon, color and goals */
-export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField"] as const;
+/** Settings that name the frontmatter properties of a list's icon, color, goals and defaults for new tasks */
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField", "listDefaultDateField", "listDefaultTagsField"] as const;
 export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
 
 /** List property names must not break a top-level `name: value` frontmatter line */
@@ -181,6 +181,10 @@ export interface ShixuSettings {
   listColorField: string;
   /** Frontmatter property that holds the goals a list is linked to */
   listGoalField: string;
+  /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday) */
+  listDefaultDateField: string;
+  /** Frontmatter property that holds a list's default tags for new tasks */
+  listDefaultTagsField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
@@ -284,6 +288,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listIconField: "icon",
   listColorField: "color",
   listGoalField: "goal",
+  listDefaultDateField: "default-date",
+  listDefaultTagsField: "default-tags",
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
   emojiShorthands: false,

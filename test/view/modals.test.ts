@@ -12,7 +12,7 @@ describe("ListAppearance", () => {
   it("previews the picked color and icon, and applies them", async () => {
     const { store } = makeContext({ Inbox: "", Work: "" });
     const applied: unknown[] = [];
-    store.setListAppearance = (async (...args: unknown[]) => void applied.push(args)) as never;
+    store.saveListProperties = (async (...args: unknown[]) => void applied.push(args)) as never;
     let closed = 0;
     const { container } = render(ListAppearance, { props: { store, listName: "Work", close: () => closed++ } });
     const swatches = [...container.querySelectorAll<HTMLElement>(".sx-appear-swatch")];
@@ -26,7 +26,7 @@ describe("ListAppearance", () => {
     expect(container.querySelector(".sx-appear-icons")?.classList.contains(`c-${color}`)).toBe(true);
     expect(swatches[3].textContent).toBe("✓");
     await fireEvent.click(container.querySelector(".sx-btn-primary")!);
-    expect(applied).toEqual([["Work", color, icons[2].getAttribute("data-icon")]]);
+    expect(applied).toEqual([["Work", { color, icon: icons[2].getAttribute("data-icon") }]]);
     expect(closed).toBe(1);
   });
 });

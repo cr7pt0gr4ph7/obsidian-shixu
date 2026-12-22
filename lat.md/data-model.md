@@ -28,7 +28,7 @@ A list's color and icon as written in its file's frontmatter, e.g. `color: teal`
 
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
-A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, and it removes the list's old entries from the settings. A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[src/store.ts#listColorClass]], [[src/store.ts#listColorVar]]).
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[src/store.ts#listColorClass]], [[src/store.ts#listColorVar]]).
 
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
@@ -60,12 +60,24 @@ The list dashboard is a `.base` file the plugin writes once, on request ([[src/d
 - defines:: [[openspec:list-figures#Writing the list figures]]
 - defines:: [[openspec:list-figures#Figures in all lists]]
 - defines:: [[openspec:list-figures#List dashboard]]
+### List defaults
+
+What a new top-level task in a list starts with, kept in two properties of the list file's frontmatter: `default-date` (`today`, `tomorrow`, `in N days` or a weekday) and `default-tags` (e.g. `[out, errand]`).
+
+They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is relative and resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead. Other values are ignored and left in the file ([[src/listDefaults.ts#parseDefaultDate]], [[src/listDefaults.ts#parseDefaultTags]]).
+
+The section "New tasks" of the list dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[src/store.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
+
+- defines:: [[openspec:task-lists#List defaults in the frontmatter]]
+- defines:: [[openspec:task-lists#Writing the list defaults]]
+- defines:: [[openspec:task-lists#List defaults in the list dialog]]
+- defines:: [[openspec:settings#List property names]]
 
 ### List file
 
 The Markdown file of a list: optional YAML frontmatter, a level-1 heading with the list's name, an optional preamble, then the task section.
 
-The plugin keeps the frontmatter (apart from the appearance lines it writes on request, see [[data-model#List#List appearance]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line outside a fenced code block. Runs of empty lines outside code blocks are collapsed into one on save.
+The plugin keeps the frontmatter (apart from the appearance and default lines it writes on request, see [[data-model#List#List appearance]] and [[data-model#List#List defaults]]) and the preamble verbatim and rewrites the heading and the task section whenever it saves the list. The task section starts at the first task line outside a fenced code block. Runs of empty lines outside code blocks are collapsed into one on save.
 
 - defines:: [[openspec:task-file-format#List file layout]]
 - defines:: [[openspec:task-file-format#Reading the task section]]

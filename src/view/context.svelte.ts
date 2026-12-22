@@ -243,6 +243,7 @@ export class ShixuViewContext extends TaskHost {
   }
 
   // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]] {reviewed: "fp:5579bcdbf2f0"}
+  // @tg: implements:: [[openspec:new-task-dialog#List defaults in the dialog]]
   openContextAddModal(overrides?: {
     dateStr?: string;
     timeStr?: string;
@@ -279,6 +280,8 @@ export class ShixuViewContext extends TaskHost {
       defaultTag: this.activeTag,
       title: overrides?.title,
       goals: overrides?.goals ?? this.filteredGoals(),
+      // A task created in "Unscheduled" stays there: the list's default date is not filled in
+      noDate: defaultDate === undefined && this.section === "unscheduled",
       onDone: (l) => (this.lastAddList = l),
     }).open();
   }

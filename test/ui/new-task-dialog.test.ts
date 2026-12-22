@@ -760,4 +760,168 @@ describe("new task dialog", () => {
       expect(priPills(h).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
   });
+
+  describe("list defaults", () => {
+    const NOW = "2026-12-18T10:00"; // a Friday
+    const ERRANDS_TODAY = "---\ndefault-date: today\ndefault-tags: [out]\n---\n# Errands\n";
+    const files = (errands: string, more: Record<string, string> = {}) => ({ "Shixu/Tasks/Errands.md": errands, Home: "", ...more });
+    const due = (h: Harness) => dates(h)[1].value;
+    const tasksOf = (h: Harness, name: string) => h.lines(name).filter((l) => l.startsWith("- "));
+    /** Show the list in its own section, then press N */
+    async function newTaskIn(h: Harness, name: string) {
+      await h.click(h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!);
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      await h.advance(30);
+    }
+    async function weekCardAdd(h: Harness, label: string) {
+      const find = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label));
+      if (!find()) await h.click(h.byText(".sx-header button", "›"));
+      await h.click(h.$$(".sx-sec-add-btn", find()!).at(-1)!);
+    }
+
+    describe("presets", () => {
+      // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#List defaults preset]]
+      it("presets tomorrow and #out for Errands with default-date: tomorrow and default-tags: [out]", async () => {
+        const h = await setup({ files: files("---\ndefault-date: tomorrow\ndefault-tags: [out]\n---\n# Errands\n"), now: NOW });
+        await newTaskIn(h, "Errands");
+        expect(list(h).value).toBe("Errands");
+        expect(due(h)).toBe("2026-12-19");
+        expect(selectedPresets(h)).toEqual(["Tomorrow"]);
+        expect(tagInput(h).value).toBe("#out");
+        await h.type(title(h), "Buy stamps");
+        await h.click(h.button("Create task", m(h)));
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #out 📅 2026-12-19"]);
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#Context date wins over the list default]]
+      it("keeps the date of the card of 2026-12-22 in My week over the default date of Errands", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: { defaultSection: "week" }, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await weekCardAdd(h, "Dec 22");
+        expect(list(h).value).toBe("Errands");
+        expect(due(h)).toBe("2026-12-22");
+        expect(tagInput(h).value).toBe("#out");
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#Context tag and default tags]]
+      it("fills in the active tag #urgent and then #out", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY, { Work: "- [ ] x #urgent" }), now: NOW });
+        await h.click(h.railItem("urgent"));
+        await newTaskIn(h, "Errands");
+        expect(tagInput(h).value).toBe("#urgent #out");
+      });
+    });
+
+    describe("in the dialog", () => {
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Switch to a list with defaults]]
+      it("fills in today and #out after #family when Errands is chosen", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Home";
+        await openDialog(h);
+        expect(due(h)).toBe("");
+        await h.type(tagInput(h), "#family");
+        await h.change(list(h), "Errands");
+        expect(due(h)).toBe("2026-12-18");
+        expect(tagInput(h).value).toBe("#family #out");
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Switch away from a list with defaults]]
+      it("takes out the date and #out of Errands when Home is chosen", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await openDialog(h);
+        expect([due(h), tagInput(h).value]).toEqual(["2026-12-18", "#out"]);
+        await h.change(list(h), "Home");
+        expect([due(h), tagInput(h).value]).toEqual(["", ""]);
+        expect(selectedPresets(h)).toEqual(["No date"]);
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Date set by the user is kept]]
+      it("keeps 2026-12-24 set by the user when Work with default-date: tomorrow is chosen", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY, { "Shixu/Tasks/Work.md": "---\ndefault-date: tomorrow\n---\n# Work\n" }), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await openDialog(h);
+        await h.change(dates(h)[1], "2026-12-24");
+        await h.change(list(h), "Work");
+        expect(due(h)).toBe("2026-12-24");
+        expect(tagInput(h).value).toBe("");
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Context date is kept on a switch]]
+      it("keeps the card's date 2026-12-22 and adds #out when Errands is chosen", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: { defaultSection: "week" }, now: NOW });
+        h.ctx.lastAddList = "Home";
+        await weekCardAdd(h, "Dec 22");
+        await h.change(list(h), "Errands");
+        expect(due(h)).toBe("2026-12-22");
+        expect(tagInput(h).value).toBe("#out");
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Removed default is not applied]]
+      it("adds Buy stamps without a date and a tag after No date is picked and #out deleted", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await openDialog(h);
+        await h.click(presets(h).find((p) => text(p.querySelector(".sx-pill-label")) === "No date")!);
+        await h.type(tagInput(h), "");
+        await h.type(title(h), "Buy stamps");
+        await h.click(h.button("Create task", m(h)));
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps"]);
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Opened in Unscheduled]]
+      it("fills in #out but no date when opened from + in the header of Unscheduled", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await h.click(h.railItem("Unscheduled"));
+        await openDialog(h);
+        expect(list(h).value).toBe("Errands");
+        expect(due(h)).toBe("");
+        expect(tagInput(h).value).toBe("#out");
+        await h.change(list(h), "Home");
+        await h.change(list(h), "Errands");
+        expect(due(h)).toBe("");
+        await h.type(title(h), "Buy stamps");
+        await h.click(h.button("Create task", m(h)));
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #out"]);
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Tag already present]]
+      it("does not add #out when the active tag #Out is filled in already", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY, { Work: "- [ ] x #Out" }), now: NOW });
+        await h.click(h.railItem("Out"));
+        await newTaskIn(h, "Errands");
+        expect(tagInput(h).value).toBe("#Out");
+        await h.change(list(h), "Home");
+        expect(tagInput(h).value).toBe("#Out");
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#New list from the list input]]
+      it("takes out the defaults of Errands when New list Garden is picked", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await openDialog(h);
+        await h.type(list(h), "Garden");
+        await h.click(document.querySelector<HTMLElement>(".suggestion-container .suggestion-item")!);
+        expect(list(h).value).toBe("Garden");
+        expect([due(h), tagInput(h).value]).toEqual(["", ""]);
+      });
+
+      // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Keep open keeps the fields]]
+      it("keeps the defaults of Errands in the fields for the next task with Keep open", async () => {
+        const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
+        h.ctx.lastAddList = "Errands";
+        await openDialog(h);
+        await h.click(m(h).querySelector(".sx-add-keep-open")!);
+        await h.type(title(h), "one");
+        await h.click(h.button("Create task", m(h)));
+        expect(h.modals).toHaveLength(1);
+        expect([due(h), tagInput(h).value]).toEqual(["2026-12-18", "#out"]);
+        await h.type(title(h), "two");
+        await h.click(h.button("Create task", m(h)));
+        expect(tasksOf(h, "Errands")).toEqual(["- [ ] one #out 📅 2026-12-18", "- [ ] two #out 📅 2026-12-18"]);
+      });
+    });
+  });
 });

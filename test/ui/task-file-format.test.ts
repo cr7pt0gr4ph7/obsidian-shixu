@@ -113,6 +113,14 @@ describe("task file format", () => {
       expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n");
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#List file layout#List in a subfolder]]
+    it("writes the heading # Projects for the list Work/Projects", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work/Projects.md`]: `# Old\n- [ ] a\n- [ ] ${FILLER}\n` }, settings: ALL });
+      await h.contextmenu(h.row(FILLER).querySelector(":scope > .sx-task-line")!);
+      await h.chooseMenu("Delete");
+      expect(h.file(`${TASKS}/Work/Projects.md`)).toBe("# Projects\n\n- [ ] a\n");
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list with frontmatter and preamble]]
     it("keeps the frontmatter and the preamble unchanged when saving the list", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: `---\nicon: briefcase\n---\n# Work\n\nNotes about this list\n\n- [ ] Prepare review\n- [ ] ${FILLER}\n` }, settings: ALL });
@@ -128,7 +136,8 @@ describe("task file format", () => {
       await h.chooseMenu("Icon & color");
       await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
       await h.click(h.button("Apply", h.modal.contentEl));
-      expect(h.file("Work")).toBe("---\naliases: [W]\ncolor: teal\nicon: rocket\ncssclasses:\n  - wide\n---\n# Work\n\n- [ ] a\n");
+      // The icon was not changed in the dialog, so its line is left as it was
+      expect(h.file("Work")).toBe("---\naliases: [W]\ncolor: teal\nicon:   rocket\ncssclasses:\n  - wide\n---\n# Work\n\n- [ ] a\n");
     });
 
     // @tg: verifies:: [[openspec:task-file-format#List file layout#Wrong heading is replaced]]

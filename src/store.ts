@@ -8,6 +8,7 @@ import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPE
 import { setQueryFieldNames } from "./query/parse";
 import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { extractTags, firstTagIndex } from "./tags";
+import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { WriteActivity } from "./writeActivity";
 
 export type TaskStatus = " " | "x" | "-";
@@ -60,6 +61,16 @@ export class SaveConflictError extends Error {
   }
 }
 
+/** What the list dialog changed: each value given is saved (see `TaskStore.saveListProperties`) */
+export interface ListPropertyChanges {
+  color?: string;
+  icon?: string;
+  /** A canonical default date (see `parseDefaultDate`), or null for none */
+  defaultDate?: string | null;
+  /** Default tags without `#`; empty for none */
+  defaultTags?: string[];
+}
+
 export interface AddTaskDefaults {
   startDate?: string | null;
   due?: string | null;
@@ -75,6 +86,10 @@ export interface AddTaskDefaults {
   subtasks?: { title: string; done?: boolean }[];
   /** Goals the task is linked to */
   goals?: Goal[];
+  /** The caller already filled in the list's defaults for new tasks (the "New task" dialog): don't apply them again */
+  listDefaultsApplied?: boolean;
+  /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
+  noDate?: boolean;
 }
 
 /** Where and how `TaskStore.pasteTasks` pastes (see there) */
@@ -1423,10 +1438,27 @@ export class TaskStore extends Events {
     return entry.label;
   }
 
-  /** Names of the frontmatter properties that hold a list's icon and color */
-  listPropertyNames(): { icon: string; color: string } {
+  /** Names of the frontmatter properties that hold a list's icon, color, default date and default tags */
+  // @tg: implements:: [[openspec:settings#List property names]]
+  listPropertyNames(): { icon: string; color: string; defaultDate: string; defaultTags: string } {
     const s = this.getSettings();
-    return { icon: s.listIconField || DEFAULT_SETTINGS.listIconField, color: s.listColorField || DEFAULT_SETTINGS.listColorField };
+    return {
+      icon: s.listIconField || DEFAULT_SETTINGS.listIconField,
+      color: s.listColorField || DEFAULT_SETTINGS.listColorField,
+      defaultDate: s.listDefaultDateField || DEFAULT_SETTINGS.listDefaultDateField,
+      defaultTags: s.listDefaultTagsField || DEFAULT_SETTINGS.listDefaultTagsField,
+    };
+  }
+
+  /** A list's defaults for new tasks, read from its file's frontmatter whatever "Store list appearance in frontmatter" says */
+  // @tg: implements:: [[openspec:task-lists#List defaults in the frontmatter]]
+  // @tg: implements:: [[openspec:settings#Storing the list appearance]]
+  listDefaults(name: string): ListDefaults {
+    const list = this.lists.find((l) => l.name === name);
+    if (!list) return { date: null, tags: [] };
+    const props = parseFrontmatter(list.frontmatter);
+    const keys = this.listPropertyNames();
+    return { date: parseDefaultDate(props[keys.defaultDate]), tags: parseDefaultTags(props[keys.defaultTags]) };
   }
 
   /** Whether list colors and icons are read from and written to the list files' frontmatter (setting "Store list appearance in frontmatter") */
@@ -1550,33 +1582,62 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Save a chosen color and icon: into the list file's frontmatter, dropping the list's entries from the settings;
-   * or, with "Store list appearance in frontmatter" off, into the settings only, leaving the file alone
+   * Save what was changed in the list dialog; a value left out is not written. A color or icon goes into the list
+   * file's frontmatter, dropping the list's entry for it from the settings, or, with "Store list appearance in
+   * frontmatter" off, into the settings only. Defaults for new tasks always go into the file; null or no tags remove
+   * the property, with the lines of a block-style list.
    */
   // @tg: implements:: [[openspec:task-lists#Writing the list appearance]]
+  // @tg: implements:: [[openspec:task-lists#Writing the list defaults]]
   // @tg: implements:: [[openspec:settings#Storing the list appearance]]
-  async setListAppearance(name: string, color: string, icon: string) {
+  async saveListProperties(name: string, changes: ListPropertyChanges) {
     this.releaseHolds();
     const list = this.list(name);
     if (!list) return;
-    if (!this.appearanceInFrontmatter()) {
-      const s = this.getSettings();
-      s.listColors = { ...(s.listColors || {}), [name]: color };
-      s.listIcons = { ...(s.listIcons || {}), [name]: icon };
-      await this.saveSettings();
-      this.trigger("update");
-      return;
-    }
     const keys = this.listPropertyNames();
-    list.frontmatter = setFrontmatterProps(list.frontmatter, [
-      [keys.icon, yamlScalar(icon)],
-      [keys.color, yamlScalar(color)],
-    ]);
     const s = this.getSettings();
-    if (s.listColors?.[name]) delete s.listColors[name];
-    if (s.listIcons?.[name]) delete s.listIcons[name];
-    await this.saveSettings();
-    await this.persist(list);
+    const props: [string, string][] = [];
+    let settingsChanged = false;
+    if (this.appearanceInFrontmatter()) {
+      if (changes.icon !== undefined) {
+        props.push([keys.icon, yamlScalar(changes.icon)]);
+        if (s.listIcons?.[name]) {
+          delete s.listIcons[name];
+          settingsChanged = true;
+        }
+      }
+      if (changes.color !== undefined) {
+        props.push([keys.color, yamlScalar(changes.color)]);
+        if (s.listColors?.[name]) {
+          delete s.listColors[name];
+          settingsChanged = true;
+        }
+      }
+    } else {
+      if (changes.color !== undefined) {
+        s.listColors = { ...(s.listColors || {}), [name]: changes.color };
+        settingsChanged = true;
+      }
+      if (changes.icon !== undefined) {
+        s.listIcons = { ...(s.listIcons || {}), [name]: changes.icon };
+        settingsChanged = true;
+      }
+    }
+    if (settingsChanged) await this.saveSettings();
+    let frontmatter = props.length ? setFrontmatterProps(list.frontmatter, props) : list.frontmatter;
+    // A default is replaced or removed together with the lines of a block-style list
+    const setDefault = (key: string, value: string | null) => (frontmatter = replaceFrontmatterProp(frontmatter, [key], value === null ? null : [`${key}: ${value}`]));
+    if (changes.defaultDate !== undefined) setDefault(keys.defaultDate, parseDefaultDate(changes.defaultDate));
+    if (changes.defaultTags !== undefined) {
+      const tags = mergeTags([], changes.defaultTags);
+      setDefault(keys.defaultTags, tags.length ? formatDefaultTags(tags) : null);
+    }
+    if (frontmatter !== list.frontmatter) {
+      list.frontmatter = frontmatter;
+      await this.persist(list);
+    } else if (settingsChanged) {
+      this.trigger("update");
+    }
   }
 
   isListPinned(name: string): boolean {
@@ -2227,15 +2288,26 @@ export class TaskStore extends Events {
     return true;
   }
 
+  /**
+   * Add a task parsed from `input`: values typed in it win over `defaults` (the dialog's fields or the context), and
+   * tags from both are combined. A top-level task also gets the list's defaults for new tasks, unless the caller
+   * applied them already: the default date if nothing else gives a date, and the default tags.
+   */
   // @tg: implements:: [[openspec:task-operations#Adding a task]]
+  // @tg: implements:: [[openspec:task-operations#List defaults apply to new top-level tasks only]]
   async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults, literal = false): Promise<string | null> {
     this.releaseHolds();
     const list = this.list(listName);
     if (!list || !input.trim()) return null;
     // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`)
     const p = literal ? { ...literalInput(input) } : parseSmartInput(input);
-    const mergedTags = [...new Set([...(defaults?.tags || []), ...p.tags])];
-    const dueVal = p.due ?? defaults?.due ?? null;
+    let mergedTags = mergeTags(defaults?.tags || [], p.tags);
+    let dueVal = p.due ?? defaults?.due ?? null;
+    if (!parentId && !defaults?.listDefaultsApplied) {
+      const fromList = this.listDefaults(listName);
+      mergedTags = mergeTags(mergedTags, fromList.tags);
+      if (!dueVal && !defaults?.noDate && !defaults?.startDate && fromList.date) dueVal = resolveDefaultDate(fromList.date, today());
+    }
     const startVal = defaults?.startDate || null;
     const finalStart = startVal && dueVal && startVal > dueVal ? dueVal : startVal;
     const finalDue = startVal && dueVal && startVal > dueVal ? startVal : dueVal;

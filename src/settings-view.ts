@@ -391,7 +391,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         },
         {
           name: tr("settings.storeListAppearanceInFrontmatter"),
-          desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
+          desc: tr("settings.storeListAppearanceInFrontmatterDesc", { defaultDate: DEFAULT_SETTINGS.listDefaultDateField, defaultTags: DEFAULT_SETTINGS.listDefaultTagsField }),
           control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
         },
         this.listFiguresToggle(),
@@ -447,7 +447,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, DEFAULT_SETTINGS.listIconField, DEFAULT_SETTINGS.listColorField].join(
+    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.postponed, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
       tr("common.listSeparator")
     );
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
@@ -462,6 +462,8 @@ export class ShixuSettingTab extends PluginSettingTab {
       { key: "listIconField", name: tr("settings.listIconField"), desc: trHtml("settings.listIconFieldDesc") },
       { key: "listColorField", name: tr("settings.listColorField"), desc: trHtml("settings.listColorFieldDesc") },
       { key: "listGoalField", name: tr("settings.listGoalField"), desc: trHtml("settings.listGoalFieldDesc") },
+      { key: "listDefaultDateField", name: tr("settings.listDefaultDateField"), desc: trHtml("settings.listDefaultDateFieldDesc") },
+      { key: "listDefaultTagsField", name: tr("settings.listDefaultTagsField"), desc: trHtml("settings.listDefaultTagsFieldDesc") },
     ];
     // The state words follow the state property directly
     const goalRows: { key: keyof GoalNames; name: string; desc: DocumentFragment }[] = [
@@ -781,7 +783,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     };
   }
 
-  /** List icon / color property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance */
+  /** List property name: committed on leaving the input; existing files are not rewritten, the view re-reads the lists' appearance and defaults */
   // @tg: implements:: [[openspec:settings#List property names]]
   // @tg: implements:: [[openspec:settings#List goal property name]]
   private async commitPropertyName(key: ListPropertyKey, input: HTMLInputElement) {
