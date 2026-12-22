@@ -1,6 +1,7 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
+import { withUndoNotice } from "../undoNotice";
 import { hintEvents } from "../../hints/index";
 import type { TaskChange } from "../../hints/events";
 import { Notice, Platform } from "obsidian";
@@ -212,10 +213,14 @@ export async function runBatchOn(
 ) {
   if (!ids.length) return;
   if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
-  const n = await fn(ids);
+  // The batch bar's and the task menu's actions (they name `action`) get the undo notice on touch devices, which then
+  // says what `msg` would
+  let n = 0;
+  const run = async () => (n = await fn(ids));
+  const undoShown = action ? await withUndoNotice(ctx.store, run, () => (n > 0 && msg ? msg(n) : null)) : (await run(), false);
   if (!keepBatch) setBatchMode(ctx, false);
   ctx.render();
-  if (n > 0 && msg) new Notice(msg(n));
+  if (n > 0 && msg && !undoShown) new Notice(msg(n));
 }
 
 /**

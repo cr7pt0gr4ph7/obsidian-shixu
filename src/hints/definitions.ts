@@ -2,7 +2,8 @@
 // already knows its feature; the manager (manager.ts) decides when a triggered hint is shown.
 
 import { lang, tr } from "../i18n";
-import { anyOf, frequentSet, once, sequence, streak, type Detector, type HintParams } from "./detectors";
+import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector, type HintParams } from "./detectors";
+import { isCoarsePointer } from "../view/mobile";
 import { eventOf, type HintEvent, type TaskChange } from "./events";
 
 /** Where a hint is shown: in the Shixu view, or in the "New task" dialog */
@@ -44,7 +45,7 @@ const BATCH_CHANGES: Partial<Record<TaskChange, (value: string | undefined) => b
 /** A change to one task that batch mode could have applied to several tasks at once (a click on the circle is as fast) */
 function batchableChange(ev: HintEvent): boolean {
   const e = eventOf(ev, "task.changed");
-  return !!e && e.data.via !== "circle" && !!BATCH_CHANGES[e.data.change]?.(e.data.value);
+  return !!e && e.data.via !== "circle" && e.data.via !== "swipe" && !!BATCH_CHANGES[e.data.change]?.(e.data.value);
 }
 
 /** The name of a change as the batch bar and the task menu show it */
@@ -158,5 +159,23 @@ const pinFavorites: HintDefinition = {
     ),
 };
 
+// @tg: implements:: [[openspec:usage-hints#Swipe hint]]
+// @tg: implements:: [[decisions#The hint follows taps on circles]]
+const swipeRows: HintDefinition = {
+  id: "swipe-rows",
+  placement: "view",
+  text: () => tr("hints.swipe"),
+  // Touch devices only; rows where swipes don't apply (the setting off, batch mode, ...) report `swipeable: false`
+  available: () => isCoarsePointer(),
+  trigger: () =>
+    countWithin({
+      match: (ev) => eventOf(ev, "row.circleCompleted")?.data.swipeable === true,
+      distinct: (ev) => eventOf(ev, "row.circleCompleted")!.data.taskId,
+      count: 3,
+      within: 10 * 60_000,
+    }),
+  known: () => once((ev) => ev.name === "row.swiped"),
+};
+
 /** Every hint, in the order they are considered when several are due at once */
-export const HINTS: HintDefinition[] = [batchActions, keepOpen, pinFavorites];
+export const HINTS: HintDefinition[] = [batchActions, keepOpen, pinFavorites, swipeRows];

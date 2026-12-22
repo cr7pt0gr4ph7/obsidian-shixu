@@ -194,6 +194,11 @@ export class TaskHost {
     return true;
   }
 
+  /** Whether task rows can be swiped here now (see `task/swipe.ts`): only in the Shixu view */
+  swipesOn(): boolean {
+    return false;
+  }
+
   /** Drag and drop of rows, or null where rows can't be dragged */
   rowDrag(): RowDrag | null {
     return null;

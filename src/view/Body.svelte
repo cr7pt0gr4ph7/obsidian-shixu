@@ -25,6 +25,7 @@
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
   import FilterBar from "./header/FilterBar.svelte";
   import { filterBarOverlay } from "./header/overlay";
+  import { rowSwipes } from "./task/swipe";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:6ccf0d09d068"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -65,6 +66,14 @@
       default:
         return "";
     }
+  });
+
+  // Swipes on task rows (touch devices, the setting on, not in batch mode): not in "My month" or on a timeline. Turning
+  // them off detaches the recognizer, which moves a swiped row back and closes its tray
+  // @tg: implements:: [[openspec:mobile#Where swipes apply]] {confidence: partial}
+  const swipes = $derived.by(() => {
+    void ctx.rev;
+    return ctx.swipesOn() && ctx.section !== "month" && !timeline;
   });
 
   // A search lists the matches the board doesn't show below the board's cards: boards with a
@@ -169,7 +178,7 @@
 
 <div class="sx-body" class:has-other-matches={belowBoard}>
   <div class="sx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
-  <div class="sx-board {boardClass}" bind:this={board}>
+  <div class="sx-board {boardClass}" bind:this={board} class:sx-row-swipes={swipes} {@attach swipes && rowSwipes(ctx)}>
     {#if ctx.section === "all"}
       {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
     {:else if ctx.section === "single-list"}

@@ -2424,3 +2424,111 @@ describe("deadlines", () => {
     });
   });
 });
+
+describe("task operations: undo notice on touch devices", () => {
+  const X = 200;
+  const swipeRight = (h: Harness, row: HTMLElement) => h.swipe(line(row), [{ x: X, y: 100 }, { x: X + 100, y: 100 }]);
+  const undoButton = (h: Harness) => h.undoNotice!.messageEl.querySelector<HTMLElement>(".sx-undo-notice-btn")!;
+  const noticeText = (h: Harness) => text(h.undoNotice!.messageEl.querySelector(".sx-undo-notice-text"));
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Undo a swiped completion]]
+  it("names a swiped completion and reopens the task from its Undo button", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
+    await swipeRight(h, h.row("a"));
+    expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05"]);
+    expect(noticeText(h)).toBe('Complete "a"');
+    expect(text(undoButton(h))).toBe("Undo");
+    expect(h.undoNotice!.duration).toBe(6000);
+    const notice = h.undoNotice!;
+    await h.click(undoButton(h));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+    expect(notice.hidden).toBe(true);
+    expect(h.undoNotice).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Undo a deletion from the menu]]
+  it("brings back a task deleted from the long-press menu", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
+    await h.touch(line(h.row("a")), { x: X, y: 100 }, { x: X, y: 100 }, 500);
+    await h.chooseMenu("Delete");
+    expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-05"]);
+    expect(noticeText(h)).toBe("Deleted");
+    await h.click(undoButton(h));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Notice after a batch action]]
+  it("gives three tasks their earlier dates back after Tomorrow in the batch bar", async () => {
+    const files = { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" };
+    const h = await setup({ files, coarse: true, settings: { defaultSection: "all" } });
+    await h.click(h.button("Batch"));
+    for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
+    await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06", "- [ ] c 📅 2026-12-06 [postponed::1]"]);
+    // one notice: the batch bar's message, with "Undo"
+    expect(noticeText(h)).toBe("Moved 3 tasks to tomorrow");
+    expect(h.notices.filter((n) => n.startsWith("Moved 3 tasks"))).toHaveLength(1);
+    await h.click(undoButton(h));
+    expect(h.lines("Home")).toEqual(files.Home.split("\n"));
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Notice goes away]]
+  it("shows the notice for 6 seconds, and the header's Undo still undoes the completion", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
+    await h.click(h.$(".sx-circle", h.row("a"))!);
+    expect(h.undoNotice!.duration).toBe(6000);
+    h.undoNotice!.hide(); // Obsidian hides it after its duration
+    await h.click(h.$(".sx-header .sx-mobile-more-btn, .sx-header .sx-more-btn")!);
+    await h.chooseMenu('Undo: complete "a"');
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Newer notice replaces the older]]
+  it("replaces the notice of a completion by that of the next one, whose Undo reopens only that task", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
+    await h.click(h.$(".sx-circle", h.row("a"))!);
+    const first = h.undoNotice!;
+    await h.click(h.$(".sx-circle", h.row("b"))!);
+    expect(first.hidden).toBe(true);
+    expect(noticeText(h)).toBe('Complete "b"');
+    await h.click(undoButton(h));
+    expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#No change, no notice]]
+  it("shows no undo notice when Move to today changes nothing", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
+    await h.touch(line(h.row("a")), { x: X, y: 100 }, { x: X, y: 100 }, 500);
+    await h.chooseMenu("Move to today");
+    expect(h.undoNotice).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Desktop shows no undo notice]]
+  it("shows no undo notice with a fine pointer", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
+    await h.click(h.$(".sx-circle", h.row("a"))!);
+    expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05"]);
+    expect(h.undoNotice).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices]]
+  it("shows it after fail, reschedule and move from the task menu", async () => {
+    const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c 📅 2026-12-05", Work: "" }, coarse: true, settings: { defaultSection: "all" } });
+    const menu = async (title: string, ...path: string[]) => {
+      await h.touch(line(h.row(title)), { x: X, y: 100 }, { x: X, y: 100 }, 500);
+      await h.chooseMenu(...path);
+    };
+    const labels: string[] = [];
+    const take = () => {
+      labels.push(noticeText(h));
+      h.undoNotice!.hide();
+    };
+    await menu("a", "Mark failed");
+    take();
+    await menu("b", "Move to tomorrow");
+    take();
+    await menu("c", "Move to list", "Work");
+    take();
+    expect(labels).toEqual(['Mark "a" as failed', 'Reschedule "b"', 'Move "c" to "Work"']);
+  });
+});

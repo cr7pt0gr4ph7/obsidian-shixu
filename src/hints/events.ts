@@ -4,7 +4,7 @@
 export type TaskChange = "complete" | "fail" | "reopen" | "reschedule" | "move" | "delete" | "shelve" | "unshelve";
 
 /** How a single task was changed */
-export type ChangeVia = "menu" | "drawer" | "drag" | "key" | "circle";
+export type ChangeVia = "menu" | "drawer" | "drag" | "key" | "circle" | "swipe";
 
 /** Where a list or tag was chosen */
 export type NavVia = "sidebar" | "favorites" | "search" | "filterbar";
@@ -16,6 +16,10 @@ export type NavVia = "sidebar" | "favorites" | "search" | "filterbar";
 export interface HintEventMap {
   /** One task was changed, one at a time (not through batch mode) */
   "task.changed": { taskId: string; change: TaskChange; value?: string; via: ChangeVia };
+  /** An open task was completed by tapping its circle on a task row; `swipeable`: swipes apply to that row now */
+  "row.circleCompleted": { taskId: string; swipeable: boolean };
+  /** A task row was swiped: completing or reopening the task, or opening its tray */
+  "row.swiped": { taskId: string; action: "complete" | "reopen" | "tray" };
   /** The last change was undone (lists are read again; a task whose date or status changed back gets a new id) */
   "undo.done": Record<string, never>;
   /** Batch mode was turned on */

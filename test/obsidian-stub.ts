@@ -200,12 +200,19 @@ export class Notice {
     },
   };
   message: string;
+  /** The message's element, when the message was a fragment */
+  messageEl: HTMLElement | null = null;
   hidden = false;
   constructor(
     message: string | DocumentFragment,
     public duration?: number,
   ) {
     this.message = typeof message === "string" ? message : (message.textContent ?? "");
+    // A fragment keeps its elements (buttons and their listeners), as in Obsidian since 1.8.7
+    if (typeof message !== "string" && typeof document !== "undefined") {
+      this.messageEl = document.createElement("div");
+      this.messageEl.append(message);
+    }
     Notice.shown.push(this.message);
     Notice.instances.push(this);
   }

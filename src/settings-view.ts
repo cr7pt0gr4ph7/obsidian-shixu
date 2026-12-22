@@ -139,6 +139,8 @@ export class ShixuSettingTab extends PluginSettingTab {
     keepActivityLog: () => this.plugin.store.trigger("update"),
     // An open "What now?" screen picks its suggestion again
     whatNowManualOrder: () => this.plugin.store.trigger("update"),
+    // Open views attach or drop their row swipes when they see the change (see `Body.svelte`)
+    swipeActions: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -151,6 +153,8 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.sortMode || "smart";
       case "autoPostpone":
         return s.autoPostpone !== false;
+      case "swipeActions":
+        return s.swipeActions !== false;
       case "storeListAppearanceInFrontmatter":
         return s.storeListAppearanceInFrontmatter === true;
       case "listFiguresInFrontmatter":
@@ -373,6 +377,11 @@ export class ShixuSettingTab extends PluginSettingTab {
                 text.setValue(String(this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays));
                 text.inputEl.addEventListener("change", () => void this.commitDeadlineWarnDays(text.inputEl));
               }),
+          },
+          {
+            name: tr("settings.swipeActions"),
+            desc: tr("settings.swipeActionsDesc"),
+            control: { type: "toggle", key: "swipeActions" },
           },
           this.dialogsPage(),
           this.hintDefinition(),

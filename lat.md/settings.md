@@ -10,9 +10,11 @@ Settings live in the plugin's `data.json`; besides them, the plugin's folder hol
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone), Markdown format and field names, quick-add languages, input customizations and workarounds of Obsidian quirks.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, folders, sort order, auto-postpone, swipes), Markdown format and field names, quick-add languages, input customizations and workarounds of Obsidian quirks.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
+
+"Swipe actions on task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 

@@ -614,4 +614,65 @@ describe("usage hints", () => {
       expect(settingsTab(h).toggle.checked).toBe(false);
     });
   });
+
+  describe("swipe hint", () => {
+    const SWIPE_TEXT = "Tip: swipe a task to the right to complete it, or to the left for its menu.";
+    const FIVE = { Home: ["a", "b", "c", "d", "e"].map((t) => `- [ ] ${t} 📅 2026-12-05`).join("\n") };
+    /** Complete tasks by tapping their circles, `gapMs` apart */
+    async function tapCircles(h: Harness, titles: string[], gapMs = 0) {
+      for (const [i, t] of titles.entries()) {
+        if (i && gapMs) await h.advance(gapMs);
+        await h.click(h.$(".sx-circle", h.row(t))!);
+      }
+    }
+    const swipe = (h: Harness, title: string, dx: number) => h.swipe(line(h.row(title)), [{ x: 200, y: 100 }, { x: 200 + dx, y: 100 }]);
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#Three taps on circles]]
+    it("suggests swiping after three circles were tapped within two minutes on a touch device", async () => {
+      const h = await setup({ files: FIVE, coarse: true });
+      await tapCircles(h, ["a", "b"], 30_000);
+      expect(card(h)).toBeNull();
+      await tapCircles(h, ["c"]);
+      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(SWIPE_TEXT);
+      expect([...card(h)!.querySelectorAll("button")].map(text)).not.toContain("Show me");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#Taps spread over time]]
+    it("shows no hint for three taps 15 minutes apart each", async () => {
+      const h = await setup({ files: FIVE, coarse: true });
+      await tapCircles(h, ["a", "b", "c"], 15 * 60_000);
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#Swiping retires the hint]]
+    it("shows no hint to a user who completed a task by swiping", async () => {
+      const h = await setup({ files: FIVE, coarse: true });
+      await swipe(h, "a", 100);
+      await tapCircles(h, ["b", "c", "d"], 10_000);
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#Swiping closes the shown hint]]
+    it("closes the shown swipe hint when a swipe tray is opened", async () => {
+      const h = await setup({ files: FIVE, coarse: true });
+      await tapCircles(h, ["a", "b", "c"]);
+      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(SWIPE_TEXT);
+      await swipe(h, "d", -80);
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#No swipe hint with a mouse]]
+    it("never shows the swipe hint with a fine pointer", async () => {
+      const h = await setup({ files: FIVE });
+      await tapCircles(h, ["a", "b", "c", "d", "e"]);
+      expect(card(h)?.dataset.hintId).not.toBe("swipe-rows");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Swipe hint#Swipes turned off]]
+    it("shows no swipe hint while swipe actions are off", async () => {
+      const h = await setup({ files: FIVE, coarse: true, settings: { swipeActions: false } });
+      await tapCircles(h, ["a", "b", "c"]);
+      expect(card(h)).toBeNull();
+    });
+  });
 });

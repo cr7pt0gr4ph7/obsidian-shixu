@@ -227,6 +227,8 @@ export interface ShixuSettings {
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
   sortMode: SortMode;
   autoPostpone: boolean;
+  /** On touch devices, swiping a task row completes it (right) or reveals its menu button (left) */
+  swipeActions: boolean;
   /** Highlight a task's deadline this many days before it (0: never) */
   deadlineWarnDays: number;
   /** "Unscheduled" also lists the tasks with only a deadline (header toggle "Show deadline-only tasks") */
@@ -487,6 +489,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   hideDoneByView: { tasks: true, plan: true, month: false },
   sortMode: "smart",
   autoPostpone: true,
+  swipeActions: true,
   deadlineWarnDays: 2,
   showDeadlineOnly: false,
   workingHours: DEFAULT_WORKING_HOURS,

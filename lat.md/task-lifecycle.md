@@ -336,6 +336,14 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]
 
+### Undo notice on touch devices
+
+On touch devices an action from a row (its circle, a swipe, the task menu) or the batch bar shows an Obsidian notice naming it, with an "Undo" button, for 6 seconds.
+
+[[src/view/undoNotice.ts#withUndoNotice]] runs the action and shows the notice only when the store's latest undo step changed ([[src/store.ts#TaskStore#lastUndoStep]]): complete, fail, reopen, reschedule, move to a list, shelve, unshelve and delete. Single-task actions go through it in `src/view/task/actions.ts` (not from commands) and in [[src/view/task/checkPop.ts#toggleFromCircle]]; batch actions in [[src/view/task/batchSelect.ts#runBatchOn]], where the batch message ("Moved 3 tasks to tomorrow") becomes the notice's text instead of a second notice. The button undoes the latest step as Ctrl/Cmd+Z does ([[src/view/undoNotice.ts#undoLatest]]), so a newer notice hides the older. Moving a task to the day it has already, with nothing else to change, makes no undo step and so no notice. See [[decisions#Undo notice is an Obsidian notice with a button]].
+
+- defines:: [[openspec:task-operations#Undo notice on touch devices]]
+
 ## Activity log entries
 
 Every change the plugin makes to tasks and lists is added to the [[data-model#Activity log]]; a batch action and one run of auto-postpone are one entry each.

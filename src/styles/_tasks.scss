@@ -1385,3 +1385,98 @@ $task-two-rows-max: 480px;
 .sx-task.is-cut {
   border-style: dashed;
 }
+
+// Swipes on task rows (touch devices, see `src/view/task/swipe.ts`). Rows of a board with swipes leave sideways
+// movement to the view; the strip ("Complete" / "Reopen") and the tray (`⋯`) are built behind the line only while a
+// row is swiped or its tray is open. Kanban columns that scroll sideways keep their pan; on phones they are one column
+// @tg: implements:: [[openspec:mobile#Swipe to complete]] {confidence: partial}
+// @tg: implements:: [[openspec:mobile#Swipe tray]] {confidence: partial}
+.sx-root .sx-row-swipes .sx-task-line {
+  touch-action: pan-y;
+}
+
+.sx-root .sx-row-swipes:has(> .sx-col) .sx-task-line {
+  touch-action: auto;
+}
+
+@include view-phone {
+  .sx-root .sx-row-swipes:has(> .sx-col) .sx-task-line {
+    touch-action: pan-y;
+  }
+}
+
+.sx-root .sx-task.sx-swipe-row {
+  position: relative;
+  overflow: hidden;
+  > .sx-task-line {
+    z-index: 1;
+    // The line keeps its layout while it moves
+    content-visibility: visible;
+  }
+}
+
+.sx-root .sx-swipe-strip,
+.sx-root .sx-swipe-tray {
+  position: absolute;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 9px;
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sx-root .sx-swipe-strip {
+  left: 0;
+  right: 0;
+  gap: 6px;
+  padding-left: 16px;
+  background: color-mix(in srgb, var(--color-green) 22%, var(--background-primary));
+  color: var(--color-green);
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+  &.is-armed {
+    background: var(--color-green);
+    color: var(--text-on-accent);
+  }
+}
+
+.sx-root .sx-swipe-check {
+  font-size: 1.1em;
+}
+
+.sx-root .sx-swipe-tray {
+  right: 0;
+  justify-content: center;
+  background: var(--background-modifier-hover);
+}
+
+.sx-root button.sx-swipe-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  color: var(--text-normal);
+  &::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+// The undo notice on touch devices (see `src/view/undoNotice.ts`): its "Undo" button after the text
+.sx-undo-notice-btn {
+  margin-left: 8px;
+}

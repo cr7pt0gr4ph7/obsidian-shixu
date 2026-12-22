@@ -4211,3 +4211,117 @@ Feeds refresh at start, every 30 minutes while a Shixu view is open, when the wi
 
 - motivated_by:: [[constraints#No background execution on phones]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: secondary}
+
+## Swipes follow the pointer, not the width
+
+Swipes on task rows are on when the primary pointer is coarse, whatever the window's width, so a row is either draggable or swipeable, never both.
+
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: primary}
+
+It is the test that turns dragging off ([[src/view/mobile.ts#isCoarsePointer]], used by `src/view/task/dragDrop.ts`); [[src/view/context.svelte.ts#ShixuViewContext#swipesOn]] adds the setting and batch mode. Tablets in the wide layout get swipes; a narrow desktop window does not.
+
+<option outcome="rejected">
+
+By width (the phone layout below 760 pixels): a narrow desktop window would get a gesture a mouse makes badly and that fights dragging, and tablets would get nothing.
+
+</option>
+
+## One gesture recognizer per board
+
+The view listens for touches once on the board, finds the row under the finger and builds the strip or the tray only when a swipe starts.
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: primary}
+
+Rows are mounted by the hundred, and per-row listeners were a measurable part of rendering. [[src/view/task/swipe.ts#rowSwipes]] is attached to `.sx-board` in `Body.svelte`; rows of such a board get `touch-action: pan-y`, so the browser keeps vertical scrolling and hands sideways movement to the view. The long press keeps its per-row timer, which a recognized swipe cancels through [[src/view/mobile.ts#cancelPendingLongPress]], since the board keeps the swipe's later touch events from the row.
+
+<option outcome="rejected">
+
+Listeners and a hidden tray in every row: simple, but paid for by every row on every board, on desktop too.
+
+</option>
+
+## A swipe is decided at 10 pixels by its direction
+
+After 10 pixels of movement a touch on a row becomes a swipe if it moved more than 1.5 times further sideways than vertically; otherwise it is left to scrolling for good.
+
+- motivated_by:: [[decisions#One gesture recognizer per board]]
+
+The ratio is the drawers' ([[openspec:mobile#Touch gestures]]), so "clearly sideways" means the same everywhere; deciding once keeps a scroll from turning into a swipe halfway. See [[src/view/mobile.ts#decideSwipe]].
+
+## Right completes at once, left only reveals
+
+A right swipe released past 72 pixels completes or reopens the task; a left swipe only reveals a tray and changes nothing.
+
+Completing is the most frequent action, is shown under the finger before it happens and is undone with one tap. Everything else stays behind a tap, so a stray swipe cannot reschedule or delete. The release goes through [[src/view/task/checkPop.ts#toggleFromCircle]], so a swipe acts exactly like the circle.
+
+<option outcome="rejected">
+
+A left swipe that reschedules to tomorrow at once: faster, but one action only, and safe only as long as the undo notice is seen.
+
+</option>
+
+<option outcome="rejected">
+
+Complete by a long swipe only: safer, but slow for the most common action.
+
+</option>
+
+## The tray holds the menu button
+
+The tray's only button is `⋯`, which opens the task menu.
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: primary}
+
+Phones hide the row's `⋯` button because a tap would leave a sticky hover, which made the long press the only way to the menu; the tray gives the menu a visible button again. Action buttons in the tray are the deferred change `swipe-tray-actions`; every one of them will also be in the menu. The tray is built in `tray()` inside [[src/view/task/swipe.ts#rowSwipes]], so more buttons go next to `⋯` there.
+
+## Edge guard and keeping swipes from Obsidian
+
+A touch that starts within 24 pixels of the left or right edge of the screen never starts a row swipe, and once a row swipe is recognized its touch events don't reach Obsidian.
+
+- motivated_by:: [[constraints#Obsidian Mobile's sidebar swipe]] {weight: primary, note: "unconfirmed until tested on a device"}
+
+The edges belong to the system's back gesture and, as far as known, to Obsidian's sidebars. [[src/view/mobile.ts#nearScreenEdge]] is the guard; the recognizer stops the propagation of the swipe's `touchmove` and `touchend` at the board and cancels their default. If Obsidian Mobile opens a sidebar despite this, the fallback is to let a right swipe complete only when it starts in the left half of the row, or to drop the right swipe and keep the tray.
+
+## Swipes are off where the board scrolls sideways
+
+Rows inside a container that scrolls horizontally, the calendar of "My month", tasks on a timeline and the Today panel get no swipe; the long press works everywhere.
+
+- motivated_by:: [[constraints#Obsidian Mobile's sidebar swipe]] {note: "the Today panel sits in Obsidian's sidebar drawer on phones"}
+
+A sideways drag there scrolls the board or moves a block, and in the Today panel it closes Obsidian's sidebar drawer on phones. [[src/view/task/swipe.ts#lineSwipeable]] checks the row's containers when a touch starts; Kanban columns that scroll sideways also keep their pan in CSS.
+
+<option outcome="rejected">
+
+Swipe when the board is at its scroll end: the same movement would do two things depending on the scroll position.
+
+</option>
+
+## Undo notice is an Obsidian notice with a button
+
+On touch devices the notice after an action is an Obsidian `Notice` with an "Undo" button added to its message, shown for 6 seconds.
+
+- motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]
+- motivated_by:: [[decisions#Saving indicator as an Obsidian notice]] {note: "where users look for the plugin's messages"}
+
+One helper, [[src/view/undoNotice.ts#withUndoNotice]], wraps the circle, the swipe, the task menu's actions and the batch actions; it shows the notice only when the action left a new undo step, and the batch bar's message becomes the notice's text. The button undoes the latest step, so a newer notice replaces an older one. Undo stays in the header's `⋯` menu, since a notice is easy to miss.
+
+<option outcome="rejected">
+
+A bar of the plugin's own at the bottom of the view: under the thumb, but the hint card and the batch bar already use that place on phones.
+
+</option>
+
+<option outcome="rejected">
+
+The notice on desktop too: Ctrl/Cmd+Z and the header's "Undo" button are at hand there.
+
+</option>
+
+## The hint follows taps on circles
+
+The swipe is taught by a usage hint shown after the user completed three tasks with the circle within 10 minutes on rows where swipes apply, and retired by the first swipe.
+
+- motivated_by:: [[decisions#Features report events, hints interpret them]] {weight: primary}
+
+A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[src/hints/definitions.ts#HINTS]] counts them with [[src/hints/detectors.ts#countWithin]].

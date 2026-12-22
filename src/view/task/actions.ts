@@ -9,6 +9,19 @@ import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
 import { batchSelection, runBatch } from "./batchSelect";
+import { withUndoNotice } from "../undoNotice";
+
+/**
+ * Run a change to one task; from a row or its menu (not a command), touch devices get the undo notice for it
+ * (`text` instead of the undo step's label, if given). Returns whether the notice was shown.
+ */
+async function noticed(ctx: TaskHost, via: ChangeVia, change: () => Promise<unknown>, text?: string): Promise<boolean> {
+  if (via === "key") {
+    await change();
+    return false;
+  }
+  return withUndoNotice(ctx.store, change, text);
+}
 
 /** The date `days` days from today */
 export function daysFromToday(days: number): string {
@@ -31,23 +44,25 @@ export function subtreeIds(t: TaskNode): string[] {
 /** Complete an open task, reopen a completed or failed one */
 export function toggleComplete(ctx: TaskHost, id: string, via: ChangeVia): Promise<void> {
   reportToggle(ctx.store, id, via);
-  return ctx.store.toggle(id);
+  return noticed(ctx, via, () => ctx.store.toggle(id)).then(() => {});
 }
 
 export function markFailed(ctx: TaskHost, id: string, via: ChangeVia): Promise<void> {
   reportToggle(ctx.store, id, via, true);
-  return ctx.store.toggle(id, true);
+  return noticed(ctx, via, () => ctx.store.toggle(id, true)).then(() => {});
 }
 
 /** Move a task to a day (today, tomorrow, one week from today) */
 export function moveToDate(ctx: TaskHost, id: string, date: string, via: ChangeVia): Promise<void> {
   reportReschedule(ctx.store, id, date, via);
-  return ctx.store.postpone(id, date);
+  return noticed(ctx, via, () => ctx.store.postpone(id, date)).then(() => {});
 }
 
-export function setShelved(ctx: TaskHost, t: TaskNode, shelved: boolean, via: ChangeVia): Promise<number> {
+export async function setShelved(ctx: TaskHost, t: TaskNode, shelved: boolean, via: ChangeVia): Promise<number> {
   reportChange(t.id, shelved ? "shelve" : "unshelve", via);
-  return ctx.store.setShelved([t.id], shelved);
+  let n = 0;
+  await noticed(ctx, via, async () => (n = await ctx.store.setShelved([t.id], shelved)));
+  return n;
 }
 
 export function toggleFlag(ctx: TaskHost, t: TaskNode, flag: "important" | "urgent"): Promise<void> {
@@ -60,7 +75,8 @@ export function toggleFlag(ctx: TaskHost, t: TaskNode, flag: "important" | "urge
  */
 export async function moveToList(ctx: TaskHost, id: string, listName: string, via: ChangeVia): Promise<string | null> {
   reportMove(ctx.store, id, listName, via);
-  const moved = await ctx.store.moveTask(id, listName);
+  let moved: string | null = null;
+  await noticed(ctx, via, async () => (moved = await ctx.store.moveTask(id, listName)));
   if (moved && moved !== id && ctx.selectedId === id) ctx.selectedId = moved;
   return moved;
 }
@@ -69,11 +85,12 @@ export async function moveToList(ctx: TaskHost, id: string, listName: string, vi
 export async function deleteTask(ctx: TaskHost, t: TaskNode, via: ChangeVia): Promise<void> {
   const gone = subtreeIds(t);
   reportChange(t.id, "delete", via);
-  await ctx.store.remove(t.id);
+  // On touch devices the undo notice says "Deleted" itself
+  const undoShown = await noticed(ctx, via, () => ctx.store.remove(t.id), tr("common.deleted"));
   if (ctx.selectedId && gone.includes(ctx.selectedId)) ctx.selectedId = null;
   // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of every view's selection
   ctx.forgetTasks(gone);
-  new Notice(tr("common.deleted"));
+  if (!undoShown) new Notice(tr("common.deleted"));
 }
 
 export function openInFile(ctx: TaskHost, id: string): Promise<void> {

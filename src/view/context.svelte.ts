@@ -3,7 +3,7 @@
 // The fields are Svelte state: components that read them update when they change. The task store is
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
-import { App, Menu, Notice } from "obsidian";
+import { App, Menu } from "obsidian";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
@@ -30,6 +30,8 @@ import type { BlockMove } from "../planning";
 import type { WhatNowScreen } from "./whatnow/screen";
 import type { CalendarStore } from "../calendar/store";
 import type { DayEvent } from "../calendar/days";
+import { isCoarsePointer } from "./mobile";
+import { undoLatest } from "./undoNotice";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -341,8 +343,7 @@ export class ShixuViewContext extends TaskHost {
 
   // @tg: implements:: [[openspec:task-operations#Undo access and scope]]
   async doUndo() {
-    const label = await this.store.undo();
-    if (label) new Notice(tr("view.undone", { label }));
+    await undoLatest(this.store);
   }
 
   // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]] {reviewed: "fp:5579bcdbf2f0"}
@@ -591,6 +592,13 @@ export class ShixuViewContext extends TaskHost {
   shelfOffered(): boolean {
     // The "What now?" screen offers the task menu a row has in "My day"
     return this.section === "day" || this.section === "week" || !!this.whatNow;
+  }
+
+  /** Swipes on task rows: on touch devices with "Swipe actions on task rows" on, not in batch mode */
+  // @tg: implements:: [[openspec:mobile#Where swipes apply]] {confidence: partial}
+  // @tg: implements:: [[decisions#Swipes follow the pointer, not the width]]
+  swipesOn(): boolean {
+    return isCoarsePointer() && this.store.getSettings().swipeActions !== false && !this.batchMode;
   }
 
   private drag: RowDrag | null = null;

@@ -18,6 +18,9 @@
   import { isWaiting } from "../../dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
+  import { setPendingLongPress, vibrate } from "../mobile";
+  import { rowSwipeable } from "./swipe";
+  import { hintEvents } from "../../hints/index";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {
@@ -141,6 +144,7 @@
   const draft = $derived(ctx.newTaskDraft?.id === t.id ? ctx.newTaskDraft : null);
 
   let rowEl: HTMLElement;
+  let lineEl: HTMLElement;
 
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:60624bb9ea8c"}
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:60624bb9ea8c"}
@@ -185,8 +189,11 @@
   }
 
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:60624bb9ea8c"}
+  // Completing by the circle where a swipe would do is reported for the swipe hint
+  // @tg: implements:: [[openspec:usage-hints#Swipe hint]] {confidence: partial}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
+    if (task.status === " ") hintEvents.trigger("row.circleCompleted", { taskId: t.id, swipeable: rowSwipeable(ctx, lineEl) });
     void toggleFromCircle(ctx, t.id, rowEl);
   }
 
@@ -278,7 +285,8 @@
     void ctx.finishNewTaskDraft(true, (ev.currentTarget as HTMLInputElement).value);
   }
 
-  // Mobile long-press (500ms) opens the menu (replacing right-click; cancelled if the finger moves more than 10px, never interfering with vertical swiping)
+  // Mobile long-press (500ms) opens the menu (replacing right-click; cancelled if the finger moves more than 10px, never
+  // interfering with vertical swiping). A row swipe, recognized at 10px by the board, cancels it too (`setPendingLongPress`)
   let lpTimer: number | null = null;
   let lpX = 0;
   let lpY = 0;
@@ -295,14 +303,14 @@
     lpFired = false;
     lpX = ev.touches[0].clientX;
     lpY = ev.touches[0].clientY;
+    // A subtask's line is inside its task's row: only the innermost row's long press runs
+    cancelLongPress();
+    setPendingLongPress(cancelLongPress);
     lpTimer = window.setTimeout(() => {
       lpTimer = null;
       lpFired = true;
-      try {
-        if ("vibrate" in navigator && typeof navigator.vibrate === "function") navigator.vibrate(15);
-      } catch (e) {
-        console.debug(e);
-      }
+      setPendingLongPress(null);
+      vibrate(15);
       openTaskMenu(ctx, { x: lpX, y: lpY }, task, list);
     }, 500);
   }
@@ -349,6 +357,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     class="sx-task-line"
+    bind:this={lineEl}
     onclick={onLineClick}
     onmousedown={onLineMouseDown}
     oncontextmenu={openMenu}
