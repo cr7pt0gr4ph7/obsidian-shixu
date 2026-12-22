@@ -138,7 +138,13 @@
     "unblockedOne": "{{title}} is now unblocked",
     "unblockedMany_one": "{{count}} task is now unblocked",
     "unblockedMany_other": "{{count}} tasks are now unblocked",
-    "add": "Add"
+    "add": "Add",
+    "dayComplete_one": "Day complete · {{count}} done",
+    "dayComplete_other": "Day complete · {{count}} done",
+    "streakAtRisk_one": "{{count}}-day streak · complete a task today to keep it",
+    "streakAtRisk_other": "{{count}}-day streak · complete a task today to keep it",
+    "dailyGoalProgress": "Daily goal: {{done}} of {{goal}} done",
+    "dailyGoalReached": "Daily goal reached"
   },
   "dashboard": {
     "cardsView": "Active",
@@ -610,7 +616,34 @@
     "focusStatusBarDesc": "Show the running session in Obsidian's status bar.",
     "focusLogFile": "Focus log file",
     "focusLogFileDesc": "Every focus session is added to this file as one line, e.g. <code>- 2026-12-19 09:30 25m [[Work]] Write report</code>. Statistics read only this file; changing it doesn't move the old one.",
-    "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}"
+    "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}",
+    "motivation": "Motivation",
+    "motivationDesc": "Optional encouragement in the view. Everything is worked out from your task lists; nothing but these settings is stored.",
+    "showDayComplete": "Show \"Day complete\"",
+    "showDayCompleteDesc": "When every task of today is done, today's card in \"My day\" marks the finished day with one line, e.g. \"Day complete · 7 done\".",
+    "restDays": "Rest days",
+    "restDaysDesc": "Weekdays that neither end your streak nor are needed for it; a task completed on one still counts. The streak, also of past days, always follows the current choice.",
+    "weekdays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "allowMissedDay": "Allow one missed day a week",
+    "allowMissedDayDesc": "One day without a completed task per week (Monday to Sunday) does not end your streak.",
+    "dayOffTag": "Day-off tag",
+    "dayOffTagDesc": "A dated task with this tag makes every day it covers a day off, which works like a rest day, e.g. <code>- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31</code>. Such a task is never moved to today, and days off are not added to the postponed count of other tasks. Leave it empty for no days off.",
+    "dayOffTagInvalid": "This is not a tag: use letters, digits, _, - or /, without spaces",
+    "streakReminder": "Remind me in the evening when a streak is at risk",
+    "streakReminderDesc": "From 18:00, with a streak of 3 days or more and nothing completed today, today's card in \"My day\" says how to keep the streak. Never on a rest day or a day off.",
+    "dailyGoal": "Daily goal",
+    "dailyGoalDesc": "The number of tasks to complete each day. Today's card in \"My day\" shows a ring that closes when the goal is reached, \"My month\" marks the days that reached it and \"Statistics\" names the goal streak. Top-level tasks count on the day they are completed; past days follow the goal as it is set now.",
+    "dailyGoalOff": "Off",
+    "dailyGoalCount_one": "{{count}} task a day",
+    "dailyGoalCount_other": "{{count}} tasks a day"
   },
   "stats": {
     "chartTitle": {
@@ -757,7 +790,16 @@
     "focusedLastWeek": "Last week: {{time}}",
     "focusedByList": "Last 30 days by list",
     "focusedByTag": "Last 30 days by tag",
-    "noTag": "No tag"
+    "noTag": "No tag",
+    "restingToday": "Resting today",
+    "bridgedThisWeek": "1 day bridged this week",
+    "recordsLongest_one": "Longest streak: {{count}} day",
+    "recordsLongest_other": "Longest streak: {{count}} days",
+    "recordsBest": "Best day: {{best}}",
+    "goalStreak_one": "Goal reached {{count}} day in a row",
+    "goalStreak_other": "Goal reached {{count}} days in a row",
+    "goalNone_one": "Goal: {{count}} task a day",
+    "goalNone_other": "Goal: {{count}} tasks a day"
   },
   "undo": {
     "add": "add \"{{title}}\"",
@@ -1116,7 +1158,9 @@
     "spent": "Spent",
     "timeTotal": "{{time}} with subtasks",
     "invalidDuration": "Enter a time such as 45m, 1h30m or 3 pomodoros",
-    "plannedTime": "{{time}} planned"
+    "plannedTime": "{{time}} planned",
+    "heatmapGoalSuffix": " · goal reached",
+    "heatmapGoalLegend": "Goal reached"
   },
   "goals": {
     "days_one": "{{count}} day",

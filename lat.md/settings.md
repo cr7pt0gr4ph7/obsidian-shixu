@@ -24,6 +24,9 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
 - defines:: [[openspec:settings#Focus settings]]
+- defines:: [[openspec:settings#Motivation settings]]
+- defines:: [[openspec:settings#Streak settings]]
+- defines:: [[openspec:settings#Daily goal setting]]
 
 "General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
 
@@ -40,6 +43,8 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
 
 "Focus", after "Markdown fields", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
+
+"Motivation", right after "Customizations", holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[src/settings.ts#toDailyGoal]]).
 
 "Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 

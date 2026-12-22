@@ -156,8 +156,9 @@ export class ShixuView extends ItemView {
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
-    // Every minute, move the schedule's current-time line
+    // Every minute, move the schedule's current-time line and let components that depend on the time update
     this.minuteTimer = window.setInterval(() => {
+      this.ctx.clock = Date.now();
       if (this.ctx.section === "schedule" && this.ctx.scheduleOffset === 0) {
         const nowLine = this.contentEl.querySelector<HTMLElement>(".sx-tl-nowline");
         if (nowLine) {

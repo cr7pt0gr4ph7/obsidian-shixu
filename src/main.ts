@@ -18,7 +18,9 @@ import {
   STATUS_BAR_CLICKS,
   ShixuSettings,
   resolveInitialSettings,
+  toDailyGoal,
   toPlatformChoice,
+  toRestDays,
   validNeglectDays,
   type StatusBarClick,
 } from "./settings";
@@ -26,6 +28,7 @@ import { FocusTimer, type FocusState } from "./focus/timer";
 import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
+import { isValidTag } from "./tags";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -492,6 +495,12 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     }
     for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
     if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
+    settings.showDayComplete = loaded.showDayComplete !== false;
+    settings.restDays = toRestDays(loaded.restDays);
+    settings.allowMissedDay = loaded.allowMissedDay === true;
+    settings.dayOffTag = typeof loaded.dayOffTag === "string" && isValidTag(loaded.dayOffTag.replace(/^#/, "")) ? loaded.dayOffTag.replace(/^#/, "") : "";
+    settings.streakReminder = loaded.streakReminder !== false;
+    settings.dailyGoal = toDailyGoal(loaded.dailyGoal);
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
     const initial = await resolveInitialSettings(loaded, (p) => this.app.vault.adapter.exists(p));

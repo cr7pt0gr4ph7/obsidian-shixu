@@ -17,6 +17,7 @@
   // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:229702d77625"}
   // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
   // @tg: implements:: [[openspec:statistics-and-reports#Statistics filters]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Personal records]]
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
   const s = $derived.by(() => {
@@ -62,6 +63,11 @@
       </div>
     {/each}
   </div>
+  {#if s.records}
+    <div class="sx-stats-records">
+      {tr("stats.recordsLongest", { count: s.records.longest })} · {tr("stats.recordsBest", { best: s.records.best })}
+    </div>
+  {/if}
 
   {#if focus}
     <div class="sx-stats-card sx-focus-stats">

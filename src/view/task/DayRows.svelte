@@ -52,7 +52,7 @@
   {@render item(it)}
 {/each}
 <!-- The "Add task" line is enough to show that the card has no tasks -->
-{#if !items.length && !addRow}
+{#if !items.length && !addRow && emptyText}
   <div class="sx-empty sx-empty-compact">{emptyText}</div>
 {/if}
 <!-- Outside the blocks above, so the field is not remounted (and keeps the focus) when a task is added -->

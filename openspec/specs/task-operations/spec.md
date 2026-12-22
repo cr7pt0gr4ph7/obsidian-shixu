@@ -216,7 +216,9 @@ whenever the new date is not later than the old one or the task had no date.
 With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
 lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
 Shixu view is open, every open task (including subtasks) whose date is before today, except shelved,
-blocked and waiting tasks (see the capabilities `task-dependencies` and `waiting-for`), SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
+blocked and waiting tasks (see the capabilities `task-dependencies` and `waiting-for`) and day-off
+tasks (see planning-boards, "Days off"), SHALL get today's date, and the number of days from its date
+up to yesterday that are not days off SHALL be added to its postponed count.
 When at least one task was moved, a notice SHALL say how many. This SHALL NOT be added to the undo history.
 
 #### Scenario: Overdue task on opening
@@ -286,6 +288,26 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 - **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03 [waiting::[[Alice]]] [since::2026-12-01]`
 - **WHEN** Obsidian starts
 - **THEN** the line stays unchanged
+
+#### Scenario: Day-off task keeps its date
+- **GIVEN** today is 2026-12-21, the day-off tag is `off` and the open task `- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16`
+- **WHEN** Obsidian starts
+- **THEN** the line stays unchanged
+
+#### Scenario: Days off are not counted
+- **GIVEN** today is 2026-12-28, the day-off tag is `off`, and the open tasks `- [ ] a 📅 2026-12-18` and `- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-27`
+- **WHEN** Obsidian starts
+- **THEN** the first line becomes `- [ ] a 📅 2026-12-28 [postponed::1]`
+
+#### Scenario: Date change during days off
+- **GIVEN** Obsidian runs on 2026-12-19, the day-off tag is `off`, with `- [ ] a 📅 2026-12-19 [postponed::1]` and `- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-27`
+- **WHEN** the date changes to 2026-12-20
+- **THEN** within a minute the first line becomes `- [ ] a 📅 2026-12-20 [postponed::1]`
+
+#### Scenario: Rest weekdays are counted
+- **GIVEN** today is Monday 2026-12-21, "Rest days" has Saturday and Sunday, and the open task `- [ ] a 📅 2026-12-18`
+- **WHEN** Obsidian starts
+- **THEN** the line becomes `- [ ] a 📅 2026-12-21 [postponed::3]`
 
 ### Requirement: Moving tasks between lists
 

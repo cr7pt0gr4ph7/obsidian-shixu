@@ -3,7 +3,7 @@
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
 import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "./parser/dates";
 import { tr } from "./i18n";
-import { TaskNode, TaskStore } from "./store";
+import { isDayOffTask, TaskNode, TaskStore } from "./store";
 import { formatDuration, taskTime } from "./duration";
 import { focusedMinutes, type FocusEntry } from "./focus/log";
 
@@ -234,6 +234,133 @@ export function selectionLabel(sel: LogSelection): string {
   return fmtMonth(d.getFullYear(), d.getMonth());
 }
 
+/**
+ * Completions per day: how many top-level tasks `counted` accepts were completed on each day (see `completionDay`). Day-off tasks (see
+ * `isDayOffTask`) are markers, not work, and are left out.
+ */
+// @tg: implements:: [[openspec:statistics-and-reports#Rest in the streak]]
+export function completionsByDay(store: TaskStore, counted: (t: TaskNode, listName: string) => boolean = () => true, now = today()): Map<string, number> {
+  const tag = store.dayOffTag();
+  const out = new Map<string, number>();
+  for (const l of store.lists) {
+    for (const t of l.tasks) {
+      if (!counted(t, l.name) || isDayOffTask(t, tag)) continue;
+      const day = completionDay(t);
+      // A day after today (a planned date without a completion date) only counts once it is reached
+      if (!day || day > now) continue;
+      out.set(day, (out.get(day) || 0) + 1);
+    }
+  }
+  return out;
+}
+
+/** The rules a streak is counted by */
+export interface StreakRules {
+  /** Whether a day counts for the streak (e.g. it has a completion, or it reached the daily goal) */
+  counts: (day: string) => boolean;
+  /** Whether a day without counting is a rest day (a chosen weekday or a day off): it neither ends the streak nor is counted */
+  isRest: (day: string) => boolean;
+  /** One further day without counting per week (Monday to Sunday) is bridged */
+  bridge: boolean;
+  /** The earliest day that can count: the walk back stops there */
+  earliest: string | null;
+}
+
+export interface StreakResult {
+  /** Number of counting days */
+  streak: number;
+  /** A bridged day of the week of `from` lies within the streak (a counting day lies before it) */
+  bridgedThisWeek: boolean;
+  /** The bridge of the week of `from` was used on the walk back (so `from` itself could not be bridged) */
+  bridgeUsedThisWeek: boolean;
+}
+
+/** Monday of the week of `d`, as `YYYY-MM-DD` */
+function weekOf(d: Date): string {
+  return fmtDate(addDays(d, -((d.getDay() + 6) % 7)));
+}
+
+/**
+ * The streak that ends on `from`: walking back day by day, a counting day adds one; a day without counting is skipped
+ * when it is `from` itself, a rest day, or the week's one bridged day (with `bridge`, the first one met in each week,
+ * which is the one nearest to `from`); any other day ends the streak. The walk stops at `earliest`, so it ends even
+ * when every day is a rest day, and has no limit in days.
+ */
+// @tg: implements:: [[openspec:statistics-and-reports#Rest in the streak]]
+// @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]]
+export function streakFrom(from: string, rules: StreakRules): StreakResult {
+  const result: StreakResult = { streak: 0, bridgedThisWeek: false, bridgeUsedThisWeek: false };
+  const start = parseDate(from);
+  if (!start || !rules.earliest) return result;
+  const thisWeek = weekOf(start);
+  const bridged = new Set<string>();
+  let pendingBridgeThisWeek = false;
+  for (let d = start; ; d = addDays(d, -1)) {
+    const ds = fmtDate(d);
+    if (ds < rules.earliest) break;
+    if (rules.counts(ds)) {
+      result.streak++;
+      if (pendingBridgeThisWeek) result.bridgedThisWeek = true;
+      continue;
+    }
+    if (ds === from || rules.isRest(ds)) continue;
+    const week = weekOf(d);
+    if (!rules.bridge || bridged.has(week)) break;
+    bridged.add(week);
+    if (week === thisWeek) {
+      result.bridgeUsedThisWeek = true;
+      pendingBridgeThisWeek = true;
+    }
+  }
+  return result;
+}
+
+/**
+ * The longest streak ever reached by `rules`, up to `now`: the longest streak that ends on a counting day whose next
+ * day doesn't count (a streak ending on the day before it would be one longer), or on `now`.
+ */
+// @tg: implements:: [[openspec:statistics-and-reports#Personal records]]
+export function longestStreak(days: Iterable<string>, now: string, rules: StreakRules): number {
+  let best = streakFrom(now, rules).streak;
+  for (const ds of days) {
+    if (ds > now || !rules.counts(ds)) continue;
+    const next = parseDate(ds);
+    if (!next) continue;
+    const nextDs = fmtDate(addDays(next, 1));
+    if (nextDs <= now && rules.counts(nextDs)) continue;
+    best = Math.max(best, streakFrom(ds, rules).streak);
+  }
+  return best;
+}
+
+/** The streak rules of the settings: rest weekdays, days off and the missed day a week, over the given counting days */
+// @tg: implements:: [[openspec:statistics-and-reports#Rest in the streak]]
+export function streakRules(store: TaskStore, counts: (day: string) => boolean, days: Iterable<string>): StreakRules {
+  const s = store.getSettings();
+  const restDays = new Set(s.restDays || []);
+  const daysOff = store.dayOffDates();
+  let earliest: string | null = null;
+  for (const d of days) if (counts(d) && (earliest === null || d < earliest)) earliest = d;
+  return {
+    counts,
+    isRest: (ds) => daysOff.has(ds) || restDays.has(parseDateOrToday(ds).getDay()),
+    bridge: s.allowMissedDay === true,
+    earliest,
+  };
+}
+
+/** Whether `day` is a rest day by the settings: a chosen weekday or a day off */
+export function isRestDay(store: TaskStore, day: string): boolean {
+  return (store.getSettings().restDays || []).includes(parseDateOrToday(day).getDay()) || store.dayOffDates().has(day);
+}
+
+export interface StatsRecords {
+  /** Longest streak ever, by the current settings */
+  longest: number;
+  /** Most tasks completed on one day */
+  best: number;
+}
+
 export interface StatsKpi {
   label: string;
   value: string;
@@ -364,6 +491,8 @@ export interface StatsData {
   log: StatsLogDay[];
   /** Tasks in the (narrowed) log, shown or not */
   logTotal: number;
+  /** Personal records; null while no task was ever completed */
+  records: StatsRecords | null;
 }
 
 const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
@@ -380,6 +509,8 @@ const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 
 // @tg: implements:: [[openspec:statistics-and-reports#Statistics filters]]
 // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
+// @tg: implements:: [[openspec:statistics-and-reports#Personal records]]
+// @tg: implements:: [[openspec:statistics-and-reports#Goal streak]]
 export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsData {
   const now = opts.now ?? today();
   const period = opts.period ?? periodContaining("month", now);
@@ -441,14 +572,23 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     }
   }
 
-  // Days in a row with completed tasks, ending today (or yesterday, while nothing is done today yet)
-  let streak = 0;
-  for (let i = 0; i < 100000; i++) {
-    const dStr = fmtDate(addDays(nowDate, -i));
-    if ((doneByDay.get(dStr) || 0) > 0) streak++;
-    else if (i === 0) continue;
-    else break;
-  }
+  // Days with completed tasks counted back from today, where today and rest days don't end the streak (see streakFrom)
+  const completions = completionsByDay(store, counted, now);
+  const rules = streakRules(store, (d) => (completions.get(d) || 0) > 0, completions.keys());
+  const run = streakFrom(now, rules);
+  const streak = run.streak;
+  const goal = store.getSettings().dailyGoal || 0;
+  let streakSub: string;
+  if (goal > 0) {
+    const goalRun = streakFrom(now, streakRules(store, (d) => (completions.get(d) || 0) >= goal, completions.keys())).streak;
+    streakSub = goalRun > 0 ? tr("stats.goalStreak", { count: goalRun }) : tr("stats.goalNone", { count: goal });
+  } else if (streak === 0) streakSub = tr("stats.streakEmpty");
+  else if (!completions.get(now) && rules.isRest(now)) streakSub = tr("stats.restingToday");
+  else if (run.bridgedThisWeek) streakSub = tr("stats.bridgedThisWeek");
+  else streakSub = tr("stats.keepUpTheSteadyPace");
+  const records: StatsRecords | null = completions.size
+    ? { longest: longestStreak(completions.keys(), now, rules), best: Math.max(...completions.values()) }
+    : null;
 
   const avg30 = (doneLast30 / 30).toFixed(1);
   const weekday = weekdayShort(nowDate.getDay());
@@ -470,7 +610,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     {
       label: tr("stats.streak"),
       value: tr("stats.streakDays", { count: streak }),
-      sub: streak > 0 ? tr("stats.keepUpTheSteadyPace") : tr("stats.streakEmpty"),
+      sub: streakSub,
       icon: "flame",
       tone: "orange",
     },
@@ -663,6 +803,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     weekdays,
     log,
     logTotal: logged.length,
+    records,
   };
 }
 

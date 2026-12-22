@@ -96,6 +96,8 @@ When the lists first load after Obsidian starts and when the day changes, every 
 
 Shelved, blocked and waiting tasks keep their date: a task that could not be done collects no postponed days for it ([[decisions#Blocked and waiting tasks keep their date]]).
 
+Day-off tasks keep their dates, and days off are not added to a moved task's counter ([[decisions#Days off are not postponed days]]).
+
 It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
 Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.

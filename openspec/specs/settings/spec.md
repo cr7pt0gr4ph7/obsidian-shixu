@@ -948,3 +948,99 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 - **GIVEN** `Shixu/Focus log.md` holds three sessions
 - **WHEN** the user sets "Focus log file" to `Journal/Focus`
 - **THEN** the setting is `Journal/Focus.md`, `Shixu/Focus log.md` is unchanged, and "Statistics" counts no session until one is recorded
+
+### Requirement: Motivation settings
+
+The settings tab SHALL have a "Motivation" section, with a description, after "Customizations" and
+before "Markdown settings", for optional encouragement in the view. It SHALL offer the toggle
+'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
+finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
+and apply to an open view.
+
+#### Scenario: Motivation section
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** a "Motivation" heading with a description, between "Customizations" and "Markdown settings", offers 'Show "Day complete"', which has a description and is on
+
+#### Scenario: Turning the line off
+- **GIVEN** the Shixu view is open on "My day" and today's card shows "Day complete · 2 done"
+- **WHEN** the user turns 'Show "Day complete"' off
+- **THEN** the line is no longer shown, and the toggle is still off after a restart
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the section is named "激励" and the toggle "显示“今日已完成”"
+
+### Requirement: Streak settings
+
+The "Motivation" section of the settings tab SHALL offer, each with a description: "Rest days", one
+toggle per weekday from Monday to Sunday (none chosen by default); "Allow one missed day a week"
+(off by default); "Day-off tag", a text field (empty by default) with tag suggestions as for a
+grouping rule's "Match"; and "Remind me in the evening when a streak is at risk" (on by default).
+The description of "Rest days" SHALL say that the streak, also of past days, follows the current
+choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
+that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
+an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved immediately, apply
+to an open view and SHALL NOT rewrite any list file.
+
+#### Scenario: Defaults
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Motivation" offers "Rest days" with seven toggles from Monday to Sunday, all off, "Allow one missed day a week", off, an empty "Day-off tag" and "Remind me in the evening when a streak is at risk", on
+
+#### Scenario: Choose the weekend
+- **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
+- **WHEN** the user turns on Saturday and Sunday under "Rest days"
+- **THEN** the streak card shows 3 days without reopening the view, and both are still on after a restart
+
+#### Scenario: Set the day-off tag
+- **WHEN** the user enters `#off` under "Day-off tag" and leaves the field
+- **THEN** the setting is saved as `off` and the task `- [ ] Sick #off 📅 2026-12-16` makes December 16 a day off
+
+#### Scenario: Invalid tag
+- **GIVEN** "Day-off tag" is `off`
+- **WHEN** the user enters `day off!` and leaves the field
+- **THEN** a notice says that this is not a tag, and the field shows `off` again
+
+#### Scenario: Clear the tag
+- **GIVEN** "Day-off tag" is `off` and the task `- [ ] Sick #off 📅 2026-12-16`
+- **WHEN** the user clears the field and leaves it
+- **THEN** December 16 is no longer a day off, and the line in the file is unchanged
+
+#### Scenario: Tag suggestions
+- **GIVEN** tasks are tagged `#off` and `#work`
+- **WHEN** the user types `o` under "Day-off tag"
+- **THEN** `#off` is suggested
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the settings are named "休息日", "每周允许中断一天", "休息日标签" and "傍晚提醒连续记录即将中断"
+
+### Requirement: Daily goal setting
+
+The "Motivation" section of the settings tab SHALL offer "Daily goal", with a description, as a
+selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
+day". The description SHALL say that top-level tasks count on the day they are completed and that
+past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
+open view; a saved value that is not a whole number from 1 to 10 SHALL be read as "Off".
+
+#### Scenario: Off by default
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** "Daily goal" under "Motivation" has a description and "Off" is chosen
+
+#### Scenario: Set a goal
+- **GIVEN** the Shixu view is open on "My day" and 1 task was completed today
+- **WHEN** the user sets "Daily goal" to "3 tasks a day"
+- **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
+
+#### Scenario: Turn the goal off
+- **GIVEN** the daily goal is 3
+- **WHEN** the user sets "Daily goal" to "Off"
+- **THEN** the ring, the heatmap markers and the goal streak line are no longer shown
+
+#### Scenario: Unreadable saved value
+- **GIVEN** the settings file saves the daily goal as `50` or `"many"`
+- **WHEN** the plugin starts
+- **THEN** "Daily goal" is "Off"
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese
+- **THEN** the setting is named "每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"

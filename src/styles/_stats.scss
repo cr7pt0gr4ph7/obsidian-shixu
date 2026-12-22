@@ -594,3 +594,10 @@
     }
   }
 }
+
+// "Longest streak: N days · Best day: M" below the KPI cards
+.sx-stats-records {
+  margin: -4px 2px 14px;
+  font-size: 12px;
+  color: var(--sx-meta-ink);
+}

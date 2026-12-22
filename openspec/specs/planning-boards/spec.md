@@ -13,7 +13,7 @@ targets that reschedule tasks.
 A top-level task SHALL appear on a day if its date is that day; a task with both a start date and
 a later or equal date SHALL appear on every day from the start date to the date; a task with only a
 start date SHALL appear on its start date. On today, open tasks with a date before today SHALL also
-appear.
+appear, except day-off tasks (see "Days off").
 
 #### Scenario: Multi-day task
 - **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10`
@@ -38,6 +38,10 @@ appear.
 #### Scenario: Subtasks do not appear on their own
 - **GIVEN** a task without a date with the subtask `- [ ] b 📅 2026-12-09`
 - **THEN** no task appears on December 9
+
+#### Scenario: Past day-off task is not on today
+- **GIVEN** today is 2026-12-21, the day-off tag is `off` and the open task `- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16`
+- **THEN** it appears on the cards of December 15 and 16 and not on today's card
 
 ### Requirement: Multi-day progress badge
 
@@ -200,12 +204,13 @@ or "Move out of shelf" for a shelved task. In batch mode, the batch bar SHALL of
 - **WHEN** the user clicks "Shelve"
 - **THEN** both tasks are shelved and a notice "Moved 2 tasks to the shelf" is shown
 
-### Requirement: Day progress
+### Requirement: Day progress bar
 
-The first card of "My day" SHALL show a progress bar with `done/total (pct%)` of that day's tasks
-(completed / all, failed tasks count toward the total), with a tooltip. Clicking it (or Enter / Space
-on it) SHALL show or hide the list of the day's completed and failed tasks; clicking one of them SHALL
-open it in the detail drawer.
+The first card of "My day" SHALL show a progress bar with `done/total (pct%)` of that day's tasks,
+with a tooltip. `done` SHALL be the day's completed tasks. `total` SHALL be the day's tasks without
+failed tasks and without open multi-day tasks whose date is after that day. Clicking the bar (or
+Enter / Space on it) SHALL show or hide the list of the day's completed and failed tasks; clicking
+one of them SHALL open it in the detail drawer.
 
 #### Scenario: Expand the done list
 - **GIVEN** today has 4 tasks of which 1 is completed
@@ -213,11 +218,19 @@ open it in the detail drawer.
 - **WHEN** the user clicks the bar
 - **THEN** the completed task is listed below it
 
-#### Scenario: Failed tasks count toward the total
+#### Scenario: Failed tasks are left out of the total
 - **GIVEN** today has 4 tasks, of which 1 is completed and 1 is failed
-- **THEN** the bar reads `1/4 (25%)`
+- **THEN** the bar reads `1/3 (33%)`
 - **WHEN** the user expands the bar
 - **THEN** the completed and the failed task are listed below it
+
+#### Scenario: Multi-day task that continues
+- **GIVEN** today is 2026-12-21, with the completed task `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and the open task `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** the bar reads `1/1 (100%)` and `b` is still shown as a row of the card
+
+#### Scenario: Multi-day task on its last day
+- **GIVEN** today is 2026-12-22, with the completed task `- [x] a 📅 2026-12-22 ✅ 2026-12-22` and the open task `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** the bar reads `1/2 (50%)`
 
 #### Scenario: Tooltip
 - **GIVEN** the interface is English and today has 4 tasks of which 1 is completed
@@ -494,3 +507,320 @@ tasks SHALL NOT count.
 #### Scenario: Estimates of subtasks
 - **GIVEN** today has `- [ ] p 📅 2026-12-19` with the subtasks `- [ ] c [estimate::30m]` and `- [ ] d [estimate::45m]`
 - **THEN** today's card header shows `1h15m planned`
+
+### Requirement: Day complete
+
+With the setting 'Show "Day complete"' on (see settings, "Motivation settings"), the card of today
+in "My day" SHALL show the line "Day complete · N done" as the first thing in its body, in place of
+the hint for a card without tasks, while today is complete. Today SHALL be complete when at least
+one top-level task on today (see "Tasks on a day") is completed and none that ends today is open;
+an open multi-day task whose date is after today SHALL NOT keep the day open, and neither SHALL a
+failed task. N SHALL be the number of completed top-level tasks on today. Shelved tasks SHALL NOT
+count. The line SHALL NOT depend on the search, the tag and list filters, the chosen context or
+"Hide completed". When today becomes complete while "My day" is shown, a check mark in front of
+the line SHALL be drawn once (about 600 ms); it SHALL be shown without the drawing when the view
+opens on a complete day, when the day becomes complete again on the same date, and when the system
+asks for reduced motion. No notice, popup or sound SHALL accompany the line, and no other card and
+no other board SHALL show it.
+
+#### Scenario: Last task of the day
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21`
+- **WHEN** the user completes `b` in "My day"
+- **THEN** today's card shows "Day complete · 2 done" with a check mark that is drawn once
+
+#### Scenario: Open task left
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Overdue task keeps the day open
+- **GIVEN** today is 2026-12-21, automatic postponing is off, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-18`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Nothing completed
+- **GIVEN** today is 2026-12-21 and no task is dated today
+- **THEN** today's card shows the hint for a card without tasks and not "Day complete"
+
+#### Scenario: Only failed tasks
+- **GIVEN** today is 2026-12-21 and the only task on today is `- [-] a 📅 2026-12-21 ❌ 2026-12-21`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Failed task does not keep the day open
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [-] b 📅 2026-12-21 ❌ 2026-12-21`
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Running multi-day task
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** today's card shows "Day complete · 1 done" above the row of `b`
+
+#### Scenario: Multi-day task on its last day keeps the day open
+- **GIVEN** today is 2026-12-22, with `- [x] a 📅 2026-12-22 ✅ 2026-12-22` and `- [ ] b 🛫 2026-12-20 📅 2026-12-22`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Repeating task
+- **GIVEN** today is 2026-12-21 and the only open task on today is `- [ ] Review 📅 2026-12-21 🔁 every day`
+- **WHEN** the user completes it
+- **THEN** today's card shows "Day complete · 1 done", and the next occurrence is on the card of 2026-12-22
+
+#### Scenario: Shelved task
+- **GIVEN** today is 2026-12-21, with `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b 📅 2026-12-21 [shelved::yes]`
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Subtasks do not count
+- **GIVEN** today is 2026-12-21 and the only task on today is the completed task `a` with two completed subtasks
+- **THEN** today's card shows "Day complete · 1 done"
+
+#### Scenario: Filters do not complete the day
+- **GIVEN** today is 2026-12-21, with `- [x] a #work 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b #home 📅 2026-12-21`
+- **WHEN** the user filters by `#work`
+- **THEN** the progress bar reads `1/1 (100%)` and today's card does not show "Day complete"
+
+#### Scenario: Chosen context does not complete the day
+- **GIVEN** today is 2026-12-21, the context `Work` with the tag `work`, with `- [x] a #work 📅 2026-12-21 ✅ 2026-12-21` and `- [ ] b #home 📅 2026-12-21`
+- **WHEN** the user chooses `Work`
+- **THEN** today's card does not show "Day complete"
+
+#### Scenario: Hide completed
+- **GIVEN** today is complete with 3 completed tasks and "Hide completed" is on
+- **THEN** today's card shows "Day complete · 3 done" in place of the hint for a card without tasks
+
+#### Scenario: New task after the day is complete
+- **GIVEN** today's card shows "Day complete · 2 done"
+- **WHEN** the user adds an open task dated today
+- **THEN** the line is no longer shown
+- **WHEN** the user completes that task
+- **THEN** the line reads "Day complete · 3 done" and the check mark is not drawn again
+
+#### Scenario: Opening the view on a complete day
+- **GIVEN** today is complete
+- **WHEN** the user opens the Shixu view on "My day"
+- **THEN** the line is shown with its check mark, without the drawing
+
+#### Scenario: Reduced motion
+- **GIVEN** the system asks for reduced motion
+- **WHEN** the user completes the last open task of today
+- **THEN** the line appears with its check mark, without the drawing
+
+#### Scenario: Only today's card
+- **GIVEN** today is 2026-12-21 and "My day" shows 3 days, where the only task of 2026-12-22 is completed
+- **THEN** the card of 2026-12-22 does not show "Day complete"
+
+#### Scenario: Today as the second card
+- **GIVEN** today is complete and the user clicked ‹ once in "My day"
+- **THEN** the second card, today's, shows the line and the first card does not
+
+#### Scenario: Next day
+- **GIVEN** today's card shows "Day complete · 2 done" on 2026-12-21
+- **WHEN** the date changes to 2026-12-22
+- **THEN** within a minute the card of 2026-12-22 is today's card and shows the line only if that day is complete
+
+#### Scenario: Phone
+- **GIVEN** today is complete and the view is 400 pixels wide
+- **THEN** today's card shows the line as on the desktop, and the header is unchanged
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese and today is complete with 7 completed tasks
+- **THEN** the line reads "今日已完成 · 共 7 项"
+
+#### Scenario: Setting off
+- **GIVEN** 'Show "Day complete"' is off and today is complete
+- **THEN** today's card does not show the line
+
+### Requirement: Days off
+
+With a tag set under "Day-off tag" (see settings, "Streak settings"), a top-level task that has
+exactly that tag, is open or completed and has a date SHALL be a day-off task, and every day it
+appears on by its dates (see "Tasks on a day") SHALL be a day off. A day-off task SHALL be shown as
+a row on those days like any task. It SHALL NOT count in the number of open tasks of a day card, in
+the day progress or in "Day complete". Without a tag set, no task SHALL be a day-off task.
+
+#### Scenario: Vacation
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`
+- **THEN** December 24 to 31 are days off, and the task is shown as a row on each of their cards
+
+#### Scenario: Single day off
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Sick #off 📅 2026-12-16`
+- **THEN** December 16 is a day off
+
+#### Scenario: Not counted in the card
+- **GIVEN** today is 2026-12-21, the day-off tag is `off`, with `- [ ] Holiday #off 📅 2026-12-21` and `- [x] a 📅 2026-12-21 ✅ 2026-12-21`
+- **THEN** today's card shows the open number 0, the progress bar reads `1/1 (100%)` and "Day complete · 1 done" is shown above the row of `Holiday`
+
+#### Scenario: Failed day-off task
+- **GIVEN** the day-off tag is `off` and the task `- [-] Vacation #off 📅 2026-12-16 ❌ 2026-12-10`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Subtask with the tag
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Plan 📅 2026-12-16` with the subtask `- [ ] rest #off`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Sub-tag does not match
+- **GIVEN** the day-off tag is `off` and the task `- [ ] a #off/later 📅 2026-12-16`
+- **THEN** December 16 is not a day off
+
+#### Scenario: Undated task with the tag
+- **GIVEN** the day-off tag is `off` and the task `- [ ] Someday #off`
+- **THEN** no day is a day off because of it
+
+#### Scenario: No tag set
+- **GIVEN** "Day-off tag" is empty and the task `- [ ] Vacation #off 📅 2026-12-16`
+- **THEN** December 16 is not a day off and the task counts like any other
+
+### Requirement: Streak at risk
+
+With the setting "Remind me in the evening when a streak is at risk" on, the card of today in "My
+day" SHALL show the line "N-day streak · complete a task today to keep it" at the top of its body
+while all of these hold: the local time is 18:00 or later; the streak (see statistics-and-reports,
+"Streak and open tasks cards") is N days with N at least 3; no top-level task was completed today;
+and a day without a completion would end the streak, that is, today is not a rest day or a day off
+and is not bridged by "Allow one missed day a week". The streak of the line SHALL count all tasks,
+whatever search, filter or context is chosen. The line SHALL appear within a minute of 18:00 while
+the view is open and SHALL go when a task is completed. No notice SHALL be shown.
+
+#### Scenario: Evening without a completion
+- **GIVEN** it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card shows "3-day streak · complete a task today to keep it"
+
+#### Scenario: Before the evening
+- **GIVEN** it is Thursday 2026-12-17 at 17:30, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+- **WHEN** the time reaches 18:00 with "My day" open
+- **THEN** within a minute the line is shown
+
+#### Scenario: Completing a task
+- **GIVEN** today's card shows the streak line
+- **WHEN** the user completes a task
+- **THEN** the line is no longer shown
+
+#### Scenario: Short streak
+- **GIVEN** it is Thursday 2026-12-17 at 19:00, tasks were completed on December 15 and 16 only
+- **THEN** today's card does not show the line
+
+#### Scenario: Rest day
+- **GIVEN** "Rest days" has Saturday and Sunday, it is Saturday 2026-12-19 at 19:00, tasks were completed on December 16, 17 and 18 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Day off
+- **GIVEN** the day-off tag is `off`, the task `- [ ] Sick #off 📅 2026-12-17`, it is 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Missed day still available
+- **GIVEN** "Allow one missed day a week" is on, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+#### Scenario: Missed day already used
+- **GIVEN** "Allow one missed day a week" is on, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 11, 12, 13, 14 and 16, none on December 15 and none today
+- **THEN** today's card shows "5-day streak · complete a task today to keep it"
+
+#### Scenario: Chosen context
+- **GIVEN** the context `Work` with the tag `work` is chosen, it is Thursday 2026-12-17 at 19:00, and `#home` tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card shows "3-day streak · complete a task today to keep it"
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** the line reads "已连续 3 天 · 今天完成一项即可延续"
+
+#### Scenario: Reminder off
+- **GIVEN** "Remind me in the evening when a streak is at risk" is off, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **THEN** today's card does not show the line
+
+### Requirement: Daily goal ring
+
+With "Daily goal" set to N tasks a day (see settings, "Daily goal setting"), the header of today's
+card in "My day" SHALL show a ring next to the number of open tasks. The ring SHALL be filled by the
+share of N that the top-level tasks completed today make up, whatever their dates, and SHALL be
+closed with a check mark from N completions on, looking the same for any larger number. Its tooltip
+and accessible label SHALL read "Daily goal: D of N done" below the goal and "Daily goal reached"
+from it on. Subtasks and day-off tasks (see "Days off") SHALL NOT count. The ring SHALL NOT depend
+on the search, the tag and list filters or the chosen context. Other day cards SHALL NOT show a
+ring, and reaching the goal SHALL NOT show a notice. With "Daily goal" off, no ring SHALL be shown.
+
+#### Scenario: Below the goal
+- **GIVEN** today is 2026-12-21, the daily goal is 5 and 3 tasks were completed today
+- **THEN** today's card header shows a ring filled to three fifths with the tooltip "Daily goal: 3 of 5 done"
+
+#### Scenario: Goal reached
+- **GIVEN** today is 2026-12-21, the daily goal is 5 and 4 tasks were completed today
+- **WHEN** the user completes another task
+- **THEN** the ring is closed with a check mark and its tooltip reads "Daily goal reached"
+
+#### Scenario: Beyond the goal
+- **GIVEN** the daily goal is 5 and 8 tasks were completed today
+- **THEN** the ring looks as it does for 5 and its tooltip reads "Daily goal reached"
+
+#### Scenario: Nothing completed yet
+- **GIVEN** the daily goal is 3 and nothing was completed today
+- **THEN** the ring is empty with the tooltip "Daily goal: 0 of 3 done"
+
+#### Scenario: Task of another day completed today
+- **GIVEN** today is 2026-12-21 and the daily goal is 1
+- **WHEN** the user completes `- [ ] a 📅 2026-12-23`
+- **THEN** the ring of today's card is closed
+
+#### Scenario: Reopening a task
+- **GIVEN** the daily goal is 2 and 2 tasks were completed today
+- **WHEN** the user reopens one of them
+- **THEN** the ring is half filled with the tooltip "Daily goal: 1 of 2 done"
+
+#### Scenario: Subtasks do not count
+- **GIVEN** the daily goal is 3 and today the user completed one task with two completed subtasks
+- **THEN** the tooltip reads "Daily goal: 1 of 3 done"
+
+#### Scenario: Filters do not change the ring
+- **GIVEN** the daily goal is 3, and today `a #work`, `b #home` and `c #home` were completed
+- **WHEN** the user filters by `#work`, or chooses a context with the tag `work`
+- **THEN** the ring is closed
+
+#### Scenario: Only today's card
+- **GIVEN** the daily goal is 3 and "My day" shows 3 days
+- **THEN** only today's card shows a ring
+
+#### Scenario: Phone
+- **GIVEN** the daily goal is 3 and the view is 400 pixels wide
+- **THEN** the ring is shown in today's card header as on the desktop, and the phone header is unchanged
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese, the daily goal is 5 and 3 tasks were completed today
+- **THEN** the tooltip reads "每日目标：已完成 3/5 项", and "已达成每日目标" once 5 are completed
+
+#### Scenario: Goal off
+- **GIVEN** "Daily goal" is "Off"
+- **THEN** no day card shows a ring
+
+### Requirement: Goal days in the heatmap
+
+With "Daily goal" set to N tasks a day, a day of the "My month" calendar whose number of completed
+tasks, as the heatmap counts them, is at least N SHALL carry a marker in addition to its shading,
+the same for any such number; its tooltip SHALL end with "· goal reached"; and the legend SHALL
+explain the marker as "Goal reached". Completed day-off tasks SHALL NOT count toward N. The shading
+levels SHALL stay as in "My month heatmap". Days SHALL be judged by the goal as it is set now. With
+"Daily goal" off, the calendar, its tooltips and its legend SHALL be as without this requirement.
+
+#### Scenario: Goal day
+- **GIVEN** the daily goal is 3, and 3 tasks were completed on December 3 and 2 on December 4
+- **THEN** December 3 is shown at level 3 with a marker and the tooltip "2026-12-03: 3 done, 0 open · goal reached", and December 4 at level 2 without a marker
+
+#### Scenario: Same marker beyond the goal
+- **GIVEN** the daily goal is 3, and 3 tasks were completed on December 3 and 12 on December 5
+- **THEN** December 3 and December 5 carry the same marker
+
+#### Scenario: Legend
+- **GIVEN** the daily goal is 3
+- **THEN** the legend shows the marker with "Goal reached" next to "Less" … "More"
+
+#### Scenario: Changing the goal
+- **GIVEN** the daily goal is 3 and 3 tasks were completed on December 3
+- **WHEN** the user sets "Daily goal" to 5
+- **THEN** December 3 no longer carries a marker
+
+#### Scenario: Chosen context
+- **GIVEN** the daily goal is 2, the context `Work` with the tag `work`, and on December 3 one `#work` task and one `#home` task were completed
+- **WHEN** the user chooses `Work`
+- **THEN** December 3 is shown at level 1 without a marker
+
+#### Scenario: Chinese interface
+- **GIVEN** the interface is Chinese and the daily goal is 3
+- **THEN** the legend names the marker "达成目标"
+
+#### Scenario: Goal off
+- **GIVEN** "Daily goal" is "Off" and 3 tasks were completed on December 3
+- **THEN** December 3 has no marker, its tooltip reads "2026-12-03: 3 done, 0 open" and the legend has no marker entry

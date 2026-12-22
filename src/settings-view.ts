@@ -23,7 +23,11 @@ import {
   FocusNumberKey,
   CHINESE_FOCUS_LOG_FILE,
   LEGACY_DEFAULT_FOLDERS,
+  MAX_DAILY_GOAL,
+  toDailyGoal,
+  toRestDays,
 } from "./settings";
+import { isValidTag } from "./tags";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
 import { GroupingRule, parseGroupMatch } from "./grouping";
 import { FolderSuggest } from "./view/suggest/folder";
@@ -111,6 +115,10 @@ export class ShixuSettingTab extends PluginSettingTab {
     // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
     batchSelectionScope: () => this.plugin.store.trigger("update"),
     focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
+    showDayComplete: () => this.plugin.store.trigger("update"),
+    allowMissedDay: () => this.plugin.store.trigger("update"),
+    streakReminder: () => this.plugin.store.trigger("update"),
+    dailyGoal: () => this.plugin.store.trigger("update"),
   };
 
   getControlValue(key: string): unknown {
@@ -127,6 +135,8 @@ export class ShixuSettingTab extends PluginSettingTab {
         return s.storeListAppearanceInFrontmatter === true;
       case "listFiguresInFrontmatter":
         return s.listFiguresInFrontmatter === true;
+      case "dailyGoal":
+        return String(toDailyGoal(s.dailyGoal));
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -149,6 +159,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.refresh();
       return;
     }
+    if (key === "dailyGoal") value = toDailyGoal(Number(value));
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
     if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
@@ -331,6 +342,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         ],
       },
       this.customizationDefinitions(),
+      this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       this.todayDefinitions(),
       this.fieldDefinitions(),
@@ -887,6 +899,119 @@ export class ShixuSettingTab extends PluginSettingTab {
     this.plugin.settings.focusLogFile = value;
     await this.plugin.saveSettings();
     await this.plugin.store.load();
+    this.plugin.store.trigger("update");
+  }
+
+  /**
+   * "Motivation": optional encouragement in the view ("Day complete", the streak's rest rules and evening reminder, the
+   * daily goal). Every change is saved at once and shown in an open view; no list file is rewritten.
+   */
+  // @tg: implements:: [[openspec:settings#Motivation settings]]
+  // @tg: implements:: [[openspec:settings#Streak settings]]
+  // @tg: implements:: [[openspec:settings#Daily goal setting]]
+  private motivationDefinitions(): SettingDefinitionGroup {
+    const weekdays = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
+    const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
+    return {
+      type: "group",
+      heading: tr("settings.motivation"),
+      items: [
+        groupDescription(tr("settings.motivationDesc")),
+        {
+          name: tr("settings.showDayComplete"),
+          desc: tr("settings.showDayCompleteDesc"),
+          control: { type: "toggle", key: "showDayComplete" },
+        },
+        {
+          name: tr("settings.dailyGoal"),
+          desc: tr("settings.dailyGoalDesc"),
+          control: {
+            type: "dropdown",
+            key: "dailyGoal",
+            defaultValue: "0",
+            options: {
+              "0": tr("settings.dailyGoalOff"),
+              ...Object.fromEntries(Array.from({ length: MAX_DAILY_GOAL }, (_, i) => [String(i + 1), tr("settings.dailyGoalCount", { count: i + 1 })])),
+            },
+          },
+        },
+        {
+          id: "restDays",
+          name: tr("settings.restDays"),
+          desc: tr("settings.restDaysDesc"),
+          // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
+          render: (setting) => {
+            setting.setClass("sx-rest-days");
+            weekdays.forEach((name, i) => {
+              const day = (i + 1) % 7;
+              setting.controlEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+              setting.addToggle((toggle) => {
+                toggle
+                  .setValue((this.plugin.settings.restDays || []).includes(day))
+                  .setTooltip(name)
+                  .onChange((on) => void this.setRestDay(day, on));
+              });
+            });
+          },
+        },
+        {
+          name: tr("settings.allowMissedDay"),
+          desc: tr("settings.allowMissedDayDesc"),
+          control: { type: "toggle", key: "allowMissedDay" },
+        },
+        {
+          id: "dayOffTag",
+          name: tr("settings.dayOffTag"),
+          desc: trHtml("settings.dayOffTagDesc"),
+          render: (setting) =>
+            void setting.addText((text) => {
+              text.setValue(this.plugin.settings.dayOffTag);
+              text.inputEl.addEventListener("change", () => void this.commitDayOffTag(text.inputEl));
+              new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+                multi: false,
+                parents: true,
+                onPick: (tag) => {
+                  text.setValue(tag);
+                  void this.commitDayOffTag(text.inputEl);
+                },
+              });
+            }),
+        },
+        {
+          name: tr("settings.streakReminder"),
+          desc: tr("settings.streakReminderDesc"),
+          control: { type: "toggle", key: "streakReminder" },
+        },
+      ],
+    };
+  }
+
+  /** Turn a weekday (0 = Sunday) on or off under "Rest days" */
+  // @tg: implements:: [[openspec:settings#Streak settings]]
+  private async setRestDay(day: number, on: boolean) {
+    const set = new Set(this.plugin.settings.restDays || []);
+    if (on) set.add(day);
+    else set.delete(day);
+    this.plugin.settings.restDays = toRestDays([...set]);
+    await this.plugin.saveSettings();
+    this.plugin.store.trigger("update");
+  }
+
+  /** Save the day-off tag typed or picked (with or without `#`, saved without); a value that is not a tag is refused */
+  // @tg: implements:: [[openspec:settings#Streak settings]]
+  private async commitDayOffTag(input: HTMLInputElement) {
+    const s = this.plugin.settings;
+    const value = input.value.trim().replace(/^#/, "");
+    const show = (tag: string) => (input.value = tag);
+    if (value && !isValidTag(value)) {
+      new Notice(tr("settings.dayOffTagInvalid"));
+      show(s.dayOffTag);
+      return;
+    }
+    show(value);
+    if (value === s.dayOffTag) return;
+    s.dayOffTag = value;
+    await this.plugin.saveSettings();
     this.plugin.store.trigger("update");
   }
 

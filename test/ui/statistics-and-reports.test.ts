@@ -1469,3 +1469,199 @@ describe("statistics and reports", () => {
     });
   });
 });
+
+describe("statistics and reports: streak care and daily goal", () => {
+  const WEEKEND = [6, 0];
+  /** One task completed on each of the given days of December 2026 */
+  const onDays = (...days: number[]) => days.map((d, i) => `- [x] c${i} ✅ 2026-12-${String(d).padStart(2, "0")}`).join("\n");
+  /** `n` tasks completed on each given day of December 2026, e.g. `perDay({ 14: 1, 15: 3 })` */
+  const perDay = (counts: Record<number, number>) =>
+    Object.entries(counts)
+      .flatMap(([d, n]) => done(n, `2026-12-${d.padStart(2, "0")}`, `d${d}-`))
+      .join("\n");
+  const at = (date: string) => ({ now: `${date}T10:00` });
+  const records = (h: Harness) => text(h.$(".sx-stats-records"));
+  const WORK = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+
+  describe("streak card", () => {
+    // @tg: verifies:: [[openspec:statistics-and-reports#Streak and open tasks cards#Long streak]]
+    it("counts a streak of 400 days", async () => {
+      const md = Array.from({ length: 400 }, (_, i) => {
+        const d = new Date(2026, 11, 18 - i);
+        const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        return `- [x] t${i} ✅ ${ds}`;
+      }).join("\n");
+      const h = await setup({ ...FRI, files: { Home: md }, settings: STATS });
+      expect(kpiVal(h, "Streak")).toBe("400 days");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Streak and open tasks cards#Resting today]]
+    it("reads \"Resting today\" on a rest day without a completion", async () => {
+      const h = await setup({ ...at("2026-12-19"), files: { Home: onDays(17, 18) }, settings: { ...STATS, restDays: WEEKEND } });
+      expect(kpiVal(h, "Streak")).toBe("2 days");
+      expect(kpiSub(h, "Streak")).toBe("Resting today");
+    });
+
+    it("reads \"Resting today\" on a day off without a completion", async () => {
+      const h = await setup({ ...at("2026-12-16"), files: { Home: `${onDays(14, 15)}\n- [ ] Sick #off 📅 2026-12-16` }, settings: { ...STATS, dayOffTag: "off" } });
+      expect(kpiSub(h, "Streak")).toBe("Resting today");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Streak and open tasks cards#Bridged day named]]
+    it("names this week's bridged day", async () => {
+      const h = await setup({ ...FRI, files: { Home: onDays(14, 15, 17, 18) }, settings: { ...STATS, allowMissedDay: true } });
+      expect(kpiVal(h, "Streak")).toBe("4 days");
+      expect(kpiSub(h, "Streak")).toBe("1 day bridged this week");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Streak and open tasks cards#Chinese texts]]
+    it("reads 今天休息 in Chinese", async () => {
+      const h = await setup({ ...at("2026-12-19"), files: { Home: onDays(18) }, lang: "zh", settings: { ...STATS, restDays: [6] } });
+      expect(text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-sub"))).toBe("今天休息");
+    });
+  });
+
+  describe("rest in the streak", () => {
+    it.each([
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Weekend skipped]]
+      ["skips the weekend", "2026-12-21", onDays(17, 18, 21), { restDays: WEEKEND }, "3 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Completion on a rest day]]
+      ["counts a completion on a rest day", "2026-12-21", onDays(18, 19), { restDays: WEEKEND }, "2 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#One missed day]]
+      ["bridges one missed day", "2026-12-18", onDays(14, 15, 17, 18), { allowMissedDay: true }, "4 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Two missed days in a week]]
+      ["ends at a second missed day in a week", "2026-12-18", onDays(14, 17, 18), { allowMissedDay: true }, "2 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Missed days in two weeks]]
+      ["bridges a missed day in each of two weeks", "2026-12-22", onDays(17, 19, 20, 22), { allowMissedDay: true }, "4 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Toggle off]]
+      ["bridges nothing with the toggle off", "2026-12-18", onDays(14, 15, 17, 18), {}, "2 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Vacation]]
+      ["skips the days of a vacation", "2026-12-18", `${onDays(14, 17, 18)}\n- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16`, { dayOffTag: "off" }, "3 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Completed day-off task is not a completion]]
+      ["does not count a completed day-off task", "2026-12-18", "- [x] Sick #off 📅 2026-12-18 ✅ 2026-12-18", { dayOffTag: "off" }, "0 days"],
+      // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Every day is a rest day]]
+      ["ends at the earliest completion when every day is a rest day", "2026-12-18", onDays(1, 10), { restDays: [0, 1, 2, 3, 4, 5, 6] }, "2 days"],
+    ])("%s", async (_, date, md, settings, expected) => {
+      const h = await setup({ ...at(date), files: { Home: md }, settings: { ...STATS, autoPostpone: false, ...settings } });
+      expect(kpiVal(h, "Streak")).toBe(expected);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Rest in the streak#Changing the rest days]]
+    it("follows a change of the rest days, also for past days", async () => {
+      const h = await setup({ ...at("2026-12-21"), files: { Home: onDays(17, 18, 21) }, settings: STATS });
+      expect(kpiVal(h, "Streak")).toBe("1 day");
+      h.settings.restDays = WEEKEND;
+      h.store.trigger("update");
+      await settle();
+      expect(kpiVal(h, "Streak")).toBe("3 days");
+    });
+  });
+
+  describe("personal records", () => {
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Records]]
+    it("shows the longest streak and the best day", async () => {
+      const nov = Array.from({ length: 21 }, (_, i) => `- [x] n${i} ✅ 2026-11-${String(2 + i).padStart(2, "0")}`);
+      const h = await setup({ ...FRI, files: { Home: lines(nov, done(8, "2026-11-10", "x"), done(1, "2026-12-18", "y")) }, settings: STATS });
+      expect(records(h)).toBe("Longest streak: 21 days · Best day: 9");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Current streak is the longest]]
+    it("counts the current streak", async () => {
+      const h = await setup({ ...FRI, files: { Home: onDays(16, 17, 18) }, settings: STATS });
+      expect(records(h)).toBe("Longest streak: 3 days · Best day: 1");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Records with rest days]]
+    it("follows the rest days", async () => {
+      const h = await setup({ ...FRI, files: { Home: onDays(7, 8, 9, 10, 11, 14, 15, 16, 17, 18) }, settings: { ...STATS, restDays: WEEKEND } });
+      expect(records(h).startsWith("Longest streak: 10 days")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Nothing completed]]
+    it("is not shown while nothing was ever completed", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: STATS });
+      expect(h.$(".sx-stats-records")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Records in a context]]
+    it("follows the chosen context", async () => {
+      const md = lines(done(2, "2026-12-10", "w").map((l) => `${l} #work`), done(5, "2026-12-10", "h").map((l) => `${l} #home`));
+      const h = await setup({ ...FRI, files: { Home: md }, settings: { ...STATS, contexts: [WORK], activeContext: "Work" } });
+      expect(records(h)).toBe("Longest streak: 1 day · Best day: 2");
+    });
+
+    it("does not count completed day-off tasks", async () => {
+      const h = await setup({ ...FRI, files: { Home: `${onDays(18)}\n- [x] Sick #off 📅 2026-12-17 ✅ 2026-12-17\n- [x] Rest #off 📅 2026-12-18 ✅ 2026-12-18` }, settings: { ...STATS, dayOffTag: "off" } });
+      expect(records(h)).toBe("Longest streak: 1 day · Best day: 1");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Chinese interface]]
+    it("reads 最长连续 21 天 · 单日最多 9 项 in Chinese", async () => {
+      const nov = Array.from({ length: 21 }, (_, i) => `- [x] n${i} ✅ 2026-11-${String(2 + i).padStart(2, "0")}`);
+      const h = await setup({ ...FRI, files: { Home: lines(nov, done(8, "2026-11-10", "x")) }, lang: "zh", settings: STATS });
+      expect(records(h)).toBe("最长连续 21 天 · 单日最多 9 项");
+    });
+  });
+
+  describe("goal streak", () => {
+    const streakSub = (h: Harness) => text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-sub"));
+    const streakVal = (h: Harness) => text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-val"));
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Both figures]]
+    it("shows the streak and the goal streak", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 14: 1, 15: 3, 16: 4, 17: 3, 18: 3 }) }, settings: { ...STATS, dailyGoal: 3 } });
+      expect(streakVal(h)).toBe("5 days");
+      expect(streakSub(h)).toBe("Goal reached 4 days in a row");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Today below the goal]]
+    it("does not end the goal streak on today while it is below the goal", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 16: 3, 17: 3, 18: 1 }) }, settings: { ...STATS, dailyGoal: 3 } });
+      expect(streakVal(h)).toBe("3 days");
+      expect(streakSub(h)).toBe("Goal reached 2 days in a row");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#No goal day]]
+    it("names the goal while no day reached it", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 17: 1, 18: 1 }) }, settings: { ...STATS, dailyGoal: 3 } });
+      expect(streakVal(h)).toBe("2 days");
+      expect(streakSub(h)).toBe("Goal: 3 tasks a day");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Rest days in the goal streak]]
+    it("skips rest days in the goal streak", async () => {
+      const h = await setup({ ...at("2026-12-21"), files: { Home: perDay({ 17: 2, 18: 2, 21: 2 }) }, settings: { ...STATS, dailyGoal: 2, restDays: WEEKEND } });
+      expect(streakSub(h)).toBe("Goal reached 3 days in a row");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Day below the goal ends the goal streak]]
+    it("ends the goal streak at a day below the goal", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 15: 2, 16: 1, 17: 2, 18: 2 }) }, settings: { ...STATS, dailyGoal: 2 } });
+      expect(streakVal(h)).toBe("4 days");
+      expect(streakSub(h)).toBe("Goal reached 2 days in a row");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Changing the goal]]
+    it("judges past days by the goal as it is set now", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 16: 2, 17: 2, 18: 2 }) }, settings: { ...STATS, dailyGoal: 2 } });
+      expect(streakSub(h)).toBe("Goal reached 3 days in a row");
+      h.settings.dailyGoal = 3;
+      h.store.trigger("update");
+      await settle();
+      expect(streakSub(h)).toBe("Goal: 3 tasks a day");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Chinese interface]]
+    it("reads 连续 4 天达成目标 in Chinese", async () => {
+      const h = await setup({ ...FRI, files: { Home: perDay({ 15: 3, 16: 3, 17: 3, 18: 3 }) }, lang: "zh", settings: { ...STATS, dailyGoal: 3 } });
+      expect(streakSub(h)).toBe("连续 4 天达成目标");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Goal off]]
+    it("shows the usual texts with the goal off", async () => {
+      const h = await setup({ ...FRI, files: { Home: onDays(16, 17, 18) }, settings: STATS });
+      expect(streakVal(h)).toBe("3 days");
+      expect(streakSub(h)).toBe("Keep up the steady pace");
+    });
+  });
+});

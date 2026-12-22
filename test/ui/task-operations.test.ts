@@ -531,6 +531,59 @@ describe("task operations", () => {
     });
   });
 
+  describe("automatic postponing with days off", () => {
+    const OFF = { dayOffTag: "off" };
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Day-off task keeps its date]]
+    it("leaves an open day-off task in the past unchanged", async () => {
+      const h = await setup({ files: { Home: "- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16" }, now: "2026-12-21T10:00", open: false, settings: OFF });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] Vacation #off 🛫 2026-12-15 📅 2026-12-16"]);
+      expect(h.notices).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Days off are not counted]]
+    it("does not count days off as postponed days", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-27" },
+        now: "2026-12-28T10:00",
+        open: false,
+        settings: OFF,
+      });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-28 [postponed::1]", "- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-27"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Date change during days off]]
+    it("adds nothing when the date changes during days off", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-19 [postponed::1]\n- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-27" },
+        now: "2026-12-19T23:59",
+        open: false,
+        settings: OFF,
+      });
+      await h.advance(61_000);
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-20 [postponed::1]");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Rest weekdays are counted]]
+    it("counts rest weekdays", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, now: "2026-12-21T10:00", open: false, settings: { restDays: [6, 0] } });
+      await settle();
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 [postponed::3]"]);
+    });
+
+    it("keeps a day-off task's date when all overdue tasks are postponed by hand", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-20" },
+        now: "2026-12-21T10:00",
+        settings: { ...OFF, autoPostpone: false },
+      });
+      expect(await h.store.postponeAllOverdue()).toBe(1);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 [postponed::3]", "- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-20"]);
+    });
+  });
+
   describe("moving tasks between lists", () => {
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a sidebar list]]
     it("moves a task dropped on a sidebar list to the end of that list's file", async () => {

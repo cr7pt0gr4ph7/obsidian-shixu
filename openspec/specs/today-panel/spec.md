@@ -101,7 +101,7 @@ search, the tag and list filters and the quick filters of the Shixu view SHALL N
 
 ### Requirement: Today panel progress
 
-Today's card in the panel SHALL show the progress bar of "My day" (planning-boards "Day progress"):
+Today's card in the panel SHALL show the progress bar of "My day" (planning-boards "Day progress bar"):
 `done/total (pct%)` of today's tasks with the same counting and tooltip. Clicking it (or Enter /
 Space on it) SHALL show or hide the list of today's completed and failed tasks; clicking one of them
 SHALL open its details (see "Task details from the panel"). Whether the list is shown SHALL be kept

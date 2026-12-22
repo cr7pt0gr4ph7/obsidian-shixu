@@ -4,7 +4,7 @@ import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays
 import { tr } from "./i18n";
 import { matchesChoice, validChoice } from "./contexts";
 import type { ShixuSettings, SortMode } from "./settings";
-import { smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
+import { isDayOffTask, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
 
 export interface DayRow {
   list: ListInfo;
@@ -12,17 +12,18 @@ export interface DayRow {
 }
 
 /**
- * All top-level tasks covering a given day (today additionally includes overdue open tasks), unaffected by search and
- * "hide completed". With `skipShelved` (My day, My week, the Today panel), shelved tasks are left out.
+ * All top-level tasks covering a given day (today additionally includes overdue open tasks, except day-off tasks of
+ * `dayOffTag`), unaffected by search and "hide completed". With `skipShelved` (My day, My week, the Today panel),
+ * shelved tasks are left out.
  */
 // @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
-export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolean, skipShelved = false): DayRow[] {
+export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolean, skipShelved = false, dayOffTag = ""): DayRow[] {
   const rows: DayRow[] = [];
   for (const l of lists) {
     for (const t of l.tasks) {
       if (skipShelved && t.shelved) continue;
       if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
-      else if (isToday && t.due && t.due < d && t.status === " ") rows.push({ list: l, task: t });
+      else if (isToday && t.due && t.due < d && t.status === " " && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
     }
   }
   return rows;
@@ -53,13 +54,43 @@ export interface DayProgress {
   pct: number;
 }
 
-/** The counts of a day's progress bar: completed tasks out of all tasks of the day, failed ones in the total */
-// @tg: implements:: [[openspec:planning-boards#Day progress]]
-export function dayProgress(rows: readonly DayRow[]): DayProgress {
-  const done = rows.filter((r) => r.task.status === "x").length;
-  const open = rows.filter((r) => r.task.status === " ").length;
-  const total = rows.length;
-  return { done, total, open, pct: total ? Math.round((done / total) * 100) : 0 };
+/** What a day's tasks amount to, without day-off tasks (markers of a free day, not work) */
+export interface DayCounts {
+  /** Completed tasks */
+  done: number;
+  /** Failed tasks */
+  failed: number;
+  /** Open tasks that end on the day or before it: they keep the day open */
+  openEnds: number;
+  /** Open multi-day tasks whose date is after the day: they don't keep the day open before their last day */
+  openContinues: number;
+}
+
+/** Counts of the rows of day `d` (see `DayCounts`); `dayOffTag` is the day-off tag of the settings */
+// @tg: implements:: [[openspec:planning-boards#Day progress bar]]
+// @tg: implements:: [[openspec:planning-boards#Days off]]
+export function dayCounts(rows: Iterable<{ task: TaskNode }>, d: string, dayOffTag: string): DayCounts {
+  const out: DayCounts = { done: 0, failed: 0, openEnds: 0, openContinues: 0 };
+  for (const { task: t } of rows) {
+    if (isDayOffTask(t, dayOffTag)) continue;
+    if (t.status === "x") out.done++;
+    else if (t.status === "-") out.failed++;
+    else if (t.startDate && t.due && t.due > d) out.openContinues++;
+    else out.openEnds++;
+  }
+  return out;
+}
+
+/**
+ * The counts of a day's progress bar: completed tasks out of the completed ones and the open ones that end on the day;
+ * failed tasks, open multi-day tasks that continue after the day and day-off tasks are left out. `open` is every open
+ * task of the day but the day-off tasks.
+ */
+// @tg: implements:: [[openspec:planning-boards#Day progress bar]]
+export function dayProgress(rows: readonly DayRow[], d: string, dayOffTag = ""): DayProgress {
+  const c = dayCounts(rows, d, dayOffTag);
+  const total = c.done + c.openEnds;
+  return { done: c.done, total, open: c.openEnds + c.openContinues, pct: total ? Math.round((c.done / total) * 100) : 0 };
 }
 
 /** The title of a day card: "Today · 12/21 Mon", "Tomorrow · …", "In 2 days · …" or just the date */
@@ -112,8 +143,9 @@ export interface TodaySummary {
 // @tg: implements:: [[openspec:status-bar#Overdue tasks in the status bar]]
 export function todaySummary(lists: readonly ListInfo[], settings: ShixuSettings, todayStr: string, now: string): TodaySummary {
   const inContext = contextFilter(settings);
-  const rows = rowsOnDay(lists, todayStr, true, true).filter((r) => inContext(r.task));
-  const progress = dayProgress(rows);
+  const dayOffTag = settings.dayOffTag || "";
+  const rows = rowsOnDay(lists, todayStr, true, true, dayOffTag).filter((r) => inContext(r.task));
+  const progress = dayProgress(rows, todayStr, dayOffTag);
   const timed = sortForDay(
     rows.filter((r) => r.task.status === " " && r.task.time && r.task.time >= now),
     sortModeOf(settings)
@@ -122,7 +154,7 @@ export function todaySummary(lists: readonly ListInfo[], settings: ShixuSettings
   for (const r of timed) if (!next || r.task.time! < next.time) next = { time: r.task.time!, title: linkText(r.task.title) };
   let overdue = 0;
   for (const l of lists) {
-    for (const t of l.tasks) if (t.status === " " && !t.shelved && t.due && t.due < todayStr && inContext(t)) overdue++;
+    for (const t of l.tasks) if (t.status === " " && !t.shelved && t.due && t.due < todayStr && inContext(t) && !isDayOffTask(t, dayOffTag)) overdue++;
   }
   return { progress, next, overdue, tooltip: progressTooltip(dayTitle(todayStr, todayStr), progress) };
 }

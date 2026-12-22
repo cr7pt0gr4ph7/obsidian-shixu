@@ -1044,7 +1044,7 @@ describe("settings", () => {
       expect(select.value).toBe("desktop");
       expect(h.settings.batchClickSelectsOnly).toBe("desktop");
       // between General and Markdown settings; help stays last
-      expect(t.headings().slice(0, 5)).toEqual(["General", "Customizations", "Task groups", "Today panel and status bar", "Markdown settings"]);
+      expect(t.headings().slice(0, 6)).toEqual(["General", "Customizations", "Motivation", "Task groups", "Today panel and status bar", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -1562,10 +1562,10 @@ describe("settings", () => {
         button: (label: string) => row.querySelector(`button[aria-label='${label}']`) as HTMLButtonElement,
       }));
 
-    it("comes right after Customizations", async () => {
+    it("comes after Customizations and Motivation", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(t.headings().slice(0, 3)).toEqual(["General", "Customizations", "Task groups"]);
+      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Motivation", "Task groups"]);
       // Without rules, the list says what a rule does above "Add group"
       expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
       expect(t.el.textContent).toContain("Add a header with the tasks it groups.");
@@ -1681,6 +1681,7 @@ describe("settings", () => {
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
         "group:Customizations",
+        "group:Motivation",
         "group:Task groups",
         "list:",
         "group:Today panel and status bar",
@@ -2096,6 +2097,195 @@ describe("settings", () => {
       } finally {
         Platform.isMobile = false;
       }
+    });
+  });
+});
+
+describe("settings: motivation", () => {
+  const SHOW = 'Show "Day complete"';
+  const REST = "Rest days";
+  const MISSED = "Allow one missed day a week";
+  const TAG = "Day-off tag";
+  const REMIND = "Remind me in the evening when a streak is at risk";
+  const GOAL = "Daily goal";
+  const MON = "2026-12-21T10:00";
+  const restToggles = (t: ReturnType<typeof settingsTab>) => [...t.setting(REST).querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  const streakVal = (h: Harness) => text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-val"));
+
+  describe("motivation settings", () => {
+    // @tg: verifies:: [[openspec:settings#Motivation settings#Motivation section]]
+    it("has a described Motivation section between Customizations and Markdown settings, with the toggle on", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
+      const t = settingsTab(h);
+      const heads = t.headings();
+      expect(heads.indexOf("Motivation")).toBe(heads.indexOf("Customizations") + 1);
+      expect(heads.indexOf("Motivation")).toBeLessThan(heads.indexOf("Markdown settings"));
+      const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Motivation")!;
+      expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
+      expect(section(t.el, "Motivation")).toEqual([SHOW, GOAL, REST, MISSED, TAG, REMIND]);
+      expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
+      expect(t.toggle(SHOW).checked).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Motivation settings#Turning the line off]]
+    it("hides the line in an open view and keeps the toggle off after a restart", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21" }, now: MON });
+      expect(text(h.$(".sx-day-complete"))).toBe("Day complete · 2 done");
+      const t = settingsTab(h);
+      await h.toggle(t.toggle(SHOW));
+      expect(h.$(".sx-day-complete")).toBeNull();
+      expect(h.saved.showDayComplete).toBe(false);
+      await h.restart();
+      expect(settingsTab(h).toggle(SHOW).checked).toBe(false);
+      expect(h.$(".sx-day-complete")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
+    it("names the section 激励 and the toggle 显示“今日已完成” in Chinese", async () => {
+      await withChinese({ files: { Home: "" } }, (h) => {
+        const t = settingsTab(h);
+        expect(t.headings()).toContain("激励");
+        expect(t.toggle("显示“今日已完成”")).not.toBeNull();
+      });
+    });
+  });
+
+  describe("streak settings", () => {
+    // @tg: verifies:: [[openspec:settings#Streak settings#Defaults]]
+    it("offers the streak settings with their defaults", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
+      const t = settingsTab(h);
+      const days = restToggles(t);
+      expect(days.map((d) => d.getAttribute("aria-label"))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+      expect(days.map((d) => d.checked)).toEqual([false, false, false, false, false, false, false]);
+      expect(t.toggle(MISSED).checked).toBe(false);
+      expect(t.input(TAG).value).toBe("");
+      expect(t.toggle(REMIND).checked).toBe(true);
+      for (const name of [REST, MISSED, TAG, REMIND]) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
+      expect(text(t.setting(REST).querySelector(".setting-item-description"))).toContain("also of past days");
+      expect(h.settings).toMatchObject({ restDays: [], allowMissedDay: false, dayOffTag: "", streakReminder: true });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Choose the weekend]]
+    it("updates an open Statistics board when the weekend is chosen, and keeps it after a restart", async () => {
+      const md = ["17", "18", "21"].map((d) => `- [x] t${d} ✅ 2026-12-${d}`).join("\n");
+      const h = await setup({ files: { Home: md }, now: MON, settings: { defaultSection: "stats" } });
+      expect(streakVal(h)).toBe("1 day");
+      const t = settingsTab(h);
+      await h.toggle(restToggles(t)[5]);
+      await h.toggle(restToggles(t)[6]);
+      expect(streakVal(h)).toBe("3 days");
+      expect(h.saved.restDays).toEqual([0, 6]);
+      await h.restart();
+      expect(restToggles(settingsTab(h)).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
+      expect(streakVal(h)).toBe("3 days");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Set the day-off tag]]
+    it("saves #off as off and makes the tagged task's day a day off", async () => {
+      const h = await setup({ files: { Home: "- [ ] Sick #off 📅 2026-12-16" } });
+      const t = settingsTab(h);
+      await h.change(t.input(TAG), "#off");
+      expect(h.saved.dayOffTag).toBe("off");
+      expect(t.input(TAG).value).toBe("off");
+      expect([...h.store.dayOffDates()]).toEqual(["2026-12-16"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Invalid tag]]
+    it("refuses a value that is not a tag", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { dayOffTag: "off" } });
+      const t = settingsTab(h);
+      await h.change(t.input(TAG), "day off!");
+      expect(h.notices.at(-1)).toBe("This is not a tag: use letters, digits, _, - or /, without spaces");
+      expect(t.input(TAG).value).toBe("off");
+      expect(h.settings.dayOffTag).toBe("off");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Clear the tag]]
+    it("has no days off once the tag is cleared, and leaves the file unchanged", async () => {
+      const h = await setup({ files: { Home: "- [ ] Sick #off 📅 2026-12-16" }, settings: { dayOffTag: "off" } });
+      const before = h.file("Home");
+      expect([...h.store.dayOffDates()]).toEqual(["2026-12-16"]);
+      const t = settingsTab(h);
+      await h.change(t.input(TAG), "");
+      expect(h.saved.dayOffTag).toBe("");
+      expect([...h.store.dayOffDates()]).toEqual([]);
+      expect(h.file("Home")).toBe(before);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Tag suggestions]]
+    it("suggests the tags of the tasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #off\n- [ ] b #work" } });
+      const t = settingsTab(h);
+      await h.type(t.input(TAG), "o");
+      const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")].map(text);
+      expect(items[0]).toBe("#off");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Streak settings#Chinese interface]]
+    it("names the streak settings in Chinese", async () => {
+      await withChinese({ files: { Home: "" } }, (h) => {
+        const t = settingsTab(h);
+        for (const name of ["休息日", "每周允许中断一天", "休息日标签", "傍晚提醒连续记录即将中断"]) expect(t.setting(name)).not.toBeNull();
+      });
+    });
+  });
+
+  describe("daily goal setting", () => {
+    // @tg: verifies:: [[openspec:settings#Daily goal setting#Off by default]]
+    it("is off by default, with a description", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
+      const t = settingsTab(h);
+      const select = t.select(GOAL);
+      expect(select.value).toBe("0");
+      expect([...select.options].map((o) => o.text)).toEqual(["Off", "1 task a day", ...Array.from({ length: 9 }, (_, i) => `${i + 2} tasks a day`)]);
+      expect(text(t.setting(GOAL).querySelector(".setting-item-description"))).toContain("past days follow the goal");
+      expect(h.settings.dailyGoal).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Daily goal setting#Set a goal]]
+    it("shows the ring in an open view and keeps the goal after a restart", async () => {
+      const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-21" }, now: MON });
+      expect(h.$(".sx-goal-ring")).toBeNull();
+      const t = settingsTab(h);
+      await h.change(t.select(GOAL), "3");
+      expect(h.$(".sx-goal-ring")!.getAttribute("aria-label")).toBe("Daily goal: 1 of 3 done");
+      expect(h.saved.dailyGoal).toBe(3);
+      await h.restart();
+      expect(settingsTab(h).select(GOAL).value).toBe("3");
+      expect(h.$(".sx-goal-ring")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:settings#Daily goal setting#Turn the goal off]]
+    it("removes the ring, the heatmap markers and the goal streak line when set to Off", async () => {
+      const md = Array.from({ length: 3 }, (_, i) => `- [x] t${i} ✅ 2026-12-21`).join("\n");
+      const h = await setup({ files: { Home: md }, now: MON, settings: { dailyGoal: 3 } });
+      expect(h.$(".sx-goal-ring")).not.toBeNull();
+      const t = settingsTab(h);
+      await h.change(t.select(GOAL), "0");
+      expect(h.settings.dailyGoal).toBe(0);
+      expect(h.$(".sx-goal-ring")).toBeNull();
+      await h.click(h.railItem("My month"));
+      expect(h.$(".sx-hm-goal-dot")).toBeNull();
+      await h.click(h.railItem("Statistics"));
+      expect(text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-sub"))).toBe("Keep up the steady pace");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Daily goal setting#Unreadable saved value]]
+    it.each([50, "many", 2.5])("reads the saved value %s as Off", async (value) => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, dailyGoal: value } });
+      expect(h.settings.dailyGoal).toBe(0);
+      expect(settingsTab(h).select(GOAL).value).toBe("0");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Daily goal setting#Chinese interface]]
+    it("names the setting and its choices in Chinese", async () => {
+      await withChinese({ files: { Home: "" } }, (h) => {
+        const options = [...settingsTab(h).select("每日目标").options].map((o) => o.text);
+        expect(options[0]).toBe("关闭");
+        expect(options[1]).toBe("每天完成 1 项");
+        expect(options.at(-1)).toBe("每天完成 10 项");
+      });
     });
   });
 });

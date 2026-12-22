@@ -6,11 +6,15 @@ import {
   changePeriodKind,
   comparisonRange,
   completionDay,
+  completionsByDay,
   computeStats,
   customPeriod,
+  longestStreak,
   periodContaining,
   periodLabel,
   shiftPeriod,
+  streakFrom,
+  type StreakRules,
 } from "../src/stats";
 import { setLang } from "../src/i18n";
 import { parseMarkdown, TaskStore } from "../src/store";
@@ -176,5 +180,49 @@ describe("buildYearReviewMarkdown", () => {
       "- **最佳一天**：2025-03-03（完成 1 项）",
       "- **最忙月份**：2025年3月（完成 2 项）",
     ]);
+  });
+});
+
+describe("streak helpers", () => {
+  const rules = (days: string[], extra: Partial<StreakRules> = {}): StreakRules => {
+    const set = new Set(days);
+    return { counts: (d) => set.has(d), isRest: () => false, bridge: false, earliest: [...days].sort()[0] ?? null, ...extra };
+  };
+
+  it("skips today while it does not count", () => {
+    expect(streakFrom("2026-12-18", rules(["2026-12-16", "2026-12-17"])).streak).toBe(2);
+  });
+
+  it("ends at the first day that neither counts nor rests", () => {
+    expect(streakFrom("2026-12-18", rules(["2026-12-14", "2026-12-16", "2026-12-17", "2026-12-18"])).streak).toBe(3);
+  });
+
+  it("bridges the missed day nearest to the start in each week and reports it", () => {
+    const r = streakFrom("2026-12-18", rules(["2026-12-14", "2026-12-15", "2026-12-17", "2026-12-18"], { bridge: true }));
+    expect(r).toEqual({ streak: 4, bridgedThisWeek: true, bridgeUsedThisWeek: true });
+  });
+
+  it("does not name a bridged day that no counting day precedes", () => {
+    const r = streakFrom("2026-12-18", rules(["2026-12-18"], { bridge: true, earliest: "2026-12-01" }));
+    expect(r).toEqual({ streak: 1, bridgedThisWeek: false, bridgeUsedThisWeek: true });
+  });
+
+  it("stops at the earliest counting day when every day rests", () => {
+    expect(streakFrom("2026-12-18", rules(["2026-12-01", "2026-12-10"], { isRest: () => true })).streak).toBe(2);
+  });
+
+  it("has no streak without counting days", () => {
+    expect(streakFrom("2026-12-18", rules([])).streak).toBe(0);
+  });
+
+  it("finds the longest streak among past runs", () => {
+    const days = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-20", "2026-12-18"];
+    expect(longestStreak(days, "2026-12-18", rules(days))).toBe(3);
+  });
+
+  it("counts completions per day without day-off tasks", () => {
+    const s = new TaskStore({} as never, () => ({ ...DEFAULT_SETTINGS, dayOffTag: "off" }));
+    s.lists = [{ name: "A", path: "T/A.md", frontmatter: "", preamble: "", tasks: parseMarkdown("- [x] a ✅ 2026-12-18\n- [x] b ✅ 2026-12-18\n  - [x] sub ✅ 2026-12-18\n- [x] Sick #off 📅 2026-12-18 ✅ 2026-12-18", "A:") }] as never;
+    expect([...completionsByDay(s)]).toEqual([["2026-12-18", 2]]);
   });
 });

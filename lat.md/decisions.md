@@ -3069,3 +3069,122 @@ A subtask has its own time fields. Its parent's row shows the parent's spent tim
 Statistics count a subtask's session for its top-level task's list without counting another task.
 
 - motivated_by:: [[decisions#Count top-level tasks in statistics]] {weight: primary}
+
+## A finished day is derived, not stored
+
+Whether today is complete is computed from the task lists on every render; whether the check mark of "Day complete" was drawn is kept in the view's memory for the current date only.
+
+The line is shown only for today: a past day's completeness cannot be derived, because with auto-postpone on, open tasks leave their day and every past day would look complete. The check mark is drawn when the day turns complete while "My day" is shown, not when the board opens on a complete day and not twice on one date; after a restart the line simply appears. See [[src/view/boards/days.ts#dayCompleteCount]].
+
+<option outcome="chosen">
+
+Derive the line from the files, remember the drawn check mark in memory.
+
+</option>
+
+<option outcome="rejected">
+
+Save "celebrated on 2026-12-21" in `data.json`: user history in the settings file, for no visible gain.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {note: "past days cannot be judged, so the line is only for today"}
+
+## Day progress leaves out what cannot be finished today
+
+The day progress bar's total leaves out failed tasks and open multi-day tasks whose date is after the day, so the bar reads 100% exactly when the day is complete (with no filter on).
+
+Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. The same counts decide "Day complete" ([[src/today.ts#dayCounts]]).
+
+<option outcome="rejected">
+
+Keep the old total and let the bar and "Day complete" disagree (`4/5` under "Day complete").
+
+</option>
+
+- motivated_by:: [[data-model#Task dates#Multi-day task]] {weight: primary}
+
+## Streak rest as a rule over days
+
+The streak skips rest days (chosen weekdays and days off) and, with "Allow one missed day a week", one further day without a completion per Monday-to-Sunday week. Nothing is stored: the same files and settings always give the same streak.
+
+Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[src/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
+
+<option outcome="chosen">
+
+A rule over the completion dates and the settings.
+
+</option>
+
+<option outcome="rejected">
+
+A "freeze" the user earns and spends: it needs stored state, turns rest into a currency and differs between devices until the settings sync.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+
+## Days off as tagged tasks
+
+A day off is marked by a dated top-level task with the day-off tag chosen in the settings, e.g. `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`. The tag is empty by default, so nothing changes until the user names one.
+
+Such a task is a marker, not work: it stays on its days, is not shown on today as overdue, is never moved by auto-postpone and does not count in a day's open number, the day progress, "Day complete" or the streak. The tag has no default per language, because [[decisions#Freeze defaults on first launch]] would freeze one into every vault, where it could match tasks tagged for another reason. See [[src/store.ts#isDayOffTask]].
+
+<option outcome="chosen">
+
+A tagged task line, visible and editable in the vault.
+
+</option>
+
+<option outcome="rejected">
+
+Dates saved in `data.json`, set from a day's menu: easier to enter, but the user's history outside Markdown, lost with the settings file.
+
+</option>
+
+<option outcome="rejected">
+
+A property in a note's frontmatter: no board shows it and no input writes it.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[constraints#Obsidian tag syntax]] {note: "the day-off tag must be a tag Obsidian recognizes"}
+
+## Days off are not postponed days
+
+When auto-postpone moves a task to today, it adds only the days from the task's date up to yesterday that are not days off. A task left open through a nine-day vacation comes back with one more postponed day, not ten.
+
+Rest weekdays still count: a task that slips over a weekend was not done on a day the user had dated it for. Moving a task by hand keeps counting calendar days ([[data-model#Postponed counter]]). The counter therefore no longer always equals the calendar days overdue, but only for users who set a day-off tag. See [[src/store.ts#postponedDays]].
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "narrows what the counter counts"}
+- motivated_by:: [[decisions#Days off as tagged tasks]]
+
+## Daily goal as a number of completions
+
+The daily goal is a number of top-level tasks completed on a day (1 to 10, off by default). It is the only kind of goal whose past can be read from the files: a day reached it when enough tasks carry its `✅` date.
+
+The goal is a threshold, not a score: the ring closes at the goal and shows nothing beyond it, and the heatmap marker is the same for 5 and for 15 completions. Past days follow the goal as it is set now; no history of the setting is kept. The interface calls it "Daily goal" / "每日目标", so a later feature for goals that tasks link to needs another word.
+
+<option outcome="chosen">
+
+A number of completed top-level tasks per day.
+
+</option>
+
+<option outcome="rejected">
+
+"Clear My day" or "all of today's important tasks": not derivable for past days, because auto-postpone moves open tasks to today; a history would have to be stored.
+
+</option>
+
+<option outcome="rejected">
+
+Store the goal with its start date, so past days keep the goal they had: stored history for a rarely needed distinction.
+
+</option>
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {note: "why clearing the day cannot be a goal with a history"}
+- motivated_by:: [[decisions#Count top-level tasks in statistics]] {note: "subtasks earn nothing toward the goal"}
