@@ -35,6 +35,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **WHEN** the user taps the search button
 - **THEN** the search box is shown
 
+#### Scenario: Search button in Memos
+- **GIVEN** "Memos" is shown and the view is 400 pixels wide
+- **WHEN** the user taps the search button
+- **THEN** the search box is shown and typing in it filters the memos
+
 #### Scenario: Backdrop closes the drawer
 - **GIVEN** the sidebar drawer is open on a phone
 - **WHEN** the user taps the backdrop

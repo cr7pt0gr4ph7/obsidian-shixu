@@ -5,7 +5,7 @@
 // width, and read computed styles.
 import { describe, expect, it } from "vitest";
 import { Menu } from "obsidian";
-import { css, Harness, setup, text } from "./harness";
+import { css, Harness, MEMOS, setup, text } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
@@ -51,6 +51,16 @@ describe("mobile", () => {
       expect(css(h.$(".sx-rail")!).position).toBe("absolute");
       expect(css(h.$(".sx-rail")!).transform).toBe("translateX(-105%)");
       expect(h.$(".sx-mobile-backdrop")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Phone layout#Search button in Memos]]
+    it("shows the search box of Memos after tapping its search button", async () => {
+      const h = await setup({ files: { Home: "", [`${MEMOS}/Plan.md`]: "x", [`${MEMOS}/Trip.md`]: "y" }, settings: { defaultSection: "memos" }, ...PHONE });
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(false);
+      await h.click(h.$(".sx-mobile-search-btn", h.header)!);
+      expect(shown(h.$(".sx-search-wrap", h.header))).toBe(true);
+      await h.type(h.$<HTMLInputElement>(".sx-search", h.header)!, "trip");
+      expect(h.$$(".sx-memo-title").map(text)).toEqual(["Trip"]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Phone layout#Search button]]

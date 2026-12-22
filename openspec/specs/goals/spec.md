@@ -475,7 +475,8 @@ show no time left.
 The card SHALL list the goal's open work items that are not repeating as task rows, ordered by date
 (earliest first, undated last), at first up to 3, with "Show N more" to show the rest and "Show
 fewer" to return. A row SHALL behave like on the boards: its circle completes it, a click opens the
-drawer (for a subtask, the drawer of its parent task), and it shows its date and its list.
+drawer (for a subtask, the drawer of its parent task), and it shows its date and its list. A right-click or
+long-press on a row, and its `⋯` button on hover or focus, SHALL open the task's menu, not the goal's.
 
 #### Scenario: Next three
 - **GIVEN** the goal `Ship v2` has the open work items `a 📅 2026-12-22`, `b 📅 2026-12-20`, `c` (undated), `d 📅 2026-12-21` and `e 📅 2027-01-05`
@@ -489,6 +490,18 @@ drawer (for a subtask, the drawer of its parent task), and it shows its date and
 - **GIVEN** the card of `Ship v2` reads "1 of 3 tasks" and lists the open task `b`
 - **WHEN** the user clicks the circle of `b`
 - **THEN** `b` is completed and the card reads "2 of 3 tasks"
+
+#### Scenario: Menu of a task row
+- **GIVEN** the card of `Ship v2` lists the open task `b`
+- **WHEN** the user right-clicks `b` or clicks its `⋯` button
+- **THEN** the task menu of `b` opens
+- **WHEN** the user right-clicks the card outside its task rows
+- **THEN** the goal menu opens
+
+#### Scenario: Long-press on a task row
+- **GIVEN** a touch device and the card of `Ship v2` listing the open task `b`
+- **WHEN** the user long-presses `b`
+- **THEN** only the task menu of `b` opens
 
 #### Scenario: Subtask as a work item
 - **GIVEN** the subtask `Write changelog` of the task `Release` is a work item of `Ship v2`

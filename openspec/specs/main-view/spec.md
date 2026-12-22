@@ -1007,7 +1007,7 @@ since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); t
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"

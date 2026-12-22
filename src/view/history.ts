@@ -41,8 +41,7 @@ export function purgeDeleted(ctx: ShixuViewContext, entry: DeletedEntry | null) 
 }
 
 /** The context menu of a row of "Recently deleted" */
-export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: MouseEvent) {
-  ev.preventDefault();
+export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: MouseEvent | { x: number; y: number }) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t("deleted.restore")).setIcon("undo-2").onClick(() => void restoreDeleted(ctx, entry)));
   menu.addItem((m) => {
@@ -52,7 +51,10 @@ export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: 
   });
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(t("deleted.deleteForever")).setIcon("trash-2").onClick(() => purgeDeleted(ctx, entry)));
-  menu.showAtMouseEvent(ev);
+  if ("pageX" in ev) {
+    ev.preventDefault();
+    menu.showAtMouseEvent(ev);
+  } else menu.showAtPosition(ev);
 }
 
 /** The empty message of "Recently deleted", naming the retention period */

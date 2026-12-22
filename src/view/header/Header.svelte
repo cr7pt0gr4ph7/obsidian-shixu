@@ -410,6 +410,14 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-search-btn"
+        class:is-on={ctx.mobileSearchOpen || !!ctx.memoQuery}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        onclick={toggleMobileSearch}
+        {@attach icon("search")}
+      ></button>
       <SearchBox value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->

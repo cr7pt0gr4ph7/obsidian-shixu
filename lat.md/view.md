@@ -185,7 +185,7 @@ The kept tasks of the [[data-model#Deleted tasks file]], grouped by day of delet
 
 A row shows the title, its date, its list in the list's color (plain when the list is gone), its number of subtasks, a subtask's parent and the days left.
 
-Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[src/view/history.ts]].
+Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` button, right-click or long-press) adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[src/view/history.ts]].
 
 - defines:: [[openspec:recently-deleted#Recently deleted section]]
 
