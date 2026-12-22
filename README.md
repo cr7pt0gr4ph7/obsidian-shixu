@@ -15,6 +15,8 @@ before any fix; only file paths were adjusted.
 
 The screenshots the reports name are in [`shots/`](shots/). They show made-up data.
 
+**[DECISIONS.md](DECISIONS.md) lists the product choices, split into resolved and remaining ones.**
+
 ## How to read them
 
 - Each finding is marked `clear` (one obviously right fix) or `decision` (a product choice with options).
@@ -31,4 +33,4 @@ The clear-cut findings were taken up in the stacked pull requests
 [#128](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/128),
 [#129](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/129) and
 [#130](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/130).
-The reports don't track the state of single findings: check the current code before working on one. Those marked `decision` are mostly still open.
+The reports don't track the state of single findings: check the current code before working on one. The state of those marked `decision` is in [DECISIONS.md](DECISIONS.md).

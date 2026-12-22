@@ -1,0 +1,143 @@
+# Product choices: resolved and remaining
+
+The findings marked `decision` in the reports, as answered by the maintainer on 2026-12-22. Nothing here is implemented yet.
+Findings already settled by pull requests #125 to #130 are left out. IDs lead to the reports: `DD` = [A](A-dragdrop.md),
+`B` = [B](B-actions.md), `C` = [C](C-boards.md), `D` = [D](D-settings-format.md), `U1`, `U2`, `U3` = [U1](U1-boards.md),
+[U2](U2-interactions.md), [U3](U3-narrow-sidebar.md).
+
+- [Resolved](#resolved): decided, ready to be specified
+- [For later](#for-later): wanted, but not now
+- [Remaining](#remaining): skipped ("ignore for now"), unanswered or not asked yet
+
+## Resolved
+
+### Dragging and notices
+
+| ID | Question | Decision |
+| --- | --- | --- |
+| DD-9 | PR 118: "Insert as top-level task" is shown where the drop does nothing or something else | Give the drop a matching effect where it has none. Hide the hint where no effect makes sense. See the [proposal](#proposal-for-dd-9) |
+| new | A task disappears from view through an action where the user wouldn't expect it, e.g. a drop while a filter hides it | New requirement: a short notice says that the task is hidden and why. Actions that are meant to remove it, such as deleting, need no extra notice |
+| DD-2, U2-04 | Dragging in "My favorites" reorders "My lists" | Dragging reorders the favorites themselves, lists and tags |
+| DD-5, U2-06, C-20 | "All day / no time" in Schedule takes no drops | Add the drop: sets the shown day, removes the time |
+| DD-6, U2-11, C-34 | The shelf card takes no drops | A drop shelves the task or selection. The card is not shown extra during a drag |
+| DD-8 | A subtask dropped on a day, quadrant or hour changes, but isn't visible there | The drop makes it a top-level task, so it appears where it was dropped |
+| DD-15, U2-21 | Places that refuse tasks | Accept them: sidebar tags (add the tag), goal cards (link), sidebar "My day" (today), Recurring columns (repeat rule), Waiting for cards (person) |
+| DD-12 | Moves without a notice | Dragging that switches the sort to "Manual" shows a notice. Not chosen: notices for drops on sections and columns, for "Today / Tomorrow" in the menu, and the task's name in "Deleted" |
+| U2-17 | The end of a kanban column outlines the whole column | Show the line where the task lands, as in list cards |
+| DD-14 | The timeline's day headings take no drops | Accept them: moves the task to that day and keeps its time |
+
+### Actions and menus
+
+| ID | Question | Decision |
+| --- | --- | --- |
+| B12 | A task becomes a subtask only by dragging | Add keys for indenting and dedenting a task |
+| B11 | Changing dates, tags and more of several tasks | A batch version of the task details dialog that changes dates, tags and other properties of all selected tasks |
+| B21, U1-21 | A list's own page has no list menu | `⋯` beside the title and right-click on it; on phones in the `⋯` menu |
+| B27 | "Follow up" is missing in the details | Add it next to "Answer received" |
+| C-29 | My week has no report button | Add "Report" for the week shown |
+| D-19, B27 | "New task" lacks estimate, waiting for, blockers and links | Recognize them in quick add instead, so the dialog stays small |
+| U2-23 | Memos have no menu | Add right-click, long press and `⋯` |
+| U2-25 | "Edit goal" can't rename | Add the name to the dialog |
+
+### Filters, search and API
+
+| ID | Question | Decision |
+| --- | --- | --- |
+| C-23 | "Today" includes overdue tasks in the Matrix but not in "All" | Leave overdue tasks out of the "Today" filters in both, and add an "Overdue" filter. The boards keep showing overdue tasks on today |
+| C-07, C-08 | Only some boards find tasks by list name | Match list names on every board |
+| C-13 | "Goals" shares its search text with the task boards | A search text of its own |
+| C-22 | A quick filter loses its highlight when a tag is added | Highlight every filter that applies |
+| D-04, D-05 | Search ignores newer fields | Add deadline, goals, waiting, blocked, actionable, links and estimate. `scheduled:` means the same as `date:`, and `due:` the same as `deadline:` |
+| D-04 | `date:` finds exact dates only | Same result as the "Today" filter: also multi-day tasks covering the day and tasks with only a deadline then |
+| D-06, B9 | The script API lacks newer fields | Read and set deadline, estimate, time spent, goals, blockers, waiting for and links |
+
+### Boards and tasks
+
+| ID | Question | Decision |
+| --- | --- | --- |
+| C-12, U1-10 | Sort and "Hide completed" do nothing in "Waiting for" | Make them work |
+| C-31 | My day and My week share the shown day | Each board keeps its own |
+| C-32 | `+` and `N` add to today although another day is shown | Keep today; state it in the spec |
+| C-33 | Planned time ignores filters | It covers the tasks shown |
+| C-30 | Cards of My week can't be collapsed | They can, as in My day |
+| D-10 | A repeating multi-day task loses its start date, its subtasks their priority | Keep both |
+| D-09 | "Move to new task" doesn't copy estimate, links, waiting for, blockers and time spent | Keep the behavior; correct the spec |
+| D-18 | Pasted copies keep the time spent | Keep the behavior |
+| U3-08 | Statistics keeps the full sidebar in a narrow pane | The sidebar becomes a drawer once the board would get less than about 360 px |
+
+### Proposal for DD-9
+
+Asked for with the answer above, not confirmed yet. What a drop on the left half of a row would do:
+
+| Board | Task or subtask dropped | Hint |
+| --- | --- | --- |
+| Recurring | Gets the column's repeat rule; a subtask becomes a top-level task | names the effect, not "Insert" |
+| Waiting for | Gets the card's person; a subtask becomes a top-level task | names the effect |
+| Shelf | Is shelved; a subtask becomes a top-level task | names the effect |
+| Matrix | Gets the quadrant's priority; a subtask becomes a top-level task. No position and no switch to "Manual" | names the effect |
+| My month | Gets the day; a subtask becomes a top-level task on that day | names the effect |
+| Kanban column "All" | Goes before the row in that row's list | "Insert as top-level task" |
+
+## For later
+
+- Drag and drop reordering of tasks on phones (with B12)
+- Renaming and deleting memo categories (B27)
+- One search for goals and task boards (with C-13)
+- An analysis of cut, copy and paste with its edge cases, such as cutting and pasting a task that blocks another one (with D-18)
+
+## Remaining
+
+### Skipped: ignore for now
+
+| ID | Question |
+| --- | --- |
+| U1-02, U3-33 | Faint dates, tags and list names on task rows |
+| DD-7, U2-05 | Schedule and the timeline treat a drop on an hour differently |
+| DD-16 | Dragging between Shixu and notes |
+| B10, U2-08 | The batch bar and the selection menu offer different actions |
+| B11 | A "Priority" submenu |
+| C-05 | What the sidebar number of My day counts |
+| C-21 | Overdue tasks in the sidebar number of Schedule |
+| C-36 | The status bar item on days with only a continuing task |
+| D-03 | "Due date" for the planned date, "Due" for the deadline |
+| D-33 | Activity and Recently deleted after a list is renamed |
+| C-35, U3-29 | Different done lists in My day and the Today panel |
+| U1-37 | Shelved tasks in Schedule |
+| U1-15 | The current-time line in Schedule and the timeline |
+| U3-19 | Sidebar entries by keyboard |
+| U3-10 | Task details leave the header visible on phones |
+| U3-34 | Buttons of "New task" scroll out of view on phones |
+| B23, U2-29, U2-31, U2-32, U2-42 | Different names for the same thing: date presets, "Next week", two "Time" headings, dialog titles and buttons |
+| U1-22 | Date formats per board |
+| D-30 | One Chinese word for "task" |
+
+### Offered, but not chosen
+
+- B27: shelve button in the details; no date moves in the menu of completed tasks
+- B25, U2-25: "New task" in the context and tag menus; pinning contexts
+
+### Not answered
+
+| ID | Question |
+| --- | --- |
+| C-25 | Show each task's list on Matrix, Recurring and Waiting for |
+| C-27 | List headings of Unscheduled with icon, `+` and collapsing, as in "All" |
+| C-24 | Drop "Reset" in the Matrix, which does nearly the same as the filter icon |
+| U1-17, U2-37 | The `⋯` of a row covers the end of the date |
+| U1-25 | One width for all boards but Statistics |
+| U1-35 | Lighter row hover in the light theme |
+| U3-36 | Counts on tag groups |
+| DD-14 | Grab cursor on draggable items |
+| U3-41 | `N` makes a goal or memo in Goals and Memos |
+| U2-34 | Tab leaves the open details |
+| U2-35 | Enter confirms a deletion |
+| D-25 | Notice for an invalid "Warn before a deadline" |
+
+### Not asked yet
+
+| ID | Question |
+| --- | --- |
+| D-17 | Tasks with only a deadline in the list figure `shixu_next_due` |
+| D-32 | Scenarios without a linked test |
+| U2-41 | The lone `+` in the "Task groups" settings |
+| DD-13 | A completed task dropped on a calendar day gets a new date but stays where it was |
