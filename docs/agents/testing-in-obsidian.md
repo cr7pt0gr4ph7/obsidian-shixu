@@ -277,6 +277,7 @@ Useful techniques:
 - **Screenshots:** `await w.screenshot({ path: '/tmp/obs/shot.png' })`, then look at
   it with the Read tool. To show one to the user, take it at device scale factor 2
   and send it with `SendUserFile`.
+  For pull requests, follow [`screenshots.md`](screenshots.md).
 - **Dark theme:** `w.evaluate(() => app.changeTheme('obsidian'))`; light is
   `'moonstone'` (an internal API, checked in 1.15.1).
 - **Date inputs:** Obsidian draws the calendar icon on the left side of
@@ -349,8 +350,9 @@ Useful techniques:
 ## 9. Clean up
 
 - Stop the Obsidian process you started.
-- Keep `/tmp/obs` out of the repository. Don't commit test scripts, screenshots or
-  the vault unless the user asks for them.
+- Keep `/tmp/obs` out of the repository. Don't commit test scripts or the
+  vault unless the user asks for them. Screenshots for a pull request go to the
+  `claude/agent-attachments` branch, see [`screenshots.md`](screenshots.md).
 - Tell the user what you checked in real Obsidian, and what you only checked in a
   stub.
 

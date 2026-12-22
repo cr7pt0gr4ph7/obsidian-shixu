@@ -7,6 +7,7 @@ that work on this plugin. Each guide is written to be followed step by step.
 | --- | --- |
 | [`unit-tests.md`](unit-tests.md) | You need to run, fix or add unit tests (`npm test`). |
 | [`testing-in-obsidian.md`](testing-in-obsidian.md) | You need to check a change in the real Obsidian app, not just in a stub. |
+| [`screenshots.md`](screenshots.md) | You open or update a pull request that changes the user interface: it needs screenshots. |
 | [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
 | [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
@@ -72,6 +73,24 @@ What it covers:
 - **Cleanup and limits:** stop only the process you started, keep test files
   out of the repository, and tell the user which checks ran in real Obsidian.
   macOS and mobile aren't covered.
+
+## Taking screenshots for pull requests
+
+[`screenshots.md`](screenshots.md) takes the screenshots that every pull request
+with a changed user interface needs, and publishes them on the
+`claude/agent-attachments` branch, in `pr-<number>/`.
+
+What it covers:
+
+- **Efficient setup:** builds of the branch and its base side by side, one running
+  Obsidian at twice the pixel density, and one script that takes all images in
+  about 10 to 15 seconds.
+- **Helper:** `pr-shots.cjs` loads a build with test data, crops shots to the
+  elements that matter and joins before/after pairs with captions.
+- **Pitfalls:** clipped screenshots end the hover state, tooltips need a moving
+  mouse, and the window starts in the mobile layout.
+- **Publishing:** commit to the attachments branch from a worktree (never
+  force-push it) and link the images by commit in the description.
 
 ## Working on the Svelte view
 
