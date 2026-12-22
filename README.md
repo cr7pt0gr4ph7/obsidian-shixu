@@ -73,7 +73,7 @@ The search box understands a query language modeled after Obsidian's search: `"p
 
 ## 📝 Pure Markdown Syntax
 
-Every list is a plain `.md` file that stays clean and portable in any Markdown editor:
+Every list is a plain `.md` file that stays clean and portable in any Markdown editor. This is an overview; the [file format](docs/file-format.md) lists every field and property.
 
 ```
 ---
