@@ -1,7 +1,8 @@
 {
   "links": {
     "types": {
-      "link": "Link"
+      "link": "Link",
+      "source": "Source"
     },
     "subtasksAndLinks": "Subtasks & Links",
     "count_one": "{{count}} link",
@@ -15,7 +16,30 @@
     "open": "Open link",
     "duplicate": "The task already has this link.",
     "webAddress": "Web address",
-    "newNote": "Note that doesn't exist yet"
+    "newNote": "Note that doesn't exist yet",
+    "uri": {
+      "cantOpen": "Shixu can't open this link: {{reason}}",
+      "unknownSection": "unknown section \"{{name}}\"",
+      "unknownList": "unknown list \"{{name}}\"",
+      "unknownTask": "unknown task \"{{name}}\"",
+      "unknownTag": "unknown tag \"{{name}}\"",
+      "noList": "No list \"{{name}}\"",
+      "askTitle": "Add tasks from links without asking?",
+      "askMessage": "A link asks to add \"{{text}}\". Links can come from any app or web page. Add tasks from links right away from now on, or always show the \"New task\" dialog first?",
+      "alwaysAsk": "Always ask",
+      "addWithoutAsking": "Add without asking"
+    }
+  },
+  "capture": {
+    "addToShixu": "Add to Shixu",
+    "addTaskAboutNote": "Add task about this note",
+    "replaceSelection": "Replace selection with link",
+    "pickList_one": "Add {{count}} task to list…",
+    "pickList_other": "Add {{count}} tasks to list…",
+    "addedTasks_one": "Added {{count}} task to \"{{listName}}\"",
+    "addedTasks_other": "Added {{count}} tasks to \"{{listName}}\"",
+    "undoAdd_one": "Add {{count}} task",
+    "undoAdd_other": "Add {{count}} tasks"
   },
   "color": {
     "amber": "Amber",
@@ -236,6 +260,7 @@
       "blockedBy": "blockedBy",
       "since": "since",
       "link": "link",
+      "source": "source",
       "waiting": "waiting",
       "estimate": "estimate",
       "spent": "spent",
@@ -333,6 +358,7 @@
   "modal": {
     "addedCompletedTaskTo": "Added completed task to \"{{listName}}\"",
     "addedTo": "Added to \"{{listName}}\"",
+    "leaveOutLink": "Leave out",
     "apply": "Apply",
     "color": "Color",
     "colorLabel": "Color: {{color}}",
@@ -619,6 +645,8 @@
     "fieldWaitingDesc": "The people a task waits for, as links to their notes or plain names. Written as <code>[name::[[Alice]], Bob]</code>.",
     "fieldLink": "Link field",
     "fieldLinkDesc": "Links of a task to notes and web pages. Written as <code>[name::[[Note]], https://example.com]</code>, or as <code>🔗[[Note]]</code> with emoji shorthands.",
+    "fieldSource": "Source field",
+    "fieldSourceDesc": "The note a task was captured from with \"Add to Shixu\". Written as <code>[name::[[Note#Heading]]]</code>, or as <code>↪️[[Note#Heading]]</code> with emoji shorthands.",
     "fieldSince": "Since field",
     "fieldSinceDesc": "The day since when a task waits, next to the waiting field. Written as <code>[name::2026-12-10]</code>.",
     "fieldEstimate": "Estimate field",
@@ -716,7 +744,26 @@
     "retention30": "30 days",
     "retention90": "90 days",
     "retentionForever": "∞",
-    "retentionOff": "Off"
+    "retentionOff": "Off",
+    "captureHeading": "Capture",
+    "addFromLinksWithoutAsking": "Add tasks from links without asking",
+    "addFromLinksWithoutAskingDesc": "An obsidian://shixu link with a task adds it right away instead of showing the \"New task\" dialog. Links can come from any app or web page.",
+    "replaceSelectionDesc": "\"Add to Shixu\" replaces the captured text in the note with a link to the new task. The dialog's checkbox of the same name changes this too.",
+    "dialogs": "Dialogs",
+    "dialogsDesc": "Questions the plugin asks only once, and how you answered them.",
+    "dialogsNoneAnswered": "None answered",
+    "dialogsAnswered_one": "{{count}} answered",
+    "dialogsAnswered_other": "{{count}} answered",
+    "dialogsPageDesc": "Each of these dialogs is shown once, the first time it applies. Turn \"Show again\" on to see it the next time; the setting its answer chose stays as it is.",
+    "dialogsReset": "Reset all dialogs",
+    "dialogsResetDesc": "Show every dialog on this page again the next time it applies.",
+    "dialogsResetButton": "Reset all",
+    "dialogsResetConfirm": "Show every dialog on this page again the next time it applies? The settings their answers chose stay as they are.",
+    "dialogsShowAgain": "Show again",
+    "dialogsAnswerIs": "Answer: {{answer}}.",
+    "dialogsNotShown": "Not shown yet",
+    "dialogAddingFromLinks": "Adding from links",
+    "dialogAddingFromLinksDesc": "Asks, at the first link that adds a task, whether links may add tasks without the \"New task\" dialog."
   },
   "stats": {
     "chartTitle": {

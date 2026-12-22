@@ -117,6 +117,12 @@ export interface AddTaskDefaults {
   listDefaultsApplied?: boolean;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
   noDate?: boolean;
+  /** Links of the new task, in this order before its subtasks (e.g. the source link of a captured task) */
+  links?: { type: TaskLink["type"]; target: string }[];
+  /** Give the new task a block id (`^sx-…`, see `pin`), e.g. for "Replace selection with link" */
+  withBlockId?: boolean;
+  /** Attributes of a captured task line that the dialog has no field for, taken over as they are */
+  extra?: Partial<Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals">>;
 }
 
 /** Where and how `TaskStore.pasteTasks` pastes (see there) */
@@ -129,6 +135,8 @@ export interface PasteSpec {
   fallbackList?: string | null;
   /** Per new task, the list it was copied from, which it goes to before `fallbackList` when the target gives no list */
   sourceLists?: (string | null | undefined)[];
+  /** The name of the undo step, instead of "Paste …" (e.g. for tasks captured from a note) */
+  undoLabel?: string;
   /** A list target: the pasted tasks go into this list */
   list?: string | null;
   /** The selected task: the pasted tasks go right after it */
@@ -193,7 +201,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g, source: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -214,6 +222,8 @@ const BLOCKER_EMOJI_RE = /\s*\u26D4\uFE0F?\s*\[\[([^[\]\n]+)\]\]/gu;
 export const EMOJI_BLOCKED_BY = "⛔";
 /** Emoji shorthand of a link: `🔗[[Note]]` */
 export const EMOJI_LINK = "🔗";
+/** Emoji shorthand of a source link: `↪️[[Meeting notes#Agenda]]`, also read without the variation selector */
+export const EMOJI_SOURCE = "↪️";
 
 /**
  * The comma-separated parts of a field value, ignoring commas inside wikilinks (an alias may contain one), each trimmed;
@@ -271,6 +281,8 @@ function buildFieldRegexes() {
     spent: new RegExp(`\\[(?:${names("spent")})::([^\\]\\n]*)\\]`, "gi"),
     // One field with one or more links, separated by commas, or `🔗` followed by one link
     link: new RegExp(`\\s*(?:\\[(?:${names("link")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|${EMOJI_LINK}\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
+    // The same for source links: `[source::[[Note]]]`, or `↪️` (U+21AA, with or without the variation selector) and one link
+    source: new RegExp(`\\s*(?:\\[(?:${names("source")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|\\u21AA\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
   };
 }
 buildFieldRegexes();
@@ -769,33 +781,53 @@ export function parseTaskLine(line: string): TaskNode | null {
   return node;
 }
 
-/** Take the links (`[link::[[A]], https://…]` and `🔗[[A]]`) out of a task line; a link written twice counts once */
+/**
+ * Take the links (`[link::[[A]], https://…]` and `🔗[[A]]`) and the source links (`[source::[[A]]]` and `↪️[[A]]`) out
+ * of a task line, source links first; a link written twice counts once, also as both types (then as a source link)
+ */
 // @tg: implements:: [[openspec:task-links#Links in a task line]]
 function readTaskLinks(text: string): { links: TaskLink[]; rest: string; text: string } {
-  const targets: string[] = [];
+  const links: TaskLink[] = [];
+  const seen = new Set<string>();
   let taken = "";
-  const rest = text.replace(fieldRe.link, (all, list: string | undefined, single: string | undefined) => {
-    targets.push(...linksIn(list ?? single ?? ""));
-    taken += all;
-    return " ";
-  });
-  return { links: uniq(targets).map((target) => ({ type: "link", target, after: [] })), rest, text: taken.trim() };
+  let rest = text;
+  for (const type of ["source", "link"] as const) {
+    rest = rest.replace(fieldRe[type], (all, list: string | undefined, single: string | undefined) => {
+      for (const target of linksIn(list ?? single ?? "")) {
+        if (seen.has(target)) continue;
+        seen.add(target);
+        links.push({ type, target, after: [] });
+      }
+      taken += all;
+      return " ";
+    });
+  }
+  return { links, rest, text: taken.trim() };
 }
 
 /** The links of a line that is a list item without a checkbox and with nothing but links; null for other lines */
 // @tg: implements:: [[openspec:task-links#Links among subtasks]]
-function parseLinkLine(line: string): string[] | null {
+function parseLinkLine(line: string): TaskLink[] | null {
   const m = /^\s*-\s+(?!\[[ xX-]\](?:\s|$))(.*)$/.exec(line);
   if (!m) return null;
   const { links, rest } = readTaskLinks(m[1]);
-  return links.length && !rest.trim() ? links.map((l) => l.target) : null;
+  return links.length && !rest.trim() ? links : null;
 }
 
-/** The written form of these links: one field, or one `🔗` per link with emoji shorthands */
+/**
+ * The written form of these links: per type, source links first, one field, or one `↪️` or `🔗` per link with emoji
+ * shorthands
+ */
 // @tg: implements:: [[openspec:task-links#Links in a task line]]
 function linkText(links: TaskLink[]): string {
-  if (emojiShorthands) return links.map((l) => `${EMOJI_LINK}${l.target}`).join(" ");
-  return `[${fieldNames.link}::${links.map((l) => l.target).join(", ")}]`;
+  const parts: string[] = [];
+  for (const type of ["source", "link"] as const) {
+    const own = links.filter((l) => l.type === type);
+    if (!own.length) continue;
+    const emoji = type === "source" ? EMOJI_SOURCE : EMOJI_LINK;
+    parts.push(emojiShorthands ? own.map((l) => `${emoji}${l.target}`).join(" ") : `[${fieldNames[type]}::${own.map((l) => l.target).join(", ")}]`);
+  }
+  return parts.join(" ");
 }
 
 /**
@@ -1228,8 +1260,8 @@ export function parseTaskSection(
     if (links && linkOwner) {
       while (stack[stack.length - 1] !== linkOwner) stack.pop();
       const owner = linkOwner.node;
-      for (const target of links) {
-        if (!owner.links.some((l) => l.target === target)) owner.links.push({ type: "link", target, after: [...owner.children] });
+      for (const { type, target } of links) {
+        if (!owner.links.some((l) => l.target === target)) owner.links.push({ type, target, after: [...owner.children] });
       }
       blanks = [];
       block = null;
@@ -3038,6 +3070,24 @@ export class TaskStore extends Events {
       note: defaults?.note ? [...defaults.note] : [],
       goals: (defaults?.goals || []).map((g) => this.goalLinkText(g, list.path)),
     };
+    const extra = defaults?.extra;
+    if (extra) {
+      if (extra.shelved) node.shelved = true;
+      if (extra.estimate) node.estimate = extra.estimate;
+      if (extra.spent) node.spent = extra.spent;
+      if (extra.waiting?.length) node.waiting = [...extra.waiting];
+      if (extra.since) node.since = extra.since;
+      if (extra.blockedBy?.length) node.blockedBy = [...extra.blockedBy];
+      for (const g of extra.goals ?? []) if (!node.goals.includes(g)) node.goals.push(g);
+    }
+    const seenLinks = new Set<string>();
+    for (const l of defaults?.links ?? []) {
+      if (seenLinks.has(l.target)) continue;
+      seenLinks.add(l.target);
+      node.links.push({ type: l.type, target: l.target, after: [] });
+    }
+    // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
+    if (defaults?.withBlockId) node.blockId = this.freshBlockId(list);
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
       const sp = literal ? literalInput(sub.title) : parseSmartInput(sub.title);
@@ -3151,19 +3201,29 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     if (!hit) return null;
     if (hit.task.blockId) return hit.task.blockId;
-    const used = new Set<string>();
-    const text = hit.list.pending ?? hit.list.source ?? "";
+    const blockId = this.freshBlockId(hit.list);
+    this.pushUndo(tr("undo.pin", { title: hit.task.title }), [hit.list]);
+    hit.task.blockId = blockId;
+    await this.persist(hit.list);
+    return blockId;
+  }
+
+  /**
+   * A block id for a task of `list` written on request (`pin`, "Replace selection with link"): `sx-` and six lower-case
+   * letters or digits that no block of the file and no id in `taken` uses
+   */
+  // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
+  freshBlockId(list: ListInfo, taken: Iterable<string> = []): string {
+    const used = new Set<string>([...taken].map((x) => x.toLowerCase()));
+    const text = list.pending ?? list.source ?? "";
     for (const m of text.matchAll(/(?:^|\s)\^([A-Za-z0-9-]+)[ \t]*$/gm)) used.add(m[1].toLowerCase());
-    walkTasks(hit.list.tasks, (t) => t.blockId && used.add(t.blockId.toLowerCase()));
+    walkTasks(list.tasks, (t) => t.blockId && used.add(t.blockId.toLowerCase()));
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let blockId = "";
     do {
       blockId = "sx-";
       for (let i = 0; i < 6; i++) blockId += chars[Math.floor(Math.random() * chars.length)];
     } while (used.has(blockId));
-    this.pushUndo(tr("undo.pin", { title: hit.task.title }), [hit.list]);
-    hit.task.blockId = blockId;
-    await this.persist(hit.list);
     return blockId;
   }
 
@@ -3931,7 +3991,7 @@ export class TaskStore extends Events {
     }
     const count = moving.length || fresh.length;
     this.pushUndo(
-      count === 1 ? tr("undo.paste", { title: (moving[0]?.task ?? fresh[0]).title }) : tr("undo.pasteTasks", { count }),
+      spec.undoLabel ?? (count === 1 ? tr("undo.paste", { title: (moving[0]?.task ?? fresh[0]).title }) : tr("undo.pasteTasks", { count })),
       [...affected]
     );
 

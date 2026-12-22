@@ -15,6 +15,23 @@
     /** Opened where tasks have no date ("Unscheduled"): the list's default date is not filled in */
     noDate?: boolean;
     onDone?: (listName: string) => void;
+    /** Initial note lines (e.g. the other lines of captured text) */
+    note?: string[];
+    /** Initial tags (without `#`), after the context's tag */
+    tags?: string[];
+    deadlineStr?: string | null;
+    /** Links of the new task, shown below the title with an `x` that leaves each out (e.g. the source link of captured text) */
+    links?: { type: TaskLinkType; target: string }[];
+    /** Attributes of a captured task line that the dialog has no field for */
+    extra?: AddTaskDefaults["extra"];
+    /** Captured from a checked line: "Create as done" is the main button and Enter creates the task as done */
+    done?: boolean;
+    /** The completion date of a task created as done (default: its date, else today) */
+    completedAt?: string | null;
+    /** Show "Replace selection with link", checked as `checked`; `remember` saves the choice when a task is created */
+    replaceSelection?: { checked: boolean; remember: (checked: boolean) => void | Promise<void> };
+    /** Called with each task created, after it is written; `replace`: "Replace selection with link" was checked */
+    onTaskCreated?: (created: { list: string; id: string; replace: boolean }) => void | Promise<void>;
   }
 </script>
 
@@ -24,7 +41,8 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
-  import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import { listColorClass, listColorVar, type AddTaskDefaults, type TaskStore } from "../../store";
+  import { describeLink, LINK_TYPES, type TaskLinkType } from "../../links";
   import { mergeTags, resolveDefaultDate } from "../../listDefaults";
   import { icon, tooltip } from "../attach";
   import { autoSize } from "../controls/autoSize";
@@ -68,7 +86,20 @@
   const initial = opts;
 
   let title = $state(initial.title ?? "");
-  let note = $state("");
+  let note = $state((initial.note ?? []).join("\n"));
+
+  // ---------- Links (e.g. the source link of captured text) ----------
+
+  // @tg: implements:: [[openspec:task-capture#Source link]]
+  let links = $state((initial.links ?? []).map((l) => ({ ...l })));
+
+  // ---------- Replace selection with link ----------
+
+  // @tg: implements:: [[openspec:task-capture#Replace selection with link]]
+  let replaceSelection = $state(!!initial.replaceSelection?.checked);
+  /** Captured from a checked line: "Create as done" is the main button */
+  // @tg: implements:: [[openspec:task-capture#Text taken from the note]]
+  const presetDone = !!initial.done;
   let titleEl: HTMLInputElement | undefined = $state();
   let tagEl: HTMLInputElement | undefined = $state();
   let listEl: HTMLInputElement | undefined = $state();
@@ -152,7 +183,11 @@
 
   // svelte-ignore state_referenced_locally
   const initialTagText = (() => {
-    const context = initial.defaultTag ? `#${initial.defaultTag}` : "";
+    const context = [initial.defaultTag, ...(initial.tags ?? [])]
+      .filter((t): t is string => !!t)
+      .filter((t, i, all) => all.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i)
+      .map((t) => `#${t}`)
+      .join(" ");
     filledTags = missingDefaultTags(listName, context);
     return [context, ...filledTags.map((t) => `#${t}`)].filter(Boolean).join(" ");
   })();
@@ -183,7 +218,7 @@
   let time = $state(initial.timeStr || "");
   // The date presets don't change the deadline
   // @tg: implements:: [[openspec:new-task-dialog#Deadline in the dialog]]
-  let deadline = $state("");
+  let deadline = $state(initial.deadlineStr ?? "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
   // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:8be926af6add"}
@@ -210,7 +245,9 @@
 
   // ---------- List, repeat, tags ----------
 
+  // A captured task line may have another rule, which is offered as well
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
+  if (initial.repeat && !REPEATS.includes(initial.repeat)) REPEATS.push(initial.repeat);
   let repeat = $state(initial.repeat && REPEATS.includes(initial.repeat) ? initial.repeat : "");
 
   // The list is typed with suggestions of the existing lists and "New list"
@@ -272,13 +309,15 @@
       .split(/\r?\n/)
       .map((x) => x.trim())
       .filter(Boolean);
-    const finalDue = due || (markDone ? today() : null);
+    const finalDue = due || (markDone ? initial.completedAt || today() : null);
     // Text left in the subtask input counts as one more subtask
     const pending = (subAddEl ? subAddEl.value : subDraft).trim();
     const subtasks = [...subs.map((x) => ({ title: x.title, done: x.done })), ...(pending ? [{ title: pending, done: false }] : [])];
 
     submitting = true;
-    await store.addTask(list, v, undefined, {
+    const replace = !!initial.replaceSelection && replaceSelection;
+    if (initial.replaceSelection) await initial.replaceSelection.remember(replaceSelection);
+    const id = await store.addTask(list, v, undefined, {
       startDate: start || null,
       due: finalDue,
       deadline: deadline || null,
@@ -289,12 +328,16 @@
       tags: extraTags.length ? extraTags : undefined,
       note: noteLines.length ? noteLines : undefined,
       status: markDone ? "x" : " ",
-      completedAt: markDone ? finalDue || today() : null,
+      completedAt: markDone ? initial.completedAt || finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
       goals: goals.length ? [...goals] : undefined,
       // The fields already show the list's defaults, as the user left them
       listDefaultsApplied: true,
+      links: links.length ? links.map((l) => ({ type: l.type, target: l.target })) : undefined,
+      extra: initial.extra,
+      withBlockId: replace || undefined,
     });
+    if (id) await initial.onTaskCreated?.({ list, id, replace });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     initial.onDone?.(list);
     hintEvents.trigger("newTask.created", { keepOpen, asDone: markDone });
@@ -304,6 +347,9 @@
       title = "";
       note = "";
       subs = [];
+      // The text was captured once: the next task neither links to it nor replaces it
+      links = [];
+      replaceSelection = false;
       if (subAddEl) subAddEl.value = "";
       subDraft = "";
       submitting = false;
@@ -327,7 +373,7 @@
       if (!withMod && !inSingleLine) return;
       ev.preventDefault();
       ev.stopPropagation();
-      void submit(withMod && ev.shiftKey && !ev.altKey);
+      void submit(presetDone || (withMod && ev.shiftKey && !ev.altKey));
     };
     modalEl.addEventListener("keydown", onKey);
     return () => modalEl.removeEventListener("keydown", onKey);
@@ -337,8 +383,8 @@
   // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:48e78e02856a"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
-    createAsDone: withShortcut(tr("modal.createAsDone"), "Mod+Shift+Enter"),
-    create: withShortcut(tr("modal.createTask"), "Mod+Enter"),
+    createAsDone: withShortcut(tr("modal.createAsDone"), presetDone ? "Mod+Enter" : "Mod+Shift+Enter"),
+    create: presetDone ? tr("modal.createTask") : withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
   // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:48e78e02856a"}
@@ -363,6 +409,23 @@
 <div class="sx-add-editor-card">
   <input class="sx-add-title-inp" type="text" placeholder="" bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
   <SmartPreview text={title} />
+  {#if links.length}
+    <div class="sx-add-links">
+      {#each links as l (l.target)}
+        <div class="sx-add-link" data-link-type={l.type} data-target={l.target}>
+          <span class="sx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label), { placement: "top" })} {@attach icon(LINK_TYPES[l.type].icon)}></span>
+          <span class="sx-add-link-label">{describeLink(l.target).label}</span>
+          <button
+            class="sx-add-link-remove clickable-icon"
+            aria-label={tr("modal.leaveOutLink")}
+            {@attach tooltip(tr("modal.leaveOutLink"), { placement: "top" })}
+            onclick={() => (links = links.filter((x) => x !== l))}
+            {@attach icon("x")}
+          ></button>
+        </div>
+      {/each}
+    </div>
+  {/if}
   <textarea class="sx-add-note-inp sx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
 </div>
 
@@ -472,6 +535,13 @@
   />
 </div>
 
+{#if initial.replaceSelection}
+  <label class="sx-add-replace">
+    <input type="checkbox" class="sx-add-replace-inp" bind:checked={replaceSelection} />
+    <span>{tr("capture.replaceSelection")}</span>
+  </label>
+{/if}
+
 <div class="sx-modal-btns sx-add-btns">
   <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
@@ -484,6 +554,11 @@
     {@attach icon("infinity")}
   ></button>
   <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-  <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  {#if presetDone}
+    <button class="sx-btn sx-btn-create-open" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+    <button class="sx-btn-primary sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+  {:else}
+    <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+    <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+  {/if}
 </div>

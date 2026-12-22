@@ -97,7 +97,7 @@ function settingInput(h: Harness, name: string) {
   document.body.appendChild(tab.containerEl);
   tab.hide();
   tab.display();
-  tab.containerEl.querySelector<HTMLElement>(".sx-settings-page-link")!.click();
+  tab.containerEl.querySelector<HTMLElement>('.sx-settings-page-link[data-page="field-names"]')!.click();
   const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
   if (!s) throw new Error(`No setting "${name}"`);
   return s.querySelector("input:not([type=checkbox])") as HTMLInputElement;
@@ -670,6 +670,31 @@ describe("task file format", () => {
       const lines = [...h.lines("Home"), ...h.lines("Work")];
       expect(lines).toHaveLength(4);
       expect(lines.filter((l) => /\^[A-Za-z0-9-]+\s*$/.test(l))).toEqual([]);
+    });
+
+    /** Capture `Send the slides` from a note into Work, leaving the source link out */
+    async function captureWithoutSource(replace: boolean) {
+      const h = await setup({ open: false, files: { Work: "" }, settings: { ...ALL, replaceSelectionWithLink: replace } });
+      await h.openNote("Meeting notes.md", "Send the slides\n", { select: "Send the slides" });
+      await h.runCommand("Add to Shixu");
+      await h.change(m(h).querySelector(".sx-field-list") as HTMLInputElement, "Work");
+      await h.click(m(h).querySelector<HTMLElement>(".sx-add-link-remove")!);
+      expect(m(h).querySelector<HTMLInputElement>(".sx-add-replace-inp")!.checked).toBe(replace);
+      await h.click(h.button("Create task", m(h)));
+      await h.store.whenSaved();
+      return h.lines("Work");
+    }
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids written on request#Block id for a replaced selection]]
+    it("adds a block id when the selection is replaced with a link", async () => {
+      const lines = await captureWithoutSource(true);
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatch(/^- \[ \] Send the slides \^sx-[a-z0-9]{6}$/);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Block ids written on request#No block id without replacing]]
+    it("adds no block id when the selection is not replaced", async () => {
+      expect(await captureWithoutSource(false)).toEqual(["- [ ] Send the slides"]);
     });
   });
 

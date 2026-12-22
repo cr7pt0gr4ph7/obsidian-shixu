@@ -3975,3 +3975,100 @@ The screen is meant to make starting easy, not to become a queue to clear. The p
 Showing the next task at once: one click less, but finishing a task is answered with more work, and a mis-click on "Done" is harder to notice.
 
 </option>
+
+## Source link as a link type
+
+A task captured from a note gets a link of the type `source` back to it, `[source::[[Note#Heading]]]` or `↪️[[Note#Heading]]`, instead of text in its title or note.
+
+Links already have a place and a type, and an ordinary wikilink is updated by Obsidian when the note is renamed. The source link is shown with a vertically flipped `redo-2` icon and the tooltip "Source", and source links are written before the other links ([[src/store.ts#linkText]]).
+
+<option id="source-in-title" outcome="rejected">
+
+`↪️ [[Note]]` at the end of the title: no format change, but the link would show in reports, search and the title used for task identity, and renaming the note would change the title.
+
+</option>
+
+<option id="source-in-note" outcome="rejected">
+
+A note line `From [[Note]]`: notes don't render links.
+
+</option>
+
+- motivated_by:: [[decisions#Links among the subtasks]] {weight: primary, note: "links already have a place and a type"}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: secondary}
+- motivated_by:: [[decisions#Task identity from content]] {weight: secondary, note: "the title stays free of the link"}
+
+## Source link to the nearest heading
+
+The source link points at the nearest heading above the captured text, or at the note when there is none or the heading can't be linked; its link text is the shortest unambiguous one, always a wikilink.
+
+Task links read Markdown links only to web addresses, so Obsidian's "Use Wikilinks" setting is ignored here ([[src/capture.ts#nearestHeading]], [[src/captureUi.ts#shortestLinktext]]).
+
+<option id="block-in-note" outcome="rejected">
+
+A block id in the source note for an exact link: it would write into the user's note even when they didn't ask to change it.
+
+</option>
+
+- motivated_by:: [[constraints#Wikilink target syntax]] {weight: primary}
+
+## Block id for a replaced selection
+
+"Replace selection with link" writes a block id into the new task and replaces the captured text with `[[<list link>#^<id>|<title>]]`, in the editor so Ctrl+Z in the note undoes it.
+
+This is the second case of [[decisions#Block ids only on request]]: the user asked for something that links to the task, in the same `List#^id` form as API references. A captured list item keeps its marker and indentation and loses its checkbox, so the Tasks plugin doesn't count the task twice ([[src/capture.ts#replaceWithLink]]).
+
+- motivated_by:: [[decisions#Block ids only on request]] {weight: primary, note: "extends it to a user request"}
+- motivated_by:: [[decisions#Task references by block id or title]] {weight: secondary}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "Shixu's undo covers only the list file"}
+
+## Several list items without a dialog
+
+A selection of two or more list items asks only for a list and adds one task per top-level item at once, nested items becoming subtasks and notes, in one undo step.
+
+The items are read like task lines pasted from outside ([[src/capture.ts#captureItems]]); a preview is left to a later change.
+
+<option id="dialog-per-item" outcome="rejected">
+
+One "New task" dialog per item: slow for long lists.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "one paste, one undo step"}
+
+## Links ask before adding
+
+An `obsidian://shixu` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
+
+"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[src/uri.ts#handleShixuLink]]).
+
+<option id="always-dialog" outcome="rejected">
+
+Always the dialog: phone shortcuts would need a second tap every time.
+
+</option>
+
+<option id="silent-default" outcome="rejected">
+
+Silent by default, like Obsidian's own `new` action: any web page could fill the vault.
+
+</option>
+
+- motivated_by:: [[constraints#Obsidian URIs come from anywhere]] {weight: primary}
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: secondary, note: "the option rarely changes, so syncing it is harmless"}
+
+## One-time dialogs on their own page
+
+Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "Dialogs" lists each with its answer and a "Show again" toggle, like "Field names".
+
+Turning "Show again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[src/settings.ts#ONE_TIME_DIALOGS]]).
+
+- motivated_by:: [[decisions#Setting row with a toggle and a reset button]] {weight: secondary}
+
+## Capture not offered in list files
+
+"Add to Shixu" and "Add task about this note" are not offered for Markdown files inside the task folder, since capturing a task line of a list file would duplicate a task the plugin already knows.
+
+The check is [[src/captureUi.ts#canCaptureFrom]].
+
+- motivated_by:: [[decisions#Task identity from content]] {weight: secondary}

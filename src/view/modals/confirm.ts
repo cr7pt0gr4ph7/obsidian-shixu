@@ -19,6 +19,8 @@ export class ConfirmModal extends Modal {
       cancelText?: string;
       danger?: boolean;
       onConfirm: () => void | Promise<void>;
+      /** Called when the cancel button is clicked (not when the dialog is closed otherwise, e.g. with Escape) */
+      onCancel?: () => void | Promise<void>;
     }
   ) {
     super(app);
@@ -32,7 +34,10 @@ export class ConfirmModal extends Modal {
 
     const btns = this.contentEl.createDiv("sx-modal-btns");
     const cancelText = this.opts.cancelText || tr("common.cancel");
-    btns.createEl("button", { cls: "sx-btn", text: cancelText, attr: { "aria-label": withShortcut(cancelText, "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => this.close());
+    btns.createEl("button", { cls: "sx-btn", text: cancelText, attr: { "aria-label": this.opts.onCancel ? cancelText : withShortcut(cancelText, "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => {
+      this.close();
+      void this.opts.onCancel?.();
+    });
     const okBtn = btns.createEl("button", {
       cls: this.opts.danger ? "sx-btn sx-btn-danger-solid" : "sx-btn-primary",
       text: this.opts.confirmText || tr("common.ok"),

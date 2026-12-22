@@ -279,3 +279,17 @@ The drop area hints are placed with the row's window coordinates and then shifte
 
 - constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
 - constrains:: [[src/view/task/dragDrop.ts#showDropHints]] {strength: must}
+
+## Obsidian URIs come from anywhere
+
+Any app or web page can open `obsidian://<action>?…`; Obsidian picks the vault from `vault` (or the last one opened) and passes the other parameters, URL-decoded, to the handler without saying who opened the link. Source: Obsidian URI.
+
+- constrains:: [[openspec:obsidian-links#Link action]] {strength: must, source: "Obsidian help: Obsidian URI"}
+- constrains:: [[openspec:obsidian-links#Adding without asking]] {strength: must}
+- constrains:: [[openspec:obsidian-links#Text from links]] {strength: must, note: "parameters are untrusted text"}
+
+## Editor menu on phones
+
+Whether Obsidian mobile shows plugin entries in the editor's long-press menu has not been checked on a device; commands work either way, also from the mobile toolbar. Source: Obsidian mobile.
+
+- constrains:: [[openspec:task-capture#Capture on phones]] {strength: should, source: "Obsidian mobile"}

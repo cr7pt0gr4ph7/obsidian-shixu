@@ -33,6 +33,8 @@ working.
 | `quick-add` | Quick add task |
 | `update-list-figures` | Update list figures |
 | `create-list-dashboard` | Create list dashboard |
+| `capture-selection` | Add to Shixu |
+| `capture-note` | Add task about this note |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
 | `report-copy-weekly` | Copy weekly report |
@@ -84,6 +86,7 @@ working.
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese
 - **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
+- **AND**, with a note open in the editor, "Shixu: 添加到 Shixu" and "Shixu: 为此笔记新建事项"
 
 #### Scenario: What now command
 - **GIVEN** a note is the active tab
@@ -98,7 +101,9 @@ dashboard" while the setting "Write list figures to frontmatter" is on (see list
 all lists" and "List dashboard"). The commands whose id starts with `view-` SHALL
 be available only while the Shixu view is the active tab; those whose id starts with `task-` only
 while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
-(for batch mode see "Task commands in batch mode"). The commands whose id starts with `focus-` SHALL be
+(for batch mode see "Task commands in batch mode"). "Add to Shixu" SHALL be available while a Markdown file outside the task folder is the active tab in
+the editor (source mode or live preview), and "Add task about this note" while a Markdown file outside
+the task folder is the active tab (see task-capture "Not offered in list files"). The commands whose id starts with `focus-` SHALL be
 available everywhere in Obsidian while the focus timer has something for them to act on (see focus-timer
 "Pausing and stopping" and "Breaks"). A command that is not available SHALL NOT be
 offered in the command palette and its hotkey SHALL do nothing in the plugin. The view's fixed keys
@@ -131,6 +136,15 @@ bound hotkeys to commands.
 - **GIVEN** the user is typing `call back` in the selected task's note and has bound Alt+T to "Move selected task to tomorrow"
 - **WHEN** the user presses Alt+T
 - **THEN** the note `call back` is saved and the task's date becomes tomorrow
+
+#### Scenario: Capture commands in a note
+- **GIVEN** the note `Meeting notes.md` is open in live preview and is the active tab
+- **WHEN** the user opens the command palette and types `Shixu`
+- **THEN** "Shixu: Add to Shixu" and "Shixu: Add task about this note" are offered
+
+#### Scenario: Capture commands in the reading view
+- **GIVEN** the note `Meeting notes.md` is shown in the reading view
+- **THEN** "Shixu: Add task about this note" is offered and "Shixu: Add to Shixu" is not
 
 ### Requirement: Search tasks command
 

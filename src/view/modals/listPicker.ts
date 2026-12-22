@@ -8,10 +8,12 @@ export class ListPickerModal extends FuzzySuggestModal<string> {
   constructor(
     app: App,
     private readonly names: string[],
-    private readonly onPick: (name: string) => void
+    private readonly onPick: (name: string) => void,
+    /** Text of the search field, which says what the list is chosen for (default "Choose a list…") */
+    placeholder?: string
   ) {
     super(app);
-    this.setPlaceholder(tr("view.chooseListPlaceholder"));
+    this.setPlaceholder(placeholder ?? tr("view.chooseListPlaceholder"));
     this.emptyStateText = tr("view.noMatchingList");
   }
 

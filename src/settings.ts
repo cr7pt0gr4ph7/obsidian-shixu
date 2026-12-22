@@ -67,6 +67,8 @@ export interface FieldNames {
   spent: string;
   /** Links to notes and web pages (`[link::[[Note]], https://…]`) */
   link: string;
+  /** The note a task was captured from (`[source::[[Meeting notes#Agenda]]]`) */
+  source: string;
   yes: string;
 }
 
@@ -85,6 +87,7 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   estimate: "预计",
   spent: "耗时",
   link: "链接",
+  source: "来源",
   yes: "是",
 };
 /** Built-in English field names */
@@ -104,10 +107,11 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   estimate: "estimate",
   spent: "spent",
   link: "link",
+  source: "source",
   yes: "yes",
 };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent", "link"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent", "link", "source"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -311,6 +315,12 @@ export interface ShixuSettings {
   todayPanelDaySpan: 1 | 3 | 7;
   /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
   hints: HintSettings;
+  /** "Add tasks from links without asking": an `obsidian://shixu?add=…` link adds its task without the dialog */
+  addFromLinksWithoutAsking: boolean;
+  /** "Replace selection with link": "Add to Shixu" replaces the captured text with a link to the new task */
+  replaceSelectionWithLink: boolean;
+  /** The answers given to the dialogs shown only once (see "Dialogs" in the settings); a missing key: not answered */
+  dialogs: DialogAnswers;
   /** Mode of new focus sessions */
   focusMode: FocusMode;
   /** Length of a countdown, in minutes; also converts pomodoros typed in the drawer */
@@ -356,6 +366,23 @@ export interface ShixuSettings {
   keepActivityLog: Retention;
   /** Path of the activity log; empty: `activity-log.md` in the plugin's folder */
   activityLogFile: string;
+}
+
+/** The dialogs shown only once, and the answers each takes */
+export interface DialogAnswers {
+  /** "Add tasks from links without asking?", shown by the first link that adds a task */
+  addingFromLinks?: "ask" | "add";
+}
+export const ONE_TIME_DIALOGS = ["addingFromLinks"] as const satisfies readonly (keyof DialogAnswers)[];
+
+/** Saved dialog answers: only known dialogs with a known answer */
+// @tg: implements:: [[openspec:settings#Dialogs page]]
+export function toDialogAnswers(value: unknown): DialogAnswers {
+  const out: DialogAnswers = {};
+  if (!value || typeof value !== "object") return out;
+  const v = (value as Record<string, unknown>).addingFromLinks;
+  if (v === "ask" || v === "add") out.addingFromLinks = v;
+  return out;
 }
 
 export type StatusBarClick = "panel" | "day";
@@ -430,6 +457,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       estimate: tr("defaults.fields.estimate"),
       spent: tr("defaults.fields.spent"),
       link: tr("defaults.fields.link"),
+      source: tr("defaults.fields.source"),
       yes: tr("defaults.fields.yes"),
     };
   },
@@ -491,6 +519,11 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   todayPanelDaySpan: 1,
   get hints() {
     return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
+  },
+  addFromLinksWithoutAsking: false,
+  replaceSelectionWithLink: false,
+  get dialogs() {
+    return {};
   },
   focusMode: "countdown",
   focusLength: 25,

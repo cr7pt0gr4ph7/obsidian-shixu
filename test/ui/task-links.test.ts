@@ -326,3 +326,53 @@ describe("task links", () => {
     });
   });
 });
+
+describe("source links", () => {
+  // @tg: verifies:: [[openspec:task-links#Link types#Source link in the drawer]]
+  it("lists a source link with the source icon and opens its heading", async () => {
+    const h = await boot({ Home: "- [ ] Send the slides ↪️[[Meeting notes#Agenda]]" });
+    await open(h, "Send the slides");
+    expect(names(h)).toEqual(["Meeting notes#Agenda"]);
+    const ic = h.$(".sx-link-ic", rowOf(h, "Meeting notes#Agenda"))!;
+    expect(ic.dataset.icon).toBe("source-link");
+    expect(ic.getAttribute("aria-label")).toBe("Source");
+    await h.click(h.$(".sx-link-label", rowOf(h, "Meeting notes#Agenda"))!);
+    expect(h.app.workspace.openedLinks).toEqual([{ link: "Meeting notes#Agenda", source: "Shixu/Tasks/Home.md" }]);
+  });
+
+  // @tg: verifies:: [[openspec:task-links#Link types#Row icons per type]]
+  it("shows one row icon per type", async () => {
+    const h = await boot({ Home: "- [ ] a ↪️[[Meeting notes]] 🔗[[Plan]]" });
+    const icons = h.$$(".sx-meta-link-ic", line(h.row("a")));
+    expect(icons.map((ic) => [ic.dataset.icon, ic.getAttribute("aria-label")])).toEqual([
+      ["source-link", "Meeting notes"],
+      ["link", "Plan"],
+    ]);
+  });
+
+  // @tg: verifies:: [[openspec:task-links#Links in a task line#Source link forms]]
+  it("reads ↪️, ↪ and the 来源 field", async () => {
+    const h = await boot({ Home: "- [ ] a ↪️[[Meeting notes]]\n- [ ] b ↪[[Meeting notes]]\n- [ ] c [来源::[[Meeting notes]]]" });
+    const tasks = h.store.list("Home")!.tasks;
+    expect(tasks.map((t) => [t.title, t.links.map((l) => [l.type, l.target])])).toEqual(
+      ["a", "b", "c"].map((t) => [t, [["source", "[[Meeting notes]]"]]])
+    );
+  });
+
+  // @tg: verifies:: [[openspec:task-links#Links in a task line#Source links first]]
+  it("writes source links before the other links", async () => {
+    expect(await roundTrip("- [ ] a 🔗https://example.com ↪️[[Meeting notes]] 📅 2026-12-07")).toEqual([
+      "- [ ] a 📅 2026-12-07 [source::[[Meeting notes]]] [link::https://example.com]",
+    ]);
+  });
+
+  it("writes source links as ↪️ with emoji shorthands, and under a configured name", async () => {
+    expect(await roundTrip("- [ ] a [source::[[N1]], [[N2]]]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a ↪️[[N1]] ↪️[[N2]]"]);
+    const fieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "from", yes: "yes" };
+    expect(await roundTrip("- [ ] a ↪️[[N1]]", { settings: { fieldNames } })).toEqual(["- [ ] a [from::[[N1]]]"]);
+  });
+
+  it("keeps a source link on a line of its own among the subtasks", async () => {
+    expect(await roundTrip("- [ ] a\n  - [ ] s\n  - ↪️[[Meeting notes]]")).toEqual(["- [ ] a", "  - [ ] s", "  - [source::[[Meeting notes]]]"]);
+  });
+});

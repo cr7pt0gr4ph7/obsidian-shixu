@@ -116,6 +116,16 @@ const ARROW_DOWN_M: IconNode = [
 ];
 
 /**
+ * The icon of source links: Lucide's `redo-2` flipped vertically, an arrow that bends back down like `↪`. Not in
+ * Lucide, so always added
+ */
+// @tg: implements:: [[openspec:task-links#Link types]]
+export const SOURCE_LINK: IconNode = [
+  ["path", { d: "m15 10 5 5-5 5" }],
+  ["path", { d: "M20 15H9.5A5.5 5.5 0 0 1 4 9.5A5.5 5.5 0 0 1 9.5 4H13" }],
+];
+
+/**
  * Every icon the plugin names in `setIcon()`, the `icon` attachment, `MenuItem.setIcon()`, `addRibbonIcon()` and its
  * section, board and list icon tables, by the name the code uses. `test/icons.test.ts` checks that no name is missing
  */
@@ -201,6 +211,7 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   "send-horizontal": SendHorizontal,
   settings: Settings,
   "skip-forward": SkipForward,
+  "source-link": SOURCE_LINK,
   sliders: Sliders,
   sparkles: Sparkles,
   square: Square,
