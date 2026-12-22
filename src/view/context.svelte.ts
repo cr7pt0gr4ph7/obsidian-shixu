@@ -532,6 +532,11 @@ export class ShixuViewContext extends TaskHost {
 
   // ---------- Row host ----------
 
+  /** Shift+N opens an "Add task" field of this view (see keyboard.ts) */
+  hasAddRowKey(): boolean {
+    return true;
+  }
+
   isBatchMode(): boolean {
     return this.batchMode;
   }
