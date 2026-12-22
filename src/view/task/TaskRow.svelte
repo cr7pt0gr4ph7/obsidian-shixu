@@ -8,6 +8,7 @@
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { TaskHost } from "../host.svelte";
   import { icon, tooltip } from "../attach";
+  import { describeLink, LINK_TYPES, type TaskLinkType } from "../../links";
   import LinkedText from "../LinkedText.svelte";
   import type { ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
@@ -46,13 +47,21 @@
   // The store changes tasks in place: copy the fields on every update so the row follows them
   const t = $derived.by(() => {
     void ctx.rev;
-    return { ...task, tags: [...(task.tags || [])], note: [...task.note], goals: [...(task.goals || [])], children: [...task.children] };
+    return { ...task, tags: [...(task.tags || [])], note: [...task.note], goals: [...(task.goals || [])], links: [...task.links], children: [...task.children] };
   });
   // One chip per goal link of the line, after the tags
   const goals = $derived.by(() => {
     void ctx.rev;
     return t.goals.length ? goalChips(ctx.store, t, list) : [];
   });
+  // One icon per type of link the task has, naming the links of that type
+  // @tg: implements:: [[openspec:task-links#Link icon on rows]]
+  const linkMarks = $derived(
+    (Object.keys(LINK_TYPES) as TaskLinkType[]).flatMap((type) => {
+      const own = t.links.filter((l) => l.type === type);
+      return own.length ? [{ type, icon: LINK_TYPES[type].icon, tip: own.map((l) => describeLink(l.target).label).join("\n") }] : [];
+    })
+  );
   const color = $derived.by(() => {
     void ctx.rev;
     return ctx.store.colorOf(list.name);
@@ -106,6 +115,7 @@
   });
   const hasMeta = $derived(
     t.note.length > 0 ||
+      linkMarks.length > 0 ||
       !open ||
       tags.length > 0 ||
       goals.length > 0 ||
@@ -412,7 +422,11 @@
       <div class="sx-task-meta">
         {#if lockTip}<span class="sx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
             class="sx-meta-waiting"><span class="sx-meta-waiting-ic" {@attach icon("hourglass")}></span>{waitingText}</span
-          >{/if}{#if parentTitle}<span class="sx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#if open}{#each tags as tg (tg)}<span
+          >{/if}{#if parentTitle}<span class="sx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#each linkMarks as l (l.type)}<span
+              class="sx-meta-link-ic"
+              {@attach tooltip(l.tip)}
+              {@attach icon(l.icon)}
+            ></span>{/each}{#if open}{#each tags as tg (tg)}<span
               class="sx-task-tag"
               class:is-static={!filters}
               class:is-negating={filters && ctx.negating()}

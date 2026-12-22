@@ -2,7 +2,7 @@
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
   import { reportChange, reportMove, reportReschedule, reportToggle } from "../hints/report";
   import { Menu, Notice } from "obsidian";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
@@ -15,7 +15,10 @@
   import { TagSuggest } from "../suggest/tag";
   import { isValidTag } from "../../tags";
   import type { TaskHost } from "../host.svelte";
-  import { icon, swipeClose, tooltip } from "../attach";
+  import { icon, longPress, swipeClose, tooltip } from "../attach";
+  import { describeLink, LINK_TYPES, linkFromText, linkKey, taskItems } from "../../links";
+  import { LinkSuggest } from "../suggest/link";
+  import { openTaskMenu } from "./row";
   import ColCount from "../ColCount.svelte";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
@@ -40,6 +43,13 @@
       ...task,
       tags: [...(task.tags || [])],
       goals: goalChips(ctx.store, task, list),
+      links: [...task.links],
+      // Subtasks and links in the order they are written
+      items: taskItems(task).map((it) =>
+        it.sub
+          ? { key: it.sub.id, sub: { id: it.sub.id, title: it.sub.title, done: it.sub.status !== " " } }
+          : { key: linkKey(it.link.target), link: { type: it.link.type, target: it.link.target, ...describeLink(it.link.target) } }
+      ),
       subs: task.children.map((c) => ({ id: c.id, title: c.title, done: c.status !== " " })),
     };
   });
@@ -54,14 +64,15 @@
     return task.children.length ? timeLabel(taskTime(task)) : null;
   });
   const noteText = $derived(t.note.join("\n"));
-  const openSubs = $derived(t.subs.filter((c) => !c.done));
+  // Links stand among the open subtasks; completed ones are behind their toggle
+  const openItems = $derived(t.items.filter((it) => !it.sub?.done));
   const doneSubs = $derived(t.subs.filter((c) => c.done));
   const doneKey = $derived("detail:" + t.id);
   const showDoneSubs = $derived(ctx.expandedDoneSubs.has(doneKey));
-  // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks
+  // The drawer is mounted anew for each task (keyed in Body.svelte): start collapsed when it has no subtasks and no links
   // @tg: implements:: [[openspec:task-detail#Collapsible subtasks section]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:0fe0ff040c4d"}
-  let subsCollapsed = $state(untrack(() => task.children.length === 0));
+  let subsCollapsed = $state(untrack(() => task.children.length === 0 && task.links.length === 0));
 
   const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
   const repeatOptions = $derived(t.repeat && !REPEATS.includes(t.repeat) ? [...REPEATS, t.repeat] : REPEATS);
@@ -368,7 +379,7 @@
 
   // Open and completed subtasks are sorted separately; a move places the subtask next to another one in the file
   // @tg: implements:: [[openspec:task-detail#Reordering subtasks]] {reviewed: "fp:0fe0ff040c4d"}
-  const reorderSubs = sortable((id, targetId, after) => ctx.store.reorderSibling(id, targetId, after));
+  const reorderSubs = sortable((key, targetKey, after) => ctx.store.reorderItem(task.id, key, targetKey, after));
 
   // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]]
   async function onAddSubKey(ev: KeyboardEvent) {
@@ -377,9 +388,84 @@
     if (ev.key === "Enter" && el.value.trim()) {
       ev.preventDefault();
       const title = el.value.trim();
-      el.value = "";
+      addText = el.value = "";
       await ctx.store.addTask(list.name, title, task.id);
     }
+  }
+
+  // The input at the end adds subtasks, or links once its icon was clicked; the text typed so far is kept
+  // @tg: implements:: [[openspec:task-links#Adding links in the drawer]]
+  let addsLinks = $state(false);
+  let addText = $state("");
+  async function switchAddMode() {
+    addsLinks = !addsLinks;
+    await tick();
+    root.querySelector<HTMLInputElement>(".sx-sub-add")?.focus();
+  }
+
+  async function addLink(target: string) {
+    addText = "";
+    if (!(await ctx.store.addLink(task.id, target))) new Notice(tr("links.duplicate"));
+  }
+
+  let linkSuggest: LinkSuggest | null = null;
+  const linkInput: Attachment<HTMLInputElement> = (el) => {
+    const s = new LinkSuggest(ctx.app, el, ctx.store, { sourcePath: () => list.path, onPick: (target) => void addLink(target) });
+    registerModEnter(s);
+    linkSuggest = s;
+    return () => {
+      s.close();
+      linkSuggest = null;
+    };
+  };
+
+  function onAddLinkKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    const plainEnter = ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey;
+    // While the suggestion list is open, Enter and Escape are handled by the list
+    if ((plainEnter || ev.key === "Escape") && linkSuggest?.consumes(ev)) {
+      if (ev.key === "Escape") ev.stopPropagation();
+      return;
+    }
+    if (!plainEnter) return;
+    ev.preventDefault();
+    const el = ev.currentTarget as HTMLInputElement;
+    const target = linkFromText(el.value);
+    if (!target) return;
+    el.value = "";
+    void addLink(target);
+  }
+
+  // @tg: implements:: [[openspec:task-links#Links in the drawer]]
+  function openLink(l: { note?: string; url?: string }) {
+    if (l.url) window.open(l.url, "_blank");
+    else if (l.note) void ctx.app.workspace.openLinkText(l.note, list.path);
+  }
+
+  // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
+  function openLinkMenu(ev: MouseEvent | { x: number; y: number }, l: { target: string; note?: string; url?: string }) {
+    const menu = new Menu();
+    menu.addItem((m) => m.setTitle(tr("links.open")).setIcon("link").onClick(() => openLink(l)));
+    menu.addItem((m) => m.setTitle(tr("links.convertToSubtask")).setIcon("check-square").onClick(() => void ctx.store.convertToSubtask(task.id, l.target)));
+    menu.addItem((m) => m.setTitle(tr("links.removeLink")).setIcon("x").onClick(() => void ctx.store.removeLink(task.id, l.target)));
+    if (ev instanceof MouseEvent) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      menu.showAtMouseEvent(ev);
+    } else menu.showAtPosition(ev);
+  }
+
+  /** The task menu of a subtask row */
+  // @tg: implements:: [[openspec:task-detail#Menu of a subtask row]]
+  function openSubMenu(ev: MouseEvent, id: string) {
+    const sub = task.children.find((c) => c.id === id);
+    if (!sub) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    // Save a title being edited first, so the menu acts on what the row shows
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && (ev.currentTarget as HTMLElement).contains(active)) active.blur();
+    openTaskMenu(ctx, ev, sub, list);
   }
 
   // ---------- List, tags and actions ----------
@@ -412,7 +498,7 @@
   }
 
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
-  function registerModEnter(s: ListSuggest | TagSuggest | GoalSuggest) {
+  function registerModEnter(s: ListSuggest | TagSuggest | GoalSuggest | LinkSuggest) {
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close();
@@ -516,11 +602,28 @@
 </script>
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
-  <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id}>
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id} oncontextmenu={(ev) => openSubMenu(ev, c.id)}>
     <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
+  </div>
+{/snippet}
+
+{#snippet linkRow(key: string, l: { type: keyof typeof LINK_TYPES; target: string; label: string; note?: string; url?: string })}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="sx-subtask sx-link-row" data-sort-key={key} oncontextmenu={(ev) => openLinkMenu(ev, l)} {@attach longPress((pos) => openLinkMenu(pos, l))}>
+    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
+    <span class="sx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label))} {@attach icon(LINK_TYPES[l.type].icon)}></span>
+    <button
+      class="sx-link-label"
+      data-focus-key={key}
+      {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
+      onclick={() => openLink(l)}>{l.label}</button
+    >
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="sx-link-rm" {@attach tooltip(tr("links.removeLink"))} onclick={() => void ctx.store.removeLink(task.id, l.target)} {@attach icon("x")}></button>
   </div>
 {/snippet}
 
@@ -582,16 +685,23 @@
 
     <div class="sx-detail-subhead">
       <CollapseToggle
-        label={tr("view.subtasks")}
+        label={tr("links.subtasksAndLinks")}
         labelClass="sx-detail-label"
         bind:collapsed={subsCollapsed}
         typeTarget={() => root.querySelector<HTMLInputElement>(".sx-sub-add")}
       />
-      {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
+      <span class="sx-detail-counts">
+        {#if t.links.length}
+          <span class="sx-col-count sx-link-count" {@attach tooltip(tr("links.count", { count: t.links.length }))}
+            ><span class="sx-link-count-ic" {@attach icon("link-interlocked")}></span>{t.links.length}</span
+          >
+        {/if}
+        {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
+      </span>
     </div>
     {#if !subsCollapsed}
       <div class="sx-sub-list" {@attach reorderSubs}>
-        {#each openSubs as c (c.id)}{@render subtask(c)}{/each}
+        {#each openItems as it (it.key)}{#if it.sub}{@render subtask(it.sub)}{:else if it.link}{@render linkRow(it.key, it.link)}{/if}{/each}
       </div>
       {#if doneSubs.length}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -607,8 +717,27 @@
       {/if}
 
       <div class="sx-quickadd-box sx-sub-add-box">
-        <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-        <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" onkeydown={onAddSubKey} />
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button
+          class="sx-quickadd-ic sx-add-mode"
+          data-focus-key="add-mode"
+          {@attach tooltip(tr(addsLinks ? "links.addsLinks" : "links.addsSubtasks"), { placement: "top" })}
+          {@attach icon(addsLinks ? "link-interlocked" : "plus")}
+          onclick={switchAddMode}
+        ></button>
+        {#if addsLinks}
+          <input
+            class="sx-sub-add sx-link-add"
+            type="text"
+            placeholder={tr("links.addLink")}
+            data-focus-key="link-add"
+            bind:value={addText}
+            onkeydown={onAddLinkKey}
+            {@attach linkInput}
+          />
+        {:else}
+          <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" bind:value={addText} onkeydown={onAddSubKey} />
+        {/if}
       </div>
     {/if}
 

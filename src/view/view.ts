@@ -1,4 +1,5 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
+import { SORT_KEY } from "./controls/sortable";
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import ShixuApp from "./ShixuApp.svelte";
@@ -62,6 +63,8 @@ export class ShixuView extends ItemView {
       const active = document.activeElement;
       if (isImeEvent(ev) || !(active instanceof HTMLElement) || !this.contentEl.contains(active)) return;
       if (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;
+      // On a subtask's or link's button in the drawer, the keys move that row (see controls/sortable.ts)
+      if (active.closest(`[${SORT_KEY}]`)) return;
       void moveSelection(this.ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
       return false;
     };

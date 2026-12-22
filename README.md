@@ -70,7 +70,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
-* **Content-First Detail Drawer**: **Notes** and **Subtasks** sit right at the top where you need them most. The note box starts at a crisp single-line height and **auto-expands** as you type.
+* **Content-First Detail Drawer**: **Notes**, **Subtasks** and **Links** to notes and web pages sit right at the top where you need them most. The note box starts at a crisp single-line height and **auto-expands** as you type.
 
 * **Instant List Switching & Soft Color Coding**: Tap the color-coded list pill at the top-left of the detail drawer to move a task between lists; subtle pastel accents distinguish dates, recurrence, tags, and notes at a glance.
 
@@ -120,6 +120,7 @@ color: "#2563eb"
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
 | `#tag` | Tag (indexed in the sidebar Tag Overview and filterable across views) |
+| `[link::[[Note]], https://…]` / `🔗[[Note]]` | Links to notes and web pages. Links that stand after a subtask are written among the subtasks, as `- [link::[[Note]]]` |
 | `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown fields → Field names**) |
 | 2-space indent | Subtasks (`- [ ] ...`), one level deeper per 2 spaces (deeper indents and tabs are also read) |
 | `  > text` | Task note, one `>` line per note line |

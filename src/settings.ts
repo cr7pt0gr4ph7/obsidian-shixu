@@ -63,6 +63,8 @@ export interface FieldNames {
   estimate: string;
   /** Time spent on a task (`[spent::1h30m]`) */
   spent: string;
+  /** Links to notes and web pages (`[link::[[Note]], https://…]`) */
+  link: string;
   yes: string;
 }
 
@@ -80,6 +82,7 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   since: "始于",
   estimate: "预计",
   spent: "耗时",
+  link: "链接",
   yes: "是",
 };
 /** Built-in English field names */
@@ -98,10 +101,11 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   since: "since",
   estimate: "estimate",
   spent: "spent",
+  link: "link",
   yes: "yes",
 };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent", "link"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -391,6 +395,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       since: tr("defaults.fields.since"),
       estimate: tr("defaults.fields.estimate"),
       spent: tr("defaults.fields.spent"),
+      link: tr("defaults.fields.link"),
       yes: tr("defaults.fields.yes"),
     };
   },

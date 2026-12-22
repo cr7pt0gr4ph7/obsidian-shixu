@@ -1,0 +1,328 @@
+// @vitest-environment jsdom
+// UI tests for openspec/specs/task-links/spec.md
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { TaskNode } from "../../src/store";
+import type { Harness, SetupOptions } from "./harness";
+import { setup, text } from "./harness";
+import { dragRow } from "../view/sortable";
+
+const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
+/** A filler task: completing it makes the plugin save its list */
+const FILLER = "zz";
+
+const boot = (files: Record<string, string>, opts: SetupOptions = {}) => setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
+
+/** Read `content` in the list Home, save Home through the view, and return its task lines */
+async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
+  const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
+  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  return h.lines("Home").filter((l) => !l.includes(FILLER));
+}
+
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const first = (h: Harness): TaskNode => h.store.list("Home")!.tasks[0];
+const targets = (t: TaskNode) => t.links.map((l) => l.target);
+const d = (h: Harness) => h.detail!;
+
+async function open(h: Harness, title = "a") {
+  await h.click(line(h.row(title)));
+}
+/** The rows of the open subtasks and links: titles of subtasks, labels of links */
+const rows = (h: Harness) => h.$$(".sx-subtask", h.$(".sx-sub-list", d(h))!);
+const names = (h: Harness) => rows(h).map((r) => r.querySelector<HTMLInputElement>("input[type=text]")?.value ?? text(r.querySelector(".sx-link-label")));
+const rowOf = (h: Harness, name: string) => rows(h)[names(h).indexOf(name)];
+const mode = (h: Harness) => h.$(".sx-add-mode", d(h))!;
+const input = (h: Harness) => h.$(".sx-sub-add", d(h)) as HTMLInputElement;
+async function expand(h: Harness) {
+  const toggle = h.$(".sx-collapse-toggle", d(h))!;
+  if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
+}
+async function linkMode(h: Harness) {
+  await expand(h);
+  await h.click(mode(h));
+}
+const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
+const suggested = () => suggestions().map((e) => text(e.querySelector(".sx-link-suggestion-name")));
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("task links", () => {
+  // @tg: verifies:: [[openspec:task-links#Link types#Type of a link]]
+  it("shows the icon and tooltip of the link's type", async () => {
+    const h = await boot({ Home: "- [ ] a [link::[[Plan]]]" });
+    await open(h);
+    const ic = h.$(".sx-link-ic", rowOf(h, "Plan"))!;
+    expect(ic.getAttribute("aria-label")).toBe("Link");
+    expect(ic.dataset.icon).toBe("link");
+  });
+
+  describe("links in a task line", () => {
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Field form]]
+    it("reads the links of a field", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[Plan#Budget|Budget]], https://example.com/x#y, [Site](https://example.com)]" });
+      expect(first(h)).toMatchObject({ title: "a", tags: [] });
+      expect(targets(first(h))).toEqual(["[[Plan#Budget|Budget]]", "https://example.com/x#y", "[Site](https://example.com)"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Emoji form]]
+    it("reads 🔗 followed by a link", async () => {
+      const h = await boot({ Home: "- [ ] a 🔗[[Plan]] 🔗https://example.com 📅 2026-12-07" });
+      expect(first(h)).toMatchObject({ title: "a", due: "2026-12-07" });
+      expect(targets(first(h))).toEqual(["[[Plan]]", "https://example.com"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Written as a field]]
+    it("writes one field with emoji shorthands off", async () => {
+      expect(await roundTrip("- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]] 📅 2026-12-07")).toEqual(["- [ ] a 📅 2026-12-07 [link::[[Plan]], [[Plan#Budget|Budget]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Written as emojis]]
+    it("writes one 🔗 per link with emoji shorthands on", async () => {
+      expect(await roundTrip("- [ ] a [link::[[Plan]], [[Plan#Budget|Budget]]]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Other values stay in the title]]
+    it("keeps other values, and other kinds of addresses, in the title", async () => {
+      const h = await boot({ Home: "- [ ] a [link::see below]\n- [ ] b 🔗javascript:alert(1)" });
+      expect(first(h)).toMatchObject({ title: "a [link::see below]", links: [] });
+      expect(h.store.list("Home")!.tasks[1]).toMatchObject({ title: "b 🔗javascript:alert(1)", links: [] });
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Task with nothing but links]]
+    it("titles a task that has nothing but links with them", async () => {
+      const h = await boot({ Home: "- [ ] [link::[[Plan]]]" });
+      expect(first(h)).toMatchObject({ title: "[link::[[Plan]]]", links: [] });
+      expect(await roundTrip("- [ ] [link::[[Plan]]]")).toEqual(["- [ ] [link::[[Plan]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Configured field name]]
+    it("writes the configured field name and still reads the built-in ones", async () => {
+      const fieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "ref", yes: "yes" };
+      expect(await roundTrip("- [ ] a [link::[[Plan]]]\n- [ ] b [链接::[[Plan]]]", { settings: { fieldNames } })).toEqual(["- [ ] a [ref::[[Plan]]]", "- [ ] b [ref::[[Plan]]]"]);
+    });
+  });
+
+  describe("links among subtasks", () => {
+    const MIXED = ["- [ ] a", "  - [link::[[L1]]]", "  - [ ] s1", "  - [link::[[L2]]]", "  - [ ] s2", "  - [link::[[L3]]]"];
+
+    // @tg: verifies:: [[openspec:task-links#Links among subtasks#Links before the subtasks]]
+    it("writes links before all subtasks on the task line", async () => {
+      expect(await roundTrip("- [ ] a\n  - [link::[[Plan]]]\n  - [ ] s")).toEqual(["- [ ] a [link::[[Plan]]]", "  - [ ] s"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links among subtasks#Links between subtasks]]
+    it("writes every link on its own line once one follows a subtask", async () => {
+      expect(await roundTrip(MIXED.join("\n"))).toEqual(MIXED);
+      expect(await roundTrip("- [ ] a [link::[[L1]]]\n  - [ ] s1\n  - 🔗[[L2]]\n  - [ ] s2\n  - [link::[[L3]]]")).toEqual(MIXED);
+      const emoji = await roundTrip(MIXED.join("\n"), { settings: { emojiShorthands: true } });
+      expect(emoji).toEqual(MIXED.map((l) => l.replace(/\[link::(.*)\]$/, "🔗$1")));
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links among subtasks]]
+    it("keeps notes, and tasks nested below a link line, with the task", async () => {
+      const h = await boot({ Home: "- [ ] a\n  > note\n  - [ ] s\n  - [link::[[L]]]\n    - [ ] below\n  - [ ] [link::[[M]]]" });
+      expect(first(h).note).toEqual(["note"]);
+      expect(first(h).children.map((c) => c.title)).toEqual(["s", "below", "[link::[[M]]]"]);
+      expect(targets(first(h))).toEqual(["[[L]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links among subtasks#Subtask before a link deleted]]
+    it("keeps a link's place when the subtask before it is deleted", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] s1\n  - [ ] s2\n  - [link::[[Plan]]]\n  - [ ] s3" });
+      await h.store.remove(first(h).children[1].id);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] s1", "  - [link::[[Plan]]]", "  - [ ] s3"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links among subtasks#Next occurrence]]
+    it("copies links to the next occurrence and to the clipboard at the same places", async () => {
+      const h = await boot({ Home: "- [ ] a 📅 2026-12-05 🔁 every day\n  - [ ] s1\n  - [link::[[Plan]]]\n  - [ ] s2" });
+      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.lines("Home").slice(4)).toEqual(["- [ ] a 📅 2026-12-06 🔁 every day", "  - [ ] s1", "  - [link::[[Plan]]]", "  - [ ] s2"]);
+    });
+  });
+
+  describe("links in the drawer", () => {
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Links and subtasks in order]]
+    // @tg: verifies:: [[openspec:task-detail#Collapsible subtasks section#Task with only links]]
+    it("lists links among the open subtasks, also for a task with only links", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] s1\n  - [link::[[Plan|My plan]]]\n  - [ ] s2\n- [ ] b [link::[[Plan]]]" });
+      await open(h);
+      expect(names(h)).toEqual(["s1", "My plan", "s2"]);
+      await open(h, "b");
+      expect(names(h)).toEqual(["Plan"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Link badge]]
+    it("shows the number of links before the subtask count", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[L1]], [[L2]]]\n  - [ ] s\n- [ ] b [link::[[L1]]]\n- [ ] c" });
+      await open(h);
+      const badges = () => h.$$(".sx-detail-counts .sx-col-count", d(h));
+      expect(badges().map((b) => [text(b), b.getAttribute("aria-label")])).toEqual([["2", "2 links"], ["0/1", "1 task"]]);
+      await open(h, "b");
+      expect(badges().map((b) => b.getAttribute("aria-label"))).toEqual(["1 link"]);
+      await open(h, "c");
+      expect(badges()).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Open a link]]
+    it("opens notes in Obsidian and web pages in the browser", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[Plan#Budget]], [Site](https://example.com)]" });
+      const win = vi.spyOn(window, "open").mockReturnValue(null);
+      await open(h);
+      await h.click(h.$(".sx-link-label", rowOf(h, "Plan#Budget"))!);
+      expect(h.app.workspace.openedLinks).toEqual([{ link: "Plan#Budget", source: "Shixu/Tasks/Home.md" }]);
+      await h.click(h.$(".sx-link-label", rowOf(h, "Site"))!);
+      expect(win).toHaveBeenCalledWith("https://example.com", "_blank");
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Remove a link]]
+    it("removes a link with its x icon, as one undo step", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[L1]], [[L2]]]" });
+      await open(h);
+      await h.click(h.$(".sx-link-rm", rowOf(h, "L1"))!);
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[L2]]]"]);
+      await h.store.undo();
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[L1]], [[L2]]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Move a link]]
+    it("moves a link below a subtask by its grip and back with Alt+↑", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[Plan]]]\n  - [ ] s" });
+      await open(h);
+      dragRow(rowOf(h, "Plan"), rowOf(h, "s"), { after: true });
+      await h.advance(50);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] s", "  - [link::[[Plan]]]"]);
+      h.$(".sx-link-label", rowOf(h, "Plan"))!.focus();
+      await h.press("ArrowUp", { alt: true });
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[Plan]]]", "  - [ ] s"]);
+    });
+  });
+
+  describe("adding links in the drawer", () => {
+    // @tg: verifies:: [[openspec:task-links#Adding links in the drawer#Switch to adding links]]
+    it("switches between subtasks and links, keeping the text", async () => {
+      const h = await boot({ Home: "- [ ] a", "Notes/Meeting notes.md": "" });
+      await open(h);
+      await expand(h);
+      await h.type(input(h), "meet");
+      await h.click(mode(h));
+      expect(mode(h).dataset.icon).toBe("link-interlocked");
+      expect(mode(h).getAttribute("aria-label")).toBe("Adds a link. Click to add subtasks");
+      expect(input(h).value).toBe("meet");
+      expect(document.activeElement).toBe(input(h));
+      await h.type(input(h), "meet");
+      expect(suggested()).toEqual(["Meeting notes", "meet"]);
+      await h.click(mode(h));
+      expect(mode(h).dataset.icon).toBe("plus");
+      expect(mode(h).getAttribute("aria-label")).toBe("Adds a subtask. Click to add links");
+      await h.press("Enter", {}, input(h));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] meet"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Adding links in the drawer#Add a note]]
+    it("adds a suggested note", async () => {
+      const h = await boot({ Home: "- [ ] a", "Notes/Meeting notes.md": "" });
+      await open(h);
+      await linkMode(h);
+      await h.type(input(h), "meet");
+      suggestions()[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      await h.advance(0);
+      expect(h.lines("Home")).toEqual([expect.stringMatching(/^- \[ \] a \[link::\[\[.*Meeting notes\]\]\]$/)]);
+      expect(input(h).value).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Adding links in the drawer#Add a web address]]
+    it("adds a typed web address, and links after the subtasks", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] s" });
+      await open(h);
+      await linkMode(h);
+      await h.type(input(h), "https://example.com/a,b");
+      expect(suggestions()).toHaveLength(1);
+      await h.press("Enter", {}, input(h));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] s", "  - [link::https://example.com/a%2Cb]"]);
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Adding links in the drawer#Link already there]]
+    it("doesn't add a link twice", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[Plan]]]" });
+      await open(h);
+      await linkMode(h);
+      await h.type(input(h), "[[Plan]]");
+      await h.press("Enter", {}, input(h));
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[Plan]]]"]);
+      expect(h.notices).toContain("The task already has this link.");
+    });
+  });
+
+  describe("converting", () => {
+    const convert = async (h: Harness, title: string) => {
+      await h.contextmenu(rowOf(h, title));
+      await h.chooseMenu("Convert to link");
+    };
+
+    // @tg: verifies:: [[openspec:task-links#Converting between subtasks and links#Convert a subtask to a link]]
+    it("converts subtasks to links at their place, as one undo step each", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] [[Plan]]\n  - [ ] Read [[Book]] #x 📅 2026-12-07\n  - [ ] Ideas" });
+      await open(h);
+      await convert(h, "Read [[Book]]");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] [[Plan]]", "  - [link::[[Book|Read Book]]]", "  - [ ] Ideas"]);
+      await convert(h, "[[Plan]]");
+      await convert(h, "Ideas");
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[Plan]], [[Book|Read Book]], [[Ideas]]]"]);
+      await h.store.undo();
+      expect(h.lines("Home")).toEqual(["- [ ] a [link::[[Plan]], [[Book|Read Book]]]", "  - [ ] Ideas"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Converting between subtasks and links#Convert a link to a subtask]]
+    it("converts a link to a subtask at its place", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] s1\n  - [link::[[Plan]]]\n  - [ ] s2" });
+      await open(h);
+      await h.contextmenu(rowOf(h, "Plan"));
+      expect(h.menu.items.map((i) => i.title)).toEqual(["Open link", "Convert to subtask", "Remove link"]);
+      await h.chooseMenu("Convert to subtask");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] s1", "  - [ ] [[Plan]]", "  - [ ] s2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Converting between subtasks and links#Subtask that can't be converted]]
+    it("disables the item for subtasks a link can't hold, and leaves it out for tasks", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] s\n    > note\n  - [ ] [[A]] and [[B]]\n  - [ ] p\n    - [ ] c" });
+      await open(h);
+      for (const t of ["s", "[[A]] and [[B]]", "p"]) {
+        await h.contextmenu(rowOf(h, t));
+        expect(h.menuItem("Convert to link").disabled).toBe(true);
+      }
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.items.map((i) => i.title)).not.toContain("Convert to link");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Right-click a subtask]]
+    it("saves a title being edited before opening the menu", async () => {
+      const h = await boot({ Home: "- [ ] a\n  - [ ] A" });
+      await open(h);
+      const field = rowOf(h, "A").querySelector<HTMLInputElement>("input[type=text]")!;
+      field.focus();
+      field.value = "A2";
+      field.addEventListener("blur", () => field.dispatchEvent(new Event("change", { bubbles: true })), { once: true });
+      await h.contextmenu(rowOf(h, "A2"));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] A2"]);
+      expect(h.menuItem("Convert to link").disabled).toBe(false);
+    });
+  });
+
+  describe("link icon on rows", () => {
+    // @tg: verifies:: [[openspec:task-links#Link icon on rows#Link icon]]
+    it("follows the note icon and names the links", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[[Plan|My plan]], https://example.com]\n  > note" });
+      const ic = h.$(".sx-meta-link-ic", line(h.row("a")))!;
+      expect(ic.getAttribute("aria-label")).toBe("My plan\nhttps://example.com");
+      expect(ic.previousElementSibling?.className).toBe("sx-meta-note-ic");
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Link icon on rows#No links]]
+    it("is missing without links", async () => {
+      const h = await boot({ Home: "- [ ] a\n  > note" });
+      expect(h.$(".sx-meta-link-ic", h.row("a"))).toBeNull();
+    });
+  });
+});

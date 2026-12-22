@@ -13,6 +13,7 @@ import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
 import { formatDuration, parseDuration } from "./duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
+import { copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -50,6 +51,8 @@ export interface TaskNode {
   blockId?: string;
   /** Goal links of the line, as the text inside each wikilink (`Ship v2`, `Goals/2027/Read 12 books|Books`), in their order */
   goals: string[];
+  /** Links to notes and web pages, which stand among the subtasks (see `taskItems`) */
+  links: TaskLink[];
   children: TaskNode[];
   id: string;
 }
@@ -171,7 +174,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -190,6 +193,8 @@ const WIKILINK_SRC = "\\[\\[[^\\[\\]\\n]+\\]\\]";
 /** `⛔` (with or without the variation selector) followed by a link, once per blocker */
 const BLOCKER_EMOJI_RE = /\s*\u26D4\uFE0F?\s*\[\[([^[\]\n]+)\]\]/gu;
 export const EMOJI_BLOCKED_BY = "⛔";
+/** Emoji shorthand of a link: `🔗[[Note]]` */
+export const EMOJI_LINK = "🔗";
 
 /**
  * The comma-separated parts of a field value, ignoring commas inside wikilinks (an alias may contain one), each trimmed;
@@ -245,6 +250,8 @@ function buildFieldRegexes() {
     since: new RegExp(`\\s*\\[(?:${names("since")})::\\s*(\\d{4}-\\d{1,2}-\\d{1,2})\\s*\\]`, "i"),
     estimate: new RegExp(`\\[(?:${names("estimate")})::([^\\]\\n]*)\\]`, "gi"),
     spent: new RegExp(`\\[(?:${names("spent")})::([^\\]\\n]*)\\]`, "gi"),
+    // One field with one or more links, separated by commas, or `🔗` followed by one link
+    link: new RegExp(`\\s*(?:\\[(?:${names("link")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|${EMOJI_LINK}\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
   };
 }
 buildFieldRegexes();
@@ -360,6 +367,7 @@ export function blankNode(): TaskNode {
     waiting: [],
     since: null,
     goals: [],
+    links: [],
     children: [],
     id: nextUid(),
   };
@@ -560,6 +568,10 @@ export function parseTaskLine(line: string): TaskNode | null {
   node.goals = goals.links;
   rest = goals.rest;
 
+  // Links next, for the same reasons; an address may also hold text that looks like a tag
+  const links = readTaskLinks(rest);
+  rest = links.rest;
+
   const stripped = (re: RegExp) => {
     const before = rest;
     rest = rest.replace(re, "");
@@ -702,7 +714,39 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.blockId = block[1];
     node.title = node.title.slice(0, block.index).trim();
   }
+  // A task that has nothing but links is titled with them, so it never shows without a title
+  if (!node.title && links.text) node.title = links.text;
+  else node.links = links.links;
   return node;
+}
+
+/** Take the links (`[link::[[A]], https://…]` and `🔗[[A]]`) out of a task line; a link written twice counts once */
+// @tg: implements:: [[openspec:task-links#Links in a task line]]
+function readTaskLinks(text: string): { links: TaskLink[]; rest: string; text: string } {
+  const targets: string[] = [];
+  let taken = "";
+  const rest = text.replace(fieldRe.link, (all, list: string | undefined, single: string | undefined) => {
+    targets.push(...linksIn(list ?? single ?? ""));
+    taken += all;
+    return " ";
+  });
+  return { links: uniq(targets).map((target) => ({ type: "link", target, after: [] })), rest, text: taken.trim() };
+}
+
+/** The links of a line that is a list item without a checkbox and with nothing but links; null for other lines */
+// @tg: implements:: [[openspec:task-links#Links among subtasks]]
+function parseLinkLine(line: string): string[] | null {
+  const m = /^\s*-\s+(?!\[[ xX-]\](?:\s|$))(.*)$/.exec(line);
+  if (!m) return null;
+  const { links, rest } = readTaskLinks(m[1]);
+  return links.length && !rest.trim() ? links.map((l) => l.target) : null;
+}
+
+/** The written form of these links: one field, or one `🔗` per link with emoji shorthands */
+// @tg: implements:: [[openspec:task-links#Links in a task line]]
+function linkText(links: TaskLink[]): string {
+  if (emojiShorthands) return links.map((l) => `${EMOJI_LINK}${l.target}`).join(" ");
+  return `[${fieldNames.link}::${links.map((l) => l.target).join(", ")}]`;
 }
 
 /**
@@ -783,8 +827,13 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-dependencies#Writing blocked-by links]] {reviewed: "fp:6277ba992c08"}
 // @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
 // @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
+// @tg: implements:: [[openspec:task-links#Links among subtasks]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
+  // Links before all subtasks fit on the task line; as soon as one follows a subtask, each is a line of its own
+  const items = taskItems(t);
+  const firstSub = items.findIndex((it) => it.sub);
+  const mixed = firstSub >= 0 && items.slice(firstSub).some((it) => it.link);
   let s = `${pad}- [${t.status}] ${t.title}`;
   if (t.tags && t.tags.length) {
     for (const tag of t.tags) s += ` #${tag}`;
@@ -812,11 +861,15 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   }
   if (t.estimate > 0) s += ` [${fieldNames.estimate}::${formatDuration(t.estimate)}]`;
   if (t.spent > 0) s += ` [${fieldNames.spent}::${formatDuration(t.spent)}]`;
+  if (t.links?.length && !mixed) s += ` ${linkText(items.flatMap((it) => it.link ?? []))}`;
   if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));
-  for (const c of t.children) lines.push(serializeTask(c, indent + 1));
+  for (const it of items) {
+    if (it.sub) lines.push(serializeTask(it.sub, indent + 1));
+    else if (mixed) lines.push(`${pad}${INDENT_TEXT[subtaskIndent]}- ${linkText([it.link])}`);
+  }
   return lines.join("\n");
 }
 
@@ -826,6 +879,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
  */
 // @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
 export function copyForClipboard(t: TaskNode): TaskNode {
+  const children = t.children.map(copyForClipboard);
   return {
     ...t,
     id: nextUid(),
@@ -835,7 +889,8 @@ export function copyForClipboard(t: TaskNode): TaskNode {
     createdAt: null,
     tags: [...t.tags],
     note: [...t.note],
-    children: t.children.map(copyForClipboard),
+    links: copyLinks(t, children),
+    children,
   };
 }
 
@@ -1099,6 +1154,21 @@ export function parseTaskSection(
 
     if (isBlank(line)) {
       blanks.push(line);
+      para = null;
+      continue;
+    }
+
+    // A list item under a task that holds only links: links of that task, at this place among its subtasks
+    const links = isTaskLine(line) ? parseLinkLine(line) : null;
+    const linkOwner = links && [...stack].reverse().find((it) => it.indent < indent);
+    if (links && linkOwner) {
+      while (stack[stack.length - 1] !== linkOwner) stack.pop();
+      const owner = linkOwner.node;
+      for (const target of links) {
+        if (!owner.links.some((l) => l.target === target)) owner.links.push({ type: "link", target, after: [...owner.children] });
+      }
+      blanks = [];
+      block = null;
       para = null;
       continue;
     }
@@ -3568,16 +3638,21 @@ export class TaskStore extends Events {
     );
     if (alreadyExists) return;
     const createdAt = this.createdDate();
-    const cloneSub = (c: TaskNode): TaskNode => ({
-      ...blankNode(),
-      createdAt,
-      title: c.title,
-      estimate: c.estimate,
-      tags: [...(c.tags || [])],
-      note: [...c.note],
-      goals: [...(c.goals || [])],
-      children: c.children.map(cloneSub),
-    });
+    const cloneSub = (c: TaskNode): TaskNode => {
+      const children = c.children.map(cloneSub);
+      return {
+        ...blankNode(),
+        createdAt,
+        title: c.title,
+        estimate: c.estimate,
+        tags: [...(c.tags || [])],
+        note: [...c.note],
+        goals: [...(c.goals || [])],
+        links: copyLinks(c, children),
+        children,
+      };
+    };
+    const children = t.children.map(cloneSub);
     const copy: TaskNode = {
       ...blankNode(),
       createdAt,
@@ -3595,7 +3670,8 @@ export class TaskStore extends Events {
       tags: [...(t.tags || [])],
       note: [...t.note],
       goals: [...(t.goals || [])],
-      children: t.children.map(cloneSub),
+      links: copyLinks(t, children),
+      children,
     };
     const idx = siblings.indexOf(t);
     if (idx >= 0) siblings.splice(idx + 1, 0, copy);
@@ -3738,6 +3814,105 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.followUp", { title: hit.task.title }), [hit.list]);
     hit.task.due = dateStr;
     await this.persist(hit.list);
+  }
+
+  // ---------- Links ----------
+
+  /** Add a link (as written) after the subtasks and links of the task `id`; false if the task already has it */
+  // @tg: implements:: [[openspec:task-links#Adding links in the drawer]]
+  async addLink(id: string, target: string): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || hit.task.links.some((l) => l.target === target)) return false;
+    this.pushUndo(tr("undo.addLink", { title: hit.task.title }), [hit.list]);
+    hit.task.links.push({ type: "link", target, after: [...hit.task.children] });
+    await this.persist(hit.list);
+    return true;
+  }
+
+  /** Remove a link (as written) from the task `id` */
+  // @tg: implements:: [[openspec:task-links#Links in the drawer]]
+  async removeLink(id: string, target: string) {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.links.some((l) => l.target === target)) return;
+    this.pushUndo(tr("undo.removeLink", { title: hit.task.title }), [hit.list]);
+    hit.task.links = hit.task.links.filter((l) => l.target !== target);
+    await this.persist(hit.list);
+  }
+
+  /**
+   * Move a subtask or link of the task `id` right before or after another one (keys: see `itemKey`). Returns false if
+   * the order didn't change
+   */
+  // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
+  // @tg: implements:: [[openspec:task-links#Links among subtasks]]
+  async reorderItem(id: string, key: string, targetKey: string, after: boolean): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || key === targetKey) return false;
+    const items = taskItems(hit.task);
+    const from = items.findIndex((it) => itemKey(it) === key);
+    if (from < 0) return false;
+    const [item] = items.splice(from, 1);
+    const target = items.findIndex((it) => itemKey(it) === targetKey);
+    const to = target + (after ? 1 : 0);
+    if (target < 0 || to === from) return false;
+    items.splice(to, 0, item);
+    this.pushUndo(tr("undo.reorder", { title: item.sub ? item.sub.title : item.link.target }), [hit.list]);
+    setTaskItems(hit.task, items);
+    await this.persist(hit.list);
+    return true;
+  }
+
+  /**
+   * The link the subtask `id` can be converted to, or null: for a top-level task, a title no link can be made of, and a
+   * subtask with a note, links or subtasks of its own, which a link can't hold
+   */
+  // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
+  linkForSubtask(id: string): string | null {
+    const hit = this.find(id);
+    if (!hit || !this.parentOf(id)) return null;
+    const t = hit.task;
+    return t.children.length || t.note.length || t.links.length ? null : linkFromText(t.title);
+  }
+
+  /** Replace the subtask `id` by a link at its place; false if it can't be converted or its task has the link already */
+  // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
+  async convertToLink(id: string): Promise<boolean> {
+    this.releaseHolds();
+    const target = this.linkForSubtask(id);
+    const hit = this.find(id);
+    const parent = this.parentOf(id);
+    if (!target || !hit || !parent || parent.links.some((l) => l.target === target)) return false;
+    await this.reportUnblocked(async () => {
+      const blockerLinks = this.blockerLinksTo([hit.task], hit.list, null);
+      this.pushUndo(tr("undo.convertToLink", { title: hit.task.title }), [hit.list, ...blockerLinks.lists]);
+      setTaskItems(
+        parent,
+        taskItems(parent).map((it) => (it.sub === hit.task ? { link: { type: "link", target, after: [] } } : it))
+      );
+      blockerLinks.apply();
+      for (const l of blockerLinks.lists) if (l !== hit.list) await this.persist(l, false);
+      await this.persist(hit.list);
+    });
+    return true;
+  }
+
+  /** Replace a link of the task `id` by an open subtask at its place, titled with the link as written */
+  // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
+  async convertToSubtask(id: string, target: string): Promise<string | null> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !hit.task.links.some((l) => l.target === target)) return null;
+    this.pushUndo(tr("undo.convertToSubtask", { title: hit.task.title }), [hit.list]);
+    const sub: TaskNode = { ...blankNode(), title: target, createdAt: this.createdDate() };
+    setTaskItems(
+      hit.task,
+      taskItems(hit.task).map((it) => (it.link?.target === target ? { sub } : it))
+    );
+    await this.persist(hit.list);
+    return sub.id;
   }
 
   // ---------- Goals ----------

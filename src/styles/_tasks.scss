@@ -1159,7 +1159,8 @@ $task-two-rows-max: 480px;
   align-items: center;
 }
 
-.sx-root .sx-meta-note-ic {
+.sx-root .sx-meta-note-ic,
+.sx-root .sx-meta-link-ic {
   display: inline-flex;
   align-items: center;
   color: #c0c7d2;
@@ -1273,7 +1274,8 @@ $task-two-rows-max: 480px;
 
 // Suggestions of the blocker and person inputs
 .sx-task-suggestion,
-.sx-person-suggestion {
+.sx-person-suggestion,
+.sx-link-suggestion {
   display: flex;
   align-items: baseline;
   gap: 8px;

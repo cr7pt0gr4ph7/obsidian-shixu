@@ -338,6 +338,104 @@
   justify-content: space-between;
 }
 
+.sx-detail-counts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sx-link-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sx-link-count-ic {
+  display: inline-flex;
+  svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+// A link among the subtasks of the drawer, compact like the "Matches in other views"
+.sx-detail .sx-link-row {
+  color: var(--sx-meta-ink);
+  .sx-link-ic {
+    display: flex;
+    flex: none;
+    // As wide as the checkbox of the subtask rows, with the same margin, so the labels line up with their titles
+    justify-content: center;
+    width: var(--checkbox-size, 16px);
+    margin-inline-end: 6px;
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+  }
+  button.sx-link-label {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+    padding: 2px 6px;
+    overflow: hidden;
+    color: inherit;
+    font-size: 12.5px;
+    font-weight: 400;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: transparent;
+    box-shadow: none;
+    &:hover {
+      color: var(--sx-title-ink);
+    }
+  }
+  // Shown on hover and focus; phones have no hover, so it stays visible there
+  button.sx-link-rm {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: auto;
+    padding: 2px;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0;
+    svg {
+      width: 13px;
+      height: 13px;
+    }
+    @media (hover: none) {
+      opacity: 0.75;
+    }
+  }
+  &:hover button.sx-link-rm,
+  &:focus-within button.sx-link-rm {
+    opacity: 1;
+  }
+}
+
+// The icon of the add input: a button that switches between adding subtasks and links
+.sx-detail .sx-sub-add-box button.sx-add-mode {
+  height: 20px;
+  width: 20px;
+  margin-inline: -3px;
+  padding: 0;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  box-shadow: none;
+  &:hover,
+  &:focus-visible {
+    background: var(--background-modifier-hover);
+    color: var(--sx-primary);
+  }
+}
+
 .sx-detail-label {
   font-size: 11px;
   font-weight: 600;

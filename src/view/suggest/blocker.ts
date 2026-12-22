@@ -11,13 +11,13 @@ import { tr } from "../../i18n";
 const MAX_SUGGESTIONS = 50;
 
 /** Whether every typed word is found in `text` (ignoring case) */
-function containsWords(text: string, query: string): boolean {
+export function containsWords(text: string, query: string): boolean {
   const hay = text.toLowerCase();
   return wordsOf(query).every((w) => hay.includes(w));
 }
 
-/** Common behavior of the blocker and person inputs: Enter and Escape belong to the open list, `consumes` tells */
-abstract class PickerSuggest<T> extends StableInputSuggest<T> {
+/** Common behavior of the blocker, person and link inputs: Enter and Escape belong to the open list, `consumes` tells */
+export abstract class PickerSuggest<T> extends StableInputSuggest<T> {
   protected isOpen = false;
   protected lastSelectEvent: Event | null = null;
 

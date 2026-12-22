@@ -39,7 +39,7 @@ the title instead, so the title keeps the row's full width.
 ### Requirement: Row meta information
 
 For an
-open task the meta SHALL be: a note icon (tooltip: the note), its tags as chips, on "My day", "My
+open task the meta SHALL be: a note icon (tooltip: the note), a link icon (see `task-links`), its tags as chips, on "My day", "My
 week" and "My month" the name of its list after a small folder icon, the repeat rule
 (`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
@@ -279,7 +279,7 @@ touch device (cancelled if the finger moves more than 10 pixels; the device vibr
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task"); "Move to list" with a submenu of the other lists; "Move up" and "Move down" (open tasks, on boards
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists; "Move up" and "Move down" (open tasks, on boards
 where Alt+↑/↓ reorder the task; see task-operations "Moving tasks with the keyboard"); "Cut", "Copy"
 and "Paste" (see task-clipboard "Clipboard controls"); for open tasks "Blocked by…" (see `task-dependencies`) and "Waiting for…", and for open waiting tasks also "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In the
 desktop app "Move up", "Move down", "Cut", "Copy" and "Paste" SHALL name their keys, e.g.

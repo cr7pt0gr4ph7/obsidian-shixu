@@ -33,6 +33,8 @@ Text above the first task describes the list.
 - **Heading:** the list's name. Shixu rewrites it to match the file name.
 - **Tasks:** `- [ ]` is open, `- [x]` completed and `- [-]` failed. A plain `- text` is an open task too.
 - **Subtasks** are indented below their task and take the same fields.
+- **Links** of a task can also stand among its subtasks, as `- [link::[[Meeting notes]]]` or `- 🔗[[Meeting notes]]`
+  without a checkbox. Shixu writes them there when a link comes after a subtask, otherwise on the task line.
 - **Notes** are `>` lines below their task, indented by two spaces more than the task.
 - **Other text** between tasks, such as headings and paragraphs, stays where it is.
 
@@ -67,9 +69,10 @@ the form shown.
 | `⛔[[Work#^k3x9ab]]` | `blockedBy` | Task that has to be done first: `[blockedBy::[[Work#^k3x9ab]]]` |
 | `[waiting::[[Alice]], Bob]` | `waiting` | People the task waits for, as links or plain names |
 | `[since::2026-12-10]` | `since` | Day the waiting began. Only read together with `waiting` |
+| `🔗[[Meeting notes]]` | `link` | Link to a note or web page: `[link::[[Meeting notes]], https://example.com]` |
 | `^k3x9ab` | – | Block id that links such as `[[Work#^k3x9ab]]` point to. Always last on the line |
 
-For several goals or blockers, repeat the emoji or separate the links with commas in the long form:
+For several goals, blockers or links, repeat the emoji or separate the links with commas in the long form:
 `[goal::[[Ship v2]], [[Learn Rust]]]`.
 
 Shixu reads both the emoji and the long form, and writes the long form unless **Use emoji

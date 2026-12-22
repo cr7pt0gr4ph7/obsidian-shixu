@@ -6,8 +6,8 @@ import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 
-const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since" };
-const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于" };
+const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link" };
+const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于", link: "链接" };
 const EN_TIME = { estimate: "estimate", spent: "spent" };
 const ZH_TIME = { estimate: "预计", spent: "耗时" };
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
@@ -507,7 +507,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Value for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Link field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toContain("General");
@@ -1447,7 +1447,7 @@ describe("settings", () => {
         folder: "Work/Tasks",
         memoFolder: "Work/Notes",
         goalFolder: "Work/Goals",
-        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", yes: "y" },
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
         focusLogFile: "Work/Focus.md",
@@ -1960,7 +1960,7 @@ describe("settings", () => {
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "Task fields").slice(-4)).toEqual(["Since field", "Estimate field", "Spent time field", "Value for yes"]);
+      expect(section(t.el, "Task fields").slice(-5)).toEqual(["Since field", "Estimate field", "Spent time field", "Link field", "Value for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
         "Period property",

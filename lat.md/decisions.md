@@ -1223,7 +1223,7 @@ Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- 
 
 ## Subtasks collapsed until needed
 
-The "Subtasks" section of the detail drawer and the "New task" dialog collapses from a chevron after its label, and opens collapsed when there are no subtasks yet.
+The "Subtasks" section ("Subtasks & Links" in the detail drawer) collapses from a chevron after its label, and opens collapsed when it has no entries yet.
 
 Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`src/view/controls/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
 
@@ -1240,6 +1240,34 @@ Remember the last state across tasks or in the settings: a task with subtasks co
 </option>
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]]
+
+## Links among the subtasks
+
+A task's links are listed together with its subtasks, and are written on the task line until one of them stands after a subtask.
+
+A place among the subtasks lets a link sit next to the step it belongs to. The task line can only say "before all subtasks", so any other order needs a line per link; then all of them move there, so a task's links are in one form. In memory `children` holds only tasks, because boards, counts, statistics and moves all work on it; a link instead keeps the subtasks that stood before it and follows the nearest one still there ([[src/links.ts#taskItems]]), so code that changes subtasks need not know about links.
+
+<option id="links-below-note" outcome="rejected">
+
+A list of links of its own right below the note: a second list next to the subtasks, with no way to relate a link to a step.
+
+</option>
+
+<option id="links-as-nodes" outcome="rejected">
+
+Links as entries of `children`: every reader of subtasks would have to skip them.
+
+</option>
+
+<option id="link-index" outcome="rejected">
+
+A position number on each link: wrong after every change of the subtasks that doesn't adjust it.
+
+</option>
+
+Converting a subtask to a link drops its status and attributes, which undo brings back. A subtask with a note, links or subtasks of its own can't be converted, so no text is lost.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]]
 
 ## Typing on the subtasks heading
 
