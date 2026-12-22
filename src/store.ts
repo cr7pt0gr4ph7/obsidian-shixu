@@ -3238,7 +3238,7 @@ export class TaskStore extends Events {
     else list.tasks.push(...nodes);
     await this.persist(list);
     await this.deleted.remove([entry]).catch(() => 0);
-    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]]
+    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]] {reviewed: "fp:e2af0cad7912"}
     undo.onUndo = [() => this.deleted.putBack([entry])];
     this.log({ kind: "restore", title: nodes[0].title, count: null, fields: { list: name }, tasks: [] }, undo);
     return { list: name, created };
@@ -3594,7 +3594,7 @@ export class TaskStore extends Events {
    * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
    * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
    */
-  // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:01609bedf642"}
   /**
    * Reschedule a task to `dateStr` as `postpone` does, and place it in that day's manual order before `beforeId`
    * (`dayIds`: the day's open tasks in display order, without the task). With `toTopLevel` a subtask first becomes a
@@ -4734,8 +4734,8 @@ export class TaskStore extends Events {
    * of them (in the order of `ids`, top-level tasks too) move under the task `parentId`, before its subtask `beforeId`
    * (at the end when empty). Refused (0) when the parent is one of them or inside one. One undo step
    */
-  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
-  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]] {reviewed: "fp:dee7edbdb580"}
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]] {reviewed: "fp:dee7edbdb580"}
   async batchMoveSubtasks(ids: string[], parentId: string, beforeId: string | null): Promise<number> {
     this.releaseHolds();
     const target = this.find(parentId);
@@ -4809,7 +4809,7 @@ export class TaskStore extends Events {
    * right after the top-level tasks they belong to. One undo step; returns how many tasks were rescheduled, or -1 when
    * only the order changed (0: nothing changed)
    */
-  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]] {reviewed: "fp:224b6e78f8be"}
   async batchRescheduleIntoDay(
     ids: string[],
     dateStr: string,

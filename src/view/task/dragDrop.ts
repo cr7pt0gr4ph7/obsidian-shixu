@@ -337,8 +337,8 @@ async function ensureManualSort(ctx: ShixuViewContext) {
 
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
 // @tg: implements:: [[openspec:task-rows#Dragging tasks]] {reviewed: "fp:4292912d2bf7"}
-// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:4292912d2bf7"}
-// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:47b95df010cd"}
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:c39b353511e0"}
+// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:c39b353511e0"}
 export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((row, on) => {
@@ -538,7 +538,7 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
  * reordered; a task of another day (or a shelved one) is also rescheduled to `dateStr`, in one undo step. Subtasks
  * are left to subtaskDropTarget
  */
-// @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+// @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:fe16a5a432f4"}
 export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: string[], dateStr: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   // Open top-level tasks only: day orders number a day's open tasks, and a dropped completed task is left to the card.
@@ -860,7 +860,7 @@ const FROM_DAY = "text/shixu-from-day";
  * A chip, bar or event of the timeline: draggable, carrying the day it is dragged from (`fromDay`, read when the drag
  * starts: a bar asks which of its days was pressed). Nothing is draggable on touch devices
  */
-// @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+// @tg: implements:: [[openspec:planning-boards#Timeline drops]] {reviewed: "fp:fe5079f28ee6"}
 export function timelineDrag(ctx: ShixuViewContext, taskId: string, fromDay: () => string | null): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((el, on) => {
@@ -930,7 +930,7 @@ let hints: { el: HTMLElement; row: HTMLElement } | null = null;
  * and "Insert as sub-task" over its right half, the one under the pointer (`side`) highlighted. The overlay is
  * positioned over the line in the view's root element and ignores the pointer, so the row still gets the drag events
  */
-// @tg: implements:: [[openspec:task-rows#Drop area hints]]
+// @tg: implements:: [[openspec:task-rows#Drop area hints]] {reviewed: "fp:d24c91e4d5bf"}
 function showDropHints(ctx: ShixuViewContext, row: HTMLElement, line: HTMLElement, side: "top" | "sub") {
   if (hints?.row !== row || !hints.el.isConnected) {
     hideDropHints();
