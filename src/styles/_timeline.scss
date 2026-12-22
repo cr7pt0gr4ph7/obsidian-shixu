@@ -373,6 +373,10 @@
   > .sx-tlb-title {
     pointer-events: none;
   }
+  // The strip's days below a bar take a dragged task
+  .is-task-dragged & {
+    pointer-events: none;
+  }
 }
 
 .sx-tlb-bar-days {

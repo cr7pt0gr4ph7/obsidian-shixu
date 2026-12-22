@@ -90,6 +90,13 @@
     return pressedDay && spanned.includes(pressedDay) ? pressedDay : spanned[0];
   }
 
+  /**
+   * While a task is dragged the bars let the pointer through to the days of the strip below them, which take the drop.
+   * Set right after the drag has started: a dragged element that stops taking the pointer any earlier ends the drag
+   */
+  // @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+  let dragging = $state(false);
+
   /** Mark the whole day of the strip while a task is dragged over its chips */
   const stripLayer = (i: number) => (el: HTMLElement) => el.parentElement?.querySelector<HTMLElement>(`:scope > .sx-tlb-strip-day[data-col="${i}"]`) ?? null;
 </script>
@@ -128,7 +135,16 @@
   </div>
 {/snippet}
 
-<div class="sx-tlb" style:--sx-tlb-days={days.length} data-scroll-key="plan:timeline">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="sx-tlb"
+  class:is-task-dragged={dragging}
+  style:--sx-tlb-days={days.length}
+  data-scroll-key="plan:timeline"
+  ondragstartcapture={() => window.setTimeout(() => (dragging = true))}
+  ondragendcapture={() => window.setTimeout(() => (dragging = false))}
+  ondropcapture={() => window.setTimeout(() => (dragging = false))}
+>
   <div class="sx-tlb-grid" style:grid-template-columns="var(--sx-tlb-label-w) {cols}">
     <div class="sx-tlb-corner"></div>
     {#each days as day (day.d)}

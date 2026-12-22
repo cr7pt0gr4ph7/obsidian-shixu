@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
-import { TASKS, settle, setup, text } from "./harness";
+import { css, TASKS, settle, setup, text } from "./harness";
 import type { TaskContext } from "../../src/contexts";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
@@ -1185,6 +1185,24 @@ describe("planning boards", () => {
       bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-15']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
       await h.drag(bar, tlStrip(h, "2026-12-17"));
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-16 📅 2026-12-18/);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Drop on its own bar]]
+    it("lets the pointer through the bars to the strip's days while a task is dragged", async () => {
+      const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00", width: 1300 });
+      const bar = tlBar(h, "Trip")!;
+      expect(css(bar).pointerEvents).not.toBe("none");
+      bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-14']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      const drag = await h.dragAcross(bar, tlStrip(h, "2026-12-15"));
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(css(bar).pointerEvents).toBe("none");
+      expect(tlStrip(h, "2026-12-15").classList).toContain("is-drag-over");
+      await drag.drop();
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-15 📅 2026-12-17/);
+      expect(css(tlBar(h, "Trip")!).pointerEvents).not.toBe("none");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Timed multi-day task]]

@@ -122,7 +122,9 @@ current sort mode.
 ### Requirement: Day cards
 
 In "My day", cards after the first SHALL be collapsible. Each card SHALL be a drop target: tasks from
-other days are rescheduled to it, tasks of the same day are moved to its end.
+other days are rescheduled to it. A task dropped on the card's header SHALL be moved to the end of the day
+if it is on that day already; in the card's body it SHALL be placed where the line shows (see task-rows
+"Drop indicators").
 
 #### Scenario: Drop on a later day
 - **WHEN** the user drops a task of today on the card of tomorrow
@@ -139,7 +141,7 @@ other days are rescheduled to it, tasks of the same day are moved to its end.
 
 #### Scenario: Drop on the same day
 - **GIVEN** the tasks `A` and `B` on today, in this order
-- **WHEN** the user drops `A` on today's card
+- **WHEN** the user drops `A` on the header of today's card
 - **THEN** `A` is moved after `B`
 
 #### Scenario: Reschedule notice
@@ -411,7 +413,7 @@ Selecting a day SHALL scroll its card to the middle of the stream without scroll
 ### Requirement: Month reports and drops
 
 Days in the calendar and day cards in the stream SHALL accept dropped tasks, which are rescheduled to
-that day. The header's "Report" button SHALL copy the shown month's report (see
+that day; a task that has the date already SHALL stay unchanged. The header's "Report" button SHALL copy the shown month's report (see
 statistics-and-reports).
 
 #### Scenario: Drop on a calendar day
@@ -1329,7 +1331,8 @@ opens the same menu.
 ### Requirement: Timeline drops
 
 In the board layout chips, bars and events SHALL be draggable, and every hour of every day and every
-day's part of the "All day" strip SHALL be a drop target. Dropping a task on an hour SHALL set its
+day's part of the "All day" strip SHALL be a drop target, also where a multi-day bar lies over it: the
+day under the pointer takes the task, not the bar. Dropping a task on an hour SHALL set its
 date to that day and its time to the full hour; a task whose time is already in that hour SHALL keep
 its minutes. Dropping a task on a day's "All day" strip SHALL set its date to that day and remove
 its time. The postponed count SHALL change as for a drop on a day card (task-operations
@@ -1380,6 +1383,11 @@ by the same number of days. Its time SHALL change as in "Timeline drops".
 - **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
 - **WHEN** the user drags it from Tuesday's column to Thursday's "All day" strip
 - **THEN** the task reads `🛫 2026-12-16 📅 2026-12-18`
+
+#### Scenario: Drop on its own bar
+- **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
+- **WHEN** the user drags it from Monday's column to Tuesday's, where the bar itself lies
+- **THEN** Tuesday's "All day" strip is marked, and dropping it there makes the task read `🛫 2026-12-15 📅 2026-12-17`
 
 #### Scenario: Timed multi-day task
 - **GIVEN** the task `Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00`
