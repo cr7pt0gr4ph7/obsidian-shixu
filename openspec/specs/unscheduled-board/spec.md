@@ -12,7 +12,7 @@ Defines the "Unscheduled" section: tasks with neither a date nor a start date, g
 a deadline (`🗓️`), by the same rule as its sidebar count (see sidebar "Section counts") and the
 matrix's "No date" filter, grouped by list, each group with the list's icon, name, number of open tasks and a `⋯`
 button; the `⋯` button and a right-click on the heading SHALL open the list menu. Lists without such
-tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown. The search, the tag,
+tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown (while filtering see main-view "Nothing matches the search or filters"). The search, the tag,
 list and goal filters and the chosen context apply as on every task board (see main-view "Search",
 "Tag filter", "List filter" and "Goal filter", and contexts "Chosen context narrows every board").
 

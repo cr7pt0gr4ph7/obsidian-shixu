@@ -538,7 +538,9 @@ The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In bat
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection, the detail
 drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
-(see "Batch selection of subtasks"). A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
+(see "Batch selection of subtasks"). Views without rows to select ("Memos", "Goals", "Statistics", the
+board layout of "My day" and "My week") SHALL NOT show the bar while batch mode is on; the selections of the
+other views SHALL be kept. A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
 have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
@@ -560,6 +562,13 @@ have a border in its task's list color, as the circle it replaces has.
 - **GIVEN** batch mode is on with two rows selected
 - **WHEN** the user clicks "Batch" again and then turns batch mode on once more
 - **THEN** no row is selected
+
+#### Scenario: Views without rows to select
+- **GIVEN** batch mode is on in "All" with one task selected, and "My week" uses the board layout
+- **WHEN** the user opens "My week", then "Goals"
+- **THEN** neither shows the bar with the batch actions
+- **WHEN** the user returns to "All"
+- **THEN** the bar shows "1 selected"
 
 #### Scenario: Batch mode from the mobile menu
 - **WHEN** the user chooses "Batch edit" in the `⋯` menu on a phone
@@ -648,7 +657,7 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 
 With the setting "Batch selection" on "Per view" (the default; see settings, "Customizations"), in batch mode each
 view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
-"Schedule", "Matrix", "Unscheduled", "Recurring") and each list opened on its own. Selecting a task in one view SHALL
+"Schedule", "Matrix", "Unscheduled", "Recurring", "Waiting for") and each list opened on its own. Selecting a task in one view SHALL
 NOT select it in another view that shows it too. Switching to another view and back while batch mode stays on SHALL
 keep the view's selection, and its Shift+click anchor, as they were. Leaving batch mode SHALL clear the selection of
 every view, so turning it on again starts with nothing selected anywhere.
@@ -962,7 +971,7 @@ as a click on the checkbox, so it toggles the row even where a plain click selec
 ### Requirement: Select all tasks of a card
 
 In batch mode the header of every card that shows task rows (a day card, the "Shelved tasks" card, a list section, a kanban or
-recurring column, a matrix quadrant, the schedule's all-day section) SHALL show a checkbox. It SHALL
+recurring column, a matrix quadrant, a card of "Waiting for", the schedule's all-day section) SHALL show a checkbox. It SHALL
 be checked when all top-level rows the card shows are selected (subtasks don't count, see "Batch selection of subtasks"), indeterminate when only some are, and
 unchecked when none are. Clicking it SHALL select all of these rows, or deselect them all when all
 were selected, without collapsing or expanding the card. It SHALL have the size of the row checkboxes
@@ -1004,6 +1013,11 @@ matrix-board). "My month" and the schedule offer no
 - **THEN** its header still shows the checkbox
 - **WHEN** the user clicks it
 - **THEN** the task is selected, the card stays collapsed, and the task's row is checked once the card is expanded
+
+#### Scenario: Select all tasks of a person
+- **GIVEN** batch mode is on in "Waiting for" and two tasks wait for `Alice` and one for `Bob`
+- **WHEN** the user clicks the checkbox in the heading of `Alice`
+- **THEN** the bar shows "2 selected" and the heading of `Alice` shows the chip "2 tasks selected"
 
 #### Scenario: Select all shelved tasks
 - **GIVEN** batch mode is on in "My day" with two shelved tasks and one task due today

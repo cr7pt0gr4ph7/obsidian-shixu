@@ -414,6 +414,14 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="sx-mobile-search-btn"
+        class:is-on={ctx.mobileSearchOpen || !!ctx.memoQuery}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        onclick={toggleMobileSearch}
+        {@attach icon("search")}
+      ></button>
       <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query note={memoNote} />
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
@@ -435,11 +443,11 @@
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.historyQuery}
-        {@attach tooltip(withShortcut(tr("view.search"), "/", cmd("search-tasks")))}
+        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       <!-- Only with something in its menu -->
       {#if historyActions}
         <!-- svelte-ignore a11y_consider_explicit_label -->

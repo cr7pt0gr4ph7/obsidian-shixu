@@ -140,8 +140,8 @@ The section "Recently deleted" SHALL list the kept tasks grouped by the day of d
 first. A row SHALL show the task's title, its date if it has one, the list it was deleted from with
 that list's color, the number of its subtasks if it has any, for a subtask deleted on its own the
 title of its parent, and the number of days until the entry expires. A row SHALL have the buttons
-"Restore" and "Delete forever", and a context menu with "Restore", "Restore to list" (a submenu of
-all lists) and "Delete forever". Rows SHALL be read-only: no checkbox, no drag and drop and no
+"Restore" and "Delete forever" and a `⋯` button. The `⋯` button, a right-click and a long-press SHALL open
+a menu with "Restore", "Restore to list" (a submenu of all lists) and "Delete forever". Rows SHALL be read-only: no checkbox, no drag and drop and no
 detail drawer. The search box SHALL filter the rows by title. With no kept task the section SHALL
 show an empty message that names the retention period.
 
@@ -153,6 +153,10 @@ show an empty message that names the retention period.
 #### Scenario: Row content
 - **GIVEN** today is 2026-12-20, "Keep deleted tasks" is "30 days" and the task `Send invoice 📅 2026-12-21` of the red list `Work`, with two subtasks, was deleted on 2026-12-17
 - **THEN** its row shows the title `Send invoice`, the date, `Work` in red, 2 subtasks and "27 days left", with the buttons "Restore" and "Delete forever"
+
+#### Scenario: Menu button of a row
+- **WHEN** the user clicks `⋯` on the row of `a`, or long-presses the row on a touch device
+- **THEN** the menu offers "Restore", "Restore to list" and "Delete forever"
 
 #### Scenario: Read-only rows
 - **WHEN** the user clicks the title of a row

@@ -4,7 +4,7 @@
 // "Move down"
 import { describe, expect, it } from "vitest";
 import type { Harness, Mods } from "./harness";
-import { setup, text } from "./harness";
+import { GOALS, setup, text } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
@@ -81,14 +81,23 @@ describe("moving tasks with the keyboard", () => {
       expect(h.notices).toContain("Tasks can't be reordered on this board");
     });
 
-    // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Waiting for has no manual order]]
-    it("shows a notice and changes nothing in Waiting for", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [waiting::Bob]\n- [ ] b [waiting::Bob]" }, settings: { defaultSection: "waiting" } });
+    // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Notice in the timeline, Waiting for and Goals]]
+    it.each([
+      ["the timeline", { defaultSection: "day", dayLayout: "board" }],
+      ["Waiting for", { defaultSection: "waiting" }],
+      ["Goals", { defaultSection: "goals" }],
+    ])("shows a notice and changes nothing in %s", async (_name, settings) => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-05 [waiting::Bob] [goal::[[G]]]\n- [ ] b 📅 2026-12-05 [waiting::Bob] [goal::[[G]]]", [`${GOALS}/G.md`]: "" },
+        settings: { sortMode: "manual", ...settings } as never,
+      });
       const before = h.file("Home");
-      await select(h, "a");
+      h.ctx.selectedId = h.store.lists[0].tasks[0].id;
+      h.ctx.render();
       await altDown(h);
       expect(h.file("Home")).toBe(before);
       expect(h.notices).toContain("Tasks can't be reordered on this board");
+      expect(h.available("task-move-down")).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Completed task]]

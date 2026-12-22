@@ -36,6 +36,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **WHEN** the user taps the search button
 - **THEN** the search box is shown over the board
 
+#### Scenario: Search button in Memos
+- **GIVEN** "Memos" is shown and the view is 400 pixels wide
+- **WHEN** the user taps the search button
+- **THEN** the search box is shown and typing in it filters the memos
+
 #### Scenario: Backdrop closes the drawer
 - **GIVEN** the sidebar drawer is open on a phone
 - **WHEN** the user taps the backdrop
@@ -92,7 +97,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 
 The `⋯` button SHALL open a menu with the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), "Board
-layout" or "List layout" ("My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
+layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
@@ -138,6 +143,11 @@ batch mode nor the groups entry.
 - **GIVEN** "Unscheduled" is shown on a phone and the list `Home` holds `- [ ] a 🗓️ 2026-12-31`
 - **WHEN** the user chooses "Show deadline-only tasks" in `⋯`
 - **THEN** `a` is shown, and the menu then offers "Hide deadline-only tasks"
+
+#### Scenario: Board layout of All from the menu
+- **GIVEN** "All" is shown in the list layout on a phone
+- **WHEN** the user chooses "Board layout" in `⋯`
+- **THEN** the kanban layout is shown, and the menu then offers "List layout"
 
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone

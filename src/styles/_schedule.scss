@@ -159,6 +159,13 @@
     @include drop-line;
     top: -3px;
   }
+  &.is-selected {
+    outline: 2px solid var(--sx-primary);
+    outline-offset: -1px;
+  }
+  &:focus-visible {
+    @include focus-glow;
+  }
 }
 
 .sx-tl-time {

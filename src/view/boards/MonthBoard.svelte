@@ -44,24 +44,32 @@
     const todayStr = today();
     // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
     const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
+    // Days with tasks that the search, the filters or the chosen context hide
+    const hiddenDays = new Set<string>();
     const doneCountByDay = new Map<string, number>();
     // Completions toward the daily goal: as the heatmap counts them, without day-off tasks
     const goalCountByDay = new Map<string, number>();
     const goal = ctx.store.getSettings().dailyGoal || 0;
     const dayOffTag = ctx.store.dayOffTag();
     const openCountByDay = new Map<string, number>();
-    const push = (ds: string, list: ListInfo, task: TaskNode) => {
+    /** Files a task under a day; returns false for one the search or a filter hides */
+    const push = (ds: string, list: ListInfo, task: TaskNode, shown: boolean): boolean => {
+      if (!shown) {
+        hiddenDays.add(ds);
+        return false;
+      }
       if (!byDay.has(ds)) byDay.set(ds, []);
       byDay.get(ds)?.push({ list, task });
+      return true;
     };
     let monthDoneTotal = 0;
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
-        if (!matchesQuery(ctx, t, l.name, false)) continue;
+        const shown = matchesQuery(ctx, t, l.name, false);
         if (t.status === "x") {
           const bucketDate = t.completedAt || planDate(t);
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
-          push(bucketDate, l, t);
+          if (!push(bucketDate, l, t, shown)) continue;
           doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
           if (!isDayOffTask(t, dayOffTag)) goalCountByDay.set(bucketDate, (goalCountByDay.get(bucketDate) || 0) + 1);
           monthDoneTotal++;
@@ -69,15 +77,13 @@
           for (let dd = 1; dd <= daysInMonth; dd++) {
             const ds = `${monthPrefix}${pad(dd)}`;
             if (ds >= t.startDate && ds <= t.due) {
-              push(ds, l, t);
-              openCountByDay.set(ds, (openCountByDay.get(ds) || 0) + 1);
+              if (push(ds, l, t, shown) && !isDayOffTask(t, dayOffTag)) openCountByDay.set(ds, (openCountByDay.get(ds) || 0) + 1);
             }
           }
         } else {
           const bucketDate = planDate(t) || t.startDate;
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
-          push(bucketDate, l, t);
-          if (t.status === " ") openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
+          if (push(bucketDate, l, t, shown) && t.status === " " && !isDayOffTask(t, dayOffTag)) openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
         }
       }
     }
@@ -104,18 +110,22 @@
         const raw = byDay.get(ds) || [];
         const rows = ctx.sortRows(ctx.monthOnlyDone ? raw.filter((r) => r.task.status === "x") : raw);
         const doneN = rows.filter((r) => r.task.status === "x").length;
-        const openN = rows.filter((r) => r.task.status === " ").length;
+        const openN = rows.filter((r) => r.task.status === " " && !isDayOffTask(r.task, dayOffTag)).length;
+        const noMatches = !rows.length && (raw.length > 0 || hiddenDays.has(ds));
         const badge =
           doneN > 0
             ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "")
             : openN > 0
               ? tr("view.badgeOpen", { openN })
-              : tr("view.free");
+              : noMatches
+                ? tr("history.noMatches")
+                : tr("view.free");
         return {
           ds,
           title: `${fmtMonthDay(dObj)} ${weekdayShort(dObj.getDay())}${ds === todayStr ? tr("common.todaySuffix") : ""}`,
           rows,
           badge,
+          emptyText: noMatches ? tr("history.noMatches") : tr("view.noTasksOnThisDay"),
         };
       });
 
@@ -202,7 +212,7 @@
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} onMore={onMenu} />
         </div>
         <div class="sx-day-card-body">
-          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={tr("view.noTasksOnThisDay")} />
+          <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={day.emptyText} />
         </div>
       </div>
     {/each}

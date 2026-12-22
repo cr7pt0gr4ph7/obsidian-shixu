@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/goals/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Menu } from "obsidian";
 import type { Goal } from "../../src/goals";
 import type { Harness, SetupOptions } from "./harness";
 import { GOALS, settle, setup, text } from "./harness";
@@ -690,6 +691,34 @@ describe("goals", () => {
       await h.click(h.$(".sx-circle", h.row("b", card(h, "Ship v2")))!);
       expect(h.lines("Home")[1]).toBe("- [x] b [goal::[[Ship v2]]] ✅ 2026-12-05");
       expect(figures(card(h, "Ship v2"))).toBe("2 of 3 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Menu of a task row]]
+    it("opens the task menu on a task row and the goal menu on the rest of the card", async () => {
+      const h = await boot({ Home: "- [ ] b [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) });
+      await openGoals(h);
+      const row = h.row("b", card(h, "Ship v2"));
+      await h.contextmenu(row);
+      const titles = h.menu.titles();
+      expect(titles).toContain("Mark failed");
+      expect(titles).not.toContain("Rename goal");
+      h.menu.hide();
+      await h.click(row.querySelector<HTMLElement>(".sx-task-more")!);
+      expect(h.menu.titles()).toEqual(titles);
+      h.menu.hide();
+      await h.contextmenu(card(h, "Ship v2"));
+      expect(h.menu.titles()).toContain("Rename goal");
+    });
+
+    // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Long-press on a task row]]
+    it("opens only the task menu on a long-press on a task row", async () => {
+      const h = await boot({ Home: "- [ ] b [goal::[[Ship v2]]]", ...goals({ "Ship v2": "" }) }, { coarse: true });
+      await openGoals(h);
+      const shown = vi.spyOn(Menu.prototype, "showAtPosition");
+      await h.touch(h.row("b", card(h, "Ship v2")), { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(shown).toHaveBeenCalledTimes(1);
+      expect(h.menu.titles()).toContain("Mark failed");
+      shown.mockRestore();
     });
 
     // @tg: verifies:: [[openspec:goals#Next tasks of a goal#Subtask as a work item]]

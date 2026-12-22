@@ -15,7 +15,7 @@
   import { groupRowIds } from "../task/group";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { openListMenu } from "../rail/menus";
-  import { matchesQuery } from "../filters";
+  import { emptyState, matchesQuery } from "../filters";
   import { isDeadlineOnly, isUnscheduled } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
@@ -77,7 +77,7 @@
       </div>
     </div>
   {:else}
-    <Empty text={tr("view.noUnscheduledTasks")} />
+    <Empty {...emptyState(ctx, tr("view.noUnscheduledTasks"))} />
   {/each}
   <OtherMatches {ctx} />
 </div>

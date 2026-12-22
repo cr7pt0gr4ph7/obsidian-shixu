@@ -729,6 +729,61 @@ describe("planning boards", () => {
       await h.click(tlRow(h, "09:00").querySelector(".sx-tl-event .sx-circle")!);
       expect(h.lines("Home")).toEqual(["- [x] ev 📅 2026-12-05 ⏰ 09:00 ✅ 2026-12-05"]);
     });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Empty slot while filtering]]
+    it("presets the tag filter when a slot is clicked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, settings: { defaultSection: "schedule" } });
+      h.ctx.activeTag = "work";
+      h.ctx.render();
+      await h.click(tlRow(h, "15:00").querySelector(".sx-tl-slot")!);
+      expect(h.modal.contentEl.querySelector<HTMLInputElement>(".sx-add-tag-inp")!.value).toBe("#work");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Selected event]]
+    it("steps through untimed tasks and events with the arrow keys and marks the selected event", async () => {
+      const h = await setup({ files: { Home: "- [ ] Lunch 📅 2026-12-05 ⏰ 12:00\n- [ ] Standup 📅 2026-12-05 ⏰ 09:00\n- [ ] Read 📅 2026-12-05" }, settings: { defaultSection: "schedule" } });
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.ctx.store.find(h.ctx.selectedId!)?.task.title).toBe("Read");
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Standup"]);
+      await h.press("ArrowDown", {}, h.root);
+      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Lunch"]);
+      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Lunch");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule interactions]]
+    it("opens the focused event with Enter", async () => {
+      const h = await setup({ files: { Home: "- [ ] ev 📅 2026-12-05 ⏰ 09:00" }, settings: { defaultSection: "schedule" } });
+      await h.press("Enter", {}, h.$<HTMLElement>(".sx-tl-event")!);
+      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Task menu of an event]]
+    it("opens the task menu of an event on right-click and from its ⋯ button", async () => {
+      const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" } });
+      await h.contextmenu(h.$(".sx-tl-event")!);
+      const titles = h.menu.titles();
+      expect(titles).toContain("Delete");
+      h.menu.hide();
+      const more = h.$<HTMLElement>(".sx-tl-event .sx-tlb-more")!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      await h.click(more);
+      expect(h.menu.titles()).toEqual(titles);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Long-press on an event]]
+    it("opens the task menu of an event on a long-press on a touch device", async () => {
+      const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" }, coarse: true });
+      await h.touch(h.$<HTMLElement>(".sx-tl-event")!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toContain("Delete");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Schedule timeline#Open tasks counted]]
+    it("counts only the open tasks without a time", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] b 📅 2026-12-05 ✅ 2026-12-05" }, settings: { defaultSection: "schedule", hideDoneByView: { tasks: false, plan: false, month: false } } });
+      expect(h.titles(h.$(".sx-timeline-allday-body")!)).toEqual(["a", "b"]);
+      expect(text(h.$(".sx-timeline-allday-head .sx-col-count"))).toBe("1");
+    });
   });
 
   describe("planning board layouts", () => {
@@ -1523,6 +1578,15 @@ describe("planning boards: motivation", () => {
       expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
       expect(lineText(card)).toBe("Day complete · 1 done");
       expect(line(card)!.compareDocumentPosition(h.row("Holiday", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
+    it("leaves a day-off task out of the open number in My week and My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: MON, settings: { ...OFF, defaultSection: "week" } });
+      expect(text(h.$(".sx-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1");
+      await h.click(h.railItem("My month"));
+      expect(text(h.$(".sx-month-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1 open");
+      expect(h.$(".sx-hm-cell.is-selected")!.getAttribute("aria-label")).toContain("1");
     });
 
     it.each([

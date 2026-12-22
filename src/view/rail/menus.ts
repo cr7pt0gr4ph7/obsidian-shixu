@@ -9,6 +9,7 @@ import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { ShixuViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
+import { followListInFilters } from "../filters";
 import { pasteFromClipboard } from "../task/clipboard";
 import { menuShortcut } from "../widgets";
 
@@ -44,7 +45,7 @@ export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo)
         confirmText: tr("common.delete"),
         danger: true,
         onConfirm: async () => {
-          await ctx.store.deleteList(l.name);
+          if (await ctx.store.deleteList(l.name)) followListInFilters(ctx, l.name, null);
           if (ctx.activeListName === l.name) {
             ctx.activeListName = null;
             ctx.section = "all";
@@ -83,9 +84,8 @@ function promptRenameList(ctx: ShixuViewContext, oldName: string) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
-      await ctx.store.renameList(oldName, name);
+      if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
       if (ctx.activeListName === oldName) ctx.activeListName = name;
-      if (ctx.quadListFilter === oldName) ctx.quadListFilter = name;
       if (ctx.lastAddList === oldName) ctx.lastAddList = name;
       new Notice(tr("view.renamedTo", { name }));
     },

@@ -224,12 +224,27 @@ focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the drawer.
 ### Requirement: Menu of a subtask row
 
 Right-clicking a subtask row in the drawer SHALL save a title being edited in it and open the task menu
-of the subtask (see task-rows "Task menu").
+of the subtask (see task-rows "Task menu"). On touch devices a long-press on the row SHALL open it, except while its title is being edited. On hover the rows of subtasks and links SHALL show a `⋯` button that opens
+their menu; on touch devices, where long-press is the gesture, the button is hidden.
 
 #### Scenario: Right-click a subtask
 - **GIVEN** the user changed the title of the subtask `A` to `A2` without leaving the field
 - **WHEN** the user right-clicks its row
 - **THEN** the subtask is saved as `A2` and its task menu opens, with "Convert to link"
+
+#### Scenario: Menu button of a subtask or link
+- **GIVEN** the drawer shows a task with the subtask `A` and the link `[[Plan]]`
+- **WHEN** the user clicks the `⋯` button on the row of `A`
+- **THEN** the task menu of `A` opens
+- **WHEN** the user clicks the `⋯` button on the row of `Plan`
+- **THEN** the menu of the link opens, with "Convert to subtask"
+
+#### Scenario: Long-press a subtask
+- **GIVEN** a touch device
+- **WHEN** the user long-presses the row of the subtask `A`
+- **THEN** the task menu of `A` opens
+- **WHEN** the user long-presses the title of `A` while editing it
+- **THEN** no menu opens
 
 ### Requirement: Reordering subtasks
 

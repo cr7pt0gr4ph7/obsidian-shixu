@@ -13,6 +13,7 @@
   import { longPress, tooltip } from "../attach";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
+  import { pasteFromClipboard } from "../task/clipboard";
   import { timelineDrag, timelineDropTarget } from "../task/dragDrop";
   import { buildTimeline, FIRST_HOUR, LAST_HOUR, STRIP_CHIP_LIMIT, type TimelineDay } from "./timeline";
   import ShelfCard from "./ShelfCard.svelte";
@@ -158,11 +159,12 @@
     <div class="sx-tlb-corner"></div>
     {#each days as day (day.d)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
+      {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={(ev) => openSectionMenu(ev, onAdd)}>
+      <div class="sx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu}>
         <span class="sx-tlb-head-title">{headTitle(day.title)}</span>
         <ColCount n={day.open} />
-        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} />
+        <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} onMore={onMenu} />
       </div>
     {/each}
 

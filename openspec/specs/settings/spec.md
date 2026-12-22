@@ -42,7 +42,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 
 The plugin SHALL save the section chosen as "Default view" under one of these names: `all` ("All"),
 `matrix` ("Matrix"), `schedule` ("Schedule"), `unscheduled` ("Unscheduled"), `recurring`
-("Recurring"), `memos` ("Memos"), `day` ("My day"), `week` ("My week"), `month` ("My month"),
+("Recurring"), `waiting` ("Waiting for"), `memos` ("Memos"), `day` ("My day"), `week` ("My week"), `month` ("My month"),
 `goals` ("Goals") and `stats` ("Statistics"). A name saved by an earlier version SHALL be read as the same section: `list`
 as `all`, `quadrant` as `matrix`, `undated` as `unscheduled`, `repeat` as `recurring` and `memo` as
 `memos`; the plugin SHALL write the new name the next time it saves the settings. A name the plugin
@@ -51,6 +51,10 @@ does not know SHALL be treated like an unset "Default view".
 #### Scenario: New name is saved
 - **WHEN** the user sets "Default view" to "Matrix"
 - **THEN** the saved settings hold `"defaultSection": "matrix"`
+
+#### Scenario: Waiting for as the default view
+- **WHEN** the user sets "Default view" to "Waiting for" and opens the view
+- **THEN** "Waiting for" is shown
 
 #### Scenario: Old name is still understood
 - **GIVEN** the saved settings of an earlier version hold `"defaultSection": "quadrant"`

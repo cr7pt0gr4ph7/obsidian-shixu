@@ -613,3 +613,12 @@ describe("today panel", () => {
     });
   });
 });
+
+describe("open number of the Today panel", () => {
+  // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
+  it("leaves day-off tasks out", async () => {
+    const h = await panel({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: NOW, settings: { dayOffTag: "off" } });
+    expect(count(cards(h)[0])).toBe("1");
+    expect(todayRows(h).sort()).toEqual(["Holiday", "a"]);
+  });
+});

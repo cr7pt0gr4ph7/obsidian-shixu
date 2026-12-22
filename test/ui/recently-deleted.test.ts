@@ -278,6 +278,18 @@ describe("recently deleted", () => {
       expect(h.byText("button", "Delete forever", r)).toBeTruthy();
     });
 
+    // @tg: verifies:: [[openspec:recently-deleted#Recently deleted section#Menu button of a row]]
+    it("opens the row's menu from its ⋯ button and on a long-press", async () => {
+      const h = await withKept({ files: { Work: "" }, coarse: true }, [["2026-12-04 10:00", "Work", ["- [ ] a"]]]);
+      await openDeleted(h);
+      await h.click(row(h, "a").querySelector<HTMLElement>(".sx-deleted-more")!);
+      const titles = h.menu.titles();
+      expect(titles).toEqual(["Restore", "Restore to list", "Delete forever"]);
+      h.menu.hide();
+      await h.touch(row(h, "a"), { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toEqual(titles);
+    });
+
     // @tg: verifies:: [[openspec:recently-deleted#Recently deleted section#Read-only rows]]
     it("has no checkbox and opens no drawer", async () => {
       const h = await withKept({}, [["2026-12-04 10:00", "Home", ["- [ ] a"]]]);

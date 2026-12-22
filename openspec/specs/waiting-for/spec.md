@@ -192,7 +192,7 @@ and tasks without a since date last; a subtask SHALL show the title of its paren
 task that waits for several people SHALL appear in each of their cards. The cards SHALL be ordered
 by their oldest task, longest waiting first, then by name. The search and the list and tag filters
 SHALL apply as on the other boards. Without waiting tasks the board SHALL show an empty state that
-says how to mark a task as waiting.
+says how to mark a task as waiting (while filtering see main-view "Nothing matches the search or filters").
 
 #### Scenario: Cards by person
 - **GIVEN** today is 2026-12-19 and the open tasks `- [ ] a [waiting::[[Alice]]] [since::2026-12-10]`, `- [ ] b [waiting::[[Alice]]] [since::2026-12-15]`, `- [ ] c [waiting::[[Alice]], Bob] [since::2026-12-17]`

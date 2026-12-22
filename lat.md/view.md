@@ -94,6 +94,8 @@ The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shel
 
 Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
 
+The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[src/view/keyboard.ts]]).
+
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
@@ -101,6 +103,8 @@ Which task shows on which day follows one rule for all of them, including multi-
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Schedule interactions]]
+- defines:: [[openspec:planning-boards#Task menu of a schedule event]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
 
 #### Fit my day
@@ -155,6 +159,8 @@ The board of tasks that wait for people: one card per person, "Alice · 3 tasks 
 
 A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself. On phones the cards stack in one column like the other single-column boards.
 
+In batch mode each heading has the "select all" checkbox and the count of selected tasks, like every other card.
+
 - defines:: [[openspec:waiting-for#Waiting for board]]
 - defines:: [[openspec:waiting-for#Waiting for board on phones]]
 - defines:: [[openspec:waiting-for#Dragging in Waiting for]]
@@ -182,7 +188,7 @@ The kept tasks of the [[data-model#Deleted tasks file]], grouped by day of delet
 
 A row shows the title, its date, its list in the list's color (plain when the list is gone), its number of subtasks, a subtask's parent and the days left.
 
-Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[src/view/history.ts]].
+Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` button, right-click or long-press) adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[src/view/history.ts]].
 
 - defines:: [[openspec:recently-deleted#Recently deleted section]]
 
@@ -463,12 +469,17 @@ Several tag and list filters can be active at once, kept in `ctx.filters` (`acti
 
 Goal filters (`◎ Goal`, `-◎ Goal`) come from clicks on goal chips and work like tag filters: a task needs every filtered goal, named by itself or a subtask or inherited from its list, and a negative one hides the tasks that name the goal themselves. "New task" opened while goal filters are active has their goals chosen ([[goals#Goal filter]]).
 
+List filters follow the list: renaming or deleting it in the view renames or drops them ([[src/view/filters.ts#followListInFilters]]), and a filter on a list the store doesn't hold is ignored. The matrix's own list selector does the same; its bar adds pills for the filters its selectors don't show.
+
+A board, column, quadrant or card left without tasks by any of these says "No matches" rather than its usual empty text ([[src/view/filters.ts#emptyState]]); "My month" does so only for days that have tasks which are filtered out.
+
 The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
 
 - defines:: [[openspec:main-view#Search]]
 - defines:: [[openspec:main-view#Search problems]]
 - defines:: [[openspec:main-view#Search operator list]]
 - defines:: [[openspec:main-view#Matches in other views]]
+- defines:: [[openspec:main-view#Nothing matches the search or filters]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
@@ -529,7 +540,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | Control | Fixed key | Command |
 | --- | --- | --- |
 | `+` button | `N` | `view-new-task` |
-| search box, phone search button | `/` | `search-tasks`; not in "Memos" and "Goals", which the command leaves for "All" |
+| search box, phone search button | `/` | `search-tasks`; not in "Memos", "Goals", "Recently deleted" and "Activity", which the command leaves for "All" |
 | "Undo" | Ctrl+Z | `view-undo` |
 | "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
 | "Hide completed" toggle | – | `view-toggle-hide-completed` |
@@ -599,7 +610,7 @@ On touch devices long-press opens the task menu, swipes close drawers, and dragg
 The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
 In "Schedule" the `⋯` menu offers "Fit my day" (or "Re-fit", "Re-fit from now") with the board button's label and disabled state, both from `fitButtonState` in `src/view/boards/timetable.ts`.
 
-In "My day" and "My week" the `⋯` menu offers "Board layout" or "List layout"; in the board layout it offers neither batch mode nor groups. The timeline keeps its layout on phones and scrolls sideways with the hour labels in place.
+In "All", "My day" and "My week" the `⋯` menu offers "Board layout" or "List layout"; in the timeline it offers neither batch mode nor groups. The timeline keeps its layout on phones and scrolls sideways with the hour labels in place.
 
 The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
 
@@ -669,6 +680,8 @@ Commands that open the view, "Quick add task", "Search tasks" and the report com
 The task commands do what the task menu's entries do, through the shared actions in [[src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[src/view/task/keyMove.ts#moveSelection]], [[src/view/task/clipboard.ts#copyToClipboard]] and [[src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
 
 The focus timer's commands follow the same rules: "Start focus on selected task" (`task-start-focus`) is a task command for an open task that is not the focused one, while "Pause or resume focus", "Stop focus" and "Start focus on last task" (`focus-*`) work anywhere, the view closed included, but only while there is something for them to act on.
+
+Every section has an `open-*` command. Sections without tasks to act on ("Goals", "Recently deleted", "Activity") offer neither batch mode nor "Hide completed" nor "Paste tasks", and "Search tasks" switches from them to "All", since their own search boxes look through something else.
 
 "Next section" and "Previous section" skip "Recently deleted" and "Activity", which are not in the cycle the spec lists; from them, the cycle starts over as from a list ([[src/view/sections.ts#adjacentSection]]).
 

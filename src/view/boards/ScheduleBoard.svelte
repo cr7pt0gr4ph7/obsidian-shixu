@@ -3,7 +3,6 @@
   import { Notice } from "obsidian";
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { AddTaskModal } from "../modals/addTask";
   import { planDate, taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
   import type { ShixuViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
@@ -11,12 +10,14 @@
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
+  import { openTaskMenu } from "../task/row";
   import BatchChip from "../task/BatchChip.svelte";
   import { blockDrag, blockDropZone, taskDrag, taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
   import { matchesQuery } from "../filters";
-  import { icon, tooltip } from "../attach";
+  import { icon, longPress, tooltip } from "../attach";
   import { isCoarsePointer } from "../mobile";
+  import { dayProgress } from "../../today";
   import { sortDayRows } from "./days";
   import {
     applyTimetable,
@@ -117,12 +118,7 @@
   // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
   function onSlotClick(ev: MouseEvent, hourStr: string) {
     if (ev.target !== ev.currentTarget) return;
-    new AddTaskModal(ctx.app, ctx.store, {
-      dateStr: data.dStr,
-      timeStr: hourStr,
-      defaultList: ctx.lastAddList,
-      onDone: (ln) => (ctx.lastAddList = ln),
-    }).open();
+    ctx.openContextAddModal({ dateStr: data.dStr, timeStr: hourStr });
   }
 
   function toggle(ev: MouseEvent, id: string) {
@@ -133,6 +129,21 @@
   function select(ev: MouseEvent, id: string) {
     ev.stopPropagation();
     ctx.selectedId = id;
+  }
+
+  // @tg: implements:: [[openspec:planning-boards#Task menu of a schedule event]]
+  function openMenu(ev: MouseEvent, r: Row) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openTaskMenu(ctx, ev, r.task, r.list);
+  }
+
+  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
+  function onEventKey(ev: KeyboardEvent, id: string) {
+    if (ev.key === "Enter" && ev.target === ev.currentTarget) {
+      ev.preventDefault();
+      ctx.selectedId = id;
+    }
   }
 
   function fitMyDay(ev: MouseEvent) {
@@ -195,7 +206,7 @@
   <div class="sx-timeline-allday">
     <div class="sx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
-      <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
+      <span>{tr("view.allDayNoTime")}</span><ColCount n={dayProgress(data.allDay, data.dStr, ctx.store.dayOffTag()).open} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
       <button
         class="sx-btn sx-btn-xs sx-fit-btn"
         class:is-disabled={!!data.fit.disabled}
@@ -233,13 +244,22 @@
                 style:--sx-c={listColorVar(r.color)}
                 class:is-done={r.status !== " "}
                 class:is-proposed={r.proposed}
+                class:is-selected={ctx.selectedId === r.task.id}
+                data-id={r.task.id}
+                role="button"
+                tabindex="0"
                 onclick={(ev) => select(ev, r.task.id)}
+                onkeydown={(ev) => onEventKey(ev, r.task.id)}
+                oncontextmenu={(ev) => openMenu(ev, r)}
+                {@attach longPress((pos) => openTaskMenu(ctx, pos, r.task, r.list))}
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
                 <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
                 <span class="sx-tl-time">{r.time || hour.label}</span>
                 <span class="sx-tl-title">{r.title}</span>
+                <!-- svelte-ignore a11y_consider_explicit_label -->
+                <button class="sx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
               </div>
             {:else}
               {@const b = item.block}

@@ -419,6 +419,41 @@
   }
 }
 
+// The `⋯` button of a subtask or link: an overlay left of the row's remove button on hover, as on task rows;
+// touch devices long-press the row instead
+// @tg: implements:: [[decisions#Menu button for every context menu]]
+.sx-detail .sx-subtask > button.sx-sub-more {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  opacity: 0;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover {
+    color: var(--text-normal);
+  }
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.sx-detail .sx-subtask:hover > button.sx-sub-more,
+.sx-detail .sx-subtask > button.sx-sub-more:focus {
+  opacity: 1;
+}
+
 // The icon of the add input: a button that switches between adding subtasks and links
 .sx-detail .sx-sub-add-box button.sx-add-mode {
   height: 20px;

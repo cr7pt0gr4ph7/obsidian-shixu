@@ -16,7 +16,7 @@ import { QUADRANTS } from "./keyMove";
 export type PasteCard = { list: string } | { date: string } | { quad: number };
 
 /** Boards where tasks can't be pasted */
-const NO_PASTE = new Set(["recurring", "stats", "memos"]);
+const NO_PASTE = new Set(["recurring", "stats", "memos", "goals", "deleted", "activity"]);
 
 /** Whether tasks can be pasted on the current board (for the phone's `⋯` menu) */
 export function canPasteHere(ctx: ShixuViewContext): boolean {

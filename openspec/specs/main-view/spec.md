@@ -13,7 +13,8 @@ rollover and how the view keeps scroll and focus when it updates.
 The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Shixu view, and
 commands that open it on a given section: "Open My day", "Open All tasks", "Open Eisenhower
 matrix", "Open My week", "Open My month", "Open schedule timeline", "Open statistics & review",
-"Open Unscheduled", "Open Recurring" and "Open Memos".
+"Open Unscheduled", "Open Recurring", "Open Memos", "Open Waiting for", "Open Goals", "Open recently
+deleted" and "Open activity".
 Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
 active, focused tab, so that keys such as Escape act on it.
 
@@ -38,6 +39,10 @@ the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL o
 #### Scenario: Commands for Unscheduled, Recurring and Memos
 - **WHEN** the user runs "Open Unscheduled", "Open Recurring" or "Open Memos"
 - **THEN** the Shixu view shows "Unscheduled", "Recurring" or "Memos", respectively
+
+#### Scenario: Commands for Waiting for, Goals and the history sections
+- **WHEN** the user runs "Open Waiting for", "Open Goals", "Open recently deleted" or "Open activity"
+- **THEN** the Shixu view shows "Waiting for", "Goals", "Recently deleted" or "Activity", respectively
 
 #### Scenario: Only one view
 - **GIVEN** the Shixu view is open in a tab
@@ -386,6 +391,11 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 - **WHEN** the user types `invoice` in "My day"
 - **THEN** "Matches in other views (2)" lists `Send invoice`, then `Pay invoice` struck through, after the day cards
 
+#### Scenario: Completed match hidden on the board
+- **GIVEN** "Hide completed" is on and the task `Pay invoice` was completed today
+- **WHEN** the user types `invoice` in "My day" while the list below the progress bar is closed
+- **THEN** "Matches in other views (1)" lists `Pay invoice`
+
 #### Scenario: Board with some matches
 - **GIVEN** the task `Send invoice` is due today and the task `Check invoice` has no date
 - **WHEN** the user types `invoice` in "My day"
@@ -471,6 +481,9 @@ On "My day", "My week" and "My month" the row of an open top-level task SHALL sh
 list after its tags. Clicking the list name SHALL filter all task boards to the tasks of that list,
 like clicking a tag chip filters them by the tag; clicking it again while it is the only filter SHALL
 clear the filter. A new task SHALL get the filtered list as its list where no other list applies.
+Renaming a list in the view SHALL rename the filter with it, deleting the list SHALL remove the
+filter, and a filter on a list that no longer exists SHALL NOT hide any task. The matrix's list
+selector SHALL behave the same.
 
 #### Scenario: List name after the tags
 - **GIVEN** "My day" is shown and the task `- [ ] a #x 📅 2026-12-05` is in the list `Home`
@@ -487,6 +500,21 @@ clear the filter. A new task SHALL get the filtered list as its list where no ot
 - **GIVEN** the list filter `Work` is the only filter
 - **WHEN** the user clicks `Work` on a task row again
 - **THEN** the list filter is cleared
+
+#### Scenario: Filtered list renamed
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the user renames `Work` to `Job`
+- **THEN** the pill reads `Job ×` and the tasks of `Job` are shown
+
+#### Scenario: Filtered list deleted
+- **GIVEN** the matrix's list selector is on `Work` and the list filter `Work` is active
+- **WHEN** the user deletes the list `Work`
+- **THEN** no filter is active and the matrix shows the tasks of the other lists
+
+#### Scenario: Filtered list gone from the vault
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the file of `Work` is renamed outside the view
+- **THEN** "My day" shows the tasks of all lists
 
 #### Scenario: New task in the filtered list
 - **GIVEN** "My week" is shown, filtered to the list `Work`
@@ -567,7 +595,8 @@ read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
 Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
 tag and `List ×` for a list (`-#tag ×` and `-List ×` when negated); clicking a pill SHALL remove only
 that filter. In the list boards the tag pills of the most used tags show their filters; pills for the
-other active filters SHALL follow them. On hover, a pill that removes a filter SHALL show the tooltip
+other active filters SHALL follow them. In the matrix the tag selector shows the first tag filter; pills
+for the other active filters SHALL follow the matrix filters. On hover, a pill that removes a filter SHALL show the tooltip
 "Remove 'filter' filter", with the filter as the pill shows it or the search text.
 
 #### Scenario: Pill per filter
@@ -584,10 +613,46 @@ other active filters SHALL follow them. On hover, a pill that removes a filter S
 - **GIVEN** "All" is shown, filtered by the tag pill `#x`
 - **THEN** the pill `#x` has the tooltip "Remove '#x' filter", and the other tag pills have none
 
+#### Scenario: Pills in the matrix
+- **GIVEN** the filters `#x` and `Work` are active
+- **WHEN** "Matrix" is shown
+- **THEN** its tag selector shows `#x`, and the pill `Work ×` follows the matrix filters
+- **WHEN** the user clicks `Work ×`
+- **THEN** only the filter `#x` stays active
+
 #### Scenario: List pill in the list boards
 - **GIVEN** the list filter `Work` is active
 - **WHEN** "All" is shown
 - **THEN** a pill `Work ×` follows the tag pills
+
+### Requirement: Nothing matches the search or filters
+
+While a search, a tag, list, goal or quick filter, a filter of the matrix or a chosen context narrows
+a board, a board, column, quadrant or card that would otherwise say that it has no tasks SHALL show
+"No matches" instead. A day of "My month" SHALL show "No matches" in place of "Free" and "No tasks on
+this day" only when it has tasks that are filtered out. "Goals" and "Memos" SHALL show "No matches"
+while their search matches nothing. A card that shows the line "Add task" SHALL show no text.
+
+#### Scenario: Search without a match in All
+- **GIVEN** "All" is shown in the list layout
+- **WHEN** the user searches for `zzz`, which no task mentions
+- **THEN** "No matches" is shown
+
+#### Scenario: Boards with an empty text
+- **GIVEN** an undated task and a task that waits for `Bob`
+- **WHEN** the user searches for `zzz` in "Unscheduled", "Waiting for", "Matrix" and "Recurring"
+- **THEN** each of them shows "No matches" and none says that there are no tasks
+
+#### Scenario: Filtered day of My month
+- **GIVEN** December 5 has one open task and December 6 has none
+- **WHEN** the user searches for `zzz` in "My month" with December 5 selected
+- **THEN** the card of December 5 shows "No matches" and that of December 6 "Free"
+
+#### Scenario: Goals and memos
+- **GIVEN** the goal `Ship v2` and the memo `Meeting`
+- **WHEN** the user searches for `zzz` in "Goals", then in "Memos"
+- **THEN** both show "No matches"
+
 
 ### Requirement: Removing all filters
 
@@ -986,13 +1051,14 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
-entries, task rows). A header MAY go without one when every entry of its menu is also a visible
+entries, task rows, timed tasks). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
 The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
-since their menu also holds "Paste" (see task-clipboard "Clipboard controls"). On phones, where long-press is the gesture, row buttons MAY be hidden.
+since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
+timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows, list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"
@@ -1021,10 +1087,9 @@ or alone if the control has no fixed key: the `+` button ("New task in current s
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
 layout switch of "All", "My day" and "My week" ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
-daily report"). The search box of "Recently deleted" and "Activity" and the "Undo" button of the
-sections without tasks SHALL name them as well. In "Memos" and "Goals" the search box SHALL name only
-`/`, since "Search tasks" leaves these sections for "All". The hotkey SHALL be written
-with the modifiers Ctrl, Alt and Shift in this order
+daily report"). The "Undo" button of the sections without tasks SHALL name its hotkey as well. In
+"Memos", "Goals", "Recently deleted" and "Activity" the search box SHALL name only `/`, since "Search
+tasks" leaves these sections for "All". The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
 make the user's hotkeys available, only the fixed keys SHALL be named.
@@ -1053,7 +1118,7 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 
 #### Scenario: Search box in the other sections
 - **GIVEN** the user bound Ctrl+Shift+F to "Shixu: Search tasks"
-- **THEN** the search box has the tooltip "Search (/, Ctrl+Shift+F)" in "Recently deleted" and "Activity", and "Search (/)" in "Memos" and "Goals"
+- **THEN** the search box has the tooltip "Search (/)" in "Memos", "Goals", "Recently deleted" and "Activity"
 
 #### Scenario: User hotkey on a control without a fixed key
 - **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode"

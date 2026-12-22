@@ -727,9 +727,15 @@ Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
 - Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
+- Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `sx-tlb-more`.
+- Task rows on goal cards, with the task's menu; the rest of the card has the goal's.
+- Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
+- Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
+
+- Day headings of the timeline: over the count on hover or focus, since a 120 pixel column has no room for a third button.
 
 The column headers of "Recurring" have no `⋯`: their menu holds only "New task", which is the `+` button in the header itself.
 
@@ -3367,7 +3373,7 @@ A column can be 120 pixels wide, too narrow for meta information, subtasks and i
 
 <consequence kind="bad">
 
-No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode.
+No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode. Opening a board that already has this layout keeps batch mode for the other views and shows no batch bar.
 
 </consequence>
 

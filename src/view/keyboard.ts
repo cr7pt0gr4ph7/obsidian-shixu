@@ -151,7 +151,7 @@ export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
 }
 
 /**
- * The tasks ↑ and ↓ step through, in order: the task rows of the board, or in the timeline its chips, bars and events
+ * The tasks ↑ and ↓ step through, in order: the task rows of the board (in Schedule also its events), or in the timeline its chips, bars and events
  * day by day (each day's "All day" strip first, then its hours). Each task once, at its first place: a task shown
  * several times (a multi-day task, one waiting for two people) has one selection, so later copies would lead back
  */
@@ -161,7 +161,7 @@ function navigableTasks(root: HTMLElement): HTMLElement[] {
   const timeline = root.querySelector(".sx-tlb");
   const items = timeline
     ? [...timeline.querySelectorAll<HTMLElement>(".sx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder))
-    : [...root.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
+    : [...root.querySelectorAll<HTMLElement>(".sx-task[data-id], .sx-tl-event[data-id]")];
   const seen = new Set<string>();
   return items.filter((el) => {
     const id = el.dataset.id!;

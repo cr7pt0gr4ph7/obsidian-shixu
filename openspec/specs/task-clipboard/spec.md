@@ -194,7 +194,7 @@ set on the pasted tasks what a drop there sets:
 
 Everything else SHALL stay as it is. A new task that the target gives no list SHALL go to the list
 of the task it was copied from, while that is known, and otherwise to the list "New task" would
-preset. In "Recurring", "Statistics" and "Memos" tasks SHALL NOT be pasted: the notice
+preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "Activity" tasks SHALL NOT be pasted: the notice
 "Tasks can't be pasted here" SHALL be shown.
 
 #### Scenario: Paste into a day
@@ -242,10 +242,20 @@ preset. In "Recurring", "Statistics" and "Memos" tasks SHALL NOT be pasted: the 
 - **WHEN** the user chooses "Paste" in the `⋯` menu of Saturday's card
 - **THEN** the task is dated 2026-12-26
 
+#### Scenario: Paste from a day heading of the timeline
+- **GIVEN** "My week" is shown in the board layout and the user cut a task dated 2026-12-21
+- **WHEN** the user chooses "Paste" in the `⋯` menu of the heading of 2026-12-26
+- **THEN** the task is dated 2026-12-26
+
 #### Scenario: Paste from a quadrant's menu
 - **GIVEN** the user copied the task `- [ ] a` of `Work`
 - **WHEN** the user chooses "Paste" in the `⋯` menu of quadrant Ⅲ
 - **THEN** `Work.md` gets the line `- [ ] a [urgent::yes]`
+
+#### Scenario: Goals and the history sections
+- **GIVEN** "Goals", "Recently deleted" or "Activity" is shown and the user copied a task
+- **WHEN** the user presses Ctrl+V
+- **THEN** nothing changes and the notice "Tasks can't be pasted here" is shown
 
 #### Scenario: Board without a target
 - **GIVEN** "Recurring" is shown and the user copied a task
@@ -360,7 +370,7 @@ act on that task, or on the whole batch selection where the menu of a selected r
 task-rows "Task menu of a batch selection"). In batch mode
 the batch bar SHALL show "Cut" and "Copy" buttons, enabled while tasks are selected, whose tooltips
 name the keys: "Cut (Ctrl+X)" and "Copy (Ctrl+C)". The menus of lists (sidebar, list sections of
-"All" and "Unscheduled", kanban column headers), of day cards, of the days of "My month" and of
+"All" and "Unscheduled", kanban column headers), of day cards, of the day headings of the timeline, of the days of "My month" and of
 matrix quadrants SHALL offer "Paste" (for their `⋯` buttons see main-view "Menu buttons for context
 menus"), and so SHALL the phone layout's `⋯` menu on boards where tasks can be pasted. In the desktop app the menu entries SHALL name their
 keys after the text, e.g. "Copy (Ctrl+C)", with Cmd for Ctrl on macOS; on phones and tablets they

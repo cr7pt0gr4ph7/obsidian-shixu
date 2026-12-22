@@ -190,6 +190,46 @@ describe("task lists", () => {
     });
   });
 
+  describe("filters on a renamed or deleted list", () => {
+    const files = { Home: "- [ ] h 📅 2026-12-05", Work: "- [ ] w 📅 2026-12-05" };
+    const pills = (h: Harness) => h.$$(".sx-filterbar .sx-filter-pill.is-active").map(text);
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list renamed]]
+    it("renames the list filter with the list", async () => {
+      const h = await setup({ files, settings: { daySpan: 1 } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.render();
+      await listMenu(h, "Work", "Rename list");
+      await prompt(h, "Job");
+      expect(pills(h)).toEqual(["Job ×"]);
+      expect(h.titles()).toEqual(["w"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list deleted]]
+    it("drops the filters of a deleted list", async () => {
+      const h = await setup({ files, settings: { defaultSection: "matrix" } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.quadListFilter = "Work";
+      h.ctx.render();
+      await listMenu(h, "Work", "Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.ctx.filters).toEqual([]);
+      expect(h.ctx.quadListFilter).toBe("");
+      expect(h.titles()).toEqual(["h"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List filter#Filtered list gone from the vault]]
+    it("ignores a filter on a list that no longer exists", async () => {
+      const h = await setup({ files, settings: { daySpan: 1 } });
+      h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
+      h.ctx.render();
+      expect(h.titles()).toEqual(["w"]);
+      await h.store.renameList("Work", "Job");
+      h.ctx.render();
+      expect(h.titles().sort()).toEqual(["h", "w"]);
+    });
+  });
+
   describe("deleting", () => {
     // Fails on the current implementation: the delete handler switches ctx.section to "all" only after
     // the store's update has re-rendered, so the view keeps showing a single list (the first one).

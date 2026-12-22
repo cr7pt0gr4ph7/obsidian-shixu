@@ -146,15 +146,6 @@ describe("commands", () => {
       expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
     });
 
-    // @tg: verifies:: [[openspec:commands#Search tasks command#Search in Activity]]
-    it("focuses the search of Activity without leaving it", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
-      await h.click(h.railItem("Activity"));
-      await h.runCommand("Search tasks");
-      expect(title(h)).toBe("Activity");
-      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
-    });
-
     // @tg: verifies:: [[openspec:commands#Search tasks command]]
     it("selects the text in the search box", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice" }, settings: ALL });
@@ -742,5 +733,23 @@ describe("commands", () => {
       expect(h.modals).toHaveLength(0);
       expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna"]);
     });
+  });
+});
+
+describe("search and paste in the history sections", () => {
+  // @tg: verifies:: [[openspec:commands#Search tasks command#In Recently deleted]]
+  it.each(["Recently deleted", "Activity"])("Search tasks switches from %s to All", async (section) => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.click(h.railItem(section));
+    await h.runCommand("Search tasks");
+    expect(h.$(".sx-title")?.textContent).toBe("All");
+    expect(document.activeElement?.classList).toContain("sx-search");
+  });
+
+  // @tg: verifies:: [[openspec:commands#View commands#Recently deleted and Activity]]
+  it.each(["Recently deleted", "Activity"])("offers no batch, hide completed or paste command in %s", async (section) => {
+    const h = await setup({ files: { Home: "- [ ] a" } });
+    await h.click(h.railItem(section));
+    for (const id of ["view-toggle-batch-mode", "view-toggle-hide-completed", "view-paste"]) expect(h.available(id)).toBe(false);
   });
 });
